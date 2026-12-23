@@ -537,7 +537,9 @@
    "source_roots": [
     "adapters/deno/src"
    ],
-   "depends_on": [],
+   "depends_on": [
+    "@hono/hono"
+   ],
    "config": {
     "entry_files": [
      "adapters/deno/src/index.ts"
@@ -572,7 +574,9 @@
    "source_roots": [
     "adapters/netlify/src"
    ],
-   "depends_on": [],
+   "depends_on": [
+    "@hono/hono"
+   ],
    "config": {
     "entry_files": [
      "adapters/netlify/src/index.ts"
@@ -1516,7 +1520,7 @@
    "evidence": "adapters/aws-lambda/src/handler.ts"
   },
   {
-   "name": "AWS CloudFront",
+   "name": "AWS CloudFront (Lambda@Edge)",
    "kind": "edge platform (Lambda@Edge)",
    "evidence": "adapters/lambda-edge/src/handler.ts"
   },
@@ -1541,7 +1545,7 @@
    "evidence": "adapters/netlify/src/handler.ts"
   },
   {
-   "name": "npm",
+   "name": "npm registry",
    "kind": "package registry",
    "evidence": ".github/workflows/release.yml#L41"
   },
@@ -1559,6 +1563,21 @@
    "name": "pkg.pr.new",
    "kind": "preview package publishing",
    "evidence": ".github/workflows/cr.yml#L50"
+  },
+  {
+   "name": "autofix.ci",
+   "kind": "automatic fix commits",
+   "evidence": ".github/workflows/autofix.yml#L35"
+  },
+  {
+   "name": "GitHub",
+   "kind": "repository hosting",
+   "evidence": "build/release-adapter.ts#L56"
+  },
+  {
+   "name": "Github Actions",
+   "kind": "continuous integration",
+   "evidence": ".github/workflows/ci.yml#L1"
   }
  ],
  "needs": {

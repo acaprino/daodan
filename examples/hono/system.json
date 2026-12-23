@@ -3,7 +3,7 @@
  "root": "hono",
  "scope": "sistema",
  "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Hono",
@@ -512,7 +512,7 @@
    "members": [
     "adapters/aws-lambda"
    ],
-   "what": "@hono/aws-lambda: turns API Gateway v1/v2, ALB and Lambda Function URL events into Requests, calls app.fetch and turns the Response back into a Lambda result, buffered or streamed.",
+   "what": "@hono/aws-lambda: turns API Gateway v1/v2, ALB, VPC Lattice and Lambda Function URL events into Requests, calls app.fetch and turns the Response back into a Lambda result, buffered or streamed.",
    "proof": [
     {
      "at": "adapters/aws-lambda/package.json:2",
@@ -667,6 +667,9 @@
     "runtime-tests",
     "bunfig.toml",
     "build/fixtures",
+    "build/declaration-emit.test.ts",
+    "build/json-parsed-exact.test.ts",
+    "build/jsx-types.test.ts",
     "src/adapter/aws-lambda/conninfo.test.ts",
     "src/adapter/aws-lambda/handler.test.ts",
     "src/adapter/bun/conninfo.test.ts",
@@ -809,6 +812,9 @@
     "vitest.config.ts",
     "tsconfig.spec.json",
     "build/fixtures",
+    "build/declaration-emit.test.ts",
+    "build/json-parsed-exact.test.ts",
+    "build/jsx-types.test.ts",
     "src/adapter/aws-lambda/conninfo.test.ts",
     "src/adapter/aws-lambda/handler.test.ts",
     "src/adapter/bun/conninfo.test.ts",
@@ -1211,7 +1217,7 @@
    "members": [
     "benchmarks/utils"
    ],
-   "what": "Path extraction and loop micro-benchmarks with mitata.",
+   "what": "Path extraction and loop micro-benchmarks with mitata, written in their own files without importing Hono.",
    "proof": [
     {
      "at": "benchmarks/utils/package.json:4",
@@ -1301,7 +1307,7 @@
    "registry": "aws.lambda",
    "family": "provider",
    "role": "serverless host of the application",
-   "mode": "invokes the exported handler with API Gateway, ALB or Function URL events",
+   "mode": "invokes the exported handler with API Gateway, ALB, VPC Lattice or Function URL events",
    "evidence": [
     "adapters/aws-lambda/src/handler.ts:243"
    ],
@@ -1520,10 +1526,11 @@
    "registry": "github",
    "family": "provider",
    "role": "repository hosting, issues and pull requests",
-   "mode": "git push of tags; workflow actions writing comments, issue labels and fix commits",
+   "mode": "git push of tags; workflow actions writing comments and issue labels; autofix.ci commits",
    "evidence": [
     "build/release-adapter.ts:56",
-    ".github/workflows/perf.yml:97"
+    ".github/workflows/perf.yml:97",
+    ".github/workflows/no-response.yml:16"
    ],
    "what": "Hosts the repository; receives release tags, benchmark comments, autofix commits and stale-issue changes.",
    "proof": [
@@ -1617,6 +1624,28 @@
      "has": "pkg-pr-new publish --compact"
     }
    ]
+  },
+  {
+   "name": "autofix.ci",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "commits the automatic fixes to the branch",
+   "mode": "autofix-ci/action hands it the changed files of the autofix workflow",
+   "evidence": [
+    ".github/workflows/autofix.yml:35"
+   ],
+   "what": "Service that receives the changes made by pnpm run check:fix and commits them; the workflow token itself can only read the contents.",
+   "proof": [
+    {
+     "at": ".github/workflows/autofix.yml:35",
+     "has": "autofix-ci/action"
+    },
+    {
+     "at": ".github/workflows/autofix.yml:13",
+     "has": "contents: read"
+    }
+   ]
   }
  ],
  "flows": [
@@ -1660,6 +1689,22 @@
     },
     {
      "from": "Application and request dispatch",
+     "to": "Application and request dispatch",
+     "data": "error of a handler turned into a response by the error handler of the app",
+     "kind": "trasforma",
+     "cite": "src/hono-base.ts:482",
+     "has": "return this.#handleError(err, c)"
+    },
+    {
+     "from": "Application and request dispatch",
+     "to": "Application and request dispatch",
+     "data": "request without a response answered by the not-found handler",
+     "kind": "trasforma",
+     "cite": "src/hono-base.ts:466",
+     "has": "this.#notFoundHandler(c)"
+    },
+    {
+     "from": "Application and request dispatch",
      "to": "HTTP client",
      "data": "Response of the handler, or the not-found or error response",
      "kind": "trasferisce",
@@ -1683,6 +1728,66 @@
    ]
   },
   {
+   "name": "Route registration",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Application and request dispatch",
+    "Routers"
+   ],
+   "entries": [
+    {
+     "node": "Application and request dispatch",
+     "kind": "comando",
+     "what": "app.get(), app.use(), app.route() and app.mount() calls in the code of an application"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Routers",
+     "kind": "state change",
+     "what": "the route table that every request is matched against"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Application and request dispatch",
+     "data": "path and handlers of a route",
+     "kind": "attiva",
+     "cite": "src/hono-base.ts:148",
+     "has": "this[method] = (args1: string | H"
+    },
+    {
+     "from": "Application and request dispatch",
+     "to": "Application and request dispatch",
+     "data": "routes of another Hono app copied under its base path, each with its own error handler",
+     "kind": "trasforma",
+     "cite": "src/hono-base.ts:249",
+     "has": "subApp.#addRoute(r.method, r.path, handler"
+    },
+    {
+     "from": "Application and request dispatch",
+     "to": "Application and request dispatch",
+     "data": "handler of an app of another framework, mounted as a route for every method",
+     "kind": "trasforma",
+     "cite": "src/hono-base.ts:401",
+     "has": "this.#addRoute(METHOD_NAME_ALL"
+    },
+    {
+     "from": "Application and request dispatch",
+     "to": "Routers",
+     "data": "method, full path and handler",
+     "kind": "chiama",
+     "cite": "src/hono-base.ts:414",
+     "has": "this.router.add(method, path, [handler, r])"
+    }
+   ]
+  },
+  {
    "name": "Request handling on AWS Lambda",
    "area": "funzioni principali",
    "types": [
@@ -1697,7 +1802,7 @@
     {
      "from": "AWS Lambda",
      "to": "AWS Lambda adapter",
-     "data": "API Gateway, ALB or Function URL event with the Lambda context",
+     "data": "API Gateway, ALB, VPC Lattice or Function URL event with the Lambda context",
      "kind": "attiva",
      "cite": "adapters/aws-lambda/src/handler.ts:243",
      "has": "export const handle"
@@ -1717,6 +1822,22 @@
      "kind": "trasferisce",
      "cite": "adapters/aws-lambda/src/handler.ts:278",
      "has": "processor.createResult(event, res"
+    },
+    {
+     "from": "AWS Lambda adapter",
+     "to": "AWS Lambda",
+     "data": "body streamed chunk by chunk when the app is exported with streamHandle",
+     "kind": "trasferisce",
+     "cite": "adapters/aws-lambda/src/handler.ts:185",
+     "has": "await streamToNodeStream(res.body.getReader(), responseStream)"
+    },
+    {
+     "from": "AWS Lambda adapter",
+     "to": "AWS Lambda",
+     "data": "400 for an event that makes no valid request, 500 for another error in reading it",
+     "kind": "trasferisce",
+     "cite": "adapters/aws-lambda/src/handler.ts:267",
+     "has": "new Response('Invalid request', { status: 400 })"
     }
    ],
    "entries": [
@@ -1730,7 +1851,7 @@
     {
      "node": "AWS Lambda",
      "kind": "returned value",
-     "what": "the API Gateway or ALB result"
+     "what": "the API Gateway, ALB or Lattice result"
     }
    ]
   },
@@ -1813,6 +1934,14 @@
      "kind": "chiama",
      "cite": "adapters/vercel/src/handler.ts:7",
      "has": "return app.fetch(req)"
+    },
+    {
+     "from": "Vercel adapter",
+     "to": "Vercel",
+     "data": "the Response of the app",
+     "kind": "trasferisce",
+     "cite": "adapters/vercel/src/handler.ts:7",
+     "has": "return app.fetch(req)"
     }
    ],
    "entries": [
@@ -1824,7 +1953,7 @@
    ],
    "effects": [
     {
-     "node": "Application and request dispatch",
+     "node": "Vercel",
      "kind": "returned value",
      "what": "the Response Vercel sends back"
     }
@@ -1857,6 +1986,14 @@
      "kind": "chiama",
      "cite": "adapters/netlify/src/handler.ts:8",
      "has": "app.fetch(req, { context })"
+    },
+    {
+     "from": "Netlify adapter",
+     "to": "Netlify",
+     "data": "the Response of the app",
+     "kind": "trasferisce",
+     "cite": "adapters/netlify/src/handler.ts:8",
+     "has": "app.fetch(req, { context })"
     }
    ],
    "entries": [
@@ -1868,7 +2005,7 @@
    ],
    "effects": [
     {
-     "node": "Application and request dispatch",
+     "node": "Netlify",
      "kind": "returned value",
      "what": "the Response Netlify sends back"
     }
@@ -1953,6 +2090,30 @@
      "kind": "chiama",
      "cite": "src/adapter/cloudflare-pages/handler.ts:43",
      "has": "return app.fetch("
+    },
+    {
+     "from": "Built-in runtime adapters",
+     "to": "Cloudflare Pages",
+     "data": "the Response of the app",
+     "kind": "trasferisce",
+     "cite": "src/adapter/cloudflare-pages/handler.ts:43",
+     "has": "return app.fetch("
+    },
+    {
+     "from": "Cloudflare Pages",
+     "to": "Built-in runtime adapters",
+     "data": "request to a Pages middleware built by handleMiddleware(middleware)",
+     "kind": "attiva",
+     "cite": "src/adapter/cloudflare-pages/handler.ts:58",
+     "has": "export function handleMiddleware"
+    },
+    {
+     "from": "Built-in runtime adapters",
+     "to": "Cloudflare Pages",
+     "data": "next Pages Function, when the middleware calls next()",
+     "kind": "chiama",
+     "cite": "src/adapter/cloudflare-pages/handler.ts:80",
+     "has": "await executionCtx.next()"
     }
    ],
    "entries": [
@@ -1964,7 +2125,7 @@
    ],
    "effects": [
     {
-     "node": "Application and request dispatch",
+     "node": "Cloudflare Pages",
      "kind": "returned value",
      "what": "the Response Pages sends back"
     }
@@ -2039,8 +2200,8 @@
      "to": "Cloudflare Workers adapter",
      "data": "asset from the __STATIC_CONTENT KV namespace",
      "kind": "legge",
-     "cite": "adapters/cloudflare-workers/src/serve-static.ts:33",
-     "has": "c.env.__STATIC_CONTENT"
+     "cite": "adapters/cloudflare-workers/src/utils.ts:45",
+     "has": "ASSET_NAMESPACE.get(key"
     },
     {
      "from": "Static file middleware",
@@ -2075,7 +2236,8 @@
    "nodes": [
     "HTTP client",
     "Authentication middleware",
-    "JWKS endpoint"
+    "JWKS endpoint",
+    "Application and request dispatch"
    ],
    "arrows": [
     {
@@ -2093,6 +2255,22 @@
      "kind": "legge",
      "cite": "src/utils/jwt/jwt.ts:250",
      "has": "fetch(options.jwks_uri, init)"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "Authentication middleware",
+     "data": "token signature checked with the key whose kid matches",
+     "kind": "trasforma",
+     "cite": "src/utils/jwt/jwt.ts:267",
+     "has": "const matchingKey = verifyKeys.find("
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler, with the verified payload in the context",
+     "kind": "chiama",
+     "cite": "src/middleware/jwk/jwk.ts:172",
+     "has": "await next()"
     },
     {
      "from": "Authentication middleware",
@@ -2120,14 +2298,15 @@
   },
   {
    "name": "Response caching",
-   "area": "esercizio",
+   "area": "funzioni principali",
    "types": [
     "tecnico"
    ],
    "nodes": [
     "HTTP client",
     "Caching middleware",
-    "Cache Storage"
+    "Cache Storage",
+    "Application and request dispatch"
    ],
    "arrows": [
     {
@@ -2145,6 +2324,14 @@
      "kind": "legge",
      "cite": "src/middleware/cache/index.ts:301",
      "has": "cache.match(key)"
+    },
+    {
+     "from": "Caching middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler, when nothing is stored for the key",
+     "kind": "chiama",
+     "cite": "src/middleware/cache/index.ts:306",
+     "has": "await next()"
     },
     {
      "from": "Caching middleware",
@@ -2193,7 +2380,9 @@
     "Application developer",
     "Static site generator",
     "Application and request dispatch",
-    "Static site output folder"
+    "Static site output folder",
+    "Bun adapter",
+    "Deno adapter"
    ],
    "arrows": [
     {
@@ -2207,10 +2396,18 @@
     {
      "from": "Static site generator",
      "to": "Application and request dispatch",
-     "data": "GET request for every static route",
+     "data": "first request to every static route, which collects the parameters of the dynamic ones",
      "kind": "chiama",
      "cite": "src/helper/ssg/ssg.ts:247",
      "has": "app.fetch(forGetInfoURLRequest"
+    },
+    {
+     "from": "Static site generator",
+     "to": "Application and request dispatch",
+     "data": "request for every page, with the parameters filled in",
+     "kind": "chiama",
+     "cite": "src/helper/ssg/ssg.ts:270",
+     "has": "app.request(replacedUrlParam"
     },
     {
      "from": "Static site generator",
@@ -2219,6 +2416,38 @@
      "kind": "scrive",
      "cite": "src/helper/ssg/ssg.ts:336",
      "has": "fsModule.writeFile(filePath, content)"
+    },
+    {
+     "from": "Application developer",
+     "to": "Bun adapter",
+     "data": "toSSG(app, options) of @hono/bun",
+     "kind": "attiva",
+     "cite": "adapters/bun/src/ssg.ts:25",
+     "has": "export const toSSG"
+    },
+    {
+     "from": "Bun adapter",
+     "to": "Static site generator",
+     "data": "the app with the file functions of Bun",
+     "kind": "chiama",
+     "cite": "adapters/bun/src/ssg.ts:26",
+     "has": "baseToSSG(app, bunFileSystemModule"
+    },
+    {
+     "from": "Application developer",
+     "to": "Deno adapter",
+     "data": "toSSG(app, options) of @hono/deno",
+     "kind": "attiva",
+     "cite": "adapters/deno/src/ssg.ts:25",
+     "has": "export const toSSG"
+    },
+    {
+     "from": "Deno adapter",
+     "to": "Static site generator",
+     "data": "the app with the file functions of Deno",
+     "kind": "chiama",
+     "cite": "adapters/deno/src/ssg.ts:26",
+     "has": "baseToSSG(app, denoFileSystemModule"
     }
    ],
    "entries": [
@@ -2263,6 +2492,22 @@
      "kind": "chiama",
      "cite": "src/client/client.ts:141",
      "has": "(opt?.fetch || fetch)(url"
+    },
+    {
+     "from": "RPC client",
+     "to": "Application developer",
+     "data": "typed Response of the route",
+     "kind": "trasferisce",
+     "cite": "src/client/client.ts:246",
+     "has": "return req.fetch(opts.args[0], args)"
+    },
+    {
+     "from": "RPC client",
+     "to": "Application and request dispatch",
+     "data": "WebSocket opened on the route by $ws()",
+     "kind": "chiama",
+     "cite": "src/client/client.ts:225",
+     "has": "return new WebSocket(...args)"
     }
    ],
    "entries": [
@@ -2274,9 +2519,9 @@
    ],
    "effects": [
     {
-     "node": "Application and request dispatch",
+     "node": "Application developer",
      "kind": "returned value",
-     "what": "the typed Response"
+     "what": "the Response, with the type of the route"
     }
    ]
   },
@@ -2293,6 +2538,14 @@
    "arrows": [
     {
      "from": "Proxy helper",
+     "to": "Proxy helper",
+     "data": "original request without the hop-by-hop headers",
+     "kind": "trasforma",
+     "cite": "src/helper/proxy/index.ts:81",
+     "has": "headers.delete(header)"
+    },
+    {
+     "from": "Proxy helper",
      "to": "Upstream HTTP service",
      "data": "rewritten request without hop-by-hop headers",
      "kind": "chiama",
@@ -2306,6 +2559,14 @@
      "kind": "legge",
      "cite": "src/helper/proxy/index.ts:177",
      "has": "const res = await"
+    },
+    {
+     "from": "Proxy helper",
+     "to": "Proxy helper",
+     "data": "response headers without hop-by-hop and content-encoding ones",
+     "kind": "trasforma",
+     "cite": "src/helper/proxy/index.ts:192",
+     "has": "resHeaders.delete(header)"
     }
    ],
    "entries": [
@@ -2324,7 +2585,1043 @@
    ]
   },
   {
-   "name": "Continuous integration",
+   "name": "Verification of basic and bearer credentials",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Authentication middleware",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Authentication middleware",
+     "data": "Authorization header with basic credentials",
+     "kind": "attiva",
+     "cite": "src/middleware/basic-auth/index.ts:113",
+     "has": "const requestUser = auth(ctx.req.raw)"
+    },
+    {
+     "from": "HTTP client",
+     "to": "Authentication middleware",
+     "data": "Authorization header, or a configured one, with a bearer value",
+     "kind": "attiva",
+     "cite": "src/middleware/bearer-auth/index.ts:169",
+     "has": "return async function bearerAuth(c, next)"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "Authentication middleware",
+     "data": "constant-time comparison with the configured users; a verify function of the app can replace it",
+     "kind": "trasforma",
+     "cite": "src/middleware/basic-auth/index.ts:126",
+     "has": "timingSafeEqual(user.username"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler when the credentials match",
+     "kind": "chiama",
+     "cite": "src/middleware/bearer-auth/index.ts:232",
+     "has": "await next()"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "HTTP client",
+     "data": "error response when they are missing, malformed or wrong",
+     "kind": "trasferisce",
+     "cite": "src/middleware/basic-auth/index.ts:158",
+     "has": "throw new HTTPException(status, { res })"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Authentication middleware",
+     "kind": "rotta",
+     "what": "a request to a route guarded by basicAuth() or bearerAuth()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "401 or 400 with a WWW-Authenticate header, or the protected handler's response"
+    }
+   ]
+  },
+  {
+   "name": "JWT authentication with a configured key",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Authentication middleware",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Authentication middleware",
+     "data": "JWT in the Authorization header, or in a plain or signed cookie",
+     "kind": "attiva",
+     "cite": "src/middleware/jwt/jwt.ts:78",
+     "has": "return async function jwt(ctx, next)"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "Authentication middleware",
+     "data": "signature, algorithm and claims verified",
+     "kind": "trasforma",
+     "cite": "src/middleware/jwt/jwt.ts:138",
+     "has": "payload = await Jwt.verify("
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler, with the payload in the context",
+     "kind": "chiama",
+     "cite": "src/middleware/jwt/jwt.ts:161",
+     "has": "await next()"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "HTTP client",
+     "data": "401 when the token is missing or does not verify",
+     "kind": "trasferisce",
+     "cite": "src/middleware/jwt/jwt.ts:147",
+     "has": "message: 'Unauthorized'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Authentication middleware",
+     "kind": "rotta",
+     "what": "a request to a route guarded by jwt()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "401 response, or the protected handler's response with the payload in the context"
+    }
+   ]
+  },
+  {
+   "name": "Blocking of cross-site form posts",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Security middleware",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Security middleware",
+     "data": "unsafe method with a form content type, Origin and Sec-Fetch-Site headers",
+     "kind": "attiva",
+     "cite": "src/middleware/csrf/index.ts:138",
+     "has": "return async function csrf(c, next)"
+    },
+    {
+     "from": "Security middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler when the origin or the fetch site is allowed",
+     "kind": "chiama",
+     "cite": "src/middleware/csrf/index.ts:149",
+     "has": "await next()"
+    },
+    {
+     "from": "Security middleware",
+     "to": "HTTP client",
+     "data": "403 Forbidden",
+     "kind": "trasferisce",
+     "cite": "src/middleware/csrf/index.ts:146",
+     "has": "throw new HTTPException(403, { res })"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Security middleware",
+     "kind": "rotta",
+     "what": "a request that reaches csrf()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "403, or the next handler's response"
+    }
+   ]
+  },
+  {
+   "name": "CORS preflight reply",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Security middleware",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Security middleware",
+     "data": "Origin header and, for a preflight, the OPTIONS method",
+     "kind": "attiva",
+     "cite": "src/middleware/cors/index.ts:100",
+     "has": "return async function cors(c, next)"
+    },
+    {
+     "from": "Security middleware",
+     "to": "HTTP client",
+     "data": "204 No Content that ends a preflight without calling the handlers",
+     "kind": "trasferisce",
+     "cite": "src/middleware/cors/index.ts:152",
+     "has": "status: 204"
+    },
+    {
+     "from": "Security middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler for any other method",
+     "kind": "chiama",
+     "cite": "src/middleware/cors/index.ts:156",
+     "has": "await next()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Security middleware",
+     "kind": "rotta",
+     "what": "a request that reaches cors()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "204 with the allowed origin, methods and headers, or the response with the CORS headers"
+    }
+   ]
+  },
+  {
+   "name": "Refusal of a request by IP address",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Security middleware",
+    "Application and request dispatch"
+   ],
+   "entries": [
+    {
+     "node": "Security middleware",
+     "kind": "rotta",
+     "what": "a request that reaches ipRestriction()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "403, or the next handler's response"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Security middleware",
+     "data": "request with the client's address",
+     "kind": "attiva",
+     "cite": "src/middleware/ip-restriction/index.ts:238",
+     "has": "return async function ipRestriction(c, next)"
+    },
+    {
+     "from": "Security middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler, when the address is in the allow list",
+     "kind": "chiama",
+     "cite": "src/middleware/ip-restriction/index.ts:257",
+     "has": "return await next()"
+    },
+    {
+     "from": "Security middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler, when there is no allow list and the address is not denied",
+     "kind": "chiama",
+     "cite": "src/middleware/ip-restriction/index.ts:271",
+     "has": "return await next()"
+    },
+    {
+     "from": "Security middleware",
+     "to": "HTTP client",
+     "data": "403 Forbidden, or the response of onError",
+     "kind": "trasferisce",
+     "cite": "src/middleware/ip-restriction/index.ts:233",
+     "has": "c.text('Forbidden'"
+    }
+   ]
+  },
+  {
+   "name": "Refusal of an oversized request body",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Security middleware",
+    "Application and request dispatch"
+   ],
+   "entries": [
+    {
+     "node": "Security middleware",
+     "kind": "rotta",
+     "what": "a request that reaches bodyLimit()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "413, or the next handler's response"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Security middleware",
+     "data": "request with a body",
+     "kind": "attiva",
+     "cite": "src/middleware/body-limit/index.ts:61",
+     "has": "return async function bodyLimit(c, next)"
+    },
+    {
+     "from": "Security middleware",
+     "to": "Security middleware",
+     "data": "body without a trusted length read up to the limit into a new Request",
+     "kind": "trasforma",
+     "cite": "src/middleware/body-limit/index.ts:103",
+     "has": "c.req.raw = new Request(c.req.raw"
+    },
+    {
+     "from": "Security middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler, when the body is within the limit",
+     "kind": "chiama",
+     "cite": "src/middleware/body-limit/index.ts:105",
+     "has": "return next()"
+    },
+    {
+     "from": "Security middleware",
+     "to": "HTTP client",
+     "data": "413 Payload Too Large, or the response of onError",
+     "kind": "trasferisce",
+     "cite": "src/middleware/body-limit/index.ts:57",
+     "has": "throw new HTTPException(413, { res })"
+    }
+   ]
+  },
+  {
+   "name": "Timeout of a slow handler",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Request and response middleware",
+    "Application and request dispatch"
+   ],
+   "entries": [
+    {
+     "node": "Request and response middleware",
+     "kind": "rotta",
+     "what": "a request that reaches timeout()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "504, or the handler's response when it is ready in time"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Request and response middleware",
+     "data": "request to a route with a time limit",
+     "kind": "attiva",
+     "cite": "src/middleware/timeout/index.ts:42",
+     "has": "return async function timeout(context, next)"
+    },
+    {
+     "from": "Request and response middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler, in a race with the timer",
+     "kind": "chiama",
+     "cite": "src/middleware/timeout/index.ts:51",
+     "has": "Promise.race([next(), timeoutPromise])"
+    },
+    {
+     "from": "Request and response middleware",
+     "to": "HTTP client",
+     "data": "504 Gateway Timeout, or the exception the app gives",
+     "kind": "trasferisce",
+     "cite": "src/middleware/timeout/index.ts:12",
+     "has": "new HTTPException(504"
+    }
+   ]
+  },
+  {
+   "name": "Response compression",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Request and response middleware",
+    "Application and request dispatch"
+   ],
+   "entries": [
+    {
+     "node": "Request and response middleware",
+     "kind": "rotta",
+     "what": "a request that reaches compress()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "the response body in the encoding the client accepts"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Request and response middleware",
+     "data": "request with its Accept-Encoding header",
+     "kind": "attiva",
+     "cite": "src/middleware/compress/index.ts:88",
+     "has": "return async function compress(ctx, next)"
+    },
+    {
+     "from": "Request and response middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler",
+     "kind": "chiama",
+     "cite": "src/middleware/compress/index.ts:89",
+     "has": "await next()"
+    },
+    {
+     "from": "Request and response middleware",
+     "to": "Request and response middleware",
+     "data": "compressed body, when the type and the size of the response allow it",
+     "kind": "trasforma",
+     "cite": "src/middleware/compress/index.ts:127",
+     "has": "new CompressionStream(encoding)"
+    },
+    {
+     "from": "Request and response middleware",
+     "to": "HTTP client",
+     "data": "compressed response with Content-Encoding and Vary",
+     "kind": "trasferisce",
+     "cite": "src/middleware/compress/index.ts:129",
+     "has": "headers.set('Content-Encoding', encoding)"
+    }
+   ]
+  },
+  {
+   "name": "Conditional response with an ETag",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Caching middleware",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Caching middleware",
+     "data": "GET, HEAD or QUERY request, with If-None-Match when the client holds a copy",
+     "kind": "attiva",
+     "cite": "src/middleware/etag/index.ts:86",
+     "has": "c.req.header('If-None-Match')"
+    },
+    {
+     "from": "Caching middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler",
+     "kind": "chiama",
+     "cite": "src/middleware/etag/index.ts:88",
+     "has": "await next()"
+    },
+    {
+     "from": "Caching middleware",
+     "to": "Caching middleware",
+     "data": "digest of the response body, unless the handler set an ETag",
+     "kind": "trasforma",
+     "cite": "src/middleware/etag/index.ts:104",
+     "has": "const hash = await generateDigest("
+    },
+    {
+     "from": "Caching middleware",
+     "to": "HTTP client",
+     "data": "304 Not Modified when the tag matches",
+     "kind": "trasferisce",
+     "cite": "src/middleware/etag/index.ts:120",
+     "has": "status: 304"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Caching middleware",
+     "kind": "rotta",
+     "what": "a request that reaches etag()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "304 without a body, or the full response with its ETag"
+    }
+   ]
+  },
+  {
+   "name": "Validation of request input",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Validator",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Validator",
+     "data": "json, form, query, param, header or cookie input",
+     "kind": "attiva",
+     "cite": "src/validator/validator.ts:89",
+     "has": "return async (c, next) => {"
+    },
+    {
+     "from": "Validator",
+     "to": "Validator",
+     "data": "input passed through the validation function of the app",
+     "kind": "trasforma",
+     "cite": "src/validator/validator.ts:163",
+     "has": "await validationFunc("
+    },
+    {
+     "from": "Validator",
+     "to": "Application and request dispatch",
+     "data": "next handler, with the validated data on the request",
+     "kind": "chiama",
+     "cite": "src/validator/validator.ts:171",
+     "has": "await next()"
+    },
+    {
+     "from": "Validator",
+     "to": "HTTP client",
+     "data": "400 for malformed JSON or form data",
+     "kind": "trasferisce",
+     "cite": "src/validator/validator.ts:102",
+     "has": "'Malformed JSON in request body'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Validator",
+     "kind": "rotta",
+     "what": "a request to a route with validator(target, fn)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "400 or the response of the validation function, or the handler's response"
+    }
+   ]
+  },
+  {
+   "name": "WebSocket connection on Bun, Deno and Cloudflare Workers",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Streaming and WebSocket helpers",
+    "Bun adapter",
+    "Deno adapter",
+    "Cloudflare Workers adapter"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Streaming and WebSocket helpers",
+     "data": "HTTP upgrade request to a route with upgradeWebSocket()",
+     "kind": "attiva",
+     "cite": "src/helper/websocket/index.ts:131",
+     "has": "return async function upgradeWebSocket(c, next)"
+    },
+    {
+     "from": "Streaming and WebSocket helpers",
+     "to": "Bun adapter",
+     "data": "context and the event handlers of the app",
+     "kind": "chiama",
+     "cite": "src/helper/websocket/index.ts:133",
+     "has": "const result = await handler(c, events, options as U)"
+    },
+    {
+     "from": "Streaming and WebSocket helpers",
+     "to": "Deno adapter",
+     "data": "context and the event handlers of the app",
+     "kind": "chiama",
+     "cite": "src/helper/websocket/index.ts:133",
+     "has": "const result = await handler(c, events, options as U)"
+    },
+    {
+     "from": "Streaming and WebSocket helpers",
+     "to": "Cloudflare Workers adapter",
+     "data": "context and the event handlers of the app",
+     "kind": "chiama",
+     "cite": "src/helper/websocket/index.ts:133",
+     "has": "const result = await handler(c, events, options as U)"
+    },
+    {
+     "from": "Bun adapter",
+     "to": "HTTP client",
+     "data": "upgraded connection from Bun.serve",
+     "kind": "trasferisce",
+     "cite": "adapters/bun/src/websocket.ts:81",
+     "has": "server.upgrade<BunWebSocketData>(c.req.raw"
+    },
+    {
+     "from": "Deno adapter",
+     "to": "HTTP client",
+     "data": "upgrade response with the negotiated subprotocol",
+     "kind": "trasferisce",
+     "cite": "adapters/deno/src/websocket.ts:15",
+     "has": "Deno.upgradeWebSocket(c.req.raw"
+    },
+    {
+     "from": "Cloudflare Workers adapter",
+     "to": "HTTP client",
+     "data": "101 response with the client end of a WebSocketPair",
+     "kind": "trasferisce",
+     "cite": "adapters/cloudflare-workers/src/websocket.ts:49",
+     "has": "status: 101"
+    },
+    {
+     "from": "HTTP client",
+     "to": "Bun adapter",
+     "data": "messages passed to onMessage",
+     "kind": "invia",
+     "cite": "adapters/bun/src/websocket.ts:117",
+     "has": "message(ws, message) {"
+    },
+    {
+     "from": "HTTP client",
+     "to": "Deno adapter",
+     "data": "messages passed to onMessage",
+     "kind": "invia",
+     "cite": "adapters/deno/src/websocket.ts:33",
+     "has": "socket.onmessage ="
+    },
+    {
+     "from": "HTTP client",
+     "to": "Cloudflare Workers adapter",
+     "data": "messages passed to onMessage",
+     "kind": "invia",
+     "cite": "adapters/cloudflare-workers/src/websocket.ts:40",
+     "has": "server.addEventListener('message'"
+    },
+    {
+     "from": "Bun adapter",
+     "to": "HTTP client",
+     "data": "messages the app sends through the WSContext",
+     "kind": "invia",
+     "cite": "adapters/bun/src/websocket.ts:56",
+     "has": "ws.send(source, options?.compress)"
+    },
+    {
+     "from": "Deno adapter",
+     "to": "HTTP client",
+     "data": "messages the app sends through the WSContext",
+     "kind": "invia",
+     "cite": "adapters/deno/src/websocket.ts:30",
+     "has": "socket.send(source)"
+    },
+    {
+     "from": "Cloudflare Workers adapter",
+     "to": "HTTP client",
+     "data": "messages the app sends through the WSContext",
+     "kind": "invia",
+     "cite": "adapters/cloudflare-workers/src/websocket.ts:31",
+     "has": "server.send(source)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Streaming and WebSocket helpers",
+     "kind": "rotta",
+     "what": "an upgrade request to a WebSocket route"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "an open connection that exchanges messages, or the next handler when the upgrade is not possible"
+    }
+   ]
+  },
+  {
+   "name": "Server-Sent Events stream",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Streaming and WebSocket helpers"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Streaming and WebSocket helpers",
+     "data": "request whose handler calls streamSSE(c, callback)",
+     "kind": "attiva",
+     "cite": "src/helper/streaming/sse.ts:73",
+     "has": "export const streamSSE = ("
+    },
+    {
+     "from": "Streaming and WebSocket helpers",
+     "to": "HTTP client",
+     "data": "streaming response with the event-stream headers",
+     "kind": "trasferisce",
+     "cite": "src/helper/streaming/sse.ts:100",
+     "has": "return c.newResponse(stream.responseReadable)"
+    },
+    {
+     "from": "Streaming and WebSocket helpers",
+     "to": "HTTP client",
+     "data": "events with data, event name, id and retry",
+     "kind": "invia",
+     "cite": "src/helper/streaming/sse.ts:44",
+     "has": "await this.write(sseData)"
+    },
+    {
+     "from": "Streaming and WebSocket helpers",
+     "to": "HTTP client",
+     "data": "error event when the callback throws and an error handler is given",
+     "kind": "invia",
+     "cite": "src/helper/streaming/sse.ts:60",
+     "has": "event: 'error'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Streaming and WebSocket helpers",
+     "kind": "rotta",
+     "what": "a route handler that calls streamSSE()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "a text/event-stream response that stays open until the callback ends"
+    }
+   ]
+  },
+  {
+   "name": "JSX page rendering on the server",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Request and response middleware",
+    "Application and request dispatch",
+    "Server JSX rendering"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Request and response middleware",
+     "data": "request for a page",
+     "kind": "attiva",
+     "cite": "src/middleware/jsx-renderer/index.ts:118",
+     "has": "function jsxRenderer(c, next) {"
+    },
+    {
+     "from": "Request and response middleware",
+     "to": "Application and request dispatch",
+     "data": "next handler, after setting the layout and the renderer on the context",
+     "kind": "chiama",
+     "cite": "src/middleware/jsx-renderer/index.ts:126",
+     "has": "return next()"
+    },
+    {
+     "from": "Application and request dispatch",
+     "to": "Request and response middleware",
+     "data": "c.render(content) of the handler",
+     "kind": "chiama",
+     "cite": "src/context.ts:450",
+     "has": "return this.#renderer(...args)"
+    },
+    {
+     "from": "Request and response middleware",
+     "to": "Server JSX rendering",
+     "data": "page inside its layout, streamed when the stream option is set",
+     "kind": "chiama",
+     "cite": "src/middleware/jsx-renderer/index.ts:74",
+     "has": "renderToReadableStream(body)"
+    },
+    {
+     "from": "Server JSX rendering",
+     "to": "HTTP client",
+     "data": "HTML chunks: first the page, then the content that Suspense was waiting for",
+     "kind": "trasferisce",
+     "cite": "src/jsx/streaming.ts:204",
+     "has": "controller.enqueue(textEncoder.encode(res))"
+    },
+    {
+     "from": "Request and response middleware",
+     "to": "HTTP client",
+     "data": "whole HTML response without the stream option",
+     "kind": "trasferisce",
+     "cite": "src/middleware/jsx-renderer/index.ts:76",
+     "has": "return c.html(body)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Request and response middleware",
+     "kind": "rotta",
+     "what": "a request to a route under jsxRenderer()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "the HTML page, whole or streamed"
+    }
+   ]
+  },
+  {
+   "name": "Rendering and updating of a client-side component",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Application developer",
+    "Client DOM runtime",
+    "Browser"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Client DOM runtime",
+     "data": "component and container element",
+     "kind": "attiva",
+     "cite": "src/jsx/dom/client.ts:38",
+     "has": "render(jsxNode: unknown) {"
+    },
+    {
+     "from": "Client DOM runtime",
+     "to": "Browser",
+     "data": "DOM nodes of the component tree",
+     "kind": "scrive",
+     "cite": "src/jsx/dom/render.ts:858",
+     "has": "container.replaceChildren(fragment)"
+    },
+    {
+     "from": "Browser",
+     "to": "Client DOM runtime",
+     "data": "DOM events the component listens to",
+     "kind": "attiva",
+     "cite": "src/jsx/dom/render.ts:184",
+     "has": "container.addEventListener("
+    },
+    {
+     "from": "Client DOM runtime",
+     "to": "Client DOM runtime",
+     "data": "state change of a hook that builds the component again",
+     "kind": "trasforma",
+     "cite": "src/jsx/hooks/index.ts:238",
+     "has": "update([0, false, localUpdateHook as UpdateHook], node)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Client DOM runtime",
+     "kind": "comando",
+     "what": "page script that calls render() or createRoot().render()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "the DOM of the container shows the components"
+    }
+   ]
+  },
+  {
+   "name": "Test of an application without a server",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "Request and development helpers",
+    "RPC client",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Request and development helpers",
+     "data": "app, environment and execution context",
+     "kind": "attiva",
+     "cite": "src/helper/testing/index.ts:17",
+     "has": "export const testClient ="
+    },
+    {
+     "from": "Request and development helpers",
+     "to": "RPC client",
+     "data": "typed client with a fetch of its own",
+     "kind": "chiama",
+     "cite": "src/helper/testing/index.ts:27",
+     "has": "return hc<typeof app"
+    },
+    {
+     "from": "RPC client",
+     "to": "Request and development helpers",
+     "data": "request of the typed call",
+     "kind": "chiama",
+     "cite": "src/client/client.ts:141",
+     "has": "(opt?.fetch || fetch)(url"
+    },
+    {
+     "from": "Request and development helpers",
+     "to": "Application and request dispatch",
+     "data": "the request run in memory",
+     "kind": "chiama",
+     "cite": "src/helper/testing/index.ts:24",
+     "has": "return app.request(input, init, Env, executionCtx)"
+    },
+    {
+     "from": "RPC client",
+     "to": "Application developer",
+     "data": "the Response of the app",
+     "kind": "trasferisce",
+     "cite": "src/client/client.ts:141",
+     "has": "(opt?.fetch || fetch)(url"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Request and development helpers",
+     "kind": "comando",
+     "what": "test code that calls testClient(app)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application developer",
+     "kind": "returned value",
+     "what": "the typed Response to assert on"
+    }
+   ]
+  },
+  {
+   "name": "Static asset serving on Cloudflare Pages",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Built-in runtime adapters",
+    "Cloudflare Pages"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Built-in runtime adapters",
+     "data": "request for a file",
+     "kind": "attiva",
+     "cite": "src/adapter/cloudflare-pages/handler.ts:124",
+     "has": "export const serveStatic ="
+    },
+    {
+     "from": "Built-in runtime adapters",
+     "to": "Cloudflare Pages",
+     "data": "the same request through the ASSETS binding",
+     "kind": "chiama",
+     "cite": "src/adapter/cloudflare-pages/handler.ts:127",
+     "has": "env.ASSETS.fetch(c.req.raw)"
+    },
+    {
+     "from": "Built-in runtime adapters",
+     "to": "HTTP client",
+     "data": "the asset, or not found on a 404",
+     "kind": "trasferisce",
+     "cite": "src/adapter/cloudflare-pages/handler.ts:129",
+     "has": "return c.notFound()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Built-in runtime adapters",
+     "kind": "rotta",
+     "what": "a request that reaches serveStatic() of hono/cloudflare-pages"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "the asset, or the not-found response"
+    }
+   ]
+  },
+  {
+   "name": "Checks of a commit on every runtime",
    "area": "esercizio",
    "types": [
     "devops"
@@ -2443,6 +3740,7 @@
    ],
    "nodes": [
     "Maintainer",
+    "GitHub",
     "Github Actions",
     "CI workflows",
     "Package build",
@@ -2452,8 +3750,16 @@
    "arrows": [
     {
      "from": "Maintainer",
+     "to": "GitHub",
+     "data": "version commit and v* tag pushed by np, which leaves the publication to the workflow",
+     "kind": "trasferisce",
+     "cite": "package.json:34",
+     "has": "np --no-publish"
+    },
+    {
+     "from": "GitHub",
      "to": "Github Actions",
-     "data": "v* tag",
+     "data": "push of a v* tag",
      "kind": "attiva",
      "cite": ".github/workflows/release.yml:6",
      "has": "- 'v*'"
@@ -2583,6 +3889,14 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/release.yml:113",
      "has": "deno publish --allow-dirty"
+    },
+    {
+     "from": "Maintainer",
+     "to": "npm registry",
+     "data": "approval with 2FA that makes the staged version public",
+     "kind": "attiva",
+     "cite": "docs/MAINTAINING.md:43",
+     "has": "Approve the staged version on npm (2FA)"
     }
    ],
    "entries": [
@@ -2721,6 +4035,38 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/perf.yml:97",
      "has": "createComment"
+    },
+    {
+     "from": "GitHub",
+     "to": "CI workflows",
+     "data": "bombardier binary from the releases of its repository",
+     "kind": "legge",
+     "cite": ".github/workflows/perf.yml:60",
+     "has": "wget -O bombardier"
+    },
+    {
+     "from": "GitHub",
+     "to": "HTTP server benchmark",
+     "data": "baseline ref fetched from origin",
+     "kind": "legge",
+     "cite": "benchmarks/http-server/benchmark.ts:103",
+     "has": "runCommand('git fetch origin'"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "metrics of the main branch, kept as an artifact, that octocov compares with",
+     "kind": "legge",
+     "cite": "perf-measures/.octocov.consolidated.perf-measures.yml:11",
+     "has": "artifact://${GITHUB_REPOSITORY}"
+    },
+    {
+     "from": "CI workflows",
+     "to": "GitHub",
+     "data": "octocov comment with the type-check and bundle-size metrics",
+     "kind": "trasferisce",
+     "cite": ".github/actions/perf-measures/action.yml:53",
+     "has": "k1LoW/octocov-action"
     }
    ],
    "entries": [
@@ -2734,7 +4080,7 @@
     {
      "node": "GitHub",
      "kind": "state change",
-     "what": "a comment with the HTTP benchmark results"
+     "what": "a comment with the HTTP benchmark results and one with the type-check and bundle-size metrics"
     }
    ]
   },
@@ -2791,7 +4137,8 @@
    "nodes": [
     "Github Actions",
     "CI workflows",
-    "GitHub"
+    "GitHub",
+    "autofix.ci"
    ],
    "arrows": [
     {
@@ -2804,11 +4151,19 @@
     },
     {
      "from": "CI workflows",
-     "to": "GitHub",
-     "data": "commit with the lint and format fixes of pnpm run check:fix",
-     "kind": "scrive",
+     "to": "autofix.ci",
+     "data": "files changed by the lint and format fixes of pnpm run check:fix",
+     "kind": "trasferisce",
      "cite": ".github/workflows/autofix.yml:35",
      "has": "autofix-ci/action"
+    },
+    {
+     "from": "autofix.ci",
+     "to": "GitHub",
+     "data": "fix commit on the branch",
+     "kind": "scrive",
+     "cite": ".github/workflows/autofix.yml:37",
+     "has": "commit-message: 'ci: apply automated fixes'"
     }
    ],
    "entries": [
@@ -2836,7 +4191,12 @@
     "AWS Lambda adapter",
     "Built-in runtime adapters",
     "Bun adapter",
-    "Cloudflare Workers adapter"
+    "Cloudflare Workers adapter",
+    "Deno adapter",
+    "Lambda@Edge adapter",
+    "Netlify adapter",
+    "Service Worker adapter",
+    "Vercel adapter"
    ],
    "arrows": [
     {
@@ -2862,6 +4222,46 @@
      "kind": "stessa informazione",
      "cite": "src/adapter/cloudflare-workers/serve-static.ts:24",
      "has": "export const serveStatic"
+    },
+    {
+     "from": "Deno adapter",
+     "to": "Built-in runtime adapters",
+     "data": "Deno static file serving code",
+     "kind": "stessa informazione",
+     "cite": "src/adapter/deno/serve-static.ts:11",
+     "has": "export const serveStatic"
+    },
+    {
+     "from": "Lambda@Edge adapter",
+     "to": "Built-in runtime adapters",
+     "data": "Lambda@Edge handler code",
+     "kind": "stessa informazione",
+     "cite": "src/adapter/lambda-edge/handler.ts:133",
+     "has": "export const handle"
+    },
+    {
+     "from": "Netlify adapter",
+     "to": "Built-in runtime adapters",
+     "data": "Netlify handler code",
+     "kind": "stessa informazione",
+     "cite": "src/adapter/netlify/handler.ts:7",
+     "has": "export const handle"
+    },
+    {
+     "from": "Service Worker adapter",
+     "to": "Built-in runtime adapters",
+     "data": "Service Worker handler code",
+     "kind": "stessa informazione",
+     "cite": "src/adapter/service-worker/handler.ts:22",
+     "has": "export const handle"
+    },
+    {
+     "from": "Vercel adapter",
+     "to": "Built-in runtime adapters",
+     "data": "Vercel handler code",
+     "kind": "stessa informazione",
+     "cite": "src/adapter/vercel/handler.ts:7",
+     "has": "export const handle"
     }
    ],
    "entries": [
@@ -2876,6 +4276,275 @@
      "node": "Built-in runtime adapters",
      "kind": "state change",
      "what": "the deprecated copy that must follow the change"
+    }
+   ]
+  },
+  {
+   "name": "Performance baseline of the main branch",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI workflows",
+    "Performance measures"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "job Type & Bundle size Check on Main",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:211",
+     "has": "github.ref == 'refs/heads/main'"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Performance measures",
+     "data": "type-check and bundle-size measurement",
+     "kind": "attiva",
+     "cite": ".github/actions/perf-measures/action.yml:48",
+     "has": "bun perf-measures/bundle-check/scripts/check-bundle-size.ts"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Github Actions",
+     "data": "octocov report stored as an artifact of the repository",
+     "kind": "scrive",
+     "cite": "perf-measures/.octocov.consolidated.perf-measures.main.yml:11",
+     "has": "artifact://${GITHUB_REPOSITORY}"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI workflows",
+     "kind": "evento del repository",
+     "what": "push to main"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "kind": "state change",
+     "what": "the metrics octocov compares pull requests with"
+    }
+   ]
+  },
+  {
+   "name": "Comparison of app.fetch speed between two versions",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Fetch benchmark",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Fetch benchmark",
+     "data": "git ref to compare with, main by default",
+     "kind": "attiva",
+     "cite": "benchmarks/fetch/compare.sh:13",
+     "has": "REF=${1:-main}"
+    },
+    {
+     "from": "Fetch benchmark",
+     "to": "Application and request dispatch",
+     "data": "requests on the app built from each source tree, in a new process every round",
+     "kind": "chiama",
+     "cite": "benchmarks/fetch/bench.mts:61",
+     "has": "app.fetch(ping)"
+    },
+    {
+     "from": "Fetch benchmark",
+     "to": "Maintainer",
+     "data": "summary of the rounds",
+     "kind": "trasferisce",
+     "cite": "benchmarks/fetch/compare.sh:44",
+     "has": "$RUNTIME ./summarize.mts \"$RESULTS\" \"$REF\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Fetch benchmark",
+     "kind": "comando",
+     "what": "./compare.sh [ref] in benchmarks/fetch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Maintainer",
+     "kind": "returned value",
+     "what": "median times of each case for the working tree and the ref"
+    }
+   ]
+  },
+  {
+   "name": "Comparison of the routers with other libraries",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Router benchmarks",
+    "Routers"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Router benchmarks",
+     "data": "bench:node",
+     "kind": "attiva",
+     "cite": "benchmarks/routers/package.json:3",
+     "has": "\"bench:node\""
+    },
+    {
+     "from": "Router benchmarks",
+     "to": "Routers",
+     "data": "method and path to match",
+     "kind": "chiama",
+     "cite": "benchmarks/routers/src/hono.mts:15",
+     "has": "router.match(route.method, route.path)"
+    },
+    {
+     "from": "Router benchmarks",
+     "to": "Maintainer",
+     "data": "timings printed by mitata",
+     "kind": "trasferisce",
+     "cite": "benchmarks/routers/src/bench.mts:93",
+     "has": "await run("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Router benchmarks",
+     "kind": "comando",
+     "what": "bench:node or bench:bun in benchmarks/routers, deno run in benchmarks/routers-deno"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Maintainer",
+     "kind": "returned value",
+     "what": "match times of each router"
+    }
+   ]
+  },
+  {
+   "name": "Comparison of JSX rendering with other libraries",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Maintainer",
+    "JSX benchmarks",
+    "Server JSX rendering",
+    "Client DOM runtime"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "JSX benchmarks",
+     "data": "bench:bun",
+     "kind": "attiva",
+     "cite": "benchmarks/jsx/package.json:7",
+     "has": "\"bench:bun\""
+    },
+    {
+     "from": "JSX benchmarks",
+     "to": "Server JSX rendering",
+     "data": "the same page rendered to a string",
+     "kind": "chiama",
+     "cite": "benchmarks/jsx/src/hono.ts:4",
+     "has": "buildPage({ jsx, Fragment })().toString()"
+    },
+    {
+     "from": "JSX benchmarks",
+     "to": "Client DOM runtime",
+     "data": "lists reordered with build()",
+     "kind": "chiama",
+     "cite": "benchmarks/jsx-dom/benchmark.ts:35",
+     "has": "const parent = buildNode("
+    },
+    {
+     "from": "JSX benchmarks",
+     "to": "Maintainer",
+     "data": "fastest library",
+     "kind": "trasferisce",
+     "cite": "benchmarks/jsx/src/benchmark.ts:35",
+     "has": "Fastest is"
+    }
+   ],
+   "entries": [
+    {
+     "node": "JSX benchmarks",
+     "kind": "comando",
+     "what": "bench:node or bench:bun in benchmarks/jsx; bun benchmarks/jsx-dom/benchmark.ts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Maintainer",
+     "kind": "returned value",
+     "what": "rendering times of each library, and build times of the DOM runtime"
+    }
+   ]
+  },
+  {
+   "name": "Comparison of query string parsing with other libraries",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Query parameter benchmark",
+    "Shared utilities"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Query parameter benchmark",
+     "data": "bench:node",
+     "kind": "attiva",
+     "cite": "benchmarks/query-param/package.json:3",
+     "has": "\"bench:node\""
+    },
+    {
+     "from": "Query parameter benchmark",
+     "to": "Shared utilities",
+     "data": "URL and key to read",
+     "kind": "chiama",
+     "cite": "benchmarks/query-param/src/hono.mts:4",
+     "has": "return getQueryParam(url, key)"
+    },
+    {
+     "from": "Query parameter benchmark",
+     "to": "Maintainer",
+     "data": "timings printed by mitata",
+     "kind": "trasferisce",
+     "cite": "benchmarks/query-param/src/bench.mts:56",
+     "has": "run()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Query parameter benchmark",
+     "kind": "comando",
+     "what": "bench:node or bench:bun in benchmarks/query-param"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Maintainer",
+     "kind": "returned value",
+     "what": "parsing times of each library"
     }
    ]
   }
@@ -3022,8 +4691,8 @@
    "why": "Documentation, images, issue templates, editor settings and git settings."
   },
   {
-   "what": "No flow follows WebSocket upgrades, Server-Sent Events, the validator, cookies or the other middleware one by one.",
-   "why": "They are library functions an application composes; the map draws one flow per entry a person names and keeps the rest as nodes."
+   "what": "No flow follows the raw and text streaming helpers, cookies, content negotiation, connection info, CSS-in-JS, the factory, secure headers, or the general middleware one by one (logger, request id, timing, language detection, the mount() middleware, method override and method not allowed, pretty JSON, trailing slashes, powered-by, combine, context storage).",
+   "why": "They are library functions an application composes: each one adds a header, a value of the context or a single check to the request dispatch flow, which passes through them."
   },
   {
    "what": "The application built with Hono is not a node of its own; Application developer and HTTP client stand for it.",
@@ -3046,8 +4715,16 @@
    "why": "Missing folder; no node."
   },
   {
-   "what": "The octocov, autofix.ci and bombardier tools of the workflows are not external nodes.",
-   "why": "Actions and tools that run inside Github Actions; the map keeps the services the project publishes or reports to."
+   "what": "The octocov and bombardier tools of the workflows are not external nodes.",
+   "why": "They run inside Github Actions: octocov writes on GitHub and keeps its data in the artifacts of the repository (perf-measures/.octocov.consolidated.perf-measures.main.yml), bombardier is a binary downloaded from GitHub (.github/workflows/perf.yml:60)."
+  },
+  {
+   "what": "Benchmark utilities is in no flow.",
+   "why": "benchmarks/utils/package.json declares no script and no document says how to run src/get-path.ts and src/loop.js; the two files do not import Hono."
+  },
+  {
+   "what": "The approval of a staged version of hono itself has no arrow in Release of the hono package.",
+   "why": "docs/MAINTAINING.md:43 describes the approval on npm only for the adapters; .github/workflows/release.yml:41 stages hono the same way, but no file says who approves it."
   }
  ]
 }

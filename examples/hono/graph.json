@@ -57,6 +57,11 @@
           "tool": "node",
           "version": "24.x",
           "declared_in": ".github/workflows/ci.yml:168"
+        },
+        {
+          "tool": "npm",
+          "version": "11.17.0",
+          "declared_in": ".github/workflows/release.yml:38"
         }
       ],
       "technologies": [
@@ -102,6 +107,11 @@
           "tool": "node",
           "version": ">=16.9.0",
           "declared_in": "adapters/aws-lambda/package.json:32"
+        },
+        {
+          "tool": "pnpm",
+          "version": "12.6.0",
+          "declared_in": ".tool-versions:4"
         }
       ],
       "technologies": [
@@ -132,6 +142,16 @@
           "tool": "node",
           "version": ">=16.9.0",
           "declared_in": "adapters/bun/package.json:32"
+        },
+        {
+          "tool": "bun",
+          "version": "1.2.19",
+          "declared_in": ".tool-versions:2"
+        },
+        {
+          "tool": "pnpm",
+          "version": "12.6.0",
+          "declared_in": ".tool-versions:4"
         }
       ],
       "technologies": [
@@ -163,6 +183,11 @@
           "tool": "node",
           "version": ">=16.9.0",
           "declared_in": "adapters/cloudflare-workers/package.json:32"
+        },
+        {
+          "tool": "pnpm",
+          "version": "12.6.0",
+          "declared_in": ".tool-versions:4"
         }
       ],
       "technologies": [
@@ -196,6 +221,16 @@
           "tool": "node",
           "version": ">=16.9.0",
           "declared_in": "adapters/deno/package.json:33"
+        },
+        {
+          "tool": "deno",
+          "version": "2.4.5",
+          "declared_in": ".tool-versions:3"
+        },
+        {
+          "tool": "pnpm",
+          "version": "12.6.0",
+          "declared_in": ".tool-versions:4"
         }
       ],
       "technologies": [
@@ -228,6 +263,11 @@
           "tool": "node",
           "version": ">=16.9.0",
           "declared_in": "adapters/lambda-edge/package.json:32"
+        },
+        {
+          "tool": "pnpm",
+          "version": "12.6.0",
+          "declared_in": ".tool-versions:4"
         }
       ],
       "technologies": [
@@ -259,6 +299,11 @@
           "tool": "node",
           "version": ">=16.9.0",
           "declared_in": "adapters/netlify/package.json:32"
+        },
+        {
+          "tool": "pnpm",
+          "version": "12.6.0",
+          "declared_in": ".tool-versions:4"
         }
       ],
       "technologies": [
@@ -290,6 +335,11 @@
           "tool": "node",
           "version": ">=16.9.0",
           "declared_in": "adapters/service-worker/package.json:32"
+        },
+        {
+          "tool": "pnpm",
+          "version": "12.6.0",
+          "declared_in": ".tool-versions:4"
         }
       ],
       "technologies": [
@@ -320,6 +370,11 @@
           "tool": "node",
           "version": ">=16.9.0",
           "declared_in": "adapters/vercel/package.json:32"
+        },
+        {
+          "tool": "pnpm",
+          "version": "12.6.0",
+          "declared_in": ".tool-versions:4"
         }
       ],
       "technologies": [
@@ -490,7 +545,13 @@
       "languages": [
         "typescript"
       ],
-      "toolchains": [],
+      "toolchains": [
+        {
+          "tool": "deno",
+          "version": "2.4.5",
+          "declared_in": ".tool-versions:3"
+        }
+      ],
       "technologies": [
         "deno",
         "mitata",
@@ -498,8 +559,7 @@
         "koa-router",
         "koa-tree-router",
         "@medley/router",
-        "trek-router",
-        "unpkg"
+        "trek-router"
       ],
       "runnable": false,
       "description": "Deno benchmark comparing Hono's routers with other router libraries.",
@@ -518,7 +578,18 @@
         "javascript",
         "shell"
       ],
-      "toolchains": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "24.21.0",
+          "declared_in": ".tool-versions:1"
+        },
+        {
+          "tool": "bun",
+          "version": "1.2.19",
+          "declared_in": ".tool-versions:2"
+        }
+      ],
       "technologies": [
         "mitata",
         "bun",
@@ -526,7 +597,7 @@
         "git-worktree"
       ],
       "runnable": false,
-      "description": "Benchmark of Hono's fetch handling on Bun and Node.js across git worktrees.",
+      "description": "In-process benchmark of app.fetch on Bun and Node.js; compare.sh compares the working tree with a git ref checked out in a temporary worktree.",
       "category": "support",
       "kind": "benchmark",
       "surfaces": []
@@ -541,8 +612,20 @@
         "typescript",
         "tsx"
       ],
-      "toolchains": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "24.21.0",
+          "declared_in": ".tool-versions:1"
+        },
+        {
+          "tool": "bun",
+          "version": "1.2.19",
+          "declared_in": ".tool-versions:2"
+        }
+      ],
       "technologies": [
+        "node-html-parser",
         "benchmark",
         "esbuild",
         "react",
@@ -568,7 +651,18 @@
       "languages": [
         "typescript"
       ],
-      "toolchains": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "24.21.0",
+          "declared_in": ".tool-versions:1"
+        },
+        {
+          "tool": "bun",
+          "version": "1.2.19",
+          "declared_in": ".tool-versions:2"
+        }
+      ],
       "technologies": [
         "mitata",
         "tsx",
@@ -590,7 +684,18 @@
       "languages": [
         "typescript"
       ],
-      "toolchains": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "24.21.0",
+          "declared_in": ".tool-versions:1"
+        },
+        {
+          "tool": "bun",
+          "version": "1.2.19",
+          "declared_in": ".tool-versions:2"
+        }
+      ],
       "technologies": [
         "mitata",
         "tsx",
@@ -625,7 +730,7 @@
         "mitata"
       ],
       "runnable": false,
-      "description": "Benchmarks of Hono's utility functions.",
+      "description": "Micro-benchmarks of ways to extract a path and to loop over an array, written in the benchmark files themselves: they do not import Hono.",
       "category": "support",
       "kind": "benchmark",
       "surfaces": []
@@ -848,6 +953,127 @@
       "kind": "dependency",
       "declared_in": "benchmarks/fetch/bench.mts:21",
       "via": "source path default"
+    },
+    {
+      "from": "@hono/aws-lambda",
+      "to": "hono",
+      "kind": "build-dependency",
+      "declared_in": [
+        "adapters/aws-lambda/vite.config.ts:2",
+        "adapters/aws-lambda/tsconfig.json:2"
+      ],
+      "via": "the build configuration imports build/dts-plugins.ts and extends tsconfig.base.json of the root"
+    },
+    {
+      "from": "@hono/bun",
+      "to": "hono",
+      "kind": "build-dependency",
+      "declared_in": [
+        "adapters/bun/vite.config.ts:2",
+        "adapters/bun/tsconfig.json:2"
+      ],
+      "via": "the build configuration imports build/dts-plugins.ts and extends tsconfig.base.json of the root"
+    },
+    {
+      "from": "@hono/cloudflare-workers",
+      "to": "hono",
+      "kind": "build-dependency",
+      "declared_in": [
+        "adapters/cloudflare-workers/vite.config.ts:2",
+        "adapters/cloudflare-workers/tsconfig.json:2"
+      ],
+      "via": "the build configuration imports build/dts-plugins.ts and extends tsconfig.base.json of the root"
+    },
+    {
+      "from": "@hono/deno@adapters/deno@pnpm",
+      "to": "hono",
+      "kind": "build-dependency",
+      "declared_in": [
+        "adapters/deno/vite.config.ts:2",
+        "adapters/deno/tsconfig.json:2"
+      ],
+      "via": "the build configuration imports build/dts-plugins.ts and extends tsconfig.base.json of the root"
+    },
+    {
+      "from": "@hono/lambda-edge",
+      "to": "hono",
+      "kind": "build-dependency",
+      "declared_in": [
+        "adapters/lambda-edge/vite.config.ts:2",
+        "adapters/lambda-edge/tsconfig.json:2"
+      ],
+      "via": "the build configuration imports build/dts-plugins.ts and extends tsconfig.base.json of the root"
+    },
+    {
+      "from": "@hono/netlify@adapters/netlify@pnpm",
+      "to": "hono",
+      "kind": "build-dependency",
+      "declared_in": [
+        "adapters/netlify/vite.config.ts:2",
+        "adapters/netlify/tsconfig.json:2"
+      ],
+      "via": "the build configuration imports build/dts-plugins.ts and extends tsconfig.base.json of the root"
+    },
+    {
+      "from": "@hono/service-worker",
+      "to": "hono",
+      "kind": "build-dependency",
+      "declared_in": [
+        "adapters/service-worker/vite.config.ts:2",
+        "adapters/service-worker/tsconfig.json:2"
+      ],
+      "via": "the build configuration imports build/dts-plugins.ts and extends tsconfig.base.json of the root"
+    },
+    {
+      "from": "@hono/vercel",
+      "to": "hono",
+      "kind": "build-dependency",
+      "declared_in": [
+        "adapters/vercel/vite.config.ts:2",
+        "adapters/vercel/tsconfig.json:2"
+      ],
+      "via": "the build configuration imports build/dts-plugins.ts and extends tsconfig.base.json of the root"
+    },
+    {
+      "from": "@hono/deno@adapters/deno@deno",
+      "to": "@hono/hono",
+      "kind": "dependency",
+      "declared_in": "adapters/deno/deno.json:7",
+      "via": "import map to the version published on JSR"
+    },
+    {
+      "from": "@hono/netlify@adapters/netlify@deno",
+      "to": "@hono/hono",
+      "kind": "dependency",
+      "declared_in": "adapters/netlify/deno.json:7",
+      "via": "import map to the version published on JSR"
+    },
+    {
+      "from": "adapters/deno/test",
+      "to": "@hono/deno@adapters/deno@pnpm",
+      "kind": "tests",
+      "declared_in": [
+        "adapters/deno/test/serve-static.test.ts:2",
+        "adapters/deno/test/ssg.test.ts:2"
+      ],
+      "via": "relative source import"
+    },
+    {
+      "from": "runtime-tests/deno",
+      "to": "hono",
+      "kind": "tests",
+      "declared_in": [
+        "runtime-tests/deno/hono.test.ts:4",
+        "runtime-tests/deno/middleware.test.tsx:2"
+      ],
+      "via": "relative source import"
+    },
+    {
+      "from": "hono",
+      "to": "@hono/hono",
+      "kind": "build-dependency",
+      "declared_in": "vite.config.ts:82",
+      "via": "the npm build imports jsr.json and stops when its exports and those of package.json differ (vite.config.ts:84-85)"
     }
   ],
   "externals": [
@@ -873,7 +1099,11 @@
         "build/release-adapter.ts:56",
         ".github/workflows/perf.yml:97",
         "benchmarks/http-server/benchmark.ts:103",
-        ".github/workflows/perf.yml:60"
+        ".github/workflows/perf.yml:60",
+        ".github/workflows/perf.yml:76",
+        ".github/workflows/perf.yml:84",
+        ".github/workflows/no-response.yml:16",
+        ".github/actions/perf-measures/action.yml:53"
       ]
     },
     {
@@ -911,8 +1141,7 @@
       ],
       "used_by": [
         ".github/workflows/release.yml:60",
-        ".github/workflows/release.yml:113",
-        ".github/workflows/ci.yml:87"
+        ".github/workflows/release.yml:113"
       ]
     },
     {
@@ -923,16 +1152,6 @@
       ],
       "used_by": [
         ".github/workflows/cr.yml:50"
-      ]
-    },
-    {
-      "name": "unpkg",
-      "type": "servizio o API",
-      "declared_in": [
-        "benchmarks/routers-deno/deno.json:3"
-      ],
-      "used_by": [
-        "benchmarks/routers-deno/deno.json:3"
       ]
     },
     {
@@ -955,7 +1174,8 @@
         "adapters/lambda-edge/package.json:4"
       ],
       "used_by": [
-        "adapters/lambda-edge/src/handler.ts:115"
+        "adapters/lambda-edge/src/handler.ts:115",
+        "src/adapter/lambda-edge/handler.ts:133"
       ]
     },
     {
@@ -968,7 +1188,9 @@
       "used_by": [
         "adapters/cloudflare-workers/src/serve-static.ts:33",
         "adapters/cloudflare-workers/src/websocket.ts:5",
-        "runtime-tests/workerd/index.test.ts:8"
+        "runtime-tests/workerd/index.test.ts:8",
+        "adapters/cloudflare-workers/src/utils.ts:45",
+        "adapters/cloudflare-workers/test/websocket.test.ts:8"
       ]
     },
     {
@@ -979,7 +1201,8 @@
         "src/adapter/cloudflare-pages/index.ts:1"
       ],
       "used_by": [
-        "src/adapter/cloudflare-pages/handler.ts:38"
+        "src/adapter/cloudflare-pages/handler.ts:38",
+        "src/adapter/cloudflare-pages/handler.ts:127"
       ]
     },
     {
@@ -990,7 +1213,8 @@
         "adapters/vercel/package.json:4"
       ],
       "used_by": [
-        "adapters/vercel/src/handler.ts:4"
+        "adapters/vercel/src/handler.ts:4",
+        "src/adapter/vercel/handler.ts:7"
       ]
     },
     {
@@ -1001,7 +1225,8 @@
         "adapters/netlify/package.json:4"
       ],
       "used_by": [
-        "adapters/netlify/src/handler.ts:4"
+        "adapters/netlify/src/handler.ts:4",
+        "src/adapter/netlify/handler.ts:7"
       ]
     },
     {
@@ -1032,7 +1257,18 @@
       ],
       "used_by": [
         "src/middleware/cache/index.ts:301",
-        "src/middleware/cache/index.ts:319"
+        "src/middleware/cache/index.ts:319",
+        "src/middleware/cache/index.ts:321"
+      ]
+    },
+    {
+      "name": "autofix.ci",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/autofix.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/autofix.yml:35"
       ]
     }
   ],
@@ -1177,6 +1413,246 @@
         "what": "hono/jsx/dom/client"
       },
       {
+        "module": "hono",
+        "symbol": "src/request.ts::HonoRequest",
+        "at": "src/request.ts:34",
+        "what": "hono/request"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/http-exception.ts::HTTPException",
+        "at": "src/http-exception.ts:46",
+        "what": "hono/http-exception"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/router/reg-exp-router/router.ts::RegExpRouter",
+        "at": "src/router/reg-exp-router/router.ts:35",
+        "what": "hono/router/reg-exp-router"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/router/smart-router/router.ts::SmartRouter",
+        "at": "src/router/smart-router/router.ts:4",
+        "what": "hono/router/smart-router"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/router/trie-router/router.ts::TrieRouter",
+        "at": "src/router/trie-router/router.ts:5",
+        "what": "hono/router/trie-router"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/router/pattern-router/router.ts::PatternRouter",
+        "at": "src/router/pattern-router/router.ts:8",
+        "what": "hono/router/pattern-router"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/router/linear-router/router.ts::LinearRouter",
+        "at": "src/router/linear-router/router.ts:11",
+        "what": "hono/router/linear-router"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/body-limit/index.ts::bodyLimit",
+        "at": "src/middleware/body-limit/index.ts:50",
+        "what": "hono/body-limit"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/ip-restriction/index.ts::ipRestriction",
+        "at": "src/middleware/ip-restriction/index.ts:218",
+        "what": "hono/ip-restriction"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/mount/index.ts::mount",
+        "at": "src/middleware/mount/index.ts:70",
+        "what": "hono/mount: mounts a handler or an app of another framework under a path"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/compress/index.ts::compress",
+        "at": "src/middleware/compress/index.ts:72",
+        "what": "hono/compress"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/context-storage/index.ts::contextStorage",
+        "at": "src/middleware/context-storage/index.ts:43",
+        "what": "hono/context-storage; also getContext and tryGetContext"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/etag/index.ts::etag",
+        "at": "src/middleware/etag/index.ts:78",
+        "what": "hono/etag"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/trailing-slash/index.ts::trimTrailingSlash",
+        "at": "src/middleware/trailing-slash/index.ts:44",
+        "what": "hono/trailing-slash; also appendTrailingSlash"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/jsx-renderer/index.ts::jsxRenderer",
+        "at": "src/middleware/jsx-renderer/index.ts:114",
+        "what": "hono/jsx-renderer; also useRequestContext"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/timeout/index.ts::timeout",
+        "at": "src/middleware/timeout/index.ts:38",
+        "what": "hono/timeout"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/timing/timing.ts::timing",
+        "at": "src/middleware/timing/timing.ts:76",
+        "what": "hono/timing; also setMetric, startTime, endTime and wrapTime"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/method-not-allowed/index.ts::methodNotAllowed",
+        "at": "src/middleware/method-not-allowed/index.ts:59",
+        "what": "hono/method-not-allowed: 405 with an Allow header"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/method-override/index.ts::methodOverride",
+        "at": "src/middleware/method-override/index.ts:69",
+        "what": "hono/method-override"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/powered-by/index.ts::poweredBy",
+        "at": "src/middleware/powered-by/index.ts:30",
+        "what": "hono/powered-by"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/pretty-json/index.ts::prettyJSON",
+        "at": "src/middleware/pretty-json/index.ts:48",
+        "what": "hono/pretty-json"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/request-id/request-id.ts::requestId",
+        "at": "src/middleware/request-id/request-id.ts:41",
+        "what": "hono/request-id"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/language/language.ts::languageDetector",
+        "at": "src/middleware/language/language.ts:297",
+        "what": "hono/language"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/middleware/combine/index.ts::some",
+        "at": "src/middleware/combine/index.ts:38",
+        "what": "hono/combine; also every and except"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/helper/route/index.ts::matchedRoutes",
+        "at": "src/helper/route/index.ts:32",
+        "what": "hono/route; also routePath, baseRoutePath and basePath"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/helper/cookie/index.ts::setCookie",
+        "at": "src/helper/cookie/index.ts:99",
+        "what": "hono/cookie; also getCookie, deleteCookie and the signed variants"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/helper/accepts/accepts.ts::accepts",
+        "at": "src/helper/accepts/accepts.ts:104",
+        "what": "hono/accepts"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/helper/html/index.ts::html",
+        "at": "src/helper/html/index.ts:11",
+        "what": "hono/html"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/helper/css/index.ts::css",
+        "at": "src/helper/css/index.ts:234",
+        "what": "hono/css; also cx, keyframes, viewTransition and Style"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/helper/streaming/stream.ts::stream",
+        "at": "src/helper/streaming/stream.ts:7",
+        "what": "hono/streaming raw stream; streamText is in text.ts"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/helper/adapter/index.ts::env",
+        "at": "src/helper/adapter/index.ts:10",
+        "what": "hono/adapter; also getRuntimeKey"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/helper/factory/index.ts::createFactory",
+        "at": "src/helper/factory/index.ts:363",
+        "what": "hono/factory; also createMiddleware"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/helper/dev/index.ts::showRoutes",
+        "at": "src/helper/dev/index.ts:39",
+        "what": "hono/dev; also inspectRoutes and getRouterName"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/utils/jwt/index.ts::Jwt",
+        "at": "src/utils/jwt/index.ts:7",
+        "what": "hono/utils/jwt: sign, verify, decode and verifyWithJwks"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/jsx/base.ts::jsx",
+        "at": "src/jsx/base.ts:407",
+        "what": "hono/jsx and its jsx-runtime and jsx-dev-runtime entries"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/jsx/dom/render.ts::render",
+        "at": "src/jsx/dom/render.ts:861",
+        "what": "hono/jsx/dom"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/jsx/dom/jsx-dev-runtime.ts::jsxDEV",
+        "at": "src/jsx/dom/jsx-dev-runtime.ts:10",
+        "what": "hono/jsx/dom/jsx-runtime and jsx-dev-runtime"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/jsx/dom/css.ts::css",
+        "at": "src/jsx/dom/css.ts:235",
+        "what": "hono/jsx/dom/css"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/jsx/dom/server.ts::renderToString",
+        "at": "src/jsx/dom/server.ts:71",
+        "what": "hono/jsx/dom/server"
+      },
+      {
+        "module": "hono",
+        "symbol": "src/adapter/cloudflare-pages/handler.ts::handle",
+        "at": "src/adapter/cloudflare-pages/handler.ts:38",
+        "what": "hono/cloudflare-pages (deprecated); also handleMiddleware and serveStatic"
+      },
+      {
         "module": "@hono/aws-lambda",
         "symbol": "adapters/aws-lambda/src/handler.ts::handle",
         "at": "adapters/aws-lambda/src/handler.ts:243",
@@ -1274,6 +1750,14 @@
         "at": "benchmarks/http-server/benchmark.ts:45",
         "note": "benchmark app template",
         "literal": "/id/:id"
+      },
+      {
+        "module": "@hono/cloudflare-workers",
+        "method": "GET",
+        "path": "/ws",
+        "handler": "adapters/cloudflare-workers/test/worker.ts:7",
+        "at": "adapters/cloudflare-workers/test/worker.ts:7",
+        "note": "WebSocket upgrade of the test worker, started by wrangler unstable_dev"
       }
     ],
     "event": [
@@ -1282,6 +1766,18 @@
         "what": "fetch event of a browser Service Worker",
         "symbol": "adapters/service-worker/src/index.ts::fire",
         "at": "adapters/service-worker/src/index.ts:33"
+      },
+      {
+        "module": "hono",
+        "what": "fetch event of a Service Worker or a service-worker format Worker, through the deprecated app.fire()",
+        "symbol": "src/hono-base.ts::fire",
+        "at": "src/hono-base.ts:558"
+      },
+      {
+        "module": "hono",
+        "what": "fetch event of a browser Service Worker, in the deprecated copy of the adapter",
+        "symbol": "src/adapter/service-worker/index.ts::fire",
+        "at": "src/adapter/service-worker/index.ts:37"
       }
     ],
     "scheduled": [
@@ -1351,6 +1847,42 @@
         "symbol": "benchmarks/routers-deno/src/bench.mts",
         "at": "benchmarks/routers-deno/src/bench.mts:1",
         "how": "deno run of src/bench.mts (README)"
+      },
+      {
+        "module": "benchmarks/fetch",
+        "symbol": "benchmarks/fetch/compare.sh",
+        "at": "benchmarks/fetch/compare.sh:26",
+        "how": "./compare.sh [ref] in benchmarks/fetch; runs bench.mts for both trees, then summarize.mts"
+      },
+      {
+        "module": "jsx",
+        "symbol": "benchmarks/jsx/src/react-jsx/benchmark.ts",
+        "at": "benchmarks/jsx/package.json:8",
+        "how": "bench:react-jsx:node"
+      },
+      {
+        "module": "benchmarks/routers",
+        "symbol": "benchmarks/routers/src/bench-includes-init.mts",
+        "at": "benchmarks/routers/package.json:5",
+        "how": "bench-includes-init:node or bench-includes-init:bun"
+      },
+      {
+        "module": "benchmarks/utils",
+        "symbol": "benchmarks/utils/src/get-path.ts",
+        "at": "benchmarks/utils/src/get-path.ts:1",
+        "how": "no script declares it"
+      },
+      {
+        "module": "benchmarks/utils",
+        "symbol": "benchmarks/utils/src/loop.js",
+        "at": "benchmarks/utils/src/loop.js:1",
+        "how": "no script declares it"
+      },
+      {
+        "module": "hono",
+        "symbol": "perf-measures/type-check/scripts/process-results.ts",
+        "at": ".github/actions/perf-measures/action.yml:30",
+        "how": "bun scripts/process-results.ts, fed with the diagnostics of tsc or tsgo"
       }
     ],
     "test": [
@@ -1358,8 +1890,8 @@
         "module": "hono",
         "at": "vitest.config.ts:41",
         "runner": "vitest",
-        "what": "project main: src/**/*.test.ts(x) and build/**/*.test.ts",
-        "tests": 128
+        "what": "project main: src/**/*.test.ts(x) and build/**/*.test.ts, without the two shared *.case.test files",
+        "tests": 126
       },
       {
         "module": "hono",
@@ -1570,6 +2102,13 @@
       "path": "/json",
       "handler": "benchmarks/http-server/benchmark.ts:44",
       "kind": "bombardier load"
+    },
+    {
+      "caller": "adapters/cloudflare-workers/test/websocket.test.ts:12",
+      "module": "@hono/cloudflare-workers",
+      "method": "GET",
+      "path": "/ws",
+      "handler": "adapters/cloudflare-workers/test/worker.ts:7"
     }
   ],
   "external_calls": [
@@ -1586,7 +2125,17 @@
     {
       "caller": "src/middleware/cache/index.ts:300",
       "to": "Cache Storage",
-      "what": "caches.open, match and put"
+      "what": "caches.open of the configured cache"
+    },
+    {
+      "caller": "src/middleware/cache/index.ts:301",
+      "to": "Cache Storage",
+      "what": "match of the stored response"
+    },
+    {
+      "caller": "src/middleware/cache/index.ts:319",
+      "to": "Cache Storage",
+      "what": "put of the response; line 321 does it in the background through waitUntil"
     },
     {
       "caller": "adapters/cloudflare-workers/src/utils.ts:45",
@@ -1602,11 +2151,6 @@
       "caller": ".github/workflows/ci.yml:35",
       "to": "codecov",
       "what": "upload of the merged coverage"
-    },
-    {
-      "caller": ".github/workflows/ci.yml:87",
-      "to": "JSR",
-      "what": "jsr publish --dry-run"
     },
     {
       "caller": ".github/workflows/release.yml:41",
@@ -1652,6 +2196,46 @@
       "caller": "benchmarks/http-server/benchmark.ts:103",
       "to": "github",
       "what": "git fetch origin before checking out the baseline ref"
+    },
+    {
+      "caller": "src/adapter/cloudflare-workers/utils.ts:51",
+      "to": "cloudflare.workers",
+      "what": "the same read of the __STATIC_CONTENT KV namespace in the deprecated copy"
+    },
+    {
+      "caller": "src/adapter/cloudflare-pages/handler.ts:127",
+      "to": "cloudflare.pages",
+      "what": "fetch of a static asset through the ASSETS binding"
+    },
+    {
+      "caller": "adapters/cloudflare-workers/test/websocket.test.ts:8",
+      "to": "cloudflare.workers",
+      "what": "local workerd started by wrangler unstable_dev for the WebSocket test"
+    },
+    {
+      "caller": ".github/workflows/perf.yml:76",
+      "to": "github",
+      "what": "list of the comments of the pull request"
+    },
+    {
+      "caller": ".github/workflows/perf.yml:84",
+      "to": "github",
+      "what": "GraphQL mutation that hides the earlier benchmark comments"
+    },
+    {
+      "caller": ".github/actions/perf-measures/action.yml:53",
+      "to": "github",
+      "what": "octocov report of the type-check and bundle-size metrics on the pull request"
+    },
+    {
+      "caller": ".github/workflows/no-response.yml:16",
+      "to": "github",
+      "what": "stale label, comment and closing of inactive issues labelled not bug"
+    },
+    {
+      "caller": ".github/workflows/autofix.yml:35",
+      "to": "autofix.ci",
+      "what": "changes of pnpm run check:fix handed to the service that commits them"
     }
   ],
   "stores": {
@@ -1679,19 +2263,21 @@
       "reads": [
         "adapters/bun/src/serve-static.ts:14",
         "adapters/deno/src/serve-static.ts:18",
-        "src/adapter/bun/serve-static.ts:11",
-        "src/adapter/deno/serve-static.ts:11"
+        "src/adapter/bun/serve-static.ts:17",
+        "src/adapter/deno/serve-static.ts:21"
       ]
     },
     "kv/__STATIC_CONTENT": {
       "node_type": "database",
       "kind": "Cloudflare Workers KV namespace of Workers Sites assets",
       "declared_in": [
-        "adapters/cloudflare-workers/src/utils.ts:1"
+        "adapters/cloudflare-workers/src/utils.ts:2",
+        "src/adapter/cloudflare-workers/utils.ts:2"
       ],
       "writes": [],
       "reads": [
-        "adapters/cloudflare-workers/src/utils.ts:45"
+        "adapters/cloudflare-workers/src/utils.ts:45",
+        "src/adapter/cloudflare-workers/utils.ts:51"
       ]
     },
     "files/ssg-output": {
@@ -1703,7 +2289,10 @@
       "writes": [
         "src/helper/ssg/ssg.ts:336",
         "adapters/bun/src/ssg.ts:15",
-        "adapters/deno/src/ssg.ts:13"
+        "adapters/deno/src/ssg.ts:13",
+        "src/helper/ssg/ssg.ts:338",
+        "src/adapter/bun/ssg.ts:16",
+        "src/adapter/deno/ssg.ts:14"
       ],
       "reads": []
     },
@@ -1714,10 +2303,10 @@
         "src/middleware/context-storage/index.ts:10"
       ],
       "writes": [
-        "src/middleware/context-storage/index.ts::contextStorage"
+        "src/middleware/context-storage/index.ts:45"
       ],
       "reads": [
-        "src/middleware/context-storage/index.ts::getContext"
+        "src/middleware/context-storage/index.ts:50"
       ]
     },
     "files/benchmark-results": {
@@ -1741,10 +2330,14 @@
       ],
       "writes": [
         ".github/actions/perf-measures/action.yml:30",
-        ".github/actions/perf-measures/action.yml:48"
+        ".github/actions/perf-measures/action.yml:48",
+        ".github/actions/perf-measures/action.yml:39",
+        "perf-measures/type-check/scripts/generate-app.ts:22"
       ],
       "reads": [
-        ".github/actions/perf-measures/action.yml:57"
+        ".github/actions/perf-measures/action.yml:57",
+        ".github/actions/perf-measures/action.yml:58",
+        ".github/actions/perf-measures/action.yml:59"
       ]
     }
   },
@@ -1755,12 +2348,15 @@
       "declared_in": [
         "runtime-tests/node/vitest.config.ts:6",
         "runtime-tests/workerd/index.test.ts:10",
-        ".github/workflows/ci.yml:97"
+        ".github/workflows/ci.yml:97",
+        "runtime-tests/bun/index.test.tsx:19",
+        "runtime-tests/deno/hono.test.ts:9"
       ],
       "reads": [
         "runtime-tests/workerd/index.ts:10",
         "runtime-tests/deno/hono.test.ts:32",
-        "runtime-tests/bun/index.test.tsx:46"
+        "runtime-tests/bun/index.test.tsx:46",
+        "runtime-tests/node/index.test.ts:44"
       ]
     },
     {
@@ -1778,7 +2374,8 @@
       "key": "BENCHMARK_TS_IMPL_LABEL",
       "kind": "label of the type checker in perf-measures results",
       "declared_in": [
-        ".github/actions/perf-measures/action.yml:34"
+        ".github/actions/perf-measures/action.yml:34",
+        ".github/actions/perf-measures/action.yml:43"
       ],
       "reads": [
         "perf-measures/type-check/scripts/process-results.ts:9"
@@ -1848,10 +2445,13 @@
       "key": "OCTOCOV_CUSTOM_METRICS_*",
       "kind": "paths of the custom metrics octocov reports",
       "declared_in": [
-        ".github/actions/perf-measures/action.yml:57"
+        ".github/actions/perf-measures/action.yml:57",
+        ".github/actions/perf-measures/action.yml:58",
+        ".github/actions/perf-measures/action.yml:59"
       ],
       "reads": [
-        ".github/actions/perf-measures/action.yml:53"
+        ".github/actions/perf-measures/action.yml:53",
+        ".github/actions/perf-measures/action.yml:63"
       ]
     },
     {
@@ -1881,15 +2481,55 @@
         "pnpm-workspace.yaml:5"
       ],
       "reads": []
+    },
+    {
+      "key": "__STATIC_CONTENT_MANIFEST",
+      "kind": "Workers Sites manifest that maps an asset path to its KV key",
+      "declared_in": [
+        "adapters/cloudflare-workers/src/utils.ts:3"
+      ],
+      "reads": [
+        "adapters/cloudflare-workers/src/utils.ts:25",
+        "src/adapter/cloudflare-workers/utils.ts:31"
+      ]
+    },
+    {
+      "key": "ASSETS",
+      "kind": "Cloudflare Pages binding that serves the static assets",
+      "declared_in": [
+        "src/adapter/cloudflare-pages/handler.ts:126"
+      ],
+      "reads": [
+        "src/adapter/cloudflare-pages/handler.ts:127"
+      ]
+    },
+    {
+      "key": "OCTOCOV_GITHUB_REF",
+      "kind": "git ref octocov records the metrics of main under",
+      "declared_in": [
+        ".github/actions/perf-measures/action.yml:67"
+      ],
+      "reads": [
+        ".github/actions/perf-measures/action.yml:63"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "repository name in the octocov configurations, set by GitHub Actions",
+      "declared_in": [],
+      "reads": [
+        "perf-measures/.octocov.consolidated.perf-measures.main.yml:2",
+        "perf-measures/.octocov.consolidated.perf-measures.yml:2"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "public_api lists the main symbols only: package.json exports 76 subpaths (jsr.json 99 entries, one per utils file) and each adapter exports several helpers",
+      "what": "public_api names one main symbol per entry point: package.json exports the root and 76 subpaths, and the symbols cover all of them except hono/types and hono/router (types and constants), hono/conninfo (types only), hono/utils/* (jsr.json lists its files one by one, 99 entries in all) and the deprecated hono/<runtime> copies, for which the @hono/* packages are listed; the other symbols of an entry are only mentioned",
       "class": "not_enumerated"
     },
     {
-      "what": "the 128 colocated test files are counted under the main Vitest project, not listed one by one",
+      "what": "the 126 test files of the main Vitest project are counted, not listed one by one; src/helper/css/common.case.test.tsx and src/router/common.case.test.ts hold cases other test files import (vitest.config.ts:35)",
       "class": "not_enumerated"
     },
     {
@@ -1913,12 +2553,16 @@
       "class": "stale_lockfile"
     },
     {
-      "what": "benchmarks/routers-deno imports its compared routers with npm: specifiers in code; its deno.json only maps npm/ to unpkg.com",
+      "what": "benchmarks/routers-deno imports its compared routers with npm: specifiers in code; its deno.json maps the prefix npm/ to unpkg.com, but no file of the benchmark imports with that prefix, so unpkg is not an external",
       "class": "declared_in_source"
     },
     {
       "what": "vitest.config.ts:15 excludes src/test-utils from coverage, a folder that does not exist at this commit",
       "class": "missing_file"
+    },
+    {
+      "what": "route lists the routes of the applications a process starts (the two workerd test workers and the HTTP benchmark). The applications created in memory by the other tests, the 5 routes and the middleware path of benchmarks/fetch/bench.mts:33-45 and the 200 routes that perf-measures/type-check/scripts/generate-app.ts writes for the type check are not listed",
+      "class": "not_enumerated"
     }
   ]
 }
