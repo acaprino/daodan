@@ -983,7 +983,9 @@
       "declared_in": [
         "cmd/jjui/main.go:67"
       ],
-      "reads": []
+      "reads": [
+        "cmd/jjui/main.go:67"
+      ]
     },
     {
       "key": "JJUI_DEBUG",
@@ -1190,7 +1192,8 @@
         "e2e/Taskfile.yml:7"
       ],
       "reads": [
-        "e2e/compose.yaml:15"
+        "e2e/compose.yaml:15",
+        "e2e/compose.yaml:11"
       ]
     },
     {
@@ -1252,7 +1255,9 @@
       ],
       "reads": [
         "e2e/Dockerfile:28",
-        "e2e/Dockerfile:59"
+        "e2e/Dockerfile:59",
+        "e2e/Dockerfile:31",
+        "e2e/Dockerfile:32"
       ]
     },
     {
@@ -1300,7 +1305,9 @@
       "declared_in": [
         ".github/workflows/release.yml:44"
       ],
-      "reads": []
+      "reads": [
+        ".github/workflows/release.yml:44"
+      ]
     },
     {
       "key": "embedded default/*.toml and default/types.lua",
