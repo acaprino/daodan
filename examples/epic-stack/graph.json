@@ -3871,7 +3871,8 @@
         "app/utils/env.server.ts:16",
         "app/utils/providers/github.server.ts:24",
         "app/utils/providers/github.server.ts:57",
-        "tests/mocks/github.ts:132"
+        "tests/mocks/github.ts:132",
+        "app/utils/providers/github.server.ts:46"
       ]
     },
     {
@@ -3881,7 +3882,8 @@
       ],
       "reads": [
         "app/utils/env.server.ts:17",
-        "app/utils/providers/github.server.ts:58"
+        "app/utils/providers/github.server.ts:58",
+        "app/utils/providers/github.server.ts:47"
       ]
     },
     {
@@ -3901,7 +3903,8 @@
       ],
       "reads": [
         "app/utils/env.server.ts:18",
-        "app/utils/providers/github.server.ts:59"
+        "app/utils/providers/github.server.ts:59",
+        "app/utils/providers/github.server.ts:48"
       ]
     },
     {
@@ -4035,7 +4038,12 @@
         ".github/workflows/deploy.yml:221",
         ".github/workflows/deploy.yml:229"
       ],
-      "reads": []
+      "reads": [
+        ".github/workflows/deploy.yml:177",
+        ".github/workflows/deploy.yml:190",
+        ".github/workflows/deploy.yml:221",
+        ".github/workflows/deploy.yml:229"
+      ]
     },
     {
       "key": "CI",
@@ -4044,7 +4052,9 @@
       ],
       "reads": [
         "playwright.config.ts:12",
-        "playwright.config.ts:31"
+        "playwright.config.ts:31",
+        "playwright.config.ts:13",
+        "playwright.config.ts:14"
       ]
     },
     {
