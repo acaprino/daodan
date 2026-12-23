@@ -5885,6 +5885,150 @@
         "ui/src/App.tsx:34",
         "ui/src/router/alias.ts:20"
       ]
+    },
+    {
+      "key": "TAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:32"
+      ],
+      "reads": [
+        "Dockerfile:32"
+      ]
+    },
+    {
+      "key": "TIMEZONE",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:51"
+      ],
+      "reads": [
+        "Dockerfile:51"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-binary-for-release.yml:56"
+      ],
+      "reads": [
+        ".github/workflows/build-binary-for-release.yml:56"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-image-for-release.yml:48",
+        ".github/workflows/build-image-for-test.yml:34",
+        ".github/workflows/build-image-for-latest-release.yml:49",
+        ".github/workflows/build-image-for-manual.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/build-image-for-release.yml:48",
+        ".github/workflows/build-image-for-test.yml:34",
+        ".github/workflows/build-image-for-latest-release.yml:49",
+        ".github/workflows/build-image-for-manual.yml:47"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-image-for-release.yml:48",
+        ".github/workflows/build-image-for-test.yml:34",
+        ".github/workflows/build-image-for-latest-release.yml:49",
+        ".github/workflows/build-image-for-manual.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/build-image-for-release.yml:48",
+        ".github/workflows/build-image-for-test.yml:34",
+        ".github/workflows/build-image-for-latest-release.yml:49",
+        ".github/workflows/build-image-for-manual.yml:47"
+      ]
+    },
+    {
+      "key": "GOPATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:25"
+      ],
+      "reads": [
+        "Dockerfile:28"
+      ]
+    },
+    {
+      "key": "PACKAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:27"
+      ],
+      "reads": [
+        "Dockerfile:28"
+      ]
+    },
+    {
+      "key": "BUILD_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:28"
+      ],
+      "reads": [
+        "Dockerfile:29"
+      ]
+    },
+    {
+      "key": "BUILD_DATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-image-for-release.yml:54",
+        ".github/workflows/build-image-for-test.yml:43",
+        ".github/workflows/build-image-for-manual.yml:51",
+        ".github/workflows/build-image-for-latest-release.yml:53"
+      ],
+      "reads": [
+        ".github/workflows/build-image-for-release.yml:60",
+        ".github/workflows/build-image-for-test.yml:49",
+        ".github/workflows/build-image-for-manual.yml:57",
+        ".github/workflows/build-image-for-latest-release.yml:59"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-image-for-latest-release.yml:60"
+      ],
+      "reads": [
+        ".github/workflows/build-image-for-latest-release.yml:60",
+        ".github/workflows/build-image-for-manual.yml:58",
+        ".github/workflows/build-image-for-release.yml:61",
+        ".github/workflows/build-image-for-test.yml:50"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-image-for-latest-release.yml:61"
+      ],
+      "reads": [
+        ".github/workflows/build-image-for-latest-release.yml:61",
+        ".github/workflows/build-image-for-manual.yml:59",
+        ".github/workflows/build-image-for-release.yml:62",
+        ".github/workflows/build-image-for-test.yml:51"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-image-for-latest-release.yml:62"
+      ],
+      "reads": [
+        ".github/workflows/build-image-for-latest-release.yml:62"
+      ]
     }
   ],
   "gaps": [
