@@ -406,7 +406,9 @@
    ],
    "used_by": [
     "src/paperless_ai/client.py::AIClient.get_llm",
-    "src/paperless_ai/embedding.py::get_embedding_model"
+    "src/paperless_ai/embedding.py::get_embedding_model",
+    "src/paperless_ai/chat.py",
+    "src/paperless_ai/indexing.py"
    ]
   },
   {
@@ -417,7 +419,9 @@
    ],
    "used_by": [
     "src/paperless_ai/client.py::AIClient.get_llm",
-    "src/paperless_ai/embedding.py::get_embedding_model"
+    "src/paperless_ai/embedding.py::get_embedding_model",
+    "src/paperless_ai/chat.py",
+    "src/paperless_ai/indexing.py"
    ]
   },
   {
@@ -7323,6 +7327,1607 @@
    ],
    "reads": [
     "src-ui/src/app/services/websocket-status.service.ts:183"
+   ]
+  },
+  {
+   "key": "PAPERLESS_CONFIGURATION_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:34"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:34"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DEBUG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml:58",
+    "src-ui/e2e/backend.py:38"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:57"
+   ]
+  },
+  {
+   "key": "PAPERLESS_STATICDIR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml:57",
+    "paperless.conf.example:21"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:66"
+   ]
+  },
+  {
+   "key": "PAPERLESS_MEDIA_ROOT",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:20",
+    "src-ui/e2e/backend.py:25"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:68"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DATA_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:17",
+    "src-ui/e2e/backend.py:24"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:74"
+   ]
+  },
+  {
+   "key": "PAPERLESS_TRASH_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:78"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:78"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMPTY_TRASH_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:18"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:78"
+   ]
+  },
+  {
+   "key": "PAPERLESS_LOGGING_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:117"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:117"
+   ]
+  },
+  {
+   "key": "PAPERLESS_APPS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:134"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:134"
+   ]
+  },
+  {
+   "key": "PAPERLESS_TOKEN_THROTTLE_RATE",
+   "kind": "environment variable",
+   "declared_in": [
+    "pyproject.toml:329"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:180"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ENABLE_COMPRESSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:206"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:206"
+   ]
+  },
+  {
+   "key": "PAPERLESS_STATIC_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:34"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:239"
+   ]
+  },
+  {
+   "key": "PAPERLESS_REDIS_PREFIX",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:252"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:252"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMAIL_HOST_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:295"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:295"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMAIL_HOST_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:296"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:296"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMAIL_FROM",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:297"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:297"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMAIL_USE_TLS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:298"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:298"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMAIL_USE_SSL",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:299"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:299"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ACCOUNT_ALLOW_SIGNUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:324"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:324"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ACCOUNT_DEFAULT_GROUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:325"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:325"
+   ]
+  },
+  {
+   "key": "PAPERLESS_SOCIAL_AUTO_SIGNUP",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:332"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:332"
+   ]
+  },
+  {
+   "key": "PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:341"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:341"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DISABLE_REGULAR_LOGIN",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:363"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:363"
+   ]
+  },
+  {
+   "key": "PAPERLESS_REDIRECT_LOGIN_TO_SSO",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:364"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:364"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AUTO_LOGIN_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:35"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:366"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ENABLE_HTTP_REMOTE_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:37"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:403"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ENABLE_HTTP_REMOTE_USER_API",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:404"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:404"
+   ]
+  },
+  {
+   "key": "PAPERLESS_CSRF_TRUSTED_ORIGINS",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:30"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:432"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ALLOWED_HOSTS",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:31"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:456"
+   ]
+  },
+  {
+   "key": "PAPERLESS_TRUSTED_PROXIES",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:503"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:503"
+   ]
+  },
+  {
+   "key": "PAPERLESS_USE_X_FORWARD_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:509"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:509"
+   ]
+  },
+  {
+   "key": "PAPERLESS_USE_X_FORWARD_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:510"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:510"
+   ]
+  },
+  {
+   "key": "PAPERLESS_PROXY_SSL_HEADER",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:512"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:512"
+   ]
+  },
+  {
+   "key": "PAPERLESS_COOKIE_PREFIX",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:36"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:547"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMAIL_CERTIFICATE_LOCATION",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:553"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:553"
+   ]
+  },
+  {
+   "key": "PAPERLESS_TIME_ZONE",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:59",
+    "install-paperless-ngx.sh:351",
+    "docker/compose/docker-compose.env:25"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:623"
+   ]
+  },
+  {
+   "key": "PAPERLESS_LOGROTATE_MAX_SIZE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:637"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:637"
+   ]
+  },
+  {
+   "key": "PAPERLESS_LOGROTATE_MAX_BACKUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:638"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:638"
+   ]
+  },
+  {
+   "key": "PAPERLESS_TASK_WORKERS",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:57"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:716"
+   ]
+  },
+  {
+   "key": "PAPERLESS_WORKER_TIMEOUT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:732"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:732"
+   ]
+  },
+  {
+   "key": "PAPERLESS_READ_CACHE_TTL",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:758"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:758"
+   ]
+  },
+  {
+   "key": "PAPERLESS_READ_CACHE_REDIS_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:761"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:761"
+   ]
+  },
+  {
+   "key": "PAPERLESS_CONSUMER_POLLING_INTERVAL",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:60"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:846"
+   ]
+  },
+  {
+   "key": "PAPERLESS_CONSUMER_STABILITY_DELAY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:848"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:848"
+   ]
+  },
+  {
+   "key": "PAPERLESS_CONSUMER_DELETE_DUPLICATES",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:61"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:850"
+   ]
+  },
+  {
+   "key": "PAPERLESS_CONSUMER_RECURSIVE",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:62"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:852"
+   ]
+  },
+  {
+   "key": "PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:64"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:868"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OCR_PAGES",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:47"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:944"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OCR_LANGUAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:43",
+    "install-paperless-ngx.sh:352",
+    "docker/compose/docker-compose.env:29"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:948"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OCR_OUTPUT_TYPE",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:46"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:951"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OCR_SKIP_ARCHIVE_FILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:45"
+   ],
+   "reads": [
+    "src/paperless/checks.py:316"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OCR_IMAGE_DPI",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:48"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:971"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OCR_CLEAN",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:49"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:973"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OCR_DESKEW",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:50"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:975"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OCR_ROTATE_PAGES",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:51"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:977"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OCR_USER_ARGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:53"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:993"
+   ]
+  },
+  {
+   "key": "HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-start/run:18"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1000"
+   ]
+  },
+  {
+   "key": "PAPERLESS_PRE_CONSUME_SCRIPT",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:75"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1009"
+   ]
+  },
+  {
+   "key": "PAPERLESS_POST_CONSUME_SCRIPT",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:76"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1010"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DATE_ORDER",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1013"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1013"
+   ]
+  },
+  {
+   "key": "PAPERLESS_FILENAME_DATE_ORDER",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:77"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1014"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DATE_PARSER_LANGUAGES",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1020"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1020"
+   ]
+  },
+  {
+   "key": "PAPERLESS_NUMBER_OF_SUGGESTED_DATES",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:79"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1030"
+   ]
+  },
+  {
+   "key": "PAPERLESS_FILENAME_FORMAT",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:22"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1033"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AUDIT_LOG_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1059"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1059"
+   ]
+  },
+  {
+   "key": "PAPERLESS_IGNORE_DATES",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:81"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1068"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ENABLE_UPDATE_CHECK",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:82"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1071"
+   ]
+  },
+  {
+   "key": "PAPERLESS_APP_TITLE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1075"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1075"
+   ]
+  },
+  {
+   "key": "PAPERLESS_APP_LOGO",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1076"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1076"
+   ]
+  },
+  {
+   "key": "PAPERLESS_SEARCH_LANGUAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1119"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1119"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMAIL_GNUPG_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1160"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1160"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMPTY_TRASH_DELAY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1169"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1169"
+   ]
+  },
+  {
+   "key": "PAPERLESS_GMAIL_OAUTH_CLIENT_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1177"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1177"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OUTLOOK_OAUTH_CLIENT_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1184"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1184"
+   ]
+  },
+  {
+   "key": "PAPERLESS_WEBHOOKS_ALLOWED_PORTS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1202"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1202"
+   ]
+  },
+  {
+   "key": "PAPERLESS_REMOTE_OCR_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1213"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1213"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-ui/e2e/backend.py:36"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1228"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_LLM_EMBEDDING_MODEL",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1233"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1233"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_LLM_EMBEDDING_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1234"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1234"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_LLM_CONTEXT_SIZE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1242"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1242"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_LLM_REQUEST_TIMEOUT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1245"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1245"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_LLM_MODEL",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1252"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1252"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_LLM_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1253"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1253"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_LLM_OUTPUT_LANGUAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1255"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1255"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_LLM_EXTRA_PARAMS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1261"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1261"
+   ]
+  },
+  {
+   "key": "PAPERLESS_FORCE_SCRIPT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:33"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:18"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DBNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:9"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:272"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DBUSER",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/compose/docker-compose.mariadb.yml:61",
+    "docker/compose/docker-compose.mariadb-tika.yml:67",
+    "paperless.conf.example:10"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:273"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DBPASS",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/compose/docker-compose.mariadb.yml:62",
+    "docker/compose/docker-compose.mariadb-tika.yml:68",
+    "paperless.conf.example:11"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:274"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DBSSLMODE",
+   "kind": "environment variable",
+   "declared_in": [
+    "paperless.conf.example:12"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:281"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DBSSLROOTCERT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/custom.py:282"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:282"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DBSSLCERT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/custom.py:283"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:283"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DBSSLKEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/custom.py:284"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:284"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DB_POOLSIZE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/custom.py:288"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:288"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DB_TIMEOUT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/custom.py:331"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:331"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DB_OPTIONS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/custom.py:337"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:337"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ADMIN_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/documents/management/commands/manage_superuser.py:29"
+   ],
+   "reads": [
+    "src/documents/management/commands/manage_superuser.py:29"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ADMIN_MAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/documents/management/commands/manage_superuser.py:30"
+   ],
+   "reads": [
+    "src/documents/management/commands/manage_superuser.py:30"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ADMIN_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/documents/management/commands/manage_superuser.py:31"
+   ],
+   "reads": [
+    "src/documents/management/commands/manage_superuser.py:31"
+   ]
+  },
+  {
+   "key": "PAPERLESS_CI_TEST",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-backend.yml:130"
+   ],
+   "reads": [
+    "src/paperless/tests/parsers/test_tika_liva.py:11"
+   ]
+  },
+  {
+   "key": "PNGX_CONTAINERIZED",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:109",
+    ".devcontainer/Dockerfile:18"
+   ],
+   "reads": [
+    "src/documents/views.py:5309"
+   ]
+  },
+  {
+   "key": "KUBERNETES_SERVICE_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/documents/views.py:5307"
+   ],
+   "reads": [
+    "src/documents/views.py:5307"
+   ]
+  },
+  {
+   "key": "DJANGO_SETTINGS_MODULE",
+   "kind": "environment variable",
+   "declared_in": [
+    "pyproject.toml:297",
+    "src-ui/e2e/backend.py:35"
+   ],
+   "reads": [
+    "src/manage.py:6"
+   ]
+  },
+  {
+   "key": "PAPERLESS_CONSUMER_DISABLE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-consumer/run:5"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-consumer/run:5"
+   ]
+  },
+  {
+   "key": "PAPERLESS_ENABLE_FLOWER",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-flower/run:9"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-flower/run:9"
+   ]
+  },
+  {
+   "key": "PAPERLESS_SRC_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-start/run:10"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:4"
+   ]
+  },
+  {
+   "key": "PAPERLESS_START_TIME_S",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-start/run:11"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-complete/run:5"
+   ]
+  },
+  {
+   "key": "USER_IS_NON_ROOT",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-start/run:15"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:16"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OCR_LANGUAGES",
+   "kind": "environment variable",
+   "declared_in": [
+    "install-paperless-ngx.sh:355",
+    "docker/compose/docker-compose.env:37"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-tesseract-langs/run:59"
+   ]
+  },
+  {
+   "key": "USERMAP_UID",
+   "kind": "environment variable",
+   "declared_in": [
+    "install-paperless-ngx.sh:346",
+    "docker/compose/docker-compose.env:10"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-modify-user/run:18"
+   ]
+  },
+  {
+   "key": "USERMAP_GID",
+   "kind": "environment variable",
+   "declared_in": [
+    "install-paperless-ngx.sh:349",
+    "docker/compose/docker-compose.env:11"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-modify-user/run:19"
+   ]
+  },
+  {
+   "key": "GRANIAN_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/paperless-webserver.service:13",
+    "scripts/paperless-webserver.service:19"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:7"
+   ]
+  },
+  {
+   "key": "GRANIAN_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/paperless-webserver.service:14",
+    "scripts/paperless-webserver.service:21"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:8"
+   ]
+  },
+  {
+   "key": "GRANIAN_WORKERS",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/paperless-webserver.service:15",
+    "scripts/paperless-webserver.service:23"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:9"
+   ]
+  },
+  {
+   "key": "PAPERLESS_WEBSERVER_WORKERS",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:9"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:9"
+   ]
+  },
+  {
+   "key": "PNGX_TAG_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:143"
+   ],
+   "reads": [
+    "Dockerfile:20"
+   ]
+  },
+  {
+   "key": "CI",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-ui/playwright.config.ts:16"
+   ],
+   "reads": [
+    "src-ui/playwright.config.ts:16"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-ui/setup-jest.ts:5"
+   ],
+   "reads": [
+    "src-ui/setup-jest.ts:5"
+   ]
+  },
+  {
+   "key": "PYTHON_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-backend.yml:119",
+    ".github/workflows/ci-backend.yml:131",
+    ".github/workflows/ci-backend.yml:184",
+    ".github/workflows/ci-frontend.yml:242",
+    ".github/workflows/ci-release.yml:69",
+    ".github/workflows/ci-release.yml:80",
+    ".github/workflows/ci-release.yml:94",
+    ".github/workflows/ci-release.yml:103",
+    ".github/workflows/ci-release.yml:225"
+   ],
+   "reads": [
+    ".github/workflows/ci-backend.yml:122"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-release.yml:184",
+    ".github/workflows/ci-docker.yml:116",
+    ".github/workflows/ci-release.yml:188",
+    ".github/workflows/ci-docker.yml:192",
+    ".github/workflows/ci-release.yml:27",
+    ".github/workflows/crowdin.yml:33",
+    ".github/workflows/pr-bot.yml:40",
+    ".github/workflows/project-actions.yml:24"
+   ],
+   "reads": [
+    ".github/workflows/ci-release.yml:184"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:197"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:197"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:198"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:198"
+   ]
+  },
+  {
+   "key": "QUAY_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:204"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:204"
+   ]
+  },
+  {
+   "key": "QUAY_ROBOT_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:205"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:205"
+   ]
+  },
+  {
+   "key": "GHA_CONTAINER_DELETE_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/cleanup-tags.yml:28",
+    ".github/workflows/cleanup-tags.yml:55"
+   ],
+   "reads": [
+    ".github/workflows/cleanup-tags.yml:28"
+   ]
+  },
+  {
+   "key": "PNGX_BOT_PAT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/translate-strings.yml:21",
+    ".github/workflows/crowdin.yml:22"
+   ],
+   "reads": [
+    ".github/workflows/translate-strings.yml:21"
+   ]
+  },
+  {
+   "key": "CROWDIN_PROJECT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/crowdin.yml:34"
+   ],
+   "reads": [
+    ".github/workflows/crowdin.yml:34"
+   ]
+  },
+  {
+   "key": "CROWDIN_PERSONAL_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/crowdin.yml:35"
+   ],
+   "reads": [
+    ".github/workflows/crowdin.yml:35"
+   ]
+  },
+  {
+   "key": "PACKAGES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/apt-install/action.yml:40"
+   ],
+   "reads": [
+    ".github/actions/apt-install/install.sh:18"
+   ]
+  },
+  {
+   "key": "ATTEMPTS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/apt-install/action.yml:41"
+   ],
+   "reads": [
+    ".github/actions/apt-install/install.sh:35"
+   ]
+  },
+  {
+   "key": "ATTEMPT_TIMEOUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/apt-install/action.yml:42"
+   ],
+   "reads": [
+    ".github/actions/apt-install/install.sh:38"
+   ]
+  },
+  {
+   "key": "CACHE_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/apt-install/action.yml:43"
+   ],
+   "reads": [
+    ".github/actions/apt-install/install.sh:19"
+   ]
+  },
+  {
+   "key": "JBIG2ENC_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:102",
+    ".devcontainer/Dockerfile:11"
+   ],
+   "reads": [
+    "Dockerfile:166"
+   ]
+  },
+  {
+   "key": "S6_OVERLAY_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:48"
+   ],
+   "reads": [
+    "Dockerfile:64"
+   ]
+  },
+  {
+   "key": "S6_READ_ONLY_ROOT",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-compile-bytecode/run:9"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-compile-bytecode/run:9"
+   ]
+  },
+  {
+   "key": "OMP_THREAD_LIMIT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:53",
+    "src/paperless/parsers/tesseract.py:519"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:53"
+   ]
+  },
+  {
+   "key": "DOCUMENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/documents/consumer.py:357"
+   ],
+   "reads": [
+    "scripts/post-consumption-example.sh:5"
+   ]
+  },
+  {
+   "key": "REGISTRY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:20"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:114"
+   ]
+  },
+  {
+   "key": "REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:220"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:227"
+   ]
+  },
+  {
+   "key": "DOCKER_METADATA_OUTPUT_JSON",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:222"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:222"
+   ]
+  },
+  {
+   "key": "TAGS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:242",
+    ".github/workflows/ci-docker.yml:253"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:245",
+    ".github/workflows/ci-docker.yml:256"
+   ]
+  },
+  {
+   "key": "GHCR_REPO",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:243",
+    ".github/workflows/ci-docker.yml:254"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:246",
+    ".github/workflows/ci-docker.yml:257"
+   ]
+  },
+  {
+   "key": "DEFAULT_UV_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-backend.yml:15",
+    ".github/workflows/ci-docs.yml:15",
+    ".github/workflows/ci-release.yml:11",
+    ".github/workflows/translate-strings.yml:7"
+   ],
+   "reads": [
+    ".github/workflows/ci-backend.yml:109",
+    ".github/workflows/ci-docs.yml:84",
+    ".github/workflows/ci-release.yml:64",
+    ".github/workflows/translate-strings.yml:35"
+   ]
+  },
+  {
+   "key": "DEFAULT_PYTHON_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docs.yml:16",
+    ".github/workflows/ci-release.yml:12"
+   ],
+   "reads": [
+    ".github/workflows/ci-docs.yml:80",
+    ".github/workflows/ci-release.yml:60"
+   ]
+  },
+  {
+   "key": "DEFAULT_PYTHON",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-backend.yml:164"
+   ],
+   "reads": [
+    ".github/workflows/ci-backend.yml:175"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-release.yml:226",
+    ".github/workflows/ci-release.yml:257"
+   ],
+   "reads": [
+    ".github/workflows/ci-release.yml:228",
+    ".github/workflows/ci-release.yml:261"
+   ]
+  },
+  {
+   "key": "CHANGELOG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-release.yml:224"
+   ],
+   "reads": [
+    ".github/workflows/ci-release.yml:233"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/apt-install/action.yml:28"
+   ],
+   "reads": [
+    ".github/actions/apt-install/action.yml:28",
+    ".github/workflows/ci-backend.yml:41",
+    ".github/workflows/ci-backend.yml:43",
+    ".github/workflows/ci-backend.yml:45",
+    ".github/workflows/ci-backend.yml:59",
+    ".github/workflows/ci-backend.yml:61",
+    ".github/workflows/ci-backend.yml:63",
+    ".github/workflows/ci-backend.yml:65",
+    ".github/workflows/ci-docker.yml:58",
+    ".github/workflows/ci-docker.yml:82",
+    ".github/workflows/ci-docker.yml:100",
+    ".github/workflows/ci-docker.yml:108",
+    ".github/workflows/ci-docs.yml:33",
+    ".github/workflows/ci-docs.yml:35",
+    ".github/workflows/ci-docs.yml:37",
+    ".github/workflows/ci-docs.yml:44",
+    ".github/workflows/ci-docs.yml:46",
+    ".github/workflows/ci-docs.yml:48",
+    ".github/workflows/ci-docs.yml:50",
+    ".github/workflows/ci-frontend.yml:36",
+    ".github/workflows/ci-frontend.yml:38",
+    ".github/workflows/ci-frontend.yml:40",
+    ".github/workflows/ci-frontend.yml:54",
+    ".github/workflows/ci-frontend.yml:56",
+    ".github/workflows/ci-frontend.yml:58",
+    ".github/workflows/ci-frontend.yml:60",
+    ".github/workflows/ci-release.yml:167",
+    ".github/workflows/ci-release.yml:169",
+    ".github/workflows/ci-release.yml:171"
+   ]
+  },
+  {
+   "key": "GITHUB_ACTION_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/apt-install/action.yml:44"
+   ],
+   "reads": [
+    ".github/actions/apt-install/action.yml:44"
+   ]
+  },
+  {
+   "key": "GITHUB_HEAD_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:51"
+   ]
+  },
+  {
+   "key": "GITHUB_REF_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:51"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-docker.yml:93"
+   ],
+   "reads": [
+    ".github/workflows/ci-docker.yml:93"
    ]
   }
  ],

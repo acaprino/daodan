@@ -9458,6 +9458,99 @@
         }
       ],
       "what": "Text of the release notes that goes into docs/changelog.md."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/actions/apt-install/action.yml:28",
+        ".github/workflows/ci-backend.yml:41",
+        ".github/workflows/ci-backend.yml:43",
+        ".github/workflows/ci-backend.yml:45",
+        ".github/workflows/ci-backend.yml:59",
+        ".github/workflows/ci-backend.yml:61",
+        ".github/workflows/ci-backend.yml:63",
+        ".github/workflows/ci-backend.yml:65",
+        ".github/workflows/ci-docker.yml:58",
+        ".github/workflows/ci-docker.yml:82",
+        ".github/workflows/ci-docker.yml:100",
+        ".github/workflows/ci-docker.yml:108",
+        ".github/workflows/ci-docs.yml:33",
+        ".github/workflows/ci-docs.yml:35",
+        ".github/workflows/ci-docs.yml:37",
+        ".github/workflows/ci-docs.yml:44",
+        ".github/workflows/ci-docs.yml:46",
+        ".github/workflows/ci-docs.yml:48",
+        ".github/workflows/ci-docs.yml:50",
+        ".github/workflows/ci-frontend.yml:36",
+        ".github/workflows/ci-frontend.yml:38",
+        ".github/workflows/ci-frontend.yml:40",
+        ".github/workflows/ci-frontend.yml:54",
+        ".github/workflows/ci-frontend.yml:56",
+        ".github/workflows/ci-frontend.yml:58",
+        ".github/workflows/ci-frontend.yml:60",
+        ".github/workflows/ci-release.yml:167",
+        ".github/workflows/ci-release.yml:169",
+        ".github/workflows/ci-release.yml:171"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ACTION_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/actions/apt-install/action.yml:44",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_ACTION_PATH provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_HEAD_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci-docker.yml:51",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_HEAD_REF provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci-docker.yml:51",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci-docker.yml:93",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF provided to the job on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
