@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:15, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:21, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16808 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63378 voci aggiunte, 16807 corrette e 4227 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [bruno](../../examples/bruno/) | 1169 | 137 | 14 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:21 |
 | [yazi](../../examples/yazi/) | 270 | 319 | 38 | 14 → 56 | 40 → 58 | 7 → 11 | 38 → 43 | 23/12 12:15 |
 | [yaak](../../examples/yaak/) | 1069 | 237 | 34 | 24 → 96 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 12:14 |
 | [vaultwarden](../../examples/vaultwarden/) | 289 | 331 | 16 | 26 → 63 | 30 → 75 | 1 → 4 | 26 → 24 | 23/12 12:14 |
@@ -91,7 +92,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [eshop-support](../../examples/eshop-support/) | 133 | 92 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 12:12 |
 | [elk](../../examples/elk/) | 120 | 47 | 13 | 44 → 104 | 37 → 49 | 1 → 6 | 51 → 58 | 23/12 12:12 |
 | [elia](../../examples/elia/) | 48 | 14 | 6 | 16 → 22 | 8 → 17 | 0 → 0 | 22 → 25 | 23/12 12:12 |
-| [bruno](../../examples/bruno/) | 1168 | 138 | 13 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:12 |
 | [auth0-go](../../examples/auth0-go/) | 2 | 6 | 0 | 18 → 18 | 38 → 38 | 0 → 0 | 33 → 35 | 23/12 12:12 |
 | [wger](../../examples/wger/) | 102 | 48 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 51 | 23/12 12:11 |
 | [supersonic](../../examples/supersonic/) | 18 | 6 | 1 | 24 → 24 | 55 → 56 | 1 → 1 | 22 → 23 | 23/12 12:11 |

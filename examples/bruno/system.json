@@ -3870,7 +3870,7 @@
       "why": "Contains only package.json and readme.md, is not listed in root npm workspaces, and holds no source files."
     },
     {
-      "what": "HashiCorp Vault secret client runtime flow",
+      "what": "Vault Secrets Server · HashiCorp Vault secret client runtime flow",
       "why": "packages/bruno-requests/src/utils/node-vault.ts exports a client that reads VAULT_ADDR, VAULT_TOKEN, and VAULT_NAMESPACE, but a search for createVaultClient and vault over packages/*/src finds only the export and its test, so no arrow can prove who calls it."
     },
     {
