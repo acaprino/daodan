@@ -581,6 +581,139 @@
         "open-pull-requests-limit",
         "groups"
       ]
+    },
+    {
+      "key": "BANDWHICH_GEN_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:50"
+      ],
+      "reads": [
+        "build.rs:21",
+        ".github/workflows/release.yaml:127",
+        ".github/workflows/release.yaml:137"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:35",
+        ".github/workflows/release.yaml:152"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:35",
+        ".github/workflows/release.yaml:152"
+      ]
+    },
+    {
+      "key": "CARGO_REGISTRY_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-crate.yaml:30"
+      ],
+      "reads": [
+        ".github/workflows/publish-crate.yaml:30"
+      ]
+    },
+    {
+      "key": "OUT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "build.rs:22"
+      ],
+      "reads": [
+        "build.rs:22",
+        "build.rs:95"
+      ]
+    },
+    {
+      "key": "CARGO_MANIFEST_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "build.rs:55"
+      ],
+      "reads": [
+        "build.rs:55"
+      ]
+    },
+    {
+      "key": "BANDWHICH_BIN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:133"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:136"
+      ]
+    },
+    {
+      "key": "PKGDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:51"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:135",
+        ".github/workflows/release.yaml:136",
+        ".github/workflows/release.yaml:137",
+        ".github/workflows/release.yaml:141",
+        ".github/workflows/release.yaml:146",
+        ".github/workflows/release.yaml:156"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:23"
+      ],
+      "reads": [
+        ".github/workflows/ci.yaml:23",
+        ".github/workflows/require-changelog-for-PRs.yml:20"
+      ]
+    },
+    {
+      "key": "ARCHIVE_EXT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:153"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:156",
+        ".github/workflows/release.yaml:157"
+      ]
+    },
+    {
+      "key": "PR_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/require-changelog-for-PRs.yml:7"
+      ],
+      "reads": [
+        ".github/workflows/require-changelog-for-PRs.yml:20",
+        ".github/workflows/require-changelog-for-PRs.yml:42"
+      ]
+    },
+    {
+      "key": "PR_BASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/require-changelog-for-PRs.yml:8"
+      ],
+      "reads": [
+        ".github/workflows/require-changelog-for-PRs.yml:38"
+      ]
+    },
+    {
+      "key": "PR_SUBMITTER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/require-changelog-for-PRs.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/require-changelog-for-PRs.yml:42"
+      ]
     }
   ],
   "gaps": [

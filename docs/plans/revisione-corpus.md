@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 174 di 238** · in corso 64 · da iniziare 0 · terzo passaggio fatto su 49 · aggiornato il 23/12/2026 alle 11:50, ora italiana
+**Chiusi 174 di 238** · in corso 64 · da iniziare 0 · terzo passaggio fatto su 50 · aggiornato il 23/12/2026 alle 11:50, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 54226 voci aggiunte, 15107 corrette e 3980 rimosse. Una voce sostituita con una più precisa conta
+In tutto 54238 voci aggiunte, 15107 corrette e 3980 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -32,6 +32,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [ice-macos](../../examples/ice-macos/) | 81 | 24 | 9 | 15 → 24 | 5 → 6 | 0 → 0 | 18 → 26 | 23/12 11:50 |
 | [harlequin](../../examples/harlequin/) | 295 | 52 | 18 | 20 → 49 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 11:50 |
 | [czkawka](../../examples/czkawka/) | 394 | 62 | 24 | 22 → 75 | 63 → 169 | 8 → 8 | 22 → 34 | 23/12 11:50 |
+| [bandwhich](../../examples/bandwhich/) | 65 | 39 | 16 | 9 → 17 | 23 → 39 | 3 → 3 | 12 → 11 | 23/12 11:50 |
 | [antennapod](../../examples/antennapod/) | 291 | 92 | 17 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 21 | 23/12 11:50 |
 | [sharex](../../examples/sharex/) | 588 | 98 | 29 | 8 → 71 | 15 → 22 | 2 → 2 | 10 → 18 | 23/12 11:49 |
 | [screentogif](../../examples/screentogif/) | 54 | 28 | 10 | 21 → 24 | 13 → 23 | 0 → 0 | 27 → 29 | 23/12 11:49 |
@@ -163,7 +164,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [jellyfin](../../examples/jellyfin/) | 230 | 163 | 23 | 91 → 138 | 63 → 68 | 2 → 5 | 42 → 53 | 23/12 10:11 |
 | [microblog](../../examples/microblog/) | 18 | 47 | 13 | 46 → 47 | 18 → 18 | 0 → 0 | 48 → 43 | 23/12 09:22 |
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 84 | 58 | 28 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 09:22 |
-| [bandwhich](../../examples/bandwhich/) | 53 | 39 | 16 | 9 → 17 | 23 → 39 | 3 → 3 | 12 → 11 | 23/12 09:22 |
 | [qwik-city-movies](../../examples/qwik-city-movies/) | 18 | 26 | 9 | 12 → 16 | 12 → 13 | 1 → 2 | 29 → 30 | 23/12 09:16 |
 | [kdash](../../examples/kdash/) | 295 | 92 | 8 | 27 → 48 | 33 → 92 | 5 → 19 | 11 → 12 | 23/12 09:14 |
 | [graphiql](../../examples/graphiql/) | 269 | 180 | 20 | 21 → 66 | 148 → 158 | 5 → 7 | 54 → 69 | 23/12 09:09 |
