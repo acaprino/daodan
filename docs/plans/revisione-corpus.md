@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [kdash](../../examples/kdash/) | 319 | 94 | 9 | 27 → 48 | 33 → 93 | 5 → 19 | 11 → 12 | 23/12 12:13 |
 | [karakeep](../../examples/karakeep/) | 1244 | 279 | 29 | 19 → 88 | 115 → 158 | 10 → 16 | 47 → 52 | 23/12 12:13 |
 | [jhipster-sample](../../examples/jhipster-sample/) | 235 | 50 | 18 | 51 → 67 | 71 → 83 | 0 → 0 | 46 → 43 | 23/12 12:13 |
 | [jellyfin-ios](../../examples/jellyfin-ios/) | 73 | 22 | 14 | 38 → 41 | 22 → 27 | 1 → 2 | 45 → 46 | 23/12 12:13 |
@@ -214,7 +215,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [devtoys](../../examples/devtoys/) | 132 | 66 | 17 | 19 → 38 | 40 → 61 | 0 → 1 | 19 → 28 | 23/12 11:54 |
 | [codex-monitor](../../examples/codex-monitor/) | 482 | 330 | 281 | 31 → 58 | 40 → 56 | 1 → 2 | 17 → 29 | 23/12 11:54 |
 | [lazydocker](../../examples/lazydocker/) | 369 | 46 | 8 | 5 → 56 | 10 → 48 | 1 → 2 | 5 → 19 | 23/12 11:53 |
-| [kdash](../../examples/kdash/) | 319 | 94 | 9 | 27 → 48 | 33 → 93 | 5 → 19 | 11 → 12 | 23/12 11:53 |
 | [teslamate](../../examples/teslamate/) | 316 | 112 | 20 | 18 → 34 | 60 → 69 | 3 → 4 | 30 → 34 | 23/12 11:50 |
 | [responsively-app](../../examples/responsively-app/) | 435 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 11:50 |
 | [qwik-city-movies](../../examples/qwik-city-movies/) | 18 | 27 | 9 | 12 → 16 | 12 → 13 | 1 → 2 | 29 → 30 | 23/12 11:50 |

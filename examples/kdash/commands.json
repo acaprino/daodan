@@ -5121,7 +5121,19 @@
         "at": "src/network/mod.rs:302"
       },
       "needed_for": [
-        "Cluster connection from the kubeconfig"
+        "Cluster connection from the kubeconfig",
+        "Resource list polling and browsing",
+        "Cluster status summary refresh",
+        "Workload and node drill-down to pods",
+        "Background resource preloading",
+        "Namespace selection",
+        "Context switching",
+        "Resource deletion",
+        "Workload restart, scale, cordon and suspend",
+        "CronJob manual trigger",
+        "Cluster utilization metrics",
+        "Troubleshoot findings",
+        "Custom resource discovery and listing"
       ],
       "what": "Use the credentials of the selected kubeconfig context. On an authentication error while refreshing the client, try kubectl cluster-info and retry once (src/network/mod.rs:171)."
     },
