@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "simplenote-electron",
   "commit": "a9cb2cc812488928adf09e442e49f5f6f0181961",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1130,6 +1130,168 @@
       "has": "./bin/deploy.sh",
       "what": "Run the declared deploy script.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:100",
+      "has": "build-app:",
+      "what": "Invoke the webpack application build using the selected NODE_ENV and production flags.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:100"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-if-not-exists"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:104",
+      "has": "build-if-not-exists:",
+      "what": "Build only if the expected application output is absent.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:104"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-if-changed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:114",
+      "has": "build-if-changed:",
+      "what": "Check the existing bundle for changes and build when needed.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:114"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "package"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:140",
+      "has": "package:",
+      "what": "Run the build-if-changed prerequisite. The target itself does not invoke a platform installer.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:140"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:172",
+      "has": "node_modules:",
+      "what": "Prune and install npm dependencies with legacy peer dependency resolution.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:172"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "config-release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:187",
+      "has": "config-release:",
+      "what": "Require local configuration and run the release installation prerequisites.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:187"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -1743,6 +1905,23 @@
         }
       ],
       "what": "Buildkite agent setting forcing fresh clones of CI plugins."
+    },
+    {
+      "name": "PWD",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "docker-compose.yml:8",
+        "docker-compose.yml:17"
+      ],
+      "default_in": null,
+      "what": "Compose uses the current host directory to resolve the workspace mount.",
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
     }
   ],
   "logins": [
