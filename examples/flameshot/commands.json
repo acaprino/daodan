@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "flameshot",
   "commit": "6a50b3a4e6f5fc53d1db57993f150608e2daf36c",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -114,7 +114,8 @@
       },
       "what": "Configures the Windows MSVC CMake build tree for flameshot and flameshot-cli.",
       "note": "CI runs this command with working-directory: build (.github/workflows/build_cmake.yml:120).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "windows"
     },
     {
       "kind": "prepares",
@@ -207,7 +208,11 @@
         ]
       },
       "what": "Enters the Nix flake development shell with Qt 6, CMake, KF6 GuiAddons, and GDB.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".envrc:1"
+      ],
+      "note": ".envrc:1 (use flake) loads the same shell through direnv."
     },
     {
       "kind": "prepares",
@@ -315,7 +320,12 @@
       },
       "what": "Compiles flameshot.exe and flameshot-cli.exe with MSVC in Windows CI.",
       "note": "CI runs this command with working-directory: build (.github/workflows/build_cmake.yml:126).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows"
     },
     {
       "kind": "builds",
@@ -376,7 +386,8 @@
         ]
       },
       "what": "Compiles the macOS Flameshot.app bundle via CMake and Ninja in CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "macos"
     },
     {
       "kind": "builds",
@@ -417,6 +428,10 @@
           {
             "name": "GIT_HASH",
             "at": ".github/workflows/Windows-pack.yml:92"
+          },
+          {
+            "name": "VCINSTALLDIR",
+            "at": ".github/workflows/Windows-pack.yml:31"
           }
         ],
         "tools": [
@@ -432,7 +447,12 @@
       },
       "what": "Compiles Windows Release binaries with vcpkg OpenSSL support for MSI/ZIP packaging.",
       "note": "CI runs both configure and build with working-directory: build (.github/workflows/Windows-pack.yml:115, 125).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows"
     },
     {
       "kind": "builds",
@@ -482,11 +502,20 @@
           {
             "name": "OPENSSL_ROOT_DIR",
             "at": "appveyor.yml:14"
+          },
+          {
+            "name": "VCINSTALLDIR",
+            "at": "appveyor.yml:13"
           }
         ]
       },
-      "what": "Compiles the Windows Release installer binaries in AppVeyor.",
-      "in_daodan": "not measured"
+      "what": "Compiles the Windows Release binaries that keep their settings in the user profile, for the MSI of AppVeyor.",
+      "in_daodan": "not measured",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows"
     },
     {
       "kind": "builds",
@@ -582,40 +611,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": "flameshot-cli",
-      "root": ".",
-      "argv": [
-        "cmake",
-        "--build",
-        "build",
-        "--target",
-        "flameshot-cli"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "cmake",
-            "-S",
-            ".",
-            "-B",
-            "build"
-          ],
-          "declared_in": "README.md:538"
-        }
-      ],
-      "rests_on": [
-        "src/CMakeLists.txt:85",
-        "README.md:539"
-      ],
-      "why": "Windows CI builds all targets together; passing --target flameshot-cli builds only the Win32 console wrapper executable on Windows.",
-      "what": "Builds only the Windows console wrapper target flameshot-cli.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "starts",
       "unit": "flameshot",
       "interface": "Tray icon menu",
@@ -628,6 +623,8 @@
       "declared_in": "data/desktopEntry/package/org.flameshot.Flameshot.desktop:40",
       "has": "Exec=@LAUNCHER_EXECUTABLE@",
       "also_in": [
+        "README.md:104",
+        "docs/UsageX11MinimalWM.md:52",
         "snapcraft.yaml:24",
         "packaging/flatpak/org.flameshot.Flameshot.yml:5",
         "data/dbus/org.flameshot.Flameshot.service.in:3"
@@ -652,12 +649,14 @@
       "declared_in": "data/desktopEntry/package/org.flameshot.Flameshot.desktop:84",
       "has": "Exec=@LAUNCHER_EXECUTABLE@ gui",
       "also_in": [
-        "README.md:114"
+        "README.md:114",
+        "README.md:350"
       ],
       "port": null,
       "surface": "desktop",
       "what": "Opens the full-screen interactive screenshot selection and annotation overlay.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "README.md:120 and :126 document the options -p (folder) and -d (delay in milliseconds) of the same command."
     },
     {
       "kind": "starts",
@@ -696,7 +695,8 @@
       "port": null,
       "surface": "desktop",
       "what": "Opens the graphical Configuration window when called without CLI flags.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "With options (README.md:188) it changes settings from the terminal and opens no window."
     },
     {
       "kind": "starts",
@@ -733,7 +733,10 @@
       "configured_in": "src/CMakeLists.txt:85",
       "port": null,
       "what": "Runs the Windows console wrapper that spawns flameshot.exe and relays console output.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Windows CLI wrapper",
+      "platform": "windows",
+      "note": "flameshot.exe must be in the same folder (src/windows-cli.cpp:60)."
     },
     {
       "kind": "starts",
@@ -744,8 +747,12 @@
       "argv": [
         "./build/src/flameshot"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:547",
+      "has": "you can launch Flameshot from the `project_folder/build/src` folder",
+      "from_docs": true,
+      "configured_in": "src/CMakeLists.txt:75",
       "port": null,
       "surface": "desktop",
       "before": [
@@ -770,14 +777,7 @@
           "declared_in": "README.md:539"
         }
       ],
-      "rests_on": [
-        "CMakeLists.txt:9",
-        "src/CMakeLists.txt:75",
-        "src/main.cpp:229",
-        "README.md:547"
-      ],
-      "why": "Flameshot runs as a single resident desktop binary whose tray icon and IPC service expose every GUI window; README.md:547 states it is launched from build/src after cmake --build.",
-      "what": "Builds and launches the resident Flameshot desktop daemon from the local CMake build directory.",
+      "what": "Starts the resident desktop program from the local CMake build folder, without installing it.",
       "in_daodan": "not measured"
     },
     {
@@ -828,7 +828,8 @@
       "root": ".",
       "argv": [
         "sh",
-        "tests/action_options.sh"
+        "tests/action_options.sh",
+        "<path of the flameshot executable>"
       ],
       "runner": "sh",
       "scope": "ui",
@@ -836,8 +837,8 @@
       "interactive": true,
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "tests/action_options.sh:1",
-      "has": "#!/usr/bin/env sh",
+      "declared_in": "tests/action_options.sh:11",
+      "has": "Start the script with path to tested flameshot executable",
       "needs": {
         "env": [
           {
@@ -849,12 +850,19 @@
           {
             "name": "display (ImageMagick) or Preview.app",
             "at": "tests/action_options.sh:8"
+          },
+          {
+            "name": "notify-send or osascript",
+            "at": "tests/action_options.sh:54"
           }
         ]
       },
       "what": "Interactive manual test script exercising full, screen, and gui action options (path, clipboard, pin, raw, geometry, accept-on-select).",
-      "note": "Accepts the path to the flameshot binary as its first argument and pauses for Enter prompts.",
-      "in_daodan": "not measured"
+      "note": "Without the argument it runs the installed flameshot (tests/action_options.sh:29). It pauses for Enter and asks the person to look at the result.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "tests/action_options.sh:1"
+      ]
     },
     {
       "kind": "tests",
@@ -862,78 +870,35 @@
       "root": ".",
       "argv": [
         "sh",
-        "tests/path_option.sh"
+        "tests/path_option.sh",
+        "<path of the flameshot executable>"
       ],
       "runner": "sh",
       "scope": "integration",
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "tests/path_option.sh:1",
-      "has": "#!/usr/bin/env sh",
+      "declared_in": "tests/path_option.sh:6",
+      "has": "The first argument to this script is a path to the flameshot executable",
       "what": "Manual shell script testing relative, absolute, directory, suffix-less, and collision-numbered --path outputs with flameshot screen.",
-      "note": "Requires a running flameshot daemon of matching version (tests/path_option.sh:3).",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "flameshot",
-      "interface": "Capture overlay",
-      "root": ".",
-      "argv": [
-        "gdb",
-        "--args",
-        "./build/src/flameshot",
-        "gui"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "surface": "desktop",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "cmake",
-            "-DFLAMESHOT_DEBUG_CAPTURE=ON",
-            "-DCMAKE_BUILD_TYPE=Debug",
-            "-S",
-            ".",
-            "-B",
-            "build"
-          ],
-          "declared_in": "docs/dev/src/debugging.md:15"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "cmake",
-            "--build",
-            "build"
-          ],
-          "declared_in": "README.md:539"
-        }
+      "note": "Without the argument it runs the installed flameshot (tests/path_option.sh:7). It asserts nothing: the person reads the system notifications (tests/path_option.sh:9).",
+      "in_daodan": "not measured",
+      "interactive": true,
+      "also_in": [
+        "tests/path_option.sh:1"
       ],
       "needs": {
-        "tools": [
+        "services": [
           {
-            "name": "gdb",
-            "at": "flake.nix:124"
+            "name": "flameshot daemon of the same version",
+            "at": "tests/path_option.sh:3"
           }
         ]
-      },
-      "rests_on": [
-        "CMakeLists.txt:85",
-        "docs/dev/src/debugging.md:15",
-        "flake.nix:124",
-        "src/main.cpp:215"
-      ],
-      "why": "No debug launcher file is committed, but flake.nix includes gdb in devShells.default and docs/dev/src/debugging.md documents building with -DFLAMESHOT_DEBUG_CAPTURE=ON so breakpoints during capture do not freeze the desktop.",
-      "what": "Launches the Flameshot GUI capture executable under GDB.",
-      "in_daodan": "not measured"
+      }
     },
     {
       "kind": "prepares",
       "unit": "docs/dev",
-      "root": "docs/dev",
+      "root": ".",
       "argv": [
         "pip",
         "install",
@@ -958,7 +923,8 @@
         ]
       },
       "what": "Installs MkDocs, Material for MkDocs, and the custom MkDoxy plugin in the docs deployment workflow.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The step has no working-directory and runs before the checkout."
     },
     {
       "kind": "prepares",
@@ -1132,8 +1098,48 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/deploy-dev-docs.yml:74",
       "has": "git push destination gh-pages",
-      "what": "Publish developer documentation from the website checkout.",
-      "in_daodan": "not measured"
+      "what": "Publishes the developer documentation: pushes the gh-pages branch of flameshot-org/flameshot-org.github.io, which GitHub Pages serves under docs/dev of flameshot.org.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "TOKEN_PUSH_TO_WEBSITE_REPO",
+            "at": ".github/workflows/deploy-dev-docs.yml:47"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "docs/dev",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": ".github/workflows/deploy-dev-docs.yml:32"
+        },
+        {
+          "root": "website",
+          "argv": [
+            "git",
+            "checkout",
+            "--force",
+            "gh-pages"
+          ],
+          "declared_in": ".github/workflows/deploy-dev-docs.yml:65"
+        },
+        {
+          "root": "website",
+          "argv": [
+            "git",
+            "checkout",
+            "dev-docs-staging",
+            "--",
+            "docs/dev"
+          ],
+          "declared_in": ".github/workflows/deploy-dev-docs.yml:66"
+        }
+      ],
+      "note": "website is the checkout of the website repository made by the workflow (.github/workflows/deploy-dev-docs.yml:39), not a folder of this repository. It runs on a push to master or docs."
     },
     {
       "kind": "deploys",
@@ -1144,13 +1150,2041 @@
       "grade": "dichiarato",
       "declared_in": "appveyor.yml:34",
       "has": "provider: Webhook",
-      "what": "Delegate delivery through the AppVeyor Webhook provider under the configured release conditions.",
+      "what": "Hands artifact.zip (the MSI and the portable executables) to SignPath through the AppVeyor Webhook provider, with the policy test-signing. The file sets no condition on it, and it releases nothing to users.",
       "in_daodan": "not measured",
       "whole_system": true,
       "launcher": {
         "tool": "appveyor",
         "type": "Webhook"
-      }
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "C:\\projects\\source\\build\\artifact.zip",
+            "C:\\projects\\source\\build\\artifact\\"
+          ],
+          "declared_in": "appveyor.yml:27"
+        }
+      ],
+      "platform": "windows",
+      "note": "The release-signing address is commented out (appveyor.yml:36). The authorization is encrypted in the file (appveyor.yml:37)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_cmake.yml:111",
+      "has": "jurplel/install-qt-action@v4",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "jurplel/install-qt-action@v4",
+        "job": "windows-build",
+        "step": 3
+      },
+      "platform": "windows",
+      "what": "Installs Qt 6.9.3 on the Windows CI runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "qt@6"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/MacOS-pack.yml:79",
+      "has": "brew install qt@6",
+      "platform": "macos",
+      "what": "Installs Qt 6 with Homebrew on the macOS runners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-GNinja",
+        "-S",
+        ".",
+        "-B",
+        "${DIR_BUILD}",
+        "-DQt6_DIR=$(brew --prefix qt@6)/lib/cmake/Qt6",
+        "-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0",
+        "-DCMAKE_OSX_SYSROOT=$(xcrun --sdk macosx --show-sdk-path)",
+        "-DUSE_MONOCHROME_ICON=True"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/MacOS-pack.yml:96",
+      "has": "cmake \\",
+      "shell": true,
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "install",
+            "qt@6"
+          ],
+          "declared_in": ".github/workflows/MacOS-pack.yml:79"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DIR_BUILD",
+            "at": ".github/workflows/MacOS-pack.yml:42"
+          },
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": ".github/workflows/MacOS-pack.yml:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ninja",
+            "at": ".github/workflows/MacOS-pack.yml:97"
+          },
+          {
+            "name": "Xcode command line tools",
+            "at": ".github/workflows/MacOS-pack.yml:84"
+          }
+        ]
+      },
+      "what": "Configures the macOS packaging build with Ninja, the Homebrew Qt 6 and macOS 14 as the oldest system.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Windows-pack.yml:95",
+      "has": "lukka/run-vcpkg@v11",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "lukka/run-vcpkg@v11",
+        "job": "windows-pack",
+        "step": 6
+      },
+      "platform": "windows",
+      "needs": {
+        "env": [
+          {
+            "name": "VCPKG_PACKAGES",
+            "at": ".github/workflows/Windows-pack.yml:34"
+          },
+          {
+            "name": "VCPKG_VERSION",
+            "at": ".github/workflows/Windows-pack.yml:33"
+          }
+        ]
+      },
+      "what": "Restores vcpkg at a pinned commit and installs openssl-windows with it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Windows-pack.yml:104",
+      "has": "jurplel/install-qt-action@v4",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "jurplel/install-qt-action@v4",
+        "job": "windows-pack",
+        "step": 7
+      },
+      "platform": "windows",
+      "what": "Installs Qt 6.9.3 with the image formats module on the Windows packaging runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "..",
+        "${{matrix.config.generator}}",
+        "-DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}\\vcpkg\\scripts\\buildsystems\\vcpkg.cmake",
+        "-DENABLE_OPENSSL=ON",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DUSE_PORTABLE_CONFIG=${{ contains(matrix.type, 'portable') }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Windows-pack.yml:118",
+      "has": "cmake ..",
+      "shell": true,
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows",
+      "needs": {
+        "env": [
+          {
+            "name": "OPENSSL_ROOT_DIR",
+            "at": ".github/workflows/Windows-pack.yml:35"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Visual Studio 17 2022",
+            "at": ".github/workflows/Windows-pack.yml:44"
+          },
+          {
+            "name": "Qt 6.9.3",
+            "at": ".github/workflows/Windows-pack.yml:104"
+          }
+        ]
+      },
+      "what": "Configures the Windows packaging build: OpenSSL on, and the portable settings file only in the portable variant.",
+      "note": "It runs with working-directory: build (.github/workflows/Windows-pack.yml:115).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        "C:\\projects\\source",
+        "-B",
+        "C:\\projects\\source\\build",
+        "-G",
+        "Visual Studio 17 2022",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DENABLE_OPENSSL=ON",
+        "-DUSE_PORTABLE_CONFIG=OFF"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:15",
+      "has": "cmake -S C:\\projects\\source -B C:\\projects\\source\\build ",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows",
+      "needs": {
+        "env": [
+          {
+            "name": "Qt6_INSTALL_DIR",
+            "at": "appveyor.yml:6"
+          },
+          {
+            "name": "QTDIR",
+            "at": "appveyor.yml:12"
+          },
+          {
+            "name": "OPENSSL_ROOT_DIR",
+            "at": "appveyor.yml:14"
+          }
+        ]
+      },
+      "what": "Configures the AppVeyor build of the installer, with the settings in the user profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        "C:\\projects\\source",
+        "-B",
+        "C:\\projects\\source\\build-portable",
+        "-G",
+        "Visual Studio 17 2022",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DENABLE_OPENSSL=ON",
+        "-DUSE_PORTABLE_CONFIG=ON"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:20",
+      "has": "cmake -S C:\\projects\\source -B C:\\projects\\source\\build-portable",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows",
+      "what": "Configures the AppVeyor build of the portable variant, with the settings beside the executable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "-y",
+        "--no-install-recommends",
+        "install",
+        "fuse",
+        "cmake",
+        "extra-cmake-modules",
+        "build-essential",
+        "qt6-base-dev",
+        "qt6-tools-dev",
+        "qt6-tools-dev-tools",
+        "libqt6svg6-dev",
+        "qt6-l10n-tools",
+        "qt6-wayland",
+        "libgl-dev",
+        "appstream",
+        "hicolor-icon-theme",
+        "openssl",
+        "ca-certificates",
+        "jq"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:363",
+      "has": "sudo apt-get -y --no-install-recommends install fuse cmake",
+      "platform": "linux",
+      "what": "Installs the build and AppImage packages inside the CI container.",
+      "note": "It runs inside the image quay.io/flameshot-org/ci-building:ubuntu-noble (.github/workflows/Linux-pack.yml:315).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-c",
+        "-nv",
+        "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:367",
+      "has": "wget -c -nv",
+      "platform": "linux",
+      "what": "Downloads linuxdeploy, which assembles the AppImage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-c",
+        "-nv",
+        "https://github.com/linuxdeploy/linuxdeploy-plugin-appimage/releases/download/continuous/linuxdeploy-plugin-appimage-x86_64.AppImage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:373",
+      "has": "wget -c -nv",
+      "platform": "linux",
+      "what": "Downloads the linuxdeploy plugin that writes the AppImage file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-c",
+        "-nv",
+        "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:378",
+      "has": "wget -c -nv",
+      "platform": "linux",
+      "what": "Downloads the linuxdeploy plugin that bundles the Qt libraries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DUSE_LAUNCHER_ABSOLUTE_PATH:BOOL=OFF"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:388",
+      "has": "cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "platform": "linux",
+      "what": "Configures the AppImage build in the source folder, with a relocatable desktop launcher.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "flatpak",
+        "flatpak-builder"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:465",
+      "has": "sudo apt-get install -y flatpak flatpak-builder",
+      "platform": "linux",
+      "what": "Installs the Flatpak tools on the CI runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "remote-add",
+        "--user",
+        "--if-not-exists",
+        "flathub",
+        "https://flathub.org/repo/flathub.flatpakrepo"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:468",
+      "has": "flatpak remote-add --user",
+      "platform": "linux",
+      "what": "Adds the Flathub repository for the user of the CI runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "install",
+        "-y",
+        "--noninteractive",
+        "flathub",
+        "org.kde.Sdk//6.9",
+        "org.kde.Platform//6.9"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:469",
+      "has": "flatpak install -y --noninteractive flathub",
+      "platform": "linux",
+      "what": "Installs the KDE 6.9 SDK and runtime from Flathub.",
+      "note": "The manifest asks for the runtime 6.10 (packaging/flatpak/org.flameshot.Flameshot.yml:3), which flatpak-builder installs later through --install-deps-from=flathub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-GNinja",
+        "-B",
+        "build",
+        "-S",
+        ".",
+        "-DCMAKE_BUILD_TYPE=None",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DUSE_WAYLAND_CLIPBOARD=1",
+        "-DDISABLE_UPDATE_CHECKER=1",
+        "-DUSE_BUNDLED_KDSINGLEAPPLICATION=OFF"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "PKGBUILD:33",
+      "has": "cmake -GNinja -B build -S .",
+      "inside": "PKGBUILD",
+      "platform": "linux",
+      "what": "Configures the Arch Linux package: system KDSingleApplication, Wayland clipboard on, update check off.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "apt",
+        "install",
+        "g++",
+        "cmake",
+        "build-essential",
+        "qt6-base-dev",
+        "qt6-tools-dev-tools",
+        "qt6-svg-dev",
+        "qt6-tools-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:456",
+      "has": "apt install g++ cmake build-essential qt6-base-dev qt6-tools-dev-tools qt6-svg-dev qt6-tools-dev",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the compile-time packages on Debian.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "apt",
+        "install",
+        "libkf6guiaddons-dev",
+        "libqt6dbus6",
+        "libqt6network6",
+        "libqt6core6",
+        "libqt6widgets6",
+        "libqt6gui6",
+        "libqt6svg6",
+        "qt6-qpa-plugins"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:459",
+      "has": "apt install libkf6guiaddons-dev libqt6dbus6 libqt6network6 libqt6core6 libqt6widgets6 libqt6gui6 libqt6svg6 qt6-qpa-plugins",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the run-time packages on Debian.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "apt",
+        "install",
+        "git",
+        "openssl",
+        "ca-certificates",
+        "qt6-image-formats-plugins"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:462",
+      "has": "apt install git openssl ca-certificates qt6-image-formats-plugins",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the optional packages on Debian: commit hash, TLS and more image formats.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "dnf",
+        "install",
+        "gcc-c++",
+        "cmake",
+        "qt6-qtbase-devel",
+        "qt6-qtsvg-devel",
+        "qt6-qttools",
+        "qt6-linguist",
+        "qt6-qttools-devel",
+        "kf6-kguiaddons-devel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:469",
+      "has": "dnf install gcc-c++ cmake qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools qt6-linguist qt6-qttools-devel kf6-kguiaddons-devel",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the compile-time packages on Fedora.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "dnf",
+        "install",
+        "qt6-qtbase",
+        "qt6-qtsvg",
+        "kf6-kguiaddons"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:472",
+      "has": "dnf install qt6-qtbase qt6-qtsvg kf6-kguiaddons",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the run-time packages on Fedora.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "dnf",
+        "install",
+        "git",
+        "openssl",
+        "ca-certificates",
+        "qt6-qtimageformats"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:475",
+      "has": "dnf install git openssl ca-certificates qt6-qtimageformats",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the optional packages on Fedora.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "cmake",
+        "base-devel",
+        "git",
+        "qt6-base",
+        "qt6-tools",
+        "kguiaddons"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:482",
+      "has": "pacman -S cmake base-devel git qt6-base qt6-tools kguiaddons",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the compile-time packages on Arch Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "qt6-svg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:485",
+      "has": "pacman -S qt6-svg",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the run-time package on Arch Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "openssl",
+        "ca-certificates",
+        "qt6-imageformats"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:488",
+      "has": "pacman -S openssl ca-certificates qt6-imageformats",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the optional packages on Arch Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "qt6"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:514",
+      "has": "brew install qt6",
+      "from_docs": true,
+      "platform": "macos",
+      "what": "Installs Qt 6 on macOS for a local build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "cmake"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:515",
+      "has": "brew install cmake",
+      "from_docs": true,
+      "platform": "macos",
+      "what": "Installs CMake on macOS for a local build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "$BUILD_DIR",
+        "-DQt6_DIR=$(brew --prefix qt6)/lib/cmake/Qt6"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:542",
+      "has": "cmake -S . -B \"$BUILD_DIR\"",
+      "shell": true,
+      "from_docs": true,
+      "configured_in": "CMakeLists.txt:76",
+      "platform": "macos",
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_DIR",
+            "at": "README.md:528"
+          }
+        ],
+        "tools": [
+          {
+            "name": "brew",
+            "at": "README.md:512"
+          }
+        ]
+      },
+      "what": "Configures a local macOS build with the Homebrew Qt 6.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--install",
+        "$BUILD_DIR"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:563",
+      "has": "cmake --install \"$BUILD_DIR\"",
+      "shell": true,
+      "from_docs": true,
+      "also_in": [
+        "README.md:569"
+      ],
+      "configured_in": "src/CMakeLists.txt:335",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "$BUILD_DIR"
+          ],
+          "declared_in": "README.md:539"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_DIR",
+            "at": "README.md:528"
+          },
+          {
+            "name": "CMAKE_INSTALL_PREFIX",
+            "at": "README.md:535"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake >= 3.29 for a custom folder",
+            "at": "README.md:554"
+          }
+        ]
+      },
+      "what": "Installs the built program, its translations, desktop entry, D-Bus service, completions and man page.",
+      "note": "It may need root (README.md:562) and there is no uninstaller (README.md:551).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "$BUILD_DIR"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:544",
+      "has": "cmake --build \"$BUILD_DIR\"",
+      "shell": true,
+      "from_docs": true,
+      "configured_in": "src/CMakeLists.txt:73",
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "$BUILD_DIR",
+            "-DQt6_DIR=$(brew --prefix qt6)/lib/cmake/Qt6"
+          ],
+          "declared_in": "README.md:542"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_DIR",
+            "at": "README.md:528"
+          }
+        ]
+      },
+      "what": "Compiles Flameshot.app locally on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "ninja",
+        "create_dmg"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/MacOS-pack.yml:121",
+      "has": "ninja create_dmg",
+      "configured_in": "src/CMakeLists.txt:460",
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "${DIR_BUILD}"
+          ],
+          "declared_in": ".github/workflows/MacOS-pack.yml:111"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DIR_BUILD",
+            "at": ".github/workflows/MacOS-pack.yml:42"
+          }
+        ],
+        "tools": [
+          {
+            "name": "hdiutil",
+            "at": "packaging/macos/create_dmg.sh:38"
+          },
+          {
+            "name": "codesign",
+            "at": "packaging/macos/create_dmg.sh:71"
+          }
+        ]
+      },
+      "what": "Builds the macOS DMG through packaging/macos/create_dmg.sh and uploads it only as a CI artifact.",
+      "note": "It runs inside the build folder (.github/workflows/MacOS-pack.yml:120).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "packaging/macos/create_dmg.sh",
+        "<app_path>",
+        "<dmg_path>",
+        "<app_sign_identity>",
+        "<dmg_sign_identity>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/macos/create_dmg.sh:4",
+      "has": "Usage: create_dmg.sh <app_path> <dmg_path>",
+      "also_in": [
+        "src/CMakeLists.txt:461"
+      ],
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "hdiutil",
+            "at": "packaging/macos/create_dmg.sh:38"
+          },
+          {
+            "name": "codesign",
+            "at": "packaging/macos/create_dmg.sh:57"
+          }
+        ]
+      },
+      "what": "Packs the app bundle in a DMG and signs it with the identity given, or ad hoc when it is empty.",
+      "note": "The CMake target passes CODE_SIGN_IDENTITY and DMG_SIGN_IDENTITY, both empty by default (src/CMakeLists.txt:457).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cpack",
+        "-G",
+        "WIX",
+        "-B",
+        "$env:GITHUB_WORKSPACE\\build\\Package"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Windows-pack.yml:137",
+      "has": "cpack -G WIX",
+      "shell": true,
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows",
+      "configured_in": "CMakeLists.txt:180",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            ".",
+            "--config",
+            "Release"
+          ],
+          "declared_in": ".github/workflows/Windows-pack.yml:127"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TYPE",
+            "at": ".github/workflows/Windows-pack.yml:144"
+          }
+        ]
+      },
+      "what": "Packs the Windows MSI installer with WiX and uploads it only as a CI artifact.",
+      "note": "It runs with working-directory: build (.github/workflows/Windows-pack.yml:130).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cpack",
+        "-G",
+        "ZIP",
+        "-B",
+        "$env:GITHUB_WORKSPACE\\build\\Package"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Windows-pack.yml:141",
+      "has": "cpack -G ZIP",
+      "shell": true,
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows",
+      "configured_in": "CMakeLists.txt:177",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            ".",
+            "--config",
+            "Release"
+          ],
+          "declared_in": ".github/workflows/Windows-pack.yml:127"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TYPE",
+            "at": ".github/workflows/Windows-pack.yml:144"
+          }
+        ]
+      },
+      "what": "Packs the portable Windows ZIP and uploads it only as a CI artifact.",
+      "note": "It runs with working-directory: build (.github/workflows/Windows-pack.yml:130).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cpack",
+        "--config",
+        "C:\\projects\\source\\build\\CPackConfig.cmake",
+        "-G",
+        "WIX",
+        "-B",
+        "C:\\projects\\source\\build\\package"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:17",
+      "has": "cpack --config",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows",
+      "configured_in": "CMakeLists.txt:180",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "C:\\projects\\source\\build",
+            "--parallel",
+            "2",
+            "--config",
+            "Release"
+          ],
+          "declared_in": "appveyor.yml:16"
+        }
+      ],
+      "what": "Packs the MSI installer in AppVeyor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "C:\\projects\\source\\build-portable",
+        "--parallel",
+        "2",
+        "--config",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:21",
+      "has": "cmake --build C:\\projects\\source\\build-portable",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            "C:\\projects\\source",
+            "-B",
+            "C:\\projects\\source\\build-portable",
+            "-G",
+            "Visual Studio 17 2022",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DENABLE_OPENSSL=ON",
+            "-DUSE_PORTABLE_CONFIG=ON"
+          ],
+          "declared_in": "appveyor.yml:20"
+        }
+      ],
+      "what": "Compiles the portable Windows Release binaries in AppVeyor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "C:\\projects\\source\\build\\artifact.zip",
+        "C:\\projects\\source\\build\\artifact\\"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:27",
+      "has": "7z a -tzip",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "copy",
+            "C:\\projects\\source\\build\\package\\*.msi",
+            "C:\\projects\\source\\build\\artifact\\."
+          ],
+          "declared_in": "appveyor.yml:25"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "copy",
+            "C:\\projects\\source\\build-portable\\src\\Release\\*.exe",
+            "C:\\projects\\source\\build\\artifact\\."
+          ],
+          "declared_in": "appveyor.yml:26"
+        }
+      ],
+      "what": "Puts the MSI and the portable executables in artifact.zip, the AppVeyor artifact that SignPath receives.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "bash",
+        "$GITHUB_WORKSPACE/tools/packpack"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:157",
+      "has": "bash $GITHUB_WORKSPACE/tools/packpack",
+      "shell": true,
+      "platform": "linux",
+      "configured_in": "packaging/debian/rules:16",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            "-r",
+            "$GITHUB_WORKSPACE/packaging/debian",
+            "$GITHUB_WORKSPACE"
+          ],
+          "declared_in": ".github/workflows/Linux-pack.yml:156"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "OS",
+            "at": ".github/workflows/Linux-pack.yml:140"
+          },
+          {
+            "name": "DIST",
+            "at": ".github/workflows/Linux-pack.yml:141"
+          },
+          {
+            "name": "ARCH",
+            "at": ".github/workflows/Linux-pack.yml:147"
+          },
+          {
+            "name": "DOCKER_ARCH",
+            "at": ".github/workflows/Linux-pack.yml:142"
+          },
+          {
+            "name": "PRODUCT",
+            "at": ".github/workflows/Linux-pack.yml:23"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/Linux-pack.yml:126"
+          },
+          {
+            "name": "RELEASE",
+            "at": ".github/workflows/Linux-pack.yml:24"
+          },
+          {
+            "name": "DOCKER_REPO",
+            "at": ".github/workflows/Linux-pack.yml:27"
+          },
+          {
+            "name": "PRESERVE_ENVVARS",
+            "at": ".github/workflows/Linux-pack.yml:143"
+          },
+          {
+            "name": "GIT_HASH",
+            "at": ".github/workflows/Linux-pack.yml:128"
+          }
+        ],
+        "tools": [
+          {
+            "name": "packpack, branch multiarch",
+            "at": ".github/workflows/Linux-pack.yml:135"
+          },
+          {
+            "name": "docker",
+            "at": ".github/workflows/Linux-pack.yml:91"
+          }
+        ]
+      },
+      "what": "Builds the DEB packages with packpack for Debian 13, Ubuntu 24.04 and Ubuntu 26.04 on amd64 and arm64, and Debian 13 on armhf. They are uploaded only as CI artifacts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "bash",
+        "$GITHUB_WORKSPACE/tools/packpack"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:244",
+      "has": "bash $GITHUB_WORKSPACE/tools/packpack",
+      "shell": true,
+      "platform": "linux",
+      "configured_in": "packaging/rpm/flameshot.spec:79",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            "$GITHUB_WORKSPACE/packaging/rpm/flameshot.spec",
+            "$GITHUB_WORKSPACE/rpm"
+          ],
+          "declared_in": ".github/workflows/Linux-pack.yml:243"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "OS",
+            "at": ".github/workflows/Linux-pack.yml:246"
+          },
+          {
+            "name": "DIST",
+            "at": ".github/workflows/Linux-pack.yml:247"
+          },
+          {
+            "name": "PRODUCT",
+            "at": ".github/workflows/Linux-pack.yml:23"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/Linux-pack.yml:227"
+          },
+          {
+            "name": "RELEASE",
+            "at": ".github/workflows/Linux-pack.yml:24"
+          },
+          {
+            "name": "DOCKER_REPO",
+            "at": ".github/workflows/Linux-pack.yml:27"
+          },
+          {
+            "name": "PRESERVE_ENVVARS",
+            "at": ".github/workflows/Linux-pack.yml:248"
+          },
+          {
+            "name": "GIT_HASH",
+            "at": ".github/workflows/Linux-pack.yml:229"
+          }
+        ],
+        "tools": [
+          {
+            "name": "packpack, branch master",
+            "at": ".github/workflows/Linux-pack.yml:236"
+          }
+        ]
+      },
+      "what": "Builds the RPM packages with packpack for Fedora 43 and 44 on x86_64. They are uploaded only as CI artifacts.",
+      "note": "The same step for opensuse-leap (.github/workflows/Linux-pack.yml:255) never runs: the matrix holds only fedora.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "dh",
+        "$@"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/debian/rules:17",
+      "has": "dh $@",
+      "inside": "packaging/debian/rules",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dh_auto_configure",
+            "--",
+            "-DFETCHCONTENT_FULLY_DISCONNECTED=OFF"
+          ],
+          "declared_in": "packaging/debian/rules:23"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "debhelper >= 12",
+            "at": "packaging/debian/control:7"
+          }
+        ]
+      },
+      "what": "The debhelper sequence of the Debian package: configure, build, test, install and pack.",
+      "note": "The rules file expects the folder packaging/debian copied to debian at the root, as CI does (.github/workflows/Linux-pack.yml:156).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "%cmake_build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/rpm/flameshot.spec:97",
+      "has": "%cmake_build",
+      "inside": "packaging/rpm/flameshot.spec",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "%cmake",
+            "-G",
+            "Ninja",
+            "-DCMAKE_INSTALL_PREFIX=%{_prefix}",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DUSE_WAYLAND_CLIPBOARD=%{wayland_clipboard}",
+            "-DBUILD_SHARED_LIBS=OFF"
+          ],
+          "declared_in": "packaging/rpm/flameshot.spec:91"
+        }
+      ],
+      "what": "Compiles the RPM on Fedora and RHEL with the CMake macros of the distribution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "-j",
+        "$(nproc)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/rpm/flameshot.spec:89",
+      "has": "cmake --build build -j $(nproc)",
+      "inside": "packaging/rpm/flameshot.spec",
+      "shell": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-G",
+            "Ninja",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-DCMAKE_INSTALL_PREFIX=%{_prefix}",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DUSE_WAYLAND_CLIPBOARD=%{wayland_clipboard}",
+            "-DBUILD_SHARED_LIBS=OFF"
+          ],
+          "declared_in": "packaging/rpm/flameshot.spec:83"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "packaging/rpm/flameshot.spec:81"
+          }
+        ]
+      },
+      "what": "Compiles the RPM on openSUSE with g++ 15.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "make",
+        "-j$(nproc)",
+        "DESTDIR=${APPIMAGE_DST_PATH}",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:389",
+      "has": "make -j$(nproc) DESTDIR=${APPIMAGE_DST_PATH} install",
+      "shell": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DUSE_LAUNCHER_ABSOLUTE_PATH:BOOL=OFF"
+          ],
+          "declared_in": ".github/workflows/Linux-pack.yml:388"
+        }
+      ],
+      "what": "Compiles the program and installs it in the AppDir folder of the AppImage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "${PWD}/linuxdeploy-x86_64.AppImage",
+        "--appdir",
+        "${APPIMAGE_DST_PATH}",
+        "--plugin",
+        "qt",
+        "--output",
+        "appimage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:396",
+      "has": "--plugin qt --output appimage",
+      "shell": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-j$(nproc)",
+            "DESTDIR=${APPIMAGE_DST_PATH}",
+            "install"
+          ],
+          "declared_in": ".github/workflows/Linux-pack.yml:389"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "EXTRA_PLATFORM_PLUGINS",
+            "at": ".github/workflows/Linux-pack.yml:393"
+          },
+          {
+            "name": "EXTRA_QT_MODULES",
+            "at": ".github/workflows/Linux-pack.yml:394"
+          },
+          {
+            "name": "QMAKE",
+            "at": ".github/workflows/Linux-pack.yml:395"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/Linux-pack.yml:356"
+          }
+        ],
+        "tools": [
+          {
+            "name": "linuxdeploy",
+            "at": ".github/workflows/Linux-pack.yml:367"
+          },
+          {
+            "name": "fuse",
+            "at": ".github/workflows/Linux-pack.yml:363"
+          }
+        ]
+      },
+      "what": "Bundles the AppDir folder and Qt in the x86_64 AppImage and uploads it only as a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "flatpak-builder",
+        "--user",
+        "--disable-rofiles-fuse",
+        "--repo=repo",
+        "--force-clean",
+        "flatpak_app",
+        "${MANIFEST_PATH}",
+        "--install-deps-from=flathub"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:478",
+      "has": "flatpak-builder --user --disable-rofiles-fuse",
+      "shell": true,
+      "platform": "linux",
+      "configured_in": "packaging/flatpak/org.flameshot.Flameshot.yml:23",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "s/branch: master/commit: ${git_hash}/",
+            "packaging/flatpak/org.flameshot.Flameshot.yml"
+          ],
+          "declared_in": ".github/workflows/Linux-pack.yml:457"
+        }
+      ],
+      "what": "Builds the Flatpak from its manifest into a local repository.",
+      "note": "The manifest takes the sources from GitHub, not from the checkout: the step before pins them to the commit of the run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "build-bundle",
+        "repo",
+        "${BUNDLE}",
+        "--runtime-repo=${RUNTIME_REPO}",
+        "${APP_ID}",
+        "${BRANCH}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:479",
+      "has": "flatpak build-bundle repo",
+      "shell": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flatpak-builder",
+            "--user",
+            "--disable-rofiles-fuse",
+            "--repo=repo",
+            "--force-clean",
+            "flatpak_app",
+            "${MANIFEST_PATH}",
+            "--install-deps-from=flathub"
+          ],
+          "declared_in": ".github/workflows/Linux-pack.yml:478"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/Linux-pack.yml:450"
+          }
+        ]
+      },
+      "what": "Writes the Flatpak bundle file, uploaded only as a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Linux-pack.yml:536",
+      "has": "snapcore/action-build@v1",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "snapcore/action-build@v1",
+        "job": "snap-pack",
+        "step": 5
+      },
+      "platform": "linux",
+      "configured_in": "snapcraft.yaml:34",
+      "what": "Builds the amd64 snap from snapcraft.yaml and uploads it only as a CI artifact.",
+      "note": "snapcraft.yaml:37-38 takes the sources from the GitHub tag of its own version (15.0.0), not from the commit of the run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--install",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "PKGBUILD:46",
+      "has": "DESTDIR=\"${pkgdir}\" cmake --install build",
+      "inside": "PKGBUILD",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": "PKGBUILD:40"
+        }
+      ],
+      "what": "Installs the compiled program in the folder that makepkg packs for Arch Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "makepkg"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "PKGBUILD:1",
+      "has": "pkgname=flameshot-git",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "qt6-tools, cmake and ninja",
+            "at": "PKGBUILD:10"
+          }
+        ]
+      },
+      "what": "Builds the Arch Linux package of the current checkout.",
+      "note": "prepare() copies the folder of the PKGBUILD (PKGBUILD:21) and the source array is empty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "nix-build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "default.nix:12",
+      "has": "defaultNix",
+      "configured_in": "flake.nix:69",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "README.md:496"
+          }
+        ]
+      },
+      "what": "Builds the package of the flake without flakes, through flake-compat.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cpack"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "CMakeLists.txt:213",
+      "has": "include(CPack)",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "$BUILD_DIR"
+          ],
+          "declared_in": "README.md:539"
+        }
+      ],
+      "what": "Packs the CMake build in the format of the platform: ZIP or MSI on Windows, ZIP on macOS, TGZ on Linux.",
+      "note": "It runs inside the build folder. CI uses it only on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "flameshot",
+        "full",
+        "-p",
+        "~/myStuff/captures",
+        "-d",
+        "5000"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:132",
+      "has": "flameshot full -p ~/myStuff/captures -d 5000",
+      "from_docs": true,
+      "interface": "CLI dispatcher",
+      "also_in": [
+        "README.md:138"
+      ],
+      "configured_in": "src/main.cpp:288",
+      "what": "Captures all the monitors after five seconds and saves the image, with no window.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "flameshot",
+        "screen",
+        "-r"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:144",
+      "has": "flameshot screen -r",
+      "from_docs": true,
+      "interface": "CLI dispatcher",
+      "also_in": [
+        "README.md:150"
+      ],
+      "configured_in": "src/main.cpp:298",
+      "what": "Captures the monitor under the cursor and prints the PNG on the standard output.",
+      "note": "-n chooses the monitor, -c copies to the clipboard (README.md:150) and --edit opens the overlay (docs/UsageHyprlandSwayWlroots.md:16).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "org.flameshot.Flameshot",
+        "gui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:307",
+      "has": "flatpak run org.flameshot.Flameshot gui",
+      "from_docs": true,
+      "interface": "Capture overlay",
+      "surface": "desktop",
+      "platform": "linux",
+      "what": "Opens the capture overlay of the program installed as a Flatpak.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:429",
+      "has": "you can open and build/debug the project in a C++ IDE",
+      "from_docs": true,
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "surface": "desktop",
+      "launcher": {
+        "tool": "qt-creator",
+        "type": "CMake project",
+        "project": "CMakeLists.txt"
+      },
+      "configured_in": "CMakeLists.txt:85",
+      "needs": {
+        "tools": [
+          {
+            "name": "Qt Creator",
+            "at": "README.md:429"
+          },
+          {
+            "name": "cmake",
+            "at": "README.md:429"
+          }
+        ]
+      },
+      "what": "Opens CMakeLists.txt in Qt Creator, which configures, builds and debugs the CMake executables.",
+      "note": "With -DFLAMESHOT_DEBUG_CAPTURE=ON (docs/dev/src/debugging.md:15) a breakpoint does not freeze the desktop under the overlay. The Nix shell holds gdb (flake.nix:124) for a debugger without an IDE.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "docs/dev",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "--yes",
+        "--no-install-recommends",
+        "install",
+        "doxygen"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-dev-docs.yml:18",
+      "has": "sudo apt-get --yes --no-install-recommends install doxygen",
+      "platform": "linux",
+      "what": "Installs Doxygen, which MkDoxy runs to read the C++ sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs/dev",
+      "root": "website",
+      "argv": [
+        "git",
+        "push",
+        "--force",
+        "destination",
+        "dev-docs-staging"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-dev-docs.yml:73",
+      "has": "git push --force destination dev-docs-staging",
+      "before": [
+        {
+          "root": "website",
+          "argv": [
+            "git",
+            "checkout",
+            "--orphan",
+            "dev-docs-staging"
+          ],
+          "declared_in": ".github/workflows/deploy-dev-docs.yml:53"
+        },
+        {
+          "root": "website",
+          "argv": [
+            "git",
+            "add",
+            "docs/dev"
+          ],
+          "declared_in": ".github/workflows/deploy-dev-docs.yml:61"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TOKEN_PUSH_TO_WEBSITE_REPO",
+            "at": ".github/workflows/deploy-dev-docs.yml:47"
+          }
+        ]
+      },
+      "what": "Pushes the documentation to the branch dev-docs-staging of the website repository, from which the website build puts it back at every release of the site.",
+      "note": "The reason for the branch is in docs/dev/src/docs.md:76-81.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-G",
+        "Ninja",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-DCMAKE_INSTALL_PREFIX=%{_prefix}",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DUSE_WAYLAND_CLIPBOARD=%{wayland_clipboard}",
+        "-DBUILD_SHARED_LIBS=OFF"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/rpm/flameshot.spec:83",
+      "has": "cmake -G Ninja -S . -B build",
+      "inside": "packaging/rpm/flameshot.spec",
+      "platform": "linux",
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "packaging/rpm/flameshot.spec:81"
+          }
+        ]
+      },
+      "what": "Configures the RPM build on openSUSE.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "%cmake",
+        "-G",
+        "Ninja",
+        "-DCMAKE_INSTALL_PREFIX=%{_prefix}",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DUSE_WAYLAND_CLIPBOARD=%{wayland_clipboard}",
+        "-DBUILD_SHARED_LIBS=OFF"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/rpm/flameshot.spec:91",
+      "has": "%cmake -G Ninja",
+      "inside": "packaging/rpm/flameshot.spec",
+      "platform": "linux",
+      "what": "Configures the RPM build on Fedora and RHEL with the CMake macro of the distribution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "dh_auto_configure",
+        "--",
+        "-DFETCHCONTENT_FULLY_DISCONNECTED=OFF"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/debian/rules:23",
+      "has": "dh_auto_configure",
+      "inside": "packaging/debian/rules",
+      "platform": "linux",
+      "what": "Configures the Debian package and lets CMake FetchContent download its sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--install",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/rpm/flameshot.spec:102",
+      "has": "cmake --install build",
+      "inside": "packaging/rpm/flameshot.spec",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "-j",
+            "$(nproc)"
+          ],
+          "declared_in": "packaging/rpm/flameshot.spec:89"
+        }
+      ],
+      "what": "Installs the compiled program in the build root that the openSUSE package is made from.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "%cmake_install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/rpm/flameshot.spec:105",
+      "has": "%cmake_install",
+      "inside": "packaging/rpm/flameshot.spec",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "%cmake_build"
+          ],
+          "declared_in": "packaging/rpm/flameshot.spec:97"
+        }
+      ],
+      "what": "Installs the compiled program in the build root that the Fedora and RHEL package is made from.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1165,16 +3199,26 @@
       ],
       "read_in": "src/utils/desktopinfo.cpp:11",
       "required": false,
-      "feature": "desktop environment detection (GNOME, KDE, Sway, River, Hyprland, Qtile, COSMIC)",
+      "feature": "GNOME clipboard workaround on Wayland",
       "default_in": null,
       "set_in": [
         {
           "where": "docs",
           "at": "docs/UsageHyprlandSwayWlroots.md:52",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:65",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:121",
+          "how": "literal"
         }
       ],
-      "what": "Identifies the Linux desktop environment/compositor for Wayland and GNOME clipboard workarounds."
+      "what": "Names the Linux desktop. The only use of the result is the GNOME test that keeps the overlay open until the clipboard is read (src/widgets/capture/capturewidget.cpp:642)."
     },
     {
       "name": "XDG_SESSION_TYPE",
@@ -1219,10 +3263,10 @@
       ],
       "read_in": "src/utils/desktopinfo.cpp:14",
       "required": false,
-      "feature": "fallback KDE desktop detection",
+      "feature": "none: the KDE result is never compared",
       "default_in": null,
       "set_in": [],
-      "what": "Fallback indicator that the current Linux session is KDE Plasma."
+      "what": "Makes DesktopInfo::windowManager answer KDE, an answer no caller uses: the only caller tests for GNOME (src/widgets/capture/capturewidget.cpp:642)."
     },
     {
       "name": "GNOME_DESKTOP_SESSION_ID",
@@ -1251,10 +3295,10 @@
       ],
       "read_in": "src/utils/desktopinfo.cpp:17",
       "required": false,
-      "feature": "desktop session metadata",
+      "feature": "none: the value is never used",
       "default_in": null,
       "set_in": [],
-      "what": "Read by DesktopInfo from the process environment at initialization."
+      "what": "Stored by DesktopInfo in a field that no code reads (src/utils/desktopinfo.h:34)."
     },
     {
       "name": "XDG_CACHE_HOME",
@@ -1297,10 +3341,12 @@
       ],
       "used_for": [
         "builds",
-        "prepares",
-        "release"
+        "prepares"
       ],
-      "read_in": "src/CMakeLists.txt:285",
+      "read_in": [
+        "src/CMakeLists.txt:285",
+        "src/CMakeLists.txt:287"
+      ],
       "required": false,
       "feature": "explicit git commit hash embedded in About dialog version string",
       "default_in": "src/CMakeLists.txt:291",
@@ -1308,6 +3354,26 @@
         {
           "where": "ci",
           "at": ".github/workflows/Linux-pack.yml:128",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:229",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:358",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:452",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:533",
           "how": "variable"
         },
         {
@@ -1327,11 +3393,11 @@
       "name": "QTDIR",
       "secret": false,
       "units": [
-        "flameshot"
+        "flameshot",
+        "flameshot-cli"
       ],
       "used_for": [
-        "builds",
-        "release"
+        "builds"
       ],
       "read_in": "src/CMakeLists.txt:404",
       "required": false,
@@ -1350,11 +3416,11 @@
       "name": "OPENSSL_ROOT_DIR",
       "secret": false,
       "units": [
-        "flameshot"
+        "flameshot",
+        "flameshot-cli"
       ],
       "used_for": [
-        "builds",
-        "release"
+        "builds"
       ],
       "read_in": "src/CMakeLists.txt:434",
       "required": false,
@@ -1457,12 +3523,15 @@
       ],
       "used_for": [
         "prepares",
-        "builds",
-        "release"
+        "builds"
       ],
       "read_in": [
+        ".github/workflows/MacOS-pack.yml:93",
         ".github/workflows/MacOS-pack.yml:99",
-        ".github/workflows/MacOS-pack.yml:111"
+        ".github/workflows/MacOS-pack.yml:107",
+        ".github/workflows/MacOS-pack.yml:111",
+        ".github/workflows/MacOS-pack.yml:115",
+        ".github/workflows/MacOS-pack.yml:120"
       ],
       "required": false,
       "feature": "macOS CI CMake build directory",
@@ -1483,10 +3552,12 @@
         "flameshot"
       ],
       "used_for": [
-        "builds",
-        "release"
+        "builds"
       ],
-      "read_in": ".github/workflows/MacOS-pack.yml:83",
+      "read_in": [
+        ".github/workflows/MacOS-pack.yml:83",
+        ".github/workflows/MacOS-pack.yml:96"
+      ],
       "required": false,
       "default_in": "CMakeLists.txt:61",
       "set_in": [
@@ -1496,17 +3567,17 @@
           "how": "literal"
         }
       ],
-      "what": "Minimum macOS deployment version used when packaging Flameshot.app and DMG in CI."
+      "what": "Oldest macOS the build targets, printed by the workflow and read by the Apple toolchain and CMake. Without it CMakeLists.txt sets 10.15."
     },
     {
       "name": "Qt6_INSTALL_DIR",
       "secret": false,
       "units": [
-        "flameshot"
+        "flameshot",
+        "flameshot-cli"
       ],
       "used_for": [
-        "builds",
-        "release"
+        "builds"
       ],
       "read_in": [
         "appveyor.yml:7",
@@ -1549,7 +3620,9 @@
     {
       "name": "TOKEN_PUSH_TO_WEBSITE_REPO",
       "secret": true,
-      "units": [],
+      "units": [
+        "docs/dev"
+      ],
       "used_for": [
         "release"
       ],
@@ -1564,18 +3637,702 @@
           "where": "ci",
           "at": ".github/workflows/deploy-dev-docs.yml:46",
           "how": "secret"
+        },
+        {
+          "where": "docs",
+          "at": "docs/dev/src/docs.md:98",
+          "how": "reference"
         }
       ],
-      "what": "GitHub Actions secret token used to push generated developer docs to flameshot-org/flameshot-org.github.io."
+      "what": "Personal access token of a member of the organization with write access to flameshot-org/flameshot-org.github.io (docs/dev/src/docs.md:96), used to push the developer documentation."
+    },
+    {
+      "name": "PRODUCT",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Linux-pack.yml:158",
+        ".github/workflows/Linux-pack.yml:163",
+        ".github/workflows/Linux-pack.yml:263",
+        ".github/workflows/Linux-pack.yml:272",
+        ".github/workflows/Linux-pack.yml:384",
+        ".github/workflows/Linux-pack.yml:408",
+        ".github/workflows/Linux-pack.yml:543",
+        ".github/workflows/MacOS-pack.yml:126",
+        ".github/workflows/Windows-pack.yml:183"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:23",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/MacOS-pack.yml:22",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Windows-pack.yml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the program in the package files and CI artifacts, also read by packpack."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Linux-pack.yml:158",
+        ".github/workflows/Linux-pack.yml:163",
+        ".github/workflows/Linux-pack.yml:272",
+        ".github/workflows/Linux-pack.yml:398",
+        ".github/workflows/Linux-pack.yml:403",
+        ".github/workflows/Linux-pack.yml:472",
+        ".github/workflows/Linux-pack.yml:480",
+        ".github/workflows/Linux-pack.yml:543",
+        ".github/workflows/MacOS-pack.yml:127",
+        ".github/workflows/Windows-pack.yml:157",
+        ".github/workflows/Windows-pack.yml:163"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:126",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:227",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:356",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:450",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:531",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/MacOS-pack.yml:74",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Windows-pack.yml:90",
+          "how": "variable"
+        }
+      ],
+      "what": "Version of the package files. The workflows take it from FLAMESHOT_VERSION in CMakeLists.txt:4. packpack reads it too."
+    },
+    {
+      "name": "RELEASE",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Linux-pack.yml:158",
+        ".github/workflows/Linux-pack.yml:163",
+        ".github/workflows/Linux-pack.yml:272",
+        ".github/workflows/Linux-pack.yml:543",
+        ".github/workflows/Linux-pack.yml:547"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Release number of the Linux package files, also read by packpack."
+    },
+    {
+      "name": "VER_INFO",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Linux-pack.yml:168",
+        ".github/workflows/Linux-pack.yml:285",
+        ".github/workflows/Linux-pack.yml:408",
+        ".github/workflows/Linux-pack.yml:488",
+        ".github/workflows/Linux-pack.yml:551",
+        ".github/workflows/MacOS-pack.yml:126",
+        ".github/workflows/Windows-pack.yml:183"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:127",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:228",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:357",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:451",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:532",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/MacOS-pack.yml:75",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Windows-pack.yml:91",
+          "how": "variable"
+        }
+      ],
+      "what": "Last tag, number of commits and hash, used in the names of the CI artifacts."
+    },
+    {
+      "name": "OS",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Linux-pack.yml:157",
+        ".github/workflows/Linux-pack.yml:244"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:140",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:246",
+          "how": "variable"
+        }
+      ],
+      "what": "Distribution that packpack builds for (debian, ubuntu, fedora)."
+    },
+    {
+      "name": "DIST",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Linux-pack.yml:157",
+        ".github/workflows/Linux-pack.yml:244"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:141",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:247",
+          "how": "variable"
+        }
+      ],
+      "what": "Release of the distribution that packpack builds for."
+    },
+    {
+      "name": "DOCKER_ARCH",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Linux-pack.yml:145",
+        ".github/workflows/Linux-pack.yml:153"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:142",
+          "how": "variable"
+        }
+      ],
+      "what": "Architecture of the DEB job, which the step turns into ARCH."
+    },
+    {
+      "name": "ARCH",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Linux-pack.yml:157",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:147",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:150",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:153",
+          "how": "reference"
+        }
+      ],
+      "what": "Architecture given to packpack: amd64, aarch64 or armhf."
+    },
+    {
+      "name": "PRESERVE_ENVVARS",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Linux-pack.yml:157",
+        ".github/workflows/Linux-pack.yml:244"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:143",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:248",
+          "how": "literal"
+        }
+      ],
+      "what": "Names the variables that packpack passes into its build container: GIT_HASH."
+    },
+    {
+      "name": "DOCKER_REPO",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Linux-pack.yml:157",
+        ".github/workflows/Linux-pack.yml:244"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Repository of the build images, given to packpack through the environment. No line of this repository expands it."
+    },
+    {
+      "name": "PACKPACK_REPO",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/Linux-pack.yml:133",
+        ".github/workflows/Linux-pack.yml:234"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:29",
+          "how": "literal"
+        }
+      ],
+      "what": "Repository from which the workflow checks out packpack."
+    },
+    {
+      "name": "EXTRA_PLATFORM_PLUGINS",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Linux-pack.yml:396",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:393",
+          "how": "literal"
+        }
+      ],
+      "what": "Tells the Qt plugin of linuxdeploy to bundle the Wayland platform plugin."
+    },
+    {
+      "name": "EXTRA_QT_MODULES",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Linux-pack.yml:396",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:394",
+          "how": "literal"
+        }
+      ],
+      "what": "Tells the Qt plugin of linuxdeploy to bundle the Wayland compositor module."
+    },
+    {
+      "name": "QMAKE",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Linux-pack.yml:396",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:395",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the Qt 6 qmake for the Qt plugin of linuxdeploy."
+    },
+    {
+      "name": "VCPKG_VERSION",
+      "secret": false,
+      "units": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/Windows-pack.yml:100",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Windows-pack.yml:33",
+          "how": "literal"
+        }
+      ],
+      "what": "Commit of vcpkg that the workflow checks out."
+    },
+    {
+      "name": "VCPKG_PACKAGES",
+      "secret": false,
+      "units": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/Windows-pack.yml:97",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Windows-pack.yml:34",
+          "how": "literal"
+        }
+      ],
+      "what": "vcpkg packages to install: openssl-windows."
+    },
+    {
+      "name": "VCINSTALLDIR",
+      "secret": false,
+      "units": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "src/CMakeLists.txt:424",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Windows-pack.yml:31",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Visual C++ folder where windeployqt looks for the runtime it bundles (--compiler-runtime)."
+    },
+    {
+      "name": "TYPE",
+      "secret": false,
+      "units": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Windows-pack.yml:135",
+        ".github/workflows/Windows-pack.yml:139"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Windows-pack.yml:144",
+          "how": "variable"
+        }
+      ],
+      "what": "Chooses the Windows package of the job: installer (MSI) or portable (ZIP)."
+    },
+    {
+      "name": "CXX",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packaging/rpm/flameshot.spec:83",
+      "required": false,
+      "feature": "g++ 15 on openSUSE",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packaging/rpm/flameshot.spec:81",
+          "how": "literal"
+        }
+      ],
+      "what": "C++ compiler of the openSUSE package, read by CMake at the first configure."
+    },
+    {
+      "name": "DEB_BUILD_MAINT_OPTIONS",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packaging/debian/rules:17",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packaging/debian/rules:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on every hardening flag of dpkg-buildflags for the Debian package."
+    },
+    {
+      "name": "DEB_LDFLAGS_MAINT_APPEND",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packaging/debian/rules:17",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packaging/debian/rules:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Adds the linker option --as-needed to the Debian package."
+    },
+    {
+      "name": "TMPDIR",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/tools/launcher/applauncherwidget.cpp:116",
+      "required": false,
+      "feature": "opening the capture in another program",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "packaging/flatpak/org.flameshot.Flameshot.yml:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Temporary folder, read through QDir::tempPath, for the image handed to another program. The Flatpak sets /var/tmp so that other instances see its files (packaging/flatpak/org.flameshot.Flameshot.yml:15)."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Upload image",
+      "unit": "flameshot",
+      "external": "Imgur",
+      "method": "api key",
+      "at": "src/tools/imgupload/storages/imgur/imguruploader.cpp:93",
+      "has": "request.setRawHeader(\"Authorization\",",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "src/config/generalconf.cpp:608"
+      },
+      "needed_for": [
+        "Screenshot upload to Imgur"
+      ],
+      "what": "Anonymous upload with the Client-ID header. The identifier ships with the program and the person can replace it in the General settings. Only builds with ENABLE_IMGUR have it."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/deploy-dev-docs.yml:47",
+      "has": "git remote add destination",
+      "account": {
+        "from": "external",
+        "env": [
+          "TOKEN_PUSH_TO_WEBSITE_REPO"
+        ],
+        "at": "docs/dev/src/docs.md:96"
+      },
+      "needed_for": [
+        "Developer documentation build and publication"
+      ],
+      "what": "The documentation workflow pushes to the website repository with the personal access token of an organization member."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "SignPath",
+      "method": "token",
+      "at": "appveyor.yml:37",
+      "has": "authorization:",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "appveyor.yml:37"
+      },
+      "needed_for": [
+        "Windows build and signing request through AppVeyor"
+      ],
+      "what": "AppVeyor calls the SignPath webhook with an authorization header that the file holds encrypted."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": null,
-      "what": "Flameshot has no user login or authentication flow",
-      "why": "All screenshot capture, annotation, saving, and configuration features run locally; optional Imgur uploads send an anonymous Client-ID header rather than signing in a user."
+      "what": "Flameshot has no login of its own",
+      "why": "src/main.cpp:287-480 declares no account option and ConfigHandler holds no user or password. The three entries of logins are how Imgur, GitHub and SignPath accept a client."
     },
     {
       "class": "no_unit_tests",
@@ -1587,7 +4344,7 @@
       "class": "no_tests",
       "unit": "flameshot-cli",
       "what": "flameshot-cli has no tests",
-      "why": "No test files or CTest targets exercise src/windows-cli.cpp."
+      "why": "tests/ holds two shell scripts that run flameshot, not the Windows wrapper, and no CMakeLists.txt calls add_test. No workflow runs flameshot-cli.exe after building it."
     },
     {
       "class": "no_ui_tests",
@@ -1596,46 +4353,64 @@
       "why": "tests/action_options.sh pauses for human Enter presses and visual inspection, and Tray icon menu, Capture Launcher, Configuration, Pinned screenshot, Open With, Upload image, Upload History, and About have no automated UI tests."
     },
     {
-      "class": "no_debug",
-      "unit": "flameshot-cli",
-      "what": "no debug command for flameshot-cli",
-      "why": "No debug configuration is declared, and flameshot-cli.exe immediately spawns flameshot.exe as a child process."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "flameshot",
-      "what": "default Imgur uploadClientSecret literal is embedded at src/utils/confighandler.cpp:135",
-      "why": "The default Client-ID string is hardcoded in source instead of coming from an environment variable; its value was not read or copied."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "flameshot",
-      "what": "encrypted SignPath webhook authorization token is stored at appveyor.yml:38",
-      "why": "An AppVeyor encrypted secret literal appears directly in appveyor.yml; its value was not read or copied."
-    },
-    {
       "class": "other_kind",
       "unit": "flameshot",
-      "what": "clang-format check (.github/workflows/clang-format.yml:32), cmake --install (README.md:563), cpack WIX/ZIP (.github/workflows/Windows-pack.yml:137, appveyor.yml:17), ninja create_dmg (.github/workflows/MacOS-pack.yml:121), packpack DEB/RPM (.github/workflows/Linux-pack.yml:157, 244), linuxdeploy AppImage (.github/workflows/Linux-pack.yml:396), flatpak-builder (.github/workflows/Linux-pack.yml:478), snapcraft (.github/workflows/Linux-pack.yml:536), dh (packaging/debian/rules:17), and PKGBUILD package()",
-      "why": "Formatting, installation, and distribution packaging commands are outside the five command kinds."
+      "what": "clang-format in CI (.github/workflows/clang-format.yml:32) and by hand (docs/CONTRIBUTING.md:22), the Nix formatter (flake.nix:128), the static analysers behind CMake options (cmake/StaticAnalyzers.cmake:1-3) and the metadata validators of the RPM (packaging/rpm/flameshot.spec:122 and :124)",
+      "why": "Formatting, static analysis and validation of the metadata have no kind among the commands."
     },
     {
       "class": "other_kind",
       "unit": "docs/dev",
-      "what": "make clean (docs/dev/Makefile:8) and the separate dev-docs-staging update (.github/workflows/deploy-dev-docs.yml:73).",
-      "why": "Cleanup and force-updating the staging branch are separate from publishing gh-pages."
+      "what": "make clean (docs/dev/Makefile:8)",
+      "why": "It deletes the generated documentation: cleaning has no kind among the commands."
     },
     {
       "class": "outside_repository",
       "unit": "flameshot",
       "what": "FetchContent Git dependencies (Qt-Color-Widgets, KDSingleApplication, QHotkey), flameshot-org/packpack tool, quay.io/flameshot-org/ci-building images, linuxdeploy AppImages, and Flathub KDE runtimes",
-      "why": "CMakeLists.txt and .github/workflows/Linux-pack.yml pull source dependencies, build tools, and container/Flatpak runtimes from external repositories and registries."
+      "why": "CMakeLists.txt and .github/workflows/Linux-pack.yml take sources, build tools, images and runtimes from other repositories and registries. What packpack does with OS, DIST, ARCH, VERSION, RELEASE, PRODUCT and DOCKER_REPO is written in that tool, not here."
     },
     {
       "class": "outside_repository",
       "unit": "docs/dev",
-      "what": "website target repository flameshot-org/flameshot-org.github.io and secret TOKEN_PUSH_TO_WEBSITE_REPO",
-      "why": ".github/workflows/deploy-dev-docs.yml:37 checks out and pushes generated documentation to a separate GitHub repository."
+      "what": "the build of the website repository flameshot-org/flameshot-org.github.io, which puts the documentation of dev-docs-staging back on gh-pages",
+      "why": "docs/dev/src/docs.md:76-81 describes it, but its workflow is in that repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "flameshot",
+      "what": "the commands of a release: tag, GitHub Release with binaries and checksums, Flathub manifest, promotion of the snap from edge to stable, website changelog",
+      "why": "docs/Releasing.md:10-22 lists them as manual steps with no command. The packaging workflows only upload CI artifacts (searched .github/workflows for release, publish and push: only deploy-dev-docs.yml publishes)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "flameshot",
+      "what": "what happens after the SignPath webhook: the approval, the signed file and how it reaches a release",
+      "why": "appveyor.yml:34-38 only sends the artifact with the test-signing policy, and README.md:596 says that signing is a manual process."
+    },
+    {
+      "class": "not_established",
+      "unit": "flameshot",
+      "what": "who builds data/snap/snapcraft.yaml, a second snap definition with base core18 and Qt 5",
+      "why": "No file of the repository names data/snap. snapcore/action-build runs with no path (.github/workflows/Linux-pack.yml:536) and the root holds the current snapcraft.yaml."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "flameshot",
+      "what": "the installation of the published program from package managers (README.md:365-389 and :407: Arch, Debian, Ubuntu, openSUSE, Void, Solus, Fedora, NixOS, ALT, MacPorts, Homebrew, Scoop)",
+      "why": "These commands install packages that other repositories publish and use no file of this one."
+    },
+    {
+      "class": "not_established",
+      "unit": "flameshot",
+      "what": "the variables that only Qt, the desktop or a packaging tool read",
+      "why": "They have no entry because no line of the program or of its scripts reads them by name: QT_QPA_PLATFORM (docs/UsageHyprlandSwayWlroots.md:51), DISABLE_WAYLAND, XDG_DATA_DIRS and QT_QPA_PLATFORMTHEME (data/snap/snapcraft.yaml:28-30), the proxy variables behind QNetworkProxyFactory (src/main.cpp:226) and the session bus address. The variables that snapcraft, GitHub Actions and Windows give (CRAFT_PART_INSTALL, SNAPCRAFT_PROJECT_VERSION, GITHUB_WORKSPACE, LOCALAPPDATA) are left out too."
+    },
+    {
+      "class": "not_established",
+      "unit": "flameshot",
+      "what": "APP_NAME (.github/workflows/MacOS-pack.yml:41) and LINUXDEPLOY_BIN (.github/workflows/Linux-pack.yml:369), set and never read",
+      "why": "A search of the whole repository finds only the lines that set them. LINUXDEPLOY_BIN is not exported and ends with its step."
     }
   ]
 }

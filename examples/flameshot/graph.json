@@ -246,11 +246,18 @@
         "CMakeLists.txt:7",
         "CMakeLists.txt:132",
         "CMakeLists.txt:152",
-        "src/CMakeLists.txt:303"
+        "src/CMakeLists.txt:303",
+        ".github/workflows/Linux-pack.yml:29",
+        ".github/workflows/Linux-pack.yml:367",
+        "docs/Releasing.md:16"
       ],
       "used_by": [
         "src/core/flameshotdaemon.cpp::FlameshotDaemon::getLatestAvailableVersion",
-        "src/core/flameshotdaemon.cpp::FlameshotDaemon::handleReplyCheckUpdates"
+        "src/core/flameshotdaemon.cpp::FlameshotDaemon::handleReplyCheckUpdates",
+        "CMakeLists.txt",
+        ".github/workflows/Linux-pack.yml",
+        ".github/workflows/deploy-dev-docs.yml",
+        "docs/Releasing.md"
       ]
     },
     {
@@ -278,7 +285,14 @@
         ".github/workflows/clang-format.yml",
         ".github/workflows/deploy-dev-docs.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build_cmake.yml",
+        ".github/workflows/Linux-pack.yml",
+        ".github/workflows/MacOS-pack.yml",
+        ".github/workflows/Windows-pack.yml",
+        ".github/workflows/clang-format.yml",
+        ".github/workflows/deploy-dev-docs.yml"
+      ]
     },
     {
       "registry": "github.pages",
@@ -308,7 +322,8 @@
       "url": "https://app.signpath.io",
       "declared_in": [
         "appveyor.yml:35",
-        "README.md:594"
+        "README.md:594",
+        "docs/Releasing.md:20"
       ],
       "used_by": [
         "appveyor.yml"
@@ -331,10 +346,12 @@
       "type": "servizio o API",
       "url": "https://flathub.org/repo/flathub.flatpakrepo",
       "declared_in": [
-        ".github/workflows/Linux-pack.yml:468"
+        ".github/workflows/Linux-pack.yml:468",
+        "docs/Releasing.md:18"
       ],
       "used_by": [
-        ".github/workflows/Linux-pack.yml"
+        ".github/workflows/Linux-pack.yml",
+        "docs/Releasing.md"
       ]
     },
     {
@@ -357,6 +374,18 @@
       ],
       "used_by": [
         "src/utils/systemnotification.cpp::SystemNotification::sendMessage"
+      ]
+    },
+    {
+      "name": "Snap Store",
+      "type": "servizio o API",
+      "url": "https://snapcraft.io/flameshot",
+      "declared_in": [
+        "docs/Releasing.md:19",
+        "README.md:41"
+      ],
+      "used_by": [
+        "docs/Releasing.md"
       ]
     }
   ],
@@ -503,6 +532,12 @@
         "name": "ConfigErrorDetails",
         "title": "Configuration errors",
         "at": "src/config/configerrordetails.cpp:10"
+      },
+      {
+        "module": "flameshot",
+        "name": "SetShortcutDialog",
+        "title": "Set Shortcut",
+        "at": "src/config/setshortcutwidget.cpp:14"
       },
       {
         "module": "flameshot",
@@ -661,10 +696,10 @@
     },
     {
       "kind": "browser_open",
-      "url": "https://imgur.com/",
       "caller": "src/tools/imgupload/storages/imguploaderbase.cpp::ImgUploaderBase::openURL",
       "at": "src/tools/imgupload/storages/imguploaderbase.cpp:161",
-      "to": "Imgur"
+      "to": "Imgur",
+      "note": "Opens the image link that the Imgur upload reply returned (imguruploader.cpp:40), so the address is known only at run time."
     },
     {
       "kind": "browser_open",
@@ -728,7 +763,9 @@
       "path_note": "~/.config/flameshot/flameshot.ini, %APPDATA%/flameshot/flameshot.ini, or <appDir>/flameshot.ini when USE_PORTABLE_CONFIG is set",
       "declared_in": "src/utils/confighandler.cpp:222",
       "writes": [
+        "src/utils/confighandler.cpp:508",
         "src/utils/confighandler.cpp:283",
+        "src/config/generalconf.cpp:192",
         "src/utils/confighandler.cpp:366",
         "src/config/generalconf.cpp:216",
         "src/config/configresolver.cpp:116",
@@ -791,9 +828,7 @@
         "src/tools/launcher/applauncherwidget.cpp:127",
         "src/tools/launcher/openwithprogram.cpp:27"
       ],
-      "reads": [
-        "src/utils/screengrabber.cpp:96"
-      ]
+      "reads": []
     },
     "OS autostart and Windows Registry": {
       "kind": "os_config",
@@ -806,7 +841,12 @@
         "src/config/shortcutswidget.cpp:307",
         "src/config/shortcutswidget.cpp:389",
         "src/config/shortcutswidget.cpp:398",
-        "src/config/shortcutswidget.cpp:408"
+        "src/config/shortcutswidget.cpp:408",
+        "src/utils/confighandler.cpp:330",
+        "src/utils/confighandler.cpp:352",
+        "src/config/shortcutswidget.cpp:424",
+        "src/config/shortcutswidget.cpp:433",
+        "src/config/shortcutswidget.cpp:442"
       ],
       "reads": [
         "src/utils/confighandler.cpp:34",
@@ -850,6 +890,26 @@
         "ENABLE_IMGUR",
         "ENABLE_OPENSSL"
       ]
+    },
+    {
+      "name": "CMake analysis and build tuning options",
+      "at": "cmake/StaticAnalyzers.cmake:1",
+      "keys": [
+        "ENABLE_CACHE",
+        "WARNINGS_AS_ERRORS",
+        "ENABLE_COVERAGE",
+        "ENABLE_SANITIZER_ADDRESS",
+        "ENABLE_SANITIZER_LEAK",
+        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR",
+        "ENABLE_SANITIZER_THREAD",
+        "ENABLE_SANITIZER_MEMORY",
+        "ENABLE_IPO",
+        "ENABLE_CPPCHECK",
+        "ENABLE_CLANG_TIDY",
+        "ENABLE_INCLUDE_WHAT_YOU_USE",
+        "ENABLE_QT_DEPRECATION_CHECK"
+      ],
+      "note": "Declared across cmake/Cache.cmake, CompilerWarnings.cmake, Sanitizers.cmake, StandardProjectSettings.cmake and StaticAnalyzers.cmake."
     },
     {
       "name": "flameshot.example.ini",
@@ -913,11 +973,11 @@
     },
     {
       "what": "flake.lock locks Nix flake inputs rather than CMake C++ dependencies",
-      "why": "flameshot uses CMake FetchContent pinned by Git tags in CMakeLists.txt without a CMake lockfile; flake.lock only pins nixpkgs and flake-compat for flake.nix"
+      "why": "CMakeLists.txt fetches Qt-Color-Widgets at a commit (:45), KDSingleApplication at tag v1.2.1 (:133) and QHotkey at the moving branch master (:153) without a CMake lockfile; flake.lock only locks the inputs of flake.nix:4-9 (nixpkgs, systems, flake-parts, flake-compat, treefmt-nix)"
     },
     {
-      "what": "secret literals omitted from graph",
-      "why": "src/utils/confighandler.cpp:135 embeds a default Imgur uploadClientSecret and appveyor.yml:38 embeds an encrypted SignPath authorization token; values were not read or copied"
+      "what": "flameshot config --showhelp is accepted but has no effect",
+      "why": "src/main.cpp:463 registers the option and README.md:188 documents it, but the config branch (src/main.cpp:632-695) never reads it: the value is validated and dropped"
     }
   ]
 }

@@ -3,7 +3,7 @@
   "root": "flameshot-6a50b3a4-git",
   "scope": "sistema",
   "commit": "6a50b3a4e6f5fc53d1db57993f150608e2daf36c",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Flameshot",
@@ -75,7 +75,7 @@
       "type": "applicazione",
       "inside": "Flameshot",
       "on": [
-        "Windows PC"
+        "Desktop computer"
       ],
       "members": [
         "src/windows-cli.cpp"
@@ -561,7 +561,7 @@
         "src/utils/valuehandler.h",
         "flameshot.example.ini"
       ],
-      "what": "flameshot.ini (user config directory or portable app folder) managed through QSettings and watched by QFileSystemWatcher, alongside OS autostart files and Windows registry shortcut keys.",
+      "what": "flameshot.ini (user config directory or portable app folder) managed through QSettings and watched by QFileSystemWatcher. When the startupLaunch preference changes, the same handler also creates or removes the login autostart entry of the operating system.",
       "proof": [
         {
           "at": "src/utils/confighandler.cpp:222",
@@ -668,6 +668,7 @@
         ".github/workflows/MacOS-pack.yml",
         ".github/workflows/Windows-pack.yml",
         "packaging",
+        "data/snap",
         "snapcraft.yaml",
         "PKGBUILD",
         "flake.nix",
@@ -786,22 +787,6 @@
         {
           "at": "src/utils/systemnotification.cpp:34",
           "has": "org.freedesktop.Notifications"
-        }
-      ]
-    },
-    {
-      "name": "Windows PC",
-      "type": "dispositivo",
-      "position": "external",
-      "evidence": [
-        "src/CMakeLists.txt:84",
-        "src/windows-cli.cpp:7"
-      ],
-      "what": "Windows desktop host executing the Win32 console wrapper flameshot-cli.exe and sibling GUI binary flameshot.exe.",
-      "proof": [
-        {
-          "at": "src/windows-cli.cpp:7",
-          "has": "#include <windows.h>"
         }
       ]
     },
@@ -991,16 +976,20 @@
       "registry": "quay",
       "family": "provider",
       "role": "container registry for Linux build environments",
-      "mode": "Docker image pull in Linux packaging workflow",
+      "mode": "container image of the AppImage job in the Linux packaging workflow",
       "evidence": [
         ".github/workflows/Linux-pack.yml:27",
         ".github/workflows/Linux-pack.yml:312"
       ],
-      "what": "Hosts quay.io/flameshot-org/ci-building container images used to build DEB, RPM, and AppImage packages.",
+      "what": "Hosts the container images quay.io/flameshot-org/ci-building. The AppImage job runs inside one of them; the DEB and RPM jobs only give the repository name to packpack through DOCKER_REPO.",
       "proof": [
         {
           "at": ".github/workflows/Linux-pack.yml:27",
           "has": "quay.io/flameshot-org/ci-building"
+        },
+        {
+          "at": ".github/workflows/Linux-pack.yml:315",
+          "has": "image: ${{ matrix.config.image_repo }}"
         }
       ]
     },
@@ -1009,17 +998,41 @@
       "type": "servizio o API",
       "position": "external",
       "family": "provider",
-      "role": "Flatpak runtime and SDK repository",
-      "mode": "flatpak remote-add and flatpak-builder dependency installation",
+      "role": "Flatpak runtime and SDK repository, and distribution of the program",
+      "mode": "flatpak remote-add and flatpak-builder dependency installation; manual update of the Flathub manifest at a release",
       "evidence": [
         ".github/workflows/Linux-pack.yml:468",
-        ".github/workflows/Linux-pack.yml:478"
+        ".github/workflows/Linux-pack.yml:478",
+        "docs/Releasing.md:18"
       ],
-      "what": "Supplies org.kde.Sdk and org.kde.Platform runtimes when building the org.flameshot.Flameshot Flatpak bundle.",
+      "what": "Supplies org.kde.Sdk and org.kde.Platform runtimes when building the org.flameshot.Flameshot Flatpak bundle, and distributes the released program from a manifest that the maintainer updates in another repository.",
       "proof": [
         {
           "at": ".github/workflows/Linux-pack.yml:468",
           "has": "https://flathub.org/repo/flathub.flatpakrepo"
+        },
+        {
+          "at": "docs/Releasing.md:18",
+          "has": "Update flatpak manifest for Flathub"
+        }
+      ]
+    },
+    {
+      "name": "Snap Store",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Snap package distribution",
+      "mode": "manual promotion of the edge release to stable",
+      "evidence": [
+        "docs/Releasing.md:19",
+        "README.md:41"
+      ],
+      "what": "Distributes the Flameshot snap; the release checklist asks the maintainer to promote the edge release to stable.",
+      "proof": [
+        {
+          "at": "docs/Releasing.md:19",
+          "has": "Push snapcraft edge release to stable"
         }
       ]
     }
@@ -1172,13 +1185,69 @@
           "kind": "trasferisce",
           "cite": "src/utils/systemnotification.cpp:100",
           "has": "asyncCallWithArgumentList(QStringLiteral(\"Notify\")"
+        },
+        {
+          "from": "Capture overlay",
+          "to": "Configuration file",
+          "data": "last drawing colour and tool size",
+          "kind": "scrive",
+          "cite": "src/widgets/capture/capturewidget.cpp:1570",
+          "has": "ConfigHandler().setDrawColor(m_context.color)"
+        },
+        {
+          "from": "Capture controller",
+          "to": "Configuration file",
+          "data": "folder of the last saved screenshot",
+          "kind": "scrive",
+          "cite": "src/utils/screenshotsaver.cpp:405",
+          "has": "ConfigHandler().setSavePath(pathNoFile)"
+        },
+        {
+          "from": "Tray icon menu",
+          "to": "Capture controller",
+          "data": "capture of the monitor chosen in Select Screen",
+          "kind": "chiama",
+          "cite": "src/widgets/trayicon.cpp:294",
+          "has": "Flameshot::instance()->requestCapture(req)"
+        },
+        {
+          "from": "User",
+          "to": "Capture controller",
+          "data": "choice of the monitor in the previews shown when several are connected",
+          "kind": "attiva",
+          "cite": "src/utils/screengrabber.cpp:278",
+          "has": "createMonitorPreviews(fullScreenshot)"
+        },
+        {
+          "from": "Capture controller",
+          "to": "Background daemon and IPC",
+          "data": "path of the saved file to copy, when copyPathAfterSave is on",
+          "kind": "chiama",
+          "cite": "src/utils/screenshotsaver.cpp:414",
+          "has": "FlameshotDaemon::copyToClipboard("
+        },
+        {
+          "from": "Background daemon and IPC",
+          "to": "Desktop computer",
+          "data": "path of the saved file on the clipboard",
+          "kind": "scrive",
+          "cite": "src/core/flameshotdaemon.cpp:384",
+          "has": "clipboard->setText(text)"
+        },
+        {
+          "from": "Background daemon and IPC",
+          "to": "Saved screenshots folder",
+          "data": "copy of the picture saved to disk when saveAfterCopy is on",
+          "kind": "scrive",
+          "cite": "src/utils/screenshotsaver.cpp:258",
+          "has": "saveToFilesystem(capture,"
         }
       ],
       "entries": [
         {
           "node": "Tray icon menu",
           "kind": "controllo dell'interfaccia",
-          "what": "Take Screenshot action or tray icon trigger"
+          "what": "Take Screenshot action, Select Screen submenu or tray icon trigger"
         },
         {
           "node": "Capture overlay",
@@ -1201,6 +1270,11 @@
           "node": "Desktop computer",
           "kind": "state change",
           "what": "screenshot copied to clipboard and desktop notification displayed"
+        },
+        {
+          "node": "Configuration file",
+          "kind": "state change",
+          "what": "last colour, tool size and save folder remembered"
         }
       ]
     },
@@ -1299,6 +1373,98 @@
           "node": "User",
           "kind": "returned value",
           "what": "raw PNG image printed to stdout when --raw is requested"
+        }
+      ]
+    },
+    {
+      "name": "Linux screen grab through the portal with X11 fallback",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico",
+        "hardware"
+      ],
+      "nodes": [
+        "Configuration file",
+        "Capture controller",
+        "Desktop computer",
+        "CLI dispatcher",
+        "User"
+      ],
+      "arrows": [
+        {
+          "from": "Configuration file",
+          "to": "Capture controller",
+          "data": "useX11LegacyScreenshot preference, which skips the portal on X11",
+          "kind": "legge",
+          "cite": "src/utils/screengrabber.cpp:194",
+          "has": "ConfigHandler().useX11LegacyScreenshot()"
+        },
+        {
+          "from": "Capture controller",
+          "to": "Desktop computer",
+          "data": "Screenshot request to org.freedesktop.portal.Desktop, awaited for 15 seconds",
+          "kind": "chiama",
+          "cite": "src/utils/screengrabber.cpp:137",
+          "has": "screenshotInterface.call("
+        },
+        {
+          "from": "Desktop computer",
+          "to": "Capture controller",
+          "data": "temporary picture written by the portal, deleted after it is read",
+          "kind": "legge",
+          "cite": "src/utils/screengrabber.cpp:96",
+          "has": "QPixmap(uriString)"
+        },
+        {
+          "from": "Desktop computer",
+          "to": "Capture controller",
+          "data": "direct X11 grab when the portal is unavailable outside Wayland",
+          "kind": "legge",
+          "cite": "src/utils/screengrabber.cpp:213",
+          "has": "x11LegacyScreenshot()"
+        },
+        {
+          "from": "Capture controller",
+          "to": "Desktop computer",
+          "data": "desktop notification of the failed capture",
+          "kind": "trasferisce",
+          "cite": "src/utils/systemnotification.cpp:100",
+          "has": "asyncCallWithArgumentList(QStringLiteral(\"Notify\")"
+        },
+        {
+          "from": "Capture controller",
+          "to": "CLI dispatcher",
+          "data": "captureFailed signal of a capture asked from the command line",
+          "kind": "attiva",
+          "cite": "src/main.cpp:83",
+          "has": "&Flameshot::captureFailed"
+        },
+        {
+          "from": "CLI dispatcher",
+          "to": "User",
+          "data": "Screenshot aborted message and E_ABORTED exit code",
+          "kind": "trasferisce",
+          "cite": "src/main.cpp:89",
+          "has": "Screenshot aborted."
+        }
+      ],
+      "entries": [
+        {
+          "node": "Capture controller",
+          "kind": "avvio di un processo",
+          "what": "any screen capture on Linux, from the overlay, the launcher or the command line"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Capture controller",
+          "kind": "returned value",
+          "what": "desktop picture handed to the capture, or a failure"
+        },
+        {
+          "node": "User",
+          "kind": "returned value",
+          "what": "abort message and exit code of the failed command"
         }
       ]
     },
@@ -1556,6 +1722,14 @@
           "kind": "scrive",
           "cite": "src/tools/pin/pinwidget.cpp:333",
           "has": "saveToFilesystemGUI(m_pixmap)"
+        },
+        {
+          "from": "User",
+          "to": "Pinned screenshot",
+          "data": "right click for the context menu (copy, save, rotate, opacity, close)",
+          "kind": "attiva",
+          "cite": "src/tools/pin/pinwidget.cpp:276",
+          "has": "void PinWidget::showContextMenu"
         }
       ],
       "entries": [
@@ -1563,6 +1737,11 @@
           "node": "Capture overlay",
           "kind": "controllo dell'interfaccia",
           "what": "Pin Tool button"
+        },
+        {
+          "node": "Pinned screenshot",
+          "kind": "controllo dell'interfaccia",
+          "what": "context menu of the pinned window"
         }
       ],
       "effects": [
@@ -1575,6 +1754,68 @@
           "node": "Saved screenshots folder",
           "kind": "state change",
           "what": "pinned image saved to disk when Save to file is chosen from context menu"
+        }
+      ]
+    },
+    {
+      "name": "Opening the save folder from the tray",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Tray icon menu",
+        "Capture controller",
+        "Configuration file",
+        "Desktop computer"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Tray icon menu",
+          "data": "click on Open Save Path",
+          "kind": "attiva",
+          "cite": "src/widgets/trayicon.cpp:187",
+          "has": "tr(\"&Open Save Path\")"
+        },
+        {
+          "from": "Tray icon menu",
+          "to": "Capture controller",
+          "data": "request to open the save folder",
+          "kind": "chiama",
+          "cite": "src/widgets/trayicon.cpp:191",
+          "has": "&Flameshot::openSavePath"
+        },
+        {
+          "from": "Configuration file",
+          "to": "Capture controller",
+          "data": "savePath preference",
+          "kind": "legge",
+          "cite": "src/core/flameshot.cpp:391",
+          "has": "ConfigHandler().savePath()"
+        },
+        {
+          "from": "Capture controller",
+          "to": "Desktop computer",
+          "data": "folder opened in the file manager of the system",
+          "kind": "chiama",
+          "cite": "src/core/flameshot.cpp:393",
+          "has": "QDesktopServices::openUrl(QUrl::fromLocalFile(savePath))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Tray icon menu",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open Save Path action"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop computer",
+          "kind": "shown value",
+          "what": "save folder shown in the file manager when savePath is set"
         }
       ]
     },
@@ -1691,7 +1932,9 @@
         "Imgur",
         "Upload history cache",
         "Background daemon and IPC",
-        "Desktop computer"
+        "Desktop computer",
+        "Browser",
+        "Saved screenshots folder"
       ],
       "arrows": [
         {
@@ -1737,7 +1980,7 @@
         {
           "from": "Configuration file",
           "to": "Upload image",
-          "data": "upload client ID and confirmation preference",
+          "data": "Imgur application client ID",
           "kind": "legge",
           "cite": "src/tools/imgupload/storages/imgur/imguruploader.cpp:95",
           "has": "ConfigHandler().uploadClientSecret()"
@@ -1789,6 +2032,54 @@
           "kind": "scrive",
           "cite": "src/core/flameshotdaemon.cpp:384",
           "has": "clipboard->setText(text)"
+        },
+        {
+          "from": "Configuration file",
+          "to": "Capture controller",
+          "data": "preference to upload without confirmation",
+          "kind": "legge",
+          "cite": "src/core/flameshot.cpp:521",
+          "has": "ConfigHandler().uploadWithoutConfirmation()"
+        },
+        {
+          "from": "User",
+          "to": "Upload image",
+          "data": "click on open, copy, delete or save in the result window",
+          "kind": "attiva",
+          "cite": "src/tools/imgupload/storages/imguploaderbase.cpp:143",
+          "has": "&ImgUploaderBase::openURL"
+        },
+        {
+          "from": "Upload image",
+          "to": "Browser",
+          "data": "link of the hosted image",
+          "kind": "chiama",
+          "cite": "src/tools/imgupload/storages/imguploaderbase.cpp:161",
+          "has": "QDesktopServices::openUrl(m_imageURL)"
+        },
+        {
+          "from": "Upload image",
+          "to": "Background daemon and IPC",
+          "data": "image URL or picture to copy from the result window",
+          "kind": "chiama",
+          "cite": "src/tools/imgupload/storages/imguploaderbase.cpp:169",
+          "has": "FlameshotDaemon::copyToClipboard(m_imageURL.toString())"
+        },
+        {
+          "from": "Upload image",
+          "to": "Saved screenshots folder",
+          "data": "picture saved from the result window",
+          "kind": "scrive",
+          "cite": "src/tools/imgupload/storages/imguploaderbase.cpp:188",
+          "has": "saveToFilesystemGUI(m_pixmap)"
+        },
+        {
+          "from": "Upload image",
+          "to": "User",
+          "data": "error text of a failed upload",
+          "kind": "trasferisce",
+          "cite": "src/tools/imgupload/storages/imgur/imguruploader.cpp:72",
+          "has": "setInfoLabelText(reply->errorString()"
         }
       ],
       "entries": [
@@ -1796,6 +2087,11 @@
           "node": "Capture overlay",
           "kind": "controllo dell'interfaccia",
           "what": "Image Uploader tool button (when compiled with ENABLE_IMGUR=ON)"
+        },
+        {
+          "node": "Upload image",
+          "kind": "controllo dell'interfaccia",
+          "what": "confirmation dialog and buttons of the upload result window"
         }
       ],
       "effects": [
@@ -1830,7 +2126,9 @@
         "Upload history cache",
         "Upload image",
         "Browser",
-        "Imgur"
+        "Imgur",
+        "Background daemon and IPC",
+        "Desktop computer"
       ],
       "arrows": [
         {
@@ -1904,6 +2202,46 @@
           "kind": "scrive",
           "cite": "src/widgets/uploadlineitem.cpp:61",
           "has": "removeCacheFile(fullFileName)"
+        },
+        {
+          "from": "Upload History",
+          "to": "Browser",
+          "data": "hosted image URL opened",
+          "kind": "chiama",
+          "cite": "src/widgets/uploadlineitem.cpp:42",
+          "has": "QDesktopServices::openUrl(QUrl(url))"
+        },
+        {
+          "from": "Upload History",
+          "to": "Background daemon and IPC",
+          "data": "hosted image URL to copy to the clipboard",
+          "kind": "chiama",
+          "cite": "src/widgets/uploadlineitem.cpp:38",
+          "has": "FlameshotDaemon::copyToClipboard(url)"
+        },
+        {
+          "from": "Background daemon and IPC",
+          "to": "Desktop computer",
+          "data": "hosted image URL on the clipboard",
+          "kind": "scrive",
+          "cite": "src/core/flameshotdaemon.cpp:384",
+          "has": "clipboard->setText(text)"
+        },
+        {
+          "from": "Desktop computer",
+          "to": "Capture controller",
+          "data": "Shift+Print Screen hotkey on Windows",
+          "kind": "attiva",
+          "cite": "src/core/globalshortcutfilter.cpp:38",
+          "has": "Flameshot::instance()->history()"
+        },
+        {
+          "from": "Desktop computer",
+          "to": "Capture controller",
+          "data": "SCREENSHOT_HISTORY hotkey on macOS",
+          "kind": "attiva",
+          "cite": "src/core/flameshot.cpp:130",
+          "has": "history();"
         }
       ],
       "entries": [
@@ -1916,6 +2254,11 @@
           "node": "Upload History",
           "kind": "controllo dell'interfaccia",
           "what": "Delete image or Open in browser button"
+        },
+        {
+          "node": "Desktop computer",
+          "kind": "evento del sistema operativo",
+          "what": "Shift+Print Screen on Windows or the SCREENSHOT_HISTORY shortcut on macOS"
         }
       ],
       "effects": [
@@ -1928,6 +2271,11 @@
           "node": "Imgur",
           "kind": "shown value",
           "what": "Imgur deletion page opened in user's browser"
+        },
+        {
+          "node": "Desktop computer",
+          "kind": "state change",
+          "what": "hosted image URL copied to the clipboard"
         }
       ]
     },
@@ -1974,10 +2322,10 @@
         {
           "from": "Configuration file",
           "to": "Configuration",
-          "data": "current preferences, buttons, filename pattern, and shortcuts",
+          "data": "current preferences shown in the window",
           "kind": "legge",
-          "cite": "src/config/configwindow.cpp:132",
-          "has": "ConfigHandler().hasError()"
+          "cite": "src/config/generalconf.cpp:91",
+          "has": "config.showHelp()"
         },
         {
           "from": "User",
@@ -1990,7 +2338,7 @@
         {
           "from": "Configuration",
           "to": "Configuration file",
-          "data": "updated flameshot.ini, autostart entry, or Windows registry settings",
+          "data": "content of the imported file that replaces flameshot.ini",
           "kind": "scrive",
           "cite": "src/config/generalconf.cpp:216",
           "has": "config.write(encoder(text))"
@@ -2002,6 +2350,30 @@
           "kind": "attiva",
           "cite": "src/core/flameshotdaemon.cpp:109",
           "has": "&ConfigHandler::fileChanged"
+        },
+        {
+          "from": "Configuration",
+          "to": "Configuration file",
+          "data": "single setting changed in the window",
+          "kind": "scrive",
+          "cite": "src/config/generalconf.cpp:187",
+          "has": "ConfigHandler().setAutoCloseIdleDaemon(checked)"
+        },
+        {
+          "from": "Configuration file",
+          "to": "User",
+          "data": "copy of flameshot.ini exported to the chosen path",
+          "kind": "trasferisce",
+          "cite": "src/config/generalconf.cpp:235",
+          "has": "QFile::copy(ConfigHandler().configFilePath(), fileName)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Configuration file",
+          "data": "default settings after a confirmed reset",
+          "kind": "scrive",
+          "cite": "src/config/generalconf.cpp:252",
+          "has": "ConfigHandler().setDefaultSettings()"
         }
       ],
       "entries": [
@@ -2020,7 +2392,7 @@
         {
           "node": "Configuration file",
           "kind": "state change",
-          "what": "flameshot.ini and OS startup/shortcut settings updated"
+          "what": "flameshot.ini updated"
         },
         {
           "node": "Background daemon and IPC",
@@ -2242,12 +2614,28 @@
           "has": "m_trayIcon = new TrayIcon()"
         },
         {
-          "from": "Background daemon and IPC",
+          "from": "CLI dispatcher",
           "to": "Desktop computer",
-          "data": "registration of D-Bus service org.flameshot.Flameshot, Unix signal handlers, and Windows global hotkeys",
+          "data": "registration of the D-Bus service org.flameshot.Flameshot",
           "kind": "chiama",
           "cite": "src/main.cpp:270",
           "has": "dbus.registerService(QStringLiteral(\"org.flameshot.Flameshot\"))"
+        },
+        {
+          "from": "Background daemon and IPC",
+          "to": "Desktop computer",
+          "data": "native event filter that receives the Windows Print Screen hotkeys",
+          "kind": "chiama",
+          "cite": "src/core/flameshotdaemon.cpp:395",
+          "has": "qApp->installNativeEventFilter(nativeFilter)"
+        },
+        {
+          "from": "Desktop computer",
+          "to": "Background daemon and IPC",
+          "data": "clipboard change that lets an idle daemon exit",
+          "kind": "attiva",
+          "cite": "src/core/flameshotdaemon.cpp:98",
+          "has": "&QClipboard::dataChanged"
         }
       ],
       "entries": [
@@ -2349,6 +2737,30 @@
           "kind": "chiama",
           "cite": "src/widgets/updatenotificationwidget.cpp:97",
           "has": "QDesktopServices::openUrl(QUrl(url))"
+        },
+        {
+          "from": "User",
+          "to": "Tray icon menu",
+          "data": "click on Check for updates",
+          "kind": "attiva",
+          "cite": "src/widgets/trayicon.cpp:150",
+          "has": "tr(\"Check for updates\")"
+        },
+        {
+          "from": "Tray icon menu",
+          "to": "Background daemon and IPC",
+          "data": "manual update check",
+          "kind": "chiama",
+          "cite": "src/widgets/trayicon.cpp:154",
+          "has": "&FlameshotDaemon::checkForUpdates"
+        },
+        {
+          "from": "Background daemon and IPC",
+          "to": "Browser",
+          "data": "release page of the newer version after a manual check",
+          "kind": "chiama",
+          "cite": "src/core/flameshotdaemon.cpp:432",
+          "has": "QDesktopServices::openUrl(QUrl(m_appLatestUrl))"
         }
       ],
       "entries": [
@@ -2361,6 +2773,11 @@
           "node": "Capture overlay",
           "kind": "controllo dell'interfaccia",
           "what": "Update or Ignore button in UpdateNotificationWidget"
+        },
+        {
+          "node": "Tray icon menu",
+          "kind": "controllo dell'interfaccia",
+          "what": "Check for updates action"
         }
       ],
       "effects": [
@@ -2458,7 +2875,7 @@
         {
           "node": "GitHub",
           "kind": "evento del repository",
-          "what": "push or pull request on master"
+          "what": "push or pull request on master (CMake build) or on any branch (clang-format), and manual dispatch"
         }
       ],
       "effects": [
@@ -2475,7 +2892,7 @@
       ]
     },
     {
-      "name": "Multi-platform release packaging and Windows signing",
+      "name": "Multi-platform packaging in GitHub Actions",
       "area": "esercizio",
       "types": [
         "devops"
@@ -2487,16 +2904,13 @@
         "Release packaging workflows",
         "Quay",
         "Flathub",
-        "Desktop application",
-        "AppVeyor",
-        "Windows signing pipeline",
-        "SignPath"
+        "Desktop application"
       ],
       "arrows": [
         {
           "from": "Developer",
           "to": "GitHub",
-          "data": "push to master or manual workflow dispatch",
+          "data": "push to master or a fix* branch, or manual workflow dispatch",
           "kind": "scrive",
           "cite": ".github/workflows/Linux-pack.yml:4",
           "has": "push:"
@@ -2520,9 +2934,9 @@
         {
           "from": "Quay",
           "to": "Release packaging workflows",
-          "data": "ci-building Linux container images",
+          "data": "ci-building container image in which the AppImage job runs",
           "kind": "legge",
-          "cite": ".github/workflows/Linux-pack.yml:27",
+          "cite": ".github/workflows/Linux-pack.yml:312",
           "has": "quay.io/flameshot-org/ci-building"
         },
         {
@@ -2543,6 +2957,53 @@
         },
         {
           "from": "GitHub",
+          "to": "Release packaging workflows",
+          "data": "packpack and linuxdeploy tools downloaded during packaging",
+          "kind": "legge",
+          "cite": ".github/workflows/Linux-pack.yml:367",
+          "has": "https://github.com/linuxdeploy/linuxdeploy/releases/download"
+        },
+        {
+          "from": "Release packaging workflows",
+          "to": "Github Actions",
+          "data": "packages and checksums uploaded as workflow artifacts",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/Linux-pack.yml:166",
+          "has": "actions/upload-artifact@v7"
+        }
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "push to master (Linux and Windows also on fix* branches), pull request, or workflow_dispatch"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop application",
+          "kind": "state change",
+          "what": "platform installers and their SHA-256 checksums kept as CI artifacts; no workflow publishes a release"
+        }
+      ]
+    },
+    {
+      "name": "Windows build and signing request through AppVeyor",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "AppVeyor",
+        "Windows signing pipeline",
+        "Desktop application",
+        "Windows CLI wrapper",
+        "SignPath"
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
           "to": "AppVeyor",
           "data": "repository build trigger",
           "kind": "attiva",
@@ -2559,8 +3020,24 @@
         },
         {
           "from": "Windows signing pipeline",
+          "to": "Desktop application",
+          "data": "compilation and MSI installer packed with CPack",
+          "kind": "usa",
+          "cite": "appveyor.yml:17",
+          "has": "cpack --config"
+        },
+        {
+          "from": "Windows signing pipeline",
+          "to": "Windows CLI wrapper",
+          "data": "portable executables, flameshot-cli.exe included, copied into artifact.zip",
+          "kind": "usa",
+          "cite": "appveyor.yml:26",
+          "has": "copy C:\\projects\\source\\build-portable\\src\\Release\\*.exe"
+        },
+        {
+          "from": "Windows signing pipeline",
           "to": "SignPath",
-          "data": "artifact.zip signing webhook request",
+          "data": "webhook request to sign artifact.zip with the test-signing policy",
           "kind": "chiama",
           "cite": "appveyor.yml:35",
           "has": "app.signpath.io"
@@ -2568,21 +3045,16 @@
       ],
       "entries": [
         {
-          "node": "GitHub",
+          "node": "AppVeyor",
           "kind": "evento del repository",
-          "what": "push, pull request, or workflow_dispatch"
+          "what": "build of the repository started by AppVeyor; the event is a setting of that service"
         }
       ],
       "effects": [
         {
-          "node": "Desktop application",
-          "kind": "state change",
-          "what": "platform installer artifacts and SHA-256 checksums uploaded"
-        },
-        {
           "node": "SignPath",
           "kind": "state change",
-          "what": "Windows binaries queued for SignPath code signing"
+          "what": "signing request for the MSI and the portable executables received with the test-signing policy"
         }
       ]
     },
@@ -2649,6 +3121,14 @@
           "kind": "scrive",
           "cite": ".github/workflows/deploy-dev-docs.yml:74",
           "has": "git push destination gh-pages"
+        },
+        {
+          "from": "Docs deployment workflow",
+          "to": "GitHub",
+          "data": "forced push of the docs to the branch dev-docs-staging of the website repository",
+          "kind": "scrive",
+          "cite": ".github/workflows/deploy-dev-docs.yml:73",
+          "has": "git push --force destination dev-docs-staging"
         }
       ],
       "entries": [
@@ -2707,6 +3187,412 @@
           "node": "CLI dispatcher",
           "kind": "returned value",
           "what": "captures saved, pinned, copied, or piped for visual inspection"
+        }
+      ]
+    },
+    {
+      "name": "Interactive capture from command line, D-Bus or global hotkey",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "User",
+        "CLI dispatcher",
+        "Last region cache",
+        "Desktop computer",
+        "Background daemon and IPC",
+        "Capture controller",
+        "Capture overlay",
+        "Configuration file"
+      ],
+      "entries": [
+        {
+          "node": "CLI dispatcher",
+          "kind": "comando",
+          "what": "flameshot gui with path, delay, region, clipboard, pin, raw or accept-on-select options"
+        },
+        {
+          "node": "Background daemon and IPC",
+          "kind": "messaggio",
+          "what": "captureScreen method of org.flameshot.Flameshot"
+        },
+        {
+          "node": "Desktop computer",
+          "kind": "evento del sistema operativo",
+          "what": "Print Screen key on Windows, or the TAKE_SCREENSHOT shortcut on Windows and macOS"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Capture overlay",
+          "kind": "shown value",
+          "what": "capture overlay opened with the requested initial region"
+        },
+        {
+          "node": "User",
+          "kind": "returned value",
+          "what": "selection geometry on stdout when --print-geometry is given"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "CLI dispatcher",
+          "data": "flameshot gui subcommand with its options",
+          "kind": "attiva",
+          "cite": "src/main.cpp:482",
+          "has": "parser.isSet(guiArgument)"
+        },
+        {
+          "from": "Last region cache",
+          "to": "CLI dispatcher",
+          "data": "last region when --last-region is given",
+          "kind": "legge",
+          "cite": "src/main.cpp:517",
+          "has": "getLastRegion()"
+        },
+        {
+          "from": "CLI dispatcher",
+          "to": "Capture controller",
+          "data": "graphical CaptureRequest with its export tasks",
+          "kind": "chiama",
+          "cite": "src/main.cpp:541",
+          "has": "requestCaptureAndWait(req)"
+        },
+        {
+          "from": "Background daemon and IPC",
+          "to": "Capture controller",
+          "data": "capture asked through the D-Bus method captureScreen",
+          "kind": "chiama",
+          "cite": "src/core/flameshotdbusadapter.cpp:16",
+          "has": "Flameshot::instance()->gui(CaptureRequest(CaptureRequest::GRAPHICAL_MODE))"
+        },
+        {
+          "from": "Desktop computer",
+          "to": "Capture controller",
+          "data": "Print Screen hotkey event on Windows",
+          "kind": "attiva",
+          "cite": "src/core/globalshortcutfilter.cpp:44",
+          "has": "Flameshot::instance()->requestCapture("
+        },
+        {
+          "from": "Capture controller",
+          "to": "Capture overlay",
+          "data": "capture request opening the full-screen overlay",
+          "kind": "chiama",
+          "cite": "src/core/flameshot.cpp:185",
+          "has": "new CaptureWidget(request)"
+        },
+        {
+          "from": "Capture overlay",
+          "to": "Capture controller",
+          "data": "accepted capture with its geometry and tasks",
+          "kind": "chiama",
+          "cite": "src/widgets/capture/capturewidget.cpp:327",
+          "has": "Flameshot::instance()->exportCapture"
+        },
+        {
+          "from": "Capture controller",
+          "to": "User",
+          "data": "selection geometry on stdout",
+          "kind": "trasferisce",
+          "cite": "src/core/flameshot.cpp:485",
+          "has": "selection.width()"
+        },
+        {
+          "from": "Configuration file",
+          "to": "Capture controller",
+          "data": "TAKE_SCREENSHOT shortcut to register on Windows and macOS",
+          "kind": "legge",
+          "cite": "src/core/flameshot.cpp:118",
+          "has": "ConfigHandler().shortcut(\"TAKE_SCREENSHOT\")"
+        },
+        {
+          "from": "Desktop computer",
+          "to": "Capture controller",
+          "data": "QHotkey event of the TAKE_SCREENSHOT shortcut on Windows and macOS",
+          "kind": "attiva",
+          "cite": "src/core/flameshot.cpp:120",
+          "has": "&QHotkey::activated"
+        }
+      ]
+    },
+    {
+      "name": "Command line configuration change and check",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "User",
+        "CLI dispatcher",
+        "Configuration file",
+        "Capture controller",
+        "Configuration"
+      ],
+      "entries": [
+        {
+          "node": "CLI dispatcher",
+          "kind": "comando",
+          "what": "flameshot config with autostart, notifications, filename, trayicon, maincolor, contrastcolor or check"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Configuration file",
+          "kind": "state change",
+          "what": "the named settings written to flameshot.ini"
+        },
+        {
+          "node": "User",
+          "kind": "returned value",
+          "what": "errors of the file on stderr and exit code 1 when --check fails"
+        },
+        {
+          "node": "Configuration",
+          "kind": "shown value",
+          "what": "configuration window opened when no option is given"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "CLI dispatcher",
+          "data": "flameshot config subcommand with its options",
+          "kind": "attiva",
+          "cite": "src/main.cpp:632",
+          "has": "parser.isSet(configArgument)"
+        },
+        {
+          "from": "Configuration file",
+          "to": "CLI dispatcher",
+          "data": "settings checked for errors with --check",
+          "kind": "legge",
+          "cite": "src/main.cpp:644",
+          "has": "ConfigHandler().checkForErrors(&err)"
+        },
+        {
+          "from": "CLI dispatcher",
+          "to": "Configuration file",
+          "data": "settings given as options",
+          "kind": "scrive",
+          "cite": "src/main.cpp:664",
+          "has": "config.setStartupLaunch("
+        },
+        {
+          "from": "CLI dispatcher",
+          "to": "User",
+          "data": "result of the check and new filename pattern",
+          "kind": "trasferisce",
+          "cite": "src/main.cpp:647",
+          "has": "No errors detected."
+        },
+        {
+          "from": "CLI dispatcher",
+          "to": "Capture controller",
+          "data": "configuration window request without options",
+          "kind": "chiama",
+          "cite": "src/main.cpp:658",
+          "has": "Flameshot::instance()->config()"
+        },
+        {
+          "from": "Capture controller",
+          "to": "Configuration",
+          "data": "ConfigWindow open",
+          "kind": "chiama",
+          "cite": "src/core/flameshot.cpp:301",
+          "has": "new ConfigWindow()"
+        }
+      ]
+    },
+    {
+      "name": "Login autostart and Windows Print Screen registration",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "User",
+        "Configuration",
+        "Configuration file",
+        "Desktop computer"
+      ],
+      "entries": [
+        {
+          "node": "Configuration",
+          "kind": "controllo dell'interfaccia",
+          "what": "Launch in background at startup checkbox, Print Screen question and MS-SCREENCLIP checkbox"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop computer",
+          "kind": "state change",
+          "what": "autostart entry created or removed (desktop file, login item or registry Run key)"
+        },
+        {
+          "node": "Desktop computer",
+          "kind": "state change",
+          "what": "Windows registry keys of the Print Screen key and of the ms-screenclip handler changed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Configuration",
+          "data": "change of the autostart checkbox",
+          "kind": "attiva",
+          "cite": "src/config/generalconf.cpp:190",
+          "has": "void GeneralConf::autostartChanged(bool checked)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Configuration file",
+          "data": "startupLaunch preference",
+          "kind": "scrive",
+          "cite": "src/config/generalconf.cpp:192",
+          "has": "ConfigHandler().setStartupLaunch(checked)"
+        },
+        {
+          "from": "Configuration file",
+          "to": "Desktop computer",
+          "data": "Flameshot.desktop in the autostart folder (Linux), login item (macOS) or Run key (Windows)",
+          "kind": "scrive",
+          "cite": "src/utils/confighandler.cpp:327",
+          "has": "file.write(data)"
+        },
+        {
+          "from": "Desktop computer",
+          "to": "Configuration",
+          "data": "whether Windows reserves the Print Screen key for its own tool",
+          "kind": "legge",
+          "cite": "src/config/shortcutswidget.cpp:299",
+          "has": "PrintScreenKeyForSnippingEnabled"
+        },
+        {
+          "from": "Configuration",
+          "to": "Desktop computer",
+          "data": "registry value that frees the Print Screen key",
+          "kind": "scrive",
+          "cite": "src/config/shortcutswidget.cpp:307",
+          "has": "PrintScreenKeyForSnippingEnabled"
+        },
+        {
+          "from": "Configuration",
+          "to": "Desktop computer",
+          "data": "registry keys that make Flameshot an ms-screenclip handler",
+          "kind": "scrive",
+          "cite": "src/config/shortcutswidget.cpp:389",
+          "has": "URLAssociations.setValue(\"ms-screenclip\", \"Flameshot\")"
+        }
+      ]
+    },
+    {
+      "name": "Manual release publication from CI artifacts",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Flathub",
+        "Snap Store",
+        "SignPath"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "release tag created and pushed by the maintainer"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "GitHub release with the binaries and their checksums"
+        },
+        {
+          "node": "Flathub",
+          "kind": "state change",
+          "what": "Flatpak manifest updated to the new version"
+        },
+        {
+          "node": "Snap Store",
+          "kind": "state change",
+          "what": "edge snap promoted to stable"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "release tag on the main branch",
+          "kind": "scrive",
+          "cite": "docs/Releasing.md:10",
+          "has": "Create and push git tag on main"
+        },
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "data": "packaging workflows started again on the tag",
+          "kind": "attiva",
+          "cite": "docs/Releasing.md:11",
+          "has": "Manually retrigger the Github actions"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Developer",
+          "data": "binaries and checksums of the CI run",
+          "kind": "trasferisce",
+          "cite": "docs/Releasing.md:14",
+          "has": "Download all binaries from CI run"
+        },
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "new release with notes, binaries and checksums",
+          "kind": "scrive",
+          "cite": "docs/Releasing.md:16",
+          "has": "Create a new \"New Release\" in Github"
+        },
+        {
+          "from": "Developer",
+          "to": "Flathub",
+          "data": "updated Flatpak manifest",
+          "kind": "scrive",
+          "cite": "docs/Releasing.md:18",
+          "has": "Update flatpak manifest for Flathub"
+        },
+        {
+          "from": "Developer",
+          "to": "Snap Store",
+          "data": "promotion of the edge snap to stable",
+          "kind": "attiva",
+          "cite": "docs/Releasing.md:19",
+          "has": "Push snapcraft edge release to stable"
+        },
+        {
+          "from": "Developer",
+          "to": "SignPath",
+          "data": "coordination of the signed Windows binaries of a major release",
+          "kind": "attiva",
+          "cite": "docs/Releasing.md:20",
+          "has": "coordinate with sign path on signed windows binaries"
+        },
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "change log and version of the website repository",
+          "kind": "scrive",
+          "cite": "docs/Releasing.md:21",
+          "has": "Update change log on [website]"
         }
       ]
     }
@@ -2788,8 +3674,12 @@
       "why": ".github/workflows/build_cmake.yml:85 invokes ctest, but CMakeLists.txt never calls enable_testing() or add_test(); tests/ holds manual interactive shell scripts only"
     },
     {
-      "what": "embedded default Imgur client secret and SignPath encrypted token values are omitted",
-      "why": "src/utils/confighandler.cpp:135 and appveyor.yml:38 hold secret/credential literals that must not be read or copied"
+      "what": "the event that starts the AppVeyor build is not declared",
+      "why": "appveyor.yml has no branches, tag or pull request condition (searched the whole file) and the link between the repository and AppVeyor is a setting of that service, so the arrow GitHub to AppVeyor rests only on the presence of appveyor.yml"
+    },
+    {
+      "what": "callers of the D-Bus method captureScreen are unknown",
+      "why": "src/core/flameshotdbusadapter.cpp:14 exports it and nothing in src/, data/ or packaging/ calls it: it is offered to other programs of the desktop session"
     }
   ]
 }
