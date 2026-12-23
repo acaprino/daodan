@@ -153,7 +153,7 @@ function App() {
   const runPicker = !!runs?.length && <Select size="sm" aria-label="Run" value={run}
     onValueChange={setRun} options={runs.map(id => ({ value: id, label: `Run ${id}` }))} />;
 
-  return <AppWindow views={VIEWS} view="map" onView={() => {}} contentLabel="Mappa"
+  return <AppWindow views={VIEWS} view="map" onView={() => {}} placesIn="sidebar" contentLabel="Mappa"
     search={ready ? () => search.current?.focus() : null} status={status}
     tools={window_.own && <WayBack />}
     footer={<Text>{ready && view ? `${plural(view.nodes.length, 'nodo', 'nodi')} · ${plural(view.files, 'file', 'file')}` : 'Nessuna mappa'}</Text>}

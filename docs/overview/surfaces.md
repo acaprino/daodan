@@ -85,7 +85,9 @@ carries an access token. The server (`daodan/core/app.py`) serves two pages, bot
 
 - **The App** (`/app/`): choose a repository and branch, follow the nine steps, read the graph, the code, the entry
   points and the calls, answer network requests, state or confirm commands, configure the engine and ask it
-  questions, and open, save or review the project file.
+  questions, and open, save or review the project file. The sidebar starts as a column of
+  icons, with a dot on **Problemi** when there are open problems. Widened, it shows names, groups and the number of
+  problems, and it stays so at the next start. In a narrow window a button opens it.
 - **The map** (`/`): the explorer of one run's graph, with its flows and node details. In the window the two pages
   replace each other; in a browser the map opens in another tab.
 
@@ -100,9 +102,9 @@ the system map; Daodan checks them against the snapshot before it stores them.
 
 ### Read the code, its changes and its problems
 
-**Codice** shows one source at a time. The list beside it has three views:
+Three places of the App read the project, each with its list beside the code:
 
-- **File**: the files the analysis read, as a tree. **Struttura** lists the symbols, calls and problems of the open file.
+- **Codice**: the files the analysis read, as a tree. **Struttura** lists the symbols, calls and problems of the open file.
 - **Modifiche**: the files that differ between the analysed commit and another one, and the change of the chosen file
   line by line. The other commit is the previous one, or one this computer has already analysed for the same branch.
   Text that looks like a secret is masked, as in every source the App shows. A change too large to show is named
