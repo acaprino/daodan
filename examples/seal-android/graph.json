@@ -40,7 +40,6 @@
         "ksp",
         "compose-compiler",
         "room",
-        "ktfmt",
         "github.actions"
       ],
       "runnable": false,
@@ -84,7 +83,7 @@
         "jetpack-compose",
         "material3",
         "androidx-navigation-compose",
-        "androidx-room",
+        "room",
         "ksp",
         "koin",
         "kotlinx-serialization",
@@ -97,7 +96,6 @@
         "ffmpeg",
         "aria2c",
         "junit",
-        "espresso",
         "ktfmt"
       ],
       "runnable": true,
@@ -133,6 +131,11 @@
           "tool": "android-sdk",
           "version": "34",
           "declared_in": "color/build.gradle.kts:15"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.0.20",
+          "declared_in": "gradle/libs.versions.toml:23"
         }
       ],
       "technologies": [
@@ -201,9 +204,9 @@
     {
       "from": ":app",
       "to": ":buildSrc",
-      "kind": "config",
+      "kind": "build-dependency",
       "declared_in": "app/build.gradle.kts:25",
-      "via": "gradle-buildsrc-convention"
+      "via": "gradle-buildsrc"
     }
   ],
   "externals": [
@@ -224,13 +227,25 @@
       "type": "servizio o API",
       "declared_in": [
         "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:49",
-        "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:31"
+        "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:31",
+        ".github/workflows/sponsor.yml:23",
+        ".github/workflows/close-stale-issues.yml:10",
+        ".github/workflows/Issue-Handler.yaml:52"
       ],
       "used_by": [
         "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::UpdateUtil",
         "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt::SponsorUtil",
         "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt::AboutPage",
-        "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt::TroubleShootingPage"
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt::TroubleShootingPage",
+        "app/src/main/java/com/junkfood/seal/ui/component/SponsorItem.kt::gitHubAvatar",
+        ".github/workflows/sponsor.yml",
+        ".github/workflows/close-stale-issues.yml",
+        ".github/workflows/Issue-Handler.yaml",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/SponsorPage.kt::SponsorsPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/CreditsPage.kt::CreditsPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateListPage.kt::TemplateListPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/directory/DownloadDirectoryPreferences.kt::DownloadDirectoryPreferences",
+        "app/src/main/java/com/junkfood/seal/ui/component/Buttons.kt::LinkButton"
       ]
     },
     {
@@ -246,7 +261,9 @@
       "used_by": [
         ".github/workflows/android_ci.yml",
         ".github/workflows/android.yml",
-        ".github/workflows/sponsor.yml"
+        ".github/workflows/sponsor.yml",
+        ".github/workflows/close-stale-issues.yml",
+        ".github/workflows/Issue-Handler.yaml"
       ]
     },
     {
@@ -278,7 +295,11 @@
       ],
       "used_by": [
         "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::DownloadUtil",
-        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt::WebViewPage"
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt::WebViewPage",
+        "app/src/main/java/com/junkfood/seal/ui/common/AsyncImageImpl.kt::AsyncImageImpl",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt::DownloadPageV2",
+        "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoDetailDrawer.kt::VideoDetailDrawer",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/FormatPage.kt::FormatPageImpl"
       ]
     },
     {
@@ -298,7 +319,7 @@
         "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:59"
       ],
       "used_by": [
-        "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/LanguagesPage.kt:174"
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/LanguagesPage.kt::LanguagePage"
       ]
     }
   ],
@@ -534,6 +555,30 @@
         "name": "YtdlpUpdater periodic check",
         "handler": "app/src/main/java/com/junkfood/seal/ui/page/YtdlpUpdater.kt::YtdlpUpdater",
         "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:182"
+      },
+      {
+        "module": ":",
+        "name": "Pull request to main (Android CI)",
+        "handler": ".github/workflows/android_ci.yml",
+        "at": ".github/workflows/android_ci.yml:4"
+      },
+      {
+        "module": ":",
+        "name": "Manual run (Build Release APK)",
+        "handler": ".github/workflows/android.yml",
+        "at": ".github/workflows/android.yml:4"
+      },
+      {
+        "module": ":",
+        "name": "Manual run (Generate Sponsors README)",
+        "handler": ".github/workflows/sponsor.yml",
+        "at": ".github/workflows/sponsor.yml:3"
+      },
+      {
+        "module": ":",
+        "name": "Issue opened (Check and Close Issues)",
+        "handler": ".github/workflows/Issue-Handler.yaml",
+        "at": ".github/workflows/Issue-Handler.yaml:7"
       }
     ],
     "scheduled": [
@@ -561,7 +606,7 @@
       {
         "module": ":app",
         "runner": "androidx-test",
-        "scope": "ui",
+        "scope": "integration",
         "symbol": "app/src/androidTest/java/com/junkfood/seal/ExampleInstrumentedTest.kt::ExampleInstrumentedTest",
         "at": "app/src/androidTest/java/com/junkfood/seal/ExampleInstrumentedTest.kt:15"
       }
@@ -647,7 +692,127 @@
     {
       "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt:78",
       "to": "github",
-      "what": "External URI open to Seal and yt-dlp GitHub issue trackers"
+      "what": "External URI open to the known issues of Seal"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt:86",
+      "to": "github",
+      "what": "External URI open to the issue list of yt-dlp"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:119",
+      "to": "github",
+      "what": "External URI open to the Seal repository"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:128",
+      "to": "github",
+      "what": "External URI open to the releases of Seal"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/component/SponsorItem.kt:49",
+      "to": "github",
+      "what": "Coil GET of the avatar https://github.com/{login}.png of each sponsor"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/VideoCardV2.kt:289",
+      "to": "Media hosting platforms",
+      "what": "Coil GET of the thumbnail URL that yt-dlp returned, for the cards of the download queue"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/component/VideoListItem.kt:170",
+      "to": "Media hosting platforms",
+      "what": "Coil GET of the thumbnail URL, for the items of the download history and the head of the format page"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/component/DownloadQueueItem.kt:98",
+      "to": "Media hosting platforms",
+      "what": "Coil GET of the thumbnail of each entry on the playlist selection screen"
+    },
+    {
+      "caller": ".github/workflows/android.yml:39",
+      "to": "github",
+      "what": "Upload of the signed arm64-v8a APK as a workflow artifact"
+    },
+    {
+      "caller": ".github/workflows/sponsor.yml:16",
+      "to": "github",
+      "what": "Read of the sponsors of the maintainer to regenerate README.md"
+    },
+    {
+      "caller": ".github/workflows/sponsor.yml:23",
+      "to": "github",
+      "what": "Commit of the regenerated README.md on the main branch"
+    },
+    {
+      "caller": ".github/workflows/close-stale-issues.yml:10",
+      "to": "github",
+      "what": "Marking and closing of inactive issues and pull requests"
+    },
+    {
+      "caller": ".github/workflows/Issue-Handler.yaml:52",
+      "to": "github",
+      "what": "Closing of a new issue whose text holds a known keyword"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:257",
+      "to": "github",
+      "what": "External URI open to the latest release of Seal, offered to F-Droid builds"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/CreditsPage.kt:100",
+      "to": "github",
+      "what": "External URI open to the pages of the credited projects, 14 of the 20 on GitHub"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateListPage.kt:407",
+      "to": "github",
+      "what": "External URI open to the yt-dlp repository, from the help of the templates"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/directory/DownloadDirectoryPreferences.kt:484",
+      "to": "github",
+      "what": "External URI open to the filesystem options of yt-dlp"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/format/FormatSettingDialogs.kt:735",
+      "to": "github",
+      "what": "External URI open to the format sorting guide of yt-dlp"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/format/FormatSettingDialogs.kt:887",
+      "to": "github",
+      "what": "External URI open to the yt-dlp guide from the subtitle conversion dialog"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/component/Buttons.kt:161",
+      "to": "github",
+      "what": "External URI open to the yt-dlp documentation, from the template, file name and SponsorBlock dialogs"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/SponsorPage.kt:411",
+      "to": "github",
+      "what": "External URI open to the site, the GitHub profile or a social link of a sponsor"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt:242",
+      "to": "Media hosting platforms",
+      "what": "External URI open to the page of a video of the queue"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt:239",
+      "to": "Media hosting platforms",
+      "what": "External URI open to the thumbnail of a video of the queue"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/FormatPage.kt:467",
+      "to": "Media hosting platforms",
+      "what": "External URI open to the thumbnail of the video on the format page"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoDetailDrawer.kt:102",
+      "to": "Media hosting platforms",
+      "what": "External URI open to the page of a video of the history"
     }
   ],
   "stores": {
@@ -667,7 +832,8 @@
       "reads": [
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getDownloadHistoryFlow",
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getInfoById",
-        "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListViewModel.kt::VideoListViewModel"
+        "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListViewModel.kt::VideoListViewModel",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.importBackup"
       ]
     },
     "app_database/CommandTemplate": {
@@ -682,12 +848,15 @@
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.updateTemplate",
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.deleteTemplateById",
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.deleteTemplates",
-        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.importBackup"
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.importBackup",
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt::initializeTemplateSample"
       ],
       "reads": [
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getTemplateFlow",
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getTemplateList",
-        "app/src/main/java/com/junkfood/seal/database/backup/BackupUtil.kt::BackupUtil.exportTemplatesToJson"
+        "app/src/main/java/com/junkfood/seal/database/backup/BackupUtil.kt::BackupUtil.exportTemplatesToJson",
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt::templateListStateFlow",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.importBackup"
       ]
     },
     "app_database/CookieProfile": {
@@ -705,7 +874,8 @@
       "reads": [
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getCookiesFlow",
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getCookieById",
-        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookiesViewModel.kt::CookiesViewModel"
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookiesViewModel.kt::CookiesViewModel",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt::AdditionalSettings"
       ]
     },
     "app_database/OptionShortcut": {
@@ -723,7 +893,8 @@
       "reads": [
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getShortcuts",
         "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getShortcutList",
-        "app/src/main/java/com/junkfood/seal/database/backup/BackupUtil.kt::BackupUtil.exportTemplatesToJson"
+        "app/src/main/java/com/junkfood/seal/database/backup/BackupUtil.kt::BackupUtil.exportTemplatesToJson",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.importBackup"
       ]
     },
     "mmkv/preferences": {
@@ -737,12 +908,55 @@
         "app/src/main/java/com/junkfood/seal/App.kt::App.updateDownloadDir",
         "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::UpdateUtil.updateYtDlp",
         "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/AppearancePreferences.kt::ColorButton",
-        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/UpdatePage.kt::UpdatePage"
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/UpdatePage.kt::UpdatePage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/general/GeneralDownloadPreferences.kt::GeneralDownloadPreferences",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/format/DownloadFormatPreferences.kt::DownloadFormatPreferences",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/format/SubtitlePreference.kt::SubtitlePreference",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/NetworkPreferences.kt::NetworkPreferences",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt::WebViewPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/directory/DownloadDirectoryPreferences.kt::DownloadDirectoryPreferences",
+        "app/src/main/java/com/junkfood/seal/App.kt::App.onCreate",
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt::initializeTemplateSample",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt::TroubleShootingPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt::AboutPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/SponsorPage.kt::SponsorsPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/SettingsPage.kt::SettingsPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/general/YtdlpUpdateDialog.kt::YtdlpUpdateChannelDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/general/AdvancedSettingDialogs.kt::SponsorBlockDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/NetworkSettingDialogs.kt::RateLimitDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/NetworkSettingDialogs.kt::ConcurrentDownloadDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/NetworkSettingDialogs.kt::ProxyConfigurationDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookieProfilesPage.kt::CookieProfilePage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/format/FormatSettingDialogs.kt::AudioConversionDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/format/FormatSettingDialogs.kt::AudioConversionQuickSettingsDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/format/FormatSettingDialogs.kt::AudioFormatDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/format/FormatSettingDialogs.kt::AudioQualityDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/format/FormatSettingDialogs.kt::SubtitleLanguageDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/format/FormatSettingDialogs.kt::SubtitleConversionDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/LanguagesPage.kt::LanguagePage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/AppearancePreferences.kt::AppearancePreferences",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/DarkThemePreferences.kt::DarkThemePreferences",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/interaction/InteractionPreferencePage.kt::InteractionPreferencePage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateListPage.kt::TemplateListPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/command/TaskListPage.kt::TemplatePickerDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/command/TaskListPage.kt::TaskListPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt::updatePreferences",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt::DownloadDialog",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt::ConfigurePage",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt::AdditionalSettings",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/PlaylistSelectionPage.kt::PlaylistSelectionPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/FormatPage.kt::FormatPage",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::checkIfAv1HardwareAccelerated"
       ],
       "reads": [
         "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::createFromPreferences",
         "app/src/main/java/com/junkfood/seal/MainActivity.kt::MainActivity.onCreate",
-        "app/src/main/java/com/junkfood/seal/ui/page/YtdlpUpdater.kt::YtdlpUpdater"
+        "app/src/main/java/com/junkfood/seal/ui/page/YtdlpUpdater.kt::YtdlpUpdater",
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::UpdateUtil",
+        "app/src/main/java/com/junkfood/seal/App.kt::App.onCreate",
+        "app/src/main/java/com/junkfood/seal/ui/page/AppUpdater.kt::AppUpdater",
+        "app/src/main/java/com/junkfood/seal/util/NotificationUtil.kt::NotificationUtil",
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt::getTemplate"
       ]
     },
     "mmkv/task_list": {
@@ -765,10 +979,12 @@
         "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt:186"
       ],
       "writes": [
-        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt::updateSavedLinks"
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt::updateSavedLinks",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt::updatePreferences"
       ],
       "reads": [
-        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt::getSavedLinks"
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt::getSavedLinks",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt::Config"
       ]
     },
     "webview_sqlite/cookies": {
@@ -779,7 +995,8 @@
       ],
       "writes": [
         "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt::WebViewPage",
-        "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt::settingsGraph"
+        "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt::settingsGraph",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookieProfilesPage.kt::CookieProfilePage"
       ],
       "reads": [
         "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::getCookieListFromDatabase"
@@ -794,7 +1011,9 @@
       ],
       "writes": [
         "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::downloadVideo",
-        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::deleteFile"
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::deleteFile",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::executeCustomCommandTask",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::executeCommandInBackground"
       ],
       "reads": [
         "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::scanFileToMediaLibraryPostDownload",
@@ -842,7 +1061,8 @@
       ],
       "reads": [
         "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::executeCustomCommandTask",
-        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::executeCommandInBackground"
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::executeCommandInBackground",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::addOptionsForAudioDownloads"
       ]
     },
     "filesystem/archive_txt": {
@@ -852,10 +1072,12 @@
         "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:193"
       ],
       "writes": [
-        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::useDownloadArchive"
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::useDownloadArchive",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/general/GeneralDownloadPreferences.kt::GeneralDownloadPreferences"
       ],
       "reads": [
-        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::downloadVideo"
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::downloadVideo",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/general/GeneralDownloadPreferences.kt::GeneralDownloadPreferences"
       ]
     },
     "filesystem/latest_apk": {
@@ -869,7 +1091,23 @@
         "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::deleteOutdatedApk"
       ],
       "reads": [
-        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::installLatestApk"
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::installLatestApk",
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::deleteOutdatedApk",
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::downloadApk"
+      ]
+    },
+    "filesystem/external_tmp": {
+      "node_type": "filesystem",
+      "kind": "Staging folder Downloads/Seal/tmp on shared storage",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:184"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::downloadVideo",
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::clearTempFiles"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::moveFilesToSdcard"
       ]
     }
   },
@@ -975,7 +1213,7 @@
       "class": "external_binary_internals"
     },
     {
-      "what": "Legacy DownloadPage (app/src/main/java/com/junkfood/seal/ui/page/download/DownloadPage.kt) is not registered in AppEntry.kt NavHost and is therefore omitted from active entry_points.page.",
+      "what": "Legacy DownloadPage (app/src/main/java/com/junkfood/seal/ui/page/download/DownloadPage.kt) is not registered in AppEntry.kt NavHost and is therefore omitted from active entry_points.page. No code calls WelcomeDialog (app/src/main/java/com/junkfood/seal/ui/page/WelcomeDialog.kt:38) either.",
       "class": "unreachable_code"
     }
   ]
