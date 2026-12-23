@@ -5302,8 +5302,8 @@
           "to": "Documentation jobs",
           "data": "upload job",
           "kind": "attiva",
-          "cite": "lib/hexpm/hexdocs/workers.ex:2",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/hexdocs/workers.ex:18",
+          "has": "Hexpm.Hexdocs.upload("
         },
         {
           "from": "Documentation jobs",
@@ -5388,8 +5388,8 @@
           "to": "Documentation jobs",
           "data": "search job",
           "kind": "attiva",
-          "cite": "lib/hexpm/hexdocs/workers.ex:43",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/hexdocs/workers.ex:60",
+          "has": "Hexpm.Hexdocs.search("
         },
         {
           "from": "Documentation jobs",
@@ -5468,8 +5468,8 @@
           "to": "Preview jobs",
           "data": "preview job",
           "kind": "attiva",
-          "cite": "lib/hexpm/preview/workers.ex:2",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/preview/workers.ex:17",
+          "has": "Hexpm.Preview.upload("
         },
         {
           "from": "Preview jobs",
@@ -5547,8 +5547,8 @@
           "to": "Preview jobs",
           "data": "scan job",
           "kind": "attiva",
-          "cite": "lib/hexpm/secret_scan/worker.ex:13",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/secret_scan/worker.ex:23",
+          "has": "Hexpm.SecretScan.scan_key("
         },
         {
           "from": "Preview jobs",
@@ -6119,10 +6119,10 @@
         {
           "from": "Job queue",
           "to": "Diff jobs",
-          "data": "diff job",
+          "data": "Parse the diff job arguments before starting generation.",
           "kind": "attiva",
-          "cite": "lib/hexpm/diff/worker.ex:2",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/diff/worker.ex:15",
+          "has": "Request.from_args(args)"
         },
         {
           "from": "Diff jobs",
@@ -7990,8 +7990,8 @@
           "to": "E-mail delivery",
           "data": "delivery job",
           "kind": "attiva",
-          "cite": "lib/hexpm/emails/outbox_worker.ex:2",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/emails/outbox_worker.ex:32",
+          "has": "perform_entry(outbox_entry_id)"
         },
         {
           "from": "Outbox message",
@@ -10917,8 +10917,8 @@
           "to": "Documentation jobs",
           "data": "removal job",
           "kind": "attiva",
-          "cite": "lib/hexpm/hexdocs/workers.ex:103",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/hexdocs/workers.ex:119",
+          "has": "Hexpm.Hexdocs.delete("
         },
         {
           "from": "Documentation jobs",
@@ -10996,8 +10996,8 @@
           "to": "Preview jobs",
           "data": "removal job",
           "kind": "attiva",
-          "cite": "lib/hexpm/preview/workers.ex:32",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/preview/workers.ex:47",
+          "has": "Hexpm.Preview.delete("
         },
         {
           "from": "Preview jobs",
@@ -11825,8 +11825,8 @@
           "to": "Documentation jobs",
           "data": "sitemap job",
           "kind": "attiva",
-          "cite": "lib/hexpm/hexdocs/workers.ex:144",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/hexdocs/workers.ex:159",
+          "has": "Hexpm.Hexdocs.sitemap("
         },
         {
           "from": "Documentation jobs",
@@ -11925,8 +11925,8 @@
           "to": "Documentation jobs",
           "data": "removal job",
           "kind": "attiva",
-          "cite": "lib/hexpm/hexdocs/workers.ex:86",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/hexdocs/workers.ex:98",
+          "has": "Hexpm.Hexdocs.delete_search(package, version)"
         },
         {
           "from": "Documentation jobs",

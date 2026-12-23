@@ -3510,7 +3510,7 @@
       ],
       "read_in": "Dockerfile:88",
       "required": false,
-      "default_in": "Dockerfile:88",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3532,7 +3532,7 @@
       ],
       "read_in": "Dockerfile:7",
       "required": false,
-      "default_in": "Dockerfile:7",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4034,9 +4034,10 @@
         "documented_in": null
       },
       "needed_for": [
-        "tests of hexpm"
+        "Password sign-in"
       ],
-      "what": "The tests create a user with the factory; most put its session into the connection (test/support/conn_case.ex:53) without the form."
+      "what": "The tests create a user with the factory; most put its session into the connection (test/support/conn_case.ex:53) without the form.",
+      "note": "Command context · tests of hexpm."
     },
     {
       "interface": "Website",
@@ -4055,7 +4056,8 @@
       },
       "external": "GitHub OAuth",
       "needed_for": [
-        "GitHub sign-in"
+        "GitHub sign-in",
+        "GitHub account connection"
       ],
       "what": "Signs in with a GitHub account; in development it needs an OAuth client of one's own."
     },
@@ -4133,9 +4135,10 @@
         "at": "lib/hexpm/factory.ex:46"
       },
       "needed_for": [
-        "tests of hexpm"
+        "Test run in CI"
       ],
-      "what": "The tests create keys with the factory."
+      "what": "The tests create keys with the factory.",
+      "note": "Command context · tests of hexpm."
     },
     {
       "interface": null,
