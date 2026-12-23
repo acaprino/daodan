@@ -7,7 +7,7 @@
       "root": ".",
       "manifest": "go.mod",
       "tool": "go",
-      "lockfile": null,
+      "lockfile": "go.sum",
       "languages": [
         "go"
       ],
@@ -16,13 +16,44 @@
           "tool": "go",
           "version": "1.26.0",
           "declared_in": "go.mod:5"
+        },
+        {
+          "tool": "go",
+          "version": "^1",
+          "declared_in": ".github/workflows/coverage.yml:8"
+        },
+        {
+          "tool": "golangci-lint",
+          "version": "v2.9",
+          "declared_in": ".github/workflows/lint.yml:11"
+        },
+        {
+          "tool": "task",
+          "version": "3",
+          "declared_in": "Taskfile.yaml:3"
+        },
+        {
+          "tool": "goreleaser",
+          "version": null,
+          "declared_in": ".goreleaser.yml:1"
         }
       ],
       "technologies": [
         "Go",
-        "Lip Gloss",
-        "ANSI",
-        "terminal color profiles"
+        "ansi",
+        "colorprofile",
+        "ultraviolet",
+        "go-colorful",
+        "x/term",
+        "golang.org/x/sys",
+        "uniseg",
+        "displaywidth",
+        "go-udiff",
+        "x/exp/golden",
+        "task",
+        "golangcilint",
+        "goreleaser",
+        "github.actions"
       ],
       "runnable": false,
       "description": "Lip Gloss: a Go library of style definitions for terminal layouts, with color adaptation and table, list and tree packages.",
@@ -35,7 +66,7 @@
       "root": "examples",
       "manifest": "examples/go.mod",
       "tool": "go",
-      "lockfile": null,
+      "lockfile": "examples/go.sum",
       "languages": [
         "go"
       ],
@@ -49,7 +80,13 @@
       "technologies": [
         "Go",
         "Bubble Tea",
-        "Lip Gloss"
+        "Lip Gloss",
+        "wish",
+        "charmbracelet/ssh",
+        "colorprofile",
+        "charmtone",
+        "x/term",
+        "uniseg"
       ],
       "runnable": false,
       "description": "Example programs of Lip Gloss in a separate Go module: standalone programs that print styled output, interactive Bubble Tea examples and an SSH server demo.",
@@ -65,7 +102,8 @@
       "kind": "dependency",
       "at": "examples/go.mod:5",
       "what": "Examples import the local checkout through the module replacement.",
-      "via": "replace"
+      "via": "replace",
+      "declared_in": "examples/go.mod:9"
     }
   ],
   "externals": [
@@ -73,12 +111,102 @@
       "name": "Github Actions",
       "registry": "github.actions",
       "type": "servizio o API",
-      "declared_in": ".github/workflows/coverage.yml:1"
+      "declared_in": ".github/workflows/coverage.yml:1",
+      "used_by": [
+        ".github/workflows/build.yml",
+        ".github/workflows/coverage.yml",
+        ".github/workflows/dependabot-sync.yml",
+        ".github/workflows/lint-sync.yml",
+        ".github/workflows/lint.yml",
+        ".github/workflows/release.yml"
+      ]
     },
     {
       "name": "Coveralls",
       "type": "servizio o API",
-      "declared_in": ".github/workflows/coverage.yml:32"
+      "declared_in": ".github/workflows/coverage.yml:32",
+      "registry": "coveralls",
+      "used_by": [
+        ".github/workflows/coverage.yml:32"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/dependabot-sync.yml:9",
+      "used_by": [
+        ".github/workflows/coverage.yml:23",
+        ".github/workflows/dependabot-sync.yml:13",
+        ".github/workflows/lint-sync.yml:14",
+        ".github/workflows/release.yml:14"
+      ],
+      "what": "Holds the repository. The coverage job sets a token for the git addresses of two organizations, the sync jobs may write commits and pull requests, and the release receives a token."
+    },
+    {
+      "name": "Charm shared workflows",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/build.yml:11",
+      "used_by": [
+        ".github/workflows/build.yml:11",
+        ".github/workflows/lint.yml:8",
+        ".github/workflows/release.yml:14",
+        ".github/workflows/dependabot-sync.yml:13",
+        ".github/workflows/lint-sync.yml:14",
+        ".goreleaser.yml:3"
+      ],
+      "what": "Repository charmbracelet/meta: reusable workflows and the included GoReleaser configuration."
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": ".github/dependabot.yml:4",
+      "used_by": [
+        ".github/dependabot.yml:4",
+        ".github/dependabot.yml:22",
+        ".github/dependabot.yml:36",
+        ".github/dependabot.yml:50"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/release.yml:16",
+      "used_by": [
+        ".github/workflows/release.yml:14"
+      ],
+      "what": "Known only from the credentials that the release passes to the shared workflow."
+    },
+    {
+      "name": "X",
+      "registry": "twitter",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/release.yml:20",
+      "used_by": [
+        ".github/workflows/release.yml:14"
+      ],
+      "what": "Known only from the credentials that the release passes to the shared workflow."
+    },
+    {
+      "name": "Mastodon",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/release.yml:24",
+      "used_by": [
+        ".github/workflows/release.yml:14"
+      ],
+      "what": "Known only from the credentials that the release passes to the shared workflow."
+    },
+    {
+      "name": "Discord",
+      "registry": "discord",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/release.yml:27",
+      "used_by": [
+        ".github/workflows/release.yml:14"
+      ],
+      "what": "Known only from the credentials that the release passes to the shared workflow."
     }
   ],
   "entry_points": {
@@ -97,6 +225,139 @@
         "module": "charm.land/lipgloss/v2",
         "symbol": "table/table.go::Render",
         "at": "table/table.go:402"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "style.go::NewStyle",
+        "at": "style.go:137",
+        "what": "Starts an empty style, to which the setters add rules."
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "join.go::JoinVertical",
+        "at": "join.go:116"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "position.go::Place",
+        "at": "position.go:36"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "size.go::Size",
+        "at": "size.go:36"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "wrap.go::Wrap",
+        "at": "wrap.go:12"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "ranges.go::StyleRanges",
+        "at": "ranges.go:11"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "runes.go::StyleRunes",
+        "at": "runes.go:10"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "color.go::Color",
+        "at": "color.go:68"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "color.go::LightDark",
+        "at": "color.go:200"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "color.go::Complete",
+        "at": "color.go:260"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "blending.go::Blend1D",
+        "at": "blending.go:18"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "blending.go::Blend2D",
+        "at": "blending.go:114"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "query.go::BackgroundColor",
+        "at": "query.go:46"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "query.go::HasDarkBackground",
+        "at": "query.go:108"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "writer.go::Println",
+        "at": "writer.go:26"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "writer.go::Fprint",
+        "at": "writer.go:67"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "writer.go::Sprint",
+        "at": "writer.go:110"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "layer.go::NewLayer",
+        "at": "layer.go:22"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "layer.go::NewCompositor",
+        "at": "layer.go:206"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "canvas.go::NewCanvas",
+        "at": "canvas.go:24"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "ansi_windows.go::EnableLegacyWindowsANSI",
+        "at": "ansi_windows.go:15",
+        "what": "Built only on Windows. ansi_unix.go:8 holds the version that does nothing."
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "table/table.go::New",
+        "at": "table/table.go:81"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "tree/tree.go::New",
+        "at": "tree/tree.go:412"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "tree/tree.go::Root",
+        "at": "tree/tree.go:387"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "list/list.go::New",
+        "at": "list/list.go:50"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "compat/color.go::init",
+        "at": "compat/color.go:26",
+        "what": "Runs when the package is imported and reads the terminal."
       }
     ],
     "example": [
@@ -119,6 +380,272 @@
         "module": "examples",
         "symbol": "examples/ssh/main.go::main",
         "at": "examples/ssh/main.go:132"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/blending/border-blend-rotation/bubbletea/main.go::main",
+        "at": "examples/blending/border-blend-rotation/bubbletea/main.go:68"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/blending/linear-1d/bubbletea/main.go::main",
+        "at": "examples/blending/linear-1d/bubbletea/main.go:165"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/blending/linear-1d/standalone/main.go::main",
+        "at": "examples/blending/linear-1d/standalone/main.go:41"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/blending/linear-2d/bubbletea/main.go::main",
+        "at": "examples/blending/linear-2d/bubbletea/main.go:46"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/blending/linear-2d/standalone/main.go::main",
+        "at": "examples/blending/linear-2d/standalone/main.go:14"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/brightness/main.go::main",
+        "at": "examples/brightness/main.go:13"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/canvas/main.go::main",
+        "at": "examples/canvas/main.go:48"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/color/standalone/main.go::main",
+        "at": "examples/color/standalone/main.go:15"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/compat/bubbletea/main.go::main",
+        "at": "examples/compat/bubbletea/main.go:131"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/compat/standalone/main.go::main",
+        "at": "examples/compat/standalone/main.go:22"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/list/duckduckgoose/main.go::main",
+        "at": "examples/list/duckduckgoose/main.go:15"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/list/glow/main.go::main",
+        "at": "examples/list/glow/main.go:28"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/list/grocery/main.go::main",
+        "at": "examples/list/grocery/main.go:56"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/list/roman/main.go::main",
+        "at": "examples/list/roman/main.go:8"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/list/simple/main.go::main",
+        "at": "examples/list/simple/main.go:8"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/list/sublist/main.go::main",
+        "at": "examples/list/sublist/main.go:11"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/table/ansi/main.go::main",
+        "at": "examples/table/ansi/main.go:8"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/table/chess/main.go::main",
+        "at": "examples/table/chess/main.go:10"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/table/mindy/main.go::main",
+        "at": "examples/table/mindy/main.go:10"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/table/pokemon/main.go::main",
+        "at": "examples/table/pokemon/main.go:12"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/tree/background/main.go::main",
+        "at": "examples/tree/background/main.go:8"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/tree/files/main.go::main",
+        "at": "examples/tree/files/main.go:51"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/tree/makeup/main.go::main",
+        "at": "examples/tree/makeup/main.go:8"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/tree/rounded/main.go::main",
+        "at": "examples/tree/rounded/main.go:8"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/tree/selection/main.go::main",
+        "at": "examples/tree/selection/main.go:114"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/tree/simple/main.go::main",
+        "at": "examples/tree/simple/main.go:8"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/tree/styles/main.go::main",
+        "at": "examples/tree/styles/main.go:10"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/tree/toggle/main.go::main",
+        "at": "examples/tree/toggle/main.go:62"
+      }
+    ],
+    "test": [
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestAlignTextVertical",
+        "at": "align_test.go:5"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestBoolPropsBeyond32Bits",
+        "at": "attrs_test.go:9"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestBlend1D",
+        "at": "blending_test.go:8"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestGetFirstRuneAsString",
+        "at": "borders_test.go:112"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestCanvasRender",
+        "at": "canvas_test.go:8"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestHexToColor",
+        "at": "color_test.go:53"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestSpaceStylerPreservesEmbeddedANSI",
+        "at": "embedded_ansi_test.go:14"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestJoinVertical",
+        "at": "join_test.go:5"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestList",
+        "at": "list/list_test.go:18"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestBackgroundColorRejectsNonTerminal",
+        "at": "query_test.go:14"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestStyleRanges",
+        "at": "ranges_test.go:7"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestStyleRunes",
+        "at": "runes_test.go:7"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestUnderline",
+        "at": "style_test.go:10"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestTable",
+        "at": "table/table_test.go:24"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestTree",
+        "at": "tree/tree_test.go:15"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestWhitespaceRenderWithTab",
+        "at": "whitespace_test.go:8"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "TestWrapWriterWriteAfterClose",
+        "at": "wrap_test.go:13"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "coverage",
+        "at": ".github/workflows/coverage.yml:2"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "build",
+        "at": ".github/workflows/build.yml:3"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "lint",
+        "at": ".github/workflows/lint.yml:2"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "goreleaser",
+        "at": ".github/workflows/release.yml:6"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "dependabot-sync",
+        "at": ".github/workflows/dependabot-sync.yml:4"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "lint-sync",
+        "at": ".github/workflows/lint-sync.yml:5"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "name": "dependabot",
+        "at": ".github/dependabot.yml:7"
       }
     ]
   },
@@ -131,21 +658,86 @@
       "what": "Submit CI coverage from profile.cov."
     }
   ],
-  "stores": {},
+  "stores": {
+    "ssh_host_key": {
+      "kind": "filesystem",
+      "declared_in": "examples/ssh/main.go:137",
+      "reads": [
+        "examples/ssh/main.go:137"
+      ],
+      "writes": []
+    },
+    "working_folder": {
+      "kind": "filesystem",
+      "declared_in": "examples/tree/files/main.go:55",
+      "reads": [
+        "examples/tree/files/main.go:14"
+      ],
+      "writes": []
+    }
+  },
   "config": [
     {
       "at": "examples/go.mod:5",
-      "what": "Examples use the pinned local Lip Gloss implementation."
+      "what": "The examples use the Lip Gloss of this checkout. The version required at examples/go.mod:9 is not the one that is compiled."
     },
     {
       "at": "writer.go:14",
       "what": "Writer derives output capabilities from stdout and the caller's environment."
+    },
+    {
+      "at": "compat/color.go:37",
+      "what": "With NO_COLOR set, the compat package does not ask the terminal for its background and keeps the light variant of the colors."
+    },
+    {
+      "at": "terminal.go:53",
+      "what": "The background query waits two seconds at most."
+    },
+    {
+      "at": "examples/ssh/main.go:133",
+      "what": "The SSH example listens on port 3456. Port and address are fixed in the code."
+    },
+    {
+      "at": ".golangci.yml:1",
+      "what": "Linters and formatters of golangci-lint, passed to the shared lint workflow."
+    },
+    {
+      "at": ".goreleaser.yml:3",
+      "what": "The release settings are included from the shared repository."
+    },
+    {
+      "at": ".github/dependabot.yml:4",
+      "what": "Monthly, grouped updates of Go modules, workflow actions and Docker images."
     }
   ],
   "gaps": [
     {
-      "what": "No root service or application lifecycle.",
-      "why": "The SSH server is isolated in an example package; the main module exports rendering functions."
+      "what": "routes is empty, and the stores are only files.",
+      "why": "No tracked Go file registers an HTTP handler or opens a database. The one server is the SSH example, on port 3456 (examples/ssh/main.go:133)."
+    },
+    {
+      "what": "What is inside the SSH host key file, and who creates it.",
+      "why": "examples/ssh/main.go:137 passes only a path to wish.WithHostKeyPath. The file is not tracked (.gitignore:1), and the code of wish is not in the checkout."
+    },
+    {
+      "what": "The steps of the shared workflows and the included GoReleaser configuration.",
+      "why": "build.yml:11, lint.yml:8, release.yml:14, dependabot-sync.yml:13 and lint-sync.yml:14 call charmbracelet/meta at main, and .goreleaser.yml:3 includes goreleaser-lib.yaml from there. None of those files is in the checkout."
+    },
+    {
+      "what": "What the release publishes on Docker Hub, X, Mastodon and Discord.",
+      "why": ".github/workflows/release.yml:16-28 only passes their credentials. No Dockerfile, image name or announcement text is tracked."
+    },
+    {
+      "what": "Two of the four Dependabot rules have nothing to update.",
+      "why": ".github/dependabot.yml:51 names the folder /example, while the module is in examples/, and line 36 asks for Docker images although no Dockerfile is tracked."
+    },
+    {
+      "what": "entry_points lists the first test of each test file: 17 of 146 test functions.",
+      "why": "The other 129 are in the same 17 files. The tree and table packages also have Go Example functions, and the root package has 11 benchmarks."
+    },
+    {
+      "what": "The library entry points are the main exported functions, not every exported symbol.",
+      "why": "The setters, getters and unsetters of Style (set.go, get.go, unset.go) and the options of table, tree and list are methods on the types that these functions return."
     }
   ]
 }

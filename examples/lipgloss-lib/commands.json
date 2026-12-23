@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "lipgloss-lib",
   "commit": "22b09d7f356617c2ed6f9fa8a4bdd697c04effef",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -17,9 +17,13 @@
       "grade": "dichiarato",
       "declared_in": "README.md:34",
       "has": "go get charm.land/lipgloss/v2",
-      "what": "Adds the published library dependency to a consuming Go module.",
+      "what": "Adds the latest published Lip Gloss to the module of an application.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "UPGRADE_GUIDE_V2.md:89"
+      ],
+      "note": "It runs in the module of the application that uses the library, not in this checkout."
     },
     {
       "kind": "tests",
@@ -33,10 +37,23 @@
       "grade": "dichiarato",
       "declared_in": "Taskfile.yaml:11",
       "has": "test:",
-      "what": "Runs tests of the root module.",
+      "what": "Runs all the tests of the root module with go test ./... .",
       "in_daodan": "not measured",
       "runner": "go test",
-      "scope": "unit"
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yaml:3"
+          },
+          {
+            "name": "Go 1.26.0",
+            "at": "go.mod:5"
+          }
+        ]
+      },
+      "note": "The arguments given after -- are added to go test."
     },
     {
       "kind": "tests",
@@ -50,10 +67,23 @@
       "grade": "dichiarato",
       "declared_in": "Taskfile.yaml:16",
       "has": "test:table:",
-      "what": "Runs the table package tests.",
+      "what": "Runs the tests of the table package with go test ./table.",
       "in_daodan": "not measured",
       "runner": "go test",
-      "scope": "unit"
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yaml:3"
+          },
+          {
+            "name": "Go 1.26.0",
+            "at": "go.mod:5"
+          }
+        ]
+      },
+      "note": "The arguments given after -- are added to go test."
     },
     {
       "kind": "tests",
@@ -67,10 +97,23 @@
       "grade": "dichiarato",
       "declared_in": "Taskfile.yaml:21",
       "has": "test:tree:",
-      "what": "Runs the tree package tests.",
+      "what": "Runs the tests of the tree package with go test ./tree.",
       "in_daodan": "not measured",
       "runner": "go test",
-      "scope": "unit"
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yaml:3"
+          },
+          {
+            "name": "Go 1.26.0",
+            "at": "go.mod:5"
+          }
+        ]
+      },
+      "note": "The arguments given after -- are added to go test."
     },
     {
       "kind": "tests",
@@ -92,35 +135,1615 @@
       "what": "Runs the root Go tests with race detection and emits a coverage profile.",
       "in_daodan": "not measured",
       "runner": "go test",
-      "scope": "unit"
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go ^1",
+            "at": ".github/workflows/coverage.yml:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "GO111MODULE",
+            "at": ".github/workflows/coverage.yml:12"
+          }
+        ]
+      },
+      "note": "The race detector needs cgo and a C compiler."
     },
     {
       "kind": "deploys",
-      "unit": null,
+      "unit": "charm.land/lipgloss/v2",
       "root": ".",
       "argv": [],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:14",
       "has": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
-      "what": "Delegate the tagged release to the shared GoReleaser workflow.",
+      "what": "On a tag v*.*.*, hands the release to the shared GoReleaser workflow with the credentials of GitHub, Docker Hub, X, Mastodon and Discord.",
       "in_daodan": "not measured",
-      "whole_system": true,
       "launcher": {
         "tool": "github-actions",
         "type": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
         "job": "goreleaser"
+      },
+      "configured_in": ".goreleaser.yml:3",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/release.yml:16"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/release.yml:17"
+          },
+          {
+            "name": "PERSONAL_ACCESS_TOKEN",
+            "at": ".github/workflows/release.yml:18"
+          },
+          {
+            "name": "GORELEASER_KEY",
+            "at": ".github/workflows/release.yml:19"
+          },
+          {
+            "name": "TWITTER_CONSUMER_KEY",
+            "at": ".github/workflows/release.yml:20"
+          },
+          {
+            "name": "TWITTER_CONSUMER_SECRET",
+            "at": ".github/workflows/release.yml:21"
+          },
+          {
+            "name": "TWITTER_ACCESS_TOKEN",
+            "at": ".github/workflows/release.yml:22"
+          },
+          {
+            "name": "TWITTER_ACCESS_TOKEN_SECRET",
+            "at": ".github/workflows/release.yml:23"
+          },
+          {
+            "name": "MASTODON_CLIENT_ID",
+            "at": ".github/workflows/release.yml:24"
+          },
+          {
+            "name": "MASTODON_CLIENT_SECRET",
+            "at": ".github/workflows/release.yml:25"
+          },
+          {
+            "name": "MASTODON_ACCESS_TOKEN",
+            "at": ".github/workflows/release.yml:26"
+          },
+          {
+            "name": "DISCORD_WEBHOOK_ID",
+            "at": ".github/workflows/release.yml:27"
+          },
+          {
+            "name": "DISCORD_WEBHOOK_TOKEN",
+            "at": ".github/workflows/release.yml:28"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:11",
+      "has": "charmbracelet/meta/.github/workflows/build.yml@main",
+      "what": "Hands the build of a push to master or of a pull request to the shared workflow.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/build.yml@main",
+        "job": "build"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "PERSONAL_ACCESS_TOKEN",
+            "at": ".github/workflows/build.yml:13"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "github.com/mattn/goveralls@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:31",
+      "has": "go install github.com/mattn/goveralls@latest",
+      "what": "Installs the client that sends the coverage to Coveralls.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go ^1",
+            "at": ".github/workflows/coverage.yml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "git",
+        "config",
+        "--global",
+        "url.https://${PERSONAL_ACCESS_TOKEN}@github.com/charmbracelet.insteadOf",
+        "https://github.com/charmbracelet"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:23",
+      "has": "insteadOf \"https://github.com/charmbracelet\"",
+      "what": "Makes git use the token of the repository for the modules of the charmbracelet organization.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "PERSONAL_ACCESS_TOKEN",
+            "at": ".github/workflows/coverage.yml:23"
+          }
+        ]
+      },
+      "note": "The workflow writes the token with a secrets expression. The argument names the variable in its place."
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "git",
+        "config",
+        "--global",
+        "url.https://${PERSONAL_ACCESS_TOKEN}@github.com/charmcli.insteadOf",
+        "https://github.com/charmcli"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:24",
+      "has": "insteadOf \"https://github.com/charmcli\"",
+      "what": "Makes git use the token of the repository for the modules of the charmcli organization.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "PERSONAL_ACCESS_TOKEN",
+            "at": ".github/workflows/coverage.yml:24"
+          }
+        ]
+      },
+      "note": "The workflow writes the token with a secrets expression. The argument names the variable in its place."
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "go.mod:1",
+      "has": "module charm.land/lipgloss/v2",
+      "what": "Downloads the modules of go.mod before a build or a test.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "go.mod:5"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Downloads the modules of the examples.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "go.mod:1",
+      "has": "module charm.land/lipgloss/v2",
+      "what": "Compiles the packages of the library. It leaves no program.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "go.mod:5"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Compiles the 32 example programs against the library of this checkout. With several packages it writes no program.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-run",
+        "^$",
+        "-bench",
+        ".",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "size_test.go:8",
+      "has": "func BenchmarkWidthSimple",
+      "what": "Runs the 11 benchmarks of the root package: size, borders, gradients and styles. It gives times, not a pass or a fail.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "go.mod:5"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./blending/border-blend-rotation/bubbletea"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Shows a box whose border gradient turns.",
+      "in_daodan": "not measured",
+      "interface": "Interactive examples",
+      "evidence": "examples/blending/border-blend-rotation/bubbletea/main.go:68",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interactive": true
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./blending/linear-1d/bubbletea"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Shows one-dimensional gradients as wide as the window.",
+      "in_daodan": "not measured",
+      "interface": "Interactive examples",
+      "evidence": "examples/blending/linear-1d/bubbletea/main.go:165",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interactive": true
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./blending/linear-1d/standalone"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints rows of one-dimensional color gradients.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/blending/linear-1d/standalone/main.go:41",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./blending/linear-2d/bubbletea"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Shows a two-dimensional gradient that keys and mouse change.",
+      "in_daodan": "not measured",
+      "interface": "Interactive examples",
+      "evidence": "examples/blending/linear-2d/bubbletea/main.go:46",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interactive": true
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./blending/linear-2d/standalone"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints boxes with two-dimensional gradients.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/blending/linear-2d/standalone/main.go:14",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./brightness"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints colors made lighter and darker step by step.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/brightness/main.go:13",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./canvas"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints cards drawn one above the other on a canvas.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/canvas/main.go:48",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./color/bubbletea"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Asks a yes or no question with colors that follow the background.",
+      "in_daodan": "not measured",
+      "interface": "Interactive examples",
+      "evidence": "examples/color/bubbletea/main.go:152",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interactive": true
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./color/standalone"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a block with colors chosen for the background of the terminal.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/color/standalone/main.go:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./compat/bubbletea"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Asks the same question with the adaptive colors of the compat package.",
+      "in_daodan": "not measured",
+      "interface": "Interactive examples",
+      "evidence": "examples/compat/bubbletea/main.go:131",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "NO_COLOR",
+            "at": "compat/color.go:37"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interactive": true
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./compat/standalone"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints the same block with the adaptive colors of the compat package.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/compat/standalone/main.go:22",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "NO_COLOR",
+            "at": "compat/color.go:37"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./layout"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a full page with tabs, dialog, lists, gradients, status bar and a box above it.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/layout/main.go:36",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./list/duckduckgoose"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a list with a custom mark for each item.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/list/duckduckgoose/main.go:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./list/glow"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a list of documents with the selected one highlighted.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/list/glow/main.go:28",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./list/grocery"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a shopping list with the bought items struck out.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/list/grocery/main.go:56",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./list/roman"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a list numbered in Roman numerals.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/list/roman/main.go:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./list/simple"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a list with another list inside.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/list/simple/main.go:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./list/sublist"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a long list that also holds checklists and other nested lists.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/list/sublist/main.go:11",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./ssh"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Starts an SSH server on port 3456 that draws a styled block for each client.",
+      "in_daodan": "not measured",
+      "interface": "SSH example server",
+      "evidence": "examples/ssh/main.go:132",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      },
+      "port": 3456,
+      "port_in": "examples/ssh/main.go:133",
+      "note": "It uses the host key file ssh_example in the folder it starts from. Connect with ssh localhost -p 3456."
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./table/ansi"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a table whose cells already hold ANSI colors.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/table/ansi/main.go:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./table/chess"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a chess board as a table.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/table/chess/main.go:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./table/languages"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a table of greetings in different languages.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/table/languages/main.go:14",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./table/mindy"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints the 256 ANSI colors in a table.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/table/mindy/main.go:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./table/pokemon"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a table with a color for each type and one highlighted row.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/table/pokemon/main.go:12",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./tree/background"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a table of contents as a tree with a background color.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/tree/background/main.go:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./tree/files"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints the folder it starts from as a tree.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/tree/files/main.go:51",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./tree/makeup"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a tree of makeup brands with colored branches.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/tree/makeup/main.go:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./tree/rounded"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a tree with rounded branches.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/tree/rounded/main.go:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./tree/selection"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a tree with whole lines highlighted.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/tree/selection/main.go:114",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./tree/simple"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a small tree of operating systems.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/tree/simple/main.go:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./tree/styles"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a tree with styled items and branches.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/tree/styles/main.go:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./tree/toggle"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Prints a folder tree with open and closed marks.",
+      "in_daodan": "not measured",
+      "interface": "Example programs",
+      "evidence": "examples/tree/toggle/main.go:62",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.0",
+            "at": "examples/go.mod:3"
+          }
+        ]
       }
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "required": false,
+      "read_in": "compat/color.go:37",
+      "feature": "version 1 adaptive colors",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2",
+        "examples"
+      ],
+      "what": "When it has any value, the compat package does not ask the terminal for its background and keeps the light colors. The rest of the library gives the whole environment to colorprofile (writer.go:14), whose code is not in the checkout.",
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "GO111MODULE",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/coverage.yml:12",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Turns Go modules on in the coverage job.",
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/coverage.yml:12"
+        }
+      ]
+    },
+    {
+      "name": "COVERALLS_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/coverage.yml:32",
+      "feature": "coverage upload",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Token with which goveralls sends the coverage. The workflow fills it with the GITHUB_TOKEN of the run.",
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/coverage.yml:28"
+        }
+      ]
+    },
+    {
+      "name": "PERSONAL_ACCESS_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/coverage.yml:23",
+        ".github/workflows/coverage.yml:24",
+        ".github/workflows/build.yml:13",
+        ".github/workflows/dependabot-sync.yml:17",
+        ".github/workflows/release.yml:18"
+      ],
+      "feature": "CI, release and settings sync",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "GitHub token of a person. The coverage job uses it to fetch modules, and the shared build, release and Dependabot sync workflows receive it.",
+      "used_for": [
+        "prepares",
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/coverage.yml:23"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/coverage.yml:24"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build.yml:13"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/dependabot-sync.yml:17"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:18"
+        }
+      ]
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:16",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Docker Hub user name, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:16"
+        }
+      ]
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:17",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Docker Hub token, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:17"
+        }
+      ]
+    },
+    {
+      "name": "GORELEASER_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:19",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "License key of GoReleaser Pro, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:19"
+        }
+      ]
+    },
+    {
+      "name": "TWITTER_CONSUMER_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:20",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Key of the X application, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:20"
+        }
+      ]
+    },
+    {
+      "name": "TWITTER_CONSUMER_SECRET",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:21",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Secret of the X application, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:21"
+        }
+      ]
+    },
+    {
+      "name": "TWITTER_ACCESS_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:22",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Token of the X account, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:22"
+        }
+      ]
+    },
+    {
+      "name": "TWITTER_ACCESS_TOKEN_SECRET",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:23",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Secret of the X account token, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:23"
+        }
+      ]
+    },
+    {
+      "name": "MASTODON_CLIENT_ID",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:24",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Identifier of the Mastodon application, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:24"
+        }
+      ]
+    },
+    {
+      "name": "MASTODON_CLIENT_SECRET",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:25",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Secret of the Mastodon application, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:25"
+        }
+      ]
+    },
+    {
+      "name": "MASTODON_ACCESS_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:26",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Token of the Mastodon account, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:26"
+        }
+      ]
+    },
+    {
+      "name": "DISCORD_WEBHOOK_ID",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:27",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Identifier of the Discord webhook, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:27"
+        }
+      ]
+    },
+    {
+      "name": "DISCORD_WEBHOOK_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:28",
+      "feature": "release",
+      "default_in": null,
+      "units": [
+        "charm.land/lipgloss/v2"
+      ],
+      "what": "Token of the Discord webhook, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:28"
+        }
+      ]
+    }
+  ],
   "logins": [],
   "gaps": [
     {
       "class": "outside_repository",
       "unit": "charm.land/lipgloss/v2",
-      "what": "Release and build workflow implementations are shared.",
-      "why": "The pinned workflow delegates to charmbracelet/meta."
+      "what": "The steps of the shared workflows and the GoReleaser settings are in charmbracelet/meta.",
+      "why": "build.yml:11, lint.yml:8, release.yml:14, dependabot-sync.yml:13 and lint-sync.yml:14 call it at the branch main, not at a fixed commit, and .goreleaser.yml:3 includes its goreleaser-lib.yaml. The flags of the build and the content of the release are not in the checkout."
+    },
+    {
+      "class": "other_kind",
+      "unit": "charm.land/lipgloss/v2",
+      "what": "Lint, coverage upload and settings synchronization have no command kind.",
+      "why": "Lint: task lint (Taskfile.yaml:9) and .github/workflows/lint.yml:8. Upload: goveralls (.github/workflows/coverage.yml:32). Synchronization: dependabot-sync.yml:13 and lint-sync.yml:14."
+    },
+    {
+      "class": "no_debug",
+      "unit": "charm.land/lipgloss/v2",
+      "what": "No debug configuration is declared.",
+      "why": "No launch.json, .run or .idea file is tracked, and no script or page names dlv or a debug port."
+    },
+    {
+      "class": "no_debug",
+      "unit": "examples",
+      "what": "No debug configuration is declared for the examples.",
+      "why": "The same search covered examples/."
+    },
+    {
+      "class": "no_tests",
+      "unit": "examples",
+      "what": "The examples have no test.",
+      "why": "No *_test.go file is tracked under examples/, and go test ./... in the root does not enter another module."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "charm.land/lipgloss/v2",
+      "what": "No test looks at the output in a real terminal.",
+      "why": "The table, tree and list tests compare text with golden files or literals (table/table_test.go:8), and the background query is tested only on inputs that are not a terminal (query_test.go:14)."
+    },
+    {
+      "class": "no_login",
+      "unit": "examples",
+      "what": "The SSH example declares no login.",
+      "why": "examples/ssh/main.go:134-139 sets address, host key and middleware, with no password or public key handler. What the server then accepts is decided by charmbracelet/ssh, whose code is not in the checkout."
+    },
+    {
+      "class": "not_established",
+      "unit": "examples",
+      "what": "The commands of the table recording cannot run where the tape is.",
+      "why": "examples/table/demo.tape:9 types go build -o table and line 15 runs ./table, but examples/table has no Go file of its own: the programs are in its five subfolders. The tape does not say which one it records."
+    },
+    {
+      "class": "not_established",
+      "unit": "charm.land/lipgloss/v2",
+      "what": "Variables that only the libraries read are not listed.",
+      "why": "colorprofile receives the whole environment (writer.go:14, compat/color.go:30), and its code is not in the checkout. NO_COLOR is the one variable that the project reads by name."
     }
   ]
 }
