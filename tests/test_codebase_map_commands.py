@@ -295,7 +295,8 @@ def test_a_stored_choice_reads_back_none_forgets_it_and_a_bad_one_is_refused(whe
     for bad, said in (({**CHOICE, "source": "someone"}, "source must be one of user, assistant, ci, project, "),
                       ({**CHOICE, "kind": "lint"}, "kind must be"), ({**CHOICE, "root": "../x"}, "outside the project"),
                       ({**CHOICE, "argv": ["pytest", ""]}, "argv must be"), ({**CHOICE, "runner": 3}, "runner must be"),
-                      ("pytest", "an object")):
+                      ("pytest", "an object"), ({**CHOICE, "port": 80}, "only a start has a port"),
+                      ({**none, "port": 70000}, "port must be"), ({**none, "port": "80"}, "port must be")):
         with pytest.raises(ValueError, match=said):
             commands.choose(project, [CHOICE, bad])
     assert commands.chosen(project) == kept

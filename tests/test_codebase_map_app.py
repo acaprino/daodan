@@ -2066,6 +2066,25 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     assert service.ran == [None, "chosen", "none"] and recorded == ["done"] * 3
 
 
+def test_what_the_starts_lack_is_asked_with_the_choices_in_view_and_keeps_none(tmp_path, monkeypatch):
+    """`/api/app/foresee`: the choices as `run` checks them and the names of the values typed reach `plan.foresee`."""
+    from daodan.core import commands
+    service, asked = Choosing(("fresh",)), []
+    service.foresee = lambda *given: asked.append(given) or [{"root": ".", "state": "ready", "reasons": []}]
+    app = launcher.App(tmp_path / "work", environment={})
+    app.context = {"path": str(tmp_path)}
+    monkeypatch.setattr(app, "_active", lambda: (service, "run-1"))
+    typed = [{"root": ".", "names": ["TOKEN"]}]
+    assert app.foresee({"choices": [CI], "typed": typed}) == {"starts": [{"root": ".", "state": "ready", "reasons": []}]}
+    [(run_id, project, choices, names)] = asked
+    assert run_id == "run-1" and (project, choices, names) == (app._project(), [commands._choice(app._project(), CI)], typed)
+    for wrong in ({}, {"choices": {}}, {"choices": [], "typed": [{"root": "."}]}, {"choices": [], "typed": [{"root": ".", "names": [1]}]},
+                  {"choices": [{**CI, "port": 80}]}):
+        with pytest.raises(ValueError):
+            app.foresee(wrong)
+    assert len(asked) == 1 and commands.chosen(app._project()) is None and service.ran == []
+
+
 def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_while_it_runs(tmp_path, monkeypatch):
     """`/api/app/retry`: a pass that ended fresh too is started again with what the person chose to run, and its end is
     followed again, so the project file gets the new revision; rules and a map recorded before ask no engine."""

@@ -416,6 +416,12 @@ export const respond = async route => {
     const kept = body.action === 'set' ? [{ ...body.command, by: 'user', grade: 'confermato' }] : [];
     return route.fulfill({ json: { ...fresh, commands: kept } });
   }
+  if (path === '/api/app/foresee') {  // a start whose port nobody says is the one doubt
+    const doubt = { kind: 'process_port', state: 'to_verify', about: 'port', settled_by: 'process_listener' };
+    const starts = route.request().postDataJSON().choices.filter(({ kind }) => kind === 'starts');
+    return route.fulfill({ json: { starts: starts.map(({ root, port, declared_in }) => (port || declared_in.endsWith('.start')
+      ? { root, state: 'ready', reasons: [] } : { root, state: 'to_verify', reasons: [doubt] })) } });
+  }
   if (path === '/api/app/security') {
     const findings = Array.from({ length: 20 }, (_, index) => ({
       ecosystem: 'npm', name: 'lib-ciao', version: '20.1.7', id: 'MAL-test-' + index, malware: true,

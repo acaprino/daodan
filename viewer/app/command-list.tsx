@@ -2,14 +2,15 @@
 import { useState } from 'react';
 import {
   Badge, Button, Card, Cluster, Column, Grid, Icon, Input, RadioGroup, RadioGroupItem, Section, Select, Split, Switch, Text,
-  ToggleGroup, ToggleGroupItem,
+  TextList, ToggleGroup, ToggleGroupItem,
 } from '@acaprino/sigrid/primitives';
 import { Empty, FormField, Note, SettingRow } from '@acaprino/sigrid/components';
 import {
-  commandList, ENV_USER, envNameError, FEW_PICKS, memoryField, NONE, offerNote, pickedCount, runAsk, runOff,
+  commandList, ENV_NONE, ENV_USER, envNameError, FEW_PICKS, memoryField, NONE, offerNote, pickedCount, runAsk, runOff,
 } from './commands.ts';
 import type { EnvDraft, Slot } from './commands.ts';
 import { planSteps } from './plan.ts';
+import { startsLine } from './readiness.ts';
 import type { EnvProfile } from './server.ts';
 import { model, useModel } from './use-model.ts';
 
@@ -52,15 +53,16 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
           : variables.profile && <Badge variant="secondary">{variables.profile === 'ci' ? 'Profilo CI' : 'Profilo Esempio'}</Badge>}
       </Split>
       {variables.items.map(item => <Column key={item.name} gap="xs">
-        <FormField label={<Text mono>{item.name}</Text>} help={item.note || undefined}>
-          <Select aria-label={`Variabile ${item.name}: ${slot.title}`} disabled={sending} value={item.pick}
+        <FormField label={<Text mono>{item.name}</Text>} help={slot.start?.fields[item.name] ?? (item.note || undefined)}>
+          <Select aria-label={`Variabile ${item.name}: ${slot.title}`} disabled={sending}
+            value={slot.start?.undecided.includes(item.name) && item.pick === ENV_NONE && !item.leftOut ? '' : item.pick} placeholder="Da scegliere"
             onValueChange={value => model.pickEnvVar(slot.key, item.name, value)} options={item.options} />
         </FormField>
         {item.pick === ENV_USER && <FormField label={`Valore per ${item.name}`} help="Resta su questo PC: non entra nel file .daodan.">
           <Input type="password" autoComplete="off" disabled={sending} aria-label={`Valore personalizzato per ${item.name}`}
             placeholder={item.hasValue ? 'Salvato su questo PC (vuoto per tenerlo)' : 'Scrivi il valore'}
             value={draft?.customValues?.[item.name] ?? ''}
-            onChange={event => model.editEnvValue(slot.key, item.name, event.target.value)} />
+            onChange={event => model.editEnvValue(slot.key, item.name, event.target.value)} onBlur={() => model.leaveField(slot.key)} />
         </FormField>}
       </Column>)}
       {variables.ciSteps.length > 0 && <Column gap="xs">
@@ -88,12 +90,19 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
   </Column>;
 }
 
-// One control for a slot: its alternative commands, as radios when they are few; its variables; and the way to write one's own for its folder.
+// One control for a slot: of a start, whether it has all it needs and what it lacks, above the fields and said again only once a field is left, so
+// that none moves while the person types in it; its alternative commands, as radios when they are few; a start's port; its variables, each with what is open about it; and
+// the way to write one's own for its folder.
 function SlotPick({ slot, draft, sending }: { slot: Slot; draft: EnvDraft | undefined; sending: boolean }) {
   const [adding, setAdding] = useState(false);
   const pick = (value: string) => model.pickCommand(slot.key, value);
   return <Column gap="sm">
-    <Text variant="strong">{slot.title}</Text>
+    <Column gap="xs">
+      <Text variant="strong">{slot.title}</Text>
+      {slot.start && <Cluster><Badge tone={slot.start.tone}>{slot.start.badge}</Badge></Cluster>}
+      {slot.start && <Text variant="soft">{slot.start.line}</Text>}
+      {slot.start && slot.start.others.length > 0 && <Text as="div" variant="soft"><TextList items={slot.start.others} /></Text>}
+    </Column>
     {slot.choices.length <= FEW_PICKS
       ? <RadioGroup aria-label={slot.title} disabled={sending} value={slot.pick} onValueChange={pick}>
         {slot.choices.map(({ value, label, about }) => <RadioGroupItem key={value} value={value} disabled={sending}>
@@ -101,6 +110,11 @@ function SlotPick({ slot, draft, sending }: { slot: Slot; draft: EnvDraft | unde
       </RadioGroup>
       : <Select aria-label={slot.title} disabled={sending} value={slot.pick} onValueChange={pick}
         options={slot.choices.map(({ value, label, about }) => ({ value, label: [label, about].filter(Boolean).join(' · ') }))} />}
+    {slot.port && <FormField label="Porta" error={slot.port.error || undefined} help={slot.port.help}>
+      <Input short="xs" inputMode="numeric" autoComplete="off" disabled={sending} aria-label={`Porta: ${slot.title}`} placeholder={slot.port.declared}
+        value={slot.port.value} onChange={event => model.editPort(slot.key, slot.pick, event.target.value)}
+        onBlur={() => model.leaveField(slot.key)} />
+    </FormField>}
     {slot.pick !== NONE && <SlotVariables slot={slot} draft={draft} adding={adding} sending={sending} onCloseAdd={() => setAdding(false)} />}
     <Cluster>
       <Button variant="ghost" size="sm" disabled={sending} aria-label={`Comando personalizzato: ${slot.title}`} onClick={() => model.showCommand(slot.kind, slot.root)}>
@@ -113,9 +127,10 @@ function SlotPick({ slot, draft, sending }: { slot: Slot; draft: EnvDraft | unde
 
 export function CommandsResult() {
   const s = useModel();
-  const groups = commandList(s.server?.run?.plan, s.commandPicks, s.envDrafts), busy = s.commandBusy, off = runOff(s.server);
+  const groups = commandList(s.server?.run?.plan, s.commandPicks, s.envDrafts, s.unsentStarts), busy = s.commandBusy, off = runOff(s.server);
   const step = planSteps(s).find(row => row.id === STEP), offer = offerNote(s.server);
   const why = off ? WHY : undefined, ask = runAsk(s.server?.run?.plan, pickedCount(groups));
+  const starts = startsLine(groups.flatMap(group => group.slots).map(slot => slot.start));
   const memory = memoryField(s.server?.run?.plan, s.memoryDraft), sending = busy === 'run' || busy === 'skip';
   return <>
     {step?.why && step.status === 'skipped' && <Note tone="info" announce={false} title="Nessun comando è stato eseguito.">
@@ -123,7 +138,10 @@ export function CommandsResult() {
     {offer && <Note tone={offer.tone} announce={false} title={offer.title}><Text pre data-selectable="">{offer.text}</Text></Note>}
     <Section title="Comandi da eseguire" level={3} icon={<Icon name="terminal" />} gap="lg">
       <Split>
-        <Text variant="soft">{ask.text}</Text>
+        <Column gap="xs">
+          <Text variant="soft">{ask.text}</Text>
+          {starts && <Text variant="strong">{starts}</Text>}
+        </Column>
         <Cluster>
           {ask.skip && <Button variant="ghost" loading={busy === 'skip'} disabled={busy !== '' || off !== ''} aria-describedby={why}
             onAction={() => model.runCommands(false)}>No, salta</Button>}

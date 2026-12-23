@@ -166,7 +166,7 @@ a verified listener whose HTTP probe returned an error, or a window that could n
 The HTTP record keeps the status and path of the probe. A failed required check still leaves a start
 `not_verified`. The result of a start remains separate from its observation coverage.
 
-- The address is the declared port, else the URL the process printed. For a verified web module with neither, it is the
+- The address is the port the person gave, else the declared one, else the URL the process printed. For a verified web module with none of them, it is the
   one TCP port in the listen state on loopback or on every interface that belongs to the started processes
   (`port_source: process`). Two such ports select none.
 - For a verified web process, the driver checks ownership before each HTTP probe and after
@@ -248,7 +248,7 @@ that a CI job sets only for its tests is offered to a start and never preselecte
 | Part of the recipe | Holds | Comes from |
 | --- | --- | --- |
 | `command` | the way of starting and the technology that prepares it (`family`); the Dockerfile, context and target of an image; never the words of the command | the `starts` entry |
-| `port` | number, or none | the `starts` entry |
+| `port` | number, or none | the port the person gave for that start, else the `starts` entry |
 | `variables` | names, each with its source (none where nothing chose one) and whether it has a value | Compose, `dynamic.variables_of` |
 | `files` | paths, each with what asks for it | Compose binds, the environment files the start takes |
 | `services` | names, each with the file that declares it | `dynamic.service_plans`, the Compose entry |
@@ -269,7 +269,7 @@ the project is written `outside`.
 | --- | --- |
 | `start_runner_not_supported`, `build_command_missing`, `ui_execution_deferred:<surface>` | the plan refuses it, with this gap |
 | `not_planned` | the plan leaves it out and gives no gap of its own |
-| `private_settings_unavailable` | the run cannot give it its private settings: they no longer match the choice, the copy of the project does not carry the chosen file (Git ignores it, or it is gone), the image does not mount it, or the image runs beside CI steps; `about` names the file or the variable |
+| `private_settings_unavailable` | the run cannot give it its private settings: they no longer match the choice, the copy of the project does not carry the chosen file (Git ignores it, or it is gone), the image does not mount it, the image runs beside CI steps, or a test of the folder that runs before the start uses a private value; `about` names the file or the variable |
 | `image_outside_project` | the Dockerfile or the build context of its image lies outside the project |
 | `value_missing` | a variable the person chose to supply has no value; `about` names it |
 | `chosen_command_gone` | the project no longer offers the chosen start |
@@ -287,7 +287,7 @@ the observation that settles it (`settled_by`). A reason without the two does no
 | `process_port` | the port of a web process that declares none | the listener that belongs to the started process |
 | `served_address` | whether a command of no stated kind serves the web | a listener, a clean exit or a live process at the deadline |
 | `variable_sources_disagree` | a variable to which two CI jobs give different values, so none is chosen | the outcome of the start without it |
-| `variable_not_selected` | a variable that a source of the folder names and nothing selects, or whose chosen source is gone | the outcome of the start without it |
+| `variable_not_selected` | a variable that a source of the folder names and nothing selects, or whose chosen source is gone (`gap: chosen_source_gone`) | the outcome of the start without it |
 | `variable_not_delivered` | a variable of an example file chosen for an image: only a run with private settings gives it to the container | the outcome of the start without it |
 | `companion_unresolved` | a service, a CI step or an example file that cannot be used as declared (`gap` says why) | the outcome of the start without it |
 
@@ -297,6 +297,45 @@ variable is required. A variable the person left out in the App is their decisio
 
 **Ready.** Every applicable check passed and nothing above applies. It does not promise success: Daodan holds no list of
 the variables a program reads, so a missing one that no source names cannot be flagged.
+
+### Before the approval
+
+The App shows the state of each start in the list of commands, before the person runs it. `recipe.foreseen` describes
+every start offered as if it were the one approved in its folder, with the settings saved there. The
+[pipeline plan](pipeline-contract.md) carries the state and the reasons in `alternatives[].readiness`. If the
+description fails, the list stays the same and shows no state.
+
+| Badge | State | What the person can do in the list |
+| --- | --- | --- |
+| Pronto | `ready` | run it |
+| Da verificare | `to_verify` | run it as it is, or settle the doubt: type the port, choose the source of a variable, write its value or choose «Non impostata» |
+| Incompleto | `incomplete` | write the missing value or the build command, turn off the CI's steps, or take the private value away from the folder's tests. The other causes need a change to the project or a start Daodan does not support yet |
+
+The state never disables the run button. A line beside the button counts the starts in each state.
+
+**One set of rules.** Only the engine decides a state. When the person picks a command, chooses a source or leaves a
+field, the App asks `POST /api/app/foresee` with the same `choices` the button would send and the names of the values typed
+(`plan.foresee`). The values stay in the page, and nothing is kept or run. The App puts the answer into words
+(`viewer/app/readiness.ts`). Typing alone asks nothing, so the field in use stays where it is. An answer covers every start
+in the list, because a choice made for a test can change the start of its folder. While the analysis runs, or when the
+answer fails, no start shows a state once the person has changed something.
+
+**Example.** The shop's Dockerfile starts beside a step of the CI, and `LABEL` does not reach the image. The person writes
+a value for `LABEL`. An image with a private value cannot start beside the CI's steps, so the badge becomes «Incompleto»
+and says to turn them off. The person turns them off and the badge becomes «Pronto».
+
+**The port of a start.** Each start with an address has the field «Porta», images included. `choices[].port` keeps it
+(`commands._choice`) and it wins over the declared port, in the plan and in the run. It belongs to the words
+the person approved (`dynamic.given_port`): another start of the same folder, or a command written in its place, does not
+take it. Emptying the field takes it away.
+
+**Example.** The shop's Dockerfile has no `EXPOSE`. The App shows «Da verificare» and says that Daodan will look for the
+port in the built image. The person types 8080 in «Porta», the badge becomes «Pronto», and the run waits for the app on
+8080 even when the image exposes nothing.
+
+**Example.** The Compose file in the shop's `api` folder reads `DB_PASSWORD` from `api/.env`, and nothing selects it for
+the API's own start. The App shows «Da scegliere» beside the name. If the person runs it anyway, the start goes without
+the variable and the doubt stays. If the person chooses «Non impostata», the doubt goes and the choice is kept.
 
 ### The record of the attempts
 
@@ -323,7 +362,7 @@ the variables a program reads, so a missing one that no source names cannot be f
   A start the person leaves out is no attempt.
 - No row holds a value, a hash of a value, a command argument, the text of a gap or the output of a process. An argument
   can carry a secret that no detector recognises.
-- A failure to describe or to write is logged and changes no run. The recipe enters neither the plan nor the key of the
+- A failure to describe or to write is logged and changes no run. The recipe enters neither the run's plan (`app.plan`) nor the key of the
   kept result, and starts nothing a second time.
 
 [`benchmarks/start-recipe`](../../benchmarks/start-recipe/README.md) reads the records as a matrix of prediction and

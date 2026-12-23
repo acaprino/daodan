@@ -2,7 +2,7 @@
 
 [Decisione](../adr/2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) · [Come funziona il modulo](../specs/module-preparation-and-start.md#the-start-recipe) · [Roadmap](../roadmap.md)
 
-**Stato al 23 dicembre 2026 · Approvato dal proprietario. PR 1A, prima misura e PR 1B sono fatte. Il passo dopo è la fase 2, scelta dal proprietario.**
+**Stato al 23 dicembre 2026 · Approvato dal proprietario. PR 1A, prima misura, PR 1B e fase 2 sono fatte. Il passo dopo si decide con il proprietario.**
 
 Prima di ogni avvio Daodan costruisce una ricetta: che cosa parte, che cosa serve, da dove viene ogni informazione e
 che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi confronta la previsione con l'esito.
@@ -12,7 +12,7 @@ che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi con
 | PR 1A · Osservazione | Nulla. Daodan registra previsione ed esito | Approvazione di questo piano | Fatta |
 | Prima misura | Si sa quali avvii falliscono per una causa già nota | PR 1A e una corsa richiesta dal proprietario | Fatta |
 | PR 1B · Integrazione | Nulla. L'esecutore usa la ricetta | Prima misura | Fatta |
-| Fase 2 · App | Vede e fornisce ciò che manca, prima di partire | PR 1B | Prossimo passo |
+| Fase 2 · App | Vede e fornisce ciò che manca, prima di partire | PR 1B | Fatta |
 | Fase 3 · Dockerfile e Compose | Più variabili trovate da sole | Fase 2 | Da confermare |
 | Fase 4 · Kubernetes | Avvii dai manifesti, dove il legame è dimostrato | Fase 2 | Da confermare |
 
@@ -88,10 +88,19 @@ chiamata fatta dai test degli avvii e su decine di migliaia di dati casuali. Le 
 volute. Di due avvii nella stessa cartella ne parte sempre uno, quello che l'App mostra già scelto. Un benchmark che
 osserva un avvio deve dare il progetto al piano, come fa il prodotto. Nessun avvio è stato rieseguito in un container.
 
+## Fase 2 · App
+
+- Accanto a ogni avvio l'App dice «Pronto», «Da verificare» o «Incompleto», prima del consenso. Sotto, in parole, che cosa
+  è incerto e che cosa lo chiarisce, oppure che cosa manca.
+- Il campo «Porta» c'è anche per le immagini. L'errore che lo suggeriva ora dice il vero.
+- Lo stato segue ciò che la persona sceglie e scrive. Lo calcola sempre il motore, anche per ciò che non è ancora
+  inviato. Non blocca mai l'avvio.
+- Una variabile senza scelta resta un dubbio finché la persona non sceglie una fonte, un valore o «Non impostata».
+
+La specifica è in [Prima dell'approvazione](../specs/module-preparation-and-start.md#before-the-approval).
+
 ## Dopo
 
-- **Fase 2 · App.** Stato e requisiti mancanti prima del consenso, con il campo per fornirli. Una porta impostabile anche
-  per le immagini, che oggi l'errore suggerisce ma l'App non offre. Solo componenti di Sigrid.
 - **Fase 3 · Dockerfile e Compose.** Le variabili che dichiarano entrano come profili accanto a CI e file di esempio. Un
   segreto resta sempre manuale, anche nei file Compose che oggi lo forniscono da soli: prima si conta quanti avvii
   cambiano. Porta con sé l'ADR sui segreti.

@@ -295,6 +295,71 @@ test('Yes starts all commands once with the token and No sends no commands', asy
   assert.equal(asked('/api/app/run').length, 2);
 });
 
+test('the port typed for a start goes with the button, stays in view, and a wrong one starts nothing', async () => {
+  const { model, sources, now, asked } = setup({ '/api/app/run': () => ready });
+  model.start();
+  sources[0].send('app', ready);
+  const key = commandList(DONE)[2].slots[0].key;
+  const { pick } = commandList(DONE)[2].slots[0];
+  model.editPort(key, pick, '70000');
+  await model.runCommands(true);
+  assert.equal(asked('/api/app/run').length, 0);
+  model.editPort(key, pick, '4173');
+  await model.runCommands(true);
+  assert.deepEqual(asked('/api/app/run')[0].body.choices.map((choice: { root: string; port?: number }) => [choice.root, choice.port]),
+    [['api', undefined], ['.', undefined], ['web', 4173]]);
+  assert.deepEqual(now().envDrafts[key].port, { pick, value: '4173' });
+  model.pickCommand(key, commandList(DONE)[2].slots[0].choices[1].value);  // it was of the other start
+  await model.runCommands(true);
+  assert.ok(!('port' in asked('/api/app/run')[1].body.choices[2]));
+});
+
+test('the server says the state of what is not sent, once a field is left; its silence shows none; the list left unrun forgets it', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const doubt = { root: 'web', state: 'to_verify', reasons: [{ kind: 'served_address', state: 'to_verify', about: null }] };
+  let answer: () => unknown = () => ({ starts: [doubt] });
+  const { model, sources, now, asked, notices } = setup({ '/api/app/foresee': () => answer(), '/api/app/run': () => ready });
+  const pause = async () => { t.mock.timers.tick(300); await turn(); await turn(); };
+  const web = () => commandList(now().server?.run?.plan, now().commandPicks, now().envDrafts, now().unsentStarts)[2].slots[0];
+  const type = (value: string) => model.editPort(web().key, web().pick, value), leave = () => model.leaveField(web().key);
+  model.start();
+  sources[0].send('app', ready);
+  assert.equal(web().start?.state, 'ready');
+  model.addEnvVar(web().key, 'KEY', 'very-secret');
+  await pause();
+  type('80');
+  type('8080');
+  await pause();
+  assert.equal(asked('/api/app/foresee').length, 1);  // nothing moves while the person types: it is asked once the field is left
+  model.leaveField(web().key);
+  model.leaveField(web().key);
+  await pause();
+  const names = [{ root: 'web', names: ['KEY'] }];
+  assert.deepEqual(asked('/api/app/foresee').map(({ body }) => [body.choices[2].port, body.typed]), [[undefined, names], [8080, names]]);
+  assert.ok(!JSON.stringify(asked('/api/app/foresee')).includes('very-secret'));
+  assert.equal(web().start?.state, 'to_verify');
+  answer = () => fails(400, 'no');
+  type('8081');
+  leave();
+  await pause();
+  assert.deepEqual([web().start, notices.length], [null, 0]);
+  // While the analysis runs nothing is asked; when it ends the list is of another plan.
+  sources[0].send('app', { ...ready, run: { ...ready.run, plan: { ...DONE, steps: DONE.steps.map((step: object) => ({ ...step, state: 'running' })) } } });
+  type('8082');
+  leave();
+  await pause();
+  assert.equal(asked('/api/app/foresee').length, 3);
+  answer = () => ({ starts: [doubt] });
+  sources[0].send('app', ready);
+  await pause();
+  assert.deepEqual([asked('/api/app/foresee').length, web().start?.state], [4, 'to_verify']);
+  type('8083');
+  leave();
+  await model.runCommands(false);
+  await pause();
+  assert.deepEqual([asked('/api/app/foresee').length, now().unsentStarts, web().start?.state], [4, {}, 'ready']);
+});
+
 test('the memory typed for the project\'s containers goes with the button, once, and a wrong one starts nothing', async () => {
   const { model, sources, now, asked } = setup({ '/api/app/run': () => ready });
   model.start();

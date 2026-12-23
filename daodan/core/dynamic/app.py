@@ -183,6 +183,9 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
     """The `starts` entry of each folder whose alternative (`dynamic.offered`) is among `picked`."""
     from daodan.core.dynamic import _same, slot, source
     found: dict[str, dict] = {}
+    by_folder: dict[str, list[dict]] = {}
+    for one in picked:
+        by_folder.setdefault(one["root"], []).append(one)
     for entry in record.get("starts", []):
         named = {
             "kind": "starts",
@@ -193,7 +196,7 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
             "argv": entry.get("argv"),
             **({"proposed_by": entry["proposed_by"]} if "proposed_by" in entry else {}),
         }
-        if any(_same(one, named) for one in picked):
+        if any(_same(one, named) for one in by_folder.get(named["root"], ())):
             found.setdefault(entry["root"], entry)
     return found
 
@@ -403,7 +406,7 @@ def plan(
     """
     from daodan.core import premap
     from daodan.core.commands import GRADES
-    from daodan.core.dynamic import passive_requested
+    from daodan.core.dynamic import given_port, passive_requested
 
     builds = builds_of(record)
     preselected = chosen(record)
@@ -483,8 +486,10 @@ def plan(
                 {"ui_status": "no_ui", "explore": False} if is_no_ui else
                 ({"ui_status": "app_ui", "explore": bool(explore)} if ui_by_root is not None else {})
             )
+            # the port the person gave wins: the only one an image that declares none can have before it is built
+            port = given_port(entry, choices)
             planned_entry = {
-                **entry, "surface": on, "family": kind, **({"build": build} if build else {}),
+                **entry, **({"port": port} if port else {}), "surface": on, "family": kind, **({"build": build} if build else {}),
                 # A web probe is the default even for an unknown CLI. Only an actual web target requires HTTP.
                 **({("requires_http" if own or held.get(norm_root) else "surface_defaulted"): True} if on == WEB else {}),
                 "seeds": _pages(pages, root),

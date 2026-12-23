@@ -173,7 +173,8 @@ can affect timed assertions. Daodan keeps the recorded calls and does not repeat
 
    Before anything is built, the [start recipe](../../specs/module-preparation-and-start.md#the-start-recipe) says
    whether each selected start is `ready`, `to_verify` or `incomplete`, and why. The outcome is recorded beside it.
-   The prediction changes no plan, no command and no outcome.
+   The prediction changes no plan, no command and no outcome. The App shows the same state for every start it offers,
+   [before the approval](../../specs/module-preparation-and-start.md#before-the-approval).
 
    Services without a UI appear in the plan and start without a browser. For
    web content `explore.cjs` reads the controls from the accessibility tree and presses each once, within `LIMITS`

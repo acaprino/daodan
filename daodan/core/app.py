@@ -543,6 +543,17 @@ class App:
         self._start(service.index(run_id, run_commands="chosen" if enabled else "none", again=True)["engine"])
         return self.state({})
 
+    def foresee(self, body: dict) -> dict:
+        """What each start lacks with the choices in view and not sent (`plan.foresee`): `choices` as `run` takes them,
+        `typed` the names of the values written and not sent. Nothing is kept and nothing runs."""
+        service, run_id = self._active()
+        project, given, typed = self._project(), body.get("choices"), body.get("typed", [])
+        if not isinstance(given, list) or not isinstance(typed, list) or not all(
+                isinstance(one, dict) and isinstance(one.get("root"), str) and isinstance(one.get("names"), list)
+                and all(isinstance(name, str) for name in one["names"]) for one in typed):
+            raise ValueError("the body needs the choices, and the names of the typed values by folder")
+        return {"starts": service.foresee(run_id, project, [commands._choice(project, one) for one in given], typed)}
+
     def state(self, query: dict) -> dict:
         with self._lock:
             service, context = self.service, self.context
@@ -1775,7 +1786,7 @@ class App:
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
                    "/api/app/dialogue": self.dialogue_reply,
-                   "/api/app/run": self.run,
+                   "/api/app/run": self.run, "/api/app/foresee": self.foresee,
                    "/api/app/engine": self.configure, "/api/app/engine/models": self.engine_models,
                    "/api/app/probe": self.probe, "/api/app/ask": self.ask, "/api/app/ask/stop": self.stop_ask,
                    "/api/app/link": self.link, "/api/app/map": self.map, "/api/app/project/edit": self.project_edit,

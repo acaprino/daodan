@@ -1,7 +1,7 @@
 // What the page draws from: one object, a new one at each change. `repository.ts`, `plan.ts`, `path.ts`, `notices.ts` and `graph.ts` read it.
 import type { FlowDetail, FlowSummary, ViewGap } from '../src/projection.ts';
 import type { Changes } from './changes.ts';
-import type { CommandDraft, EnvDrafts, Picks } from './commands.ts';
+import type { CommandDraft, EnvDrafts, Picks, Unsent } from './commands.ts';
 import type { Reply } from './egress.ts';
 import type { Graph } from './graph.ts';
 import type { Findings } from './problems.ts';
@@ -108,6 +108,7 @@ export type Snapshot = Readonly<{
   commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `skip`)
   commandPicks: Picks;  // what the person picked in the list of the commands to run, by slot, until it is started
   envDrafts: EnvDrafts;  // variable profile, per-variable source, CI steps and unsent custom values by slot (`T3.B.35`)
+  unsentStarts: Unsent;  // what the server said of the starts with those two, not sent yet
   memoryDraft: string | null;  // what the person typed as the memory of the project's containers, null while nothing (`memoryField`)
 }>;
 

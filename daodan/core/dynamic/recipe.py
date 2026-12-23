@@ -20,7 +20,6 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from functools import cached_property
 from pathlib import Path
 
 from daodan.core.paths import inside
@@ -72,22 +71,41 @@ class Needs:
     read once. `app.plan` gives it to the run (`together`) and `recipes` describes it (`of`), so the prediction says
     what the run gets. The runner gathers nothing: it adds what only the work shows, as the port of a built image."""
 
-    def __init__(self, record: dict, project: Path | str | None = None, choices: list[dict] | None = None):
+    def __init__(self, record: dict, project: Path | str | None = None, choices: list[dict] | None = None,
+                 held: dict | None = None):
         self.record, self.project, self.choices = record, project, choices
+        # What was read of the project, `held` what the caller already has: `tracked`, `user_values`, `carried` and the
+        # `examples` already checked (`dynamic.example_store`), without which they are checked now.
+        self._held = {} if held is None else held
         self._bundles: dict[str, dict] = {}
 
-    @cached_property
+    def _read(self, what: str, read: Callable[[Path], dict]) -> dict:
+        if what not in self._held:
+            self._held[what] = read(Path(self.project).resolve()) if self.project is not None else {}
+        return self._held[what]
+
+    @property
     def tracked(self) -> dict:
-        from daodan.core import container
+        from daodan.core import container, dynamic
         try:
-            return container.tracked(Path(self.project)) if self.project is not None else {}
+            return self._read("tracked", dynamic.tracked_environment)
         except (container.Gap, OSError):
             return {}
 
-    @cached_property
+    @property
     def _values(self) -> dict:
         from daodan.core import commands
-        return commands.env_values(str(Path(self.project).resolve())) if self.project is not None else {}
+        return self._read("user_values", lambda project: commands.env_values(str(project)))
+
+    def carries(self, path: str) -> bool:
+        """Whether the run's copy of the project has the file (`container.carried`). A plain file Git tracks is in it:
+        the project is walked, once, only for another."""
+        from daodan.core import container
+        mode, _ = self.tracked.get(path, (container.LINK, ""))
+        file = Path(self.project) / path
+        if mode != container.LINK and file.is_file() and not file.is_symlink():
+            return True
+        return path in self._read("carried", lambda project: {name: mode for name, _, mode in container.carried(project)[1]})
 
     def values(self, folder: str) -> dict[str, str]:
         """What the person wrote for the start of `folder`, by name. The plan and the record take only the names."""
@@ -108,7 +126,8 @@ class Needs:
         if folder not in self._bundles:
             self._bundles[folder] = dynamic.variables_of(
                 self.record, self.project, "starts", folder, choice=self.choice(folder),
-                user_values=self.values(folder), tracked=self.tracked)
+                user_values=self.values(folder), tracked=self.tracked,
+                cached_examples=self._held.get("examples"))
         return self._bundles[folder]
 
     def of(self, one: dict) -> dict:
@@ -206,7 +225,7 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
             if name not in needs.values(folder):
                 reasons.append({"kind": "value_missing", "state": INCOMPLETE, "about": name})
                 halts[runner.missing_value(folder, name)] = ("value_missing", "preparation")
-        for text, about in _undeliverable(start, beside, project) if one else ():
+        for text, about in _undeliverable(start, beside, needs) if one else ():
             reasons.append({"kind": "private_settings_unavailable", "state": INCOMPLETE, "about": about})
             halts[text] = ("private_settings_unavailable", "preparation")
         if one and any(container.outside(posixpath.normpath(path.replace("\\", "/"))) for path in _build_paths(start)):
@@ -293,20 +312,19 @@ def _private_image(start: dict, beside: dict) -> bool:
         not secrets.is_env_example(path) for _, path in beside.get("dotenv_env") or ()))
 
 
-def _undeliverable(start: dict, beside: dict, project: Path | str | None) -> list[tuple[str, str | None]]:
+def _undeliverable(start: dict, beside: dict, needs: Needs) -> list[tuple[str, str | None]]:
     """The private settings the run cannot give the start, `(how the run says it, what it is about)`: a chosen file its
     copy of the project does not carry, an image beside the CI's steps, a chosen file that the image does not mount."""
     from daodan.core import container
     from daodan.core.dynamic import runner
     files, named, found = beside.get("file_env") or {}, [pair for pair in beside.get("dotenv_env") or ()
                                                          if pair[0] != "*"], []
-    if project is not None and (files or named):
+    if needs.project is not None:
         try:
-            carried = {relative for relative, _, _ in container.carried(Path(project).resolve())[1]}
+            found = [(container.no_variable(path, name), name) for name, path in named if not needs.carries(path)]
+            found += [(container.no_selection(path), path) for path in files if not needs.carries(path)]
         except (container.Gap, OSError):  # the run says it by itself
             return []
-        found = [(container.no_variable(path, name), name) for name, path in named if path not in carried]
-        found += [(container.no_selection(path), path) for path in files if path not in carried]
     if _private_image(start, beside):
         service = "daodan-app-0"  # a private run has one start (`runner.image_service`)
         if beside.get("steps"):
@@ -367,7 +385,9 @@ def _variables(start: dict, bundle: dict, choice: dict, of_tests: set[str], fact
     for name in {*computed, *(name for name, source in asked.items() if source)} - settled - found.keys():
         doubts.setdefault(name, "variable_not_selected")
     found.update({name: {"name": name, "source": None, "has_value": False} for name in doubts})
-    return ([found[name] for name in sorted(found)], [_doubt(doubts[name], name) for name in sorted(doubts)])
+    return ([found[name] for name in sorted(found)], [
+        _doubt(doubts[name], name, **({"gap": "chosen_source_gone"} if asked.get(name) and
+                                      doubts[name] == "variable_not_selected" else {})) for name in sorted(doubts)])
 
 
 def _service_gaps(start: dict, facts: list[dict]) -> list[dict]:
@@ -401,6 +421,47 @@ def _services(start: dict, beside: dict) -> list[dict]:
     for one in (start.get("image") or {}).get("services") or ():
         found.setdefault(one["name"], one.get("declared_in"))
     return [{"name": name, "source": source} for name, source in sorted(found.items())]
+
+
+def _as_approved(one: dict, saved: dict) -> dict:
+    """The choice that approves a start in place of the one `saved` in its folder: the same settings, and the port only
+    if it was given for this start (`dynamic.given_port`)."""
+    from daodan.core import dynamic
+    return {**{key: value for key, value in saved.items() if key != "port" or dynamic.given_port(one, [saved])},
+            **{key: one.get(key) for key in ("kind", "root", "source", "declared_in", "argv")}}
+
+
+def foreseen(record: dict, alternatives: list[dict], choices: list[dict] | None, units: list[dict] = (),
+             ui_record: dict | None = None, project: Path | str | None = None, held: dict | None = None) -> dict[int, dict]:
+    """What the recipe says of each start the person can approve, before anything runs: `{state, reasons}` by the `id`
+    of its alternative. Each is described as if it were the one approved in its folder, with the settings saved
+    there; `held` is what the caller already read of the project (`Needs`). Empty where it cannot be described: the list
+    of the commands does not depend on it."""
+    from daodan.core import dynamic
+    from daodan.core.dynamic import app
+    folders: dict[str, list[dict]] = {}
+    for one in alternatives:
+        folders.setdefault(one["root"], []).append(one)
+    others, found = [one for one in choices or () if one.get("kind") != "starts"], {}
+    # Of the suites that run before a start, only these change what it lacks (`Needs.of`): planning a suite reads the project.
+    checks = [one for one in others if dynamic.private_choice(one) or one.get("ci_steps")]
+    held = {**(held or {})}
+    try:
+        for turn in range(max(map(len, folders.values()), default=0)):  # one plan holds one start a folder
+            picked = [ones[turn] for ones in folders.values() if turn < len(ones)]
+            asked = [_as_approved(one, dynamic._slot_choice(choices, "starts", one["root"]) or {}) for one in picked]
+            needs = Needs(record, project, [*asked, *others], held)
+            planned = app.plan(record, explore=True, units=units, picked=picked, project=project, choices=needs.choices,
+                               ui_record=ui_record, verify=True, checks=checks, needs=needs)
+            rows = {(attempt.row["root"], attempt.row["declared_in"]): attempt.row
+                    for attempt in recipes(record, planned, project, picked, needs.choices, needs)}
+            for one in picked:
+                if row := rows.get((_place(one["root"]), one["declared_in"])):
+                    found[id(one)] = {"state": row["state"], "reasons": row["reasons"]}
+    except Exception as error:  # noqa: BLE001 - as in `predict`
+        logger.warning("the starts were not described before their approval (%s)", type(error).__name__)
+        return {}
+    return found
 
 
 def _write(folder: Path, rows: list[dict]) -> None:
