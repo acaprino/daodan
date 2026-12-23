@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "elk",
   "commit": "6b956a6d4a89a676059d83a0b0e59d7165d5f266",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -26,7 +26,7 @@
         "tools": [
           {
             "name": "node",
-            "at": ".github/workflows/ci.yml:25"
+            "at": ".github/workflows/ci.yml:17"
           }
         ]
       },
@@ -83,7 +83,7 @@
         ]
       },
       "what": "Installs from the lockfile the dependencies of the workspace (root and docs) and runs the install scripts: postinstall (simple-git-hooks and nuxt prepare) and prepare (translation status, emojis and themes).",
-      "note": "The install scripts run code of the project: scripts/prepare-translation-status.ts and scripts/prepare.ts.",
+      "note": "The install scripts run code of the project: scripts/prepare-translation-status.ts and scripts/prepare.ts. pnpm-workspace.yaml:91 (verifyDepsBeforeRun: install) also makes pnpm install by itself before a script when the dependencies are not up to date.",
       "in_daodan": "not measured"
     },
     {
@@ -99,6 +99,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:33",
       "has": "run: pnpm nuxi prepare",
+      "also_in": [
+        "CONTRIBUTING.md:27"
+      ],
       "before": [
         {
           "root": ".",
@@ -187,6 +190,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:30",
       "has": "\"prepare-translation-status\": \"node scripts/prepare-translation-status.ts\"",
+      "also_in": [
+        "CONTRIBUTING.md:121"
+      ],
       "what": "The prepare-translation-status script: generates the two translation status files alone.",
       "in_daodan": "not measured"
     },
@@ -204,10 +210,12 @@
       "declared_in": "CONTRIBUTING.md:25",
       "has": "Run `pnpm i` in Elk's root folder",
       "also_in": [
-        "README.md:110"
+        "README.md:110",
+        "AGENTS.md:18",
+        "docs/content/1.guide/3.contributing.md:15"
       ],
       "what": "The installation of the dependencies as the contributing guide writes it.",
-      "note": "Only the documentation writes it; CI declares pnpm install --frozen-lockfile.",
+      "note": "Only the documentation writes it; CI declares pnpm install --frozen-lockfile. CONTRIBUTING.md:18 says pnpm v9, but package.json:5 declares pnpm 11.6.0, the one Corepack uses. With @antfu/ni installed the same guide writes ni (CONTRIBUTING.md:34).",
       "in_daodan": "not measured"
     },
     {
@@ -384,7 +392,8 @@
       "declared_in": "package.json:27",
       "has": "\"test:ci\": \"vitest run\"",
       "also_in": [
-        "package.json:24"
+        "package.json:24",
+        "AGENTS.md:28"
       ],
       "configured_in": "vitest.config.ts:11",
       "needs": {
@@ -414,7 +423,11 @@
       "declared_in": "package.json:26",
       "has": "\"test\": \"vitest\"",
       "also_in": [
-        "package.json:23"
+        "package.json:23",
+        "CONTRIBUTING.md:43",
+        "CONTRIBUTING.md:67",
+        "README.md:128",
+        ".github/PULL_REQUEST_TEMPLATE.md:14"
       ],
       "configured_in": "vitest.config.ts:11",
       "what": "The test and test:unit scripts: Vitest watching for changes, until a person stops it.",
@@ -435,6 +448,12 @@
       "grade": "dichiarato",
       "declared_in": "package.json:11",
       "has": "\"dev\": \"nuxt dev --port 5314\"",
+      "also_in": [
+        "README.md:111",
+        "CONTRIBUTING.md:29",
+        "AGENTS.md:19",
+        "docs/content/1.guide/3.contributing.md:16"
+      ],
       "port": 5314,
       "port_in": "package.json:11",
       "surface": "web",
@@ -473,6 +492,10 @@
       "grade": "dichiarato",
       "declared_in": "package.json:13",
       "has": "\"dev:mocked\": \"nuxt dev --port 5314 --dotenv .env.mock\"",
+      "also_in": [
+        "CONTRIBUTING.md:29",
+        "AGENTS.md:20"
+      ],
       "port": 5314,
       "port_in": "package.json:13",
       "surface": "web",
@@ -524,6 +547,10 @@
       "grade": "dichiarato",
       "declared_in": "package.json:12",
       "has": "\"dev:pwa\": \"VITE_DEV_PWA=true nuxt dev --port 5314\"",
+      "also_in": [
+        "CONTRIBUTING.md:51",
+        "AGENTS.md:21"
+      ],
       "port": 5314,
       "port_in": "package.json:12",
       "surface": "web",
@@ -570,6 +597,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:14",
       "has": "\"dev:mocked:pwa\": \"VITE_DEV_PWA=true nuxt dev --port 5314 --dotenv .env.mock\"",
+      "also_in": [
+        "CONTRIBUTING.md:51"
+      ],
       "port": 5314,
       "port_in": "package.json:14",
       "surface": "web",
@@ -673,6 +703,7 @@
         ]
       },
       "what": "The dev:mocked:pwa:ssl script: like the one before, but over HTTPS with the local certificate and key of the repository.",
+      "note": "The certificate of the repository names localhost and expired on 30 November 2024: the browser warns or refuses it until it is replaced.",
       "in_daodan": "not measured"
     },
     {
@@ -808,6 +839,7 @@
         ]
       },
       "what": "The start:https script: the built server over HTTPS, with the local certificate and key.",
+      "note": "The certificate of the repository names localhost and expired on 30 November 2024: the browser warns or refuses it until it is replaced.",
       "in_daodan": "not measured"
     },
     {
@@ -866,6 +898,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:10",
       "has": "\"build\": \"nuxt build\"",
+      "also_in": [
+        "AGENTS.md:22"
+      ],
       "needs": {
         "commands": [
           {
@@ -943,6 +978,7 @@
         ]
       },
       "what": "In the build image: the production build, with more memory for Node.",
+      "note": "The Dockerfile sets neither NUXT_STORAGE_DRIVER nor CI, so the driver of the image is fs (nuxt.config.ts:156).",
       "in_daodan": "not measured"
     },
     {
@@ -971,6 +1007,7 @@
         ]
       },
       "what": "Netlify's build command for the app; it publishes the dist folder.",
+      "note": "The memory driver is only for deploy previews (netlify.toml:11); every other Netlify build takes the driver from the settings of the site, or cloudflare.",
       "in_daodan": "not measured"
     },
     {
@@ -1041,6 +1078,10 @@
       "grade": "dichiarato",
       "declared_in": "docs/package.json:6",
       "has": "\"dev\": \"nuxt dev\"",
+      "also_in": [
+        "docs/README.md:26",
+        "CONTRIBUTING.md:122"
+      ],
       "port": 3000,
       "port_in": "docs/README.md:27",
       "surface": "web",
@@ -1177,8 +1218,7 @@
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
+      "unit": "@elk-zone/elk",
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -1231,14 +1271,13 @@
           }
         ]
       },
-      "what": "Builds the image from this source and starts the whole of Elk (app, /api routes, service worker) in one container, with ./elk-storage as the data folder.",
+      "what": "Builds the image from this source and starts the app (pages, /api routes, service worker) in one container, with ./elk-storage as the data folder.",
       "note": "The README writes the command; the compose file has no command of its own. The documentation site is not started: it is a separate site. Elk loads properly only behind HTTPS, which the container does not give (README.md:39).",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "@elk-zone/elk",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1251,7 +1290,347 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker.yml:48",
       "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
-      "what": "Build and push the container image when the workflow enables publishing.",
+      "what": "Builds the image of the app for amd64 and for arm64, and pushes each to ghcr.io on a push to main, on a tag or by hand.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker.yml:45"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/docker.yml:37"
+          }
+        ]
+      },
+      "note": "On a pull request it only builds: push is false (docker.yml:52). The tags end in -amd64 or -arm64 (docker.yml:34): the next job joins them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "nvm",
+        "i"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:16",
+      "has": "run `nvm i`",
+      "needs": {
+        "tools": [
+          {
+            "name": "nvm",
+            "at": "CONTRIBUTING.md:16"
+          }
+        ]
+      },
+      "what": "Installs and selects the Node version of .nvmrc (24).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "corepack",
+        "enable"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:18",
+      "has": "running `corepack enable`",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".nvmrc:1"
+          }
+        ]
+      },
+      "what": "Enables Corepack on the computer of a contributor, so that pnpm is the one of packageManager.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/avatars.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "\"update:team:avatars\": \"node scripts/avatars.ts\"",
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "scripts/avatars.ts:25"
+          }
+        ]
+      },
+      "what": "The update:team:avatars script: downloads from GitHub the pictures of the team members in two sizes and writes them in public/avatars.",
+      "note": "Maintenance by hand: the pictures are tracked, and no build or start needs it. A failed download is printed and does not stop the script (scripts/avatars.ts:16).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/cleanup-translations.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "\"cleanup-translations\": \"node scripts/cleanup-translations.ts\"",
+      "what": "The cleanup-translations script: removes from the other locale files the keys that the English source no longer has.",
+      "note": "Maintenance by hand: it writes the tracked files of locales again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/generate-pwa-icons.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:31",
+      "has": "\"generate-pwa-icons\": \"node scripts/generate-pwa-icons.ts\"",
+      "what": "The generate-pwa-icons script: draws the PWA icons and the favicon from logo.svg in public, public-dev and public-staging.",
+      "note": "Maintenance by hand: the icons are tracked, and no build or start needs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "vitest",
+        "tests/unit/language.test.ts"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:36",
+      "has": "pnpm vitest tests/unit/language.test.ts",
+      "configured_in": "vitest.config.ts:11",
+      "what": "Runs one test file: the form the guide gives, with language.test.ts as the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "vitest",
+        "-t",
+        "timeline reordering"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:37",
+      "has": "pnpm vitest -t \"timeline reordering\"",
+      "configured_in": "vitest.config.ts:11",
+      "what": "Runs the tests whose name matches a text: the form the guide gives.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "{}",
+        "$AMD64_IMAGE",
+        "$ARM64_IMAGE"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "create_manifest",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:95",
+      "has": "docker buildx imagetools create -t {} $AMD64_IMAGE $ARM64_IMAGE",
+      "needs": {
+        "env": [
+          {
+            "name": "AMD64_IMAGE",
+            "at": ".github/workflows/docker.yml:89"
+          },
+          {
+            "name": "ARM64_IMAGE",
+            "at": ".github/workflows/docker.yml:90"
+          },
+          {
+            "name": "TAGS",
+            "at": ".github/workflows/docker.yml:92"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker.yml:84"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/docker.yml:77"
+          }
+        ]
+      },
+      "what": "Joins the two images of the build job under each final tag on ghcr.io.",
+      "note": "xargs runs it once for each line of TAGS (docker.yml:94). Not on a pull request (docker.yml:60). The next step attests the digest (docker.yml:102).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "npx",
+        "changelogithub"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "release",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:24",
+      "has": "run: npx changelogithub",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:26"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/release.yml:22"
+          }
+        ]
+      },
+      "what": "Creates the GitHub Release of a pushed tag v*, with the notes made from the commits.",
+      "note": "changelogithub is in no manifest: npx downloads the version of the moment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "bumpp",
+        "&&",
+        "node",
+        "scripts/release.ts"
+      ],
+      "shell": true,
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "\"release\": \"bumpp && node scripts/release.ts\"",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "scripts/release.ts:3"
+          }
+        ]
+      },
+      "what": "The release script of a maintainer: bumpp raises the version, then the script resets the branch release to main and force-pushes it (scripts/release.ts:11, scripts/release.ts:14).",
+      "note": "No bump configuration file is in the repository, so commit, tag and push of the version are left to the defaults of bumpp. The pushed tag starts release.yml and docker.yml; the guide calls release the stable branch to deploy (docs/content/2.deployment/1.netlify.md:14).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "netlify",
+        "type": "site",
+        "publish": "dist"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netlify.toml:2",
+      "has": "publish = \"dist\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "netlify.toml:3"
+        }
+      ],
+      "what": "Netlify publishes the built app: elk.zone in production, main.elk.zone at every commit to main, and the deploy previews.",
+      "note": "The two addresses are in README.md:34 and README.md:35. Who hosts a copy starts the same deployment by hand from the Netlify site (docs/content/2.deployment/1.netlify.md:57). The branch and the variables are in the settings of the site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "elk-docs",
+      "interface": "Documentation site",
+      "root": "docs",
+      "argv": [],
+      "launcher": {
+        "tool": "netlify",
+        "type": "site",
+        "publish": "dist"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/netlify.toml:2",
+      "has": "publish = \"dist\"",
+      "before": [
+        {
+          "root": "docs",
+          "argv": [
+            "pnpm",
+            "generate"
+          ],
+          "declared_in": "docs/netlify.toml:3"
+        }
+      ],
+      "what": "Netlify publishes the generated documentation site at docs.elk.zone.",
+      "note": "docs/README.md:3 gives the address and docs/README.md:4 names Netlify. What starts a deployment is in the settings of the site.",
       "in_daodan": "not measured"
     }
   ],
@@ -1278,6 +1657,11 @@
         {
           "where": "deployment",
           "at": "netlify.toml:12",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/content/2.deployment/1.netlify.md:49",
           "how": "literal"
         }
       ],
@@ -1466,7 +1850,7 @@
           "how": "empty"
         }
       ],
-      "what": "The key the route /api/[server]/clear compares with its key parameter."
+      "what": "The key the route /api/[server]/clear compares with its key parameter. Its default is an empty text: without the variable, a request with an empty key parameter passes the comparison."
     },
     {
       "name": "NUXT_PUBLIC_DEFAULT_SERVER",
@@ -1586,7 +1970,7 @@
           "how": "literal"
         }
       ],
-      "what": "The user and the server the app takes as already signed in (process.mock); outside CI, or in previews. The code reads user and server from it: it can carry the token of an account."
+      "what": "A JSON with a signed-in user (server, access token, VAPID key, account) and the data of its server, which the app takes as already signed in (process.mock). It is used outside CI, or in previews."
     },
     {
       "name": "VITE_DEV_PWA",
@@ -1621,7 +2005,7 @@
           "how": "literal"
         }
       ],
-      "what": "When true it turns the PWA on in the development server."
+      "what": "When true it turns the PWA on in the development server. docs/content/80.pwa.md:101 says that false turns it off, but in a build the PWA is always on."
     },
     {
       "name": "PORT",
@@ -1687,9 +2071,17 @@
         "@elk-zone/elk"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "builds",
+        "tests"
       ],
-      "read_in": "Dockerfile:46",
+      "read_in": [
+        "nuxt.config.ts:41",
+        "nuxt.config.ts:44",
+        "nuxt.config.ts:229",
+        "config/pwa.ts:7",
+        "config/env.ts:61"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1699,7 +2091,7 @@
           "how": "literal"
         }
       ],
-      "what": "production in the image. The project does not read it by name: it uses it through std-env (isDevelopment in nuxt.config.ts:44 and config/pwa.ts:7)."
+      "what": "production in the image. No file reads it by name: isDevelopment and isTest of std-env work it out, and they decide the PWA, nuxt-security, the colour mode module, the source maps and the environment shown."
     },
     {
       "name": "PULL_REQUEST",
@@ -1789,7 +2181,7 @@
           "how": "reference"
         }
       ],
-      "what": "The private key the local HTTPS start gives the Nitro server, read from a file of the repository that was not opened here."
+      "what": "The private key the local HTTPS start gives the Nitro server, read from https-dev-config/localhost.key, a file of the repository."
     },
     {
       "name": "UID",
@@ -1824,7 +2216,9 @@
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "@elk-zone/elk"
+      ],
       "used_for": [
         "release"
       ],
@@ -1846,12 +2240,129 @@
           "how": "secret"
         },
         {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:45",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:84",
+          "how": "secret"
+        },
+        {
           "where": "template",
           "at": "docs/.env.example:3",
           "how": "empty"
         }
       ],
-      "what": "The GitHub token with which the workflows write the release notes and check the title of pull requests. The template of docs names it to fetch the releases from the documentation site, but no file of docs reads it."
+      "what": "The GitHub token of the workflows: it writes the release, signs in to ghcr.io to push the image and checks the title of pull requests. The template of docs names it to fetch the releases from the documentation site, but no file of docs reads it."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "nuxt.config.ts:102",
+        "nuxt.config.ts:156",
+        "config/pwa.ts:5",
+        "modules/build-env.ts:33",
+        "vitest.config.ts:10"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Says that the run is in CI. No file reads it by name: isCI of std-env works it out. In CI the default storage driver is cloudflare, the PWA is in production mode, MOCK_USER is ignored outside previews and Vitest adds a reporter."
+    },
+    {
+      "name": "AMD64_IMAGE",
+      "secret": false,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker.yml:95",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:89",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the amd64 image that enters the manifest list; the step sets it."
+    },
+    {
+      "name": "ARM64_IMAGE",
+      "secret": false,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker.yml:95",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:90",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the arm64 image that enters the manifest list; the step sets it."
+    },
+    {
+      "name": "IMAGE",
+      "secret": false,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker.yml:98",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:91",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the joined image, read to take the digest that is attested; the step sets it."
+    },
+    {
+      "name": "TAGS",
+      "secret": false,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker.yml:94",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:92",
+          "how": "reference"
+        }
+      ],
+      "what": "The final tags of the image, one per line; the step sets it from docker/metadata-action."
     }
   ],
   "logins": [
@@ -1871,13 +2382,48 @@
         "Home timeline reading",
         "Post publication",
         "Reaction to a post",
+        "Draft saving",
+        "Content sharing to Elk",
         "Account follow",
         "Notifications reading",
         "Push notifications subscription",
         "Profile editing",
         "List creation",
         "Report of an account or a post",
-        "Account tokens export"
+        "Account tokens export",
+        "Unread notifications count",
+        "Account switch",
+        "Sign-out from an account",
+        "Favorites, bookmarks and pinned posts reading",
+        "Followed hashtags reading",
+        "Hashtag follow",
+        "Collections reading",
+        "Thread publication",
+        "Reply to a post",
+        "Quote of a post",
+        "Edit of a published post",
+        "Deletion of a post",
+        "Redraft of a deleted post",
+        "Scheduled posts reading",
+        "Cancellation of a scheduled post",
+        "Pin of a post on the profile",
+        "Mute of a conversation",
+        "Vote in a poll",
+        "Alerts for the posts of an account",
+        "Boosts of an account shown or hidden",
+        "Private note on an account",
+        "Mute of an account",
+        "Block of an account or a domain",
+        "Review of blocked and muted accounts and domains",
+        "Answer to a follow request",
+        "List timeline reading",
+        "Change of the accounts of a list",
+        "Change of the lists of an account",
+        "Rename of a list",
+        "Removal of a list",
+        "Private conversations reading",
+        "Push alerts change",
+        "Push notifications removal"
       ],
       "what": "OAuth sign-in with the Mastodon server the user types: Elk registers as an app on that server, the user authorizes there, and Elk's server exchanges the code for the token. The account belongs to the Mastodon server."
     },
@@ -1899,7 +2445,6 @@
         "documented_in": "CONTRIBUTING.md:29"
       },
       "needed_for": [
-        "starts of @elk-zone/elk (dev:mocked)",
         "Home timeline reading",
         "Notifications reading"
       ],
@@ -1938,7 +2483,7 @@
       "needed_for": [
         "Cleanup of a server's registered apps"
       ],
-      "what": "Query parameter key checked against runtimeConfig.adminKey (NUXT_ADMIN_KEY) before deleting the registered OAuth apps of a Mastodon server."
+      "what": "Query parameter key checked against runtimeConfig.adminKey (NUXT_ADMIN_KEY) before deleting the registered OAuth apps of a Mastodon server. Without the variable the expected key is an empty text, so an empty key parameter is accepted."
     }
   ],
   "gaps": [
@@ -1952,8 +2497,8 @@
     {
       "class": "other_kind",
       "unit": "@elk-zone/elk",
-      "what": "declared commands that are none of the five kinds",
-      "why": "lint and types: the scripts lint, lint:fix, typecheck and test:typecheck (package.json:18, 19, 20, 25), pnpm lint and pnpm test:typecheck in CI (ci.yml:40, 43), the pre-commit hook npx nano-staged (package.json:163); release: the release script (package.json:33), npx changelogithub (release.yml:24), docker buildx imagetools for the manifest list of the image (docker.yml:95); maintenance: update:team:avatars, cleanup-translations and generate-pwa-icons (package.json:28, 29, 31)"
+      "what": "declared commands that have no kind here",
+      "why": "lint and types: the scripts lint, lint:fix, typecheck and test:typecheck (package.json:18, 19, 20, 25), pnpm lint and pnpm test:typecheck in CI (ci.yml:40, 43), the pre-commit hook npx nano-staged (package.json:163); checks of the repository: the title of a pull request (semantic-pull-request.yml:22) and the attestation of the image (docker.yml:102)"
     },
     {
       "class": "port_not_declared",
@@ -1964,14 +2509,8 @@
     {
       "class": "environment_file",
       "unit": "@elk-zone/elk",
-      "what": ".env.mock",
-      "why": "it is a file of values in the repository, passed to nuxt dev with --dotenv (package.json:13): only the name of its variable was read, MOCK_USER; its value was not, and it can hold the token of an account"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "@elk-zone/elk",
-      "what": "a TLS private key in the repository",
-      "why": "package.json:15 and https-dev-config/local-https-server.mjs:5 use https-dev-config/localhost.key, a tracked file: it is the key of the local development certificate; the file was not opened"
+      "what": "whether the account token of .env.mock still works",
+      "why": "the file is passed to nuxt dev with --dotenv (package.json:13) and its MOCK_USER holds an access token of an account on universeodon.com: only a call to that server tells whether it is still valid"
     },
     {
       "class": "external_account_required",
@@ -1981,23 +2520,16 @@
       "why": "the Mastodon server gives the identity (OAuth) and the project starts none: the only ready account is the one of .env.mock, which belongs to a server of others"
     },
     {
-      "class": "no_test_account",
-      "unit": "@elk-zone/elk",
-      "interface": "Web app",
-      "what": "no account created by the project for a local run",
-      "why": "there is no fake Mastodon server and no registration: accounts are always of a server of others, the one of MOCK_USER included"
-    },
-    {
       "class": "outside_repository",
       "unit": "@elk-zone/elk",
       "what": "the production values of the variables",
-      "why": "the Cloudflare KV credentials and the other NUXT_ variables of the deploy live in Netlify's settings (netlify.toml:8 says the previews of forks do not receive them): the repository holds only the empty template"
+      "why": "the Cloudflare KV credentials, the other NUXT_ variables and the branch of each deployment live in Netlify's settings (netlify.toml:8 says the previews of forks do not receive them; docs/content/2.deployment/1.netlify.md:42 says how to write them there): the repository holds only the empty template"
     },
     {
       "class": "not_established",
       "unit": "@elk-zone/elk",
-      "what": "the names of the NUXT_ variables are derived, not read in the code",
-      "why": "the code reads the keys of runtimeConfig (useRuntimeConfig().adminKey, config.cloudflare.apiToken, config.vercel.token): the variable names come from Nuxt's convention (NUXT_ plus the key's path); .env.example writes the Cloudflare, admin and public names, whereas NUXT_VERCEL_URL, NUXT_VERCEL_TOKEN, NUXT_VERCEL_ENV and NUXT_VERCEL_BASE appear in no file of the repository"
+      "what": "the names NUXT_VERCEL_URL, NUXT_VERCEL_TOKEN, NUXT_VERCEL_ENV and NUXT_VERCEL_BASE",
+      "why": "no file of the repository writes them: the code reads the keys of runtimeConfig (nuxt.config.ts:166, server/utils/shared.ts:39) and the names come from Nuxt's convention, NUXT_ plus the path of the key. The other NUXT_ names are in .env.example"
     },
     {
       "class": "not_established",
@@ -2008,26 +2540,14 @@
     {
       "class": "not_established",
       "unit": "@elk-zone/elk",
-      "what": "the variable that tells the build it runs in CI",
-      "why": "nuxt.config.ts:156 and config/pwa.ts:5 use isCI of std-env, which works it out from the environment by its own rules: no file of the project writes a variable's name. In CI the default driver becomes cloudflare and the PWA switches to production mode"
-    },
-    {
-      "class": "not_established",
-      "unit": "@elk-zone/elk",
-      "what": "the build of the Docker image in CI is not a command",
-      "why": "docker.yml:48 uses the action docker/build-push-action with context .: no line writes docker build; locally docker compose up --build builds it"
+      "what": "which variables besides CI make the build believe it runs in CI",
+      "why": "isCI and the detection of the provider belong to std-env (package.json:110), whose source is not in the checkout: the project calls it in nuxt.config.ts:156, config/pwa.ts:5, modules/build-env.ts:33 and vitest.config.ts:10"
     },
     {
       "class": "not_established",
       "unit": null,
       "what": "a start that also covers the documentation site",
       "why": "no file starts the app and the site together: they are two separate sites, and the compose file starts only Elk"
-    },
-    {
-      "class": "not_established",
-      "unit": "@elk-zone/elk",
-      "what": "test commands written only in the guide for agents",
-      "why": "AGENTS.md:36 and :37 write pnpm vitest on one file or by test name: they are variants of the declared runner, not entries of their own"
     }
   ]
 }

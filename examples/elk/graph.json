@@ -68,7 +68,6 @@
         "unstorage",
         "cloudflare-kv",
         "vercel-kv",
-        "upstash-redis",
         "idb-keyval",
         "lru-cache",
         "shiki",
@@ -77,7 +76,6 @@
         "emoji-mart",
         "fuse.js",
         "ultrahtml",
-        "cheerio",
         "virtua",
         "blurhash",
         "slimeform",
@@ -213,20 +211,14 @@
       ]
     },
     {
-      "from": "elk-docs",
-      "to": "@elk-zone/elk",
+      "from": "@elk-zone/elk",
+      "to": "elk-docs",
       "kind": "workspace-member",
       "at": "pnpm-workspace.yaml:82",
       "via": "docs is the only package of the pnpm workspace; one lockfile at the root holds both",
       "declared_in": [
         "pnpm-lock.yaml:389"
       ]
-    },
-    {
-      "from": "@elk-zone/elk",
-      "to": "elk-docs",
-      "kind": "workspace-member",
-      "at": "pnpm-workspace.yaml:82"
     }
   ],
   "externals": [
@@ -320,9 +312,17 @@
       "registry": "github.actions",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows"
+        ".github/workflows/ci.yml:17",
+        ".github/workflows/docker.yml:20",
+        ".github/workflows/release.yml:13",
+        ".github/workflows/semantic-pull-request.yml:18"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/docker.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/semantic-pull-request.yml"
+      ]
     },
     {
       "name": "GitHub Container Registry",
@@ -362,18 +362,10 @@
       "declared_in": [
         "Dockerfile:1"
       ],
-      "used_by": [],
-      "when": "image build only: the base image"
-    },
-    {
-      "name": "StackBlitz",
-      "type": "servizio o API",
-      "declared_in": [
-        ".stackblitzrc",
-        ".stackblitz/codeflow.json"
+      "used_by": [
+        "Dockerfile:1"
       ],
-      "used_by": [],
-      "when": "development environment only: it starts npm run dev:mocked"
+      "when": "image build only: the base image"
     }
   ],
   "entry_points": {
@@ -1308,7 +1300,7 @@
       {
         "module": "@elk-zone/elk",
         "symbol": "scripts/prepare-translation-status.ts",
-        "at": "scripts/prepare-translation-status.ts:61",
+        "at": "scripts/prepare-translation-status.ts:146",
         "kind": "node script",
         "started_by": "prepare, prepare-translation-status (package.json:21, :30)"
       },
@@ -1343,7 +1335,7 @@
       {
         "module": "@elk-zone/elk",
         "symbol": "scripts/generate-pwa-icons.ts",
-        "at": "scripts/generate-pwa-icons.ts:1",
+        "at": "scripts/generate-pwa-icons.ts:200",
         "kind": "node script",
         "started_by": "generate-pwa-icons (package.json:31)"
       },
@@ -3170,7 +3162,8 @@
       ],
       "reads": [
         "app/composables/emojis.ts:19",
-        "app/composables/tiptap/suggestion.ts:89"
+        "app/composables/tiptap/suggestion.ts:89",
+        "app/composables/emojis.ts:62"
       ]
     },
     "localStorage/elk-notification": {
@@ -3728,6 +3721,34 @@
     {
       "what": "run_and_observe needs a Mastodon server reachable from the container and an account on it: sign in, publish, favourite and follow write real data on a public service of others; the mocked user of .env.mock is a value of that file, which is not read here",
       "class": "needs_credentials"
+    },
+    {
+      "what": "StackBlitz is not an external: .stackblitzrc and .stackblitz/codeflow.json only configure a development environment (npm run dev:mocked), and app/components/status/StatusPreviewStackBlitz.vue draws a card with a link and makes no request",
+      "class": "note"
+    },
+    {
+      "what": "signing out leaves the entries of the account in localStorage: clearUserLocalStorage (app/composables/users.ts:358) looks for value.value[id], but value is already the entry of the account (users.ts:334), so drafts, settings and custom emojis stay; the store has no delete there",
+      "class": "note"
+    },
+    {
+      "what": "unregister (app/composables/users.ts:206) asks for registrationError to be false and true at once: it is never true, so the unsubscription of the browser's push manager after it never runs",
+      "class": "note"
+    },
+    {
+      "what": "createPushSubscription.ts:32 compares the endpoint of the push subscription (an address of the browser's push service) with the host name of the Mastodon server: they are never equal, so an existing subscription is never reused: it is made again every time",
+      "class": "note"
+    },
+    {
+      "what": "the service worker reads the form field link (service-worker/share-target.ts:52), but the manifest names it url (modules/pwa/i18n.ts:125): the address of a shared page is dropped",
+      "class": "note"
+    },
+    {
+      "what": "/api/[server]/clear compares the key of the query with adminKey, which is empty by default (nuxt.config.ts:160): with NUXT_ADMIN_KEY not set, an empty key in the query passes the check of server/api/[server]/clear.ts:8",
+      "class": "note"
+    },
+    {
+      "what": "the embedded player of a post (app/components/status/StatusEmbeddedMedia.vue:11) is an iframe whose address comes from the preview card the Mastodon server sends (app/composables/content-parse.ts:201): its host is known only at run time",
+      "class": "dynamic_target"
     }
   ]
 }
