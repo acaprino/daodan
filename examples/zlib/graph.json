@@ -1779,7 +1779,8 @@
       "reads": [
         "configure:175",
         "Makefile.in:116",
-        "contrib/minizip/Makefile:8"
+        "contrib/minizip/Makefile:8",
+        "configure:94"
       ]
     },
     {
@@ -1798,7 +1799,8 @@
         "configure:199",
         "Makefile.in:116",
         "contrib/minizip/Makefile:8",
-        "contrib/untgz/Makefile:5"
+        "contrib/untgz/Makefile:5",
+        "configure:95"
       ]
     },
     {
@@ -1822,7 +1824,8 @@
       ],
       "reads": [
         "configure:203",
-        "Makefile.in:278"
+        "Makefile.in:278",
+        "configure:875"
       ]
     },
     {
@@ -2679,7 +2682,8 @@
       ],
       "reads": [
         "configure:887",
-        "Makefile.in:74"
+        "Makefile.in:74",
+        "configure:846"
       ]
     },
     {
