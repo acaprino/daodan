@@ -50,13 +50,29 @@
       "root": ".",
       "manifest": "package.json",
       "source_roots": [
-        "src"
+        "src",
+        "tests"
       ],
       "depends_on": [],
-      "config": {}
+      "config": {
+        "tsconfig": [
+          "tsconfig.json"
+        ],
+        "entry_files": [
+          "src/index.ts",
+          "src/vanilla.ts",
+          "src/react.ts",
+          "src/middleware.ts",
+          "src/middleware/immer.ts",
+          "src/shallow.ts",
+          "src/vanilla/shallow.ts",
+          "src/react/shallow.ts",
+          "src/traditional.ts"
+        ]
+      }
     },
     {
-      "name": "zustand-demo",
+      "name": "demo",
       "kind": "npm-package",
       "root": "examples/demo",
       "manifest": "examples/demo/package.json",
@@ -64,10 +80,14 @@
         "examples/demo/src"
       ],
       "depends_on": [],
-      "config": {}
+      "config": {
+        "entry_files": [
+          "examples/demo/src/main.jsx"
+        ]
+      }
     },
     {
-      "name": "zustand-starter",
+      "name": "starter",
       "kind": "npm-package",
       "root": "examples/starter",
       "manifest": "examples/starter/package.json",
@@ -75,7 +95,14 @@
         "examples/starter/src"
       ],
       "depends_on": [],
-      "config": {}
+      "config": {
+        "tsconfig": [
+          "examples/starter/tsconfig.json"
+        ],
+        "entry_files": [
+          "examples/starter/src/index.tsx"
+        ]
+      }
     }
   ],
   "workspace": null,
@@ -125,7 +152,7 @@
       "declared_in": "package.json"
     },
     {
-      "unit": "zustand-demo",
+      "unit": "demo",
       "name": "zustand",
       "declared": "^4.3.9",
       "resolved": null,
@@ -133,11 +160,203 @@
       "declared_in": "examples/demo/package.json"
     },
     {
-      "unit": "zustand-starter",
+      "unit": "starter",
       "name": "zustand",
       "declared": "^5.0.2",
       "resolved": null,
       "scope": "runtime",
+      "declared_in": "examples/starter/package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "react",
+      "declared": ">=18.0.0",
+      "resolved": "19.3.1",
+      "scope": "peer",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "@types/react",
+      "declared": ">=18.0.0",
+      "resolved": "19.3.0",
+      "scope": "peer",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "immer",
+      "declared": ">=9.0.6",
+      "resolved": "11.2.9",
+      "scope": "peer",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "use-sync-external-store",
+      "declared": ">=1.2.0",
+      "resolved": "1.7.0",
+      "scope": "peer",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "react-dom",
+      "declared": "^19.3.1",
+      "resolved": "19.3.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "immer",
+      "declared": "^11.2.9",
+      "resolved": "11.2.9",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "@redux-devtools/extension",
+      "declared": "^4.0.0",
+      "resolved": "4.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "typescript",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "esbuild",
+      "declared": "^0.28.2",
+      "resolved": "0.28.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "jsdom",
+      "declared": "^31.0.0",
+      "resolved": "31.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "demo",
+      "name": "react",
+      "declared": "^18.2.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "demo",
+      "name": "react-dom",
+      "declared": "^18.2.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "demo",
+      "name": "three",
+      "declared": "^0.154.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "demo",
+      "name": "@react-three/fiber",
+      "declared": "^8.13.7",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "demo",
+      "name": "@react-three/drei",
+      "declared": "^9.78.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "demo",
+      "name": "@react-three/postprocessing",
+      "declared": "^2.14.13",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "demo",
+      "name": "postprocessing",
+      "declared": "^6.35.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "demo",
+      "name": "meshline",
+      "declared": "^3.1.6",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "demo",
+      "name": "prism-react-renderer",
+      "declared": "^2.0.6",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "demo",
+      "name": "vite",
+      "declared": "^4.4.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "starter",
+      "name": "react",
+      "declared": "^18.3.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/starter/package.json"
+    },
+    {
+      "unit": "starter",
+      "name": "react-dom",
+      "declared": "^18.3.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/starter/package.json"
+    },
+    {
+      "unit": "starter",
+      "name": "vite",
+      "declared": "^5.3.4",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "examples/starter/package.json"
+    },
+    {
+      "unit": "starter",
+      "name": "typescript",
+      "declared": "^5.0.0",
+      "resolved": null,
+      "scope": "dev",
       "declared_in": "examples/starter/package.json"
     }
   ],
@@ -146,6 +365,16 @@
       "name": "React",
       "unit": "zustand",
       "evidence": "package.json"
+    },
+    {
+      "name": "React",
+      "unit": "demo",
+      "evidence": "examples/demo/package.json"
+    },
+    {
+      "name": "React",
+      "unit": "starter",
+      "evidence": "examples/starter/package.json"
     }
   ],
   "services": [
@@ -161,8 +390,38 @@
     },
     {
       "name": "Tailwind Play CDN",
-      "unit": "zustand-starter",
+      "unit": "starter",
       "evidence": "examples/starter/index.html:9"
+    },
+    {
+      "name": "Github Actions",
+      "unit": "zustand",
+      "evidence": ".github/workflows/test.yml:3"
+    },
+    {
+      "name": "GitHub",
+      "unit": "zustand",
+      "evidence": ".github/workflows/publish.yml:4"
+    },
+    {
+      "name": "Github Pages",
+      "unit": "zustand",
+      "evidence": ".github/workflows/docs.yml:43"
+    },
+    {
+      "name": "pkg.pr.new",
+      "unit": "zustand",
+      "evidence": ".github/workflows/preview-release.yml:29"
+    },
+    {
+      "name": "pmndrs/docs build workflow",
+      "unit": "zustand",
+      "evidence": ".github/workflows/docs.yml:18"
+    },
+    {
+      "name": "Dependabot",
+      "unit": "zustand",
+      "evidence": ".github/dependabot.yml:1"
     }
   ],
   "needs": {
@@ -172,6 +431,11 @@
   "traps": [
     "Root pnpm lockfile has only the root importer.",
     "Both example manifests depend on published Zustand ranges, independently of the source library under test.",
-    "The documentation preview requires the separate pmndrs/docs repository."
+    "The documentation preview requires the separate pmndrs/docs repository.",
+    "pnpm-workspace.yaml holds only allowBuilds and no packages: it declares no member, and the two examples are not part of a workspace.",
+    "The root package.json is private with a scripts block; the copy script makes dist/package.json public and drops the scripts, and pnpm publish runs in dist.",
+    "The redux devDependency is imported by no source or test: @redux-devtools/extension needs it as a peer. prismjs of the demo is not imported either.",
+    "The README runs the starter with the published zustand range, not with the library built in the root.",
+    "CONTRIBUTING.md names CodeSandbox CI for the preview packages, but the workflow publishes them with pkg-pr-new."
   ]
 }
