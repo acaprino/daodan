@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63466 voci aggiunte, 16929 corrette e 4240 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63466 voci aggiunte, 16936 corrette e 4240 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -23,6 +23,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [radicale](../../examples/radicale/) | 51 | 20 | 0 | 23 → 24 | 38 → 38 | 2 → 2 | 11 → 12 | 23/12 12:33 |
 | [linkding](../../examples/linkding/) | 81 | 46 | 1 | 26 → 28 | 81 → 81 | 12 → 12 | 23 → 25 | 23/12 12:33 |
 | [huginn](../../examples/huginn/) | 487 | 29 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:33 |
+| [flutter-wonderous](../../examples/flutter-wonderous/) | 113 | 40 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 12:33 |
 | [wallabag](../../examples/wallabag/) | 287 | 98 | 22 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 12:32 |
 | [umami](../../examples/umami/) | 361 | 105 | 19 | 104 → 145 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 12:32 |
 | [rn-template-obytes](../../examples/rn-template-obytes/) | 147 | 76 | 23 | 18 → 30 | 46 → 55 | 1 → 3 | 17 → 29 | 23/12 12:32 |
@@ -217,7 +218,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [ora](../../examples/ora/) | 19 | 21 | 3 | 10 → 17 | 4 → 7 | 0 → 0 | 14 → 15 | 23/12 11:57 |
 | [leptos-start-axum](../../examples/leptos-start-axum/) | 21 | 20 | 8 | 10 → 12 | 13 → 13 | 0 → 0 | 18 → 21 | 23/12 11:57 |
 | [k9s](../../examples/k9s/) | 597 | 45 | 7 | 5 → 72 | 12 → 48 | 1 → 3 | 6 → 22 | 23/12 11:57 |
-| [flutter-wonderous](../../examples/flutter-wonderous/) | 113 | 33 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 11:57 |
 | [fastapi-forge](../../examples/fastapi-forge/) | 65 | 37 | 22 | 12 → 15 | 24 → 27 | 1 → 1 | 26 → 24 | 23/12 11:57 |
 | [customtkinter-lib](../../examples/customtkinter-lib/) | 216 | 27 | 27 | 9 → 32 | 11 → 47 | 1 → 1 | 9 → 11 | 23/12 11:57 |
 | [bubbletea-lib](../../examples/bubbletea-lib/) | 174 | 27 | 17 | 8 → 31 | 14 → 32 | 1 → 2 | 10 → 20 | 23/12 11:57 |

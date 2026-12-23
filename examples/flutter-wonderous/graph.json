@@ -331,7 +331,7 @@
       "from": "ios",
       "to": "wonders",
       "kind": "assets",
-      "at": "ios/WonderousWidget/FlutterAssets.swift:4",
+      "at": "ios/WonderousWidget/FlutterAssets.swift:18",
       "via": "the widget extension reads images from the flutter_assets folder of the app bundle"
     },
     {
@@ -668,7 +668,8 @@
         "literal": "_timelineRoute",
         "handler": "lib/ui/screens/timeline/timeline_screen.dart::TimelineScreen",
         "at": "lib/router.dart:83",
-        "kind": "client GoRoute"
+        "kind": "client GoRoute",
+        "what": "ScreenPaths.timeline always appends the type query parameter, even when empty (lib/router.dart:28). The screen parses it from queryParameters at line 54."
       },
       {
         "module": "wonders",
@@ -704,7 +705,8 @@
         "literal": "_timelineRoute",
         "handler": "lib/ui/screens/timeline/timeline_screen.dart::TimelineScreen",
         "at": "lib/router.dart:97",
-        "kind": "client GoRoute"
+        "kind": "client GoRoute",
+        "what": "ScreenPaths.timeline always appends the type query parameter, even when empty (lib/router.dart:28). The screen parses it from queryParameters at line 54."
       },
       {
         "module": "wonders",
@@ -993,7 +995,7 @@
         "label": "Search artifacts by keyword",
         "in": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart",
         "at": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:57",
-        "does": "filters bundled SearchData by whole word on title and keywords"
+        "does": "Search title or keywords with a case-insensitive regular expression using word boundaries and an optional final s. An empty query selects all entries before year filtering."
       },
       {
         "module": "wonders",
@@ -1661,7 +1663,7 @@
       "declared_in": [
         "lib/logic/native_widget_service.dart:6",
         "ios/Runner/Runner.entitlements:9",
-        "ios/WonderousWidgetExtension.entitlements:9",
+        "ios/WonderousWidgetExtension.entitlements:7",
         "ios/WonderousWidget/WonderousWidget.swift:45"
       ],
       "writes": [

@@ -65,11 +65,23 @@
     "ios/WonderousWidget",
     "ios/WonderousWidgetExtension.entitlements"
    ],
-   "what": "Native SwiftUI WidgetKit extension packaged inside the iOS app that displays artifact collection progress and the latest discovered artifact, deep-linking back into the Collection screen.",
+   "what": "SwiftUI WidgetKit extension bundled with the iOS app. It displays collection progress and the latest discovery and requests wonderous:///home/collection. Runner/Info.plist enables Flutter deep linking but does not register that custom scheme, so opening the app from this URL is unconfirmed.",
    "proof": [
     {
      "at": "ios/WonderousWidget/WonderousWidgetBundle.swift:8",
      "has": "struct WonderousWidgetBundle"
+    },
+    {
+     "at": "ios/WonderousWidget/WonderousWidgetView.swift:72",
+     "has": ".widgetURL(URL(string: \"wonderous:///home/collection\"))"
+    },
+    {
+     "at": "ios/WonderousWidget/WonderousWidget.swift:46",
+     "has": "let discoveredCount = userDefaults?.integer(forKey: \"discoveredCount\") ?? 0"
+    },
+    {
+     "at": "ios/Runner/Info.plist:5",
+     "has": "<key>FlutterDeepLinkingEnabled</key>"
     }
    ]
   },
@@ -342,7 +354,7 @@
     "lib/logic/collectibles_logic.dart",
     "lib/logic/native_widget_service.dart"
    ],
-   "what": "Manages collectible discovery, exploration, and reset states, persists them to SharedPreferences, and on iOS syncs counts, metadata, and thumbnail bytes to the App Group widget store.",
+   "what": "Persist collectible states in SharedPreferences. On iOS, send discovered plus explored counts and, on discovery, metadata and a Base64-encoded thumbnail string to the App Group store.",
    "proof": [
     {
      "at": "lib/logic/collectibles_logic.dart:37",
@@ -351,6 +363,18 @@
     {
      "at": "lib/logic/native_widget_service.dart:24",
      "has": "Future<bool?> markDirty()"
+    },
+    {
+     "at": "lib/logic/collectibles_logic.dart:58",
+     "has": "final foundCount = discoveredCount + exploredCount;"
+    },
+    {
+     "at": "lib/logic/collectibles_logic.dart:120",
+     "has": "imageBase64 = base64Encode(bytes);"
+    },
+    {
+     "at": "lib/logic/collectibles_logic.dart:123",
+     "has": "await _nativeWidget.save<String>('lastDiscoveredImageData', imageBase64);"
     }
    ]
   },
@@ -362,7 +386,7 @@
     "lib/ui/common/controls/app_image.dart",
     "lib/logic/common/retry_image.dart"
    ],
-   "what": "Shared image widget that loads remote pictures with up to four retries at growing intervals and shows a placeholder icon when they all fail.",
+   "what": "Shared image widget with up to four retries by default. Delays start at 250 ms and double. After failure it shows a placeholder icon unless the smallest available dimension is below 16, in which case it returns an empty box.",
    "proof": [
     {
      "at": "lib/ui/common/controls/app_image.dart:90",
@@ -371,6 +395,22 @@
     {
      "at": "lib/logic/common/retry_image.dart:67",
      "has": "count > maxRetries"
+    },
+    {
+     "at": "lib/logic/common/retry_image.dart:13",
+     "has": "const RetryImage(this.imageProvider, {this.scale = 1.0, this.maxRetries = 4});"
+    },
+    {
+     "at": "lib/logic/common/retry_image.dart:58",
+     "has": "Duration duration = const Duration(milliseconds: 250);"
+    },
+    {
+     "at": "lib/logic/common/retry_image.dart:72",
+     "has": "duration *= 2;"
+    },
+    {
+     "at": "lib/ui/common/controls/app_image.dart:77",
+     "has": "if (size < 16) return SizedBox();"
     }
    ]
   },
@@ -1271,7 +1311,15 @@
     {
      "from": "App Bootstrap and Router",
      "to": "App Bootstrap and Router",
-     "data": "deep link kept while bootstrap runs, then used as the first route",
+     "kind": "trasforma",
+     "cite": "lib/main.dart:29",
+     "has": "await appLogic.bootstrap();",
+     "data": "Bootstrap after runApp."
+    },
+    {
+     "from": "App Bootstrap and Router",
+     "to": "App Bootstrap and Router",
+     "data": "Remember the first non-splash URI while bootstrapping. Use it on startup only if onboarding is complete.",
      "kind": "trasforma",
      "cite": "lib/router.dart:171",
      "has": "_initialDeeplink ??= state.uri.toString()"
@@ -1319,7 +1367,7 @@
     {
      "from": "App Bootstrap and Router",
      "to": "Catalog and Localization Logic",
-     "data": "locale load and wonder/timeline initialization",
+     "data": "Load the locale resources.",
      "kind": "chiama",
      "cite": "lib/logic/app_logic.dart:72",
      "has": "await localeLogic.load()"
@@ -1335,18 +1383,42 @@
     {
      "from": "Settings Controller",
      "to": "App Settings",
-     "data": "language code found at the first launch",
+     "data": "Store the resolved language when its setting changes, using the throttled save path.",
      "kind": "scrive",
      "cite": "lib/logic/common/json_prefs_file.dart:17",
      "has": "setString(name, jsonEncode(data))"
     },
     {
      "from": "App Bootstrap and Router",
+     "to": "Catalog and Localization Logic",
+     "kind": "chiama",
+     "cite": "lib/logic/app_logic.dart:75",
+     "has": "wondersLogic.init();",
+     "data": "Initialize wonder data."
+    },
+    {
+     "from": "App Bootstrap and Router",
+     "to": "Catalog and Localization Logic",
+     "kind": "chiama",
+     "cite": "lib/logic/app_logic.dart:78",
+     "has": "timelineLogic.init();",
+     "data": "Initialize timeline data."
+    },
+    {
+     "from": "App Bootstrap and Router",
      "to": "Collectibles and Widget Sync",
-     "data": "widget setup and collectible state load",
+     "data": "Initiate widget setup, supported on iOS.",
      "kind": "chiama",
      "cite": "lib/logic/app_logic.dart:81",
      "has": "collectiblesLogic.init()"
+    },
+    {
+     "from": "App Bootstrap and Router",
+     "to": "Collectibles and Widget Sync",
+     "kind": "chiama",
+     "cite": "lib/logic/app_logic.dart:82",
+     "has": "await collectiblesLogic.load();",
+     "data": "Load persisted collectible states."
     },
     {
      "from": "Collectible Progress",
@@ -1358,11 +1430,35 @@
     },
     {
      "from": "Collectibles and Widget Sync",
+     "to": "Collectibles and Widget Sync",
+     "kind": "trasforma",
+     "cite": "lib/logic/collectibles_logic.dart:134",
+     "has": "statesById.value = states;",
+     "data": "Assign the reconstructed state map to the notifier."
+    },
+    {
+     "from": "Collectibles and Widget Sync",
+     "to": "Collectibles and Widget Sync",
+     "kind": "trasforma",
+     "cite": "lib/logic/collectibles_logic.dart:58",
+     "has": "final foundCount = discoveredCount + exploredCount;",
+     "data": "Compute found count from discovered and explored items."
+    },
+    {
+     "from": "Collectibles and Widget Sync",
      "to": "Home Widget Snapshot",
-     "data": "discovered count recomputed after the load (iOS)",
+     "data": "On iOS save the found count as discoveredCount.",
      "kind": "scrive",
-     "cite": "lib/logic/native_widget_service.dart:18",
-     "has": "HomeWidget.saveWidgetData<T>(s, value)"
+     "cite": "lib/logic/collectibles_logic.dart:59",
+     "has": "_nativeWidget.save<int>('discoveredCount', foundCount).then((value) {"
+    },
+    {
+     "from": "Collectibles and Widget Sync",
+     "to": "Collectibles and Widget Sync",
+     "kind": "trasforma",
+     "cite": "lib/logic/collectibles_logic.dart:60",
+     "has": "_nativeWidget.markDirty();",
+     "data": "Request a refresh when the count save completes."
     },
     {
      "from": "Collectibles and Widget Sync",
@@ -1371,6 +1467,14 @@
      "kind": "attiva",
      "cite": "lib/logic/native_widget_service.dart:26",
      "has": "HomeWidget.updateWidget(iOSName: _iosAppName)"
+    },
+    {
+     "from": "App Bootstrap and Router",
+     "to": "App Bootstrap and Router",
+     "kind": "trasforma",
+     "cite": "lib/logic/app_logic.dart:91",
+     "has": "bool showIntro = settingsLogic.hasCompletedOnboarding.value == false;",
+     "data": "Show the introduction while hasCompletedOnboarding is false."
     },
     {
      "from": "App Bootstrap and Router",
@@ -1400,17 +1504,17 @@
     {
      "node": "Welcome",
      "kind": "shown value",
-     "what": "onboarding carousel shown on first run"
+     "what": "Show the introduction whenever onboarding is incomplete."
     },
     {
      "node": "Wonders Home",
      "kind": "shown value",
-     "what": "home showcase or initial deep-link route opened on subsequent runs"
+     "what": "With completed onboarding open the saved deep link or fall back to home."
     },
     {
      "node": "App Settings",
      "kind": "state change",
-     "what": "currentLocale saved in settings.dat"
+     "what": "Changes to the resolved locale schedule an update of settings.dat."
     }
    ]
   },
@@ -1858,10 +1962,18 @@
     {
      "from": "Artifact Carousel",
      "to": "www.wonderous.info",
-     "data": "highlight artifact image requests",
+     "data": "Request the background image when a URL is provided.",
      "kind": "chiama",
-     "cite": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:89",
-     "has": "_artifacts[value].imageUrl"
+     "cite": "lib/ui/screens/artifact/artifact_carousel/widgets/_blurred_image_bg.dart:11",
+     "has": "image: url == null ? null : NetworkImage(url!),"
+    },
+    {
+     "from": "Artifact Carousel",
+     "to": "www.wonderous.info",
+     "kind": "chiama",
+     "cite": "lib/ui/screens/artifact/artifact_carousel/widgets/_collapsing_carousel_item.dart:94",
+     "has": "child: AppImage(image: NetworkImage(data.imageUrlSmall), fit: BoxFit.cover, scale: 0.5),",
+     "data": "Request the small highlight thumbnail for the card."
     },
     {
      "from": "User",
@@ -1873,11 +1985,27 @@
     },
     {
      "from": "Artifact Carousel",
+     "to": "Artifact Carousel",
+     "kind": "trasforma",
+     "cite": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:47",
+     "has": "if (delta == 0) {",
+     "data": "Open details only if the selected card is the current one."
+    },
+    {
+     "from": "Artifact Carousel",
      "to": "Artifact Details",
-     "data": "selected highlight artifact ID",
+     "data": "Navigate to details for the current highlight by its artifact ID.",
      "kind": "chiama",
      "cite": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:49",
      "has": "ScreenPaths.artifact(data.artifactId)"
+    },
+    {
+     "from": "Artifact Carousel",
+     "to": "Artifact Carousel",
+     "kind": "trasforma",
+     "cite": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:51",
+     "has": "_pageController?.animateToPage(",
+     "data": "On a side-card tap, animate the carousel to that page instead."
     }
    ],
    "entries": [
@@ -1896,7 +2024,7 @@
     {
      "node": "Artifact Details",
      "kind": "shown value",
-     "what": "details of the tapped artifact"
+     "what": "Tapping the current card opens details. A side card first moves the carousel."
     }
    ]
   },
@@ -1952,18 +2080,34 @@
     {
      "from": "User",
      "to": "Artifact Search",
-     "data": "keyword and range of years",
+     "data": "Submit a keyword query.",
      "kind": "attiva",
      "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:110",
      "has": "onSubmit: _handleSearchSubmitted"
     },
     {
+     "from": "User",
+     "to": "Artifact Search",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:144",
+     "has": "onChanged: _handleTimelineChanged,",
+     "data": "Change the timeline selection to update the year range."
+    },
+    {
      "from": "Artifact Search",
      "to": "Artifact Search",
-     "data": "whole-word match on title and keywords, then filter by year",
+     "data": "Match title or keywords case-insensitively with word boundaries and optional plural s. Use all records for an empty query.",
      "kind": "trasforma",
      "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:81",
      "has": "o.title.contains(q) || o.keywords.contains(q)"
+    },
+    {
+     "from": "Artifact Search",
+     "to": "Artifact Search",
+     "kind": "trasforma",
+     "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:88",
+     "has": "_filteredResults = _searchResults.where((o) => o.year >= _startYear && o.year <= _endYear).toLis",
+     "data": "Keep results between the start and end years, inclusively."
     },
     {
      "from": "Artifact Search",
@@ -1975,11 +2119,27 @@
     },
     {
      "from": "Artifact Search",
+     "to": "Artifact Search",
+     "kind": "trasforma",
+     "cite": "lib/ui/screens/artifact/artifact_search/widgets/_results_grid.dart:63",
+     "has": "if (localeLogic.isEnglish || value) return SizedBox();",
+     "data": "Hide the message if already dismissed or using English."
+    },
+    {
+     "from": "Artifact Search",
      "to": "Settings Controller",
-     "data": "message on English-only results dismissed",
+     "data": "Dismiss the message shown only for non-English locales when not already dismissed.",
      "kind": "chiama",
      "cite": "lib/ui/screens/artifact/artifact_search/widgets/_results_grid.dart:65",
      "has": "settingsLogic.hasDismissedSearchMessage.value = true"
+    },
+    {
+     "from": "Settings Controller",
+     "to": "Settings Controller",
+     "kind": "trasforma",
+     "cite": "lib/logic/common/save_load_mixin.dart:27",
+     "has": "Future<void> scheduleSave() async => _throttle.call(save);",
+     "data": "Schedule throttled persistence of changed settings."
     },
     {
      "from": "Settings Controller",
@@ -2000,7 +2160,15 @@
     {
      "from": "Artifact Search",
      "to": "User",
-     "data": "number of results and grid of thumbnails, or a no-results view",
+     "kind": "trasferisce",
+     "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:171",
+     "has": "$strings.artifactsSearchLabelFound(_searchResults.length, _filteredResults.length),",
+     "data": "When there are keyword matches, show total and filtered result counts."
+    },
+    {
+     "from": "Artifact Search",
+     "to": "User",
+     "data": "Show the filtered thumbnail grid or its empty view.",
      "kind": "trasferisce",
      "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:119",
      "has": "_filteredResults.isEmpty"
@@ -3208,10 +3376,18 @@
     {
      "from": "Wonderous App",
      "to": "Google Maven",
-     "data": "Android Gradle plugin and Android libraries",
+     "data": "Look up Android libraries in the project repositories.",
      "kind": "chiama",
      "cite": "android/build.gradle.kts:3",
      "has": "google()"
+    },
+    {
+     "from": "Wonderous App",
+     "to": "Google Maven",
+     "kind": "chiama",
+     "cite": "android/settings.gradle.kts:13",
+     "has": "google()",
+     "data": "Use Google Maven in plugin management to resolve the Android plugin."
     },
     {
      "from": "Wonderous App",
@@ -3247,8 +3423,16 @@
     },
     {
      "from": "Wonderous App",
+     "to": "Wonderous App",
+     "kind": "trasforma",
+     "cite": "ios/Runner.xcodeproj/project.pbxproj:56",
+     "has": "297F6FD72AD06E0F00FF159E /* WonderousWidgetExtension.appex in Embed Foundation Extensions */,",
+     "data": "Bundle the widget extension in the Runner app independently of widget activation."
+    },
+    {
+     "from": "Wonderous App",
      "to": "iPhone or iPad",
-     "data": "app with its widget extension installed and started on the device",
+     "data": "Install and launch the iOS app with its bundled widget extension.",
      "kind": "trasferisce",
      "cite": "README.md:33",
      "has": "flutter run -d ios"
@@ -3292,15 +3476,47 @@
     {
      "from": "Maintainer",
      "to": "Github Actions",
-     "data": "manual workflow_dispatch trigger with optional wasm flag",
+     "data": "Dispatch staging with an optional wasm flag, true by default.",
      "kind": "attiva",
      "cite": ".github/workflows/build_and_deploy_web_staging.yml:4",
      "has": "workflow_dispatch"
     },
     {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "cite": ".github/workflows/build_and_deploy_web_production.yml:4",
+     "has": "workflow_dispatch:",
+     "data": "Alternatively dispatch production, which uses the default wasm build."
+    },
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "cite": ".github/workflows/build_web.yml:4",
+     "has": "workflow_dispatch:",
+     "data": "A direct manual build produces an artifact only."
+    },
+    {
      "from": "Github Actions",
      "to": "Web deployment workflows",
-     "data": "reusable build_web.yml and deploy jobs on ubuntu-latest",
+     "kind": "chiama",
+     "cite": ".github/workflows/build_and_deploy_web_staging.yml:17",
+     "has": "uses: ./.github/workflows/build_web.yml",
+     "data": "Staging calls the reusable build workflow."
+    },
+    {
+     "from": "Web deployment workflows",
+     "to": "Web deployment workflows",
+     "kind": "trasforma",
+     "cite": ".github/workflows/build_and_deploy_web_staging.yml:19",
+     "has": "wasm: ${{ inputs.wasm }}",
+     "data": "Forward the staging wasm selection."
+    },
+    {
+     "from": "Github Actions",
+     "to": "Web deployment workflows",
+     "data": "Production calls the same build with its default inputs.",
      "kind": "chiama",
      "cite": ".github/workflows/build_and_deploy_web_production.yml:11",
      "has": "uses: ./.github/workflows/build_web.yml"
@@ -3324,10 +3540,18 @@
     {
      "from": "Web deployment workflows",
      "to": "Web deployment workflows",
-     "data": "Flutter sources compiled to build/web, with or without WASM",
+     "data": "Compile build/web with WebAssembly when wasm is true.",
      "kind": "trasforma",
      "cite": ".github/workflows/build_web.yml:41",
      "has": "flutter build web --wasm"
+    },
+    {
+     "from": "Web deployment workflows",
+     "to": "Web deployment workflows",
+     "kind": "trasforma",
+     "cite": ".github/workflows/build_web.yml:45",
+     "has": "run: flutter build web --no-wasm-dry-run",
+     "data": "For wasm=false compile the JavaScript variant without a WebAssembly dry run."
     },
     {
      "from": "Web deployment workflows",
@@ -3340,15 +3564,47 @@
     {
      "from": "Github Actions",
      "to": "Web deployment workflows",
-     "data": "web-build artifact taken by the deploy job",
+     "kind": "legge",
+     "cite": ".github/workflows/build_and_deploy_web_staging.yml:27",
+     "has": "uses: actions/download-artifact@v4",
+     "data": "In the staging deployment, download web-build."
+    },
+    {
+     "from": "Web deployment workflows",
+     "to": "Web deployment workflows",
+     "kind": "trasforma",
+     "cite": ".github/workflows/build_and_deploy_web_staging.yml:33",
+     "has": "run: sed -i 's|<base href=\"/\">|<base href=\"/${{ env.BASE_HREF }}/\">|g' build/web/index.html",
+     "data": "Rewrite the base href to /web/ in staging."
+    },
+    {
+     "from": "Web deployment workflows",
+     "to": "SFTP web host",
+     "kind": "scrive",
+     "cite": ".github/workflows/build_and_deploy_web_staging.yml:36",
+     "has": "uses: wlixcc/SFTP-Deploy-Action@v1.2.4",
+     "data": "Upload staging files to staging.wonderous.app/web via SFTP."
+    },
+    {
+     "from": "Github Actions",
+     "to": "Web deployment workflows",
+     "data": "For production download web-build.",
      "kind": "legge",
      "cite": ".github/workflows/build_and_deploy_web_production.yml:19",
      "has": "actions/download-artifact@v4"
     },
     {
      "from": "Web deployment workflows",
+     "to": "Web deployment workflows",
+     "kind": "trasforma",
+     "cite": ".github/workflows/build_and_deploy_web_production.yml:25",
+     "has": "run: sed -i 's|<base href=\"/\">|<base href=\"/${{ env.BASE_HREF }}/\">|g' build/web/index.html",
+     "data": "Rewrite the base href to /web/ for production."
+    },
+    {
+     "from": "Web deployment workflows",
      "to": "SFTP web host",
-     "data": "compiled build/web bundle with rewritten /web/ base href uploaded over SFTP",
+     "data": "Upload production files to wonderous.app/web via SFTP.",
      "kind": "scrive",
      "cite": ".github/workflows/build_and_deploy_web_production.yml:28",
      "has": "wlixcc/SFTP-Deploy-Action@v1.2.4"
@@ -3365,7 +3621,7 @@
     {
      "node": "SFTP web host",
      "kind": "state change",
-     "what": "staging.wonderous.app/web or wonderous.app/web updated with built Flutter Web assets"
+     "what": "Only deployment workflows send the build to their selected host directory. The standalone build stops at artifact upload."
     }
    ]
   },
@@ -3384,26 +3640,82 @@
     {
      "from": "Maintainer",
      "to": "Developer content tools",
-     "data": "artifact IDs typed in a helper page",
+     "data": "Enter artifact IDs for CollectibleData.",
      "kind": "attiva",
      "cite": "tools/CollectibleData_helper.html:13",
      "has": "<textarea id=\"input\""
     },
     {
+     "from": "Maintainer",
+     "to": "Developer content tools",
+     "kind": "attiva",
+     "cite": "tools/CollectibleData_helper.html:55",
+     "has": "<input type=\"button\" onclick=\"run();\" value=\"RUN\">",
+     "data": "Click RUN in the collectible helper."
+    },
+    {
      "from": "Developer content tools",
      "to": "The Metropolitan Museum of Art Collection API",
-     "data": "one object request per ID",
+     "data": "Fetch each collectible object by ID.",
      "kind": "chiama",
      "cite": "tools/CollectibleData_helper.html:98",
      "has": "collectionapi.metmuseum.org/public/collection/v1/objects/${id}"
     },
     {
+     "from": "The Metropolitan Museum of Art Collection API",
+     "to": "Developer content tools",
+     "kind": "trasferisce",
+     "cite": "tools/CollectibleData_helper.html:103",
+     "has": "response.json().then(data => parseArtifactData(data));",
+     "data": "Parse the JSON object response for the collectible."
+    },
+    {
      "from": "Developer content tools",
      "to": "Maintainer",
-     "data": "Dart entries to copy into the catalog",
+     "data": "Display generated collectible entries for copying.",
      "kind": "trasferisce",
      "cite": "tools/CollectibleData_helper.html:135",
      "has": "output.value = str"
+    },
+    {
+     "from": "Maintainer",
+     "to": "Developer content tools",
+     "kind": "attiva",
+     "cite": "tools/HighlightsData_helper.html:13",
+     "has": "<textarea id=\"input\" rows=\"15\" cols=\"80\">",
+     "data": "Alternatively supply artifact IDs in the highlights helper."
+    },
+    {
+     "from": "Maintainer",
+     "to": "Developer content tools",
+     "kind": "attiva",
+     "cite": "tools/HighlightsData_helper.html:77",
+     "has": "<input type=\"button\" onclick=\"run();\" value=\"RUN\">",
+     "data": "Click RUN in that helper."
+    },
+    {
+     "from": "Developer content tools",
+     "to": "The Metropolitan Museum of Art Collection API",
+     "kind": "chiama",
+     "cite": "tools/HighlightsData_helper.html:119",
+     "has": "fetch(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${id}`)",
+     "data": "Fetch each highlighted object by ID."
+    },
+    {
+     "from": "The Metropolitan Museum of Art Collection API",
+     "to": "Developer content tools",
+     "kind": "trasferisce",
+     "cite": "tools/HighlightsData_helper.html:124",
+     "has": "response.json().then(data => parseArtifactData(data));",
+     "data": "Parse the JSON response for the highlighted object."
+    },
+    {
+     "from": "Developer content tools",
+     "to": "Maintainer",
+     "kind": "trasferisce",
+     "cite": "tools/HighlightsData_helper.html:157",
+     "has": "output.value = str;",
+     "data": "Display generated highlights code for copying."
     }
    ],
    "entries": [

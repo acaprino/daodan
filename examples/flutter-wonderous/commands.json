@@ -164,7 +164,7 @@
           }
         ]
       },
-      "what": "Writes the launcher icons of the web, Android, iOS and macOS apps from the marketing picture.",
+      "what": "Generate Android, iOS and macOS launcher icons from the 1024 marketing image. The web icon and favicon use the 512 override at pubspec.yaml:69–70.",
       "note": "The section flutter_icons of pubspec.yaml:78 belongs to another package that is not a dependency; this command does not read it.",
       "in_daodan": "not measured"
     },
@@ -636,12 +636,12 @@
             "at": "pubspec.yaml:8"
           },
           {
-            "name": "Android SDK and emulator or device",
+            "name": "Android SDK and selected Android device",
             "at": "android/app/build.gradle.kts:13"
           }
         ]
       },
-      "what": "Builds the release variant of the Android app, signed with the debug key, and runs it on a device.",
+      "what": "With an Android device selected, build and run the release variant signed with the debug key (android/app/build.gradle.kts:36). The command itself does not select Android.",
       "targets": [
         ":app"
       ],
@@ -688,7 +688,7 @@
           }
         ]
       },
-      "what": "Builds and launches Wonderous and its embedded WonderousWidgetExtension on an iOS simulator or device.",
+      "what": "Build and launch the iOS app with the WidgetKit extension embedded in its bundle. The command does not separately start the widget.",
       "in_daodan": "not measured",
       "targets": [
         "ios"
@@ -922,16 +922,6 @@
         {
           "root": ".",
           "argv": [
-            "flutter",
-            "build",
-            "web",
-            "--wasm"
-          ],
-          "declared_in": ".github/workflows/build_web.yml:41"
-        },
-        {
-          "root": ".",
-          "argv": [
             "sed",
             "-i",
             "s|<base href=\"/\">|<base href=\"/${{ env.BASE_HREF }}/\">|g",
@@ -964,7 +954,8 @@
           }
         ]
       },
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The deploy job downloads web-build first (build_and_deploy_web_staging.yml:27). The reusable build receives the wasm input and runs either flutter build web --wasm or flutter build web --no-wasm-dry-run (build_web.yml:41,45)."
     },
     {
       "unit": "wonders",
@@ -1473,7 +1464,7 @@
       "class": "no_tests",
       "unit": ":app",
       "what": "No Android instrumented or JVM unit tests exist in :app",
-      "why": "android/app/src/ contains only main, debug, and profile manifests and MainActivity.kt."
+      "why": "android/app/src includes main Kotlin code, resources and manifests for main, debug and profile. There are no test or androidTest source sets."
     },
     {
       "class": "no_tests",
