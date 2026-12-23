@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 161 · aggiornato il 23/12/2026 alle 12:04, ora italiana
+**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 162 · aggiornato il 23/12/2026 alle 12:04, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -21,6 +21,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [listmonk](../../examples/listmonk/) | 66 | 8 | 1 | 28 → 28 | 44 → 51 | 12 → 12 | 30 → 30 | 23/12 12:04 |
+| [ilspy](../../examples/ilspy/) | 510 | 79 | 18 | 8 → 65 | 61 → 109 | 3 → 3 | 8 → 18 | 23/12 12:04 |
 | [htop](../../examples/htop/) | 185 | 67 | 14 | 14 → 41 | 37 → 74 | 2 → 2 | 14 → 15 | 23/12 12:04 |
 | [halloy](../../examples/halloy/) | 26 | 2 | 0 | 23 → 23 | 38 → 38 | 6 → 6 | 16 → 16 | 23/12 12:04 |
 | [gin-vue-admin](../../examples/gin-vue-admin/) | 71 | 8 | 2 | 67 → 67 | 64 → 66 | 7 → 7 | 47 → 46 | 23/12 12:04 |
@@ -233,7 +234,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [opengist](../../examples/opengist/) | 165 | 74 | 13 | 89 → 96 | 60 → 74 | 3 → 5 | 46 → 45 | 23/12 11:46 |
 | [nestjs-boilerplate](../../examples/nestjs-boilerplate/) | 65 | 17 | 3 | 44 → 48 | 79 → 93 | 1 → 1 | 52 → 53 | 23/12 11:46 |
 | [kotaemon](../../examples/kotaemon/) | 586 | 42 | 11 | 4 → 46 | 18 → 81 | 2 → 5 | 6 → 24 | 23/12 11:46 |
-| [ilspy](../../examples/ilspy/) | 510 | 79 | 18 | 8 → 65 | 61 → 109 | 3 → 3 | 8 → 18 | 23/12 11:46 |
 | [hoppscotch](../../examples/hoppscotch/) | 861 | 271 | 72 | 52 → 72 | 177 → 227 | 4 → 12 | 87 → 94 | 23/12 11:46 |
 | [gui-for-singbox](../../examples/gui-for-singbox/) | 325 | 35 | 13 | 6 → 55 | 15 → 23 | 2 → 3 | 8 → 20 | 23/12 11:46 |
 | [glow](../../examples/glow/) | 219 | 42 | 7 | 6 → 32 | 13 → 36 | 1 → 1 | 5 → 12 | 23/12 11:46 |
