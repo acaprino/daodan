@@ -6699,8 +6699,11 @@
       ],
       "read_in": [
         "crates-tauri/yaak-proxy-helper/src/lib.rs:32",
-        ".github/workflows/release-app.yml:428",
-        "scripts/bundle-proxy.mjs:45"
+        "scripts/bundle-proxy.mjs:45",
+        ".github/workflows/release-app.yml:426",
+        "scripts/bundle-proxy.mjs:46",
+        "scripts/bundle-proxy.mjs:57",
+        "scripts/bundle-proxy.mjs:65"
       ],
       "required": false,
       "default_in": "crates-tauri/yaak-proxy-helper/src/lib.rs:34",
