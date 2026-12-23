@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63384 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63385 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [netnewswire](../../examples/netnewswire/) | 265 | 103 | 43 | 22 → 51 | 34 → 45 | 0 → 5 | 17 → 28 | 23/12 12:21 |
 | [mealie](../../examples/mealie/) | 379 | 107 | 14 | 126 → 152 | 71 → 108 | 5 → 10 | 39 → 46 | 23/12 12:21 |
 | [linkding](../../examples/linkding/) | 81 | 32 | 1 | 26 → 28 | 81 → 81 | 12 → 12 | 23 → 25 | 23/12 12:21 |
 | [koel](../../examples/koel/) | 478 | 75 | 9 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:21 |
@@ -54,7 +55,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [opengist](../../examples/opengist/) | 165 | 76 | 13 | 89 → 96 | 60 → 74 | 3 → 5 | 46 → 45 | 23/12 12:14 |
 | [openbudgeteer](../../examples/openbudgeteer/) | 60 | 83 | 18 | 67 → 70 | 31 → 35 | 5 → 5 | 46 → 44 | 23/12 12:14 |
 | [notepad-next](../../examples/notepad-next/) | 125 | 51 | 11 | 20 → 51 | 26 → 45 | 6 → 11 | 26 → 33 | 23/12 12:14 |
-| [netnewswire](../../examples/netnewswire/) | 264 | 103 | 43 | 22 → 51 | 34 → 45 | 0 → 5 | 17 → 27 | 23/12 12:14 |
 | [nestjs-boilerplate](../../examples/nestjs-boilerplate/) | 65 | 20 | 3 | 44 → 48 | 79 → 93 | 1 → 1 | 52 → 53 | 23/12 12:13 |
 | [navidrome](../../examples/navidrome/) | 997 | 157 | 21 | 29 → 111 | 87 → 152 | 2 → 6 | 24 → 34 | 23/12 12:13 |
 | [microbin](../../examples/microbin/) | 62 | 87 | 6 | 26 → 31 | 13 → 18 | 2 → 2 | 22 → 33 | 23/12 12:13 |

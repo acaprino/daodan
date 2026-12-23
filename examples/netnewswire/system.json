@@ -8085,6 +8085,10 @@
     {
       "what": "How the appcast files of Appcasts/ reach https://ranchero.com/downloads/ is not known",
       "why": "The checklist only says to upload the appcast. The server and the way of copying the file are not in the repository."
+    },
+    {
+      "what": "SQLite as an independent flow step",
+      "why": "SQLite is a host for 6 node(s) through the on field, including Account articles database, Sync status queue database, Account and feed settings database. The flows already refer to the hosted nodes. A second call to the host itself is not established by Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:460."
     }
   ]
 }
