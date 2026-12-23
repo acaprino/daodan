@@ -91,7 +91,8 @@
         "customtkinter/windows/ctk_toplevel.py::CTkToplevel",
         "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py::CTkBaseClass",
         "customtkinter/windows/widgets/core_rendering/ctk_canvas.py::CTkCanvas",
-        "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py::DropdownMenu"
+        "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py::DropdownMenu",
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py"
       ],
       "note": "Windows, canvases, menus and input events, reached through tkinter and Tk."
     },
