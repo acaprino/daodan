@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16579 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16581 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 72 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 12:13 |
 | [iced-lib](../../examples/iced-lib/) | 328 | 192 | 11 | 4 → 46 | 27 → 67 | 1 → 1 | 5 → 20 | 23/12 12:13 |
 | [hexpm](../../examples/hexpm/) | 552 | 137 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 12:13 |
 | [voting-app](../../examples/voting-app/) | 16 | 2 | 3 | 16 → 16 | 27 → 30 | 0 → 5 | 51 → 51 | 23/12 12:12 |
@@ -213,7 +214,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [codex-monitor](../../examples/codex-monitor/) | 482 | 330 | 281 | 31 → 58 | 40 → 56 | 1 → 2 | 17 → 29 | 23/12 11:54 |
 | [lazydocker](../../examples/lazydocker/) | 369 | 46 | 8 | 5 → 56 | 10 → 48 | 1 → 2 | 5 → 19 | 23/12 11:53 |
 | [kdash](../../examples/kdash/) | 319 | 94 | 9 | 27 → 48 | 33 → 93 | 5 → 19 | 11 → 12 | 23/12 11:53 |
-| [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 70 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 11:52 |
 | [teslamate](../../examples/teslamate/) | 316 | 112 | 20 | 18 → 34 | 60 → 69 | 3 → 4 | 30 → 34 | 23/12 11:50 |
 | [responsively-app](../../examples/responsively-app/) | 435 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 11:50 |
 | [qwik-city-movies](../../examples/qwik-city-movies/) | 18 | 27 | 9 | 12 → 16 | 12 → 13 | 1 → 2 | 29 → 30 | 23/12 11:50 |

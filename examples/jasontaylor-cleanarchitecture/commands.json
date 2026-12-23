@@ -3014,7 +3014,6 @@
         "user": "administrator@localhost"
       },
       "needed_for": [
-        "tests of Web.AcceptanceTests",
         "Display of the todo lists",
         "Creation of a todo list",
         "Update of a todo list",
@@ -3026,7 +3025,8 @@
         "Display of the weather forecast",
         "Logout of a user"
       ],
-      "what": "The seeded administrator signs in to the Angular client; the account is created at every start in Development."
+      "what": "The seeded administrator signs in to the Angular client; the account is created at every start in Development.",
+      "note": "Command context · tests of Web.AcceptanceTests."
     },
     {
       "interface": "Log in (Angular)",
@@ -3060,7 +3060,6 @@
         "user": "administrator@localhost"
       },
       "needed_for": [
-        "tests of Clean.Architecture.Solution.Template",
         "Display of the todo lists",
         "Creation of a todo list",
         "Update of a todo list",
@@ -3072,7 +3071,8 @@
         "Display of the weather forecast",
         "Logout of a user"
       ],
-      "what": "The seeded administrator signs in to the React client."
+      "what": "The seeded administrator signs in to the React client.",
+      "note": "Command context · tests of Clean.Architecture.Solution.Template."
     },
     {
       "interface": "Log in (React)",
