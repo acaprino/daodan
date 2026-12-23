@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 189 di 238** · in corso 49 · da iniziare 0 · terzo passaggio fatto su 63 · aggiornato il 23/12/2026 alle 11:54, ora italiana
+**Chiusi 189 di 238** · in corso 49 · da iniziare 0 · terzo passaggio fatto su 64 · aggiornato il 23/12/2026 alle 11:54, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,13 +15,14 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 55532 voci aggiunte, 15394 corrette e 4012 rimosse. Una voce sostituita con una più precisa conta
+In tutto 55537 voci aggiunte, 15394 corrette e 4012 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [tududi](../../examples/tududi/) | 1163 | 294 | 18 | 40 → 78 | 53 → 77 | 2 → 10 | 29 → 29 | 23/12 11:54 |
 | [pyfa](../../examples/pyfa/) | 287 | 56 | 15 | 8 → 55 | 18 → 42 | 2 → 2 | 4 → 12 | 23/12 11:54 |
+| [mall](../../examples/mall/) | 168 | 59 | 9 | 73 → 120 | 36 → 48 | 0 → 0 | 56 → 66 | 23/12 11:54 |
 | [localsend](../../examples/localsend/) | 201 | 33 | 28 | 54 → 74 | 102 → 137 | 17 → 20 | 66 → 68 | 23/12 11:54 |
 | [iced-lib](../../examples/iced-lib/) | 328 | 192 | 11 | 4 → 46 | 27 → 67 | 1 → 1 | 5 → 20 | 23/12 11:54 |
 | [codex-monitor](../../examples/codex-monitor/) | 482 | 330 | 281 | 31 → 58 | 40 → 56 | 1 → 2 | 17 → 29 | 23/12 11:54 |
@@ -203,7 +204,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [lobsters](../../examples/lobsters/) | 227 | 82 | 14 | 97 → 126 | 34 → 63 | 1 → 6 | 46 → 46 | 23/12 08:57 |
 | [ink-lib](../../examples/ink-lib/) | 250 | 32 | 4 | 6 → 21 | 8 → 15 | 0 → 0 | 5 → 11 | 23/12 08:57 |
 | [eartrumpet](../../examples/eartrumpet/) | 253 | 35 | 11 | 6 → 46 | 12 → 33 | 1 → 3 | 7 → 21 | 23/12 08:57 |
-| [mall](../../examples/mall/) | 163 | 59 | 9 | 73 → 120 | 36 → 48 | 0 → 0 | 56 → 66 | 23/12 08:56 |
 | [locust](../../examples/locust/) | 350 | 57 | 22 | 21 → 43 | 61 → 139 | 3 → 11 | 14 → 18 | 23/12 08:56 |
 | [lapce](../../examples/lapce/) | 167 | 82 | 12 | 22 → 32 | 52 → 89 | 1 → 2 | 18 → 18 | 23/12 08:56 |
 | [devtoys](../../examples/devtoys/) | 131 | 65 | 17 | 19 → 38 | 40 → 61 | 0 → 1 | 19 → 28 | 23/12 08:56 |

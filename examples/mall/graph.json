@@ -4710,6 +4710,56 @@
       "reads": [
         "mall-mbg/src/main/resources/generatorConfig.xml:33"
       ]
+    },
+    {
+      "key": "LOG_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ]
+    },
+    {
+      "key": "LOG_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ]
+    },
+    {
+      "key": "LOG_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ]
+    },
+    {
+      "key": "LOG_FILE_MAX_SIZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "mall-common/src/main/resources/logback-spring.xml:35"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:35"
+      ]
+    },
+    {
+      "key": "LOG_FILE_MAX_HISTORY",
+      "kind": "environment variable",
+      "declared_in": [
+        "mall-common/src/main/resources/logback-spring.xml:37"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:37"
+      ]
     }
   ],
   "gaps": [
