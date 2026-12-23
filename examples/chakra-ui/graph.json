@@ -2277,7 +2277,8 @@
         "packages/cli/src/utils/schema.ts:34"
       ],
       "reads": [
-        "packages/cli/src/utils/fetch.ts:72"
+        "packages/cli/src/utils/fetch.ts:72",
+        "packages/cli/src/utils/fetch.ts:79"
       ],
       "default": "https://chakra-v3-docs.vercel.app"
     },
@@ -2357,7 +2358,8 @@
       "reads": [
         "apps/mcp/src/http.ts:148",
         "apps/www/app/layout.tsx:86",
-        "packages/react/src/styled-system/factory.tsx:95"
+        "packages/react/src/styled-system/factory.tsx:95",
+        "packages/react/src/styled-system/factory.tsx:300"
       ]
     },
     {
@@ -2366,7 +2368,8 @@
         "apps/www/lib/get-github-stars.ts:4"
       ],
       "reads": [
-        "apps/www/lib/get-github-stars.ts:4"
+        "apps/www/lib/get-github-stars.ts:4",
+        ".github/workflows/release.yml:54"
       ],
       "secret": true
     },
@@ -2442,7 +2445,9 @@
         ".github/workflows/release.yml:53"
       ],
       "reads": [
-        "apps/mcp/scripts/release.sh:13"
+        "apps/mcp/scripts/release.sh:13",
+        "apps/mcp/scripts/release.sh:20",
+        ".github/workflows/release.yml:53"
       ],
       "secret": true
     },
