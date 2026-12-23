@@ -1416,6 +1416,306 @@
       "name": "Homebrew tap",
       "at": ".goreleaser.yml:66",
       "what": "Repository that receives the formula of each release."
+    },
+    {
+      "key": "DOCKER_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/docker.go:534"
+      ],
+      "reads": [
+        "pkg/commands/docker.go:534"
+      ]
+    },
+    {
+      "key": "DOCKER_CONTEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/docker.go:538"
+      ],
+      "reads": [
+        "pkg/commands/docker.go:538"
+      ]
+    },
+    {
+      "key": "DOCKER_API_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/docker_test.go:21"
+      ],
+      "reads": [
+        "pkg/commands/docker_test.go:21"
+      ]
+    },
+    {
+      "key": "CONFIG_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/app_config.go:528"
+      ],
+      "reads": [
+        "pkg/config/app_config.go:528"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/app_config.go:516"
+      ],
+      "reads": [
+        "pkg/config/app_config.go:516",
+        "pkg/log/log.go:16"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/log/log.go:35"
+      ],
+      "reads": [
+        "pkg/log/log.go:35"
+      ]
+    },
+    {
+      "key": "GOARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:45",
+        ".github/workflows/ci.yml:73",
+        "Dockerfile:6",
+        "Dockerfile:20",
+        "docker-compose.yml:7",
+        "README.md:160",
+        "README.md:170",
+        "README.md:180"
+      ],
+      "reads": [
+        "Dockerfile:12",
+        "Dockerfile:27"
+      ]
+    },
+    {
+      "key": "TOKEN_GITHUB",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:27",
+        ".github/workflows/sponsors.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:27",
+        ".github/workflows/sponsors.yml:17"
+      ]
+    },
+    {
+      "key": "GO_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:3",
+        ".github/workflows/ci.yml:4"
+      ],
+      "reads": [
+        "Dockerfile:5",
+        "Dockerfile:19"
+      ]
+    },
+    {
+      "key": "BASE_IMAGE_BUILDER",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:1",
+        "docker-compose.yml:6",
+        "README.md:159",
+        "README.md:169",
+        "README.md:179"
+      ],
+      "reads": [
+        "Dockerfile:5",
+        "Dockerfile:19"
+      ]
+    },
+    {
+      "key": "ALPINE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:2"
+      ],
+      "reads": [
+        "Dockerfile:5",
+        "Dockerfile:19"
+      ]
+    },
+    {
+      "key": "GOARM",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:8",
+        "README.md:161",
+        "README.md:171"
+      ],
+      "reads": [
+        "Dockerfile:12",
+        "Dockerfile:28"
+      ]
+    },
+    {
+      "key": "DOCKER_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:22",
+        "README.md:218"
+      ],
+      "reads": [
+        "Dockerfile:25"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "hooks/build:5",
+        "README.md:213"
+      ],
+      "reads": [
+        "Dockerfile:16",
+        "Dockerfile:40"
+      ]
+    },
+    {
+      "key": "VCS_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        "hooks/build:4",
+        "README.md:212"
+      ],
+      "reads": [
+        "Dockerfile:15",
+        "Dockerfile:41"
+      ]
+    },
+    {
+      "key": "BUILD_DATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "hooks/build:3",
+        "README.md:211"
+      ],
+      "reads": [
+        "Dockerfile:39"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "hooks/build:6"
+      ],
+      "reads": [
+        "hooks/build:6"
+      ]
+    },
+    {
+      "key": "DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install_update_linux.sh:4"
+      ],
+      "reads": [
+        "scripts/install_update_linux.sh:4"
+      ]
+    },
+    {
+      "key": "VISUAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/os.go:183"
+      ],
+      "reads": [
+        "pkg/commands/os.go:183"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/os.go:185"
+      ],
+      "reads": [
+        "pkg/commands/os.go:185"
+      ]
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gui/views.go:21"
+      ],
+      "reads": [
+        "pkg/gui/views.go:21"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg.go:136"
+      ],
+      "reads": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg.go:136"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_linux.go:21"
+      ],
+      "reads": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_linux.go:21",
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_darwin.go:21",
+        "scripts/install_update_linux.sh:4"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_windows.go:18"
+      ],
+      "reads": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_windows.go:18"
+      ]
+    },
+    {
+      "key": "LC_ALL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/cheatsheet/generate.go:42"
+      ],
+      "reads": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:12"
+      ]
+    },
+    {
+      "key": "LANG",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/cheatsheet/generate.go:7"
+      ],
+      "reads": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:14"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/gdamore/tcell/v2/tscreen.go:76"
+      ],
+      "reads": [
+        "vendor/github.com/gdamore/tcell/v2/tscreen.go:76"
+      ]
     }
   ],
   "gaps": [
