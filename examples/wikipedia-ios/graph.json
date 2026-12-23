@@ -865,7 +865,9 @@
         "Wikipedia/Code/ArticleFetcher.swift:294",
         "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268",
         "WMFData/Sources/WMFData/Data Controllers/Shared/WMFArticleSummaryDataController.swift:54",
-        "Wikipedia/Code/ArticleFetcher.swift:150"
+        "Wikipedia/Code/ArticleFetcher.swift:150",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFRandomDataController.swift",
+        "WMF Framework/CacheFetching.swift"
       ],
       "declared_in": [
         "WMF Framework/Configuration.swift:246"
@@ -890,7 +892,43 @@
         "WMF Framework/Event Platform/EventPlatformClient.swift:338",
         "WMFData/Sources/WMFData/Data Controllers/Shared/WMFArticleSearchDataController.swift:268",
         "Wikipedia/Code/DiffFetcher.swift:24",
-        "Command Line Tools/Update Languages/WikipediaLanguageCommandLineUtilityAPI.swift:91"
+        "Command Line Tools/Update Languages/WikipediaLanguageCommandLineUtilityAPI.swift:91",
+        "Wikipedia/Code/WMFAuthLoginInfoFetcher.swift",
+        "Wikipedia/Code/WMFAuthAccountCreationInfoFetcher.swift",
+        "Wikipedia/Code/WMFCaptchaResetter.swift",
+        "Wikipedia/Code/WMFPasswordResetter.swift",
+        "Wikipedia/Code/WMFCurrentUserFetcher.swift",
+        "Wikipedia/Code/GlobalUserInfoFetcher.swift",
+        "WMFData/Sources/WMFData/Data Controllers/GlobalUserInfo/WMFGlobalUserInfoDataController.swift",
+        "Wikipedia/Code/WikitextFetcher.swift",
+        "Wikipedia/Code/EditNoticesFetcher.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFRandomDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFRelatedPagesDataController.swift",
+        "WMF Framework/RelatedSearchFetcher.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Home/WMFHomeDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Semantic Search/WMFSemanticSearchDataController+Results.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFArticleDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFImageDataController.swift",
+        "Wikipedia/Code/MWKImageInfoFetcher.m",
+        "Wikipedia/Code/WikidataFetcher.swift",
+        "Wikipedia/Code/DiffThanker.swift",
+        "Wikipedia/Code/PageHistoryFetcher.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Page History/WMFPageHistoryDataController.swift",
+        "Wikipedia/Code/TalkPageArchivesFetcher.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Growth Tasks/WMFGrowthTasksDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Image Recommendations/WMFImageRecommendationsDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFUserImpactDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/UserContributionsDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/MessagesDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFShareReadingListDataController.swift",
+        "WMF Framework/PageIDToURLFetcher.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Temp Accounts/WMFTempAccountDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonorStatusDataController.swift",
+        "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFFundraisingCampaignDataController.swift",
+        "WMF Framework/Fetcher.swift",
+        "Wikipedia/Code/MWKDataStore.m",
+        "scripts/GenerateTopicsStrings.swift"
       ],
       "note": "Action API (/w/api.php) and REST API of each wiki: search, sign-in, account creation, editing, talk pages, notifications and, on meta.wikimedia.org, site information and event stream configurations."
     },
@@ -931,7 +969,8 @@
       ],
       "used_by": [
         "Wikipedia/Code/WikidataFetcher.swift:62",
-        "Wikipedia/Code/WikidataFetcher.swift:235"
+        "Wikipedia/Code/WikidataFetcher.swift:235",
+        "Wikipedia/Code/WikidataFetcher+Places.swift"
       ],
       "note": "Edit restrictions of an item and publication of the short descriptions of articles."
     },
@@ -944,7 +983,8 @@
       ],
       "used_by": [
         "Wikipedia/Code/MWKImageInfoFetcher.m:275",
-        "WMFData/Sources/WMFData/Data Controllers/Year In Review/Slide Data Controllers/YearInReviewTopTopicsSlideDataController.swift:161"
+        "WMFData/Sources/WMFData/Data Controllers/Year In Review/Slide Data Controllers/YearInReviewTopTopicsSlideDataController.swift:161",
+        "Wikipedia/Code/WMFSearchFetcher.swift"
       ],
       "note": "Image metadata, media search and image files."
     },
@@ -1062,7 +1102,8 @@
       "used_by": [
         "fastlane/Fastfile:107",
         "fastlane/Fastfile:277",
-        "fastlane/Fastfile:384"
+        "fastlane/Fastfile:384",
+        "fastlane/xcode_cloud.rb"
       ],
       "note": "TestFlight uploads, App Store submission and the API that starts Xcode Cloud builds."
     },
@@ -1089,7 +1130,8 @@
         ".github/workflows/v2_release_wrapup.yml:128",
         ".github/workflows/v2_release_wrapup.yml:338",
         ".github/workflows/v2_deploy_beta.yml:395",
-        "ci_scripts/tag_script_xcodebuild.sh:37"
+        "ci_scripts/tag_script_xcodebuild.sh:37",
+        ".github/actions/alpha-release-notes/action.yml"
       ],
       "note": "Releases, pull requests, build tags, and the Swift packages the build downloads."
     },
@@ -1106,7 +1148,8 @@
         ".github/workflows/v2_deploy_design_review.yml:177",
         ".github/workflows/v2_release_wrapup.yml:201",
         ".github/workflows/v2_submit_appstore.yml:290",
-        ".github/actions/alpha-phabricator-comments/action.yml:46"
+        ".github/actions/alpha-phabricator-comments/action.yml:46",
+        ".github/workflows/v2_deploy_hotfix.yml"
       ],
       "note": "Wikimedia's task tracker: the workflows comment on the tasks a build or a pull request names."
     },
@@ -2363,6 +2406,1127 @@
     {
       "name": "fastlane app and team",
       "at": "fastlane/Appfile"
+    },
+    {
+      "key": "XCODE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/prepare-simulator/action.yml:41",
+        ".github/workflows/run_e2e_ui_tests.yml:16",
+        ".github/workflows/run_full_ui_test_plan.yml:11",
+        ".github/workflows/run_saved_ui_tests.yml:24",
+        ".github/workflows/run_ui_tests.yml:14",
+        ".github/workflows/run_unit_tests.yml:18",
+        ".github/workflows/strict_concurrency_check.yml:32",
+        ".github/workflows/v2_deploy_alpha.yml:42",
+        ".github/workflows/v2_deploy_beta.yml:24",
+        ".github/workflows/v2_deploy_design_review.yml:17",
+        ".github/workflows/v2_deploy_hotfix.yml:37"
+      ],
+      "reads": [
+        ".github/actions/prepare-simulator/action.yml:43",
+        ".github/workflows/run_e2e_ui_tests.yml:41",
+        ".github/workflows/run_full_ui_test_plan.yml:41",
+        ".github/workflows/run_saved_ui_tests.yml:58",
+        ".github/workflows/run_ui_tests.yml:38",
+        ".github/workflows/run_unit_tests.yml:70",
+        ".github/workflows/strict_concurrency_check.yml:63",
+        ".github/workflows/v2_deploy_alpha.yml:177",
+        ".github/workflows/v2_deploy_beta.yml:74",
+        ".github/workflows/v2_deploy_design_review.yml:68",
+        ".github/workflows/v2_deploy_hotfix.yml:62"
+      ]
+    },
+    {
+      "key": "IOS_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/prepare-simulator/action.yml:62",
+        ".github/workflows/run_e2e_ui_tests.yml:17",
+        ".github/workflows/run_full_ui_test_plan.yml:12",
+        ".github/workflows/run_saved_ui_tests.yml:25",
+        ".github/workflows/run_ui_tests.yml:15",
+        ".github/workflows/run_unit_tests.yml:19",
+        ".github/workflows/strict_concurrency_check.yml:33"
+      ],
+      "reads": [
+        ".github/actions/prepare-simulator/action.yml:66",
+        ".github/workflows/run_e2e_ui_tests.yml:47",
+        ".github/workflows/run_full_ui_test_plan.yml:47",
+        ".github/workflows/run_saved_ui_tests.yml:64",
+        ".github/workflows/run_ui_tests.yml:44",
+        ".github/workflows/run_unit_tests.yml:71",
+        ".github/workflows/strict_concurrency_check.yml:64"
+      ]
+    },
+    {
+      "key": "SIMULATOR_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/prepare-simulator/action.yml:63",
+        ".github/workflows/run_e2e_ui_tests.yml:18",
+        ".github/workflows/run_full_ui_test_plan.yml:13",
+        ".github/workflows/run_saved_ui_tests.yml:26",
+        ".github/workflows/run_ui_tests.yml:16",
+        ".github/workflows/run_unit_tests.yml:20",
+        ".github/workflows/strict_concurrency_check.yml:34"
+      ],
+      "reads": [
+        ".github/actions/prepare-simulator/action.yml:68",
+        ".github/workflows/run_e2e_ui_tests.yml:48",
+        ".github/workflows/run_full_ui_test_plan.yml:48",
+        ".github/workflows/run_saved_ui_tests.yml:65",
+        ".github/workflows/run_ui_tests.yml:45",
+        ".github/workflows/run_unit_tests.yml:72",
+        ".github/workflows/strict_concurrency_check.yml:65"
+      ]
+    },
+    {
+      "key": "SCHEME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/coverage-summary/action.yml:29",
+        ".github/actions/coverage-summary/action.yml:99",
+        ".github/actions/unit-test-scheme/action.yml:36",
+        ".github/workflows/run_unit_tests.yml:189"
+      ],
+      "reads": [
+        ".github/actions/coverage-summary/action.yml:39",
+        ".github/actions/unit-test-scheme/action.yml:72",
+        ".github/workflows/run_unit_tests.yml:192"
+      ]
+    },
+    {
+      "key": "DESTINATION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/unit-test-scheme/action.yml:37"
+      ],
+      "reads": [
+        ".github/actions/unit-test-scheme/action.yml:103"
+      ]
+    },
+    {
+      "key": "SIMULATOR_UDID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/unit-test-scheme/action.yml:38"
+      ],
+      "reads": [
+        ".github/actions/unit-test-scheme/action.yml:89"
+      ]
+    },
+    {
+      "key": "UI_TEST_CONFIGURATION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/run_e2e_ui_tests.yml:19",
+        ".github/workflows/run_full_ui_test_plan.yml:85",
+        ".github/workflows/run_saved_ui_tests.yml:27",
+        ".github/workflows/run_ui_tests.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/run_e2e_ui_tests.yml:82",
+        ".github/workflows/run_full_ui_test_plan.yml:116",
+        ".github/workflows/run_saved_ui_tests.yml:75",
+        ".github/workflows/run_ui_tests.yml:55"
+      ]
+    },
+    {
+      "key": "UI_TEST_CLASS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/run_saved_ui_tests.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/run_saved_ui_tests.yml:76"
+      ]
+    },
+    {
+      "key": "RESULT_BUNDLE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/coverage-summary/action.yml:28",
+        ".github/actions/test-result-summary/action.yml:19",
+        ".github/workflows/run_full_ui_test_plan.yml:86"
+      ],
+      "reads": [
+        ".github/actions/coverage-summary/action.yml:38",
+        ".github/actions/test-result-summary/action.yml:28",
+        ".github/workflows/run_full_ui_test_plan.yml:119"
+      ]
+    },
+    {
+      "key": "BUILD_SCHEME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/strict_concurrency_check.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/strict_concurrency_check.yml:73"
+      ]
+    },
+    {
+      "key": "APP_STORE_ISSUER_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:253",
+        ".github/workflows/v2_deploy_alpha.yml:350",
+        ".github/workflows/v2_deploy_alpha.yml:380",
+        ".github/workflows/v2_deploy_beta.yml:565",
+        ".github/workflows/v2_deploy_design_review.yml:132",
+        ".github/workflows/v2_deploy_hotfix.yml:165",
+        ".github/workflows/v2_submit_appstore.yml:107",
+        ".github/workflows/v2_submit_appstore.yml:172"
+      ],
+      "reads": [
+        "fastlane/Fastfile:12"
+      ]
+    },
+    {
+      "key": "APP_STORE_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:255",
+        ".github/workflows/v2_deploy_alpha.yml:352",
+        ".github/workflows/v2_deploy_alpha.yml:382",
+        ".github/workflows/v2_deploy_beta.yml:567",
+        ".github/workflows/v2_deploy_design_review.yml:134",
+        ".github/workflows/v2_deploy_hotfix.yml:167",
+        ".github/workflows/v2_submit_appstore.yml:109",
+        ".github/workflows/v2_submit_appstore.yml:174"
+      ],
+      "reads": [
+        "fastlane/Fastfile:13"
+      ]
+    },
+    {
+      "key": "MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/unit-test-scheme/action.yml:39",
+        ".github/workflows/v2_deploy_beta.yml:154"
+      ],
+      "reads": [
+        ".github/actions/unit-test-scheme/action.yml:68",
+        ".github/workflows/v2_deploy_beta.yml:171"
+      ]
+    },
+    {
+      "key": "CACHE_SETTING",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/unit-test-scheme/action.yml:40"
+      ],
+      "reads": [
+        ".github/actions/unit-test-scheme/action.yml:59"
+      ]
+    },
+    {
+      "key": "BOOT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/prepare-simulator/action.yml:64"
+      ],
+      "reads": [
+        ".github/actions/prepare-simulator/action.yml:72"
+      ]
+    },
+    {
+      "key": "COMPILATION_CACHE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/run_unit_tests.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/run_unit_tests.yml:82"
+      ]
+    },
+    {
+      "key": "E2E_SMOKE_TEST_LIST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/run_e2e_ui_tests.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/run_e2e_ui_tests.yml:52"
+      ]
+    },
+    {
+      "key": "COVERAGE_JSON_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/coverage-summary/action.yml:27",
+        ".github/actions/coverage-summary/action.yml:98",
+        ".github/workflows/run_full_ui_test_plan.yml:87"
+      ],
+      "reads": [
+        ".github/actions/coverage-summary/action.yml:37",
+        ".github/workflows/run_full_ui_test_plan.yml:146"
+      ]
+    },
+    {
+      "key": "SUMMARY_TITLE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/test-result-summary/action.yml:20"
+      ],
+      "reads": [
+        ".github/actions/test-result-summary/action.yml:29"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/coverage-summary/action.yml:68"
+      ],
+      "reads": [
+        ".github/actions/coverage-summary/action.yml:91"
+      ]
+    },
+    {
+      "key": "WORKFLOW_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/coverage-summary/action.yml:70"
+      ],
+      "reads": [
+        ".github/actions/coverage-summary/action.yml:76"
+      ]
+    },
+    {
+      "key": "REPORTED_SCHEMES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/strict_concurrency_check.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/strict_concurrency_check.yml:96"
+      ]
+    },
+    {
+      "key": "GATED_SCHEMES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/strict_concurrency_check.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/strict_concurrency_check.yml:98"
+      ]
+    },
+    {
+      "key": "LANGUAGES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/check_widget_feed_contract.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/check_widget_feed_contract.yml:27"
+      ]
+    },
+    {
+      "key": "SRCROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9068"
+      ],
+      "reads": [
+        "Wikipedia.xcodeproj/project.pbxproj:9068"
+      ]
+    },
+    {
+      "key": "CONFIGURATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9052"
+      ],
+      "reads": [
+        "Wikipedia.xcodeproj/project.pbxproj:9052"
+      ]
+    },
+    {
+      "key": "TARGET_BUILD_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9104"
+      ],
+      "reads": [
+        "Wikipedia.xcodeproj/project.pbxproj:9104"
+      ]
+    },
+    {
+      "key": "UNLOCALIZED_RESOURCES_FOLDER_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9104"
+      ],
+      "reads": [
+        "Wikipedia.xcodeproj/project.pbxproj:9104"
+      ]
+    },
+    {
+      "key": "SCRIPT_INPUT_FILE_0",
+      "kind": "environment variable",
+      "declared_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9052"
+      ],
+      "reads": [
+        "Wikipedia.xcodeproj/project.pbxproj:9052",
+        "Wikipedia.xcodeproj/project.pbxproj:9090"
+      ]
+    },
+    {
+      "key": "SCRIPT_OUTPUT_FILE_0",
+      "kind": "environment variable",
+      "declared_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9052"
+      ],
+      "reads": [
+        "Wikipedia.xcodeproj/project.pbxproj:9052",
+        "Wikipedia.xcodeproj/project.pbxproj:9090"
+      ]
+    },
+    {
+      "key": "APP_STORE_API_KEY_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:254",
+        ".github/workflows/v2_deploy_alpha.yml:351",
+        ".github/workflows/v2_deploy_alpha.yml:381",
+        ".github/workflows/v2_deploy_beta.yml:566",
+        ".github/workflows/v2_deploy_design_review.yml:133",
+        ".github/workflows/v2_deploy_hotfix.yml:166",
+        ".github/workflows/v2_submit_appstore.yml:108",
+        ".github/workflows/v2_submit_appstore.yml:173"
+      ],
+      "reads": [
+        "fastlane/Fastfile:11"
+      ]
+    },
+    {
+      "key": "APP_STORE_KEY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:249",
+        ".github/workflows/v2_deploy_beta.yml:561",
+        ".github/workflows/v2_deploy_hotfix.yml:161",
+        ".github/workflows/v2_deploy_design_review.yml:128",
+        ".github/workflows/v2_submit_appstore.yml:98"
+      ],
+      "reads": [
+        "fastlane/Fastfile:61"
+      ]
+    },
+    {
+      "key": "APPS_BOT_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/localization.yml:27",
+        ".github/workflows/v2_cut_hotfix.yml:39",
+        ".github/workflows/v2_cut_hotfix.yml:111",
+        ".github/workflows/v2_deploy_alpha.yml:167",
+        ".github/workflows/v2_deploy_alpha.yml:266",
+        ".github/workflows/v2_deploy_beta.yml:64",
+        ".github/workflows/v2_deploy_beta.yml:578",
+        ".github/workflows/v2_deploy_beta.yml:601",
+        ".github/workflows/v2_deploy_design_review.yml:58",
+        ".github/workflows/v2_deploy_design_review.yml:145",
+        ".github/workflows/v2_deploy_hotfix.yml:46",
+        ".github/workflows/v2_deploy_hotfix.yml:175",
+        ".github/workflows/v2_release_wrapup.yml:63",
+        ".github/workflows/v2_release_wrapup.yml:90",
+        ".github/workflows/v2_release_wrapup.yml:352"
+      ],
+      "reads": [
+        ".github/workflows/localization.yml:34",
+        ".github/workflows/v2_cut_hotfix.yml:41",
+        ".github/workflows/v2_deploy_alpha.yml:169",
+        ".github/workflows/v2_deploy_beta.yml:66",
+        ".github/workflows/v2_deploy_design_review.yml:60",
+        ".github/workflows/v2_deploy_hotfix.yml:48",
+        ".github/workflows/v2_release_wrapup.yml:65",
+        "ci_scripts/tag_script_xcodebuild.sh:33"
+      ]
+    },
+    {
+      "key": "PHAB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/alpha-phabricator-comments/action.yml:27",
+        ".github/workflows/v2_deploy_beta.yml:101",
+        ".github/workflows/v2_deploy_beta.yml:621",
+        ".github/workflows/v2_deploy_beta.yml:653",
+        ".github/workflows/v2_deploy_beta.yml:751",
+        ".github/workflows/v2_deploy_design_review.yml:165",
+        ".github/workflows/v2_deploy_hotfix.yml:186",
+        ".github/workflows/v2_release_wrapup.yml:137",
+        ".github/workflows/v2_submit_appstore.yml:186"
+      ],
+      "reads": [
+        ".github/actions/alpha-phabricator-comments/action.yml:47",
+        ".github/workflows/v2_deploy_beta.yml:110",
+        ".github/workflows/v2_deploy_design_review.yml:178",
+        ".github/workflows/v2_deploy_hotfix.yml:198",
+        ".github/workflows/v2_release_wrapup.yml:150",
+        ".github/workflows/v2_submit_appstore.yml:200"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/alpha-release-notes/action.yml:136",
+        ".github/actions/coverage-summary/action.yml:69",
+        ".github/workflows/v2_deploy_beta.yml:277",
+        ".github/workflows/v2_deploy_beta.yml:375",
+        ".github/workflows/v2_release_wrapup.yml:119",
+        ".github/workflows/v2_release_wrapup.yml:316"
+      ],
+      "reads": [
+        ".github/actions/alpha-release-notes/action.yml:151",
+        ".github/workflows/v2_deploy_beta.yml:390"
+      ]
+    },
+    {
+      "key": "ALPHA_BUILDER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:78"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_alpha.yml:87"
+      ]
+    },
+    {
+      "key": "BUILDER_INPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_alpha.yml:83"
+      ]
+    },
+    {
+      "key": "LOOKUP_ONLY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:80",
+        ".github/workflows/v2_deploy_alpha.yml:116"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_alpha.yml:96"
+      ]
+    },
+    {
+      "key": "XCODE_CLOUD_LOOKUP_ONLY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:354",
+        "docs/ci.md:103"
+      ],
+      "reads": [
+        "fastlane/Fastfile:162"
+      ]
+    },
+    {
+      "key": "XCODE_CLOUD_WORKFLOW",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:153"
+      ],
+      "reads": [
+        "fastlane/Fastfile:153"
+      ]
+    },
+    {
+      "key": "XCODE_CLOUD_LOGS_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:316"
+      ],
+      "reads": [
+        "fastlane/Fastfile:186"
+      ]
+    },
+    {
+      "key": "BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:353",
+        ".github/workflows/v2_deploy_beta.yml:576",
+        ".github/workflows/v2_deploy_beta.yml:655",
+        ".github/workflows/v2_deploy_beta.yml:754",
+        ".github/workflows/v2_deploy_hotfix.yml:188",
+        ".github/workflows/v2_release_wrapup.yml:318",
+        ".github/workflows/v2_release_wrapup.yml:351",
+        ".github/workflows/v2_submit_appstore.yml:188"
+      ],
+      "reads": [
+        "fastlane/Fastfile:158",
+        ".github/workflows/v2_deploy_beta.yml:592",
+        ".github/workflows/v2_deploy_hotfix.yml:200",
+        ".github/workflows/v2_release_wrapup.yml:321",
+        ".github/workflows/v2_submit_appstore.yml:202"
+      ]
+    },
+    {
+      "key": "BUILD_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:383"
+      ],
+      "reads": [
+        "fastlane/Fastfile:202"
+      ]
+    },
+    {
+      "key": "WHAT_TO_TEST_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:256",
+        ".github/workflows/v2_deploy_alpha.yml:384",
+        ".github/workflows/v2_deploy_hotfix.yml:168"
+      ],
+      "reads": [
+        "fastlane/Fastfile:75"
+      ]
+    },
+    {
+      "key": "WHAT_TO_TEST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_design_review.yml:135"
+      ],
+      "reads": [
+        "fastlane/Fastfile:426"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/alpha-phabricator-comments/action.yml:29",
+        ".github/actions/alpha-release-notes/action.yml:225",
+        ".github/workflows/v2_cut_hotfix.yml:58",
+        ".github/workflows/v2_cut_hotfix.yml:108",
+        ".github/workflows/v2_deploy_alpha.yml:215",
+        ".github/workflows/v2_deploy_beta.yml:469",
+        ".github/workflows/v2_deploy_beta.yml:527",
+        ".github/workflows/v2_deploy_beta.yml:623",
+        ".github/workflows/v2_deploy_beta.yml:654",
+        ".github/workflows/v2_deploy_beta.yml:753",
+        ".github/workflows/v2_deploy_design_review.yml:94",
+        ".github/workflows/v2_deploy_design_review.yml:167",
+        ".github/workflows/v2_deploy_hotfix.yml:68",
+        ".github/workflows/v2_deploy_hotfix.yml:112",
+        ".github/workflows/v2_deploy_hotfix.yml:130",
+        ".github/workflows/v2_deploy_hotfix.yml:187",
+        ".github/workflows/v2_release_wrapup.yml:88",
+        ".github/workflows/v2_release_wrapup.yml:120",
+        ".github/workflows/v2_release_wrapup.yml:138",
+        ".github/workflows/v2_release_wrapup.yml:225",
+        ".github/workflows/v2_release_wrapup.yml:317",
+        ".github/workflows/v2_submit_appstore.yml:67",
+        ".github/workflows/v2_submit_appstore.yml:110",
+        ".github/workflows/v2_submit_appstore.yml:176",
+        ".github/workflows/v2_submit_appstore.yml:187"
+      ],
+      "reads": [
+        "fastlane/Fastfile:304",
+        ".github/actions/alpha-phabricator-comments/action.yml:37",
+        ".github/actions/alpha-release-notes/action.yml:232",
+        ".github/workflows/v2_cut_hotfix.yml:60",
+        ".github/workflows/v2_deploy_alpha.yml:232",
+        ".github/workflows/v2_deploy_beta.yml:483",
+        ".github/workflows/v2_deploy_design_review.yml:111",
+        ".github/workflows/v2_deploy_hotfix.yml:70",
+        ".github/workflows/v2_release_wrapup.yml:95",
+        ".github/workflows/v2_submit_appstore.yml:71"
+      ]
+    },
+    {
+      "key": "BUILD_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_submit_appstore.yml:111",
+        ".github/workflows/v2_submit_appstore.yml:177"
+      ],
+      "reads": [
+        "fastlane/Fastfile:335"
+      ]
+    },
+    {
+      "key": "SUBMIT_FOR_REVIEW",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_submit_appstore.yml:175",
+        ".github/workflows/v2_submit_appstore.yml:189"
+      ],
+      "reads": [
+        "fastlane/Fastfile:300",
+        ".github/workflows/v2_submit_appstore.yml:203"
+      ]
+    },
+    {
+      "key": "KIND",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_release_wrapup.yml:139",
+        ".github/workflows/v2_release_wrapup.yml:226",
+        ".github/workflows/v2_release_wrapup.yml:319",
+        ".github/workflows/v2_submit_appstore.yml:68",
+        ".github/workflows/v2_submit_appstore.yml:190"
+      ],
+      "reads": [
+        ".github/workflows/v2_release_wrapup.yml:153",
+        ".github/workflows/v2_submit_appstore.yml:70"
+      ]
+    },
+    {
+      "key": "INPUT_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_beta.yml:155"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_beta.yml:172"
+      ]
+    },
+    {
+      "key": "BETA_BUILD_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_release_wrapup.yml:77"
+      ],
+      "reads": [
+        ".github/workflows/v2_release_wrapup.yml:79"
+      ]
+    },
+    {
+      "key": "PHAB_TASK",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_design_review.yml:166"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_design_review.yml:170"
+      ]
+    },
+    {
+      "key": "PR_BODY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/post_phab.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/post_phab.yml:23"
+      ]
+    },
+    {
+      "key": "BUILDER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:115"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_alpha.yml:123"
+      ]
+    },
+    {
+      "key": "BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/alpha-phabricator-comments/action.yml:30",
+        ".github/actions/alpha-release-notes/action.yml:226",
+        ".github/workflows/v2_deploy_alpha.yml:216",
+        ".github/workflows/v2_deploy_alpha.yml:265",
+        ".github/workflows/v2_deploy_beta.yml:470",
+        ".github/workflows/v2_deploy_beta.yml:528",
+        ".github/workflows/v2_deploy_beta.yml:600",
+        ".github/workflows/v2_deploy_beta.yml:624",
+        ".github/workflows/v2_deploy_design_review.yml:95",
+        ".github/workflows/v2_deploy_design_review.yml:144",
+        ".github/workflows/v2_deploy_design_review.yml:168",
+        ".github/workflows/v2_deploy_hotfix.yml:113",
+        ".github/workflows/v2_deploy_hotfix.yml:131",
+        ".github/workflows/v2_deploy_hotfix.yml:174",
+        ".github/workflows/v2_deploy_hotfix.yml:189",
+        ".github/workflows/v2_release_wrapup.yml:121"
+      ],
+      "reads": [
+        ".github/actions/alpha-phabricator-comments/action.yml:37",
+        ".github/actions/alpha-release-notes/action.yml:232",
+        ".github/workflows/v2_deploy_alpha.yml:235",
+        ".github/workflows/v2_deploy_beta.yml:484",
+        ".github/workflows/v2_deploy_design_review.yml:114",
+        ".github/workflows/v2_deploy_hotfix.yml:150",
+        ".github/workflows/v2_release_wrapup.yml:130"
+      ]
+    },
+    {
+      "key": "SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/alpha-release-notes/action.yml:37",
+        ".github/actions/alpha-release-notes/action.yml:88",
+        ".github/workflows/v2_cut_hotfix.yml:109",
+        ".github/workflows/v2_deploy_alpha.yml:362",
+        ".github/workflows/v2_release_wrapup.yml:89",
+        ".github/workflows/v2_release_wrapup.yml:140"
+      ],
+      "reads": [
+        ".github/actions/alpha-release-notes/action.yml:60",
+        ".github/workflows/v2_cut_hotfix.yml:118",
+        ".github/workflows/v2_deploy_alpha.yml:365",
+        ".github/workflows/v2_release_wrapup.yml:102"
+      ]
+    },
+    {
+      "key": "CREATED",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_beta.yml:577"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_beta.yml:583"
+      ]
+    },
+    {
+      "key": "TASK_COUNT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_beta.yml:156"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_beta.yml:190"
+      ]
+    },
+    {
+      "key": "TASK_NAMES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_beta.yml:157"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_beta.yml:191"
+      ]
+    },
+    {
+      "key": "TASK_VERSIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_beta.yml:158"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_beta.yml:242"
+      ]
+    },
+    {
+      "key": "BASE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_cut_hotfix.yml:110",
+        ".github/workflows/v2_deploy_hotfix.yml:114"
+      ],
+      "reads": [
+        ".github/workflows/v2_cut_hotfix.yml:120",
+        ".github/workflows/v2_deploy_hotfix.yml:123"
+      ]
+    },
+    {
+      "key": "REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/alpha-release-notes/action.yml:137",
+        ".github/workflows/v2_deploy_beta.yml:376"
+      ],
+      "reads": [
+        ".github/actions/alpha-release-notes/action.yml:150",
+        ".github/workflows/v2_deploy_beta.yml:389"
+      ]
+    },
+    {
+      "key": "ALL_PR_NUMBERS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/alpha-release-notes/action.yml:138",
+        ".github/workflows/v2_deploy_beta.yml:377"
+      ],
+      "reads": [
+        ".github/actions/alpha-release-notes/action.yml:148",
+        ".github/workflows/v2_deploy_beta.yml:387"
+      ]
+    },
+    {
+      "key": "NEW_PR_NUMBERS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/alpha-release-notes/action.yml:139",
+        ".github/workflows/v2_deploy_beta.yml:378"
+      ],
+      "reads": [
+        ".github/actions/alpha-release-notes/action.yml:149",
+        ".github/workflows/v2_deploy_beta.yml:388"
+      ]
+    },
+    {
+      "key": "LAST_RELEASE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/alpha-release-notes/action.yml:227"
+      ],
+      "reads": [
+        ".github/actions/alpha-release-notes/action.yml:234"
+      ]
+    },
+    {
+      "key": "PHAB_TASK_URLS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/alpha-phabricator-comments/action.yml:28",
+        ".github/workflows/v2_deploy_beta.yml:622"
+      ],
+      "reads": [
+        ".github/actions/alpha-phabricator-comments/action.yml:32",
+        ".github/workflows/v2_deploy_beta.yml:626"
+      ]
+    },
+    {
+      "key": "ALL_PHAB_TASK_URLS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_beta.yml:752"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_beta.yml:766"
+      ]
+    },
+    {
+      "key": "CI_WORKFLOW",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:7"
+      ],
+      "reads": [
+        "ci_scripts/ci_post_xcodebuild.sh:7",
+        "ci_scripts/ci_pre_xcodebuild.sh:9",
+        "ci_scripts/tag_script_xcodebuild.sh:9"
+      ]
+    },
+    {
+      "key": "CI_BUILD_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_pre_xcodebuild.sh:58"
+      ],
+      "reads": [
+        "ci_scripts/ci_pre_xcodebuild.sh:58",
+        "ci_scripts/tag_script_xcodebuild.sh:24"
+      ]
+    },
+    {
+      "key": "CI_XCODEBUILD_ACTION",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/copy_sourceroot.sh:7"
+      ],
+      "reads": [
+        "ci_scripts/copy_sourceroot.sh:7"
+      ]
+    },
+    {
+      "key": "CI_PRIMARY_REPOSITORY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/copy_sourceroot.sh:9"
+      ],
+      "reads": [
+        "ci_scripts/copy_sourceroot.sh:9"
+      ]
+    },
+    {
+      "key": "CI_XCODEBUILD_EXIT_CODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/tag_script_xcodebuild.sh:20"
+      ],
+      "reads": [
+        "ci_scripts/tag_script_xcodebuild.sh:20"
+      ]
+    },
+    {
+      "key": "CI_APP_STORE_SIGNED_APP_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/tag_script_xcodebuild.sh:20"
+      ],
+      "reads": [
+        "ci_scripts/tag_script_xcodebuild.sh:20"
+      ]
+    },
+    {
+      "key": "PERIPHERY_SKIP_BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/periphery.md:37"
+      ],
+      "reads": [
+        "scripts/periphery:42"
+      ]
+    },
+    {
+      "key": "PERIPHERY_SIMULATOR_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/periphery.md:38"
+      ],
+      "reads": [
+        "scripts/periphery:43"
+      ]
+    },
+    {
+      "key": "TMPDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/sync_localizations.sh:18"
+      ],
+      "reads": [
+        "scripts/sync_localizations.sh:18"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/setup_bundle_id:30"
+      ],
+      "reads": [
+        "scripts/setup_bundle_id:30",
+        ".github/workflows/v2_deploy_alpha.yml:249",
+        ".github/workflows/v2_deploy_beta.yml:561",
+        ".github/workflows/v2_deploy_design_review.yml:128",
+        ".github/workflows/v2_deploy_hotfix.yml:161",
+        ".github/workflows/v2_submit_appstore.yml:98"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:145"
+      ],
+      "reads": [
+        "fastlane/Fastfile:145",
+        ".github/actions/prepare-simulator/action.yml:87",
+        ".github/actions/alpha-release-notes/action.yml:53",
+        ".github/workflows/run_full_ui_test_plan.yml:37",
+        ".github/workflows/v2_cut_hotfix.yml:103",
+        ".github/workflows/v2_deploy_alpha.yml:101",
+        ".github/workflows/v2_deploy_beta.yml:143",
+        ".github/workflows/v2_deploy_design_review.yml:78",
+        ".github/workflows/v2_deploy_hotfix.yml:95",
+        ".github/workflows/v2_release_wrapup.yml:80",
+        ".github/workflows/v2_submit_appstore.yml:86",
+        ".github/actions/prepare-simulator/action.yml:88",
+        ".github/workflows/v2_cut_hotfix.yml:104",
+        ".github/workflows/v2_deploy_alpha.yml:102",
+        ".github/workflows/v2_deploy_alpha.yml:120",
+        ".github/workflows/v2_deploy_alpha.yml:131",
+        ".github/workflows/v2_deploy_alpha.yml:134",
+        ".github/workflows/v2_deploy_alpha.yml:187",
+        ".github/workflows/v2_deploy_alpha.yml:195",
+        ".github/workflows/v2_deploy_beta.yml:204",
+        ".github/workflows/v2_deploy_beta.yml:249",
+        ".github/workflows/v2_deploy_beta.yml:252",
+        ".github/workflows/v2_deploy_beta.yml:253",
+        ".github/workflows/v2_deploy_beta.yml:268",
+        ".github/workflows/v2_deploy_design_review.yml:86",
+        ".github/workflows/v2_deploy_hotfix.yml:96",
+        ".github/workflows/v2_deploy_hotfix.yml:107"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:249"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_alpha.yml:249",
+        ".github/workflows/v2_deploy_beta.yml:561",
+        ".github/workflows/v2_deploy_design_review.yml:128",
+        ".github/workflows/v2_deploy_hotfix.yml:161",
+        ".github/workflows/v2_submit_appstore.yml:98"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:337"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_alpha.yml:337"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/v2_deploy_alpha.yml:103"
+      ],
+      "reads": [
+        ".github/workflows/v2_deploy_alpha.yml:103",
+        ".github/workflows/v2_deploy_alpha.yml:124",
+        ".github/workflows/v2_deploy_alpha.yml:364",
+        ".github/workflows/v2_deploy_beta.yml:202"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/coverage-summary/action.yml:75"
+      ],
+      "reads": [
+        ".github/actions/coverage-summary/action.yml:75",
+        ".github/actions/coverage-summary/action.yml:90"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/test-result-summary/action.yml:45"
+      ],
+      "reads": [
+        ".github/actions/test-result-summary/action.yml:45",
+        ".github/actions/coverage-summary/action.yml:136",
+        ".github/workflows/strict_concurrency_check.yml:131"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/localization.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/localization.yml:29"
+      ]
+    },
+    {
+      "key": "OUTCOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/run_unit_tests.yml:190"
+      ],
+      "reads": [
+        ".github/workflows/run_unit_tests.yml:192",
+        ".github/workflows/run_unit_tests.yml:193"
+      ]
     }
   ],
   "gaps": [
