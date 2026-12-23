@@ -453,11 +453,6 @@
       "evidence": "ScreenToGif/Util/FeedbackHelper.cs#L41"
     },
     {
-      "name": "DataHub",
-      "kind": "api",
-      "evidence": "ScreenToGif/Windows/Other/Localization.xaml.cs#L435"
-    },
-    {
       "name": "Github Actions",
       "kind": "ci",
       "evidence": ".github/workflows/discord-releases.yml#L18"

@@ -415,7 +415,8 @@
         "ScreenToGif.Util/LocalizationHelper.cs::LocalizationHelper.DownloadLatestAsync",
         "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.DownloadSingleResourceAsync",
         "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.DownloadResourcesAsync",
-        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.DownloadFileAsync"
+        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.DownloadFileAsync",
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:219"
       ]
     },
     {
@@ -473,7 +474,8 @@
         "ScreenToGif/Cloud/YandexDisk.cs::YandexDisk.UploadFileAsync",
         "ScreenToGif/Cloud/YandexDisk.cs::YandexDisk.GetAuthorizationAdress",
         "ScreenToGif.Test/Facts/YandexUpload.cs::YandexUpload.CanUploadFile",
-        "ScreenToGif.Test/Facts/YandexUpload.cs::YandexUpload.ThrowExceptionWhenUploadFileWithInvalidToken"
+        "ScreenToGif.Test/Facts/YandexUpload.cs::YandexUpload.ThrowExceptionWhenUploadFileWithInvalidToken",
+        "ScreenToGif.Test/Util/HttpHelper.cs:12"
       ]
     },
     {
@@ -498,21 +500,6 @@
       ],
       "used_by": [
         "ScreenToGif/Util/FeedbackHelper.cs::FeedbackHelper.SendInternal"
-      ]
-    },
-    {
-      "name": "DataHub",
-      "type": "servizio o API",
-      "url": "https://datahub.io/core/language-codes/datapackage.json",
-      "declared_in": [
-        "ScreenToGif/Windows/Other/Localization.xaml.cs:435",
-        "Other/Translator/TranslatorWindow.xaml.cs:728"
-      ],
-      "used_by": [
-        "ScreenToGif/Windows/Other/Localization.xaml.cs::Localization.GetLanguageCodesPathAsync",
-        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.GetLanguageCodesPathAsync",
-        "ScreenToGif/Windows/Other/Localization.xaml.cs::Localization.GetLanguageCodesAsync",
-        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.GetLanguageCodesAsync"
       ]
     },
     {
@@ -1322,26 +1309,6 @@
       ]
     },
     {
-      "caller": "ScreenToGif/Windows/Other/Localization.xaml.cs:435",
-      "to": "DataHub",
-      "method": "GET",
-      "path": "/core/language-codes/datapackage.json",
-      "what": "Fetches IETF language tags metadata to validate imported localizations",
-      "used_by": [
-        "ScreenToGif/Windows/Other/Localization.xaml.cs:402"
-      ]
-    },
-    {
-      "caller": "Other/Translator/TranslatorWindow.xaml.cs:728",
-      "to": "DataHub",
-      "method": "GET",
-      "path": "/core/language-codes/datapackage.json",
-      "what": "Fetches IETF language tags metadata for Translator language picker",
-      "used_by": [
-        "Other/Translator/TranslatorWindow.xaml.cs:696"
-      ]
-    },
-    {
       "caller": "ScreenToGif/Util/EncodingManager.cs:1789",
       "to": "ffmpeg",
       "what": "Spawns ffmpeg.exe child process for first-pass video/GIF/WebP/APNG/AVIF encoding",
@@ -1428,15 +1395,6 @@
       "used_by": [
         "Other/Translator/TranslatorWindow.xaml.cs:360",
         "Other/Translator/TranslatorWindow.xaml.cs:410"
-      ]
-    },
-    {
-      "caller": "ScreenToGif/Windows/Other/Localization.xaml.cs:411",
-      "to": "DataHub",
-      "method": "GET",
-      "what": "Downloads the IETF language tags file whose address the package metadata gives",
-      "used_by": [
-        "ScreenToGif/Windows/Other/Localization.xaml.cs:402"
       ]
     },
     {
