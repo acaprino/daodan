@@ -585,9 +585,9 @@
      "from": "Calling Node application",
      "to": "Koa application interface",
      "kind": "chiama",
-     "data": "Middleware stack registration",
-     "cite": "lib/application.js:173",
-     "has": "use (fn)"
+     "data": "Register a function on the middleware stack. A non-function raises TypeError.",
+     "cite": "lib/application.js:176",
+     "has": "this.middleware.push(fn)"
     },
     {
      "from": "Koa application interface",

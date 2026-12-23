@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [koa](../../examples/koa/) | 134 | 26 | 3 | 4 → 19 | 6 → 12 | 1 → 1 | 4 → 12 | 23/12 12:13 |
 | [kdash](../../examples/kdash/) | 319 | 94 | 9 | 27 → 48 | 33 → 93 | 5 → 19 | 11 → 12 | 23/12 12:13 |
 | [karakeep](../../examples/karakeep/) | 1244 | 279 | 29 | 19 → 88 | 115 → 158 | 10 → 16 | 47 → 52 | 23/12 12:13 |
 | [jhipster-sample](../../examples/jhipster-sample/) | 235 | 50 | 18 | 51 → 67 | 71 → 83 | 0 → 0 | 46 → 43 | 23/12 12:13 |
@@ -224,7 +225,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [monitorcontrol](../../examples/monitorcontrol/) | 85 | 44 | 6 | 16 → 27 | 5 → 7 | 0 → 0 | 19 → 20 | 23/12 11:50 |
 | [microblog](../../examples/microblog/) | 18 | 59 | 13 | 46 → 47 | 18 → 18 | 0 → 0 | 48 → 43 | 23/12 11:50 |
 | [ladle](../../examples/ladle/) | 262 | 126 | 12 | 8 → 29 | 102 → 114 | 4 → 6 | 5 → 22 | 23/12 11:50 |
-| [koa](../../examples/koa/) | 134 | 26 | 3 | 4 → 19 | 6 → 12 | 1 → 1 | 4 → 12 | 23/12 11:50 |
 | [icecubesapp](../../examples/icecubesapp/) | 322 | 68 | 20 | 22 → 66 | 34 → 50 | 0 → 0 | 25 → 23 | 23/12 11:50 |
 | [ice-macos](../../examples/ice-macos/) | 81 | 24 | 9 | 15 → 24 | 5 → 6 | 0 → 0 | 18 → 26 | 23/12 11:50 |
 | [harlequin](../../examples/harlequin/) | 295 | 52 | 18 | 20 → 49 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 11:50 |
