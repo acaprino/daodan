@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ink-lib",
   "commit": "011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -45,7 +45,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Compile the TypeScript library into build for npm consumers.",
+      "what": "Compile the TypeScript library into build for npm consumers. The prepare lifecycle runs it, and the build output test runs it again.",
       "in_daodan": "not measured",
       "declared_in": "package.json:19",
       "has": "\"build\": \"tsc\"",
@@ -70,7 +70,11 @@
             "at": ".github/workflows/test.yml:18"
           }
         ]
-      }
+      },
+      "also_in": [
+        "package.json:20",
+        "test/build-output.ts:19"
+      ]
     },
     {
       "kind": "builds",
@@ -120,7 +124,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Type-check, lint and run the complete Node.js test suite with tsx. The runner loads test/test.env, uses one test at a time, and includes platform PTY fixtures and a local DevTools fixture.",
+      "what": "Type-check, lint and run the complete Node.js test suite with tsx: Ubuntu with Node.js 24 and 22 on every push and pull request, Windows with Node.js 24 weekly or by hand. The runner loads test/test.env, uses one test at a time, and includes platform PTY fixtures, a local DevTools fixture and a test that deletes and rebuilds build.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/test.yml:19",
       "has": "run: npm test",
@@ -156,7 +160,7 @@
         ],
         "services": [
           {
-            "name": "Local port 8097 available to exercise the DevTools fixture",
+            "name": "Local port 8097 free for the DevTools fixture; when it is in use that one test is skipped",
             "at": "test/devtools.tsx:18"
           }
         ]
@@ -205,7 +209,9 @@
         ]
       },
       "surface": "webview",
-      "interface": "React DevTools"
+      "interface": "React DevTools",
+      "port": 8097,
+      "port_in": "src/is-devtools-reachable.ts:2"
     },
     {
       "kind": "debug",
@@ -226,9 +232,10 @@
         "package.json:25",
         "src/reconciler.ts:39",
         "src/devtools.ts:38",
-        "examples/use-input/index.ts:1"
+        "examples/use-input/index.ts:1",
+        "readme.md:3078"
       ],
-      "why": "The example runner and opt-in inspector are declared separately, so this record combines both for one concrete target process.",
+      "why": "The documentation shows DEV=true only on a placeholder program of a consumer (my-cli), and the example runner is declared separately, so this record combines both for one concrete target process.",
       "before": [
         {
           "argv": [
@@ -332,6 +339,151 @@
       "from_docs": true
     },
     {
+      "kind": "starts",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "example",
+        "examples/[example name]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Documented form for any of the 29 folders of examples: each has an index file that mounts its own terminal screen from the library's source. The suspend-terminal example also starts sh and the editor of EDITOR, and subprocess-output starts npm.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "POSIX-compatible npm script shell for inline variable assignment",
+            "at": "package.json:25"
+          }
+        ]
+      },
+      "surface": "tui",
+      "declared_in": "readme.md:3247",
+      "has": "npm run example examples/[example name]",
+      "from_docs": true,
+      "also_in": [
+        "package.json:25"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "example",
+        "examples/use-input"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Runs the keyboard example: the arrow keys move a face and q quits. It is one of the folders the documented form covers.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "POSIX-compatible npm script shell for inline variable assignment",
+            "at": "package.json:25"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Terminal stdin that supports raw mode",
+            "at": "src/components/App.tsx:392"
+          }
+        ]
+      },
+      "surface": "tui",
+      "declared_in": "readme.md:3247",
+      "has": "npm run example examples/[example name]",
+      "from_docs": true,
+      "interface": "Interactive keyboard example",
+      "interactive": true
+    },
+    {
+      "kind": "starts",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "example",
+        "examples/jest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Runs the example that imitates the Jest screen. The subprocess-output example starts it as a child process and shows its last five lines.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "POSIX-compatible npm script shell for inline variable assignment",
+            "at": "package.json:25"
+          }
+        ]
+      },
+      "surface": "tui",
+      "declared_in": "examples/subprocess-output/subprocess-output.tsx:13",
+      "has": "'examples/jest'"
+    },
+    {
       "kind": "debug",
       "unit": "ink",
       "root": ".",
@@ -373,7 +525,208 @@
       },
       "surface": "webview",
       "interface": "React DevTools",
-      "from_docs": true
+      "from_docs": true,
+      "port": 8097,
+      "port_in": "src/is-devtools-reachable.ts:2",
+      "also_in": [
+        "src/devtools.ts:18"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "benchmark",
+        "--",
+        "benchmark/layout/layout.tsx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Benchmark of layout and text wrapping: prints the median and p95 time of a frame and the retained heap. Without a further argument it runs every scenario, each in its own process; a scenario name runs that one.",
+      "in_daodan": "not measured",
+      "declared_in": "benchmark/layout/layout.tsx:10",
+      "has": "npm run benchmark -- benchmark/layout/layout.tsx",
+      "also_in": [
+        "package.json:26"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "runner": "tsx",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "POSIX-compatible npm script shell for inline variable assignment",
+            "at": "package.json:26"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "benchmark",
+        "--",
+        "benchmark/output/output.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Benchmark of the output buffer: prints the median time of a frame with 24 and 200 rows written into a viewport of 24.",
+      "in_daodan": "not measured",
+      "declared_in": "benchmark/output/output.ts:4",
+      "has": "npm run benchmark -- benchmark/output/output.ts",
+      "also_in": [
+        "package.json:26"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "runner": "tsx",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "POSIX-compatible npm script shell for inline variable assignment",
+            "at": "package.json:26"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "benchmark",
+        "--",
+        "benchmark/simple/index.ts"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Benchmark load that renders one screen again 100,000 times. It prints no measure, so it is timed from outside.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "package.json:26",
+        "benchmark/simple/index.ts:1",
+        "benchmark/simple/simple.tsx:1"
+      ],
+      "why": "The benchmark script takes the file as argument, and no document or comment gives the argument for this folder.",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "runner": "tsx",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "POSIX-compatible npm script shell for inline variable assignment",
+            "at": "package.json:26"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "benchmark",
+        "--",
+        "benchmark/static/index.ts"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Benchmark load that adds about a thousand items to a Static list, one every 10 ms. It prints no measure, so it is timed from outside.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "package.json:26",
+        "benchmark/static/index.ts:1",
+        "benchmark/static/static.tsx:1"
+      ],
+      "why": "The benchmark script takes the file as argument, and no document or comment gives the argument for this folder.",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "runner": "tsx",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "POSIX-compatible npm script shell for inline variable assignment",
+            "at": "package.json:26"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -384,14 +737,33 @@
       "required": false,
       "read_in": [
         "src/reconciler.ts:39",
+        "src/reconciler.ts:196",
         "src/ink.tsx:700"
       ],
-      "default_in": "src/reconciler.ts:39",
+      "default_in": null,
       "units": [
         "ink"
       ],
       "used_for": [
-        "debug"
+        "debug",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "readme.md:3078"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/devtools.tsx:61"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/exit.tsx:156"
+        }
       ]
     },
     {
@@ -402,23 +774,47 @@
       "read_in": [
         "src/ink.tsx:578"
       ],
-      "default_in": "src/ink.tsx:576",
+      "default_in": null,
       "units": [
         "ink"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "readme.md:3097"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/screen-reader.tsx:124"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/screen-reader.tsx:139"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/screen-reader.tsx:634"
+        }
       ]
     },
     {
       "name": "CI",
-      "what": "The renderer uses CI detection with stdout TTY status for its default interactive mode. PTY test subprocesses default CI to false.",
+      "what": "Read by the is-in-ci package: in CI the renderer is not interactive by default, whatever stdout is, and writes only the last frame. CI=false opts out. PTY test subprocesses set it to false, or to true to test the CI output.",
       "secret": false,
       "required": false,
       "read_in": [
-        "src/ink.tsx:914"
+        "src/ink.tsx:914",
+        "src/write-synchronized.ts:13"
       ],
-      "default_in": "test/helpers/run.ts:22",
+      "default_in": null,
       "units": [
         "ink"
       ],
@@ -428,38 +824,96 @@
       ],
       "set_in": [
         {
+          "where": "docs",
+          "how": "literal",
+          "at": "readme.md:3275"
+        },
+        {
           "where": "script",
           "how": "literal",
           "at": "test/helpers/run.ts:22"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/helpers/term.ts:23"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/render.tsx:184"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/render.tsx:269"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/devtools.tsx:59"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/exit-signals.tsx:32"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/issue-973-static-commit.tsx:28"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/components.tsx:1510"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/render.tsx:984"
         }
       ]
     },
     {
       "name": "FORCE_COLOR",
-      "what": "The Ubuntu test workflow requests color output for the Node test process.",
+      "what": "Read by the chalk package, which draws the colors: it turns color output on or off without looking at the terminal. Every npm test gets it from test/test.env, the Ubuntu workflow sets it too, and some PTY tests set it to 0.",
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/test.yml:21"
+        "src/colorize.ts:5",
+        "src/render-border.ts:2",
+        "src/components/Text.tsx:2"
       ],
       "default_in": null,
       "units": [
         "ink"
       ],
       "used_for": [
-        "tests"
+        "tests",
+        "starts"
       ],
       "set_in": [
         {
           "where": "ci",
           "how": "literal",
           "at": ".github/workflows/test.yml:21"
+        },
+        {
+          "where": "env file",
+          "how": "literal",
+          "at": "test/test.env:1"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/render.tsx:256"
         }
       ]
     },
     {
       "name": "NODE_NO_WARNINGS",
-      "what": "The example and benchmark npm wrappers and PTY fixture helper suppress Node warnings for their child processes.",
+      "what": "Read by Node.js itself: the example and benchmark npm scripts and the PTY tests silence the warnings of the processes they start.",
       "secret": false,
       "required": false,
       "read_in": [
@@ -485,7 +939,134 @@
         {
           "where": "script",
           "how": "literal",
+          "at": "package.json:26"
+        },
+        {
+          "where": "script",
+          "how": "literal",
           "at": "test/helpers/run.ts:25"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/helpers/term.ts:21"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/render.tsx:187"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/render.tsx:981"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/devtools.tsx:63"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/exit.tsx:98"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/exit-signals.tsx:34"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/issue-973-static-commit.tsx:26"
+        }
+      ]
+    },
+    {
+      "name": "COLUMNS",
+      "what": "Read by the terminal-size package, which gives the width of the terminal when the output stream reports none, as in a pipe. When the package finds no size, Ink uses 80 columns.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/utils.ts:27"
+      ],
+      "default_in": "src/utils.ts:53",
+      "units": [
+        "ink"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/terminal-resize.tsx:176"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/terminal-resize.tsx:217"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/terminal-resize.tsx:240"
+        }
+      ]
+    },
+    {
+      "name": "LINES",
+      "what": "Read by the terminal-size package, which gives the height of the terminal when the output stream reports none, as in a pipe. When the package finds no size, Ink uses 24 rows.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/utils.ts:27"
+      ],
+      "default_in": "src/utils.ts:54",
+      "units": [
+        "ink"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/terminal-resize.tsx:178"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/terminal-resize.tsx:219"
+        }
+      ]
+    },
+    {
+      "name": "EDITOR",
+      "what": "Shell command the suspend-terminal example runs with sh -c while the screen is suspended. Without it the example opens vi.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "examples/suspend-terminal/suspend-terminal.tsx:50"
+      ],
+      "default_in": "examples/suspend-terminal/suspend-terminal.tsx:50",
+      "units": [
+        "ink"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "test/render.tsx:608"
         }
       ]
     }
@@ -495,18 +1076,31 @@
     {
       "class": "no_login",
       "what": "Application account or credential setup",
-      "why": "Rendering uses local process streams and the optional inspector connects locally."
-    },
-    {
-      "class": "other_kind",
-      "what": "Optional performance benchmarking",
-      "why": "The package declares a tsx benchmark launcher with checked-in scenarios. Benchmark measurements are separate from CI test assertions."
+      "why": "Rendering uses local process streams and the optional inspector connects to a local port without credentials. No file of src, examples or test reads or sends an account, a password or an access token."
     },
     {
       "class": "other_kind",
       "unit": "ink",
-      "what": "typecheck (package.json:24) and lint (package.json:22).",
-      "why": "A type check and a lint are none of the five kinds."
+      "what": "typecheck (package.json:24), lint with xo (package.json:22) and format with prettier (package.json:23).",
+      "why": "A type check, a lint and a formatter are none of the six kinds. npm test runs the first two before the tests."
+    },
+    {
+      "class": "not_established",
+      "unit": "ink",
+      "what": "how ink is released and published to npm",
+      "why": "readme.md:48 says that stable releases are on npm and package.json:29 selects build for the package, but the two workflows only install and test, package.json has no publish, release or version script, and no release configuration or npm token is in the repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "ink",
+      "what": "how the demo of media/demo.tsx is started and recorded into media/demo.svg",
+      "why": "package.json, the readme and the workflows name no command for it; media/demo.tsx only mounts a counter from the library's source."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "ink",
+      "what": "the setup commands the readme gives to whoever uses the library: npm install ink react (readme.md:44), npx create-ink-app (readme.md:177, 183), the Babel preset, transpile and node steps (readme.md:194, 217, 223) DEV=true my-cli (readme.md:3078) and CI=false node my-cli.js (readme.md:3275)",
+      "why": "They create, build and start another project that depends on ink, with files that are not in this repository."
     }
   ]
 }

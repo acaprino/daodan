@@ -51,6 +51,14 @@
     {
       "path": "readme.md",
       "language": "Markdown"
+    },
+    {
+      "path": "src/components/ErrorOverview.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "xo.config.ts",
+      "language": "TypeScript"
     }
   ],
   "excluded": [
@@ -73,7 +81,8 @@
         "src",
         "examples",
         "test",
-        "benchmark"
+        "benchmark",
+        "media"
       ],
       "depends_on": [],
       "config": {
@@ -90,6 +99,26 @@
       "tool": "node",
       "version": ">=22",
       "declared_in": "package.json#engines.node"
+    },
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": ".github/workflows/test.yml#jobs.test.strategy.matrix.node_version"
+    },
+    {
+      "tool": "node",
+      "version": "22",
+      "declared_in": ".github/workflows/test.yml#jobs.test.strategy.matrix.node_version"
+    },
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": ".github/workflows/windows.yml#jobs.test.steps"
+    },
+    {
+      "tool": "typescript",
+      "version": "^5.8.3",
+      "declared_in": "package.json#devDependencies.typescript"
     }
   ],
   "dependencies": [
@@ -554,7 +583,7 @@
     {
       "name": "React",
       "unit": "ink",
-      "evidence": "examples/counter/counter.tsx#L1"
+      "evidence": "src/ink.tsx#L2"
     },
     {
       "name": "React Reconciler",
@@ -572,17 +601,30 @@
       "name": "React DevTools",
       "kind": "websocket",
       "evidence": "src/devtools.ts#L38"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/test.yml#L2"
+    },
+    {
+      "name": "npm registry",
+      "kind": "package registry",
+      "evidence": ".github/workflows/test.yml#L18"
     }
   ],
   "needs": {
     "container": false,
-    "reason": "The source model is statically readable. Running interactive fixtures needs platform PTY support and running the repository tests requires generated build exports."
+    "reason": "The source model is statically readable. Running interactive programs and the tests that spawn fixtures needs platform PTY support. The tests need no earlier build: test/build-output.ts removes build and runs npm run build itself."
   },
   "traps": [
     "Ink is a library with a single package export. Its interactive examples are consumer programs within the package.",
     "npm install runs the prepare lifecycle script and generates build/index.js and type declarations via tsc.",
     "The checkout omits a lockfile. Package constraints are declared ranges and do not provide exact installed versions.",
     "Interactive mode defaults off in CI or on a piped stdout. Input hooks need a raw-mode capable stdin when enabled.",
-    "The DevTools bridge requires DEV=true, the optional react-devtools-core peer and a reachable local DevTools listener."
+    "The DevTools bridge requires DEV=true, the optional react-devtools-core peer and a reachable local DevTools listener.",
+    "The routes of examples/router are screens held in memory by MemoryRouter, not HTTP routes.",
+    "examples, benchmark, test and media have no manifest of their own and belong to the one npm package.",
+    "npm test is declared once but runs three tools: tsc without output, xo and the Node test runner through tsx."
   ]
 }
