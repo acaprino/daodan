@@ -372,13 +372,13 @@ try {
     await stage('Moduli').press('Enter');
     await panel('Moduli').waitFor();
     await onTitle('Moduli');
-    // The screens are places: by a press, by the arrows and Enter, by their commands.
+    // The screens are places: by a press, by Tab and Enter, by their commands.
     await tab('Grafo').click();
     await screen('Grafo');
     assert.deepEqual([await tab('Grafo').getAttribute('aria-current'), await tab('Analisi').getAttribute('aria-current')], ['page', null]);
     assert.equal((await tab('Motore').boundingBox()).y, beside);  // nor does the choice of one
     assert.ok(await focused(tab('Grafo')));  // a tab keeps the focus; a command takes it to the content
-    await tab('Grafo').press('ArrowLeft');
+    await tab('Grafo').press('Shift+Tab');
     await page.waitForFunction(() => document.activeElement?.textContent === 'Analisi');
     await page.keyboard.press('Enter');
     await screen('Analisi');
@@ -406,7 +406,7 @@ try {
     await page.keyboard.press('F6');
     assert.ok(await inMain());
     await page.keyboard.press('Shift+F6');
-    assert.ok(await tab('Analisi').evaluate(el => el.closest('header').contains(document.activeElement)));
+    assert.ok(await tab('Analisi').evaluate(el => el.closest('nav').contains(document.activeElement)));
     await page.getByRole('link', { name: 'Vai al contenuto' }).press('Enter');
     await onContent();
     // A server that cannot be reached is said on every screen, until it answers.
@@ -451,7 +451,7 @@ try {
     assert.ok(await fits());
     await page.setViewportSize({ width: 390, height: 820 });
     const menu = page.getByRole('button', { name: 'Apri il menu', exact: true });
-    const pick = async name => { await menu.click(); await page.getByRole('dialog', { name: 'Viste' }).getByRole('button', { name: new RegExp(`^${name}`) }).click(); };
+    const pick = async name => { await menu.click(); const open = page.getByRole('dialog', { name: 'Viste' }); await open.getByRole('button', { name: new RegExp(`^${name}`) }).click(); await open.waitFor({ state: 'detached' }); };
     await pick('Motore');
     await screen('Motore');
     assert.ok(await fits());
@@ -494,6 +494,7 @@ try {
 
   // ticket 21: the run and the synthesis
   {
+    await page.setViewportSize({ width: 1496, height: 850 });  // the sidebar beside a content as wide as the map’s own page
     const tab = name => page.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
     const screen = name => page.getByRole('main', { name, exact: true }).waitFor();
     const run = stepPanel('Chiamate'), synthesis = stepPanel('Grafo finale');
@@ -871,7 +872,7 @@ try {
     await back.click();
     await run.waitFor();
     assert.ok(await fits());
-    await page.setViewportSize({ width: 1280, height: 850 });
+    await page.setViewportSize({ width: 1496, height: 850 });
     await page.evaluate(() => localStorage.removeItem('daodan-app-v3'));
     await page.reload();
     await stage('Repository').waitFor();
@@ -949,7 +950,7 @@ try {
     await page.getByRole('button', { name: /^Richieste. 1 richiesta aspetta/ }).click();
     await page.getByRole('dialog', { name: 'Richieste' }).getByText('nexus.local:443', { exact: true }).waitFor();
     assert.ok(await fits());
-    await page.setViewportSize({ width: 1280, height: 850 });
+    await page.setViewportSize({ width: 1496, height: 850 });
     await serve({});
     await page.evaluate(() => localStorage.removeItem('daodan-app-v3'));
     await page.reload();
@@ -1298,6 +1299,7 @@ try {
     await thing('Client').waitFor();
     // The code: the files as a tree, the text of the one chosen, and its outline, each symbol a way to its line.
     await tab('Codice').click();
+    const screen = name => page.getByRole('main', { name, exact: true }).waitFor();
     const code = page.getByRole('main');  // one screen, whose name is that of the place: the files, the changes, the problems
     await screen('Codice');
     await code.getByText('Scegli un file', { exact: true }).waitFor();
@@ -1456,7 +1458,7 @@ try {
     await page.setViewportSize({ width: 390, height: 820 });
     await thing('Client').waitFor();
     assert.deepEqual([(await canvas.boundingBox()).height >= 200, await fits()], [true, true]);
-    await page.setViewportSize({ width: 1280, height: 850 });
+    await page.setViewportSize({ width: 1496, height: 850 });
     // Without a repository there is no graph. Then what was kept of where the person looked goes: what follows starts as a first opening.
     await serve({ context: null, job: { state: 'idle' } });
     await says(panel, 'Nessun grafo');
@@ -1609,7 +1611,7 @@ try {
     await said('Motore salvato.').waitFor();
     await page.setViewportSize({ width: 390, height: 820 });
     assert.deepEqual([await ask.isVisible(), await fits()], [true, true]);
-    await page.setViewportSize({ width: 1280, height: 850 });
+    await page.setViewportSize({ width: 1496, height: 850 });
   }
 
   // The Codebase Map (served via /api/view and /api/flow, never /data/visual.json).
@@ -2256,10 +2258,8 @@ try {
   await page.keyboard.press('Shift+F6');
   assert.ok(await nav.evaluate(el => el.closest('aside').contains(document.activeElement)));
   // The rail is the person's choice, and from 620 to 850 the frame's.
-  const head = page.locator('[data-slot="sidebar-row"]').filter({ hasText: /^Mappa\s*8/ });
   const smaller = page.getByRole('button', { name: 'Comprimi la barra laterale' });
   assert.ok((await smaller.boundingBox()).y < (await whole.boundingBox()).y);
-  await head.waitFor();
   await smaller.click();
   await page.getByRole('button', { name: 'Espandi la barra laterale' }).waitFor();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="Mappa"]').getBoundingClientRect().width < 100);
@@ -2559,7 +2559,7 @@ try {
   // In a browser the map opens in a tab of its own, with no way back; in a window the two pages take each other's place.
   const says = "Torna all'analisi";
   await page.goto('http://daodan.test/app/?token=test');
-  await page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name: /^Grafo/ }).click();
+  await page.getByRole('navigation', { name: 'Viste' }).getByRole('button', { name: /^Grafo/ }).click();
   const [popup] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'Apri l’esploratore', exact: true }).click()]);
   await popup.getByRole('main', { name: 'Mappa', exact: true }).waitFor();
   assert.deepEqual([new URL(page.url()).pathname, popup.url(), await popup.getByRole('button', { name: says }).count()], ['/app/', 'http://daodan.test/?token=test&run=demo', 0]);
@@ -2619,10 +2619,11 @@ try {
       await win.getByRole('main', { name: 'Grafo', exact: true }).waitFor();  // the screen it was left on
     };
     await win.goto('http://daodan.test/app/?token=test');
-    await bar.getByRole('button', { name: /^Analisi/ }).waitFor();
+    const places = win.getByRole('navigation', { name: 'Viste' });
+    await places.getByRole('button', { name: /^Analisi/ }).waitFor();
     assert.deepEqual(await buttons(), ['Riduci a icona', 'Ingrandisci', 'Chiudi']);
     await until(async () => (await told()).at(-1) === 'Daodan · Analisi', 'the title of the App');
-    await bar.getByRole('button', { name: /^Grafo/ }).click();
+    await places.getByRole('button', { name: /^Grafo/ }).click();
     await toMap();
     assert.deepEqual(await buttons(), ['Riduci a icona', 'Ingrandisci', 'Chiudi']);
     await until(async () => (await told()).at(-1) === 'Daodan · Mappa', 'the title of the map');
