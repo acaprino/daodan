@@ -185,7 +185,8 @@
       "reads": [
         "src/requests/sessions.py:876",
         "src/requests/sessions.py:885",
-        "src/requests/sessions.py:894"
+        "src/requests/sessions.py:894",
+        "src/requests/sessions.py:877"
       ],
       "writes": [
         "src/requests/sessions.py:501",

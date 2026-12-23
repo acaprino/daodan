@@ -67,7 +67,8 @@
    ],
    "members": [
     "src/requests/sessions.py",
-    "src/requests/models.py"
+    "src/requests/models.py",
+    "src/requests/hooks.py"
    ],
    "inside": "Requests"
   },
@@ -486,7 +487,8 @@
    ],
    "nodes": [
     "Requests session",
-    "HTTP adapter"
+    "HTTP adapter",
+    "Python application"
    ],
    "entries": [
     {
@@ -517,6 +519,114 @@
      "data": "Raise ReadTimeout on a transport read timeout.",
      "cite": "src/requests/adapters.py:742",
      "has": "raise ReadTimeout"
+    },
+    {
+     "from": "Requests session",
+     "to": "Python application",
+     "kind": "trasferisce",
+     "data": "Report the transport timeout through the caller’s session request.",
+     "cite": "src/requests/sessions.py:784",
+     "has": "adapter.send("
+    }
+   ]
+  },
+  {
+   "name": "Handle responses with application hooks",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Requests session",
+    "Python application"
+   ],
+   "entries": [
+    {
+     "node": "Requests session",
+     "kind": "comando",
+     "what": "Supply one or more response hooks for a request."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Requests session",
+     "to": "Requests session",
+     "kind": "trasforma",
+     "data": "After the adapter returns a response, dispatch the registered hooks.",
+     "cite": "src/requests/sessions.py:791",
+     "has": "dispatch_hook(\"response\""
+    },
+    {
+     "from": "Requests session",
+     "to": "Python application",
+     "kind": "chiama",
+     "data": "Call each handler with the current response and keyword arguments.",
+     "cite": "src/requests/hooks.py:45",
+     "has": "hook(hook_data, **kwargs)"
+    },
+    {
+     "from": "Python application",
+     "to": "Requests session",
+     "kind": "trasferisce",
+     "data": "A non-null return replaces the response used by subsequent handlers.",
+     "cite": "src/requests/hooks.py:47",
+     "has": "hook_data = _hook_data"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Requests session",
+     "what": "Return the resulting response. A handler returning None leaves the current response in place."
+    }
+   ]
+  },
+  {
+   "name": "Reject a URL with no suitable adapter",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Requests session",
+    "Python application"
+   ],
+   "entries": [
+    {
+     "node": "Requests session",
+     "kind": "comando",
+     "what": "Send a prepared request to a URL without a mounted transport."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Requests session",
+     "to": "Requests session",
+     "kind": "trasforma",
+     "data": "Select a transport for the requested URL.",
+     "cite": "src/requests/sessions.py:778",
+     "has": "self.get_adapter(url=request.url)"
+    },
+    {
+     "from": "Requests session",
+     "to": "Requests session",
+     "kind": "trasforma",
+     "data": "Compare each mounted prefix case-insensitively.",
+     "cite": "src/requests/sessions.py:877",
+     "has": "url.lower().startswith(prefix.lower())"
+    },
+    {
+     "from": "Requests session",
+     "to": "Python application",
+     "kind": "trasferisce",
+     "data": "If no prefix matches, raise InvalidSchema before network I/O.",
+     "cite": "src/requests/sessions.py:881",
+     "has": "raise InvalidSchema"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Python application",
+     "what": "The caller receives an InvalidSchema exception without a transport request."
     }
    ]
   }
