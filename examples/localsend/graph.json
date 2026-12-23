@@ -142,7 +142,9 @@
       "category": "module",
       "kind": "app",
       "surfaces": [
-        "android"
+        "desktop",
+        "android",
+        "ios"
       ]
     },
     {
@@ -642,6 +644,11 @@
           "tool": "macos",
           "version": "11.0",
           "declared_in": "app/macos/Podfile"
+        },
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "app/macos/Runner.xcodeproj/project.pbxproj"
         }
       ],
       "technologies": [
@@ -863,6 +870,59 @@
       "to": "server",
       "kind": "workspace-member",
       "at": "Cargo.toml:7"
+    },
+    {
+      "from": "_localsend_workspace",
+      "to": "localsend_app",
+      "kind": "workspace-member",
+      "at": "pubspec.yaml:8"
+    },
+    {
+      "from": "_localsend_workspace",
+      "to": "localsend_isolates",
+      "kind": "workspace-member",
+      "at": "pubspec.yaml:9"
+    },
+    {
+      "from": "_localsend_workspace",
+      "to": "typed_isolates",
+      "kind": "workspace-member",
+      "at": "pubspec.yaml:10"
+    },
+    {
+      "from": "app/ios",
+      "to": "localsend_app",
+      "kind": "embeds",
+      "at": "app/ios/Runner.xcodeproj/project.pbxproj:369",
+      "via": "Xcode build phase that builds and embeds the Flutter app"
+    },
+    {
+      "from": "app/macos",
+      "to": "localsend_app",
+      "kind": "embeds",
+      "at": "app/macos/Runner.xcodeproj/project.pbxproj:435",
+      "via": "Xcode build phase that builds and embeds the Flutter app"
+    },
+    {
+      "from": "app/linux",
+      "to": "localsend_app",
+      "kind": "embeds",
+      "at": "app/linux/CMakeLists.txt:79",
+      "via": "CMake target that builds and bundles the Flutter app"
+    },
+    {
+      "from": "app/windows",
+      "to": "localsend_app",
+      "kind": "embeds",
+      "at": "app/windows/runner/main.cpp:21",
+      "via": "Flutter Dart project embed"
+    },
+    {
+      "from": "localsend_isolates",
+      "to": "localsend",
+      "kind": "http",
+      "at": "packages/localsend_isolates/lib/util/show_instance.dart:48",
+      "via": "POST /api/localsend/v2/show to the running instance on the loopback address"
     }
   ],
   "externals": [
@@ -908,7 +968,26 @@
       "declared_in": [
         ".github/workflows"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build_android_apk.yml",
+        ".github/workflows/build_linux_appimage_arm64.yml",
+        ".github/workflows/build_linux_appimage_x64.yml",
+        ".github/workflows/build_linux_cli.yml",
+        ".github/workflows/build_linux_deb_arm64.yml",
+        ".github/workflows/build_linux_deb_x64.yml",
+        ".github/workflows/build_linux_rpm_x64.yml",
+        ".github/workflows/build_linux_tar_arm64.yml",
+        ".github/workflows/build_linux_tar_x64.yml",
+        ".github/workflows/build_windows_cli_exe.yml",
+        ".github/workflows/build_windows_exe.yml",
+        ".github/workflows/build_windows_exe_unsigned.yml",
+        ".github/workflows/build_windows_zip_arm64.yml",
+        ".github/workflows/build_windows_zip_x64.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/clear_workflows.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/winget.yml"
+      ]
     },
     {
       "registry": "github",
@@ -917,7 +996,10 @@
         ".github/workflows/release.yml:90",
         ".github/workflows/winget.yml:4"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/release.yml",
+        ".github/workflows/winget.yml"
+      ]
     },
     {
       "registry": "azure",
@@ -930,17 +1012,27 @@
         ".github/workflows/build_windows_zip_x64.yml:69",
         ".github/workflows/build_windows_zip_arm64.yml:89"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build_windows_exe.yml",
+        ".github/workflows/build_windows_cli_exe.yml",
+        ".github/workflows/build_windows_zip_x64.yml",
+        ".github/workflows/build_windows_zip_arm64.yml"
+      ]
     },
     {
       "registry": "apple",
       "name": "Apple notary service",
       "type": "servizio o API",
       "declared_in": [
+        "support/scripts/compile_mac_dmg.sh:48",
         "support/scripts/compile_mac_dmg.sh:54",
-        "support/scripts/compile_mac_cli.sh:33"
+        "support/scripts/compile_mac_cli.sh:37",
+        "support/scripts/compile_mac_cli.sh:38"
       ],
-      "used_by": []
+      "used_by": [
+        "support/scripts/compile_mac_dmg.sh",
+        "support/scripts/compile_mac_cli.sh"
+      ]
     },
     {
       "name": "WinGet",
@@ -949,7 +1041,9 @@
         ".github/workflows/winget.yml:17",
         ".github/workflows/winget.yml:24"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/winget.yml"
+      ]
     },
     {
       "name": "store.rg-adguard.net",
@@ -1817,6 +1911,13 @@
         "symbol": "cli/src/app/mod.rs::tick",
         "at": "cli/src/app/mod.rs:359",
         "every": "250 milliseconds"
+      },
+      {
+        "module": "localsend",
+        "what": "ping that keeps the connection to the signaling server alive; not reached in the app of this version",
+        "symbol": "packages/core/src/webrtc/signaling.rs::SignalingConnection",
+        "at": "packages/core/src/webrtc/signaling.rs:208",
+        "every": "120 seconds without a message to send"
       }
     ],
     "event": [
@@ -1911,10 +2012,34 @@
         "handler": "app/ios/ShareExtension/ShareViewController.swift::ShareViewController"
       },
       {
+        "module": "app/linux",
+        "what": "method channel org.localsend.localsend_app/platform, 1 method (isWayland)",
+        "at": "app/linux/my_application.cc:83",
+        "handler": "app/linux/my_application.cc::platform_method_call_cb"
+      },
+      {
+        "module": "app/windows",
+        "what": "share target of the sparse package: the shared content becomes the --share argument",
+        "at": "app/windows/runner/main.cpp:27",
+        "handler": "app/windows/runner/winrt_ext.cpp::GetSharedMedia"
+      },
+      {
         "module": "localsend_app",
         "what": "window closed",
         "at": "app/lib/widget/watcher/window_watcher.dart:91",
         "handler": "app/lib/widget/watcher/window_watcher.dart::onWindowClose"
+      },
+      {
+        "module": "localsend_app",
+        "what": "files or folders dropped on the window",
+        "at": "app/lib/pages/home_page.dart:85",
+        "handler": "app/lib/pages/home_page.dart:85"
+      },
+      {
+        "module": "localsend_app",
+        "what": "change of the network connection, on every platform but Windows",
+        "at": "app/lib/provider/local_ip_provider.dart:53",
+        "handler": "app/lib/provider/local_ip_provider.dart::FetchLocalIpAction"
       },
       {
         "module": "server",
@@ -2773,6 +2898,66 @@
         "app/lib/provider/window_dimensions_provider.dart::WindowDimensionsController"
       ]
     },
+    "app-settings/destinationFolderBookmark": {
+      "node_type": "entità",
+      "kind": "preference of macOS, security-scoped bookmark of the destination folder",
+      "declared_in": [
+        "app/macos/Runner/Shared.swift:11"
+      ],
+      "writes": [
+        "app/macos/Runner/AppDelegate.swift:249",
+        "app/macos/Runner/AppDelegate.swift:256"
+      ],
+      "reads": [
+        "app/macos/Runner/AppDelegate.swift:253",
+        "app/macos/Runner/AppDelegate.swift:261"
+      ]
+    },
+    "app-settings/launchAtLoginMinimized": {
+      "node_type": "entità",
+      "kind": "preference of macOS, boolean",
+      "declared_in": [
+        "app/macos/Runner/AppDelegate.swift:217"
+      ],
+      "writes": [
+        "app/macos/Runner/AppDelegate.swift:220"
+      ],
+      "reads": [
+        "app/macos/Runner/AppDelegate.swift:217"
+      ]
+    },
+    "app-group/pendingFiles": {
+      "node_type": "entità",
+      "kind": "shared preferences of the macOS app and its share extension, list of file bookmarks",
+      "declared_in": [
+        "app/macos/Runner/Shared.swift:9"
+      ],
+      "writes": [
+        "app/macos/ShareExtension/ShareController.swift:41"
+      ],
+      "reads": [
+        "app/macos/Runner/AppDelegate.swift:121"
+      ],
+      "deletes": [
+        "app/macos/Runner/AppDelegate.swift:138"
+      ]
+    },
+    "app-group/pendingStrings": {
+      "node_type": "entità",
+      "kind": "shared preferences of the macOS app and its share extension, list of texts",
+      "declared_in": [
+        "app/macos/Runner/Shared.swift:10"
+      ],
+      "writes": [
+        "app/macos/ShareExtension/ShareController.swift:44"
+      ],
+      "reads": [
+        "app/macos/Runner/AppDelegate.swift:122"
+      ],
+      "deletes": [
+        "app/macos/Runner/AppDelegate.swift:139"
+      ]
+    },
     "files/app-settings": {
       "node_type": "filesystem",
       "kind": "settings.json in APPDATA (Windows) or next to the program (portable mode); the platform's preferences elsewhere",
@@ -2796,9 +2981,14 @@
       ],
       "writes": [
         "packages/core/src/http/server/common/save.rs:131",
-        "packages/core/src/http/server/common/save.rs:154"
+        "packages/core/src/http/server/common/save.rs:154",
+        "packages/localsend_isolates/lib/src/task/server/file_saver.dart::saveCachedFileToGallery"
       ],
-      "reads": []
+      "reads": [
+        "app/lib/util/native/open_file.dart:25",
+        "app/lib/util/native/open_folder.dart:40",
+        "app/lib/widget/file_thumbnail.dart:107"
+      ]
     },
     "files/gallery": {
       "node_type": "filesystem",
@@ -2821,9 +3011,25 @@
         "app/lib/provider/network/server/controller/send_controller.dart:50",
         "packages/core/src/http/server/common/save.rs:131"
       ],
+      "reads": [
+        "packages/localsend_isolates/lib/src/task/server/file_saver.dart:134",
+        "packages/core/src/model/transfer.rs:64"
+      ],
+      "deletes": [
+        "app/lib/util/native/cache_helper.dart::ClearCacheAction",
+        "packages/localsend_isolates/lib/src/task/server/file_saver.dart:150"
+      ]
+    },
+    "files/ios-app-group": {
+      "node_type": "filesystem",
+      "kind": "shared container of the iOS app and its share extension; the share_handler plugin writes it",
+      "declared_in": [
+        "app/lib/util/native/cache_helper.dart:39"
+      ],
+      "writes": [],
       "reads": [],
       "deletes": [
-        "app/lib/util/native/cache_helper.dart::ClearCacheAction"
+        "app/lib/util/native/cache_helper.dart:53"
       ]
     },
     "files/custom-web-pages": {
@@ -3295,7 +3501,7 @@
       "class": "test_callers_not_listed"
     },
     {
-      "what": "215 callbacks of widgets (onPressed, onTap, onChanged, onSelected) in app/lib/pages and app/lib/widget: the ones that start something of the product are listed, the others change one setting, close a dialog or move inside a page",
+      "what": "214 callbacks of widgets (onPressed, onTap, onChanged, onSelected) in app/lib/pages and app/lib/widget: the ones that start something of the product are listed, the others change one setting, close a dialog or move inside a page",
       "class": "actions_not_enumerated"
     },
     {
@@ -3323,7 +3529,7 @@
       "class": "submodule_absent"
     },
     {
-      "what": "packages/localsend_isolates/rust_builder/cargokit is a vendored copy of Cargokit: its build_tool is a module, whose 19 Dart files were not read beyond the variables they read",
+      "what": "packages/localsend_isolates/rust_builder/cargokit is a vendored copy of Cargokit: its build_tool is a module. It installs toolchains with rustup and builds the crate with cargo; it can also download precompiled binaries, or upload them to GitHub releases, but only with a cargokit.yaml, which no crate of this repository has, so these two calls are not listed",
       "class": "vendored_code"
     },
     {
