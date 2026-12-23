@@ -20,12 +20,15 @@ The case files (`examples/<case>/*.json`), their checks (`tests/references/`), t
 - **Notes.** The reviewers' reports were kept in the repository until `1e8ce5a3` removed them. `limits.py` reads them
   from git history: 1,090 notes on 171 projects, 1,050 once the same words on the same project count as one. The proposal
   that asked for this measure counted 1,089 and 1,049.
-- **Sample.** 120 notes, drawn with the seed 20261223, each size of project (S, M, L) in proportion to its notes.
+- **Sample.** 240 notes in two draws of 120, with the seed 20261223, each size of project (S, M, L) in proportion to its
+  notes. The second draw was made because of rule 3: 33 causes were seen once in the first.
 - **Reading.** For each note, the source at the commit of `source.json`, then the case files as they are now, then the
   `.daodan` file and the App's answer. No code of a project is run. The case is evidence of what is lost, never of what
   is true.
-- **Second reading.** 40 of the 120, drawn with the same seed, are read again by someone who has not seen the first
-  answer.
+- **Second reading.** 40 notes of the first draw and 20 of the second, drawn with the same seed, are read again by
+  someone who has not seen the first answer.
+- **Causes.** The notes of the first draw were grouped by what they ask to tell apart. The readers of the second draw got
+  that list ([`causes.json`](causes.json)) and gave each note one of its causes, or a new one.
 
 | Field | Values |
 | --- | --- |
@@ -57,3 +60,10 @@ Written before any note was read against its source.
 3. **The other notes are not read one by one** when the causes found once in the sample are at most 24 of the 120 notes
    (Good's estimate of the share of notes whose cause the sample has not seen, 20%). The known causes are then corrected
    and looked for in every case. Above 24, another 120 are drawn.
+
+Added after the first draw and before the second:
+
+4. The list of causes is checked by the second draw. The first predicts that 33 of 120 notes, about 28%, have a cause it
+   has not seen. Rule 3 is then read on the 240 notes: at most 48 causes seen once.
+5. Notes with the same cause get the same outcome, the one most of them have. Where the readers of the first draw
+   disagreed: a required field that forces a false line is `vocabulary`, and a note told by data in another field is `none`.
