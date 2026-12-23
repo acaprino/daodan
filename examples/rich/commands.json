@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "rich",
   "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -100,7 +100,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "rich",
+      "unit": "docs",
       "root": "docs",
       "argv": [
         "uv",
@@ -121,6 +121,96 @@
     {
       "kind": "prepares",
       "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "rich"
+      ],
+      "declared_in": "README.md:51",
+      "has": "python -m pip install rich",
+      "from_docs": true,
+      "also_in": [
+        "docs/source/introduction.rst:25"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Installs the published rich package from PyPI, for a person who uses the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "rich[jupyter]"
+      ],
+      "declared_in": "docs/source/introduction.rst:31",
+      "has": "pip install \"rich[jupyter]\"",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:29",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Installs the published package with the extra that Jupyter needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-m",
+        "pip",
+        "install",
+        "codespell"
+      ],
+      "declared_in": ".github/workflows/codespell.yml:8",
+      "has": "python3 -m pip install codespell",
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Installs codespell for the spelling check of the workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "FAQtory"
+      ],
+      "declared_in": ".github/workflows/newissue.yml:15",
+      "has": "pip install FAQtory",
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Installs FAQtory for the job that suggests FAQ entries on a new issue.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "rich",
+      "root": "tools",
+      "argv": [
+        "pip",
+        "install",
+        "emoji"
+      ],
+      "declared_in": "tools/make_emoji.py:4",
+      "has": "pip install emoji",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Installs the emoji package that tools/make_emoji.py reads; the script prints this command when the package is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "rich",
       "root": "tools",
       "argv": [
         "python",
@@ -129,9 +219,10 @@
       "rests_on": [
         "tools/make_width_tables.py:4",
         "tools/make_width_tables.py:14",
-        "tools/make_width_tables.py:22"
+        "tools/make_width_tables.py:22",
+        "rich/_unicode_data/unicode17-0-0.py:1"
       ],
-      "why": "The script is the only writer of rich/_unicode_data and no file says how to run it; it writes to ../rich/_unicode_data, so it runs from tools/, and it imports wcwidth and calls black.",
+      "why": "The script writes every table of rich/_unicode_data, whose headers name it, and no file says how to run it; it writes to ../rich/_unicode_data, so it runs from tools/, and it imports wcwidth and calls black.",
       "needs": {
         "tools": [
           {
@@ -144,7 +235,7 @@
           }
         ]
       },
-      "note": "wcwidth is declared by no manifest; the script imports rich.cells, so Rich must be importable.",
+      "note": "wcwidth is named by no manifest: uv.lock holds it only as a dependency of prompt-toolkit (uv.lock:987), which the jupyter extra brings. The script imports rich.cells, so Rich must be importable.",
       "source": "proposal",
       "grade": "proposto",
       "what": "Regenerates the Unicode cell width tables of rich/_unicode_data from the installed wcwidth package.",
@@ -229,6 +320,9 @@
       "scope": "unit",
       "declared_in": "Makefile:1",
       "has": "test:",
+      "also_in": [
+        "CONTRIBUTING.md:58"
+      ],
       "needs": {
         "tools": [
           {
@@ -273,10 +367,35 @@
           }
         ]
       },
-      "note": "CONTRIBUTING.md:64 documents the same words without TERM=unknown.",
       "source": "project",
       "grade": "dichiarato",
       "what": "Runs the pytest suite with a terminal coverage report, with TERM set to unknown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "--cov-report",
+        "term-missing",
+        "--cov=rich",
+        "tests/",
+        "-vv"
+      ],
+      "runner": "pytest",
+      "declared_in": "CONTRIBUTING.md:64",
+      "has": "uv run pytest --cov-report term-missing --cov=rich tests/ -vv",
+      "from_docs": true,
+      "scope": "unit",
+      "configured_in": "tests/pytest.ini:1",
+      "note": "Unlike the Makefile target it does not set TERM to unknown.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Runs the pytest suite with a terminal coverage report, for a contributor without make.",
       "in_daodan": "not measured"
     },
     {
@@ -348,8 +467,8 @@
           }
         ]
       },
-      "note": "Besides the test environments it runs lint (format and type checks) and docs (a Sphinx build); each py3xx environment needs that interpreter.",
-      "source": "project",
+      "note": "Besides the test environments it runs lint (format and type checks) and docs (a Sphinx build); each py3xx environment needs that interpreter. tox builds the package first in an isolated environment (tox.ini:7) and passes CI, GITHUB_*, HOME, PYTEST_*, SSH_AUTH_SOCK and TERM through (tox.ini:17-23).",
+      "source": "convention",
       "grade": "dichiarato",
       "what": "Runs the tox environments lint, docs and py310 to py315.",
       "in_daodan": "not measured"
@@ -407,9 +526,98 @@
       "evidence": [
         "tests/test_console.py:36"
       ],
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
       "what": "Runs pytest from the root, collecting testpaths = tests from pyproject.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "asv",
+        "run"
+      ],
+      "runner": "asv",
+      "declared_in": "benchmarks/README.md:15",
+      "has": "asv run",
+      "from_docs": true,
+      "configured_in": "asv.conf.json:3",
+      "needs": {
+        "tools": [
+          {
+            "name": "asv",
+            "at": "benchmarks/README.md:7"
+          }
+        ]
+      },
+      "note": "No manifest of the repository installs asv.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Benchmark: runs the suites of benchmarks/benchmarks.py against the master branch and stores the results in benchmarks/results.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "asv",
+        "run",
+        "HEAD^!"
+      ],
+      "runner": "asv",
+      "declared_in": "benchmarks/README.md:16",
+      "has": "asv run HEAD^!",
+      "from_docs": true,
+      "configured_in": "asv.conf.json:3",
+      "needs": {
+        "tools": [
+          {
+            "name": "asv",
+            "at": "benchmarks/README.md:7"
+          }
+        ]
+      },
+      "note": "No manifest of the repository installs asv.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Benchmark: runs the suites against the most recent commit of the branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "asv",
+        "run",
+        "HASHFILE:asvhashfile"
+      ],
+      "runner": "asv",
+      "declared_in": "benchmarks/README.md:24",
+      "has": "asv run HASHFILE:asvhashfile",
+      "from_docs": true,
+      "configured_in": "asv.conf.json:3",
+      "needs": {
+        "files": [
+          {
+            "name": "asvhashfile",
+            "at": "asvhashfile:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "asv",
+            "at": "benchmarks/README.md:7"
+          }
+        ]
+      },
+      "note": "No manifest of the repository installs asv.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Benchmark: runs the suites against the release tags listed in asvhashfile.",
       "in_daodan": "not measured"
     },
     {
@@ -439,6 +647,9 @@
     {
       "kind": "builds",
       "unit": "rich",
+      "targets": [
+        "docs"
+      ],
       "root": ".",
       "argv": [
         "make",
@@ -446,6 +657,9 @@
       ],
       "declared_in": "Makefile:14",
       "has": "docs:",
+      "also_in": [
+        "CONTRIBUTING.md:112"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "what": "Builds the HTML documentation through the docs target of the root Makefile.",
@@ -453,7 +667,7 @@
     },
     {
       "kind": "builds",
-      "unit": "rich",
+      "unit": "docs",
       "root": "docs",
       "argv": [
         "make",
@@ -470,7 +684,7 @@
     },
     {
       "kind": "builds",
-      "unit": "rich",
+      "unit": "docs",
       "root": "docs",
       "argv": [
         "$(SPHINXBUILD)",
@@ -510,7 +724,7 @@
     },
     {
       "kind": "builds",
-      "unit": "rich",
+      "unit": "docs",
       "root": "docs",
       "argv": [
         "%SPHINXBUILD%",
@@ -549,7 +763,7 @@
     },
     {
       "kind": "builds",
-      "unit": "rich",
+      "unit": "docs",
       "root": "docs",
       "argv": [
         "sphinx-build",
@@ -576,6 +790,35 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "builds",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "asv",
+        "publish"
+      ],
+      "declared_in": "benchmarks/README.md:17",
+      "has": "asv publish",
+      "from_docs": true,
+      "also_in": [
+        "benchmarks/README.md:25"
+      ],
+      "configured_in": "asv.conf.json:21",
+      "needs": {
+        "tools": [
+          {
+            "name": "asv",
+            "at": "benchmarks/README.md:7"
+          }
+        ]
+      },
+      "note": "No manifest of the repository installs asv.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Writes the static benchmark website into benchmarks/html from the stored results; it publishes nothing by itself.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "starts",
       "unit": "rich",
       "interface": "Demo CLI",
@@ -587,10 +830,13 @@
       ],
       "declared_in": "README.md:57",
       "has": "python -m rich",
+      "also_in": [
+        "docs/source/introduction.rst:38"
+      ],
       "from_docs": true,
       "configured_in": "rich/__main__.py:209",
       "port": null,
-      "note": "A one-shot demo in the terminal; it listens on no port. docs/source/introduction.rst:38 documents the same command.",
+      "note": "A one-shot demo in the terminal; it listens on no port.",
       "source": "project",
       "grade": "dichiarato",
       "what": "Prints the feature test card of Rich with its render timings.",
@@ -628,13 +874,17 @@
       ],
       "declared_in": "README.md:306",
       "has": "python -m rich.spinner",
+      "also_in": [
+        "docs/source/console.rst:137"
+      ],
       "from_docs": true,
       "configured_in": "rich/spinner.py:117",
       "port": null,
       "source": "project",
       "grade": "dichiarato",
       "what": "Shows every spinner animation of Rich.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "It redraws until it is interrupted (rich/spinner.py:131); it listens on no port."
     },
     {
       "kind": "starts",
@@ -647,12 +897,329 @@
       ],
       "declared_in": "README.md:323",
       "has": "python -m rich.tree",
+      "also_in": [
+        "docs/source/tree.rst:8"
+      ],
       "from_docs": true,
       "configured_in": "rich/tree.py:204",
       "port": null,
       "source": "project",
       "grade": "dichiarato",
       "what": "Shows a demonstration tree.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.json",
+        "cats.json"
+      ],
+      "declared_in": "docs/source/console.rst:91",
+      "has": "python -m rich.json cats.json",
+      "from_docs": true,
+      "configured_in": "rich/json.py:105",
+      "port": null,
+      "note": "cats.json is a file the person gives, or - for standard input (rich/json.py:113); the repository holds one at tools/cats.json. -i sets the indent (rich/json.py:116).",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Pretty prints a JSON file in the terminal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.markdown",
+        "README.md"
+      ],
+      "declared_in": "docs/source/markdown.rst:25",
+      "has": "python -m rich.markdown README.md",
+      "from_docs": true,
+      "configured_in": "rich/markdown.py:707",
+      "port": null,
+      "note": "The path can be - for standard input (rich/markdown.py:717). docs/source/markdown.rst:29 documents -h for the list of options.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Renders a Markdown file in the terminal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.syntax",
+        "syntax.py"
+      ],
+      "declared_in": "docs/source/syntax.rst:52",
+      "has": "python -m rich.syntax syntax.py",
+      "from_docs": true,
+      "configured_in": "rich/syntax.py:858",
+      "port": null,
+      "note": "syntax.py stands for a file the person gives, or - for standard input (rich/syntax.py:868). docs/source/syntax.rst:56 documents -h for the list of options.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prints a source file with syntax highlighting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.default_styles"
+      ],
+      "declared_in": "docs/source/style.rst:147",
+      "has": "python -m rich.default_styles",
+      "from_docs": true,
+      "configured_in": "rich/default_styles.py:173",
+      "port": null,
+      "note": "With --html it also prints the table as HTML (rich/default_styles.py:182).",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prints the default theme styles as a table.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.theme"
+      ],
+      "declared_in": "docs/source/style.rst:146",
+      "has": "python -m rich.theme",
+      "from_docs": true,
+      "configured_in": "rich/theme.py:114",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prints the default theme as a theme configuration file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.emoji"
+      ],
+      "declared_in": "docs/source/markup.rst:97",
+      "has": "python -m rich.emoji",
+      "from_docs": true,
+      "configured_in": "rich/emoji.py:76",
+      "port": null,
+      "note": "With a path as argument it also saves the list as HTML (rich/emoji.py:92).",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prints every emoji code Rich knows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.box"
+      ],
+      "declared_in": "docs/source/appendix/box.rst:18",
+      "has": "python -m rich.box",
+      "from_docs": true,
+      "configured_in": "rich/box.py:423",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prints a table in every box style.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.markup"
+      ],
+      "declared_in": "docs/source/markup.rst:10",
+      "has": "python -m rich.markup",
+      "from_docs": true,
+      "configured_in": "rich/markup.py:236",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prints a table of markup examples with their rendering.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.status"
+      ],
+      "declared_in": "docs/source/console.rst:123",
+      "has": "python -m rich.status",
+      "from_docs": true,
+      "configured_in": "rich/status.py:108",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Shows a demonstration of the status spinner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.layout"
+      ],
+      "declared_in": "docs/source/layout.rst:8",
+      "has": "python -m rich.layout",
+      "from_docs": true,
+      "configured_in": "rich/layout.py:408",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prints a demonstration layout of nested regions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.live"
+      ],
+      "declared_in": "docs/source/live.rst:10",
+      "has": "python -m rich.live",
+      "from_docs": true,
+      "configured_in": "rich/live.py:300",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Shows a demonstration of a live display.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.progress"
+      ],
+      "declared_in": "docs/source/progress.rst:12",
+      "has": "python -m rich.progress",
+      "from_docs": true,
+      "configured_in": "rich/progress.py:1647",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Shows a demonstration of the progress bars.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.prompt"
+      ],
+      "declared_in": "docs/source/prompt.rst:40",
+      "has": "python -m rich.prompt",
+      "from_docs": true,
+      "configured_in": "rich/prompt.py:362",
+      "port": null,
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Asks a series of demonstration questions in the terminal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.pretty"
+      ],
+      "declared_in": "docs/source/pretty.rst:8",
+      "has": "python -m rich.pretty",
+      "from_docs": true,
+      "configured_in": "rich/pretty.py:939",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prints demonstration data structures with pretty printing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.repr"
+      ],
+      "declared_in": "docs/source/pretty.rst:72",
+      "has": "python -m rich.repr",
+      "from_docs": true,
+      "configured_in": "rich/repr.py:109",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prints the rich repr of a demonstration class at several widths.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "rich.traceback"
+      ],
+      "declared_in": "docs/source/traceback.rst:8",
+      "has": "python -m rich.traceback",
+      "from_docs": true,
+      "configured_in": "rich/traceback.py:886",
+      "port": null,
+      "note": "It ends with a non-zero exit code, because the exception is not caught.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Raises a demonstration exception and prints its rich traceback with local variables.",
       "in_daodan": "not measured"
     },
     {
@@ -669,10 +1236,150 @@
       "from_docs": true,
       "configured_in": "examples/justify.py:1",
       "port": null,
-      "note": "Rich must be installed first (examples/README.md:3); columns.py, file_progress.py and downloader.py need the network, attrs.py needs attrs.",
+      "note": "Rich must be installed first (examples/README.md:3); columns.py, file_progress.py and downloader.py need the network, attrs.py needs attrs (examples/attrs.py:5) and suppress.py needs click (examples/suppress.py:5). tree.py, listdir.py, cp_progress.py and downloader.py take paths or addresses as arguments (examples/tree.py:46, examples/listdir.py:17, examples/cp_progress.py:12, examples/downloader.py:78).",
       "source": "project",
       "grade": "dichiarato",
       "what": "Runs one example script, here justify.py; every script of examples/ runs the same way.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "interface": "Examples",
+      "root": "examples",
+      "argv": [
+        "python",
+        "print_calendar.py",
+        "2021"
+      ],
+      "declared_in": "examples/print_calendar.py:6",
+      "has": "python print_calendar.py 2021",
+      "from_docs": true,
+      "configured_in": "examples/print_calendar.py:66",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prints the calendar of the year given as argument.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "interface": "Examples",
+      "root": "examples",
+      "argv": [
+        "python",
+        "cp_progress.py",
+        "SRC",
+        "DST"
+      ],
+      "declared_in": "examples/cp_progress.py:20",
+      "has": "python cp_progress.py SRC DST",
+      "configured_in": "examples/cp_progress.py:11",
+      "port": null,
+      "note": "SRC and DST are paths the person gives.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Copies a file while a progress bar shows the copy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "interface": "Examples",
+      "root": "examples",
+      "argv": [
+        "python",
+        "downloader.py",
+        "URL1",
+        "URL2",
+        "URL3"
+      ],
+      "declared_in": "examples/downloader.py:81",
+      "has": "python downloader.py URL1 URL2 URL3",
+      "configured_in": "examples/downloader.py:75",
+      "port": null,
+      "note": "The words stand for one or more addresses the person gives; it needs the network.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Downloads files into the current folder with one progress bar each.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "interface": "Examples",
+      "root": "examples",
+      "argv": [
+        "python",
+        "listdir.py",
+        "DIRECTORY"
+      ],
+      "declared_in": "examples/listdir.py:19",
+      "has": "python listdir.py DIRECTORY",
+      "configured_in": "examples/listdir.py:17",
+      "port": null,
+      "note": "DIRECTORY is a path the person gives.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Lists a folder in columns.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "interface": "Examples",
+      "root": "examples",
+      "argv": [
+        "python",
+        "tree.py",
+        "<DIRECTORY>"
+      ],
+      "declared_in": "examples/tree.py:48",
+      "has": "python tree.py <DIRECTORY>",
+      "configured_in": "examples/tree.py:46",
+      "port": null,
+      "note": "<DIRECTORY> is a path the person gives.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Shows a folder as a tree.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "asv",
+        "preview"
+      ],
+      "declared_in": "benchmarks/README.md:26",
+      "has": "asv preview",
+      "from_docs": true,
+      "configured_in": "asv.conf.json:21",
+      "port": null,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "asv",
+            "publish"
+          ],
+          "declared_in": "benchmarks/README.md:25"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "asv",
+            "at": "benchmarks/README.md:7"
+          }
+        ]
+      },
+      "note": "No manifest of the repository installs asv. The command prints the address it serves (benchmarks/README.md:26).",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Serves the generated benchmark website on a local web server.",
       "in_daodan": "not measured"
     },
     {
@@ -697,6 +1404,38 @@
       "grade": "proposto",
       "what": "Runs the demo test card under the Python debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": "docs",
+      "argv": [],
+      "launcher": {
+        "tool": "readthedocs",
+        "type": "sphinx"
+      },
+      "declared_in": ".readthedocs.yml:8",
+      "has": "sphinx:",
+      "configured_in": "docs/source/conf.py:40",
+      "needs": {
+        "files": [
+          {
+            "name": "docs/requirements.txt",
+            "at": ".readthedocs.yml:21"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python 3.12",
+            "at": ".readthedocs.yml:17"
+          }
+        ]
+      },
+      "note": "The file has no command words: the service chooses the sphinx-build call, installs docs/requirements.txt and the package itself with pip (.readthedocs.yml:21-23) and also builds the additional formats (.readthedocs.yml:12). Which branches it builds is set in its own console.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Read the Docs builds docs/ with Sphinx from the repository and hosts the pages at rich.readthedocs.io.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -712,7 +1451,8 @@
       ],
       "read_in": [
         "rich/console.py:802",
-        "rich/console.py:980"
+        "rich/console.py:980",
+        "rich/diagnose.py:32"
       ],
       "required": false,
       "default_in": null,
@@ -745,7 +1485,10 @@
         "tests",
         "starts"
       ],
-      "read_in": "rich/console.py:799",
+      "read_in": [
+        "rich/console.py:799",
+        "rich/diagnose.py:32"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -758,15 +1501,17 @@
         "rich"
       ],
       "used_for": [
-        "tests",
         "starts"
       ],
-      "read_in": "rich/console.py:722",
+      "read_in": [
+        "rich/console.py:722",
+        "rich/diagnose.py:32"
+      ],
       "required": false,
       "feature": "color output can be turned off",
       "default_in": null,
       "set_in": [],
-      "what": "A non-empty value turns color off."
+      "what": "A non-empty value turns color off. The test suite removes it before every test (tests/conftest.py:8)."
     },
     {
       "name": "FORCE_COLOR",
@@ -775,14 +1520,13 @@
         "rich"
       ],
       "used_for": [
-        "tests",
         "starts"
       ],
       "read_in": "rich/console.py:958",
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "A non-empty value forces terminal mode on and an empty value forces it off, even when the output is not a tty."
+      "what": "A non-empty value forces terminal mode on and an empty value forces it off, even when the output is not a tty. The test suite removes it before every test (tests/conftest.py:7)."
     },
     {
       "name": "TTY_COMPATIBLE",
@@ -794,7 +1538,10 @@
         "tests",
         "starts"
       ],
-      "read_in": "rich/console.py:949",
+      "read_in": [
+        "rich/console.py:949",
+        "rich/diagnose.py:32"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -810,7 +1557,10 @@
         "tests",
         "starts"
       ],
-      "read_in": "rich/console.py:725",
+      "read_in": [
+        "rich/console.py:725",
+        "rich/diagnose.py:32"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -828,7 +1578,8 @@
       ],
       "read_in": [
         "rich/console.py:679",
-        "rich/console.py:1024"
+        "rich/console.py:1024",
+        "rich/diagnose.py:32"
       ],
       "required": false,
       "default_in": null,
@@ -847,7 +1598,8 @@
       ],
       "read_in": [
         "rich/console.py:683",
-        "rich/console.py:1027"
+        "rich/console.py:1027",
+        "rich/diagnose.py:32"
       ],
       "required": false,
       "default_in": null,
@@ -864,7 +1616,10 @@
         "tests",
         "starts"
       ],
-      "read_in": "rich/console.py:654",
+      "read_in": [
+        "rich/console.py:654",
+        "rich/diagnose.py:32"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -880,7 +1635,10 @@
         "tests",
         "starts"
       ],
-      "read_in": "rich/console.py:660",
+      "read_in": [
+        "rich/console.py:660",
+        "rich/diagnose.py:32"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -917,6 +1675,38 @@
       "default_in": "rich/_unicode_data/__init__.py:61",
       "set_in": [],
       "what": "Unicode version of the cell width table; latest when unset or invalid."
+    },
+    {
+      "name": "MANPAGER",
+      "secret": false,
+      "units": [
+        "rich"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "rich/pager.py:21",
+      "required": false,
+      "feature": "choice of the pager",
+      "default_in": null,
+      "set_in": [],
+      "what": "Pager command for Console.pager. The pydoc module of Python reads it, before PAGER (docs/source/console.rst:349)."
+    },
+    {
+      "name": "PAGER",
+      "secret": false,
+      "units": [
+        "rich"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "rich/pager.py:21",
+      "required": false,
+      "feature": "choice of the pager",
+      "default_in": null,
+      "set_in": [],
+      "what": "Pager command for Console.pager when MANPAGER is not set. The pydoc module of Python reads it (docs/source/console.rst:349)."
     },
     {
       "name": "CLICOLOR",
@@ -1024,7 +1814,7 @@
       "name": "SPHINXBUILD",
       "secret": false,
       "units": [
-        "rich"
+        "docs"
       ],
       "used_for": [
         "builds"
@@ -1034,7 +1824,10 @@
         "docs/make.bat:7"
       ],
       "required": false,
-      "default_in": "docs/Makefile:7",
+      "default_in": [
+        "docs/Makefile:7",
+        "docs/make.bat:8"
+      ],
       "set_in": [],
       "what": "Path of sphinx-build used by the documentation build."
     },
@@ -1042,7 +1835,7 @@
       "name": "SPHINXOPTS",
       "secret": false,
       "units": [
-        "rich"
+        "docs"
       ],
       "used_for": [
         "builds"
@@ -1060,7 +1853,7 @@
       "name": "O",
       "secret": false,
       "units": [
-        "rich"
+        "docs"
       ],
       "used_for": [
         "builds"
@@ -1103,6 +1896,103 @@
       "default_in": null,
       "set_in": [],
       "what": "Named in env_vars of the coverage upload to tag the report; the workflow does not set it."
+    },
+    {
+      "name": "CODECOV_TOKEN",
+      "secret": true,
+      "units": [
+        "rich"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/pythonpackage.yml:36",
+      "required": false,
+      "feature": "coverage upload to Codecov",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pythonpackage.yml:36",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the Codecov upload in the test workflow."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/readmechanged.yml:24",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/readmechanged.yml:17",
+          "how": "secret"
+        }
+      ],
+      "what": "Token gh uses to add the comment that announces a README change; it comes from the repository secret GHP_README_WORKFLOW."
+    },
+    {
+      "name": "GIT_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/readmechanged.yml:20",
+        ".github/workflows/readmechanged.yml:22"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/readmechanged.yml:18",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit named in the comment that announces a README change."
+    },
+    {
+      "name": "TITLE",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/newissue.yml:19",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/newissue.yml:18",
+          "how": "reference"
+        }
+      ],
+      "what": "Title of the new issue, given to faqtory suggest."
+    },
+    {
+      "name": "PIP_NO_BUILD_ISOLATION",
+      "secret": false,
+      "units": [
+        "rich"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "asv.conf.json:16",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "asv.conf.json:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by the asv build command for pip wheel."
     }
   ],
   "logins": [],
@@ -1128,8 +2018,8 @@
     {
       "class": "other_kind",
       "unit": "rich",
-      "what": "format, lint, type check, spelling, security scan, benchmark and issue commands",
-      "why": "make format-check (Makefile:6), make format (Makefile:8), make typecheck (Makefile:10), make typecheck-report (Makefile:12), tox lint env (tox.ini:41-42), pre-commit hooks (.pre-commit-config.yaml), codespell (.github/workflows/codespell.yml:9), CodeQL (.github/workflows/codeql.yml:36), faqtory suggest (.github/workflows/newissue.yml:19), gh api graphql (.github/workflows/readmechanged.yml:24), asv run, asv publish and asv preview (benchmarks/README.md:15-26) are none of the five kinds."
+      "what": "format, lint, type check, spelling, security scan, coverage upload and issue commands",
+      "why": "make format-check (Makefile:6), make format (Makefile:8), make typecheck (Makefile:10), make typecheck-report (Makefile:12), tox lint env (tox.ini:41-42), pre-commit hooks (.pre-commit-config.yaml), codespell (.github/workflows/codespell.yml:9), CodeQL (.github/workflows/codeql.yml:36), the Codecov upload (.github/workflows/pythonpackage.yml:34), faqtory suggest (.github/workflows/newissue.yml:19), the comment action (.github/workflows/newissue.yml:26 and .github/workflows/comment.yml:12) and gh api graphql (.github/workflows/readmechanged.yml:24) are none of the six kinds."
     },
     {
       "class": "not_established",
@@ -1141,25 +2031,37 @@
       "class": "not_established",
       "unit": "rich",
       "what": "the asv build command cannot run at this commit",
-      "why": "asv.conf.json:14-15 runs pip install poetry and python setup.py build, and there is no setup.py; the project builds with uv_build."
+      "why": "asv.conf.json:14-15 runs pip install poetry and python setup.py build, and there is no setup.py; the project builds with uv_build. The asv run commands can only work on commits that still had the files the build command expects, and which ones do is known only from a run."
     },
     {
       "class": "not_established",
       "unit": "rich",
-      "what": "the Read the Docs build has no command words",
-      "why": ".readthedocs.yml:8-9 names only the Sphinx configuration and .readthedocs.yml:19-24 the installs; Read the Docs chooses the sphinx-build call."
+      "what": "how the other scripts of tools/ are run",
+      "why": "tools/make_emoji.py, tools/profile_divide.py, tools/profile_pretty.py and tools/stress_test_pretty.py are named by no document, target or workflow (searched by file name in the whole repository). make_emoji.py writes _emoji_codes.py in the current folder (tools/make_emoji.py:11), and profile_pretty.py opens cats.json by a relative path (tools/profile_pretty.py:10)."
     },
     {
-      "class": "not_established",
+      "class": "port_not_declared",
       "unit": "rich",
-      "what": "the name of the secret given to the codecov action",
-      "why": "the line .github/workflows/pythonpackage.yml:36 holds a secret reference and was masked, not read."
+      "what": "the port of asv preview",
+      "why": "benchmarks/README.md:26 says only that the command gives the address, and asv.conf.json sets no port; asv chooses it."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "rich",
+      "what": "how releases reach PyPI",
+      "why": "README.md:51 installs the package from PyPI, but no workflow, script or document of the repository uploads it: a search for publish, twine and pypi finds only the registry addresses of uv.lock and pages about installing."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "rich",
+      "what": "the publication of the benchmark website",
+      "why": "benchmarks/README.md:27-29 has a person copy benchmarks/html into the Textualize/rich-benchmarks repository, whose own GitHub Action updates the dashboard; that repository was not read."
     },
     {
       "class": "no_login",
       "unit": "rich",
       "what": "the system has no login",
-      "why": "Rich is a library and its demos and examples run without any account."
+      "why": "Rich is a library and its demos and examples run without any account. The only credentials are tokens of the CI jobs (.github/workflows/pythonpackage.yml:36, .github/workflows/readmechanged.yml:17)."
     }
   ]
 }
