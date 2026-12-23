@@ -525,10 +525,18 @@
           {
             "name": "valgrind",
             "at": ".travis.yml:15"
+          },
+          {
+            "name": "cmake",
+            "at": ".travis.yml:26"
+          },
+          {
+            "name": "make",
+            "at": ".travis.yml:27"
           }
         ]
       },
-      "what": "Runs the CTest suite on Travis, printing the output of failing tests.",
+      "what": "Runs the CTest suite on Travis, printing the output of failing tests. Travis installs Valgrind and the matrix variable VALGRIND controls the ENABLE_VALGRIND option.",
       "in_daodan": "not measured"
     },
     {
@@ -556,8 +564,7 @@
             "-eq",
             "\"x64\")",
             "{",
-            "$env:CMAKE_GEN_SUFFIX=\"",
-            "Win64\"",
+            "$env:CMAKE_GEN_SUFFIX=\" Win64\"",
             "}"
           ],
           "declared_in": "appveyor.yml:79"
@@ -622,8 +629,7 @@
             "-eq",
             "\"x64\")",
             "{",
-            "$env:CMAKE_GEN_SUFFIX=\"",
-            "Win64\"",
+            "$env:CMAKE_GEN_SUFFIX=\" Win64\"",
             "}"
           ],
           "declared_in": "appveyor.yml:79"
@@ -1558,6 +1564,7 @@
         {
           "root": "fuzzing/afl-build",
           "argv": [
+            "CC=afl-clang-fast",
             "cmake",
             "../..",
             "-DENABLE_FUZZING=On",
@@ -1576,6 +1583,14 @@
           {
             "name": "make",
             "at": "fuzzing/afl.sh:9"
+          },
+          {
+            "name": "cmake",
+            "at": "fuzzing/afl.sh:8"
+          },
+          {
+            "name": "afl-clang-fast",
+            "at": "fuzzing/afl.sh:8"
           }
         ]
       },
@@ -1833,6 +1848,24 @@
       "inside": "fuzzing/ossfuzz.sh",
       "before": [
         {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": "fuzzing/ossfuzz.sh:6"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DENABLE_CJSON_TEST=OFF",
+            ".."
+          ],
+          "declared_in": "fuzzing/ossfuzz.sh:8"
+        },
+        {
           "root": "build",
           "argv": [
             "make",
@@ -1862,6 +1895,24 @@
           {
             "name": "LIB_FUZZING_ENGINE",
             "at": "fuzzing/ossfuzz.sh:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "mkdir",
+            "at": "fuzzing/ossfuzz.sh:6"
+          },
+          {
+            "name": "cmake",
+            "at": "fuzzing/ossfuzz.sh:8"
+          },
+          {
+            "name": "make",
+            "at": "fuzzing/ossfuzz.sh:9"
+          },
+          {
+            "name": "nproc",
+            "at": "fuzzing/ossfuzz.sh:9"
           }
         ]
       },
@@ -2389,10 +2440,10 @@
         "builds"
       ],
       "read_in": "fuzzing/ossfuzz.sh:11",
-      "required": false,
+      "required": true,
       "default_in": null,
       "set_in": [],
-      "what": "Sanitizer and coverage flags the OSS-Fuzz builder provides."
+      "what": "OSS-Fuzz compiler flags. Bash runs with -u, so CXXFLAGS must be defined even when empty."
     },
     {
       "name": "SRC",
@@ -2405,6 +2456,7 @@
       ],
       "read_in": [
         "fuzzing/ossfuzz.sh:11",
+        "fuzzing/ossfuzz.sh:13",
         "fuzzing/ossfuzz.sh:15",
         "fuzzing/ossfuzz.sh:18"
       ],
@@ -2513,7 +2565,10 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:22",
+      "read_in": [
+        "Makefile:22",
+        "Makefile:23"
+      ],
       "required": false,
       "default_in": "Makefile:18",
       "set_in": [

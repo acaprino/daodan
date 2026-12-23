@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:28, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:29, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63423 voci aggiunte, 16811 corrette e 4231 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63423 voci aggiunte, 16814 corrette e 4233 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [cjson](../../examples/cjson/) | 187 | 65 | 45 | 20 → 32 | 29 → 41 | 0 → 0 | 18 → 19 | 23/12 12:29 |
 | [antennapod](../../examples/antennapod/) | 301 | 93 | 18 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 19 | 23/12 12:28 |
 | [yaak](../../examples/yaak/) | 1088 | 239 | 34 | 24 → 96 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 12:26 |
 | [mattermost-mobile](../../examples/mattermost-mobile/) | 675 | 270 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 12:26 |
@@ -213,7 +214,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [flutter-wonderous](../../examples/flutter-wonderous/) | 113 | 33 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 11:57 |
 | [fastapi-forge](../../examples/fastapi-forge/) | 65 | 37 | 22 | 12 → 15 | 24 → 27 | 1 → 1 | 26 → 24 | 23/12 11:57 |
 | [customtkinter-lib](../../examples/customtkinter-lib/) | 216 | 27 | 27 | 9 → 32 | 11 → 47 | 1 → 1 | 9 → 11 | 23/12 11:57 |
-| [cjson](../../examples/cjson/) | 187 | 62 | 43 | 20 → 32 | 29 → 41 | 0 → 0 | 18 → 21 | 23/12 11:57 |
 | [bubbletea-lib](../../examples/bubbletea-lib/) | 174 | 27 | 17 | 8 → 31 | 14 → 32 | 1 → 2 | 10 → 20 | 23/12 11:57 |
 | [astro-paper](../../examples/astro-paper/) | 60 | 33 | 8 | 24 → 31 | 14 → 16 | 0 → 0 | 40 → 42 | 23/12 11:57 |
 | [dex](../../examples/dex/) | 786 | 71 | 15 | 28 → 40 | 53 → 97 | 1 → 5 | 26 → 27 | 23/12 11:56 |

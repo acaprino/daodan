@@ -1211,7 +1211,9 @@
       "reads": [
         "tests/common.h::read_file",
         "tests/parse_examples.c::do_test",
-        "tests/json_patch_tests.c::parse_test_file"
+        "tests/json_patch_tests.c::parse_test_file",
+        "tests/parse_examples.c:34",
+        "tests/parse_examples.c:139"
       ]
     },
     "files/fuzz_corpus": {
@@ -1298,7 +1300,17 @@
         "Makefile:134",
         "library_config/uninstall.cmake:14",
         "Makefile:141",
-        "Makefile:148"
+        "Makefile:148",
+        "CMakeLists.txt:155",
+        "CMakeLists.txt:204",
+        "CMakeLists.txt:211",
+        "CMakeLists.txt:214",
+        "Makefile:142",
+        "Makefile:143",
+        "Makefile:144",
+        "Makefile:149",
+        "Makefile:150",
+        "Makefile:151"
       ],
       "reads": [
         "library_config/cJSONConfig.cmake.in:14",
