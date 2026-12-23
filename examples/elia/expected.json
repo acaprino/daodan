@@ -64,7 +64,9 @@
   {"name": "SQLite", "kind": "database", "evidence": "elia_chat/database/database.py#L11"},
   {"name": "OpenAI", "kind": "llm-api", "evidence": "elia_chat/config.py#L48"},
   {"name": "Anthropic", "kind": "llm-api", "evidence": "elia_chat/config.py#L80"},
-  {"name": "Google Gemini", "kind": "llm-api", "evidence": "elia_chat/config.py#L121"}
+  {"name": "Google Gemini", "kind": "llm-api", "evidence": "elia_chat/config.py#L121"},
+  {"name": "GitHub", "kind": "code-hosting", "evidence": "elia_chat/widgets/welcome.py#L33"},
+  {"name": "PyPI", "kind": "registry", "evidence": "uv.lock#L93"}
  ],
  "needs": {"container": false, "reason": ""},
  "traps": [
@@ -77,7 +79,8 @@
   "tests/__init__.py is empty: there are no tests, no test runner configuration and no CI workflow",
   "the SQLite file and the config.toml live in XDG folders outside the checkout and are created on first use; the schema comes from SQLModel.metadata.create_all with no migrations",
   ".vscode/settings.json has a trailing comma (JSON with comments)",
-  "elia_chat/widgets/token_analysis.py, elia_chat/time_display.py and elia_chat/launch_args.py are not imported by any other module, and the system_prompt table is created but never read or written"
+  "elia_chat/widgets/token_analysis.py, elia_chat/time_display.py and elia_chat/launch_args.py are not imported by any other module, and the system_prompt table is created but never read or written",
+  "the docstring of load_user_themes in elia_chat/themes.py names ~/.config/elia/themes, but theme_directory in elia_chat/locations.py puts the folder under the XDG data folder, not the config one"
  ],
  "cases": ["locked-versions", "transitive-not-direct", "documentation-tree", "saas-service", "dot-folder-facts", "missing-file", "version-disagree", "ambiguous-extension", "build-only-dependency", "version-range", "scope-from-groups", "undeclared-imports", "templated-config", "one-unit-many-parts"]
 }
