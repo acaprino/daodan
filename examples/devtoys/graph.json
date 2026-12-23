@@ -751,7 +751,9 @@
     "chocolatey/DevToys/update.ps1",
     "chocolatey/DevToys/tools/chocolateyinstall.ps1",
     ".github/workflows/issue_labeler.yml",
-    "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs"
+    "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs",
+    "src/app/dev/DevToys.Blazor/Pages/SubPages/ToolGroup.razor.cs",
+    "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs"
    ]
   },
   {
@@ -1530,7 +1532,9 @@
     "build.ps1:22",
     "build.sh:13",
     "init.ps1:24",
-    "init.sh:34"
+    "init.sh:34",
+    "build.sh:18",
+    "tools/Install-DotNet.sh:63"
    ]
   },
   {
@@ -1601,6 +1605,16 @@
     "init.sh:9",
     "init.sh:18",
     "init.sh:25"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/issue_labeler.yml:35"
+   ],
+   "reads": [
+    ".github/workflows/issue_labeler.yml:35"
    ]
   }
  ],
