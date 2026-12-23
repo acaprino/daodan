@@ -281,7 +281,9 @@
    "source_roots": [
     "app"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":common"
+   ]
   },
   {
    "name": ":wearApp",
@@ -291,7 +293,9 @@
    "source_roots": [
     "wearApp"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":common"
+   ]
   },
   {
    "name": ":compose-desktop",
@@ -301,7 +305,9 @@
    "source_roots": [
     "compose-desktop"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":common"
+   ]
   },
   {
    "name": ":compose-web",
@@ -311,7 +317,9 @@
    "source_roots": [
     "compose-web"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":common"
+   ]
   },
   {
    "name": ":common",
@@ -321,7 +329,9 @@
    "source_roots": [
     "common"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":db"
+   ]
   },
   {
    "name": ":db",
@@ -341,7 +351,9 @@
    "source_roots": [
     "ios-export"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":common"
+   ]
   },
   {
    "name": ":backend",
@@ -351,7 +363,9 @@
    "source_roots": [
     "backend"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":common"
+   ]
   },
   {
    "name": ":mcp-server",
@@ -361,7 +375,9 @@
    "source_roots": [
     "mcp-server"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":common"
+   ]
   },
   {
    "name": "PeopleInSpaceSwiftUI",

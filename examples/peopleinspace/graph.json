@@ -1768,7 +1768,8 @@
       ],
       "reads": [
         "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:259",
-        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:276"
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:276",
+        "common/common.podspec:25"
       ]
     },
     {
@@ -1948,6 +1949,101 @@
       ],
       "reads": [
         ".github/workflows/ios.yml:78"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-and-publish-web.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/build-and-publish-web.yml:40"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:120"
+      ],
+      "reads": [
+        "gradlew:120"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:242"
+      ],
+      "reads": [
+        "gradlew:242"
+      ]
+    },
+    {
+      "key": "GRADLE_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:242"
+      ],
+      "reads": [
+        "gradlew:242"
+      ]
+    },
+    {
+      "key": "SRCROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:259"
+      ],
+      "reads": [
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:259",
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:276"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:69"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:69",
+        ".github/workflows/android.yml:71",
+        ".github/workflows/android.yml:73",
+        ".github/workflows/ios.yml:59",
+        ".github/workflows/ios.yml:61",
+        ".github/workflows/ios.yml:63"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:72"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:72",
+        ".github/workflows/android.yml:73",
+        ".github/workflows/android.yml:74",
+        ".github/workflows/android.yml:75",
+        ".github/workflows/ios.yml:62",
+        ".github/workflows/ios.yml:63",
+        ".github/workflows/ios.yml:64",
+        ".github/workflows/ios.yml:65",
+        ".github/workflows/ios.yml:92"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:75"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:75",
+        ".github/workflows/ios.yml:65"
       ]
     }
   ],
