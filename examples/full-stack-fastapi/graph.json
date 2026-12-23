@@ -2455,7 +2455,10 @@
         "compose.yml:64",
         ".github/workflows/deploy-docker-compose.yml:29"
       ],
-      "reads": []
+      "reads": [
+        "compose.yml:31",
+        "compose.yml:64"
+      ]
     },
     {
       "key": "SMTP_HOST",
@@ -2685,7 +2688,13 @@
         "compose.deploy.yml:53",
         ".github/workflows/deploy-docker-compose.yml:20"
       ],
-      "reads": []
+      "reads": [
+        "compose.yml:44",
+        "compose.yml:84",
+        "compose.deploy.yml:41",
+        "compose.deploy.yml:50",
+        "compose.deploy.yml:53"
+      ]
     },
     {
       "key": "FASTAPI_CLOUD_TOKEN, FASTAPI_CLOUD_APP_ID",
@@ -2702,7 +2711,9 @@
       "declared_in": [
         ".github/workflows/smokeshow.yml:47"
       ],
-      "reads": []
+      "reads": [
+        ".github/workflows/smokeshow.yml:47"
+      ]
     },
     {
       "key": "tool.fastapi.entrypoint",
