@@ -44,7 +44,7 @@
    ],
    "technologies": [
     "pnpm workspace",
-    "nx",
+    "nxjs",
     "lerna-lite",
     "storybook",
     "vite",
@@ -62,7 +62,8 @@
     "dependabot",
     "typescript",
     "react",
-    "react-dom"
+    "react-dom",
+    "culori"
    ],
    "note": "the private root of the workspace: Nx scripts that run a target over every package, the Storybook, the root Vitest projects file, lint-staged, the site staging and the release scripts of scripts/",
    "runnable": false,
@@ -115,10 +116,12 @@
     "style-dictionary",
     "vitest",
     "jsdom",
-    "testing-library",
+    "testinglibrary",
     "enzyme",
     "react-dom",
-    "typescript"
+    "typescript",
+    "culori",
+    "storybook"
    ],
    "runnable": false,
    "description": "Core styles and React components of Blueprint, published with two upgrade-blueprint rename scripts as binaries.",
@@ -147,7 +150,7 @@
     "sass",
     "vitest",
     "jsdom",
-    "testing-library",
+    "testinglibrary",
     "enzyme",
     "react-dom",
     "typescript"
@@ -172,7 +175,6 @@
    "technologies": [
     "react",
     "react-day-picker",
-    "date-fns",
     "sass",
     "react-dom",
     "typescript"
@@ -226,12 +228,9 @@
     "react",
     "webpack",
     "webpack-dev-server",
-    "monaco-editor",
+    "monacoeditor",
     "date-fns",
-    "moment",
     "chroma-js",
-    "popper.js",
-    "react-transition-group",
     "downloadjs",
     "react-dom"
    ],
@@ -393,7 +392,7 @@
     "sass",
     "vitest",
     "jsdom",
-    "testing-library",
+    "testinglibrary",
     "react-dom",
     "typescript"
    ],
@@ -484,10 +483,11 @@
     "sass",
     "vitest",
     "jsdom",
-    "testing-library",
+    "testinglibrary",
     "enzyme",
     "react-dom",
-    "typescript"
+    "typescript",
+    "sinon"
    ],
    "runnable": false,
    "description": "React components related to selecting items from a list.",
@@ -536,11 +536,11 @@
     "sass",
     "vitest",
     "jsdom",
-    "testing-library",
+    "testinglibrary",
     "enzyme",
     "react-dom",
     "typescript",
-    "webpack"
+    "sinon"
    ],
    "runnable": false,
    "description": "Scalable interactive table component for React.",
@@ -587,7 +587,7 @@
    "technologies": [
     "vitest",
     "jsdom",
-    "testing-library",
+    "testinglibrary",
     "enzyme",
     "react",
     "react-dom",
@@ -907,6 +907,7 @@
     ".storybook/main.ts:43",
     ".storybook/tsconfig.json:14"
    ],
+   "at": ".storybook/preview.tsx:24",
    "via": "source alias"
   },
   {
@@ -928,6 +929,7 @@
     ".storybook/main.ts:46",
     ".storybook/tsconfig.json:16"
    ],
+   "at": ".storybook/preview.tsx:25",
    "via": "source alias"
   },
   {
@@ -938,6 +940,7 @@
     ".storybook/main.ts:47",
     ".storybook/tsconfig.json:17"
    ],
+   "at": ".storybook/preview.tsx:26",
    "via": "source alias"
   },
   {
@@ -948,7 +951,18 @@
     ".storybook/main.ts:48",
     ".storybook/tsconfig.json:18"
    ],
+   "at": ".storybook/preview.tsx:27",
    "via": "source alias"
+  },
+  {
+   "from": "@blueprintjs/docs-data",
+   "to": "@blueprintjs/core",
+   "kind": "docs",
+   "declared_in": [
+    "packages/docs-data/compile-docs-data.mts:28"
+   ],
+   "at": "packages/docs-data/compile-docs-data.mts:95",
+   "via": "documentation source read"
   },
   {
    "from": "@blueprintjs/docs-data",
@@ -1838,6 +1852,254 @@
     "packages/webpack-build-scripts/package.json:15"
    ],
    "via": "workspace dependency"
+  },
+  {
+   "from": "@blueprintjs/core",
+   "to": "@blueprintjs/labs",
+   "kind": "dev-dependency",
+   "declared_in": [
+    ".storybook/main.ts:46"
+   ],
+   "at": "packages/core/src/components/button/Button.stories.tsx:8",
+   "via": "source alias of the Storybook",
+   "note": "47 story files of core import it; packages/core/package.json does not declare it"
+  },
+  {
+   "from": "@blueprintjs/icons",
+   "to": "@blueprintjs/root",
+   "kind": "assets",
+   "declared_in": [
+    "packages/icons/scripts/common.mjs:25"
+   ],
+   "at": "packages/icons/scripts/generate-next-icon-components.mjs:108",
+   "via": "the generators read the SVG files of resources/icons"
+  },
+  {
+   "from": "@blueprintjs/node-build-scripts",
+   "to": "@blueprintjs/root",
+   "kind": "assets",
+   "declared_in": [
+    "packages/node-build-scripts/src/sass/sassCustomFunctions.mjs:21"
+   ],
+   "at": "packages/node-build-scripts/src/sass/sassSvgInliner.mjs:41",
+   "via": "the svg-icon() Sass function inlines the SVG files of resources/icons"
+  },
+  {
+   "from": "@blueprintjs/node-build-scripts",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/node-build-scripts/sass-lint.mjs:21"
+   ],
+   "at": "packages/node-build-scripts/sass-lint.mjs:21",
+   "via": "sass-lint reads the root .stylelintrc"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/docs-app",
+   "kind": "assets",
+   "declared_in": [
+    "package.json:15"
+   ],
+   "at": "package.json:15",
+   "via": "copy:docs-app stages its dist in site/docs"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/landing-app",
+   "kind": "assets",
+   "declared_in": [
+    "package.json:16"
+   ],
+   "at": "package.json:16",
+   "via": "copy:landing-app stages its dist in site"
+  },
+  {
+   "from": "@blueprintjs/colors",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/colors/src/tsconfig.json:2",
+    "packages/colors/eslint.config.js:1"
+   ],
+   "at": "packages/colors/src/tsconfig.json:2",
+   "via": "tsconfig extends and the root ESLint configuration"
+  },
+  {
+   "from": "@blueprintjs/core",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/core/src/tsconfig.build.json:2",
+    "packages/core/src/tsconfig.stories.json:2"
+   ],
+   "at": "packages/core/src/tsconfig.build.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/datetime",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/datetime/src/tsconfig.build.json:2"
+   ],
+   "at": "packages/datetime/src/tsconfig.build.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/datetime2",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/datetime2/src/tsconfig.json:2"
+   ],
+   "at": "packages/datetime2/src/tsconfig.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/demo-app",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/demo-app/src/tsconfig.json:2"
+   ],
+   "at": "packages/demo-app/src/tsconfig.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/docs-app",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/docs-app/src/tsconfig.json:2",
+    "packages/docs-app/eslint.config.js:7"
+   ],
+   "at": "packages/docs-app/src/tsconfig.json:2",
+   "via": "tsconfig extends and the root ESLint configuration"
+  },
+  {
+   "from": "@blueprintjs/docs-data",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/docs-data/typescript/tsconfig.json:2"
+   ],
+   "at": "packages/docs-data/typescript/tsconfig.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/docs-theme",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/docs-theme/src/tsconfig.json:2"
+   ],
+   "at": "packages/docs-theme/src/tsconfig.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/eslint-plugin",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/eslint-plugin/src/tsconfig.json:2",
+    "packages/eslint-plugin/eslint.config.js:1"
+   ],
+   "at": "packages/eslint-plugin/src/tsconfig.json:2",
+   "via": "tsconfig extends and the root ESLint configuration"
+  },
+  {
+   "from": "@blueprintjs/icons",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/icons/src/tsconfig.build.json:2",
+    "packages/icons/eslint.config.js:1"
+   ],
+   "at": "packages/icons/src/tsconfig.build.json:2",
+   "via": "tsconfig extends and the root ESLint configuration"
+  },
+  {
+   "from": "@blueprintjs/labs",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/labs/src/tsconfig.json:2"
+   ],
+   "at": "packages/labs/src/tsconfig.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/landing-app",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/landing-app/src/tsconfig.json:2"
+   ],
+   "at": "packages/landing-app/src/tsconfig.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/select",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/select/src/tsconfig.build.json:2",
+    "packages/select/eslint.config.js:1"
+   ],
+   "at": "packages/select/src/tsconfig.build.json:2",
+   "via": "tsconfig extends and the root ESLint configuration"
+  },
+  {
+   "from": "@blueprintjs/stylelint-plugin",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/stylelint-plugin/src/tsconfig.json:2",
+    "packages/stylelint-plugin/eslint.config.js:1"
+   ],
+   "at": "packages/stylelint-plugin/src/tsconfig.json:2",
+   "via": "tsconfig extends and the root ESLint configuration"
+  },
+  {
+   "from": "@blueprintjs/table",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/table/src/tsconfig.build.json:2"
+   ],
+   "at": "packages/table/src/tsconfig.build.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/table-dev-app",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/table-dev-app/src/tsconfig.json:2"
+   ],
+   "at": "packages/table-dev-app/src/tsconfig.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/test-commons",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/test-commons/src/tsconfig.json:2"
+   ],
+   "at": "packages/test-commons/src/tsconfig.json:2",
+   "via": "tsconfig extends"
+  },
+  {
+   "from": "@blueprintjs/tslint-config",
+   "to": "@blueprintjs/root",
+   "kind": "config",
+   "declared_in": [
+    "packages/tslint-config/src/tsconfig.json:2"
+   ],
+   "at": "packages/tslint-config/src/tsconfig.json:2",
+   "via": "tsconfig extends"
   }
  ],
  "externals": [
@@ -1904,7 +2166,8 @@
     ".github/workflows/preview-comment.yml:41",
     ".github/workflows/preview-comment.yml:48",
     ".github/workflows/preview-comment.yml:57",
-    ".github/workflows/preview-comment.yml:79"
+    ".github/workflows/preview-comment.yml:79",
+    ".circleci/config.yml:268"
    ]
   },
   {
@@ -1946,8 +2209,7 @@
    "name": "Autorelease",
    "type": "servizio o API",
    "declared_in": [
-    ".palantir/autorelease.yml:12",
-    ".palantir/changelog.yml:1"
+    ".palantir/autorelease.yml:12"
    ],
    "used_by": [
     ".palantir/autorelease.yml:12"
@@ -1962,6 +2224,20 @@
    ],
    "used_by": [
     ".github/dependabot.yml:7"
+   ]
+  },
+  {
+   "name": "Google Analytics",
+   "registry": "google.analytics",
+   "type": "servizio o API",
+   "declared_in": [
+    "packages/docs-app/src/index.html:21",
+    "packages/landing-app/src/index.html:30"
+   ],
+   "used_by": [
+    "packages/docs-app/src/index.html:23",
+    "packages/landing-app/src/index.html:32",
+    "packages/docs-theme/src/components/documentation.tsx:321"
    ]
   }
  ],
@@ -2412,6 +2688,61 @@
    "caller": "package.json:18",
    "to": "Github Pages",
    "what": "gh-pages pushes site/ to the gh-pages branch"
+  },
+  {
+   "caller": ".github/workflows/preview-comment.yml:100",
+   "to": "GitHub",
+   "what": "GET the commit, for the title of the comment"
+  },
+  {
+   "caller": ".github/workflows/preview-comment.yml:128",
+   "to": "GitHub",
+   "what": "GET the open pull request of the commit, when the links failed"
+  },
+  {
+   "caller": ".github/workflows/preview-comment.yml:141",
+   "to": "GitHub",
+   "what": "GET the issue comments to find the previous preview comment, when the links failed"
+  },
+  {
+   "caller": ".github/workflows/preview-comment.yml:143",
+   "to": "GitHub",
+   "what": "PATCH the previous preview comment with the failure notice"
+  },
+  {
+   "caller": ".github/workflows/preview-comment.yml:145",
+   "to": "GitHub",
+   "what": "POST the failure notice as a new comment"
+  },
+  {
+   "caller": ".circleci/config.yml:268",
+   "to": "CircleCI",
+   "what": "OIDC token for npm trusted publishing"
+  },
+  {
+   "caller": "packages/docs-app/src/index.html:21",
+   "to": "Google Analytics",
+   "what": "loads analytics.js, only on the host blueprintjs.com"
+  },
+  {
+   "caller": "packages/docs-app/src/index.html:23",
+   "to": "Google Analytics",
+   "what": "page view of the documentation site"
+  },
+  {
+   "caller": "packages/landing-app/src/index.html:30",
+   "to": "Google Analytics",
+   "what": "loads analytics.js, only on the host blueprintjs.com"
+  },
+  {
+   "caller": "packages/landing-app/src/index.html:32",
+   "to": "Google Analytics",
+   "what": "page view of the landing page"
+  },
+  {
+   "caller": "packages/docs-theme/src/components/documentation.tsx:321",
+   "to": "Google Analytics",
+   "what": "page view at every hash change, when the host name contains blueprint"
   }
  ],
  "stores": {
@@ -2466,12 +2797,40 @@
    ],
    "writes": [
     "packages/icons/scripts/common.mjs:130",
-    "packages/icons/scripts/generate-icon-fonts.mjs:58"
+    "packages/icons/scripts/generate-icon-fonts.mjs:58",
+    "packages/icons/scripts/generate-icon-components.mjs:63",
+    "packages/icons/scripts/generate-icon-components.mjs:74",
+    "packages/icons/scripts/generate-icon-components.mjs:82"
    ],
    "reads": [
     "packages/icons/src/allPaths.ts:19",
     "packages/icons/src/iconNames.ts:22",
     "packages/icons/src/iconNameConversion.ts:17"
+   ]
+  },
+  "fs/packages/icons/src/next/generated": {
+   "node_type": "filesystem",
+   "kind": "git-ignored generated TypeScript components, paths and manifest of the next icons",
+   "declared_in": [
+    "packages/icons/scripts/generate-next-icon-components.mjs:29",
+    ".gitignore:31"
+   ],
+   "writes": [
+    "packages/icons/scripts/generate-next-icon-components.mjs:112",
+    "packages/icons/scripts/generate-next-icon-components.mjs:119",
+    "packages/icons/scripts/generate-next-icon-components.mjs:127",
+    "packages/icons/scripts/generate-next-icon-components.mjs:134",
+    "packages/icons/scripts/generate-next-icon-components.mjs:142",
+    "packages/icons/scripts/generate-next-icon-components.mjs:143",
+    "packages/icons/scripts/generate-next-icon-components.mjs:186",
+    "packages/icons/scripts/generate-next-icon-components.mjs:211",
+    "packages/icons/scripts/generate-next-icon-components.mjs:237",
+    "packages/icons/scripts/generate-next-icon-components.mjs:271"
+   ],
+   "reads": [
+    "packages/icons/src/next/iconLoaderNext.ts:19",
+    "packages/icons/src/next/iconNextNames.ts:18",
+    "packages/icons/src/next/pathsLoader.ts:33"
    ]
   },
   "fs/packages/core/src/design-tokens/build": {
@@ -2497,7 +2856,8 @@
    ],
    "writes": [
     "packages/node-build-scripts/src/sass/sassCompileFile.mjs:32",
-    "packages/node-build-scripts/generate-css-variables.mjs:38"
+    "packages/node-build-scripts/generate-css-variables.mjs:39",
+    "packages/node-build-scripts/generate-css-variables.mjs:43"
    ],
    "reads": [
     "packages/core/src/blueprint.scss:11",
@@ -2539,6 +2899,20 @@
     "package.json:18",
     "package.json:32"
    ]
+  },
+  "fs/storybook-static": {
+   "node_type": "filesystem",
+   "kind": "git-ignored static build of the Storybook",
+   "declared_in": [
+    ".gitignore:37"
+   ],
+   "writes": [
+    "package.json:38"
+   ],
+   "reads": [
+    "package.json:17",
+    ".circleci/config.yml:236"
+   ]
   }
  },
  "config": [
@@ -2556,14 +2930,15 @@
   {
    "key": "NODE_ENV",
    "declared_in": [
-    "packages/webpack-build-scripts/webpack.config.base.mjs:36"
+    "packages/webpack-build-scripts/webpack.config.base.mjs:36",
+    "packages/webpack-build-scripts/webpack.config.base.mjs:59"
    ],
    "reads": [
     "packages/webpack-build-scripts/webpack.config.base.mjs:36",
     "packages/icons/src/next/iconLoaderNext.ts:136"
    ],
-   "default": null,
-   "note": "production minifies and extracts CSS; the apps' dist scripts set it"
+   "default": "development",
+   "note": "the webpack EnvironmentPlugin passes it to the bundles with this default; production minifies and extracts CSS; the apps' dist scripts set it to production, the CircleCI test jobs to test; core (packages/core/src/common/utils/jsUtils.ts:27) and icons (packages/icons/src/loaderUtils.ts:22) also read a global constant NODE_ENV that the bundler of the application defines"
   },
   {
    "key": "JUNIT_REPORT_PATH",
@@ -2574,7 +2949,7 @@
     "packages/node-build-scripts/src/utils.mjs:38"
    ],
    "default": null,
-   "note": "set to reports in CircleCI jobs: lint and test reports become JUnit XML"
+   "note": "set to reports in CircleCI jobs: es-lint and sass-lint write JUnit XML there; the test reports come from the --reporter=junit flags of the CI commands instead"
   },
   {
    "key": "NO_COLOR",
@@ -2669,6 +3044,155 @@
    ],
    "default": null,
    "note": "the workflow's github.token"
+  },
+  {
+   "key": "BLUEPRINT_NAMESPACE",
+   "declared_in": [
+    "packages/webpack-build-scripts/webpack.config.base.mjs:60"
+   ],
+   "reads": [
+    "packages/core/src/common/classes.ts:30",
+    "packages/core/src/common/classes.ts:31"
+   ],
+   "default": null,
+   "note": "prefix of the CSS class names, bp6 without it; core reads a global constant that the bundler of the application defines with webpack.DefinePlugin, while the base webpack config of the repository only passes process.env.BLUEPRINT_NAMESPACE, which core does not read"
+  },
+  {
+   "key": "REACT_APP_BLUEPRINT_NAMESPACE",
+   "declared_in": [
+    "packages/webpack-build-scripts/webpack.config.base.mjs:61"
+   ],
+   "reads": [
+    "packages/core/src/common/classes.ts:32",
+    "packages/core/src/common/classes.ts:33"
+   ],
+   "default": null,
+   "note": "the same prefix under the name Create React App lets through, read only when BLUEPRINT_NAMESPACE is not defined"
+  },
+  {
+   "key": "INPUT",
+   "declared_in": [
+    "packages/icons/scripts/copy-fonts.sh:7",
+    "packages/icons/scripts/copy-scss.sh:7"
+   ],
+   "reads": [
+    "packages/icons/scripts/copy-fonts.sh:7",
+    "packages/icons/scripts/copy-scss.sh:7"
+   ],
+   "default": "src/generated for the fonts, src for the Sass files",
+   "note": "source folder of the copy:fonts and copy:scss scripts of the icons package"
+  },
+  {
+   "key": "OUTPUT",
+   "declared_in": [
+    "packages/icons/scripts/copy-fonts.sh:8",
+    "packages/icons/scripts/copy-scss.sh:8"
+   ],
+   "reads": [
+    "packages/icons/scripts/copy-fonts.sh:8",
+    "packages/icons/scripts/copy-scss.sh:8"
+   ],
+   "default": "lib/css for the fonts, lib/scss for the Sass files",
+   "note": "destination folder of the copy:fonts and copy:scss scripts of the icons package"
+  },
+  {
+   "key": "SEARCH_PATH",
+   "declared_in": [
+    "packages/core/scripts/upgrade-blueprint-2.0.0-rename.sh:77",
+    "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:81"
+   ],
+   "reads": [
+    "packages/core/scripts/upgrade-blueprint-2.0.0-rename.sh:77",
+    "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:81"
+   ],
+   "default": ".",
+   "note": "folder the upgrade scripts search"
+  },
+  {
+   "key": "INCLUDE_GLOB",
+   "declared_in": [
+    "packages/core/scripts/upgrade-blueprint-2.0.0-rename.sh:78",
+    "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:82"
+   ],
+   "reads": [
+    "packages/core/scripts/upgrade-blueprint-2.0.0-rename.sh:78",
+    "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:82"
+   ],
+   "default": "*.{ts,tsx,scss,less}",
+   "note": "file names the upgrade scripts rewrite"
+  },
+  {
+   "key": "EXCLUDE_GLOB",
+   "declared_in": [
+    "packages/core/scripts/upgrade-blueprint-2.0.0-rename.sh:79",
+    "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:83"
+   ],
+   "reads": [
+    "packages/core/scripts/upgrade-blueprint-2.0.0-rename.sh:79",
+    "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:83"
+   ],
+   "default": "{dist,build,node_modules}",
+   "note": "folders the upgrade scripts leave out"
+  },
+  {
+   "key": "PREFIX",
+   "declared_in": [
+    "packages/core/scripts/upgrade-blueprint-2.0.0-rename.sh:80",
+    "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:84"
+   ],
+   "reads": [
+    "packages/core/scripts/upgrade-blueprint-2.0.0-rename.sh:80",
+    "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:84"
+   ],
+   "default": "a regular expression that leaves out class members",
+   "note": "regular expression put before each searched name by the upgrade scripts"
+  },
+  {
+   "key": "SHA",
+   "declared_in": [
+    ".github/workflows/preview-comment.yml:23"
+   ],
+   "reads": [
+    ".github/workflows/preview-comment.yml:90",
+    ".github/workflows/preview-comment.yml:100"
+   ],
+   "default": null,
+   "note": "commit of the status event, from github.event.sha"
+  },
+  {
+   "key": "TARGET_URL",
+   "declared_in": [
+    ".github/workflows/preview-comment.yml:24"
+   ],
+   "reads": [
+    ".github/workflows/preview-comment.yml:34",
+    ".github/workflows/preview-comment.yml:35"
+   ],
+   "default": null,
+   "note": "address of the CircleCI job, from github.event.target_url"
+  },
+  {
+   "key": "RUN_URL",
+   "declared_in": [
+    ".github/workflows/preview-comment.yml:120"
+   ],
+   "reads": [
+    ".github/workflows/preview-comment.yml:136"
+   ],
+   "default": null,
+   "note": "address of the workflow run, written in the failure comment"
+  },
+  {
+   "key": "run-chromatic",
+   "declared_in": [
+    ".circleci/config.yml:4"
+   ],
+   "reads": [
+    ".circleci/config.yml:273",
+    ".circleci/config.yml:316"
+   ],
+   "default": "false",
+   "note": "CircleCI pipeline parameter: true runs only the chromatic-on-demand workflow"
   }
  ],
  "gaps": [
@@ -2677,11 +3201,11 @@
    "class": "no_routes"
   },
   {
-   "what": "the about 300 docs examples, 50 core component folders, 56 stories and the icon set (about 700 icons per size) are not enumerated as entry points",
+   "what": "the 211 docs example files (packages/docs-app/src/examples/**/*.tsx), the 46 core component folders, the 58 stories (56 in core, 2 in .storybook/tokens) and the icon set (706 SVG files at 16px and 706 at 20px, 736 outlined and 419 filled next icons) are not enumerated as entry points",
    "class": "not_enumerated"
   },
   {
-   "what": "packages/icons/src/generated, packages/docs-data/src/generated, packages/core/src/design-tokens/build and every lib and dist folder are git-ignored and exist only after the build scripts run",
+   "what": "packages/icons/src/generated, packages/icons/src/next/generated, packages/docs-data/src/generated, packages/core/src/design-tokens/build and every lib and dist folder are git-ignored and exist only after the build scripts run",
    "class": "generated_not_in_checkout"
   },
   {
@@ -2695,6 +3219,18 @@
   {
    "what": "the root .stylelintrc names @blueprintjs/stylelint-plugin, which the root package.json does not declare: it resolves only through the packages that do",
    "class": "undeclared_link"
+  },
+  {
+   "what": "the story files of @blueprintjs/core import @blueprintjs/labs, which packages/core/package.json does not declare: it resolves only through the alias of .storybook/main.ts:46",
+   "class": "undeclared_link"
+  },
+  {
+   "what": "packages declared in a manifest and never imported are left out of the technologies: moment (packages/docs-app/package.json:45), popper.js (:48) and react-transition-group (:51) of docs-app, webpack (packages/table/package.json:71) of table, date-fns (packages/datetime2/package.json:40) of datetime2, whose Sass alone uses react-day-picker",
+   "class": "declared_not_used"
+  },
+  {
+   "what": "the bots set up by .palantir/bulldozer.yml (merges), .palantir/changelog.yml (changelog entries) and .circleci/stale.yml (stale issues) are not externals: the repository holds only their settings, and no other file of it uses what they do. Autorelease and Dependabot are also known only from their settings, but the first makes the tags that scripts/get-publishable-paths-from-semver-tags.mjs:19 reads, and the second opens pull requests on a schedule the repository states",
+   "class": "not_a_call"
   }
  ]
 }
