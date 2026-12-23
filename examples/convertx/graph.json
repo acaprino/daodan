@@ -2341,6 +2341,72 @@
         "tests/db/db.test.ts:6",
         "tests/pages/helpers/app.ts:8"
       ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:14",
+        ".github/workflows/dockerhub-description.yml:7"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:169",
+        ".github/workflows/dockerhub-description.yml:25"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:170",
+        ".github/workflows/dockerhub-description.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:170",
+        ".github/workflows/dockerhub-description.yml:26"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:75",
+        ".github/workflows/docker-publish.yml:164",
+        ".github/workflows/remove-docker-tag.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:75",
+        ".github/workflows/docker-publish.yml:164",
+        ".github/workflows/remove-docker-tag.yml:21"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/docker-publish.yml:146",
+        ".github/workflows/docker-publish.yml:49",
+        ".github/workflows/docker-publish.yml:56"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/docker-publish.yml:146",
+        ".github/workflows/docker-publish.yml:56"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/docker-publish.yml:175"
+      ]
+    },
+    {
+      "key": "DOCKER_METADATA_OUTPUT_JSON",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/docker-publish.yml:181"
+      ]
     }
   ],
   "gaps": [

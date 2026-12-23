@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "convertx",
   "commit": "6c4e3eca96b831efae1932bcd77bc9914e514bd4",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -973,6 +973,55 @@
       "has": "docker/build-push-action@v7",
       "what": "Build and push the container image when the workflow enables publishing.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:180",
+      "has": "docker buildx imagetools create",
+      "what": "Merge per-platform digests into the tagged manifest list and push it, conditional on the merge job event and contributor checks. The command runs in /tmp/digests on the runner.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker buildx imagetools create",
+        "job": "merge",
+        "conditional": true
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/docker-publish.yml:180"
+          },
+          {
+            "name": "jq",
+            "at": ".github/workflows/docker-publish.yml:181"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dockerhub-description.yml:23",
+      "has": "peter-evans/dockerhub-description@v5",
+      "what": "Publish the Docker Hub repository description after a matching push.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/dockerhub-description@v5",
+        "job": "dockerHubDescription",
+        "conditional": true
+      }
     }
   ],
   "environment": [
@@ -1426,7 +1475,7 @@
       "read_in": "Dockerfile:92",
       "required": false,
       "feature": "Calibre QtWebEngine conversions inside containers",
-      "default_in": "Dockerfile:92",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -1456,7 +1505,7 @@
         "tests/pages/helpers/app.ts:8"
       ],
       "required": true,
-      "default_in": "tests/preload.ts:11",
+      "default_in": null,
       "set_in": [
         {
           "where": "script",
@@ -1478,7 +1527,7 @@
         ".github/workflows/dockerhub-description.yml:25"
       ],
       "required": true,
-      "default_in": ".github/workflows/docker-publish.yml:14",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1552,6 +1601,71 @@
         }
       ],
       "what": "GitHub Actions token used to push images and delete tags on ghcr.io."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/docker-publish.yml:146",
+        ".github/workflows/docker-publish.yml:49",
+        ".github/workflows/docker-publish.yml:56"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to export variables to later steps to the cited steps."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/docker-publish.yml:146",
+        ".github/workflows/docker-publish.yml:56"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the repository owner and name to the cited steps."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/docker-publish.yml:175"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
+    },
+    {
+      "name": "DOCKER_METADATA_OUTPUT_JSON",
+      "secret": false,
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:181"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Docker metadata action output from which the manifest tags are read by jq."
     }
   ],
   "logins": [
@@ -1594,9 +1708,7 @@
         "env": [],
         "at": "tests/pages/helpers/app.ts:121"
       },
-      "needed_for": [
-        "tests of convertx-frontend"
-      ],
+      "needed_for": [],
       "what": "Unit page tests walk through first-run setup and insert isolated test accounts directly into the temporary SQLite database."
     }
   ],
@@ -1642,6 +1754,12 @@
       "unit": "convertx-frontend",
       "what": "Local .env file variables",
       "why": "Bun loads a local .env automatically at startup (noted in tests/preload.ts:13), but no .env or .env.example file is tracked in the repository"
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": "convertx-frontend"
     }
   ]
 }

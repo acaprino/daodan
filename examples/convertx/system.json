@@ -3,7 +3,7 @@
   "root": "convertx",
   "scope": "sistema",
   "commit": "6c4e3eca96b831efae1932bcd77bc9914e514bd4",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "ConvertX",
@@ -1135,11 +1135,20 @@
         "Account routes",
         "User",
         "Session cookies",
-        "Convert"
+        "Convert",
+        "Browser"
       ],
       "arrows": [
         {
           "from": "Visitor",
+          "to": "Browser",
+          "data": "use the web interface to initiate this request",
+          "kind": "attiva",
+          "cite": "src/pages/user.tsx:167",
+          "has": ".get(\"/setup\""
+        },
+        {
+          "from": "Browser",
           "to": "Setup and Register",
           "data": "opening of /setup with email and password",
           "kind": "attiva",
@@ -3152,18 +3161,26 @@
         {
           "from": "Docker publish workflow",
           "to": "GitHub Container Registry",
-          "data": "push per-arch digests and merged multi-arch manifest list",
+          "data": "Push the merged image index when its registry tags are selected by the metadata step.",
           "kind": "scrive",
-          "cite": ".github/workflows/docker-publish.yml:104",
-          "has": "ghcr.io/${{ env.REPO }}"
+          "cite": ".github/workflows/docker-publish.yml:180",
+          "has": "docker buildx imagetools create"
         },
         {
           "from": "Docker publish workflow",
           "to": "Docker Hub",
-          "data": "push merged multi-arch manifest list and README description",
+          "data": "Push the merged image index when its registry tags are selected by the metadata step.",
           "kind": "scrive",
-          "cite": ".github/workflows/docker-publish.yml:167",
-          "has": "docker/login-action@v4"
+          "cite": ".github/workflows/docker-publish.yml:180",
+          "has": "docker buildx imagetools create"
+        },
+        {
+          "from": "Docker publish workflow",
+          "to": "Docker Hub",
+          "kind": "scrive",
+          "data": "Publish the repository description through the separate description workflow on a matching push.",
+          "cite": ".github/workflows/dockerhub-description.yml:23",
+          "has": "peter-evans/dockerhub-description@v5"
         }
       ],
       "entries": [
