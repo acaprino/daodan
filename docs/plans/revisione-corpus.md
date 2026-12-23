@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [hexpm](../../examples/hexpm/) | 552 | 137 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 12:30 |
 | [heroui](../../examples/heroui/) | 125 | 80 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 12:30 |
 | [devtoys](../../examples/devtoys/) | 132 | 68 | 17 | 19 → 38 | 40 → 61 | 0 → 1 | 19 → 28 | 23/12 12:30 |
 | [chakra-ui](../../examples/chakra-ui/) | 74 | 44 | 19 | 28 → 28 | 95 → 121 | 3 → 4 | 52 → 61 | 23/12 12:30 |
@@ -88,7 +89,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [jellyfin](../../examples/jellyfin/) | 249 | 212 | 23 | 91 → 138 | 63 → 68 | 2 → 5 | 42 → 53 | 23/12 12:13 |
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 72 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 12:13 |
 | [iced-lib](../../examples/iced-lib/) | 328 | 192 | 11 | 4 → 46 | 27 → 67 | 1 → 1 | 5 → 20 | 23/12 12:13 |
-| [hexpm](../../examples/hexpm/) | 552 | 137 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 12:13 |
 | [voting-app](../../examples/voting-app/) | 16 | 2 | 3 | 16 → 16 | 27 → 30 | 0 → 5 | 51 → 51 | 23/12 12:12 |
 | [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:12 |
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 12:12 |

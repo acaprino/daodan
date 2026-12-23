@@ -7317,10 +7317,10 @@
         {
           "from": "Job queue",
           "to": "Erasure jobs",
-          "data": "job of the stored files",
+          "data": "The worker receives the persisted job arguments for erasing the files.",
           "kind": "attiva",
-          "cite": "lib/hexpm/accounts/organization_data_worker.ex:21",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/accounts/organization_data_worker.ex:44",
+          "has": "def perform(%Oban.Job"
         },
         {
           "from": "Erasure jobs",
