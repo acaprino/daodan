@@ -3525,6 +3525,1246 @@
         }
       ],
       "what": "Password of that administrator."
+    },
+    {
+      "name": "RTSP_PROTOCOLS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:306"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:306",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_CAM1_SOURCE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:309",
+        "internal/conf/conf_test.go:337"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:309",
+          "how": "literal",
+          "where": "script"
+        },
+        {
+          "at": "internal/conf/conf_test.go:337",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_RTMPDISABLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:312"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:312",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_CAM2_DISABLEPUBLISHEROVERRIDE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:315"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:315",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_AUTHINTERNALUSERS_0_IPS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:349"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:349",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_LOGDESTINATIONS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:361"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:361",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_RTSP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:381"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:381",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_RTSPAUTHMETHODS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:382"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:382",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_MYPATH_ALWAYSAVAILABLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:396"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:396",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_MYPATH_ALWAYSAVAILABLETRACKS_0_CODEC",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:397"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:397",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_MYPATH_ALWAYSAVAILABLETRACKS_0_CHANNELCOUNT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:398"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:398",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_MYPATH_ALWAYSAVAILABLETRACKS_0_SAMPLERATE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf_test.go:407"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:407",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSTRING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:65"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:65",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSTRINGOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:66"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:66",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYINT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:67"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:67",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYINTOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:68"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:68",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYUINT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:69"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:69",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYUINTOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:70"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:70",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYFLOAT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:71"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:71",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYFLOATOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:72"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:72",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYBOOL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:73"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:73",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYBOOLOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:74"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:74",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYDURATION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:75"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:75",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYDURATIONOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:76"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:76",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYMAP_MYKEY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:77"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:77",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYMAP_MYKEY2_MYVALUE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:78"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:78",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYMAP_MYKEY2_MYSTRUCT_MYPARAM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:79"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:79",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICEFLOAT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:126"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:126",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESTRING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:127"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:127",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESTRINGEMPTY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:128"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:128",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESTRINGOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:129"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:129",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESTRINGOPTEMPTY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:130"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:130",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:150",
+        "internal/conf/env/env_test.go:157"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:150",
+          "how": "literal",
+          "where": "script"
+        },
+        {
+          "at": "internal/conf/env/env_test.go:157",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCT_0_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:181"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:181",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCT_0_USERNAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:182"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:182",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCT_0_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:183"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:183",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCT_1_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:184"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:184",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCT_1_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:185"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:185",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCTOPT_0_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:186"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:186",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCTEMPTY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:226"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:226",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCTPRELOADED_0_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:264"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:264",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCTPRELOADED2_1_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:265"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:265",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_WRITEQUEUESIZE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/core/core_test.go:295"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/core/core_test.go:295",
+          "how": "literal",
+          "where": "script"
+        }
+      ]
+    },
+    {
+      "name": "MTX_CONN_TYPE",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:16",
+        "docs/2-features/19-hooks.md:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_connect.go:31",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_CONN_ID",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:16",
+        "docs/2-features/19-hooks.md:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_connect.go:32",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_SOURCE_TYPE",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:99",
+        "docs/2-features/19-hooks.md:112",
+        "docs/2-features/19-hooks.md:132",
+        "docs/2-features/19-hooks.md:145"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_available.go:31",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "internal/hooks/on_online.go:31",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_SOURCE_ID",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:99",
+        "docs/2-features/19-hooks.md:112",
+        "docs/2-features/19-hooks.md:132",
+        "docs/2-features/19-hooks.md:145"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_available.go:32",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "internal/hooks/on_online.go:32",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_READER_TYPE",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:164",
+        "docs/2-features/19-hooks.md:177"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_read.go:31",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_READER_ID",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:164",
+        "docs/2-features/19-hooks.md:177"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_read.go:32",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_SEGMENT_PATH",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:193",
+        "docs/2-features/19-hooks.md:210"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/core/path.go:1071",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "internal/core/path.go:1087",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "what": "Recording segment path passed to the create and completion hook commands."
+    },
+    {
+      "name": "MTX_SEGMENT_DURATION",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/core/path.go:1088"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/core/path.go:1088",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "what": "Recording duration delivered to a configured completion hook. The hook implementation is external."
+    },
+    {
+      "name": "QUIC_GO_DISABLE_RECEIVE_BUFFER_WARNING",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/protocols/httpp3/server.go:105",
+        "internal/servers/moq/native_listener.go:45"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/protocols/httpp3/server.go:105",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "internal/servers/moq/native_listener.go:45",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "what": "Flag set by the HTTP/3 and MoQ listeners for the external QUIC library."
     }
   ],
   "logins": [
@@ -3720,14 +4960,14 @@
     {
       "class": "not_established",
       "unit": "github.com/bluenviron/mediamtx",
-      "what": "every setting of the configuration can be overridden by a variable named MTX (or the legacy RTSP, internal/conf/conf.go:589) plus _ and the upper-case JSON name of the field (internal/conf/env/env.go:181-182); entries of a map such as paths add an upper-case key (MTX_PATHS_<NAME>_<FIELD>, env.go:136-163) and items of a list their index (env.go:259): the variables of the environment are only those a command or a document names, and the others that the tests of internal/conf and internal/core set with t.Setenv are left out",
-      "why": "env.go builds the names by reflection over the configuration, so there is no list of them and the names of paths are free. The parameters are the commented keys of mediamtx.yml and the deprecated fields of internal/conf/conf.go and internal/conf/path.go: a variable for each would write that file again"
+      "what": "Configuration variable names derived from user-defined paths, lists and map keys.",
+      "why": "internal/conf/env/env.go derives keys from user configuration. The register includes literal test setters and documented names. User-selected keys and indices are not fixed in the checkout."
     },
     {
       "class": "not_established",
       "unit": "github.com/bluenviron/mediamtx",
-      "what": "variables that the server sets and no code of the repository reads: MTX_CONN_TYPE and MTX_CONN_ID (internal/hooks/on_connect.go:31-32), MTX_SOURCE_TYPE and MTX_SOURCE_ID (on_available.go:31-32, on_online.go:31-32), MTX_READER_TYPE and MTX_READER_ID (on_read.go:31-32), MTX_SEGMENT_PATH and MTX_SEGMENT_DURATION (internal/core/path.go:1087-1088) and the deprecated RTSP_PATH (path.go:845), all for hook commands, and QUIC_GO_DISABLE_RECEIVE_BUFFER_WARNING, set for the quic-go library (internal/protocols/httpp3/server.go:105, internal/servers/moq/native_listener.go:45)",
-      "why": "their readers are the commands an operator writes in the configuration, which can also use any variable of the server (internal/externalcmd/cmd.go:57-61), and a library; a person never sets them before a command"
+      "what": "Which operators configure each external hook and which additional variables those commands consume.",
+      "why": "The server supplies connection, stream and recording metadata. docs/2-features/19-hooks.md gives sample commands, but the operator selects the actual external command at runtime."
     }
   ]
 }
