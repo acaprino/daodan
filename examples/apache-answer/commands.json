@@ -2844,7 +2844,7 @@
         ".goreleaser.yaml:23"
       ],
       "required": false,
-      "default_in": ".goreleaser.yaml:23",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3046,9 +3046,12 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-image-for-release.yml:52",
+      "read_in": [
+        ".github/workflows/build-image-for-release.yml:59",
+        ".github/workflows/build-image-for-release.yml:63"
+      ],
       "required": false,
-      "default_in": ".github/workflows/build-image-for-release.yml:52",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -3127,7 +3130,7 @@
       ],
       "read_in": "Dockerfile:28",
       "required": false,
-      "default_in": "Dockerfile:25",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3148,7 +3151,7 @@
       ],
       "read_in": "Dockerfile:28",
       "required": false,
-      "default_in": "Dockerfile:27",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3169,7 +3172,7 @@
       ],
       "read_in": "Dockerfile:29",
       "required": false,
-      "default_in": "Dockerfile:28",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3190,7 +3193,7 @@
       ],
       "read_in": "Dockerfile:26",
       "required": false,
-      "default_in": "Dockerfile:26",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
