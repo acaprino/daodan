@@ -402,7 +402,8 @@
       ],
       "used_by": [
         "android/gradlew",
-        "android/gradlew.bat"
+        "android/gradlew.bat",
+        "android/gradle/wrapper/gradle-wrapper.properties"
       ]
     },
     {
