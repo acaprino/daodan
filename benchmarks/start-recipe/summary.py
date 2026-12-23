@@ -20,7 +20,7 @@ STATES = (recipe.READY, recipe.TO_VERIFY, recipe.INCOMPLETE)
 OUTCOMES = ("started", "failed", "inconclusive")
 # The gap that says a doubt was right. The other doubts leave none of their own: the run cannot tell (`unknown`).
 CONFIRMED = {"image_port": "image_port_missing", "process_port": "port_not_declared",
-             "served_address": "port_not_declared"}
+             "served_address": "port_not_declared", "image_outside_project": "image_build_failed"}
 ANSWERS = ("started", "stopped by it", "another cause", "external cause", "unknown", "inconclusive")
 
 

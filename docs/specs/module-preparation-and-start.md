@@ -233,7 +233,7 @@ start at a time. It runs nothing, and reads only what the plan already reads.
 
 | Part of the recipe | Holds | Comes from |
 | --- | --- | --- |
-| `command` | the way of starting and its runner; the Dockerfile, context and target of an image; never the arguments, nor the runner of a command the plan refuses | the `starts` entry |
+| `command` | the way of starting and the technology that prepares it (`family`); the Dockerfile, context and target of an image; never the words of the command | the `starts` entry |
 | `port` | number, or none | the `starts` entry |
 | `variables` | names, each with its source (none where nothing chose one) and whether it has a value | Compose, `dynamic.variables_of` |
 | `files` | paths, each with what asks for it | Compose binds, the environment files the start takes |
@@ -242,7 +242,8 @@ start at a time. It runs nothing, and reads only what the plan already reads.
 
 The declaring file of the start and the source of the choice are beside the recipe. What is missing is in its reasons.
 An Electron or Tauri start that is explored succeeds with its window, like a desktop one, so it has no port to look for.
-A build context that is an address and not a folder is written `remote`: the address can hold credentials.
+A build context that is an address and not a folder is written `remote`: the address can hold credentials. A path outside
+the project is written `outside`.
 
 ### The three states
 
@@ -254,7 +255,8 @@ A build context that is an address and not a folder is written `remote`: the add
 | --- | --- |
 | `start_runner_not_supported`, `build_command_missing`, `ui_execution_deferred:<surface>` | the plan refuses it, with this gap |
 | `not_planned` | the plan leaves it out and gives no gap of its own |
-| `private_settings_unavailable` | its private settings cannot be isolated, or no longer match the choice |
+| `private_settings_unavailable` | the run cannot give it its private settings: they no longer match the choice, Git no longer tracks the chosen file, the image does not mount it, or the image runs beside CI steps; `about` names the file or the variable |
+| `image_outside_project` | the Dockerfile or the build context of its image lies outside the project |
 | `value_missing` | a variable the person chose to supply has no value; `about` names it |
 | `chosen_command_gone` | the project no longer offers the chosen start |
 
@@ -295,7 +297,9 @@ the variables a program reads, so a missing one that no source names cannot be f
 - `stopped_at` is `plan`, `preparation`, `build`, `launch`, `readiness` or `verification`; none for a start that
   succeeded and for one of which the run says nothing (no container engine, a network answer still awaited, a run that
   stopped whole, memory that ran out in a step the run does not name, a gap that can belong to another start).
-- `launched` says whether the program was started: yes, no, or none where the run cannot tell.
+- `launched` says whether the program was started: yes, no, or none where the run cannot tell. An image whose container
+  does not become ready stops at `launch` with none: the run does not separate a program that ended from a port that
+  never opened.
 - `causes` are the gap kinds of this start. `environment` are the kinds the whole run said that another try can clear
   (`execution_cache.RETRIED`): a host, a service, memory.
 - A test that fails after the start gives `not_verified`, `stopped_at: verification` and `launched: true`.

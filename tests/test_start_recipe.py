@@ -81,7 +81,7 @@ def test_a_start_with_every_known_input_is_ready():
     row = described({"starts": [{**WEB, "port": 3000}]})
     assert (row["state"], row["reasons"]) == ("ready", [])
     assert row["recipe"]["port"] == 3000 and row["recipe"]["success"] == "http_answer"
-    assert row["recipe"]["command"] == {"mode": "start", "runner": "npm"}  # its arguments stay out
+    assert row["recipe"]["command"] == {"mode": "start", "family": "node"}  # its arguments stay out
 
 
 def test_a_start_the_plan_refuses_is_incomplete_with_the_plan_own_gap():
@@ -212,6 +212,81 @@ def test_an_image_does_not_receive_the_example_values_of_a_run_that_is_not_priva
     row = described(record, project, choices=[{**chosen, "env": {**chosen["env"], "TOKEN": "user"}}])
     assert (row["state"], reasons(row)) == ("ready", [])
     assert [one["name"] for one in row["recipe"]["variables"] if one["has_value"]] == ["LABEL", "OWN", "TOKEN"]
+
+
+def test_an_empty_value_of_compose_is_no_value():
+    [name] = described({"starts": [image_start("api", env={"API_KEY": ""})]})["recipe"]["variables"]
+    assert name["has_value"] is False
+
+
+def test_a_service_the_ci_gives_under_the_same_name_is_the_one_that_runs(tmp_path):
+    def db(image: str, where: str) -> dict:
+        return {"name": "db", "image": image, "ports": [], "declared_in": where}
+
+    record = {"starts": [image_start(".", siblings=[db("postgres:16", "docker-compose.yml#services.db")])],
+              "services": [db("mysql:8", "ci.yml#jobs.a.services.db")]}
+    row = described(record)
+    assert row["recipe"]["services"] == [{"name": "db", "source": "ci.yml#jobs.a.services.db"}]
+    assert reasons(row) == [("companion_unresolved", "docker-compose.yml#services.db")]
+    record["services"][0]["image"] = "postgres:16"
+    assert described(record)["state"] == "ready"
+
+
+def test_a_service_without_a_password_the_ci_computes_stays_a_doubt_whatever_the_start_gets(tmp_path):
+    project = tracked_project(tmp_path, {"package.json": "{}"})
+    given = {"POSTGRES_PASSWORD": "$CI_DB_PASSWORD"}
+    record = {"starts": [start(".", "start", port=3000)], "services": [
+        {"name": "db", "image": "postgres:16", "ports": [], "env": given, "job_env": given,
+         "computed": ["POSTGRES_PASSWORD"], "declared_in": ".gitlab-ci.yml#test.services.0"}]}
+    row = described(record, project, choices=[{**private("X")[0], "env": {"POSTGRES_PASSWORD": None}}])
+    assert [(one["kind"], one["gap"]) for one in row["reasons"]] == [("companion_unresolved", "service_incomplete")]
+
+
+def test_a_chosen_private_file_that_git_no_longer_tracks_is_incomplete(tmp_path):
+    project = tracked_project(tmp_path, {"package.json": "{}"})
+    record = {"starts": [start(".", "start", port=3000)]}
+    for choice, about in (({"env": {"DB_PASSWORD": "dotenv:.env"}}, "DB_PASSWORD"),
+                          ({"env": {}, "file_env": {".env": ["DB_PASSWORD"]}}, ".env")):
+        row = described(record, project, choices=[{**private("X")[0], **choice}])
+        assert (row["state"], reasons(row)) == ("incomplete", [("private_settings_unavailable", about)])
+
+
+def chosen_image(entry: dict, **more) -> list[dict]:
+    return [{"kind": "starts", "root": entry["root"], "runner": None, "source": "project", "argv": None,
+             "declared_in": entry["declared_in"], "env_profile": None, "env": {}, **more}]
+
+
+def test_an_image_that_cannot_take_its_private_settings_is_incomplete_and_the_run_says_the_same(tmp_path):
+    project = tracked_project(tmp_path, {"package.json": "{}", ".env": "DB_PASSWORD=x\n"})
+    commands.set_env_values(str(project), [{"kind": "starts", "root": ".", "values": {"TOKEN": SECRET}}])
+    entry = image_start()
+    record = {"starts": [entry],
+              "tests": [{"root": ".", "runner": "node:test", "declared_in": "package.json#scripts.test"}],
+              "ci_steps": [{"declared_in": "ci.yml#jobs.a.steps.1", "tests": "package.json#scripts.test",
+                            "argv": ["cp", "a", "b"]}]}
+    beside_steps = chosen_image(entry, env={"TOKEN": "user"})
+    row = described(record, project, choices=beside_steps)
+    assert (row["state"], reasons(row)[0]) == ("incomplete", ("private_settings_unavailable", None))
+    built = {"state": "built", "image": "daodan-app-1", "exposed_ports": [], "registry_entry": None, "gaps": []}
+    stopped = Played(result={"state": "gap", "cause": container.not_isolated("daodan-app-0"), "remedy": "x"})
+    explored(tmp_path, record, stopped, built=built, project=project, choices=beside_steps)
+    assert ends(pair(tmp_path)[1]) == ("not_started", "preparation", ["private_settings_unavailable"], False)
+
+    del record["ci_steps"]
+    of_file = chosen_image(entry, env={"TOKEN": None}, file_env={".env": ["DB_PASSWORD"]})
+    row = described(record, project, choices=of_file)
+    assert (row["state"], reasons(row)) == ("incomplete", [("private_settings_unavailable", ".env")])
+    entry["image"]["binds"] = [".env:/app/.env"]
+    assert described(record, project, choices=of_file)["state"] == "ready"
+
+
+def test_an_image_built_outside_the_project_is_incomplete_and_leaves_no_path_of_the_computer():
+    for path in ("/home/somebody/shared", "../shared"):
+        entry = image_start(path)
+        entry["root"] = "api"
+        row = described({"starts": [entry]})
+        assert (row["state"], reasons(row)) == ("incomplete", [("image_outside_project", None)])
+        assert (row["recipe"]["command"]["context"], "shared" in json.dumps(row)) == ("outside", False)
 
 
 @pytest.mark.parametrize("pilot", ["electron", "tauri"])
@@ -349,14 +424,36 @@ def test_a_start_whose_own_run_stopped_whole_takes_nothing_from_another(tmp_path
     assert "app_not_started" not in first["causes"]
 
 
-def test_a_failed_typed_test_is_not_the_cause_of_a_typed_start(tmp_path):
+@pytest.mark.parametrize("killed", [False, True])
+@pytest.mark.parametrize("state, expected", [
+    ("not_ready", ("not_started", "readiness", ["not_ready"], True)),
+    ("port_in_use", ("not_started", "launch", ["app_port_in_use"], False))])
+def test_a_failed_typed_test_is_not_the_cause_of_a_typed_start(tmp_path, killed, state, expected):
     record = {"starts": [typed(".", port=3000)],
               "tests": [{"root": ".", "runner": "node:test", "argv": ["npm", "run", "test"], "source": "user",
                          "declared_in": commands.FILE}]}
     log = "DAODAN-MODULE 0 test 0 1\nDAODAN-APP 0 exit 1 3\n"
-    explored(tmp_path, record, Played({"app-0.json": driver(state="not_ready")}, {"execute.log": log}),
-             picked=dynamic.offered(None, record))
-    assert ends(pair(tmp_path)[1]) == ("not_started", "readiness", ["not_ready"], True)
+    memory = "DAODAN-MEMORY - begin - 0\nDAODAN-MEMORY 0 test 0 1\n" if killed else ""
+    seen = explored(tmp_path, record, Played({"app-0.json": driver(state=state)}, {"execute.log": memory + log}),
+                    picked=dynamic.offered(None, record))
+    assert ("memory_limit_reached" in {gap["kind"] for gap in seen["gaps"]}) is killed
+    assert ends(pair(tmp_path)[1]) == expected
+
+
+def test_a_dockerfile_two_starts_share_names_neither(tmp_path):
+    api, web = image_start("api"), image_start("web", service="web")
+    api["image"]["dockerfile"] = web["image"]["dockerfile"] = "docker/Dockerfile"
+    asked = {"state": "failed", "cause": "x", "asked": [{"host": "h", "port": "443"}],
+             "gaps": [{"kind": "approval_required", "hosts": ["h"], "detail": "approve"}]}
+    with mock.patch.object(container, "build_image", side_effect=[{"state": "failed", "cause": "x", "gaps": []}, asked]):
+        built = container.build_image
+        with mock.patch.object(container, "remove_image"), \
+                mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+            app.explore(tmp_path / "manifest.sqlite", write(tmp_path / "proj", {"package.json": "{}"}),
+                        {"starts": [api, web]}, "snapshot", tmp_path / "runs", engine=ENGINE, choices=[])
+    assert built.call_count == 2
+    ended = [one for one in rows(tmp_path) if one["event"] == "ended"]
+    assert [(one["stopped_at"], one["causes"]) for one in ended] == [(None, []), (None, [])]
 
 
 def test_memory_that_ran_out_without_a_voice_names_no_step():
@@ -478,10 +575,13 @@ def test_an_outcome_that_cannot_be_written_changes_no_run(tmp_path, caplog):
 
 def test_a_typed_assignment_and_a_remote_context_leave_no_value_in_the_record(tmp_path):
     typed_secret = {**typed("web"), "runner": f"API_KEY={SECRET}", "argv": [f"API_KEY={SECRET}", "npm", "start"]}
+    accepted = {**typed_secret, "root": "job"}  # in a Python project any first word is taken
     address = f"https:/user:{SECRET}@example.org/o/r.git#main"
-    explored(tmp_path, {"starts": [typed_secret, image_start(address)]},
-             built={"state": "failed", "cause": SECRET, "gaps": []}, choices=[])
+    record = {"starts": [typed_secret, accepted, image_start(address)],
+              "units": [{"root": "job", "kind": "python-project", "name": "job"}]}
+    assert "job" in {one["root"] for one in app.plan(record)["apps"]}
+    explored(tmp_path, record, built={"state": "failed", "cause": SECRET, "gaps": []}, choices=[])
     assert SECRET not in (tmp_path / "runs" / recipe.FILE).read_text(encoding="utf-8")
     remote = next(one for one in rows(tmp_path) if one.get("root") == "remote")
-    assert remote["recipe"]["command"] == {"mode": "image", "runner": "docker", "dockerfile": "remote",
+    assert remote["recipe"]["command"] == {"mode": "image", "family": "image", "dockerfile": "remote",
                                            "context": "remote"}

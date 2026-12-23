@@ -14,11 +14,14 @@ from __future__ import annotations
 
 import json
 import logging
+import posixpath
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+
+from daodan.core.paths import inside
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +44,8 @@ COMPANIONS = ("ci_step_not_run", "chosen_step_gone", "manifest_unreadable")
 # The gaps of a module's tests: a test stops no start (`module_runtime.voices`).
 TESTS = ("module_test_failed", "module_test_unresolved", "no_tests", "module_tests_need_image_runner",
          "module_verification_incomplete")
-# Where a start stopped, by the kind of its gap. What is not here stopped at its launch.
+# Where a start stopped, by the kind of its gap. What is not here stopped at its launch, as every image whose container
+# did not become ready: the run gives one kind to a program that ended and to a port that never opened.
 STOPPED_AT = {
     "module_environment_failed": "preparation",
     "build_failed": "build", "image_build_failed": "build", "image_port_missing": "build",
@@ -54,10 +58,11 @@ LAUNCHED = {"plan": False, "preparation": False, "build": False, "readiness": Tr
 @dataclass
 class Attempt:
     """One start in one run: the row as predicted, its entry of the plan (None where the plan refused it) and the
-    texts by which the run says it stopped for a reason already in the recipe (`halts`, never written)."""
+    texts by which the run says it stopped for a reason already in the recipe, each with that reason and where the run
+    stops for it (`halts`, never written)."""
     row: dict
     one: dict | None = None
-    halts: dict[str, str] = field(default_factory=dict)
+    halts: dict[str, tuple[str, str]] = field(default_factory=dict)
 
 
 def recipes(record: dict, planned: dict, project: Path | str | None = None, picked: list[dict] | None = None,
@@ -87,11 +92,16 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
         halts = {}
         if beside.get("unavailable"):
             reasons.append({"kind": "private_settings_unavailable", "state": INCOMPLETE})
-            halts[beside["unavailable"]] = "private_settings_unavailable"
+            halts[beside["unavailable"]] = ("private_settings_unavailable", "plan")
         for _, name in beside.get("user_vars") or ():
             if name not in values:
                 reasons.append({"kind": "value_missing", "state": INCOMPLETE, "about": name})
-                halts[runner.missing_value(folder, name)] = "value_missing"
+                halts[runner.missing_value(folder, name)] = ("value_missing", "preparation")
+        for text, about in _undeliverable(start, beside, tracked) if one else ():
+            reasons.append({"kind": "private_settings_unavailable", "state": INCOMPLETE, "about": about})
+            halts[text] = ("private_settings_unavailable", "preparation")
+        if one and any(container.outside(posixpath.normpath(path.replace("\\", "/"))) for path in _build_paths(start)):
+            reasons.append({"kind": "image_outside_project", "state": INCOMPLETE})
         # an Electron or Tauri start is ready with its window, where it is explored (`explore.cjs`, `launched`)
         window = bool(one) and (runner.by_window(one) or bool(one.get("pilot")) and app._explore_asked(planned, one))
         if one and not one.get("port") and not window:
@@ -110,7 +120,7 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
             "root": _place(folder), "declared_in": entry.get("declared_in"), "source": dynamic.source(entry),
             "state": INCOMPLETE if INCOMPLETE in states else TO_VERIFY if states else READY, "reasons": reasons,
             "recipe": {
-                "command": _command(start, accepted=one is not None),
+                "command": _command(start),
                 "port": start.get("port"),
                 "variables": variables,
                 "files": _files(start, variables, choice),
@@ -156,17 +166,50 @@ def _success(one: dict, window: bool) -> str:
 
 
 def _place(path: str | None) -> str | None:
-    """A path of the project. A build context can be an address, with its credentials, that Compose's reader keeps as a
-    path: no file of the project has a colon where Daodan runs on Windows too."""
-    return "remote" if path and ":" in path else path
+    """A path of the project. A build context can be a folder of the computer, or an address with its credentials that
+    Compose's reader keeps as a path: no file of the project has a colon where Daodan runs on Windows too."""
+    from daodan.core import container
+    return path if not path else "remote" if ":" in path else "outside" if container.outside(path) else path
 
 
-def _command(start: dict, accepted: bool) -> dict:
-    """What starts, without its arguments: they can carry a secret no detector knows. The runner of a refused command is
-    left out too: it is the first word somebody typed, which can be an assignment."""
+def _build_paths(start: dict) -> list[str]:
+    image = start.get("image") or {}
+    return [str(image[key]) for key in ("dockerfile", "context") if image.get(key)]
+
+
+def _private_image(start: dict, beside: dict) -> bool:
+    """Whether an image runs with settings of its own: only then do the environment files the person chose reach it,
+    below its own values (`private` in `runner.run_processes`)."""
+    from daodan import secrets
+    return bool(start.get("image")) and bool(beside.get("file_env") or beside.get("user_vars") or any(
+        not secrets.is_env_example(path) for _, path in beside.get("dotenv_env") or ()))
+
+
+def _undeliverable(start: dict, beside: dict, tracked: dict) -> list[tuple[str, str | None]]:
+    """The private settings the run cannot give the start, `(how the run says it, what it is about)`: a chosen file Git
+    no longer tracks, an image beside the CI's steps, a chosen file that the image does not mount."""
+    from daodan.core import container
+    from daodan.core.dynamic import runner
+    files = beside.get("file_env") or {}
+    found = [(container.no_variable(path, name), name) for name, path in beside.get("dotenv_env") or ()
+             if name != "*" and tracked and path not in tracked]
+    found += [(container.no_selection(path), path) for path in files if tracked and path not in tracked]
+    if _private_image(start, beside):
+        service = "daodan-app-0"  # a private run has one start (`runner.image_service`)
+        if beside.get("steps"):
+            found.append((container.not_isolated(service), None))
+        mounted = [source for source, _ in runner.bound_files(start["image"])]
+        found += [(runner.image_stopped(start, container.no_mount(service, path)), path) for path in files
+                  if not any(inside(path, source) for source in mounted)]
+    return found
+
+
+def _command(start: dict) -> dict:
+    """What starts, without its arguments and its first word: a person can type a secret there that no detector knows.
+    `family` is the technology that prepares the command, one of `runner.FAMILIES`."""
     image = start.get("image") or {}
     return {key: value for key, value in {
-        "mode": start.get("mode"), "runner": start.get("runner") if accepted else None,
+        "mode": start.get("mode"), "family": start.get("family"),
         "dockerfile": _place(image.get("dockerfile")), "context": _place(image.get("context")),
         "target": image.get("target")}.items() if value}
 
@@ -177,17 +220,15 @@ def _variables(start: dict, bundle: dict, choice: dict, of_tests: set[str], fact
     source of its folder gives and nothing selects, one the person chose from a source that is gone, one the CI computes,
     one an image does not receive. A name the person left out, or that a file they chose carries, is no doubt.
     `has_value` is None where only the container reads the file."""
-    from daodan import secrets
     from daodan.core.dynamic import _given
     image, asked = start.get("image") or {}, choice.get("env") or {}
-    found = {name: {"name": name, "source": start["declared_in"], "has_value": True} for name in image.get("env") or ()}
+    found = {name: {"name": name, "source": start["declared_in"], "has_value": bool(value)}
+             for name, value in (image.get("env") or {}).items()}
     found.update({name: {"name": name, "source": f"dotenv:{path}", "has_value": None}
                   for name, path in (image.get("dotenv") or {}).items()})
     settled = {*found, *(name for name, source in asked.items() if source is None),
                *(name for names in (choice.get("file_env") or {}).values() for name in names)}
-    # What a file gives reaches an image only in a private run, below its own values (`runner.run_processes`).
-    delivered = not image or bool(beside.get("file_env") or beside.get("user_vars") or any(
-        not secrets.is_env_example(path) for _, path in beside.get("dotenv_env") or ()))
+    delivered = not image or _private_image(start, beside)
     doubts = {}
     for item in bundle["items"]:
         name, chosen = item["name"], item["chosen"]
@@ -219,9 +260,13 @@ def _service_gaps(start: dict, facts: list[dict]) -> list[dict]:
     """The services that do not run as declared: the CI's of the folder and those of an image's Compose file. What the
     CI's jobs give their steps is left out: `_variables` says it name by name."""
     from daodan.core.dynamic import services
-    return [gap for group in ([{key: value for key, value in fact.items() if key not in ("job_env", "computed")}
-                               for fact in facts], (start.get("image") or {}).get("services") or [])
-            for gap in services({"services": group})["gaps"]]
+    ci = services({"services": [{key: value for key, value in fact.items() if key != "job_env"} for fact in facts]})
+    siblings = (start.get("image") or {}).get("services") or []
+    own, paths = services({"services": siblings}), {one["name"]: one["declared_in"] for one in siblings}
+    held = {one["name"]: one for one in ci["services"]}  # of two with one name the CI's runs (`runner.merge_services`)
+    replaced = [{"kind": "service_unavailable", "path": paths[one["name"]]} for one in own["services"]
+                if any(held.get(one["name"], one)[key] != one[key] for key in ("image", "env", "command"))]
+    return [*ci["gaps"], *own["gaps"], *replaced]
 
 
 def _files(start: dict, variables: list[dict], choice: dict) -> list[dict]:
@@ -239,7 +284,8 @@ def _files(start: dict, variables: list[dict], choice: dict) -> list[dict]:
 def _services(start: dict, beside: dict) -> list[dict]:
     paths = beside.get("paths") or {}
     found = {one["name"]: paths.get(one["name"]) for one in beside.get("services") or ()}
-    found.update({one["name"]: one.get("declared_in") for one in (start.get("image") or {}).get("services") or ()})
+    for one in (start.get("image") or {}).get("services") or ():
+        found.setdefault(one["name"], one.get("declared_in"))
     return [{"name": name, "source": source} for name, source in sorted(found.items())]
 
 
@@ -333,9 +379,9 @@ def _ending(attempt: Attempt, planned: dict, seen: dict) -> dict:
         return _stopped("not_started", "plan", [attempt.row["reasons"][0]["kind"]])
     entry = next((app for app in seen.get("apps") or () if app.get("root") == one["root"]), None)
     said = {seen.get("cause"), *(gap.get("detail") for gap in own)}
-    halted = [kind for text, kind in attempt.halts.items() if said & {text, runner.stopped_whole(one["root"], text)}]
+    halted = [why for text, why in attempt.halts.items() if said & {text, runner.stopped_whole(one["root"], text)}]
     if halted:
-        return _stopped("not_started", "plan" if halted[0] == "private_settings_unavailable" else "preparation", halted)
+        return _stopped("not_started", halted[0][1], [kind for kind, _ in halted])
     if entry is None:  # the whole run stopped: its gaps are not about this start
         return _stopped(seen["state"], None, sorted({gap["kind"] for gap in own}))
     if any(gap["kind"] == "app_not_started" and (gap.get("detail") or "").startswith(runner.stopped_whole(one["root"]))
@@ -349,7 +395,10 @@ def _ending(attempt: Attempt, planned: dict, seen: dict) -> dict:
     if entry["state"] in module_runtime.STARTED:
         return _stopped(entry["state"], None, [], True)
     # a typed test has the declaration of a typed start, so the start's voice can hold the test's gap
-    causes = ([(voice, kind) for voice, kind in voices if voice != "test" and kind not in TESTS]
+    shared = any(test["path"] == one["declared_in"] for test in one.get("verify") or ())
+    of_tests = {*TESTS, *(kind for voice, kind in voices if shared and voice == "test")}
+    causes = ([(voice, kind) for voice, kind in voices if voice != "test" and (voice, kind in of_tests) != ("start", True)]
+              or [("", kind) for kind in named if kind not in of_tests]
               or [("", kind) for kind in named if kind not in TESTS])
     voice, kind = causes[0] if causes else ("", None)
     if kind is None or (kind == "memory_limit_reached" and not voice):  # without a voice, of which step nobody says
@@ -362,10 +411,13 @@ def _ending(attempt: Attempt, planned: dict, seen: dict) -> dict:
 
 def _named(one: dict, planned: dict, own: list[dict]) -> list[str]:
     """The kinds of the gaps that name the start's declaration, else its Dockerfile, which `image_build_failed` names.
-    None where several starts have that declaration, as those a person types: the gap can be of another."""
-    if sum(other["declared_in"] == one["declared_in"] for other in planned["apps"]) > 1:
-        return []
-    for path in (one["declared_in"], (one.get("image") or {}).get("dockerfile")):
-        if kinds := [gap["kind"] for gap in own if path and gap.get("path") == path]:
+    A path that several starts have, as the declaration of those a person types, names none: the gap can be of another."""
+    def paths(start: dict) -> tuple:
+        return start["declared_in"], (start.get("image") or {}).get("dockerfile")
+
+    for path in paths(one):
+        if path is None or sum(path in paths(other) for other in planned["apps"]) > 1:
+            continue
+        if kinds := [gap["kind"] for gap in own if gap.get("path") == path]:
             return list(dict.fromkeys(kinds))
     return []

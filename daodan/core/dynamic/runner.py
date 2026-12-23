@@ -709,6 +709,11 @@ def stopped_whole(root: str, cause: str = "") -> str:
     return f"{root}: {cause}"
 
 
+def image_stopped(one: dict, cause: str) -> str:
+    """How a run says that the container of an image start did not become ready."""
+    return f"{command_text(one)} in {one['root']} did not start: {cause}"
+
+
 def missing_value(root: str, name: str) -> str:
     """How a run says it stopped for a variable the person chose to supply and did not."""
     return f"{root}: missing selected value for {name}"
@@ -1208,7 +1213,7 @@ def run_processes(
                 own_gaps = [{
                     "kind": "app_not_started",
                     "path": one["declared_in"],
-                    "detail": f"{command_text(one)} in {one['root']} did not start: {svc_row.get('cause') or 'failed'}",
+                    "detail": image_stopped(one, svc_row.get("cause") or "failed"),
                 }]
             else:
                 entry, own_gaps = outcome(
