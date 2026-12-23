@@ -79,7 +79,9 @@
       "source_roots": [
         "examples/demo/src"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "zustand"
+      ],
       "config": {
         "entry_files": [
           "examples/demo/src/main.jsx"
@@ -94,7 +96,9 @@
       "source_roots": [
         "examples/starter/src"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "zustand"
+      ],
       "config": {
         "tsconfig": [
           "examples/starter/tsconfig.json"

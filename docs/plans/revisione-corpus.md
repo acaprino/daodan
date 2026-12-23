@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 101 · aggiornato il 23/12/2026 alle 11:57, ora italiana
+**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 102 · aggiornato il 23/12/2026 alle 11:57, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 56624 voci aggiunte, 15643 corrette e 4036 rimosse. Una voce sostituita con una più precisa conta
+In tutto 56629 voci aggiunte, 15643 corrette e 4036 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [zustand](../../examples/zustand/) | 242 | 45 | 18 | 7 → 42 | 25 → 44 | 3 → 3 | 6 → 15 | 23/12 11:57 |
 | [yazi](../../examples/yazi/) | 270 | 318 | 38 | 14 → 56 | 40 → 58 | 7 → 11 | 38 → 43 | 23/12 11:57 |
 | [typer](../../examples/typer/) | 485 | 21 | 4 | 3 → 46 | 10 → 33 | 3 → 3 | 3 → 18 | 23/12 11:57 |
 | [tailwind-merge](../../examples/tailwind-merge/) | 321 | 128 | 8 | 4 → 24 | 30 → 71 | 5 → 8 | 2 → 16 | 23/12 11:57 |
@@ -201,7 +202,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [mattermost-mobile](../../examples/mattermost-mobile/) | 438 | 251 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 10:43 |
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 88 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 10:43 |
 | [leptos-start-axum](../../examples/leptos-start-axum/) | 21 | 20 | 8 | 10 → 12 | 13 → 13 | 0 → 0 | 18 → 21 | 23/12 10:42 |
-| [zustand](../../examples/zustand/) | 237 | 45 | 18 | 7 → 42 | 25 → 44 | 3 → 3 | 6 → 15 | 23/12 10:41 |
 | [frogmouth](../../examples/frogmouth/) | 78 | 42 | 9 | 19 → 28 | 12 → 20 | 0 → 0 | 17 → 17 | 23/12 10:41 |
 | [fastapi-forge](../../examples/fastapi-forge/) | 65 | 37 | 22 | 12 → 15 | 24 → 27 | 1 → 1 | 26 → 24 | 23/12 10:41 |
 | [astro-paper](../../examples/astro-paper/) | 58 | 33 | 8 | 24 → 31 | 14 → 16 | 0 → 0 | 40 → 42 | 23/12 10:41 |

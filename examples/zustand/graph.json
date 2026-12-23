@@ -886,6 +886,58 @@
     {
       "name": "Dependabot takes major versions only",
       "at": ".github/dependabot.yml:7"
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test-multiple-builds.yml:51",
+        ".github/workflows/test-multiple-builds.yml:56"
+      ],
+      "reads": [
+        "rollup.config.mjs:84",
+        ".github/workflows/test-multiple-builds.yml:49"
+      ]
+    },
+    {
+      "key": "MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test-multiple-builds.yml:49"
+      ],
+      "reads": [
+        "rollup.config.mjs:62"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "vitest.config.mts:18"
+      ],
+      "reads": [
+        "vitest.config.mts:18"
+      ]
+    },
+    {
+      "key": "REACT_VER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test-multiple-versions.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/test-multiple-versions.yml:40"
+      ]
+    },
+    {
+      "key": "TS_VER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test-old-typescript.yml:68"
+      ],
+      "reads": [
+        ".github/workflows/test-old-typescript.yml:66"
+      ]
     }
   ],
   "gaps": [
