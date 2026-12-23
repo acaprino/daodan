@@ -233,9 +233,10 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
         extra_runs.append({"root": top, "runner": BAZEL_RUNNER, "argv": argv, "build": "bazel",
                            **({"declared_in": chosen["declared_in"]} if chosen else {})})
 
+    stated = [item for item in record.get("toolchains") or () if item.get("tool") == "bazel" and bazel_tops]
     if not roots:
         all_runs = [*made_runs, *extra_runs]
-        return {"runs": all_runs, "toolchains": [], "gaps": gaps if gaps or all_runs else [{
+        return {"runs": all_runs, "toolchains": stated, "gaps": gaps if gaps or all_runs else [{
             "kind": "no_tests", "detail": "the pre-map names no C or C++ unit built with CMake, Make, Meson, "
                                           "Autotools or Bazel: no tests to run"}]}
     runs, counted = [], {posixpath.normpath(test["root"]): test["count"] for test in record.get("tests") or ()
@@ -248,7 +249,9 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
                     if chosen else {"root": root, "runner": RUNNER, "argv": ARGV})
     runs += [*dynamic.scripted(record, roots), *made_runs, *extra_runs]
     wanted = index.wanted_cmake([item for item in record.get("toolchains") or [] if item.get("tool") == "cmake"])
-    return {"runs": runs, "gaps": gaps, "toolchains": [wanted] if wanted and runs else []}
+    if wanted and runs:
+        stated.append(wanted)
+    return {"runs": runs, "gaps": gaps, "toolchains": stated}
 
 
 def _bazel_targets(argv: list[str]) -> list[str]:
@@ -262,12 +265,14 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has);
     `restored` is the analyzer's restore of each root (`indexers.clang.restores`)."""
-    chains = preparation.toolchains(planned.get("toolchains") or [])
+    required = {run.get("build", "cmake") for run in planned["runs"]} & {"cmake", "bazel", "meson"}
+    if "meson" in required:
+        required.add("ninja")
+    chains = preparation.toolchains(planned.get("toolchains") or [], required=required)
     needed_tools = {item["manager"] for item in restored.values()}
-    for run in planned["runs"]:
-        if run.get("build") in ("meson", "bazel"):
-            needed_tools.add(run["build"])
     needs = preparation.setup(sorted(needed_tools))
+    if "bazel" in required:
+        needs["hosts"] += preparation.bazel.HOSTS
     bazel_fetches = []
     for run in planned["runs"]:
         if run.get("build") == "bazel":

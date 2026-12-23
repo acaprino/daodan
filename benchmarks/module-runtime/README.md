@@ -2131,3 +2131,44 @@ modal run tests/modal_engine_pytest.py \
   --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx dynamic-record-javascript 17 --pilot --execute --test-seconds 600' \
   --fetch receipt.json
 ```
+
+## Project tool releases
+
+**Example.** On 23 December 2026, Node 26.15.1 shipped npm 11.21.3. The npm registry already offered 12.2.3.
+The project check now prints npm 12.2.3 and runs its script with Node 26.15.1.
+[Measurements and host decisions](toolchain_releases.json) cover two [installer runs](toolchain_releases.py)
+and nine small projects. [The decision](../../docs/adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)
+explains the boundary between the project's tools and Daodan's own utilities.
+
+| Sample | Success | Median wall time per case |
+| --- | ---: | ---: |
+| No version, first run | 29/29 | 7.28 s |
+| No version, second run | 29/29 | 5.54 s |
+| Exact version, first and second runs | 4/4 each | 4.66 s and 3.70 s |
+| Same ten tools at `0f22be9bb` | 10/10 | 7.53 s |
+| Same ten tools using the current stable release | 10/10 each | 8.14 s and 8.68 s |
+| Project commands | 9/9 | 17.75 s |
+
+Each probe installs a tool in a fresh container and calls its version command in the execution phase.
+The observed release agreed with the resolver or the requested pin in both runs. The nine projects
+exercise a Python virtual environment, restores with uv and Poetry, npm, pnpm and Yarn package scripts,
+Maven validation, a Gradle task and an Ant target. The Python lock tests generate each lock with the
+selected manager inside Kiri and verify the interpreter in the restored environment. These are small
+synthetic projects. Times measure the container call, including
+preparation, proxy and download time. A batch can reuse the VM's download cache. VM creation is outside
+the timer. The samples are too small to estimate scan latency on an arbitrary repository.
+
+The earlier Zig probe omitted its private binary directory from PATH and has no comparable time.
+The .NET probe's request to the link-local metadata address was denied in both runs. The benchmark gives
+one-time approval to eligible hosts for each synthetic project. Product approval settings stay unchanged.
+
+From the repository root, run these commands on Modal with Kiri and four workers of 4 CPUs and 16 GiB each.
+
+```sh
+modal run benchmarks/module-runtime/toolchain_releases.py --cases 'node java rust python go dotnet ruby swift zig bun deno cmake bazel uv gradle maven ant sbt clojure just task meson tox poetry helm ninja pnpm yarn npm node@22.14.0 python@3.12.9 go@1.23.7 bun@1.2.5'
+modal run benchmarks/module-runtime/toolchain_releases.py --projects
+```
+
+For the baseline, copy the driver to the same location in a checkout of `0f22be9bb` and run
+`modal run benchmarks/module-runtime/toolchain_releases.py --bundled --cases "node go python rust dotnet java bun cmake bazel uv"`.
+The comparison measures the bundled tools on that image. No AI service participates in version selection.

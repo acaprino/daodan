@@ -168,7 +168,7 @@ What each adapter adds:
   ([Lay out Yarn Plug'n'Play projects in node_modules only for the index](../../adr/2026-12-10-lay-out-yarn-plug-n-play-in-node-modules-only-for-the-index.md)).
 - **Java, Kotlin**: the JDK the build declares; an index made after raising its level says so in a `build_edited`
   gap. Kotlin adds `KotlinAsk.kt`, which asks the Kotlin Analysis API
-  ([Take Gradle and Maven only from verified official distributions](../../adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md)).
+  ([Take Gradle and Maven only from verified official distributions](../../adr/2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md)).
 - **C, C++, Go**: compile databases from CMake, Meson, Make under Bear, Bazel and cgo; a build that exists only
   inside a Dockerfile stage is replayed (`docker_build.py`,
   [Widen the Dockerfile stage replay only with an indexer that reads it](../../adr/2026-12-06-widen-dockerfile-stage-replay-only-with-an-indexer-that-reads-it.md)).

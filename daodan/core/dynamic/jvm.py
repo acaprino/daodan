@@ -223,14 +223,12 @@ def scripts(run: dict) -> tuple[str, str]:
     # The build compiles as declared; a Gradle one that fails and states a level under 8, which the image's JDK
     # does not compile, compiles once more with the levels raised (`jvm.RAISE_LEVELS`), a declared second attempt.
     prepare = [f"step agent sh -c {shlex.quote(build)} || exit 70"]
-    if run["tool"] == ANT:  # Ant compiles as the target's own dependencies say, in the execution
-        prepare.append(f"step ant sh -c {shlex.quote(preparation.UNPACK_ANT)} || exit 70")
-    elif run["tool"] == SBT:
-        sbt_compile = (f'export PATH="{preparation.sbt.HOME}/bin:$PATH" SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"; '
+    # Ant compiles through the target's dependencies. sbt resolves during preparation.
+    if run["tool"] == SBT:
+        sbt_compile = ('export SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"; '
                        f'sbt {" ".join(OPTIONS[SBT])} update Test/compile')
-        prepare.append(f"step sbt sh -c {shlex.quote(preparation.sbt.UNPACK)} || exit 70")
         prepare.append(f"step compile sh -c {shlex.quote(sbt_compile)} || exit $?")
-    else:
+    elif run["tool"] != ANT:
         compile = f"step compile {COMPILE[run['tool']]}"
         again = (f' || {{ code=$?; [ -n "${{DAODAN_RAISE:-}}" ] || exit $code; raise_levels; {compile}; }}'
                  if run["tool"] == "gradle" else "")
@@ -246,9 +244,7 @@ def scripts(run: dict) -> tuple[str, str]:
         "  echo $? > $OUT/tests.code", "else",
         "  echo 'the build has no Test task' > $OUT/tests.log && echo 0 > $OUT/tests.code", "fi"]
     execute = [jvm.ON_PATH,
-               *([f'export ANT_HOME={preparation.ANT_HOME} PATH="{preparation.ANT_HOME}/bin:$PATH"']
-                 if run["tool"] == ANT else []),
-               *([f'export PATH="{preparation.sbt.HOME}/bin:$PATH" SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"']
+               *(['export SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"']
                  if run["tool"] == SBT else []),
                f'JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -javaagent:{AGENT}/agent.jar=out=$OUT/calls,root=$WORK"',
                "export JAVA_TOOL_OPTIONS", "touch $OUT/tests.start", *tests,
@@ -668,18 +664,6 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                 "facts": {}}
     carried = {f"{AGENT}/asm.jar": asm,
                **{f"{AGENT}/{path.name}": path for path in sorted(RECORD.iterdir()) if path.is_file()}}
-    if any(run["tool"] == ANT for run in runs):  # Ant's distribution, unpacked by the preparation (`scripts`)
-        try:
-            carried[f"{preparation.IN}/{preparation.ANT[2]}"] = preparation.fetched(*preparation.ANT)
-        except container.Gap as gap:
-            return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "sites": [], "runs": [], "gaps": [],
-                    "facts": {}}
-    if any(run["tool"] == SBT for run in runs):
-        try:
-            carried[f"{preparation.IN}/{preparation.sbt.ARCHIVE[2]}"] = preparation.fetched(*preparation.sbt.ARCHIVE)
-        except container.Gap as gap:
-            return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "sites": [], "runs": [], "gaps": [],
-                    "facts": {}}
 
     def text(rel: str) -> str:
         return _text(Path(project) / rel)
@@ -702,7 +686,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                                       toolchains=jvm.for_tool(planned.get("toolchains"), run["tool"]),
                                       timeout=LIMIT + 300, inputs=carried,
                                       jdk=jvm.build_jdk(run, planned.get("toolchains")),
-                                      hosts=extra_hosts, checkout=Path(project))
+                                      hosts=extra_hosts, checkout=Path(project), builder=run["tool"])
         attempt = {"root": run["root"], "script": run.get("script", False), "gaps": [
             *result.get("gaps", []),
             *jvm.edited(steps, run["root"], "does not compile on the JDK it runs on", "its tests ran on a build")]}

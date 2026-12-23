@@ -120,7 +120,7 @@ def debug_configure(build: str, restore: dict | None) -> str:
             f' && cmake "$@" {args}')
 
 
-def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
+def plan(project: Path, planned: dict, *, mised=(), **_kwargs) -> PreparationPlan:
     """Configure each CMake root in preparation (with vcpkg or Conan when declared) while registries are open."""
     apps = [one for one in planned.get("apps") or () if used(one)]
     if not apps:
@@ -139,7 +139,7 @@ def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
         command = debug_configure(bdir, managed.get(top))
         configured.setdefault(top, guarded("cmake", top, command, scoped=top in scoped_tops))
     return {
-        "needs": ["cmake", *(item["manager"] for item in managed.values())],
+        "needs": [*([] if "cmake" in mised else ["cmake"]), *(item["manager"] for item in managed.values())],
         "lines": [*(item["line"] for item in managed.values()), *configured.values()],
     }
 

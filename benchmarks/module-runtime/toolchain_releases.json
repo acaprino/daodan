@@ -1,0 +1,508 @@
+{
+  "dateUTC": "2026-12-23",
+  "baseCommit": "0f22be9bb5d72b602f968b70e6997509e5995665",
+  "platform": "Modal VM, 4 CPU, 16 GiB, Kiri 0.3.2, linux/amd64",
+  "permission": "Single-run flag decisions per synthetic project. Private destinations remain blocked.",
+  "runs": {
+    "bundled": "ap-hFnEobojrji3pgMRQ5Vtgx",
+    "first": "ap-jTfJgJDwjWKkuvNeRp9jVS",
+    "second": "ap-RxaI5GqkfmEQy3nKTuHdya",
+    "projects": "ap-j1KwBanjIts7lJ4YJMr4hN",
+    "pythonLocks": "ap-by3otbQpM6isUXkv4AOLCu"
+  },
+  "tools": [
+    {
+      "case": "ant",
+      "resolved": "1.10.18",
+      "observed": "Apache Ant(TM) version 1.10.18 compiled on September 3 2026",
+      "seconds": 7.9,
+      "approvedOnce": [
+        "archive.apache.org:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 9.15
+    },
+    {
+      "case": "bazel",
+      "resolved": "9.4.0",
+      "observed": "bazel 9.4.0",
+      "seconds": 5.36,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 4.9,
+      "bundled": {
+        "observed": "bazel 9.3.1",
+        "seconds": 2.7
+      }
+    },
+    {
+      "case": "bun",
+      "resolved": "1.5.0",
+      "observed": "1.5.0",
+      "seconds": 5.6,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 3.6,
+      "bundled": {
+        "observed": "1.4.4",
+        "seconds": 5.02
+      }
+    },
+    {
+      "case": "bun@1.2.5",
+      "resolved": "1.2.5",
+      "observed": "1.2.5",
+      "seconds": 4.03,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 4.32
+    },
+    {
+      "case": "clojure",
+      "resolved": "1.12.8.1686",
+      "observed": "{:version \"1.12.8.1686\"",
+      "seconds": 5.1,
+      "approvedOnce": [
+        "download.clojure.org:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 7.97
+    },
+    {
+      "case": "cmake",
+      "resolved": "4.5.2",
+      "observed": "cmake version 4.5.2",
+      "seconds": 3.83,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 7.28,
+      "bundled": {
+        "observed": "cmake version 3.28.3",
+        "seconds": 3.73
+      }
+    },
+    {
+      "case": "deno",
+      "resolved": "2.9.10",
+      "observed": "deno 2.9.10 (stable, release, x86_64-unknown-linux-gnu)",
+      "seconds": 2.8,
+      "approvedOnce": [
+        "dl.deno.land:443"
+      ],
+      "firstSeconds": 4.1
+    },
+    {
+      "case": "dotnet",
+      "resolved": "11.0.101",
+      "observed": "11.0.101",
+      "seconds": 36.71,
+      "approvedOnce": [
+        "ci.dot.net:443"
+      ],
+      "firstSeconds": 9,
+      "bundled": {
+        "observed": "10.0.404",
+        "seconds": 9.53
+      },
+      "denied": [
+        "169.254.169.254:80"
+      ]
+    },
+    {
+      "case": "go",
+      "resolved": "1.27.5",
+      "observed": "go version go1.27.5 linux/amd64",
+      "seconds": 4.7,
+      "approvedOnce": [],
+      "firstSeconds": 6.04,
+      "bundled": {
+        "observed": "go version go1.27.3 linux/amd64",
+        "seconds": 14.94
+      }
+    },
+    {
+      "case": "go@1.23.7",
+      "resolved": "1.23.7",
+      "observed": "go version go1.23.7 linux/amd64",
+      "seconds": 3.06,
+      "approvedOnce": [],
+      "firstSeconds": 5.66
+    },
+    {
+      "case": "gradle",
+      "resolved": "9.9.4",
+      "observed": "Welcome to Gradle 9.9.4!",
+      "seconds": 7.1,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 10.38
+    },
+    {
+      "case": "helm",
+      "resolved": "4.3.3",
+      "observed": "v4.3.3+gcd79a89",
+      "seconds": 3.46,
+      "approvedOnce": [
+        "get.helm.sh:443"
+      ],
+      "firstSeconds": 3.97
+    },
+    {
+      "case": "java",
+      "resolved": "27.0.1.1+4",
+      "observed": "OpenJDK Runtime Environment Temurin-27.0.1.1+4 (build 27.0.1.1+4)",
+      "seconds": 18.69,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 11.67,
+      "bundled": {
+        "observed": "openjdk version \"17.0.21\" 2026-10-20",
+        "seconds": 5.52
+      }
+    },
+    {
+      "case": "just",
+      "resolved": "1.60.0",
+      "observed": "just 1.60.0",
+      "seconds": 2.71,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 3.91
+    },
+    {
+      "case": "maven",
+      "resolved": "3.10.3",
+      "observed": "Apache Maven 3.10.3 (4234abdc589185140e07bdddc1df8641e20288df)",
+      "seconds": 6.57,
+      "approvedOnce": [
+        "archive.apache.org:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 11.86
+    },
+    {
+      "case": "meson",
+      "resolved": "1.13.1",
+      "observed": "1.13.1",
+      "seconds": 4.14,
+      "approvedOnce": [],
+      "firstSeconds": 2.78
+    },
+    {
+      "case": "ninja",
+      "resolved": "1.13.2",
+      "observed": "1.13.2",
+      "seconds": 4.45,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 2.66
+    },
+    {
+      "case": "node",
+      "resolved": "26.15.1",
+      "observed": "v26.15.1",
+      "seconds": 14.66,
+      "approvedOnce": [],
+      "firstSeconds": 15.35,
+      "bundled": {
+        "observed": "v24.22.3",
+        "seconds": 24.58
+      }
+    },
+    {
+      "case": "node@22.14.0",
+      "resolved": "22.14.0",
+      "observed": "v22.14.0",
+      "seconds": 3.9,
+      "approvedOnce": [],
+      "firstSeconds": 2.7
+    },
+    {
+      "case": "npm",
+      "resolved": "12.2.3",
+      "observed": "12.2.3",
+      "seconds": 4.36,
+      "approvedOnce": [],
+      "firstSeconds": 5.4
+    },
+    {
+      "case": "pnpm",
+      "resolved": "12.30.1",
+      "observed": "12.30.1",
+      "seconds": 5.58,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "tuf-repo.github.com:443"
+      ],
+      "firstSeconds": 8.05
+    },
+    {
+      "case": "poetry",
+      "resolved": "2.5.3",
+      "observed": "Poetry (version 2.5.3)",
+      "seconds": 8.13,
+      "approvedOnce": [
+        "bootstrap.pypa.io:443",
+        "install.python-poetry.org:443"
+      ],
+      "firstSeconds": 14.41
+    },
+    {
+      "case": "python",
+      "resolved": "3.15.3",
+      "observed": "Python 3.15.3",
+      "seconds": 11.75,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "tuf-repo.github.com:443"
+      ],
+      "firstSeconds": 17.11,
+      "bundled": {
+        "observed": "Python 3.12.3",
+        "seconds": 11.61
+      }
+    },
+    {
+      "case": "python@3.12.9",
+      "resolved": "3.12.9",
+      "observed": "Python 3.12.9",
+      "seconds": 3.5,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443",
+        "tuf-repo-cdn.sigstore.dev:443"
+      ],
+      "firstSeconds": 5
+    },
+    {
+      "case": "ruby",
+      "resolved": "4.0.10",
+      "observed": "ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [x86_64-linux]",
+      "seconds": 5.43,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443",
+        "tuf-repo-cdn.sigstore.dev:443"
+      ],
+      "firstSeconds": 8.97
+    },
+    {
+      "case": "rust",
+      "resolved": "1.100.1",
+      "observed": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "seconds": 17.44,
+      "approvedOnce": [],
+      "firstSeconds": 23.98,
+      "bundled": {
+        "observed": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+        "seconds": 16.78
+      }
+    },
+    {
+      "case": "sbt",
+      "resolved": "2.1.4",
+      "observed": "2.1.4",
+      "seconds": 9.08,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 6
+    },
+    {
+      "case": "swift",
+      "resolved": "6.4.4",
+      "observed": "Swift version 6.4.4 (swift-6.4.4-RELEASE)",
+      "seconds": 15.53,
+      "approvedOnce": [
+        "www.swift.org:443"
+      ],
+      "firstSeconds": 30.24
+    },
+    {
+      "case": "task",
+      "resolved": "3.55.0",
+      "observed": "3.55.0",
+      "seconds": 4.11,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 4.52
+    },
+    {
+      "case": "tox",
+      "resolved": "4.71.1",
+      "observed": "4.71.1 from /daodan/state/tools/mise/installs/pypi-tox/4.71.1/tox/lib/python3.12/site-packages/tox/__init__.py",
+      "seconds": 2.98,
+      "approvedOnce": [],
+      "firstSeconds": 3.8
+    },
+    {
+      "case": "uv",
+      "resolved": "0.14.0",
+      "observed": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+      "seconds": 5.54,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "tuf-repo.github.com:443"
+      ],
+      "firstSeconds": 4.16,
+      "bundled": {
+        "observed": "uv 0.11.28 (x86_64-unknown-linux-gnu)",
+        "seconds": 2.57
+      }
+    },
+    {
+      "case": "yarn",
+      "resolved": "4.19.0",
+      "observed": "4.19.0",
+      "seconds": 3.43,
+      "approvedOnce": [],
+      "firstSeconds": 5.54
+    },
+    {
+      "case": "zig",
+      "resolved": "0.17.1",
+      "observed": "0.17.1",
+      "seconds": 15.91,
+      "approvedOnce": [
+        "pkg.alexrp.com:443"
+      ],
+      "firstSeconds": 15.61,
+      "firstApprovedOnce": [
+        "zig.linus.dev:443"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "case": "ant",
+      "resolved": "1.10.18",
+      "observed": "Apache Ant(TM) version 1.10.18 compiled on September 3 2026",
+      "seconds": 13.44,
+      "approvedOnce": [
+        "archive.apache.org:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ]
+    },
+    {
+      "case": "gradle",
+      "resolved": "9.9.4",
+      "observed": "Welcome to Gradle 9.9.4!",
+      "seconds": 17.02,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ]
+    },
+    {
+      "case": "maven",
+      "resolved": "3.10.3",
+      "observed": "Apache Maven 3.10.3 (4234abdc589185140e07bdddc1df8641e20288df)",
+      "seconds": 15.19,
+      "approvedOnce": [
+        "archive.apache.org:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ]
+    },
+    {
+      "case": "npm",
+      "resolved": "12.2.3",
+      "observed": "12.2.3",
+      "seconds": 17.75,
+      "approvedOnce": [],
+      "node": "v26.15.1"
+    },
+    {
+      "case": "pnpm",
+      "resolved": "12.30.1",
+      "observed": "12.30.1",
+      "seconds": 19.09,
+      "approvedOnce": [],
+      "node": "v26.15.1"
+    },
+    {
+      "case": "poetry",
+      "resolved": "2.5.3",
+      "observed": "Poetry (version 2.5.3)",
+      "seconds": 21,
+      "approvedOnce": [
+        "bootstrap.pypa.io:443",
+        "github.com:443",
+        "install.python-poetry.org:443",
+        "release-assets.githubusercontent.com:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "tuf-repo.github.com:443"
+      ],
+      "python": "3.15.3"
+    },
+    {
+      "case": "python",
+      "resolved": "3.15.3",
+      "observed": "3.15.3 (main, Dec 15 2026, 20:44:05) [Clang 23.1.3 ]",
+      "seconds": 18.6,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "tuf-repo.github.com:443"
+      ]
+    },
+    {
+      "case": "uv",
+      "resolved": "0.14.0",
+      "observed": "uv 0.14.0 (x86_64-unknown-linux-gnu)",
+      "seconds": 13.25,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "tuf-repo.github.com:443"
+      ],
+      "python": "3.15.3"
+    },
+    {
+      "case": "yarn",
+      "resolved": "4.19.0",
+      "observed": "4.19.0",
+      "seconds": 18.82,
+      "approvedOnce": [],
+      "node": "v26.15.1"
+    }
+  ],
+  "excluded": [
+    {
+      "run": "bundled",
+      "case": "zig",
+      "reason": "The old probe did not add the bundled Zig directory to PATH. No comparable version was recorded."
+    }
+  ]
+}

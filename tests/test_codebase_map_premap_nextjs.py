@@ -220,7 +220,7 @@ def test_each_package_json_declaring_next_among_its_dependencies_or_dev_dependen
                                                           ("apps/b", "npx"), ("apps/b", "cat")]
 
 
-def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_installs_no_package(tmp_path):
+def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_installs_no_package(tmp_path, node_registry):
     from daodan.core import preparation
     from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"next": "16.4.6"}}\n'})
@@ -239,12 +239,12 @@ def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_in
     with patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)(asked)
     first, *rest = calls[0]["commands"]
-    plan = preparation.node_prepare(["package.json"], lambda rel: (project / rel).read_text(encoding="utf-8"))
+    plan = preparation.node_prepare(["package.json"], lambda rel: (project / rel).read_text(encoding="utf-8"), runtime_roots=())
     assert f"( {plan['lines'][0]} )" in first["argv"][-1] and "install -g" not in first["argv"][-1]
     assert [c["phase"] for c in rest] == ["execute", "execute"]
 
 
-def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_restore_before_its_commands(tmp_path):
+def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_restore_before_its_commands(tmp_path, node_registry):
     from daodan.core import node_preparation
     from daodan.core.snapshot_store import open_snapshot
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"next": "16.4.6"}}\n'})
@@ -258,7 +258,7 @@ def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_resto
     assert [c["phase"] for c in call["commands"][1:]] == ["execute", "execute"]
 
 
-def test_no_engine_carries_the_reason_and_never_runs_typegen_on_the_host(tmp_path):
+def test_no_engine_carries_the_reason_and_never_runs_typegen_on_the_host(tmp_path, node_registry):
     _, manifest = manifest_of(tmp_path, SHOP)
     _, run = recorder(state="gap")
     premap.write(manifest)

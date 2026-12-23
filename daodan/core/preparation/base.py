@@ -20,7 +20,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Sequence
 import hashlib
 import inspect
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import posixpath
 import shlex
 import sys
@@ -28,6 +28,7 @@ from typing import Protocol, TypedDict, runtime_checkable
 
 from daodan.core.paths import inside, outermost
 from daodan.core.tree_scope import Perimeter
+from daodan.formats import detection
 
 STATE = "/daodan/state"
 OUT = "/daodan/out"
@@ -86,6 +87,27 @@ def folder(root: str) -> str:
 
 def folder_of(rel: str) -> str:
     return posixpath.dirname(rel) or "."
+
+
+def nearest_toolchains(stated, root: str, tools) -> list[dict]:
+    """Prefer the nearest native runtime declaration; a Dockerfile describes its image at that root."""
+    nearest: dict[str, tuple[tuple[int, bool], list[dict]]] = {}
+    for item in stated:
+        tool = item.get("tool")
+        if tool not in tools:
+            continue
+        source = (item.get("declared_in") or "").partition("#")[0]
+        directory = folder_of(source) if source else "."
+        if not inside(root, directory):
+            continue
+        depth = 0 if directory == "." else directory.count("/") + 1
+        native = not source or detection.linguist_name(PurePosixPath(source)) != ["Dockerfile"]
+        rank = (depth, native)
+        if tool not in nearest or rank > nearest[tool][0]:
+            nearest[tool] = (rank, [])
+        if rank == nearest[tool][0]:
+            nearest[tool][1].append(item)
+    return [item for _, items in nearest.values() for item in items]
 
 
 def roots_of(one: dict, tool: str) -> list[str]:
@@ -312,6 +334,7 @@ class Technology(Protocol):
 class PreparationPlan(TypedDict, total=False):
     """A specialist contributes data to the shared container plan."""
     needs: Sequence[str]
+    project_tools: Sequence[str]
     lines: Sequence[str]
     hosts: Sequence[str]
     setup: Sequence[str]
@@ -360,7 +383,7 @@ def plan_technology(
             part = planner(project, planned)
         if not isinstance(part, dict):
             raise TypeError(f"{name}: expected a preparation plan")
-        for field in ("lines", "needs", "setup", "hosts"):
+        for field in ("lines", "needs", "project_tools", "setup", "hosts"):
             if field in part and (not isinstance(part[field], (list, tuple, set, frozenset))
                                   or not all(isinstance(item, str) for item in part[field])):
                 raise TypeError(f"{name}: invalid preparation {field}")
@@ -384,7 +407,8 @@ def plan_technology(
     if not any(technology.used(one) for one in apps):
         return {}
     needs_fn = getattr(technology, "needs", None)
-    needs = list(needs_fn(project, apps)) if needs_fn is not None else ([name] if getattr(technology, "NEED", None) else [])
+    needs = list(needs_fn(project, apps)) if needs_fn is not None else (
+        [name] if name not in mised and getattr(technology, "NEED", None) else [])
     restores_fn = getattr(technology, "restores", None)
     lines = list(restores_fn(project, apps)) if restores_fn is not None else []
     return {"needs": needs, "lines": lines}

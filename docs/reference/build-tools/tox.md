@@ -11,7 +11,7 @@ it has no entry in `RESTORES` and makes its own environments.
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | Static read of `tox.ini` (command nodes), model in the container, its own restore (`--notest`), index through the family (step 5), tests and starts (step 7) |
 | Official site | [tox.wiki](https://tox.wiki/) |
-| Pinned version | `4.67.21`: `VERSION` in `daodan/core/preparation/tox.py`, installed from PyPI by uv (`NEED`) |
+| Project version | [mise](mise.md) installs the declared release or the latest stable release. |
 | Trigger files | `tox.toml`, `tox.ini`, a `pyproject.toml` with `[tool.tox]`, a `setup.cfg` with `[tox:tox]`; in one folder the first of these wins |
 | `build-tools.json` gate | `tox` among the sources of `"python"`; no key of its own |
 
@@ -41,13 +41,8 @@ when its `deps` hold no tox substitution or factor condition, unless the person 
 
 ## Commands Daodan runs
 
-Installing tox in the container (`NEED`):
-
-```sh
-UV_PYTHON_DOWNLOADS=never uv venv -q --python python3 /daodan/state/tools/tox \
-  && uv pip install -q --python /daodan/state/tools/tox tox==4.67.21 \
-  && ln -sf /daodan/state/tools/tox/bin/tox /daodan/state/tools/bin/tox
-```
+Kiri supplies uv for the PyPI backend. For a project without a tox constraint, `mise latest pypi:tox`
+resolves the release before `mise install` prepares it.
 
 Step 4, with `NO_COLOR=1` and `TOX_WORK_DIR=/tmp/daodan-tox-work`:
 

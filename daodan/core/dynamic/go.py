@@ -90,8 +90,9 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
     Daodan's Go, installed as root before the preparation, which runs as `container.NOBODY`)."""
     roots = list(dict.fromkeys(run["root"] for run in planned["runs"]))
-    chains = preparation.toolchains(planned.get("toolchains") or [], bundled={"go": preparation.NEEDS["go"]["version"]})
-    needs = preparation.setup(["go"])  # Daodan's Go builds the recorder, and runs the tests where none is stated
+    chains = preparation.toolchains(planned.get("toolchains") or [], required=("go",),
+                                    bundled={"go": preparation.NEEDS["go"]["version"]})
+    needs = preparation.setup(["go"])  # Daodan's own compiler builds the recorder.
     prepare = ["# dynamic-go prepare", "set -u", f"mkdir -p {T}/bin {preparation.ENV['HOME']}",
                *chains["lines"], preparation.restore("go", roots)]
     words = " ".join(shlex.quote(root) for root in roots)

@@ -263,18 +263,19 @@ def _browser_args(run: dict, read) -> list[str]:
 
 
 def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
-            install_bun: bool = True) -> tuple[str, str, dict]:
+            runtime: dict | None = None) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and the stated Node's install (`preparation.toolchains`):
     `restores` are the lines of the project's own restore."""
-    chains = preparation.toolchains([item for item in planned.get("toolchains") or () if item.get("version")])
     runs = planned["runs"]
     bun_needed = any(run["runner"] == "bun" for run in runs)
+    required = ("node", "bun") if bun_needed else ("node",)
+    chains = runtime or preparation.toolchains(planned.get("toolchains") or [], required=required)
     prepare = ["set -u", f'mkdir -p {T}/bin "$HOME"', *preparation.setup(["node"])["lines"],
                # before a stated Node is first on the path: Daodan's npm installs it
                f"{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error"
                f" @babel/core@{BABEL} ; }} >&2",
                f"[ -e {CORE}/package.json ] || {{ echo 'DAODAN-MISSING @babel/core@{BABEL}' >&2; exit 70; }}",
-                *chains["lines"], *([preparation.BUN_INSTALL] if bun_needed and install_bun else []),
+               *chains["lines"],
                 "cd /work || exit 70", *restores]
     # Only a Playwright run gets the fifth argument (its DOM preload).
     preload = f"--require {IN}/{RECORDER.name}"
@@ -539,18 +540,23 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                                          "free memory", "sites": [], "runs": [], "gaps": unrun}
     cpus, memory = fits
     from daodan.core import node_preparation
+    roots: dict[str, set[str]] = {}
+    for run in planned["runs"]:
+        tools = roots.setdefault(posixpath.normpath(run["root"] or "."), set())
+        if run["runner"] == "bun":
+            tools.add("bun")
     restored = preparation.node.prepared_roots(project, planned.get("roots") or (), planned.get("refused") or (),
-                                              runtime_roots=[run["root"] for run in planned["runs"]])
+                                              runtime_roots=roots, toolchains=planned.get("toolchains") or ())
     scopes = restored.get("runtime", {}).get("scopes", {})
     runs = [{**run, "scope": scopes.get(posixpath.normpath(run["root"] or "."), {})} for run in planned["runs"]]
     _, corepack = preparation.corepack_prepare({"apps": runs}, scopes)
-    restore_lines, shared = node_preparation.options(restored, planned.get("toolchains") or (),
+    restore_lines, shared = node_preparation.options(restored, (),
                                                   (planned.get("declared") or {}).get("hosts", ()))
     beside = container.BESIDE.get()
     # Service containers share the execution's loopback in a CI pod.
     prepare, execute, chains = scripts({**planned, "runs": runs}, [*restore_lines, *corepack],
                                        open_inspector=not (beside and beside[0]),
-                                       install_bun=not restored["restores"].get("bun"))
+                                       runtime=restored.get("runtime"))
 
     def inputs() -> dict:
         return {f"{IN}/{RECORDER.name}": RECORDER,

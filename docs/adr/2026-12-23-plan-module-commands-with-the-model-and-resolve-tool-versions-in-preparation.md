@@ -74,9 +74,9 @@ Three invariants hold over every part below (the owner, 13 December 2026):
    - Tool versions are read-only context. The model never looks them up, selects them or changes them during
      a correction. The closed action schema has no `toolchain` action. An obsolete action is rejected separately
      so a valid test or start in the same reply survives. A prior planner record is stale.
-   - [Preparation](2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md) owns resolution.
+   - [Preparation](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md) owns resolution.
      Respect the project's declarations and use the newest stable release for an unconstrained runtime.
-     A failed read or an unavailable pin is a gap. The preparation decision lists the remaining bundled defaults.
+     A failed read or an unavailable pin is a gap. Only Daodan’s own helpers keep their fixed bootstrap versions.
    - The CI is a primary source of prerequisites. `premap.renovate` reads GitHub Actions and GitLab CI: the steps a
      job runs before a suite, with their working directory, variables, services and setup, each with its source
      (`ci_steps`, `services`), and Daodan's verdict on each job (`ci_jobs`): for a workflow, that of GitHub's

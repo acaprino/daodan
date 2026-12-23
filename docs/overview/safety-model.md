@@ -248,7 +248,7 @@ Daodan downloads its own tools on first use. The ones that run on the host are p
 SHA-256 before use: the Kiri engine and the base of its WSL distribution, Node and uv. Stack Analyzer comes inside
 Daodan's package and is checked the same way before it is unpacked. A file whose hash differs is not used. Daodan's own container images are named by digest. Gradle and Maven
 come only from verified official distributions
-([ADR](../adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md)), and long command
+([ADR](../adr/2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md)), and long command
 scripts enter the container as SHA-256-verified files
 ([ADR](../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)).
 

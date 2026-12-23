@@ -25,7 +25,7 @@ when the stack found its tool; a source it does not name runs on every project t
   `.tool-versions`, `mise.toml`, `.mise.toml`, the daemon properties; `jvm_build`).
 - **A declared JDK is installed by mise.** The preparation installs the chosen JDK with mise, by vendor and version
   (`JDK_VENDORS`, `mise_version`); see the
-  [ADR](../../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md). A range, or a vendor mise does not
+  [ADR](../../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md). A range, or a vendor mise does not
   carry, is a `toolchain_unavailable` gap and the build runs on the image's JDK.
 - **Other Gradle toolchains.** Each other JDK a Gradle script asks for (major 8 or above) is installed the same way.
   Gradle finds its toolchains among the image's JDK and the installed ones and downloads none: the scripts write
@@ -37,13 +37,13 @@ when the stack found its tool; a source it does not name runs on every project t
 ## Official distributions and wrappers
 
 Gradle and Maven come only from verified official distributions
-([ADR](../../../adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md)).
+([ADR](../../../adr/2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md)).
 
-- Step 4 always runs the pinned versions (`TOOLS` in `daodan/core/container_runner.py`).
+- Step 4 uses detected declarations or the latest stable release.
 - Steps 5 and 7 follow the wrapper (`wanted`, `builders` in `daodan/core/preparation/jvm.py`): the `distributionUrl`
   of `gradle/wrapper/gradle-wrapper.properties` or `.mvn/wrapper/maven-wrapper.properties`, read with the properties
-  grammar as `java.util.Properties` reads it; without a wrapper, the pinned version. A wrapper whose
-  `distributionUrl` the grammar does not read is a gap, never the pinned version.
+  grammar as `java.util.Properties` reads it; without a wrapper, use the project request or latest stable release. A wrapper whose
+  `distributionUrl` the grammar does not read is a gap.
 - A Gradle URL must be `https://services.gradle.org/distributions/gradle-<version>-(bin|all).zip`; a Maven URL must be
   `apache-maven-<version>-bin.zip` on `repo.maven.apache.org` or `repo1.maven.org`. Any other site raises a gap and
   nothing is fetched from it.

@@ -577,7 +577,7 @@ def test_meson_autotools_and_bazel_plans_scripts_and_outcomes():
     mp = observer.plan(meson_rec, ["meson.build", "src/a.c"], reader({}))
     assert mp["gaps"] == [] and mp["runs"] == [{"root": ".", "runner": "meson test", "argv": observer.MESON_ARGV, "build": "meson"}]
     mprep, mexec, mneeds = observer.scripts(mp, {})
-    assert any(f[2] == "meson.whl" for f in mneeds["files"])
+    assert "latest meson" in mprep and "latest ninja" in mprep and preparation.MISE in mneeds["files"]
     assert "meson setup --buildtype=debug --wrap-mode nodownload" in mexec and "--wrapper=" in mexec
     assert '-j "$DAODAN_CPUS"' in mexec
     me, mg = observer._outcome(mp["runs"][0], "0 5", "Ok:                 3\nFail:               0\nTimeout:            0\n", "ran")
@@ -597,7 +597,8 @@ def test_meson_autotools_and_bazel_plans_scripts_and_outcomes():
     bp = observer.plan(bz_rec, ["MODULE.bazel", "test/BUILD", "test/t.cc"], reader({}))
     assert bp["gaps"] == [] and bp["runs"][0]["build"] == "bazel"
     bprep, bexec, bneeds = observer.scripts(bp, {})
-    assert any(f[2] == "bazel" for f in bneeds["files"]) and "bcr.bazel.build" in bneeds["hosts"]
+    assert "latest bazel" in bprep and preparation.MISE in bneeds["files"]
+    assert "bcr.bazel.build" in bneeds["hosts"]
     assert "USER=daodan bazel --output_user_root=" in bprep and "--batch fetch //..." in bprep
     assert "--compilation_mode=dbg" in bexec and "--nofetch" in bexec and "--test_env=VALGRIND_LIB" in bexec and "--run_under=" in bexec
     assert '--jobs="$DAODAN_CPUS"' in bexec
@@ -615,4 +616,3 @@ def test_meson_autotools_and_bazel_plans_scripts_and_outcomes():
                   "build": {"root": ".", "runner": "bazel", "argv": ["bazel", "build", "//app:app"]}}]
     }, [])
     assert "export USER=daodan" in bz_run_exec and "--nofetch" in bz_run_exec
-

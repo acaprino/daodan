@@ -10,7 +10,7 @@ this card is complete by itself ([index of the cards](README.md)).
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts`, `builds` and `tests`). Restore: yes. Index: yes. Run and test: yes |
 | Official site | [doc.rust-lang.org/cargo](https://doc.rust-lang.org/cargo/) |
-| Pinned version | Rust and Cargo `1.99.1` (`VERSION` in `daodan/core/preparation/rust.py`; the same in `daodan/core/premap/cargo.py`), rust-analyzer `2026-11-09` (`RUST_ANALYZER_RELEASE` in `daodan/core/engine_tools.py`), Valgrind `3.22.0` (`VALGRIND_VERSION` in `daodan/core/dynamic/callgrind.py`) |
+| Bundled tools | Rust and Cargo `1.99.1` (`VERSION` in `daodan/core/preparation/rust.py`; the same in `daodan/core/premap/cargo.py`), rust-analyzer `2026-11-09` (`RUST_ANALYZER_RELEASE` in `daodan/core/engine_tools.py`), Valgrind `3.22.0` (`VALGRIND_VERSION` in `daodan/core/dynamic/callgrind.py`) |
 | Trigger files | `Cargo.toml` (model, restore), `Cargo.lock` (locked restore), `rust-toolchain`, `rust-toolchain.toml` (toolchain) |
 | Gate | `"cargo": ["cargo"]` in `daodan/data/build-tools.json`: the model source runs when [step 3](../../architecture/steps/03-recognize-stack.md) names `cargo` |
 
@@ -30,10 +30,10 @@ The restore is `cargo fetch`, in the preparation of each run
 The execution runs with `CARGO_NET_OFFLINE=true`. For a Tauri desktop app the restored crate is its `src-tauri` folder
 (`crates_root`).
 
-The toolchain is the pin. A `rust-toolchain` or `rust-toolchain.toml` that names a whole or partial version or a channel (`stable`, `beta`,
+Without a declaration mise installs the current stable Rust release. A `rust-toolchain` or `rust-toolchain.toml` that names a whole or partial version or a channel (`stable`, `beta`,
 `nightly`, `nightly-2026-08-13`) is installed by mise
 (the nearest file covering the root, `toolchain_at`)
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
+([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 A `rust-version` in `Cargo.toml` is a minimum and is never installed.
 
 ## Commands Daodan runs

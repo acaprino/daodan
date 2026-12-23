@@ -10,7 +10,7 @@ Family: [Node.js](families/node.md).
 | Support level | [5/5](README.md#support-scale) |
 | Capabilities | static read of `package.json`; model in the container (`npm query`); command nodes for the scripts npm confirms; restore and `npm rebuild`; step 5 index; step 7 recorded tests, builds and starts |
 | Official site | [npmjs.com](https://www.npmjs.com/), [`npm query`](https://docs.npmjs.com/cli/commands/npm-query) |
-| Pinned version | the npm inside Daodan's Node `24.22.3` (`VERSION` in `daodan/core/preparation/node.py`); the answering version labels the facts (`npm --version`) |
+| Project version | `packageManager` or `engines.npm`, otherwise the latest stable npm. The answering version labels the facts (`npm --version`). Daodan keeps its bundled npm for internal tools. |
 | Trigger files | `package.json`; `package-lock.json`, `npm-shrinkwrap.json` (`NPM_LOCKS`) |
 | `build-tools.json` gate | `nodejs`, `npm`, `pnpm`, `yarn`, `bunsh` each enable `npm`, `npm-files`, `npm-installed`, `npm-tests`, `npm-start` |
 

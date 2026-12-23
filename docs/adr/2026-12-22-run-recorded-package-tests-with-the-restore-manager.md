@@ -37,4 +37,4 @@ diagnoses. No new package type, privilege or network permission is required.
 ## Related
 
 - [Query Node projects at their declared workspace scope](2026-12-21-query-node-projects-at-their-declared-workspace-scope.md)
-- [Choose the pnpm version for a folder](2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md)
+- [Choose the pnpm version for a folder](2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md)

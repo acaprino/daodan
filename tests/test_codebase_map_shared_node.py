@@ -16,6 +16,14 @@ from daodan.core import preparation
 from daodan.core import snapshot
 
 
+@pytest.fixture(autouse=True)
+def approve_requested_node_hosts_for_fake_engine(tmp_path):
+    project = str((tmp_path / "project").resolve())
+    asked, _ = egress.preflight(project, preparation.toolchains([], required=["node"])["hosts"])
+    for row in asked:
+        egress.respond(row["host"], project, "once")
+
+
 @pytest.fixture
 def engine(tmp_path, monkeypatch):
     states, phases, written, arrived = {}, [], set(), {}
@@ -120,9 +128,6 @@ def test_tsc_index_and_observer_share_one_restore_and_isolate_every_consumer(tmp
         container_runner.runner(manifest, fake)(tsc)
         assert [name for name, _, _ in phases].count("node-restore") == 2
         assert len(volumes) == 4
-        for host in ("github.com", "codeload.github.com", "objects.githubusercontent.com",
-                     "release-assets.githubusercontent.com"):  # mise takes node from GitHub: approved for this analysis
-            egress.respond(host, str(project.resolve()), "once")
         container_runner.runner(manifest, fake)(tsc, toolchains=[{"tool": "node", "version": "20.19.0"}])
         assert [name for name, _, _ in phases].count("node-restore") == 3
     assert volumes == {}

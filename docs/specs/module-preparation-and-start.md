@@ -83,15 +83,16 @@ profile for a cart test. The app start and the other tests receive no such setti
   Checks, linked CI steps and starts use the [same prepared interpreter](../adr/2026-12-23-share-the-prepared-python-environment-within-each-module.md).
   The selected suite's dependency groups and extras are prepared before it runs.
   A local uv lock freezes the start. Indexing retains its separate wheel-only environment.
-- The script installs the tools, then the declared toolchains
-  ([ADR](../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)), then restores the dependencies
+- The script installs Daodan's tools, then the toolchains needed by the commands. A project declaration
+  constrains the release. Tools without a constraint use the latest stable release
+  ([ADR](../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)), then restores the dependencies
   ([ADR](../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)). It prints
   `DAODAN-PREPARE toolchains`, `DAODAN-PREPARE dependencies` and `DAODAN-PREPARE jvm` as each phase opens. The
   preparation has 3600 s.
 - Node: each folder has its own scope (Node or Bun, package manager). A folder takes the nearest runtime declaration at
   or above it. The pnpm version comes from Corepack's `packageManager` declaration, else from an exact `engines.pnpm`,
-  else from the `pnpm-lock.yaml` format
-  ([ADR](../adr/2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md)).
+  and defaults to the latest stable release when neither declares a version
+  ([ADR](../adr/2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md)).
 - JVM: each build has one JDK, chosen from what the build states. The same JDK runs its build, its tests and its start.
 - Before a verified module's commands, the script checks in the module's folder that the restore succeeded and that the
   declared Node or Bun range accepts the runtime in use. A failed check prints `DAODAN-ENVIRONMENT <n> failed`.

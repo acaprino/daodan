@@ -738,15 +738,10 @@ def _sha256(path: Path) -> str:
 
 
 def _carried(builds) -> list[tuple[str, str, str]]:
-    """`(name, url, sha256)` of what the other `builds` run: Meson and Ninja, its backend; Bear for Make and cgo;
-    the Go and Bazel pins, which a version the project states, installed by the preparation, replaces."""
-    from daodan.core.premap import bazel, meson
-    return [*((name, url, digest) for name, (url, digest) in zip(("meson.whl", "ninja.whl"), meson.DOWNLOAD)
-              if "meson" in builds),
-            *((f"bear/{posixpath.basename(url)}", url, digest) for url, digest in BEAR
+    """Only Bear and the Go compiler for an already satisfied go.mod minimum are image inputs."""
+    return [*((f"bear/{posixpath.basename(url)}", url, digest) for url, digest in BEAR
               if {"make", "go", "autotools"} & set(builds)),
-            *([("go.tar.gz", *preparation.GO[:2])] if "go" in builds else []),
-            *([("bazel", *bazel.DOWNLOAD[0])] if "bazel" in builds else [])]
+            *([("go.tar.gz", *preparation.GO[:2])] if "go" in builds else [])]
 
 
 def clang_headers() -> Path:
@@ -991,9 +986,15 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
     kinds = {item["build"] for item in chosen if "build" in item}
     fetches = "bazel" in kinds or any(item.get("download") for item in chosen)  # Bazel's aquery, Go's modules
     cmake = wanted_cmake([item for item in toolchains or () if item.get("tool") == "cmake"])
-    chains = preparation.toolchains(wanted(toolchains, kinds))
+    required = kinds & set(STATED)
+    if "meson" in kinds:
+        required.update(("meson", "ninja"))
+    if any("build" not in item for item in chosen) or restored:
+        required.add("cmake")
+    required.difference_update(item.get("tool") for item in toolchains or () if item.get("version"))
+    chains = preparation.toolchains(wanted(toolchains, kinds), required=required)
     needs = preparation.setup(sorted({item["manager"] for item in restored.values()}))
-    mise = [f"{preparation.T}/bin/cmake"] if cmake else []  # mise's, linked there; the pin when it is not
+    mise = [f"{preparation.T}/bin/cmake"] if cmake or "cmake" in required else []
     lines = [*chains["lines"], *needs["lines"], *([CMAKE_ON_PATH] if restored else []),
              *(item["line"] for item in restored.values()),
              *([shlex.join(["python3", f"{TOOLS}/clang_run.py", "prepare", f"{TOOLS}/units.json", *mise]) + " || true"]

@@ -110,32 +110,33 @@ def analysis():
                     engine.stop()
 
 
-def options(restored: dict, toolchains=(), hosts=(), *, steps=()) -> tuple[list[str], dict]:
+def options(restored: dict, toolchains=(), hosts=(), *, steps=(), install_runtime=False) -> tuple[list[str], dict]:
     """The standalone restore, its packages' lifecycle scripts as `run_in_container`'s `generate` (behind the
     run's proxy, `preparation.rebuild`), or the instructions to build both once in the current analysis."""
     alone = {"generate": "\n".join(restored["generate"])} if restored.get("generate") else {}
+    setup = restored.get("runtime", {}).get("lines", ()) if install_runtime else ()
+    standalone = [*setup, *restored["lines"]]
     # Bun's fallback executable is installed by the restore. The seed clone carries only work and caches.
     if not restored["lines"] or _session() is None or restored.get("restores", {}).get("bun"):
-        return restored["lines"], alone
+        return standalone, alone
     from daodan.core import container
     beside = container.BESIDE.get()
     if any(step.get("packages") for step in (steps or (beside[2] if beside else ()))):
-        return restored["lines"], alone  # shared volumes do not carry the CI image's headers
+        return standalone, alone  # shared volumes do not carry the CI image's headers
     if beside and (beside[1] or (beside[0] and beside[2])):
         # A lifecycle hook may require the CI's environment or a service already running beside the CI steps.
-        return restored["lines"], alone
-    chains = preparation.toolchains([t for t in toolchains if t.get("tool") == "node" and t.get("version")])
-    runtime = restored.get("runtime") or {}
+        return standalone, alone
+    chains = restored.get("runtime") or preparation.toolchains(
+        [t for t in toolchains if t.get("tool") == "node"], required=("node",))
     node = preparation.setup(["node"])  # as root, before the restore (`container.tool_phase`)
-    script = "\n".join([f"mkdir -p {preparation.T}/bin \"$HOME\"", *chains["lines"], *runtime.get("lines", ()),
+    script = "\n".join([f"mkdir -p {preparation.T}/bin \"$HOME\"", *chains["lines"],
                         "cd /work || exit 70",
                         *restored["lines"]])
     return [], {"node_restore": {"tools": {"lines": node["lines"], "caps": node["caps"]}, "script": script,
                                  "generate": "\n".join(["cd /work || exit 70", *restored.get("generate", ())]),
                                  "inputs": [f"{preparation.IN}/{name}" for _, _, name in
-                                                              (preparation.NODE, *chains["files"], *runtime.get("files", ()))],
-                                 "hosts": sorted({*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"],
-                                                  *runtime.get("hosts", ()), *hosts})}}
+                                                              (preparation.NODE, *chains["files"])],
+                                 "hosts": sorted({*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"], *hosts})}}
 
 
 def _volumes(token):

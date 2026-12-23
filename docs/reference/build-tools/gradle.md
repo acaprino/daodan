@@ -10,7 +10,7 @@ Gradle is the programmable JVM and Android build tool whose builds are Groovy or
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | static read, container model, start commands, restore, step 5 index (Java, Kotlin, Android), step 7 observed tests and starts |
 | Official site | [gradle.org](https://gradle.org/) |
-| Pinned version | Gradle `9.9.1`: `GRADLE` in `daodan/core/preparation/jvm.py` (steps 5 and 7 without a wrapper), `VERSION` and `DOWNLOAD` in `daodan/core/premap/gradle.py` (step 4) |
+| Project version | Verified wrapper distribution for builds, otherwise the project request or the latest stable release |
 | Android SDK | command-line tools `15859902`: `CMDLINE_TOOLS_NEED` in `preparation/jvm.py` |
 | Trigger files | `settings.gradle`, `settings.gradle.kts`, `build.gradle`, `build.gradle.kts`; `gradle/wrapper/gradle-wrapper.properties` for the version of steps 5 and 7; `gradle/gradle-daemon-jvm.properties` and `gradle/libs.versions.toml`, read by `jvm-files` |
 | `build-tools.json` gate | `"gradle": ["gradle"]` |
@@ -102,8 +102,8 @@ gradle <path>:run
 - A build whose settings did not evaluate is `model_failed`. One that failed while configuring keeps its projects
   and is `model_partial`: its edges, targets and starts are unknown. An included build whose own run stops before its
   settings, after an earlier run printed them, keeps that run's projects and is `model_partial` too.
-- Step 4 always runs Gradle `9.9.1`; the wrapper's version applies from step 5, as the
-  [family](families/jvm.md#official-distributions-and-wrappers) says.
+- Step 4 uses the detected version or the latest stable release. Builds use the
+  [verified wrapper distribution](families/jvm.md#official-distributions-and-wrappers) where present.
 - A step 4 command that fails because a plugin needs a newer JVM runs once more on the JDK Gradle names:
   `jdk_from_build_error`.
 - The hosts of the repositories a build's settings declare are never opened by the runner itself: they become
