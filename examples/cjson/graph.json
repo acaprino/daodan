@@ -1656,6 +1656,100 @@
         "CMakeLists.txt:145",
         "CMakeLists.txt:149"
       ]
+    },
+    {
+      "key": "EVENT_CMAKE_OPTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CI.yml:39",
+        ".github/workflows/CI.yml:41",
+        ".github/workflows/CI.yml:43",
+        ".github/workflows/CI.yml:81",
+        ".github/workflows/CI.yml:83",
+        ".github/workflows/CI.yml:85"
+      ],
+      "reads": [
+        ".github/workflows/CI.yml:57",
+        ".github/workflows/CI.yml:99"
+      ]
+    },
+    {
+      "key": "VALGRIND",
+      "kind": "environment variable",
+      "declared_in": [
+        ".travis.yml:6",
+        ".travis.yml:7",
+        ".travis.yml:8"
+      ],
+      "reads": [
+        ".travis.yml:26"
+      ]
+    },
+    {
+      "key": "SANITIZERS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".travis.yml:6",
+        ".travis.yml:7",
+        ".travis.yml:8"
+      ],
+      "reads": [
+        ".travis.yml:26"
+      ]
+    },
+    {
+      "key": "CXX",
+      "kind": "environment variable",
+      "declared_in": [
+        "fuzzing/ossfuzz.sh:11"
+      ],
+      "reads": [
+        "fuzzing/ossfuzz.sh:11"
+      ]
+    },
+    {
+      "key": "CXXFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "fuzzing/ossfuzz.sh:11"
+      ],
+      "reads": [
+        "fuzzing/ossfuzz.sh:11"
+      ]
+    },
+    {
+      "key": "SRC",
+      "kind": "environment variable",
+      "declared_in": [
+        "fuzzing/ossfuzz.sh:11"
+      ],
+      "reads": [
+        "fuzzing/ossfuzz.sh:11",
+        "fuzzing/ossfuzz.sh:15",
+        "fuzzing/ossfuzz.sh:18"
+      ]
+    },
+    {
+      "key": "OUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "fuzzing/ossfuzz.sh:12"
+      ],
+      "reads": [
+        "fuzzing/ossfuzz.sh:12",
+        "fuzzing/ossfuzz.sh:16",
+        "fuzzing/ossfuzz.sh:18"
+      ]
+    },
+    {
+      "key": "LIB_FUZZING_ENGINE",
+      "kind": "environment variable",
+      "declared_in": [
+        "fuzzing/ossfuzz.sh:13"
+      ],
+      "reads": [
+        "fuzzing/ossfuzz.sh:13"
+      ]
     }
   ],
   "gaps": [
