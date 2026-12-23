@@ -4611,7 +4611,8 @@ Le quattro funzioni che usano un modello restano spente di default nel prodotto 
 
 **Decisioni tue.** DR-D11 (le regole di link del modello possono valere `confirmed`), DR-D13 (il task `hosts` nel passo 4 e `runnable` nella pipeline), DR-D20 (rendere il gateway del modello raggiungibile da Modal, per misurare il costo in token) e DR-D23 (chi decide che un modulo ha un’interfaccia, e se il modello può dire `no_ui` senza conferma).
 
-Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmarks/stack-review`, misurato il 18 dicembre, dice che nessuna delle due varianti avanza. D20.3 costa una corsa a pagamento su Bank of Anthos e ha senso solo dopo che D20.2 ha fatto accettare le risposte valide.
+La misura di `benchmarks/stack-review` del 18 dicembre lascia ferme entrambe le varianti di D21.2.
+Per D20.3 resta da confrontare il contesto ricevuto dal modello con i flussi verificati su Linkding e Bank of Anthos.
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
@@ -4775,10 +4776,27 @@ si applicano separatamente. Il campione resta di cinque progetti.
 | Sblocca | D31.2 |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
-| Esito | Fatta il 22 dicembre 2026. [Una corsa per progetto](../../../benchmarks/blind-discovery/README.md#two-references-on-one-day): 11 nodi su 47 su Bank of Anthos, 0 su 55 su Linkding, 0 flussi su 26 su entrambi. La mappa vuota di Linkding era un difetto di Daodan: ora le parti si chiedono sempre. Restano [quattro correzioni](../../../benchmarks/blind-discovery/README.md#what-the-two-runs-lost), poi le due mappe vanno rifatte |
+| Esito | Fatta il 22 dicembre 2026. [Una corsa per progetto](../../../benchmarks/blind-discovery/README.md#two-references-on-one-day) ha trovato 11 nodi su 47 su Bank of Anthos, 0 su 55 su Linkding e 0 flussi su 26 su entrambi. Daodan ora chiede le parti anche senza flussi provati. La [correzione del punteggio](../../../benchmarks/blind-discovery/README.md#what-the-corrections-change) porta la mappa salvata di Bank of Anthos a 12 nodi su 47. |
 | Nel foglio Jira | Sì: livello 5, priorità High |
 
-**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+**Contesto per i modelli · giro 109 del 23 dicembre.** Il [resoconto di Linkding](../../../benchmarks/blind-discovery/README.md#linkding-evidence-available-to-the-model)
+riporta 47 chiavi di dati e 13 funzioni di ingresso su 28 che raggiungono una scrittura, senza regole del modello.
+Sul riferimento intatto risultano precise 25 frecce interne su 105. Le 30 ottenute cambiando i nomi delle chiavi
+restano una simulazione. Manca una nuova acquisizione per misurare il limite di 4.096 eventi.
+
+Il controllo del [passo 8](../../architecture/services/ai-touchpoints.md) ha trovato vuoto il riepilogo
+nelle richieste per le regole e per la mappa. Ora Daodan lo compone con i dati della scansione
+e lo aggiorna dopo la verifica delle regole. La prova del 22 dicembre usava il percorso MCP.
+
+Prima del confronto, verificare i [tre casi di osservazione già in errore](../../../tests/test_codebase_map_dynamic_protocol_stores.py).
+Mancano la tabella di una scrittura SQL e una scrittura su file. Il verificatore rifiuta il percorso
+verso un archivio di backup. Distinguere le prove mancanti a monte dalle omissioni del modello.
+
+**Prompt per la prossima misura.** Usare la stessa acquisizione e la stessa versione del riferimento per ciascuna coppia.
+Tenere le risposte attese fuori dal contesto. Su Linkding e Bank of Anthos distinguere le scritture
+localizzate nel codice, i percorsi effettivamente mostrati al modello e i flussi accettati dal verificatore.
+Riportare anche perdite e casi irrisolti. Per i percorsi senza scrittura, valutare la mappa tra le parti
+del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-keep-store-reads-beside-the-directed-flow.md).
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 

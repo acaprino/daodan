@@ -24,6 +24,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan import ui  # noqa: E402
@@ -329,6 +331,42 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
         assert any("'.env' is no file this module's text offers to read" in n for n in notes)
 
 
+def _sent_brief(task):
+    return task["prompt"].split("System brief:\n", 1)[1].split("\n\nFormat guide:", 1)[0]
+
+
+@pytest.mark.parametrize("case,directory", [("js-npm-single", "src"), ("py-fastapi-compose", "app")])
+def test_step_8_sends_the_snapshot_brief_to_both_model_tasks(tmp_path, monkeypatch, case, directory):
+    project = tmp_path / "project"
+    shutil.copytree(BENCH.parent / "project-model" / "fixtures" / case, project,
+                    ignore=shutil.ignore_patterns("expected.json"))
+    _git_init(project)
+    mcp_service.MapService(project).create_run(".", "r1", engine=False)
+    run = project / ".daodan/map/runs/r1"
+    manifest = resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8")))
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text: text.replace("## Counts", "## Checked counts"))
+
+    def respond(task):
+        if task["schema_name"] == "entry_shapes":
+            return {"answers": []}
+        if task["schema_name"] == "flow_rules":
+            return {"rules": [], "read": []}
+        return {"nodes": [], "flows": [], "areas": []}
+
+    engine = _SchemaRouterEngine(respond)
+    graph_consolidation.consolidate_links(manifest, engine=engine)
+    graph_consolidation.consolidate_system_map(manifest, engine=engine, max_flows=0)
+
+    budgets = {"flow_rules": 12_000, "system_map": 14_000}
+    briefs = {t["schema_name"]: _sent_brief(t) for t in engine.calls if t["schema_name"] in budgets}
+    assert briefs.keys() == budgets.keys()
+    assert all(briefs.values()), {name: len(text) for name, text in briefs.items()}
+    for name, text in briefs.items():
+        assert len(text) <= budgets[name]
+        assert "## Checked counts" in text and "store keys 0" in text
+        assert f" {directory} (" in text
+
+
 def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text, name=None: text)
 
@@ -474,6 +512,8 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
     # `consolidate_system_map` wrote `entry-reviews.sqlite` and `system-map.json`
     assert report["consolidation"]["system_map"]["state"] == "ran"
     assert report["consolidation"]["system_map"]["mapped"] is True
+    map_task = next(c for c in fake_engine.calls if c["schema_name"] == "system_map")
+    assert "store:db/payments" in _sent_brief(map_task)
     loaded_map = system_map.load(flow_manifest, flows.load_rules(flow_manifest.with_name("flow-rules.json")))
     assert loaded_map is not None
     assert any(n["name"] == "Checkout" for n in loaded_map["nodes"])

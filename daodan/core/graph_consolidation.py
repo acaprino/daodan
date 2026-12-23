@@ -282,11 +282,8 @@ def consolidate_links(
     except Exception:  # noqa: BLE001
         tech_units = []
 
-    try:
-        brief_data = system_brief.brief(manifest, saved_rules)
-        brief_text = str(brief_data.get("brief") or "")[:12_000]
-    except Exception:  # noqa: BLE001
-        brief_text = ""
+    brief_data = system_brief.brief(manifest, saved_rules)
+    brief_text = system_brief.fit(brief_data, {}, limit=12_000)["brief"]
 
     base_links = flows.cached_links(manifest, saved_rules)
     sample_gaps = [
@@ -471,8 +468,10 @@ def consolidate_system_map(
     )
     mapped_ok = current_map is not None and not needs_map
     if needs_map and not cancelled():
+        # Rebuild after validating the link rules so the map sees their store and route evidence.
+        brief_data = system_brief.brief(manifest, saved_rules)
+        brief_text = system_brief.fit(brief_data, {}, limit=14_000)["brief"]
         try:
-            brief_val = system_brief.brief(manifest, saved_rules)
             ref_path = Path(__file__).resolve().parent.parent / "references" / "system-map.md"
             ref_text = ref_path.read_text(encoding="utf-8")[:10_000] if ref_path.is_file() else ""
             map_schema = {
@@ -501,7 +500,7 @@ def consolidate_system_map(
                 f"Node types: {', '.join(system_map.NODE_TYPES)}\n"
                 f"Flow types: {', '.join(system_map.FLOW_TYPES)}\n"
                 f"Arrow kinds: {', '.join(system_map.ARROW_KINDS)}\n\n"
-                f"System brief:\n{str(brief_val.get('brief') or '')[:14_000]}\n\n"
+                f"System brief:\n{brief_text}\n\n"
                 f"Format guide:\n{ref_text}"
             )
             proposal = _ask_json(
