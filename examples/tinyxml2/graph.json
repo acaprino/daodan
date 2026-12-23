@@ -89,13 +89,18 @@
           "tool": "python",
           "version": "3",
           "declared_in": "setversion.py:1"
+        },
+        {
+          "tool": "doxygen",
+          "version": "1.10.0 (generated pages; dox was written by 1.8.13)",
+          "declared_in": "docs/index.html:6"
         }
       ],
       "technologies": [
         "cpp",
         "cmake",
         "meson",
-        "gnu-make",
+        "make",
         "ctest",
         "pkg-config",
         "ninja",
@@ -104,7 +109,7 @@
         "github.actions",
         "doxygen",
         "jekyll",
-        "github-pages",
+        "github.pages",
         "python"
       ],
       "test": {
@@ -171,9 +176,9 @@
     {
       "from": "tinyxml2-test",
       "to": "tinyxml2",
-      "kind": "project-reference",
+      "kind": "dependency",
       "declared_in": "test/CMakeLists.txt:6",
-      "via": "find_package (installed CMake package)"
+      "via": "find_package (installed CMake package), linked as tinyxml2::tinyxml2 at test/CMakeLists.txt:9"
     },
     {
       "from": "tinyxml2-test",
@@ -185,13 +190,24 @@
   ],
   "externals": [
     {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "readme.md:10",
+        "readme.md:292"
+      ],
+      "used_by": [
+        "setversion.py:141"
+      ]
+    },
+    {
       "registry": "github.actions",
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/test.yml:1"
       ],
       "used_by": [
-        ".github/workflows/test.yml"
+        ".github/workflows/test.yml:31"
       ]
     },
     {
@@ -215,13 +231,13 @@
         "how": "test suite and single-file load timer executable, built as xmltest by CMakeLists.txt:46, meson.build:68, Makefile:28, and test/CMakeLists.txt:8"
       },
       {
-        "module": null,
+        "module": "tinyxml2",
         "symbol": "contrib/html5-printer.cpp::main",
         "at": "contrib/html5-printer.cpp:93",
         "how": "contributed HTML5 XMLPrinter subclass example, not compiled by any build system (manual g++ command in comment at contrib/html5-printer.cpp:1)"
       },
       {
-        "module": null,
+        "module": "tinyxml2",
         "symbol": "setversion.py",
         "at": "setversion.py:1",
         "how": "Python 3 CLI release helper that updates major.minor.build in tinyxml2.h, dox, CMakeLists.txt, and meson.build"
@@ -311,6 +327,24 @@
         "symbol": "tinyxml2.h::StrPair",
         "at": "tinyxml2.h:133",
         "how": "exported internal string-slice wrapper marked TINYXML2_LIB"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLError",
+        "at": "tinyxml2.h:519",
+        "how": "public enum of the result codes returned by loading, saving, parsing and typed queries"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::Whitespace",
+        "at": "tinyxml2.h:1707",
+        "how": "public enum of the whitespace modes accepted by the XMLDocument constructor: preserve, collapse, pedantic"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "cmake/tinyxml2-config.cmake::tinyxml2_load_targets",
+        "at": "cmake/tinyxml2-config.cmake:27",
+        "how": "installed CMake package tinyxml2: find_package loads the static or shared targets file and gives the target tinyxml2::tinyxml2"
       }
     ],
     "test": [
@@ -387,7 +421,7 @@
   "stores": {
     "files/xml-documents": {
       "node_type": "filesystem",
-      "kind": "caller-specified XML files on the host filesystem, opened via fopen/fopen_s for binary reads (LoadFile) or text/binary writes (SaveFile, XMLPrinter)",
+      "kind": "caller-specified XML files on the host filesystem, opened via fopen/fopen_s in binary mode to read (LoadFile) and in text mode to write (SaveFile), or passed by the caller as a FILE* (LoadFile, SaveFile, XMLPrinter)",
       "declared_in": [
         "tinyxml2.cpp:2344",
         "tinyxml2.cpp:2417",
@@ -442,6 +476,7 @@
       "kind": "source and build metadata files rewritten in-place by setversion.py (tinyxml2.h, dox, CMakeLists.txt, meson.build)",
       "declared_in": [
         "setversion.py:69",
+        "setversion.py:92",
         "setversion.py:107",
         "setversion.py:123",
         "setversion.py:133"
@@ -460,8 +495,42 @@
         "dox:1082",
         "docs/_config.yml:1"
       ],
-      "writes": [],
-      "reads": []
+      "writes": [
+        "dox:1082"
+      ],
+      "reads": [
+        "docs/_config.yml:1"
+      ]
+    },
+    "files/install-prefix": {
+      "node_type": "filesystem",
+      "kind": "install prefix with the library, tinyxml2.h, the CMake package files and tinyxml2.pc: install/ in CI, any CMake or Meson prefix, DESTDIR and prefix (/usr/local) in the Makefile",
+      "declared_in": [
+        "CMakeLists.txt:77",
+        "Makefile:19",
+        "meson.build:50"
+      ],
+      "writes": [
+        "CMakeLists.txt:77",
+        "CMakeLists.txt:94",
+        "CMakeLists.txt:108",
+        "CMakeLists.txt:118",
+        "CMakeLists.txt:129",
+        "Makefile:67",
+        "Makefile:68",
+        "Makefile:69",
+        "meson.build:50",
+        "meson.build:76",
+        "meson.build:81",
+        ".github/workflows/test.yml:80",
+        ".github/workflows/test.yml:81",
+        ".github/workflows/test.yml:82",
+        ".github/workflows/test.yml:83"
+      ],
+      "reads": [
+        "test/CMakeLists.txt:6",
+        "cmake/tinyxml2-config.cmake:34"
+      ]
     }
   },
   "config": [
@@ -470,25 +539,29 @@
       "kind": "CMake build option",
       "declared_in": [
         "CMakeLists.txt:12",
-        "CMakeLists.txt:32",
-        "CMakeLists.txt:88"
-      ],
-      "reads": [
-        "cmake/tinyxml2-config.cmake:45",
         ".github/workflows/test.yml:52",
         ".github/workflows/test.yml:70"
+      ],
+      "reads": [
+        "CMakeLists.txt:32",
+        "CMakeLists.txt:88",
+        "cmake/tinyxml2-config.cmake:45"
       ]
     },
     {
       "key": "tinyxml2_SHARED_LIBS",
       "kind": "CMake override variable",
       "declared_in": [
-        "CMakeLists.txt:11"
+        ".github/workflows/test.yml:92",
+        ".github/workflows/test.yml:98",
+        ".github/workflows/test.yml:104",
+        ".github/workflows/test.yml:110"
       ],
       "reads": [
+        "CMakeLists.txt:11",
         "CMakeLists.txt:12",
         "cmake/tinyxml2-config.cmake:41",
-        ".github/workflows/test.yml:92"
+        "cmake/tinyxml2-config.cmake:43"
       ]
     },
     {
@@ -538,7 +611,7 @@
       "kind": "Meson boolean option",
       "value": true,
       "declared_in": [
-        "meson_options.txt:22"
+        "meson_options.txt:23"
       ],
       "reads": [
         "meson.build:64"
@@ -633,8 +706,10 @@
         ".github/workflows/test.yml:29"
       ],
       "reads": [
-        ".github/workflows/test.yml:43",
-        "Makefile:28"
+        "CMakeLists.txt:2",
+        "test/CMakeLists.txt:2",
+        "Makefile:28",
+        "Makefile:57"
       ]
     },
     {
@@ -644,7 +719,8 @@
         ".github/workflows/test.yml:30"
       ],
       "reads": [
-        ".github/workflows/test.yml:43"
+        "CMakeLists.txt:2",
+        "test/CMakeLists.txt:2"
       ]
     },
     {
@@ -654,7 +730,7 @@
         "test/CMakeLists.txt:20"
       ],
       "reads": [
-        "test/CMakeLists.txt:20"
+        "test/CMakeLists.txt:13"
       ]
     },
     {
@@ -679,49 +755,203 @@
       ],
       "reads": [
         "Makefile:60",
+        "Makefile:61",
+        "Makefile:62",
+        "Makefile:63",
         "Makefile:67",
         "Makefile:68",
         "Makefile:69",
-        "Makefile:73"
+        "Makefile:73",
+        "Makefile:74",
+        "Makefile:75"
+      ]
+    },
+    {
+      "key": "tinyxml2_FIND_COMPONENTS",
+      "kind": "optional find_package component of a consumer: static or shared, not both",
+      "declared_in": [
+        "cmake/tinyxml2-config.cmake:3"
+      ],
+      "reads": [
+        "cmake/tinyxml2-config.cmake:6",
+        "cmake/tinyxml2-config.cmake:17"
+      ]
+    },
+    {
+      "key": "CMAKE_PREFIX_PATH",
+      "kind": "CMake cache variable with the install prefix where find_package looks",
+      "declared_in": [
+        ".github/workflows/test.yml:92",
+        ".github/workflows/test.yml:98",
+        ".github/workflows/test.yml:104",
+        ".github/workflows/test.yml:110"
+      ],
+      "reads": [
+        "test/CMakeLists.txt:6"
+      ]
+    },
+    {
+      "key": "CMAKE_DEBUG_POSTFIX",
+      "kind": "CMake cache variable, suffix that keeps the Debug library apart in the joint install",
+      "declared_in": [
+        ".github/workflows/test.yml:43",
+        ".github/workflows/test.yml:52"
+      ],
+      "reads": []
+    },
+    {
+      "key": "CMAKE_RELEASE_POSTFIX",
+      "kind": "CMake cache variable, suffix of the static Release library, set to _static only on Windows",
+      "declared_in": [
+        ".github/workflows/test.yml:61"
+      ],
+      "reads": []
+    },
+    {
+      "key": "default_library",
+      "kind": "Meson built-in option: shared or static library",
+      "declared_in": [
+        "meson.build:36"
+      ],
+      "reads": [
+        "meson.build:36"
+      ]
+    },
+    {
+      "key": "debug",
+      "kind": "Meson built-in option that turns TINYXML2_DEBUG on",
+      "declared_in": [
+        "meson.build:40"
+      ],
+      "reads": [
+        "meson.build:40"
+      ]
+    },
+    {
+      "key": "CXXFLAGS",
+      "kind": "Makefile compiler flags variable",
+      "value": "-D_FILE_OFFSET_BITS=64 -fPIC",
+      "declared_in": [
+        "Makefile:13"
+      ],
+      "reads": []
+    },
+    {
+      "key": "MKDIR",
+      "kind": "Makefile command variable, which the file itself suggests overriding on toolchains without mkdir -p",
+      "value": "mkdir -p",
+      "declared_in": [
+        "Makefile:12"
+      ],
+      "reads": [
+        "Makefile:60",
+        "Makefile:61",
+        "Makefile:62",
+        "Makefile:63"
+      ]
+    },
+    {
+      "key": "processEntities",
+      "kind": "XMLDocument constructor parameter: decode and encode entities",
+      "value": true,
+      "declared_in": [
+        "tinyxml2.h:1731"
+      ],
+      "reads": [
+        "tinyxml2.cpp:1243",
+        "tinyxml2.cpp:1979",
+        "tinyxml2.cpp:2962"
+      ]
+    },
+    {
+      "key": "whitespaceMode",
+      "kind": "XMLDocument constructor parameter: PRESERVE_WHITESPACE, COLLAPSE_WHITESPACE or PEDANTIC_WHITESPACE",
+      "value": "PRESERVE_WHITESPACE",
+      "declared_in": [
+        "tinyxml2.h:1731"
+      ],
+      "reads": [
+        "tinyxml2.cpp:756",
+        "tinyxml2.cpp:1244"
+      ]
+    },
+    {
+      "key": "compact",
+      "kind": "SaveFile and XMLPrinter parameter: output without indentation and newlines",
+      "value": false,
+      "declared_in": [
+        "tinyxml2.h:1780",
+        "tinyxml2.h:2249"
+      ],
+      "reads": [
+        "tinyxml2.cpp:2734",
+        "tinyxml2.cpp:2976"
+      ]
+    },
+    {
+      "key": "XMLUtil::SetBoolSerialization",
+      "kind": "process-wide strings written for boolean values, true and false by default",
+      "declared_in": [
+        "tinyxml2.cpp:389"
+      ],
+      "reads": [
+        "tinyxml2.cpp:572"
+      ]
+    },
+    {
+      "key": "CMAKE_BUILD_TYPE",
+      "kind": "CMake cache variable: Debug or Release, and Debug turns TINYXML2_DEBUG on",
+      "declared_in": [
+        ".github/workflows/test.yml:43",
+        ".github/workflows/test.yml:52",
+        ".github/workflows/test.yml:61",
+        ".github/workflows/test.yml:70",
+        ".github/workflows/test.yml:92",
+        ".github/workflows/test.yml:98",
+        ".github/workflows/test.yml:104",
+        ".github/workflows/test.yml:110"
+      ],
+      "reads": [
+        "CMakeLists.txt:31"
+      ]
+    },
+    {
+      "key": "BUILD_TESTING",
+      "kind": "CMake option created by include(CTest), default of tinyxml2_BUILD_TESTING",
+      "value": true,
+      "declared_in": [
+        "CMakeLists.txt:4"
+      ],
+      "reads": [
+        "CMakeLists.txt:5"
       ]
     }
   ],
   "gaps": [
     {
-      "what": "Three parallel build systems at root '.' (CMakeLists.txt, meson.build, Makefile) build the same library and xmltest executable over the same sources: modeled as one root module tinyxml2 with all three tools in build_tools (CMakeLists.txt and meson.build both declare name 'tinyxml2', while Makefile declares no project name).",
-      "class": "shared_root_build_systems"
+      "what": "Three build systems at root '.' (CMakeLists.txt, meson.build, Makefile) build the same library and xmltest over the same sources and are written as one module, tinyxml2, with the three in build_tools.",
+      "class": "shared_root_build_systems",
+      "why": "They share the folder, the sources and the product, and CMakeLists.txt and meson.build the name; expected.json keeps the targets of each build system apart."
     },
     {
-      "what": "test/CMakeLists.txt (tinyxml2-test) is a separate nested CMake project that consumes an installed tinyxml2 via find_package(tinyxml2 REQUIRED) and compiles ../xmltest.cpp from the parent root.",
-      "class": "nested_consumer_module"
+      "what": "contrib/html5-printer.cpp has its own main() and is compiled by no build system, so whether it builds and what it prints at this commit is not established.",
+      "class": "unbuilt_source",
+      "why": "Its only build command is the comment at contrib/html5-printer.cpp:1, no CI step uses it, and it was not run. By reading, its CloseElement() (contrib/html5-printer.cpp:66) hides XMLPrinter::CloseElement(bool) (tinyxml2.h:2267) and is not reached from XMLPrinter::VisitExit (tinyxml2.cpp:2988)."
     },
     {
-      "what": "contrib/html5-printer.cpp is a standalone C++ example with its own main() compiled by no build system (only a manual g++ command in comment at contrib/html5-printer.cpp:1); additionally, XMLPrinterHTML5::CloseElement() at contrib/html5-printer.cpp:66 lacks the bool compactMode parameter of XMLPrinter::CloseElement(bool compactMode=false) at tinyxml2.h:2267 and hides rather than overrides it.",
-      "class": "unbuilt_source"
+      "what": "The C++ standard the project is compiled with is not established.",
+      "class": "undeclared_language_standard",
+      "why": "CMakeLists.txt, test/CMakeLists.txt, meson.build and Makefile set none (CMakeLists.txt:26 keeps cxx_std_11 commented out), so the default of each compiler applies; tinyxml2.h:364 uses override, which needs C++11 or later."
     },
     {
-      "what": "setversion.py is a standalone Python 3 release script not referenced by any build file or CI workflow.",
-      "class": "tooling_outside_build"
+      "what": "The exact compile commands of each target are not listed.",
+      "class": "needs_build",
+      "why": "The defines depend on CMake generator expressions (CMakeLists.txt:29-35), the compiler and the library type; only a configured build gives them."
     },
     {
-      "what": "No C++ language standard is declared by CMakeLists.txt, test/CMakeLists.txt, meson.build, or Makefile (CMakeLists.txt:26 comments out target_compile_features(tinyxml2 PUBLIC cxx_std_11)).",
-      "class": "undeclared_language_standard"
-    },
-    {
-      "what": "tinyxml2.h uses the ambiguous .h extension while containing C++ code (namespace tinyxml2, classes, templates).",
-      "class": "ambiguous_extension"
-    },
-    {
-      "what": "docs/ holds checked-in Doxygen 1.10.0 HTML/JS/CSS/PNG output still displaying version 10.0.0 at docs/index.html:26 while dox:41, tinyxml2.h:99, CMakeLists.txt:2, and meson.build:25 are 11.0.0.",
-      "class": "generated_documentation"
-    },
-    {
-      "what": "Extracting a C++ compile database requires running CMake/Meson/Make inside Daodan's container; xmltest also requires the repository root as working directory so relative paths under resources/ and resources/out/ resolve.",
-      "class": "needs_build"
-    },
-    {
-      "what": "TinyXML-2 is a pure library with no HTTP routes, UI pages, databases, or runtime network services; XMLDocument::LoadFile and SaveFile access caller-specified filesystem paths or FILE* handles at runtime.",
-      "class": "library_without_runtime_services"
+      "what": "The project has no HTTP route, database, network client, queue, timer or environment read of its own, so routes is empty.",
+      "class": "library_without_runtime_services",
+      "why": "Searched tinyxml2.cpp, tinyxml2.h, xmltest.cpp, contrib/html5-printer.cpp and setversion.py for sockets, HTTP clients, getenv, subprocesses and threads: only file and standard stream access was found."
     }
   ]
 }

@@ -3,7 +3,7 @@
   "root": "tinyxml2-9148bdf7-git",
   "scope": "sistema",
   "commit": "9148bdf719e997d1f474be6bcc7943881046dba1",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "TinyXML-2",
@@ -156,7 +156,7 @@
       "name": "HTML5 printer example",
       "type": "altro",
       "inside": "TinyXML-2",
-      "members": ["contrib"],
+      "members": ["contrib/html5-printer.cpp"],
       "what": "Contributed standalone C++ example subclassing XMLPrinter to avoid self-closing non-void HTML5 elements (its zero-argument CloseElement() no longer overrides XMLPrinter::CloseElement(bool)); not compiled by any build definition.",
       "proof": [
         {"at": "contrib/html5-printer.cpp:58", "has": "class\tXMLPrinterHTML5 : public XMLPrinter"},
@@ -277,6 +277,20 @@
       ]
     },
     {
+      "name": "Calling program",
+      "type": "applicazione",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "C++ program that compiles in or links tinyxml2 to read, edit and write XML",
+      "mode": "in-process C++ calls of the API declared in tinyxml2.h",
+      "evidence": ["readme.md:230", "readme.md:268"],
+      "what": "Any C++ program that adds tinyxml2.cpp and tinyxml2.h to its sources or links the library, then loads, queries, edits, prints or streams XML through it.",
+      "proof": [
+        {"at": "readme.md:230", "has": "doc.LoadFile( \"dream.xml\" );"},
+        {"at": "readme.md:268", "has": "include the tinyxml2.cpp and"}
+      ]
+    },
+    {
       "name": "XML files on disk",
       "type": "filesystem",
       "position": "external",
@@ -285,6 +299,32 @@
       "proof": [
         {"at": "tinyxml2.cpp:2353", "has": "callfopen( filename, \"rb\" )"},
         {"at": "tinyxml2.cpp:2425", "has": "callfopen( filename, \"w\" )"}
+      ]
+    },
+    {
+      "name": "Install prefix",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [".github/workflows/test.yml:80", "CMakeLists.txt:77", "Makefile:19", "meson.build:50"],
+      "what": "Directory that receives the built library, the header, the CMake package files and the pkg-config file (the folder install/ in CI, /usr/local by default in the Makefile).",
+      "proof": [
+        {"at": ".github/workflows/test.yml:80", "has": "cmake --install build-shared-dbg --prefix install"},
+        {"at": "Makefile:19", "has": "prefix = /usr/local"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "host of the repository and of the release tags",
+      "mode": "git push of the version commit and of its tag, by hand",
+      "evidence": ["readme.md:10", "readme.md:292", "setversion.py:141"],
+      "what": "Hosts the master repository of TinyXML-2 and the git tags that mark its releases.",
+      "proof": [
+        {"at": "readme.md:292", "has": "Releases are now tagged in github"},
+        {"at": "setversion.py:141", "has": "git push origin [tagname]"}
       ]
     },
     {
@@ -322,8 +362,16 @@
       "name": "XML file loading and parsing",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": ["XML files on disk", "XML parser", "DOM model"],
+      "nodes": ["Calling program", "XML files on disk", "XML parser", "DOM model"],
       "arrows": [
+        {
+          "from": "Calling program",
+          "to": "XML parser",
+          "data": "path of the XML file to load",
+          "kind": "chiama",
+          "cite": "readme.md:230",
+          "has": "doc.LoadFile( \"dream.xml\" );"
+        },
         {
           "from": "XML files on disk",
           "to": "XML parser",
@@ -360,8 +408,16 @@
       "name": "In-memory XML parsing",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": ["XML parser", "DOM model"],
+      "nodes": ["Calling program", "XML parser", "DOM model"],
       "arrows": [
+        {
+          "from": "Calling program",
+          "to": "XML parser",
+          "data": "character buffer with the XML text, as the documented Example_2 passes it",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:137",
+          "has": "doc.Parse( xml );"
+        },
         {
           "from": "XML parser",
           "to": "DOM model",
@@ -398,8 +454,16 @@
       "name": "XML document serialization to disk",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": ["XML parser", "DOM model", "XML printer", "XML files on disk"],
+      "nodes": ["Calling program", "XML parser", "DOM model", "XML printer", "XML files on disk"],
       "arrows": [
+        {
+          "from": "Calling program",
+          "to": "XML parser",
+          "data": "path of the file to write and the compact flag",
+          "kind": "chiama",
+          "cite": "readme.md:193",
+          "has": "doc.SaveFile( \"foo.xml\" );"
+        },
         {
           "from": "XML parser",
           "to": "DOM model",
@@ -436,7 +500,7 @@
         {
           "node": "XML files on disk",
           "kind": "state change",
-          "what": "serialized XML written to disk, or XML_ERROR_FILE_COULD_NOT_BE_OPENED returned when opening fails"
+          "what": "serialized XML written to disk, or XML_ERROR_FILE_COULD_NOT_BE_OPENED returned when opening fails; the results of the write calls and of fclose are not checked, so a write that fails after the file was opened still returns XML_SUCCESS"
         }
       ]
     },
@@ -444,8 +508,16 @@
       "name": "Streaming XML serialization",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": ["XML printer", "XML files on disk"],
+      "nodes": ["Calling program", "XML printer", "XML files on disk"],
       "arrows": [
+        {
+          "from": "Calling program",
+          "to": "XML printer",
+          "data": "element, attribute and text calls in document order, with no XMLDocument",
+          "kind": "chiama",
+          "cite": "readme.md:218",
+          "has": "printer.OpenElement( \"foo\" );"
+        },
         {
           "from": "XML printer",
           "to": "XML files on disk",
@@ -467,6 +539,354 @@
           "node": "XML files on disk",
           "kind": "state change",
           "what": "XML written directly to the FILE* stream (or buffered in memory for CStr() when FILE* is null)"
+        }
+      ]
+    },
+    {
+      "name": "Document printing to memory or standard output",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Calling program", "XML parser", "DOM model", "XML printer"],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "XML parser",
+          "data": "XMLPrinter built without a FILE*, or no printer for standard output",
+          "kind": "chiama",
+          "cite": "readme.md:204",
+          "has": "doc.Print( &printer );"
+        },
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "traversal of the document with the printer as visitor",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:2481",
+          "has": "Accept( streamer );"
+        },
+        {
+          "from": "DOM model",
+          "to": "XML printer",
+          "data": "names, attributes, texts, comments, declarations and unknown nodes",
+          "kind": "legge",
+          "cite": "tinyxml2.cpp:2979",
+          "has": "PushAttribute( attribute->Name(), attribute->Value() );"
+        },
+        {
+          "from": "XML printer",
+          "to": "XML printer",
+          "data": "special characters replaced by their predefined entities and indentation added unless compact",
+          "kind": "trasforma",
+          "cite": "tinyxml2.cpp:2689",
+          "has": "Write( entities[i].pattern, entities[i].length );"
+        },
+        {
+          "from": "XML printer",
+          "to": "Calling program",
+          "data": "null-terminated XML text held in the printer buffer",
+          "kind": "legge",
+          "cite": "xmltest.cpp:517",
+          "has": "streamer.CStr()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "XML parser",
+          "kind": "comando",
+          "what": "XMLDocument::Print(XMLPrinter*), where a null printer means standard output"
+        }
+      ],
+      "effects": [
+        {
+          "node": "XML printer",
+          "kind": "returned value",
+          "what": "XML text available from CStr() and CStrSize(), or printed to stdout when no printer is given (tinyxml2.cpp:2484)"
+        }
+      ]
+    },
+    {
+      "name": "Document tree building and editing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Calling program", "XML parser", "DOM model"],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "XML parser",
+          "data": "name of the element, or text of the comment, text, declaration or unknown node to create",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:472",
+          "has": "doc->NewElement( \"sub\" )"
+        },
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "new node allocated from a memory pool of the document and tracked as not yet linked",
+          "kind": "scrive",
+          "cite": "tinyxml2.h:1996",
+          "has": "_unlinked.Push(returnNode);"
+        },
+        {
+          "from": "Calling program",
+          "to": "DOM model",
+          "data": "insertion, attribute, text and deletion calls on the nodes",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:476",
+          "has": "element->InsertEndChild( sub[2] );"
+        },
+        {
+          "from": "DOM model",
+          "to": "DOM model",
+          "data": "node linked to its parent and siblings; a node of another document is refused with a null result",
+          "kind": "trasforma",
+          "cite": "tinyxml2.cpp:950",
+          "has": "addThis->_parent = this;"
+        },
+        {
+          "from": "DOM model",
+          "to": "DOM model",
+          "data": "deleted child unlinked, destroyed and given back to its pool",
+          "kind": "trasforma",
+          "cite": "tinyxml2.cpp:921",
+          "has": "DeleteNode( node );"
+        }
+      ],
+      "entries": [
+        {
+          "node": "XML parser",
+          "kind": "comando",
+          "what": "XMLDocument::NewElement, NewText, NewComment, NewDeclaration or NewUnknown"
+        }
+      ],
+      "effects": [
+        {
+          "node": "DOM model",
+          "kind": "state change",
+          "what": "tree with the added, changed or removed nodes; nodes never inserted are freed with the document"
+        }
+      ]
+    },
+    {
+      "name": "Typed value and text lookup",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Calling program", "DOM model", "XML parser"],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "DOM model",
+          "data": "name of the element or attribute and the variable that receives the value",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:256",
+          "has": "attributeApproachElement->QueryIntAttribute( \"v\", &v0 );"
+        },
+        {
+          "from": "DOM model",
+          "to": "XML parser",
+          "data": "raw text of the name, attribute or node, still as it stands in the parse buffer",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:852",
+          "has": "_value.GetStr()"
+        },
+        {
+          "from": "XML parser",
+          "to": "XML parser",
+          "data": "on the first read only: newlines normalized, entities and numeric references decoded, whitespace collapsed when that mode is on",
+          "kind": "trasforma",
+          "cite": "tinyxml2.cpp:348",
+          "has": "*q = entity.value;"
+        },
+        {
+          "from": "DOM model",
+          "to": "XML parser",
+          "data": "attribute or element text to convert to an integer, boolean or floating point value",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:1478",
+          "has": "XMLUtil::ToInt( Value(), value )"
+        },
+        {
+          "from": "DOM model",
+          "to": "Calling program",
+          "data": "text, converted value or null pointer",
+          "kind": "legge",
+          "cite": "readme.md:248",
+          "has": "->GetText();"
+        }
+      ],
+      "entries": [
+        {
+          "node": "DOM model",
+          "kind": "comando",
+          "what": "FirstChildElement, Attribute, GetText, Query* and typed getters with a default value, also through XMLHandle and XMLConstHandle"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "converted value with XML_SUCCESS, or XML_NO_ATTRIBUTE, XML_WRONG_ATTRIBUTE_TYPE, XML_NO_TEXT_NODE or XML_CAN_NOT_CONVERT_TEXT; the getters return their default instead"
+        }
+      ]
+    },
+    {
+      "name": "Custom visitor traversal",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Calling program", "XML parser", "DOM model"],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "XML parser",
+          "data": "object derived from XMLVisitor",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:2603",
+          "has": "doc.Accept(this)"
+        },
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "the same visitor, passed to each top level node",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:787",
+          "has": "node->Accept( visitor )"
+        },
+        {
+          "from": "DOM model",
+          "to": "Calling program",
+          "data": "enter, visit and exit callbacks for each node in document order; a false result skips the children or stops the siblings",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:2146",
+          "has": "visitor->VisitEnter( *this, _rootAttribute )"
+        }
+      ],
+      "entries": [
+        {
+          "node": "XML parser",
+          "kind": "comando",
+          "what": "XMLDocument::Accept with a visitor of the caller, or XMLNode::Accept on a single node"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "one callback for each visited node and the result of VisitExit"
+        }
+      ]
+    },
+    {
+      "name": "Document deep copy",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Calling program", "XML parser", "DOM model"],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "XML parser",
+          "data": "target document",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:1520",
+          "has": "doc.DeepCopy(&doc2);"
+        },
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "each top level node, after the target was cleared",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:2267",
+          "has": "target->InsertEndChild(node->DeepClone(target));"
+        },
+        {
+          "from": "DOM model",
+          "to": "DOM model",
+          "data": "recursive copy of the children into nodes owned by the target document",
+          "kind": "trasforma",
+          "cite": "tinyxml2.cpp:873",
+          "has": "clone->InsertEndChild(childClone);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "XML parser",
+          "kind": "comando",
+          "what": "XMLDocument::DeepCopy, or XMLNode::DeepClone for a subtree"
+        }
+      ],
+      "effects": [
+        {
+          "node": "DOM model",
+          "kind": "state change",
+          "what": "target document replaced by an independent copy; copying a document onto itself does nothing"
+        }
+      ]
+    },
+    {
+      "name": "Parse error reporting and nesting limit",
+      "area": "funzioni principali",
+      "types": ["funzionale", "tecnico"],
+      "nodes": ["Calling program", "XML parser", "DOM model"],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "XML parser",
+          "data": "malformed or too deeply nested XML",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:2660",
+          "has": "doc.Parse(xml);"
+        },
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "text to parse into nodes",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:2563",
+          "has": "ParseDeep(p, 0, &_parseCurLineNum );"
+        },
+        {
+          "from": "DOM model",
+          "to": "XML parser",
+          "data": "error kind, line number and element name",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:1178",
+          "has": "SetError( XML_ERROR_MISMATCHED_ELEMENT, initialLineNum"
+        },
+        {
+          "from": "XML parser",
+          "to": "XML parser",
+          "data": "parse stopped when the nesting depth reaches TINYXML2_MAX_ELEMENT_DEPTH (500)",
+          "kind": "trasforma",
+          "cite": "tinyxml2.cpp:2570",
+          "has": "SetError(XML_ELEMENT_DEPTH_EXCEEDED"
+        },
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "partial tree and pools cleared after a failed Parse",
+          "kind": "scrive",
+          "cite": "tinyxml2.cpp:2468",
+          "has": "DeleteChildren();"
+        },
+        {
+          "from": "XML parser",
+          "to": "Calling program",
+          "data": "error id, name, line number and message",
+          "kind": "legge",
+          "cite": "xmltest.cpp:2665",
+          "has": "doc.ErrorStr()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "XML parser",
+          "kind": "comando",
+          "what": "XMLDocument::Parse or LoadFile with input that cannot be parsed"
+        }
+      ],
+      "effects": [
+        {
+          "node": "XML parser",
+          "kind": "state change",
+          "what": "error id, line and message kept in the document until the next load, save, ClearError or Clear; after a failed LoadFile the nodes already attached to the tree are not cleared (tinyxml2.cpp:2412)"
         }
       ]
     },
@@ -502,19 +922,27 @@
         },
         {
           "from": "HTML5 printer example",
-          "to": "DOM model",
+          "to": "XML parser",
           "data": "print requests with XMLPrinter and XMLPrinterHTML5",
           "kind": "chiama",
           "cite": "contrib/html5-printer.cpp:104",
           "has": "doc.Print (&html5);"
         },
         {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "traversal of the document with the printer as visitor",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:2481",
+          "has": "Accept( streamer );"
+        },
+        {
           "from": "DOM model",
           "to": "XML printer",
           "data": "visited nodes serialized into memory buffers",
           "kind": "legge",
-          "cite": "tinyxml2.cpp:2481",
-          "has": "Accept( streamer );"
+          "cite": "tinyxml2.cpp:2979",
+          "has": "PushAttribute( attribute->Name(), attribute->Value() );"
         },
         {
           "from": "XML printer",
@@ -565,7 +993,7 @@
         {
           "from": "xmltest runner",
           "to": "XML parser",
-          "data": "LoadFile and Parse calls across valid XML, malformed inputs, UTF-8, entities, and depth/fuzz regressions",
+          "data": "LoadFile, Parse, SaveFile, and Print calls across valid XML, malformed inputs, UTF-8, entities, and depth/fuzz regressions",
           "kind": "chiama",
           "cite": "xmltest.cpp:536",
           "has": "doc.LoadFile( \"resources/dream.xml\" )"
@@ -589,15 +1017,15 @@
         {
           "from": "xmltest runner",
           "to": "DOM model",
-          "data": "node creation, query, mutation, deletion, deep copy, and visitor line-number checks",
+          "data": "node creation, query, mutation, deletion, and deep copy checks",
           "kind": "chiama",
-          "cite": "xmltest.cpp:2603",
-          "has": "doc.Accept(this)"
+          "cite": "xmltest.cpp:476",
+          "has": "element->InsertEndChild( sub[2] );"
         },
         {
           "from": "xmltest runner",
           "to": "XML printer",
-          "data": "SaveFile, Print, and direct streaming printer calls",
+          "data": "direct streaming printer calls",
           "kind": "chiama",
           "cite": "xmltest.cpp:969",
           "has": "XMLPrinter printer(printerfp)"
@@ -607,8 +1035,8 @@
           "to": "XML printer",
           "data": "DOM nodes serialized in pretty, compact, UTF-8, entity, and BOM tests",
           "kind": "legge",
-          "cite": "tinyxml2.cpp:2481",
-          "has": "Accept( streamer );"
+          "cite": "tinyxml2.cpp:2146",
+          "has": "visitor->VisitEnter( *this, _rootAttribute )"
         },
         {
           "from": "XML printer",
@@ -713,7 +1141,7 @@
       "name": "CI matrix build, install, and package verification",
       "area": "esercizio",
       "types": ["devops"],
-      "nodes": ["Developer", "Github Actions", "CI test workflow", "CMake build and package config", "Core library", "xmltest runner", "Installed package test"],
+      "nodes": ["Developer", "Github Actions", "CI test workflow", "CMake build and package config", "Core library", "xmltest runner", "Installed package test", "Install prefix"],
       "arrows": [
         {
           "from": "Developer",
@@ -756,12 +1184,28 @@
           "has": "add_executable(xmltest xmltest.cpp)"
         },
         {
+          "from": "CMake build and package config",
+          "to": "Install prefix",
+          "data": "library of the four variants, header, CMake config, version and targets files, and tinyxml2.pc",
+          "kind": "scrive",
+          "cite": "CMakeLists.txt:77",
+          "has": "install("
+        },
+        {
           "from": "CI test workflow",
           "to": "Installed package test",
           "data": "ctest --build-and-test invocations against the joint install prefix for static/shared Debug and Release",
           "kind": "attiva",
           "cite": ".github/workflows/test.yml:90",
           "has": "ctest --build-and-test test test-static-dbg"
+        },
+        {
+          "from": "Install prefix",
+          "to": "Installed package test",
+          "data": "installed tinyxml2 package searched through CMAKE_PREFIX_PATH",
+          "kind": "legge",
+          "cite": ".github/workflows/test.yml:92",
+          "has": "-DCMAKE_PREFIX_PATH=${{github.workspace}}/install"
         },
         {
           "from": "Installed package test",
@@ -796,10 +1240,56 @@
       ]
     },
     {
+      "name": "Static or shared package selection by find_package",
+      "area": "esercizio",
+      "types": ["devops", "tecnico"],
+      "nodes": ["Installed package test", "CMake build and package config", "Install prefix"],
+      "arrows": [
+        {
+          "from": "Installed package test",
+          "to": "CMake build and package config",
+          "data": "requested package, optional component static or shared, tinyxml2_SHARED_LIBS and BUILD_SHARED_LIBS",
+          "kind": "chiama",
+          "cite": "test/CMakeLists.txt:6",
+          "has": "find_package(tinyxml2 REQUIRED)"
+        },
+        {
+          "from": "Install prefix",
+          "to": "CMake build and package config",
+          "data": "exported targets file of the chosen library type",
+          "kind": "legge",
+          "cite": "cmake/tinyxml2-config.cmake:34",
+          "has": "include(\"${tinyxml2_${type}_targets}\")"
+        },
+        {
+          "from": "Installed package test",
+          "to": "CMake build and package config",
+          "data": "imported target tinyxml2::tinyxml2 linked by xmltest",
+          "kind": "usa",
+          "cite": "test/CMakeLists.txt:9",
+          "has": "target_link_libraries(xmltest PRIVATE tinyxml2::tinyxml2)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Installed package test",
+          "kind": "comando",
+          "what": "CMake configure of a project that calls find_package(tinyxml2)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Installed package test",
+          "kind": "state change",
+          "what": "static or shared library linked, with a fallback to the other type only when none was requested; an unknown component, both components together or a missing type makes the package not found"
+        }
+      ]
+    },
+    {
       "name": "Meson library build and test",
       "area": "esercizio",
       "types": ["devops"],
-      "nodes": ["Developer", "Meson build", "Core library", "xmltest runner"],
+      "nodes": ["Developer", "Meson build", "Core library", "xmltest runner", "Install prefix"],
       "arrows": [
         {
           "from": "Developer",
@@ -824,6 +1314,14 @@
           "kind": "usa",
           "cite": "meson.build:65",
           "has": "test("
+        },
+        {
+          "from": "Meson build",
+          "to": "Install prefix",
+          "data": "on meson install: library, header and generated pkg-config file",
+          "kind": "scrive",
+          "cite": "meson.build:76",
+          "has": "install_headers('tinyxml2.h')"
         }
       ],
       "entries": [
@@ -845,7 +1343,7 @@
       "name": "GNU Make static library build and test",
       "area": "esercizio",
       "types": ["devops"],
-      "nodes": ["Developer", "GNU Make build", "Core library", "xmltest runner"],
+      "nodes": ["Developer", "GNU Make build", "Core library", "xmltest runner", "Install prefix"],
       "arrows": [
         {
           "from": "Developer",
@@ -870,6 +1368,14 @@
           "kind": "usa",
           "cite": "Makefile:44",
           "has": "test: xmltest"
+        },
+        {
+          "from": "GNU Make build",
+          "to": "Install prefix",
+          "data": "on make install: xmltest, tinyxml2.h and libtinyxml2.a under DESTDIR and prefix",
+          "kind": "scrive",
+          "cite": "Makefile:69",
+          "has": "$(INSTALL_DATA) libtinyxml2.a $(DESTDIR)$(libdir)/libtinyxml2.a"
         }
       ],
       "entries": [
@@ -888,10 +1394,10 @@
       ]
     },
     {
-      "name": "Version bump across release files",
+      "name": "Version bump and tag publication",
       "area": "esercizio",
       "types": ["devops"],
-      "nodes": ["Developer", "Version bump script", "Core library", "API documentation", "CMake build and package config", "Meson build"],
+      "nodes": ["Developer", "Version bump script", "Core library", "API documentation", "CMake build and package config", "Meson build", "GitHub"],
       "arrows": [
         {
           "from": "Developer",
@@ -932,6 +1438,22 @@
           "kind": "scrive",
           "cite": "setversion.py:133",
           "has": "fileProcess(\"meson.build\", mesonRule)"
+        },
+        {
+          "from": "Version bump script",
+          "to": "Developer",
+          "data": "printed release note: build, commit, tag and push steps to do by hand",
+          "kind": "legge",
+          "cite": "setversion.py:138",
+          "has": "git tag"
+        },
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "version commit and tag, pushed by hand as the script says",
+          "kind": "scrive",
+          "cite": "setversion.py:141",
+          "has": "git push origin [tagname]"
         }
       ],
       "entries": [
@@ -961,6 +1483,11 @@
           "node": "Meson build",
           "kind": "state change",
           "what": "project version updated in meson.build"
+        },
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "version commit and tag on the repository, the only published form of a release"
         }
       ]
     },
@@ -993,6 +1520,14 @@
           "kind": "legge",
           "cite": "dox:784",
           "has": "xmltest.cpp"
+        },
+        {
+          "from": "API documentation",
+          "to": "API documentation",
+          "data": "HTML pages, scripts and styles generated into docs/, with readme.md as the main page",
+          "kind": "trasforma",
+          "cite": "dox:1082",
+          "has": "HTML_OUTPUT            = docs"
         },
         {
           "from": "API documentation",
@@ -1037,32 +1572,20 @@
   ],
   "gaps": [
     {
-      "what": "Host C++ applications that integrate TinyXML-2 are outside this repository.",
-      "why": "TinyXML-2 is a reusable library; the core parsing and serialization flows are entered by external callers via tinyxml2.h, exercised internally by xmltest.cpp and contrib/html5-printer.cpp."
+      "what": "Which programs integrate TinyXML-2, and how they use it, is not known: Calling program stands for all of them.",
+      "why": "The library has no consumer in this repository beyond xmltest.cpp and contrib/html5-printer.cpp. The calls of the caller are cited from the readme.md samples and, where readme.md shows none, from the equivalent calls in xmltest.cpp."
     },
     {
-      "what": "readme.md, LICENSE.txt, TinyXML2_small.png, and .gitignore at the repository root have no dedicated node beyond the root TinyXML-2 node.",
-      "why": "Documentation, license text, logo asset, and VCS ignore rules."
+      "what": "vcpkg is not a node of the map, and the state of its tinyxml2 port is not known.",
+      "why": "readme.md:281-285 gives the commands a user of the library runs to install the port, and readme.md:287 says the port is maintained by Microsoft and contributors in the vcpkg repository; this checkout has no vcpkg.json, portfile, build or CI step that talks to it."
     },
     {
-      "what": "vcpkg is not modeled as a node of this repository.",
-      "why": "readme.md:279 documents installing TinyXML-2 via Microsoft's external vcpkg port repository, which holds no configuration files in this checkout."
+      "what": "Which branch and folder GitHub Pages publishes, and who runs Doxygen and when, is not known.",
+      "why": ".github/workflows/test.yml is the only workflow and neither generates nor deploys docs/; the Pages source is a repository setting that is not in the files. Publishing docs/ is deduced from docs/_config.yml and the address in readme.md:13. The committed pages come from Doxygen 1.10.0 and still show version 10.0.0 (docs/index.html:26) while dox:41 says 11.0.0."
     },
     {
-      "what": "The GitHub Pages publishing branch/folder setting and Doxygen invocation are not configured in CI.",
-      "why": "No workflow generates or deploys docs/; docs/ holds checked-in Doxygen 1.10.0 output (still showing version 10.0.0 at docs/index.html:26 while dox:41 is 11.0.0) with docs/_config.yml for Jekyll."
-    },
-    {
-      "what": "Three parallel build systems at the root (CMakeLists.txt, meson.build, Makefile) describe the same two artifacts (tinyxml2 and xmltest).",
-      "why": "Only CMake is exercised by .github/workflows/test.yml; Meson and GNU Make are maintained alongside it without CI steps."
-    },
-    {
-      "what": "No C++ language standard is declared by any build file, and no fuzz harness exists in the repository.",
-      "why": "CMakeLists.txt:26 comments out cxx_std_11, meson.build and Makefile declare no standard, and resources/xmltest-*.xml are static regression inputs rather than a live fuzz target."
-    },
-    {
-      "what": "contrib/html5-printer.cpp defines XMLPrinterHTML5::CloseElement() with no parameters, which hides rather than overrides XMLPrinter::CloseElement(bool compactMode=false).",
-      "why": "contrib/html5-printer.cpp:66 declares virtual void CloseElement () while tinyxml2.h:2267 declares virtual void CloseElement( bool compactMode=false ) and tinyxml2.cpp:2988 calls CloseElement( CompactMode(element) ), so XMLPrinterHTML5::CloseElement() is not dispatched during doc.Print(&html5)."
+      "what": "How a release is published beyond the git tag is not known.",
+      "why": "setversion.py:135-141 only prints the build, commit, tag and push steps, readme.md:292 says releases are tagged in GitHub, and no workflow or script creates a release or a package."
     }
   ]
 }
