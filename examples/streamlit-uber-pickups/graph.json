@@ -18,15 +18,13 @@
         "pandas",
         "numpy",
         "pydeck",
-        "altair",
-        "mapbox",
-        "github"
+        "altair"
       ],
       "start": {
         "command": "streamlit run https://raw.githubusercontent.com/streamlit/demo-uber-nyc-pickups/main/streamlit_app.py",
         "declared_in": "README.md:11",
         "port": null,
-        "note": "README runs the remote raw GitHub URL; locally the checked-out script runs via streamlit run streamlit_app.py"
+        "note": "README runs the script of the upstream main branch from its raw GitHub address; the checked-out script starts with streamlit run streamlit_app.py"
       },
       "test": null,
       "runnable": true,
@@ -45,10 +43,12 @@
       "type": "servizio o API",
       "url": "https://github.com/streamlit/demo-uber-nyc-pickups/raw/main/uber-raw-data-sep14.csv.gz",
       "declared_in": [
-        "streamlit_app.py:35"
+        "streamlit_app.py:35",
+        "README.md:11"
       ],
       "used_by": [
-        "streamlit_app.py::load_data"
+        "streamlit_app.py::load_data",
+        "README.md:11"
       ]
     },
     {
@@ -106,6 +106,16 @@
       "what": "fallback HTTPS download of the gzipped CSV pickup dataset via pandas.read_csv when uber-raw-data-sep14.csv.gz is not present locally",
       "used_by": [
         "streamlit_app.py::load_data"
+      ]
+    },
+    {
+      "caller": "README.md:11",
+      "to": "github",
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/streamlit/demo-uber-nyc-pickups/main/streamlit_app.py",
+      "what": "the documented start command gives streamlit run the raw GitHub address of the script, which is downloaded from the upstream main branch",
+      "used_by": [
+        "README.md:11"
       ]
     },
     {
@@ -179,7 +189,8 @@
       ],
       "reads": [
         "streamlit_app.py:115",
-        "streamlit_app.py::update_query_params"
+        "streamlit_app.py::update_query_params",
+        "streamlit_app.py:133"
       ]
     },
     "browser/query_params/pickup_hour": {
@@ -267,7 +278,11 @@
       "class": "note"
     },
     {
-      "what": "if ?pickup_hour= is given a non-integer value, int(st.query_params['pickup_hour']) at streamlit_app.py:117 raises ValueError because only KeyError is caught at line 120",
+      "what": "if ?pickup_hour= is given a non-integer value, int(st.query_params['pickup_hour']) at streamlit_app.py:117 raises ValueError because only KeyError is caught at line 120; an integer outside 0-23 is stored at line 118 without a range check, and what the slider of line 132 then does is decided by Streamlit",
+      "class": "note"
+    },
+    {
+      "what": "the comment at streamlit_app.py:46 says that the skipped last column of the dataset always holds B02512, and the first 100,000 rows the app loads (streamlit_app.py:39) hold it in 34,370 rows and B02598 in the other 65,630: the page mixes two bases without saying so",
       "class": "note"
     }
   ]

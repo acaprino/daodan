@@ -3,7 +3,7 @@
  "root": "streamlit-uber-pickups",
  "scope": "sistema",
  "commit": "62fa70f59da265450b97429e9bfae99b85bcacdd",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "NYC Uber Pickups Demo",
@@ -21,6 +21,14 @@
    "proof": [{"at": "streamlit_app.py:133", "has": "Select hour of pickup"}]
   },
   {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["README.md:8"],
+   "what": "A person who runs the demo on their own computer with the two commands of the README.",
+   "proof": [{"at": "README.md:8", "has": "Run this demo locally"}]
+  },
+  {
    "name": "Browser",
    "type": "dispositivo",
    "position": "external",
@@ -33,12 +41,12 @@
    "type": "servizio o API",
    "position": "external",
    "registry": "github",
-   "evidence": ["streamlit_app.py:35"],
+   "evidence": ["streamlit_app.py:35", "README.md:11"],
    "family": "provider",
-   "role": "fallback remote source of the Uber pickup dataset",
-   "mode": "HTTPS file download when the local archive is absent",
-   "what": "Hosts the raw uber-raw-data-sep14.csv.gz dataset file downloaded by pandas.read_csv when the archive is not present on local disk.",
-   "proof": [{"at": "streamlit_app.py:35", "has": "https://github.com/streamlit/demo-uber-nyc-pickups/raw/main/"}]
+   "role": "source of the script that the README runs and fallback source of the Uber pickup dataset",
+   "mode": "HTTPS file downloads: the script at the documented start, the archive when no local copy is there",
+   "what": "Hosts the raw uber-raw-data-sep14.csv.gz dataset file downloaded by pandas.read_csv when the archive is not present on local disk, and the streamlit_app.py that the command of the README gives to streamlit run.",
+   "proof": [{"at": "streamlit_app.py:35", "has": "https://github.com/streamlit/demo-uber-nyc-pickups/raw/main/"}, {"at": "README.md:11", "has": "https://raw.githubusercontent.com/streamlit/demo-uber-nyc-pickups/main/streamlit_app.py"}]
   },
   {
    "name": "Mapbox",
@@ -48,7 +56,7 @@
    "evidence": ["streamlit_app.py:59"],
    "family": "provider",
    "role": "basemap style and map tiles for the 3D hexagon maps",
-   "mode": "style URI loaded by PyDeck in the browser",
+   "mode": "style address given to PyDeck and loaded by the map in the browser",
    "what": "Provides the light-v9 map style referenced by all four PyDeck 3D hexagon maps.",
    "proof": [{"at": "streamlit_app.py:59", "has": "mapbox://styles/mapbox/light-v9"}]
   },
@@ -81,9 +89,10 @@
     "streamlit_app.py::load_data",
     "streamlit_app.py::filterdata",
     "streamlit_app.py::mpoint",
-    "streamlit_app.py::histdata"
+    "streamlit_app.py::histdata",
+    "store:cache/derived_views"
    ],
-   "what": "Loads and caches the first 100,000 pickup records, calculates the NYC midpoint, filters pickups for the chosen hour, and builds the 60-minute pickup histogram.",
+   "what": "Loads and caches the first 100,000 pickup records, calculates the NYC midpoint, filters pickups for the chosen hour, and builds the 60-minute pickup histogram; the three results are cached with @st.cache_data.",
    "proof": [
     {"at": "streamlit_app.py:32", "has": "def load_data"},
     {"at": "streamlit_app.py:96", "has": "def histdata"}
@@ -101,8 +110,7 @@
    "name": "Uber pickups dataset",
    "type": "entità",
    "inside": "Web app",
-   "on": ["Dataset archive"],
-   "members": ["streamlit_app.py::load_data", "store:cache/load_data"],
+   "members": ["store:cache/load_data"],
    "what": "The in-memory DataFrame of 100,000 parsed pickup records (date/time, lat, lon) held in Streamlit's @st.cache_resource cache.",
    "proof": [
     {"at": "streamlit_app.py:31", "has": "@st.cache_resource"},
@@ -115,7 +123,6 @@
    "inside": "Web app",
    "on": ["Browser"],
    "members": [
-    "streamlit_app.py::update_query_params",
     "store:streamlit/session_state/pickup_hour",
     "store:browser/query_params/pickup_hour"
    ],
@@ -131,23 +138,31 @@
    "name": "Pickup data loading",
    "area": "integrazioni esterne",
    "types": ["tecnico"],
-   "nodes": ["Dataset archive", "GitHub", "Dataset loader and analytics", "Uber pickups dataset"],
+   "nodes": ["Ridesharing dashboard", "Dataset archive", "GitHub", "Dataset loader and analytics", "Uber pickups dataset"],
    "arrows": [
+    {
+     "from": "Ridesharing dashboard",
+     "to": "Dataset loader and analytics",
+     "data": "request of the pickup records at each run of the page script",
+     "kind": "chiama",
+     "cite": "streamlit_app.py:107",
+     "has": "data = load_data()"
+    },
     {
      "from": "Dataset archive",
      "to": "Dataset loader and analytics",
      "data": "local gzipped CSV archive",
      "kind": "legge",
-     "cite": "streamlit_app.py:33",
-     "has": "uber-raw-data-sep14.csv.gz"
+     "cite": "streamlit_app.py:37",
+     "has": "pd.read_csv("
     },
     {
      "from": "Dataset loader and analytics",
      "to": "GitHub",
-     "data": "fallback HTTPS request when local archive is absent",
+     "data": "download request of the archive, only when the local file is absent (line 34)",
      "kind": "chiama",
-     "cite": "streamlit_app.py:35",
-     "has": "https://github.com/streamlit/demo-uber-nyc-pickups/raw/main/"
+     "cite": "streamlit_app.py:37",
+     "has": "pd.read_csv("
     },
     {
      "from": "GitHub",
@@ -156,6 +171,14 @@
      "kind": "legge",
      "cite": "streamlit_app.py:37",
      "has": "pd.read_csv("
+    },
+    {
+     "from": "Dataset loader and analytics",
+     "to": "Dataset loader and analytics",
+     "data": "the first 100,000 rows cut to three columns, with the date parsed",
+     "kind": "trasforma",
+     "cite": "streamlit_app.py:39",
+     "has": "nrows=100000"
     },
     {
      "from": "Dataset loader and analytics",
@@ -168,9 +191,9 @@
    ],
    "entries": [
     {
-     "node": "Dataset loader and analytics",
-     "kind": "avvio di un processo",
-     "what": "top-level load_data() call when streamlit_app.py executes"
+     "node": "Ridesharing dashboard",
+     "kind": "rotta",
+     "what": "opening the page: the script runs from the top and calls load_data(), which reads the file only the first time"
     }
    ],
    "effects": [
@@ -190,6 +213,7 @@
     "Selected pickup hour",
     "Dataset loader and analytics",
     "Uber pickups dataset",
+    "Browser",
     "Mapbox"
    ],
    "arrows": [
@@ -204,7 +228,7 @@
     {
      "from": "Ridesharing dashboard",
      "to": "Selected pickup hour",
-     "data": "updated pickup_hour in session state and query params",
+     "data": "hour of the slider, copied from session state to the URL parameter pickup_hour",
      "kind": "scrive",
      "cite": "streamlit_app.py:127",
      "has": "st.query_params[\"pickup_hour\"] = hour_selected"
@@ -227,6 +251,14 @@
     },
     {
      "from": "Dataset loader and analytics",
+     "to": "Dataset loader and analytics",
+     "data": "pickups of the chosen hour counted in 60 one-minute bins",
+     "kind": "trasforma",
+     "cite": "streamlit_app.py:101",
+     "has": "np.histogram("
+    },
+    {
+     "from": "Dataset loader and analytics",
      "to": "Ridesharing dashboard",
      "data": "filtered pickup coordinates, NYC midpoint and per-minute counts",
      "kind": "trasferisce",
@@ -235,6 +267,22 @@
     },
     {
      "from": "Ridesharing dashboard",
+     "to": "Browser",
+     "data": "four hexagon map descriptions to draw",
+     "kind": "trasferisce",
+     "cite": "streamlit_app.py:58",
+     "has": "pdk.Deck("
+    },
+    {
+     "from": "Ridesharing dashboard",
+     "to": "Browser",
+     "data": "per-minute area chart to draw",
+     "kind": "trasferisce",
+     "cite": "streamlit_app.py:182",
+     "has": "st.altair_chart("
+    },
+    {
+     "from": "Browser",
      "to": "Mapbox",
      "data": "light-v9 basemap style request for the four PyDeck hexagon maps",
      "kind": "chiama",
@@ -251,8 +299,8 @@
    ],
    "effects": [
     {
-     "node": "Ridesharing dashboard",
-     "what": "All NYC, La Guardia, JFK and Newark 3D hexagon maps and the per-minute area chart render for the selected hour"
+     "node": "Browser",
+     "what": "All NYC, La Guardia, JFK and Newark 3D hexagon maps and the per-minute area chart are drawn for the selected hour"
     },
     {
      "node": "Selected pickup hour",
@@ -261,7 +309,7 @@
    ]
   },
   {
-   "name": "URL hour state sync",
+   "name": "Opening a shared link at a chosen hour",
    "area": "funzioni principali",
    "types": ["funzionale", "dati"],
    "nodes": ["Visitor", "Browser", "Ridesharing dashboard", "Selected pickup hour"],
@@ -297,14 +345,6 @@
      "kind": "legge",
      "cite": "streamlit_app.py:133",
      "has": "key=\"pickup_hour\""
-    },
-    {
-     "from": "Selected pickup hour",
-     "to": "Browser",
-     "data": "pickup_hour mirrored between Streamlit session state and browser URL query string",
-     "kind": "stessa informazione",
-     "cite": "streamlit_app.py:127",
-     "has": "st.query_params[\"pickup_hour\"] = hour_selected"
     }
    ],
    "entries": [
@@ -317,7 +357,44 @@
    "effects": [
     {
      "node": "Selected pickup hour",
-     "what": "slider initializes to the URL hour once per session (url_synced=True) and stays mirrored in the browser URL"
+     "what": "the slider starts at the hour of the link; url_synced stops the script from reading the parameter again in that session, and a link without the parameter leaves the slider at its own default (KeyError ignored, line 120)"
+    }
+   ]
+  },
+  {
+   "name": "Local start of the published script",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["Developer", "Web app", "GitHub"],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Web app",
+     "data": "start command with the address of the script",
+     "kind": "attiva",
+     "cite": "README.md:11",
+     "has": "streamlit run"
+    },
+    {
+     "from": "GitHub",
+     "to": "Web app",
+     "data": "streamlit_app.py of the upstream main branch",
+     "kind": "legge",
+     "cite": "README.md:11",
+     "has": "https://raw.githubusercontent.com/streamlit/demo-uber-nyc-pickups/main/streamlit_app.py"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Web app",
+     "kind": "comando",
+     "what": "streamlit run with the raw GitHub address, after pip install --upgrade streamlit (README.md:10)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web app",
+     "what": "Streamlit serves the dashboard from the upstream copy of the script, with no checkout of the repository"
     }
    ]
   }
@@ -330,7 +407,7 @@
   {"name": "integrazioni esterne", "present": true},
   {"name": "comunicazioni", "present": false},
   {"name": "amministrazione", "present": false},
-  {"name": "esercizio", "present": false}
+  {"name": "esercizio", "present": true}
  ],
  "packages": [
   {"path": ".", "manifest": "requirements.txt", "kind": "python-package"}
