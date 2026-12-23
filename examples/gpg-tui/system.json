@@ -3,7 +3,7 @@
  "root": "gpg-tui",
  "scope": "sistema",
  "commit": "575dfc59b962a9965acff594637725a61bc9fd61",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "gpg-tui",
@@ -24,12 +24,17 @@
    "type": "applicazione",
    "members": [
     "src/main.rs",
+    "src/lib.rs",
     "src/args.rs",
-    "src/app",
     "src/term",
-    "src/widget"
+    "src/widget",
+    "src/app/mod.rs",
+    "src/app/renderer.rs",
+    "src/app/banner.rs",
+    "src/app/style.rs",
+    "src/app/tab.rs"
    ],
-   "what": "Terminal event loop and rendered key metadata lists.",
+   "what": "Terminal program: argument parsing, event thread, main loop and rendering of the screens.",
    "proof": [
     {
      "at": "src/main.rs:76",
@@ -60,7 +65,7 @@
    "members": [
     "src/gpg"
    ],
-   "what": "Creates an OpenPGP context and maps local results into display metadata.",
+   "what": "Creates an OpenPGP context and lists, imports, exports, sends and deletes keys through GPGME; maps keys into display metadata.",
    "proof": [
     {
      "at": "src/gpg/context.rs:39",
@@ -73,13 +78,11 @@
    "name": "Build and test automation",
    "type": "altro",
    "members": [
-    ".github/workflows",
+    ".github",
     "Cargo.toml",
-    "prepare-test-env.sh",
-    "Dockerfile",
-    "src/bin/completions.rs"
+    "prepare-test-env.sh"
    ],
-   "what": "Builds native and container artifacts and runs enabled test suites with a dedicated fixture environment.",
+   "what": "GitHub Actions workflows, dependency update rules and the script that prepares the GnuPG home of the integration tests.",
    "proof": [
     {
      "at": ".github/workflows/ci.yml:72",
@@ -116,16 +119,20 @@
    "name": "GnuPG local runtime",
    "type": "servizio o API",
    "position": "external",
-   "what": "The OS-installed OpenPGP engine serving queries through GPGME.",
+   "what": "The OS-installed GnuPG engine, used through GPGME and, for sign, edit, generate, receive, refresh and secret subkey export, as the child process gpg.",
    "proof": [
     {
      "at": "README.md:109",
      "has": "gpgme>=1.12.0"
+    },
+    {
+     "at": "src/app/launcher.rs:450",
+     "has": "OsCommand::new(\"gpg\")"
     }
    ],
    "family": "piattaforma di integrazione",
-   "role": "Local OpenPGP metadata operations",
-   "mode": "GPGME native library"
+   "role": "OpenPGP key operations on the local keyring",
+   "mode": "GPGME native library and gpg child processes"
   },
   {
    "name": "User configuration files",
@@ -143,7 +150,7 @@
    "name": "Github Actions",
    "type": "servizio o API",
    "position": "external",
-   "what": "Runs builds, tests and packaging workflows.",
+   "what": "Runs the CI, audit, release and container image workflows.",
    "proof": [
     {
      "at": ".github/workflows/ci.yml:1",
@@ -154,6 +161,435 @@
    "family": "provider",
    "role": "CI and distribution automation",
    "mode": "GitHub Actions workflow"
+  },
+  {
+   "name": "Key binding dispatcher",
+   "type": "funzionalità",
+   "members": [
+    "src/app/handler.rs",
+    "src/app/keys.rs",
+    "src/app/util.rs"
+   ],
+   "what": "Turns a key press, a custom key binding or the text of the prompt into an application command, pauses the interface when the command needs the terminal and runs the file explorer.",
+   "proof": [
+    {
+     "at": "src/app/handler.rs:21",
+     "has": "pub fn handle_events"
+    },
+    {
+     "at": "src/app/util.rs:5",
+     "has": "pub fn run_os_command"
+    }
+   ],
+   "inside": "GPG TUI app"
+  },
+  {
+   "name": "Application command runner",
+   "type": "funzionalità",
+   "members": [
+    "src/app/launcher.rs",
+    "src/app/command.rs",
+    "src/app/prompt.rs",
+    "src/app/selection.rs",
+    "src/app/mode.rs",
+    "src/app/state.rs"
+   ],
+   "what": "Holds the state of the interface and executes each application command: key operations, clipboard, prompt messages, options and settings.",
+   "proof": [
+    {
+     "at": "src/app/launcher.rs:157",
+     "has": "pub fn run_command"
+    },
+    {
+     "at": "src/app/command.rs:46",
+     "has": "pub enum Command"
+    }
+   ],
+   "inside": "GPG TUI app"
+  },
+  {
+   "name": "Keys table",
+   "type": "schermata",
+   "members": [
+    "src/app/renderer.rs::render_keys_table",
+    "src/app/renderer.rs::get_keys_table_rows"
+   ],
+   "what": "Table of the public or secret keys, with subkeys, user IDs and signatures by detail level.",
+   "proof": [
+    {
+     "at": "src/app/renderer.rs:386",
+     "has": "fn render_keys_table"
+    }
+   ],
+   "inside": "GPG TUI app",
+   "on": [
+    "Terminal device"
+   ]
+  },
+  {
+   "name": "Command prompt",
+   "type": "schermata",
+   "members": [
+    "src/app/renderer.rs::render_command_prompt"
+   ],
+   "what": "Last line of the interface: typed command or search, confirmation request and result message.",
+   "proof": [
+    {
+     "at": "src/app/renderer.rs:91",
+     "has": "fn render_command_prompt"
+    }
+   ],
+   "inside": "GPG TUI app",
+   "on": [
+    "Terminal device"
+   ]
+  },
+  {
+   "name": "Options menu",
+   "type": "schermata",
+   "members": [
+    "src/app/renderer.rs::render_options_menu"
+   ],
+   "what": "Popup with the actions available for the selected key.",
+   "proof": [
+    {
+     "at": "src/app/renderer.rs:321",
+     "has": "fn render_options_menu"
+    }
+   ],
+   "inside": "GPG TUI app",
+   "on": [
+    "Terminal device"
+   ]
+  },
+  {
+   "name": "Help screen",
+   "type": "schermata",
+   "members": [
+    "src/app/renderer.rs::render_help_tab"
+   ],
+   "what": "Key bindings with their description and the GnuPG and GPGME information.",
+   "proof": [
+    {
+     "at": "src/app/renderer.rs:173",
+     "has": "fn render_help_tab"
+    }
+   ],
+   "inside": "GPG TUI app",
+   "on": [
+    "Terminal device"
+   ]
+  },
+  {
+   "name": "Log pane",
+   "type": "schermata",
+   "members": [
+    "src/app/renderer.rs::render_log_view"
+   ],
+   "what": "Lower part of the interface with the log messages and the target selector of tui-logger.",
+   "proof": [
+    {
+     "at": "src/app/renderer.rs:66",
+     "has": "fn render_log_view"
+    }
+   ],
+   "inside": "GPG TUI app",
+   "on": [
+    "Terminal device"
+   ]
+  },
+  {
+   "name": "Shell completion generator",
+   "type": "funzionalità",
+   "members": [
+    "src/bin/completions.rs"
+   ],
+   "what": "Second binary, gpg-tui-completions: writes a completion script for every shell clap_complete knows.",
+   "proof": [
+    {
+     "at": "src/bin/completions.rs:13",
+     "has": "Shell::value_variants()"
+    },
+    {
+     "at": "Cargo.toml:28",
+     "has": "name = \"gpg-tui-completions\""
+    }
+   ],
+   "inside": "gpg-tui"
+  },
+  {
+   "name": "Container image",
+   "type": "altro",
+   "members": [
+    "Dockerfile",
+    "docker-compose.yml",
+    ".dockerignore"
+   ],
+   "what": "Debian image with the gpg-tui binary, run as an unprivileged user.",
+   "proof": [
+    {
+     "at": "Dockerfile:18",
+     "has": "FROM debian:bullseye-slim"
+    },
+    {
+     "at": "docker-compose.yml:4",
+     "has": "image: orhunp/gpg-tui"
+    }
+   ],
+   "inside": "gpg-tui"
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "what": "Bumps the version, tags it and pushes the tag that starts the release.",
+   "proof": [
+    {
+     "at": "RELEASE.md:11",
+     "has": "git push --tags"
+    }
+   ]
+  },
+  {
+   "name": "GnuPG keyring",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Public and secret keys in the GnuPG home directory (--homedir, GNUPGHOME or the default of the engine).",
+   "proof": [
+    {
+     "at": "src/gpg/config.rs:28",
+     "has": "set_engine_home_dir"
+    }
+   ]
+  },
+  {
+   "name": "Key files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Key files on the local disk: the ones a person picks for import and the exports in the output directory.",
+   "proof": [
+    {
+     "at": "src/gpg/context.rs:166",
+     "has": "File::open(key)"
+    },
+    {
+     "at": "src/gpg/context.rs:213",
+     "has": "File::create(&path)"
+    }
+   ]
+  },
+  {
+   "name": "Test GnuPG home",
+   "type": "filesystem",
+   "position": "external",
+   "what": "GnuPG home of the integration tests, gpg-tui under the cache directory, with a generated key and the public key of the maintainer.",
+   "proof": [
+    {
+     "at": "prepare-test-env.sh:5",
+     "has": "test_dir="
+    },
+    {
+     "at": "src/gpg/context.rs:270",
+     "has": "dirs_next::cache_dir()"
+    }
+   ]
+  },
+  {
+   "name": "Shell completion scripts",
+   "type": "filesystem",
+   "position": "external",
+   "what": "One completion script per shell, in the directory of OUT_DIR.",
+   "proof": [
+    {
+     "at": "src/bin/completions.rs:14",
+     "has": "clap_complete::generate_to("
+    }
+   ]
+  },
+  {
+   "name": "Log file",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Optional file that receives the log messages (--log-file, LOG_FILE or general.log_file).",
+   "proof": [
+    {
+     "at": "src/main.rs:48",
+     "has": "TuiLoggerFile::new(log_file)"
+    }
+   ]
+  },
+  {
+   "name": "System clipboard",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Clipboard of the operating system, read and written through arboard.",
+   "proof": [
+    {
+     "at": "src/app/launcher.rs:106",
+     "has": "ClipboardContext::new()"
+    }
+   ]
+  },
+  {
+   "name": "File explorer utility",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Program of the host that prints the paths a person picks; xplr unless --file-explorer names another command.",
+   "proof": [
+    {
+     "at": "src/app/util.rs:13",
+     "has": "Command::new(\"sh\")"
+    },
+    {
+     "at": "src/args.rs:81",
+     "has": "default_value = \"xplr\""
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "file picker for the import of keys",
+   "mode": "child process started through sh -c, or cmd /C on Windows"
+  },
+  {
+   "name": "OpenPGP keyserver",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Keyserver GnuPG is configured with, for sending, receiving and refreshing keys; keyserver.ubuntu.com for the key of the test home.",
+   "proof": [
+    {
+     "at": "src/gpg/context.rs:225",
+     "has": "export_keys_extern"
+    },
+    {
+     "at": "src/app/launcher.rs:468",
+     "has": "--receive-keys"
+    },
+    {
+     "at": "prepare-test-env.sh:15",
+     "has": "keyserver.ubuntu.com"
+    }
+   ],
+   "family": "provider",
+   "role": "exchange of public keys",
+   "mode": "network requests made by GnuPG; HTTPS with curl in the test preparation"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Hosts the repository and its releases, and receives the audit results.",
+   "proof": [
+    {
+     "at": ".github/workflows/cd.yml:61",
+     "has": "softprops/action-gh-release@v3"
+    }
+   ],
+   "registry": "github",
+   "family": "piattaforma di integrazione",
+   "role": "source host and GitHub Releases for the signed archives",
+   "mode": "release upload with softprops/action-gh-release"
+  },
+  {
+   "name": "crates.io",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Registry where the gpg-tui crate is published.",
+   "proof": [
+    {
+     "at": ".github/workflows/cd.yml:90",
+     "has": "cargo publish --locked"
+    }
+   ],
+   "registry": "crates-io",
+   "family": "provider",
+   "role": "Rust crate registry",
+   "mode": "cargo publish in the release workflow"
+  },
+  {
+   "name": "Docker Hub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Registry of the orhunp/gpg-tui image and source of the rust and debian base images.",
+   "proof": [
+    {
+     "at": ".github/workflows/docker.yml:28",
+     "has": "orhunp/gpg-tui"
+    },
+    {
+     "at": "Dockerfile:1",
+     "has": "FROM rust:1.87.0-slim-bullseye"
+    }
+   ],
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "container image registry",
+   "mode": "image push with docker/build-push-action, base image pull in the image build"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Second registry of the published image.",
+   "proof": [
+    {
+     "at": ".github/workflows/docker.yml:29",
+     "has": "ghcr.io/"
+    },
+    {
+     "at": ".github/workflows/docker.yml:61",
+     "has": "registry: ghcr.io"
+    }
+   ],
+   "family": "provider",
+   "role": "container image registry",
+   "mode": "image push with docker/build-push-action"
+  },
+  {
+   "name": "Codecov",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Receives the coverage report of the CI tests.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:75",
+     "has": "codecov/codecov-action@v7"
+    }
+   ],
+   "registry": "codecov",
+   "family": "provider",
+   "role": "coverage report host",
+   "mode": "upload of cobertura.xml with codecov/codecov-action"
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Opens pull requests for new versions of the crates and of the GitHub Actions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:4",
+     "has": "package-ecosystem: cargo"
+    }
+   ],
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "dependency updates",
+   "mode": "daily schedule of .github/dependabot.yml"
+  },
+  {
+   "name": "Mergify",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Merges the pull requests of Dependabot.",
+   "proof": [
+    {
+     "at": ".github/mergify.yml:2",
+     "has": "Automatic merge for Dependabot"
+    }
+   ],
+   "registry": "mergify",
+   "family": "provider",
+   "role": "automatic merge",
+   "mode": "rule of .github/mergify.yml"
   }
  ],
  "flows": [
@@ -199,6 +635,22 @@
      "from": "GPG TUI app",
      "to": "Terminal device",
      "kind": "scrive",
+     "data": "Error of a file that does not parse, then exit with code 2",
+     "cite": "src/main.rs:38",
+     "has": "Failed to parse config file"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "GPG TUI app",
+     "kind": "trasferisce",
+     "data": "Settings of the file, which replace the parsed arguments",
+     "cite": "src/main.rs:41",
+     "has": "config.update_args(args)"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Terminal device",
+     "kind": "scrive",
      "data": "Render the UI through Ratatui",
      "cite": "src/term/tui.rs:102",
      "has": "renderer::render(app, frame)"
@@ -227,12 +679,31 @@
    "nodes": [
     "GPG TUI app",
     "GPGME adapter",
+    "Application command runner",
     "GnuPG local runtime",
+    "GnuPG keyring",
+    "Keys table",
     "Terminal device"
    ],
    "arrows": [
     {
      "from": "GPG TUI app",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "GnuPG home, armor flag and default key",
+     "cite": "src/main.rs:64",
+     "has": "GpgContext::new(gpg_config)?"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "Create the application state",
+     "cite": "src/main.rs:66",
+     "has": "App::new(&mut gpgme, &args)?"
+    },
+    {
+     "from": "Application command runner",
      "to": "GPGME adapter",
      "kind": "chiama",
      "data": "Load metadata for rendering",
@@ -246,6 +717,38 @@
      "data": "Query local public key metadata",
      "cite": "src/gpg/context.rs:109",
      "has": "self.inner.find_keys"
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Query local secret key metadata",
+     "cite": "src/gpg/context.rs:112",
+     "has": "self.inner.find_secret_keys"
+    },
+    {
+     "from": "GnuPG keyring",
+     "to": "GnuPG local runtime",
+     "kind": "legge",
+     "data": "Keys of the chosen home directory",
+     "cite": "src/gpg/context.rs:109",
+     "has": "self.inner.find_keys"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Keys table",
+     "kind": "trasferisce",
+     "data": "Public keys as table rows",
+     "cite": "src/app/launcher.rs:79",
+     "has": "StatefulTable::with_items("
+    },
+    {
+     "from": "Keys table",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Rows with flags, algorithm, fingerprint, dates, user IDs and signatures",
+     "cite": "src/app/renderer.rs:392",
+     "has": "frame.render_stateful_widget("
     },
     {
      "from": "GPG TUI app",
@@ -279,7 +782,12 @@
    "nodes": [
     "Github Actions",
     "Build and test automation",
-    "GPG TUI app"
+    "GPG TUI app",
+    "GnuPG local runtime",
+    "Test GnuPG home",
+    "GPGME adapter",
+    "OpenPGP keyserver",
+    "Codecov"
    ],
    "arrows": [
     {
@@ -294,22 +802,3101 @@
      "from": "Build and test automation",
      "to": "GPG TUI app",
      "kind": "chiama",
+     "data": "Compile check with the lockfile",
+     "cite": ".github/workflows/ci.yml:55",
+     "has": "command: check"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Generate the test key in a GnuPG home under the cache directory",
+     "cite": "prepare-test-env.sh:11",
+     "has": "| gpg"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "Test GnuPG home",
+     "kind": "scrive",
+     "data": "Generated test key",
+     "cite": "prepare-test-env.sh:11",
+     "has": "| gpg"
+    },
+    {
+     "from": "OpenPGP keyserver",
+     "to": "Build and test automation",
+     "kind": "legge",
+     "data": "Public key imported into the test home",
+     "cite": "prepare-test-env.sh:15",
+     "has": "keyserver.ubuntu.com"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Import of the downloaded public key",
+     "cite": "prepare-test-env.sh:16",
+     "has": "gpg --import"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "Test GnuPG home",
+     "kind": "scrive",
+     "data": "Imported public key",
+     "cite": "prepare-test-env.sh:16",
+     "has": "gpg --import"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GPG TUI app",
+     "kind": "chiama",
      "data": "Run tests through Tarpaulin after fixture preparation",
      "cite": ".github/workflows/ci.yml:72",
      "has": "cargo tarpaulin"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Key listing in the integration tests; the export, deletion and import are tested at src/gpg/context.rs:300-312",
+     "cite": "src/app/renderer.rs:552",
+     "has": "app.gpgme.get_all_keys(None)?"
+    },
+    {
+     "from": "Test GnuPG home",
+     "to": "GPGME adapter",
+     "kind": "legge",
+     "data": "Keys of the test home, chosen with GNUPGHOME",
+     "cite": "src/gpg/context.rs:268",
+     "has": "env::set_var("
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Codecov",
+     "kind": "trasferisce",
+     "data": "Coverage report cobertura.xml",
+     "cite": ".github/workflows/ci.yml:75",
+     "has": "codecov/codecov-action@v7"
     }
    ],
    "entries": [
     {
      "node": "Github Actions",
      "kind": "evento del repository",
-     "what": "Run CI"
+     "what": "Push or pull request on master"
+    },
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Sunday at 00:00 UTC"
     }
    ],
    "effects": [
     {
-     "node": "Build and test automation",
+     "node": "Codecov",
      "what": "Coverage report recorded"
+    }
+   ]
+  },
+  {
+   "name": "Switch between the public and secret key tabs",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Keys table",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Right, l, left or h",
+     "cite": "src/app/handler.rs:190",
+     "has": "Command::NextTab"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Application command runner",
+     "kind": "trasforma",
+     "data": "The next tab becomes a list command",
+     "cite": "src/app/launcher.rs:946",
+     "has": "self.tab.next().get_command()"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Keys table",
+     "kind": "trasferisce",
+     "data": "Keys of the other type with their saved position",
+     "cite": "src/app/launcher.rs:356",
+     "has": "StatefulTable::with_items("
+    },
+    {
+     "from": "Keys table",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Rows of the shown key type",
+     "cite": "src/app/renderer.rs:392",
+     "has": "frame.render_stateful_widget("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press an arrow key"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "The secret or public keys are shown"
+    }
+   ]
+  },
+  {
+   "name": "Search in the shown key table",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Command prompt",
+    "Keys table",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The / key",
+     "cite": "src/app/handler.rs:358",
+     "has": "Command::Search(None)"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Search prompt",
+     "cite": "src/app/launcher.rs:940",
+     "has": "self.prompt.enable_search()"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Characters of the search text",
+     "cite": "src/app/handler.rs:44",
+     "has": "app.prompt.text.push(c)"
+    },
+    {
+     "from": "Command prompt",
+     "to": "Keys table",
+     "kind": "legge",
+     "data": "Search text matched against key and user information",
+     "cite": "src/app/renderer.rs:447",
+     "has": "app.prompt.is_search_enabled()"
+    },
+    {
+     "from": "Keys table",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Matching rows only",
+     "cite": "src/app/renderer.rs:392",
+     "has": "frame.render_stateful_widget("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Type / and a text"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "Only the matching keys are shown"
+    }
+   ]
+  },
+  {
+   "name": "Key import from files picked in the file explorer",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "GPG TUI app",
+    "File explorer utility",
+    "Application command runner",
+    "Command prompt",
+    "GPGME adapter",
+    "Key files",
+    "GnuPG local runtime",
+    "GnuPG keyring"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The i key, or :import with paths",
+     "cite": "src/app/handler.rs:310",
+     "has": "String::from(\":import \")"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Leave the terminal to the child process",
+     "cite": "src/app/handler.rs:418",
+     "has": "tui.toggle_pause()?"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "File explorer utility",
+     "kind": "chiama",
+     "data": "Run the configured command and read the paths it prints",
+     "cite": "src/app/handler.rs:420",
+     "has": "util::run_os_command(&app.state.file_explorer)"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Without a usable file explorer, the prompt :import for typed paths",
+     "cite": "src/app/launcher.rs:595",
+     "has": "self.prompt.text = value"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Paths to import",
+     "cite": "src/app/launcher.rs:392",
+     "has": ".import_keys(keys, command != Command::ImportClipboard)"
+    },
+    {
+     "from": "Key files",
+     "to": "GPGME adapter",
+     "kind": "legge",
+     "data": "Content of each key file",
+     "cite": "src/gpg/context.rs:166",
+     "has": "File::open(key)?"
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Key data to import",
+     "cite": "src/gpg/context.rs:168",
+     "has": "self.inner.import(&mut data)"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "GnuPG keyring",
+     "kind": "scrive",
+     "data": "Imported keys",
+     "cite": "src/gpg/context.rs:168",
+     "has": "self.inner.import(&mut data)"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Read the keys again",
+     "cite": "src/app/launcher.rs:123",
+     "has": "self.gpgme.get_all_keys"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Number of imported keys or the import error",
+     "cite": "src/app/launcher.rs:398",
+     "has": "key(s) imported"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press i"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GnuPG keyring",
+     "what": "The keys are in the keyring"
+    },
+    {
+     "node": "Command prompt",
+     "what": "Count of the imported keys"
+    }
+   ]
+  },
+  {
+   "name": "Key import from the clipboard",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "System clipboard",
+    "GPGME adapter",
+    "GnuPG local runtime",
+    "GnuPG keyring",
+    "Command prompt"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Choice in the options menu or :import-clipboard",
+     "cite": "src/app/handler.rs:351",
+     "has": "app.options.selected()"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "System clipboard",
+     "to": "Application command runner",
+     "kind": "legge",
+     "data": "Text of the clipboard",
+     "cite": "src/app/launcher.rs:375",
+     "has": "clipboard.get_text()"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Key text to import",
+     "cite": "src/app/launcher.rs:392",
+     "has": ".import_keys(keys, command != Command::ImportClipboard)"
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Key data to import",
+     "cite": "src/gpg/context.rs:170",
+     "has": "self.inner.import(key)"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "GnuPG keyring",
+     "kind": "scrive",
+     "data": "Imported keys",
+     "cite": "src/gpg/context.rs:170",
+     "has": "self.inner.import(key)"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Read the keys again",
+     "cite": "src/app/launcher.rs:123",
+     "has": "self.gpgme.get_all_keys"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Number of imported keys or the import error",
+     "cite": "src/app/launcher.rs:398",
+     "has": "key(s) imported"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose the import from the clipboard"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GnuPG keyring",
+     "what": "The keys are in the keyring"
+    },
+    {
+     "node": "Command prompt",
+     "what": "Count of the imported keys"
+    }
+   ]
+  },
+  {
+   "name": "Key receiving from a keyserver",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "GPG TUI app",
+    "Application command runner",
+    "GnuPG local runtime",
+    "OpenPGP keyserver",
+    "GnuPG keyring",
+    "GPGME adapter"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The f key, then key IDs after :receive",
+     "cite": "src/app/handler.rs:320",
+     "has": "String::from(\":receive \")"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Enter runs the typed command",
+     "cite": "src/app/handler.rs:76",
+     "has": "Command::from_str(&app.prompt.text)"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Leave the terminal to gpg",
+     "cite": "src/app/handler.rs:435",
+     "has": "tui.toggle_pause()?"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Application command runner",
+     "kind": "trasforma",
+     "data": "Arguments --receive-keys and the key IDs",
+     "cite": "src/app/launcher.rs:468",
+     "has": "os_command.arg(\"--receive-keys\").args(keys)"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "gpg child process with the GnuPG home and the default key, on the terminal",
+     "cite": "src/app/launcher.rs:486",
+     "has": "os_command.spawn()"
+    },
+    {
+     "from": "OpenPGP keyserver",
+     "to": "GnuPG local runtime",
+     "kind": "legge",
+     "data": "Public keys with the given IDs",
+     "cite": "src/app/launcher.rs:468",
+     "has": "--receive-keys"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "GnuPG keyring",
+     "kind": "scrive",
+     "data": "Received keys",
+     "cite": "src/app/launcher.rs:468",
+     "has": "--receive-keys"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Read the keys again",
+     "cite": "src/app/launcher.rs:123",
+     "has": "self.gpgme.get_all_keys"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Type :receive with key IDs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GnuPG keyring",
+     "what": "The received keys are in the keyring"
+    }
+   ]
+  },
+  {
+   "name": "Keyring refresh from the keyserver",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "GPG TUI app",
+    "Application command runner",
+    "GnuPG local runtime",
+    "OpenPGP keyserver",
+    "GnuPG keyring",
+    "GPGME adapter"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Ctrl-r",
+     "cite": "src/app/handler.rs:169",
+     "has": "Command::RefreshKeys"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Leave the terminal to gpg",
+     "cite": "src/app/handler.rs:435",
+     "has": "tui.toggle_pause()?"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Application command runner",
+     "kind": "trasforma",
+     "data": "Argument --refresh-keys",
+     "cite": "src/app/launcher.rs:482",
+     "has": "--refresh-keys"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "gpg child process with the GnuPG home and the default key, on the terminal",
+     "cite": "src/app/launcher.rs:486",
+     "has": "os_command.spawn()"
+    },
+    {
+     "from": "OpenPGP keyserver",
+     "to": "GnuPG local runtime",
+     "kind": "legge",
+     "data": "Updates of the keys of the keyring",
+     "cite": "src/app/launcher.rs:482",
+     "has": "--refresh-keys"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "GnuPG keyring",
+     "kind": "scrive",
+     "data": "Updated keys",
+     "cite": "src/app/launcher.rs:482",
+     "has": "--refresh-keys"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Read the keys again",
+     "cite": "src/app/launcher.rs:123",
+     "has": "self.gpgme.get_all_keys"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press Ctrl-r"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GnuPG keyring",
+     "what": "The keys are updated"
+    }
+   ]
+  },
+  {
+   "name": "Key sending to the keyserver after confirmation",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Command prompt",
+    "GPGME adapter",
+    "GnuPG local runtime",
+    "OpenPGP keyserver"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The u key on a key",
+     "cite": "src/app/handler.rs:330",
+     "has": "Command::SendKey(selected_key.get_id())"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Request to press y",
+     "cite": "src/app/launcher.rs:160",
+     "has": "self.prompt.set_command(*cmd.clone())"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The y key confirms",
+     "cite": "src/app/handler.rs:340",
+     "has": "Key::Char('y')"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "ID of the key",
+     "cite": "src/app/launcher.rs:435",
+     "has": "self.gpgme.send_key(key_id)"
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Export of the public key to the keyserver",
+     "cite": "src/gpg/context.rs:225",
+     "has": ".export_keys_extern(vec![*key], ExportMode::EXTERN)"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "OpenPGP keyserver",
+     "kind": "invia",
+     "data": "Public key",
+     "cite": "src/gpg/context.rs:225",
+     "has": "ExportMode::EXTERN"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "ID of the sent key or the error",
+     "cite": "src/app/launcher.rs:438",
+     "has": "key sent to the keyserver"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press u, then y"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OpenPGP keyserver",
+     "what": "The public key is on the keyserver"
+    },
+    {
+     "node": "Command prompt",
+     "what": "Result of the sending"
+    }
+   ]
+  },
+  {
+   "name": "Key export to a file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "GPG TUI app",
+    "Application command runner",
+    "GPGME adapter",
+    "GnuPG local runtime",
+    "GnuPG keyring",
+    "Key files",
+    "Command prompt"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The x key on a key, or :export",
+     "cite": "src/app/handler.rs:253",
+     "has": "Command::ExportKeys("
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Leave the terminal to gpg",
+     "cite": "src/app/handler.rs:435",
+     "has": "tui.toggle_pause()?"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Key type and patterns",
+     "cite": "src/app/launcher.rs:412",
+     "has": ".export_keys(key_type, Some(patterns.to_vec()))"
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Public or secret keys to export",
+     "cite": "src/gpg/context.rs:188",
+     "has": "self.inner.export_keys("
+    },
+    {
+     "from": "GnuPG keyring",
+     "to": "GnuPG local runtime",
+     "kind": "legge",
+     "data": "The exported keys",
+     "cite": "src/gpg/context.rs:188",
+     "has": "self.inner.export_keys("
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GPGME adapter",
+     "kind": "trasforma",
+     "data": "File name from the output template: type, query and extension",
+     "cite": "src/gpg/context.rs:81",
+     "has": "template.render(\"export_template\", &context)?"
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "Key files",
+     "kind": "scrive",
+     "data": "Exported keys, armored or binary",
+     "cite": "src/gpg/context.rs:213",
+     "has": "write_all(&output)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Path of the export or the error",
+     "cite": "src/app/launcher.rs:415",
+     "has": "format!(\"export: {path}\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press x"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Key files",
+     "what": "The file with the exported keys is in the output directory"
+    }
+   ]
+  },
+  {
+   "name": "Secret subkey export through gpg",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "GPG TUI app",
+    "Application command runner",
+    "GPGME adapter",
+    "GnuPG local runtime",
+    "GnuPG keyring",
+    "Key files",
+    "Command prompt"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Choice in the options menu of the secret keys, or :export sec with subkey",
+     "cite": "src/app/handler.rs:351",
+     "has": "app.options.selected()"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Leave the terminal to gpg",
+     "cite": "src/app/handler.rs:435",
+     "has": "tui.toggle_pause()?"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Path of the output file",
+     "cite": "src/app/launcher.rs:473",
+     "has": ".get_output_file(key_type, keys.to_vec())?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Application command runner",
+     "kind": "trasforma",
+     "data": "Arguments --output and --export-secret-subkeys",
+     "cite": "src/app/launcher.rs:479",
+     "has": ".arg(\"--export-secret-subkeys\")"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "gpg child process with the GnuPG home and the default key, on the terminal",
+     "cite": "src/app/launcher.rs:486",
+     "has": "os_command.spawn()"
+    },
+    {
+     "from": "GnuPG keyring",
+     "to": "GnuPG local runtime",
+     "kind": "legge",
+     "data": "Secret subkeys",
+     "cite": "src/app/launcher.rs:479",
+     "has": "--export-secret-subkeys"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "Key files",
+     "kind": "scrive",
+     "data": "Exported secret subkeys",
+     "cite": "src/app/launcher.rs:478",
+     "has": ".arg(path)"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Path of the export",
+     "cite": "src/app/launcher.rs:491",
+     "has": "self.prompt.set_output((OutputType::Success, msg))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose the export of the subkeys"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Key files",
+     "what": "The file with the secret subkeys is written"
+    }
+   ]
+  },
+  {
+   "name": "Key signing through gpg",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "GPG TUI app",
+    "Application command runner",
+    "GnuPG local runtime",
+    "GnuPG keyring",
+    "GPGME adapter"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The s key on a key",
+     "cite": "src/app/handler.rs:228",
+     "has": "Command::SignKey(selected_key.get_id())"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Leave the terminal to gpg",
+     "cite": "src/app/handler.rs:435",
+     "has": "tui.toggle_pause()?"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Application command runner",
+     "kind": "trasforma",
+     "data": "Arguments --default-key and --sign-key",
+     "cite": "src/app/launcher.rs:465",
+     "has": "os_command.arg(\"--sign-key\").arg(key)"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "gpg child process with the GnuPG home and the default key, on the terminal",
+     "cite": "src/app/launcher.rs:486",
+     "has": "os_command.spawn()"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "GnuPG keyring",
+     "kind": "scrive",
+     "data": "Signature on the key",
+     "cite": "src/app/launcher.rs:465",
+     "has": "--sign-key"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Read the keys again",
+     "cite": "src/app/launcher.rs:123",
+     "has": "self.gpgme.get_all_keys"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press s"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GnuPG keyring",
+     "what": "The key carries the new signature"
+    }
+   ]
+  },
+  {
+   "name": "Interactive key editing through gpg",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "GPG TUI app",
+    "Application command runner",
+    "GnuPG local runtime",
+    "GnuPG keyring",
+    "GPGME adapter"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The e key on a key",
+     "cite": "src/app/handler.rs:240",
+     "has": "Command::EditKey(selected_key.get_id())"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Leave the terminal to gpg",
+     "cite": "src/app/handler.rs:435",
+     "has": "tui.toggle_pause()?"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Application command runner",
+     "kind": "trasforma",
+     "data": "Argument --edit-key",
+     "cite": "src/app/launcher.rs:462",
+     "has": "os_command.arg(\"--edit-key\").arg(key)"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "gpg child process with the GnuPG home and the default key, on the terminal",
+     "cite": "src/app/launcher.rs:486",
+     "has": "os_command.spawn()"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "GnuPG keyring",
+     "kind": "scrive",
+     "data": "Changes the person makes in the gpg menu",
+     "cite": "src/app/launcher.rs:462",
+     "has": "--edit-key"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Read the keys again",
+     "cite": "src/app/launcher.rs:123",
+     "has": "self.gpgme.get_all_keys"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press e"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GnuPG keyring",
+     "what": "The key is changed"
+    }
+   ]
+  },
+  {
+   "name": "Key pair generation through gpg",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "GPG TUI app",
+    "Application command runner",
+    "GnuPG local runtime",
+    "GnuPG keyring",
+    "GPGME adapter"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The g key",
+     "cite": "src/app/handler.rs:268",
+     "has": "Command::GenerateKey"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Leave the terminal to gpg",
+     "cite": "src/app/handler.rs:435",
+     "has": "tui.toggle_pause()?"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Application command runner",
+     "kind": "trasforma",
+     "data": "Argument --full-gen-key",
+     "cite": "src/app/launcher.rs:483",
+     "has": "os_command.arg(\"--full-gen-key\")"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "gpg child process with the GnuPG home and the default key, on the terminal",
+     "cite": "src/app/launcher.rs:486",
+     "has": "os_command.spawn()"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "GnuPG keyring",
+     "kind": "scrive",
+     "data": "New key pair",
+     "cite": "src/app/launcher.rs:483",
+     "has": "--full-gen-key"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Read the keys again",
+     "cite": "src/app/launcher.rs:123",
+     "has": "self.gpgme.get_all_keys"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press g"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GnuPG keyring",
+     "what": "A new key pair is in the keyring"
+    }
+   ]
+  },
+  {
+   "name": "Key deletion after confirmation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Command prompt",
+    "GPG TUI app",
+    "GPGME adapter",
+    "GnuPG local runtime",
+    "GnuPG keyring"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The d or Backspace key on a key",
+     "cite": "src/app/handler.rs:137",
+     "has": "Command::DeleteKey("
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Request to press y",
+     "cite": "src/app/launcher.rs:160",
+     "has": "self.prompt.set_command(*cmd.clone())"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The y key confirms",
+     "cite": "src/app/handler.rs:340",
+     "has": "Key::Char('y')"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Leave the terminal to gpg",
+     "cite": "src/app/handler.rs:435",
+     "has": "tui.toggle_pause()?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Key type and ID",
+     "cite": "src/app/launcher.rs:424",
+     "has": "self.gpgme.delete_key("
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Delete the public key, or the secret key at line 249",
+     "cite": "src/gpg/context.rs:245",
+     "has": "self.inner.delete_key(&key)?"
+    },
+    {
+     "from": "GnuPG local runtime",
+     "to": "GnuPG keyring",
+     "kind": "scrive",
+     "data": "Removal of the key",
+     "cite": "src/gpg/context.rs:245",
+     "has": "self.inner.delete_key(&key)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Read the keys again",
+     "cite": "src/app/launcher.rs:123",
+     "has": "self.gpgme.get_all_keys"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Error of a failed deletion",
+     "cite": "src/app/launcher.rs:430",
+     "has": "delete error"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press d, then y"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GnuPG keyring",
+     "what": "The key is removed"
+    }
+   ]
+  },
+  {
+   "name": "Copy of a key value to the clipboard",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "GPGME adapter",
+    "GnuPG local runtime",
+    "System clipboard",
+    "Command prompt"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The c key enters the copy mode",
+     "cite": "src/app/handler.rs:156",
+     "has": "Command::SwitchMode(Mode::Copy)"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "A key for the value: x, i, f, u, 1 or 2",
+     "cite": "src/app/handler.rs:306",
+     "has": "Command::Copy(Selection::KeyId)"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Export of the whole key, only with armored output",
+     "cite": "src/app/launcher.rs:860",
+     "has": "self.gpgme.get_exported_keys("
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Key to export in memory",
+     "cite": "src/gpg/context.rs:188",
+     "has": "self.inner.export_keys("
+    },
+    {
+     "from": "Application command runner",
+     "to": "System clipboard",
+     "kind": "scrive",
+     "data": "Key, ID, fingerprint, user ID or row",
+     "cite": "src/app/launcher.rs:887",
+     "has": "clipboard.set_text(content)"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Confirmation or clipboard error",
+     "cite": "src/app/launcher.rs:891",
+     "has": "copied to clipboard"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press c and a value key"
+    }
+   ],
+   "effects": [
+    {
+     "node": "System clipboard",
+     "what": "The value is in the clipboard"
+    }
+   ]
+  },
+  {
+   "name": "Paste of the clipboard into the command prompt",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "System clipboard",
+    "Command prompt"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The p key or Ctrl-v",
+     "cite": "src/app/handler.rs:166",
+     "has": "Command::Paste"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "System clipboard",
+     "to": "Application command runner",
+     "kind": "legge",
+     "data": "Text of the clipboard",
+     "cite": "src/app/launcher.rs:918",
+     "has": "clipboard.get_text()"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "The text as a command to edit and run",
+     "cite": "src/app/launcher.rs:921",
+     "has": "format!(\":{content}\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press p"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command prompt",
+     "what": "The clipboard text is in the prompt"
+    }
+   ]
+  },
+  {
+   "name": "Key value printed for a shell command",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "GPG TUI app",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "GPG TUI app",
+     "kind": "attiva",
+     "data": "Start with --select and the wanted value",
+     "cite": "src/args.rs:91",
+     "has": "pub select: Option<Selection>"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Enter, o or space on the wanted key; the whole key needs armored output",
+     "cite": "src/app/handler.rs:349",
+     "has": "Command::Copy(select_type)"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Key binding dispatcher",
+     "kind": "chiama",
+     "data": "Key press on the chosen key",
+     "cite": "src/main.rs:79",
+     "has": "handler::handle_events("
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPG TUI app",
+     "kind": "trasferisce",
+     "data": "Selected value as the exit message",
+     "cite": "src/app/launcher.rs:882",
+     "has": "self.state.exit_message = Some(content)"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "The value on standard output, while the interface uses standard error",
+     "cite": "src/main.rs:93",
+     "has": "writeln!(io::stdout(), \"{message}\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Run gpg-tui --select"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "The value is on standard output for the calling command"
+    }
+   ]
+  },
+  {
+   "name": "Typed command execution",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Command prompt"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The : key",
+     "cite": "src/app/handler.rs:357",
+     "has": "Command::EnableInput"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "Command that opens the prompt",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Command prompt",
+     "cite": "src/app/launcher.rs:937",
+     "has": "self.prompt.enable_command_input()"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Enter on the typed text",
+     "cite": "src/app/handler.rs:76",
+     "has": "Command::from_str(&app.prompt.text)"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Text kept in the history of the session",
+     "cite": "src/app/handler.rs:77",
+     "has": "app.prompt.history.push"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The typed command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Message for an unknown command",
+     "cite": "src/app/handler.rs:84",
+     "has": "invalid command"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Result, for example of :set and :get",
+     "cite": "src/app/launcher.rs:597",
+     "has": "self.prompt.set_output(match option.as_str()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Type a command after :"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command prompt",
+     "what": "Result of the command"
+    }
+   ]
+  },
+  {
+   "name": "Action choice in the options menu",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Options menu",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The o, space or Enter key",
+     "cite": "src/app/handler.rs:353",
+     "has": "Command::ShowOptions"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Options menu",
+     "kind": "trasferisce",
+     "data": "Actions for the current tab and the selected key",
+     "cite": "src/app/launcher.rs:184",
+     "has": "StatefulList::with_items(match self.tab"
+    },
+    {
+     "from": "Options menu",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Popup with the actions",
+     "cite": "src/app/renderer.rs:60",
+     "has": "render_options_menu(app, frame, main_rect)"
+    },
+    {
+     "from": "Options menu",
+     "to": "Key binding dispatcher",
+     "kind": "trasferisce",
+     "data": "The chosen action as a command",
+     "cite": "src/app/handler.rs:351",
+     "has": "app.options.selected()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press Enter on a key"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application command runner",
+     "what": "The chosen action runs"
+    }
+   ]
+  },
+  {
+   "name": "Custom key binding execution",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User configuration files",
+    "Configuration loader",
+    "GPG TUI app",
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner"
+   ],
+   "arrows": [
+    {
+     "from": "User configuration files",
+     "to": "Configuration loader",
+     "kind": "legge",
+     "data": "general.key_bindings of the TOML file",
+     "cite": "src/config.rs:192",
+     "has": "read_to_string(file)"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "Configuration loader",
+     "kind": "trasforma",
+     "data": "Key names to key events and text to application commands",
+     "cite": "src/config.rs:146",
+     "has": "Command::from_str(&s)"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "GPG TUI app",
+     "kind": "trasferisce",
+     "data": "List of the custom bindings",
+     "cite": "src/main.rs:58",
+     "has": ".key_bindings"
+    },
+    {
+     "from": "Terminal user",
+     "to": "GPG TUI app",
+     "kind": "attiva",
+     "data": "Key press",
+     "cite": "src/main.rs:78",
+     "has": "tui.events.next()?"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Key binding dispatcher",
+     "kind": "chiama",
+     "data": "Key event and custom bindings",
+     "cite": "src/main.rs:81",
+     "has": "&custom_key_bindings"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Key binding dispatcher",
+     "kind": "trasforma",
+     "data": "A custom binding wins over the built-in ones",
+     "cite": "src/app/handler.rs:94",
+     "has": "key_binding.keys.contains(&key_event)"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press a key of the configuration file"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application command runner",
+     "what": "The command of the binding runs"
+    }
+   ]
+  },
+  {
+   "name": "Help and GnuPG information display",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Help screen",
+    "GPGME adapter",
+    "GnuPG local runtime",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The ? key",
+     "cite": "src/app/handler.rs:115",
+     "has": "Command::ShowHelp"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Help screen",
+     "kind": "attiva",
+     "data": "Help tab",
+     "cite": "src/app/launcher.rs:166",
+     "has": "self.tab = Tab::Help"
+    },
+    {
+     "from": "Help screen",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "GPGME version, engine, home and output directories",
+     "cite": "src/app/renderer.rs:265",
+     "has": "app.gpgme.config.get_info()"
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Engine information",
+     "cite": "src/gpg/config.rs:51",
+     "has": "self.inner.engine_info()?"
+    },
+    {
+     "from": "Help screen",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Key bindings and GnuPG information",
+     "cite": "src/app/renderer.rs:57",
+     "has": "render_help_tab(app, frame, chunks[0])"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press ?"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "Help is shown"
+    }
+   ]
+  },
+  {
+   "name": "Key reload from the keyring",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "GPG TUI app",
+    "Application command runner",
+    "GPGME adapter",
+    "GnuPG local runtime",
+    "GnuPG keyring",
+    "Keys table",
+    "Terminal device"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press r or F5"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "The current keys of the keyring are shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The r or F5 key",
+     "cite": "src/app/handler.rs:171",
+     "has": "Command::Refresh"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Mouse capture on again",
+     "cite": "src/app/handler.rs:407",
+     "has": "tui.enable_mouse_capture()?"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Application command runner",
+     "kind": "trasforma",
+     "data": "State back to the defaults, except style, detail level and color",
+     "cite": "src/app/launcher.rs:119",
+     "has": "self.state.refresh()"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Read the keys again",
+     "cite": "src/app/launcher.rs:123",
+     "has": "self.gpgme.get_all_keys"
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Query of the public keys, then of the secret keys at line 112",
+     "cite": "src/gpg/context.rs:109",
+     "has": "self.inner.find_keys"
+    },
+    {
+     "from": "GnuPG keyring",
+     "to": "GnuPG local runtime",
+     "kind": "legge",
+     "data": "Keys of the chosen home directory",
+     "cite": "src/gpg/context.rs:109",
+     "has": "self.inner.find_keys"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Keys table",
+     "kind": "trasferisce",
+     "data": "Keys of the current tab as table rows",
+     "cite": "src/app/launcher.rs:128",
+     "has": "StatefulTable::with_items("
+    },
+    {
+     "from": "Keys table",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Rows of the reloaded keys",
+     "cite": "src/app/renderer.rs:392",
+     "has": "frame.render_stateful_widget("
+    }
+   ]
+  },
+  {
+   "name": "Detail level change of the listed keys",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Keys table",
+    "GPGME adapter",
+    "Terminal device"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press Tab, t or a number"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "Subkeys, user IDs and signatures are shown or hidden"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Tab for the selected key, t for all, or 1, 2 and 3 for a level",
+     "cite": "src/app/handler.rs:213",
+     "has": "Command::ToggleDetail(false)"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Keys table",
+     "kind": "trasferisce",
+     "data": "Next level of the selected key; every key at line 503, a chosen level at line 674",
+     "cite": "src/app/launcher.rs:512",
+     "has": "key.detail.increase()"
+    },
+    {
+     "from": "Keys table",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Text of the subkeys for the level of each key",
+     "cite": "src/app/renderer.rs:440",
+     "has": "key.get_subkey_info("
+    },
+    {
+     "from": "Keys table",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Rows at the new level",
+     "cite": "src/app/renderer.rs:392",
+     "has": "frame.render_stateful_widget("
+    }
+   ]
+  },
+  {
+   "name": "Armored output and signing key choice for the session",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "GPGME adapter",
+    "Command prompt"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press a, or choose a signing key in the options menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GPGME adapter",
+     "what": "The next exports and gpg calls use the new values"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The a key toggles the armored output",
+     "cite": "src/app/handler.rs:269",
+     "has": "Command::Set("
+    },
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Choice of the signing key in the options menu, or :set signer",
+     "cite": "src/app/handler.rs:351",
+     "has": "app.options.selected()"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Armor flag applied to the GPGME context",
+     "cite": "src/app/launcher.rs:637",
+     "has": "self.gpgme.apply_config()"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPGME adapter",
+     "kind": "scrive",
+     "data": "ID of the default key, kept until the program ends",
+     "cite": "src/app/launcher.rs:649",
+     "has": "self.gpgme.config.default_key"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "The new value",
+     "cite": "src/app/launcher.rs:597",
+     "has": "self.prompt.set_output(match option.as_str()"
+    }
+   ]
+  },
+  {
+   "name": "Mouse release for text selection in visual mode",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "GPG TUI app",
+    "Application command runner",
+    "Command prompt",
+    "Terminal device"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press v"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "The terminal selects text with the mouse"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The v key",
+     "cite": "src/app/handler.rs:163",
+     "has": "Command::SwitchMode(Mode::Visual)"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Give the mouse back to the terminal",
+     "cite": "src/app/handler.rs:409",
+     "has": "tui.disable_mouse_capture()?"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Mouse capture off, until n or Esc",
+     "cite": "src/term/tui.rs:93",
+     "has": "DisableMouseCapture"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Name of the mode",
+     "cite": "src/app/launcher.rs:841",
+     "has": "mode.to_string()"
+    }
+   ]
+  },
+  {
+   "name": "Style and accent color change",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Keys table",
+    "Command prompt",
+    "Terminal device"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press Ctrl-s, or type :set color"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "The interface has the new colors"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Ctrl-s for the next style",
+     "cite": "src/app/handler.rs:224",
+     "has": "Command::ChangeStyle("
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Application command runner",
+     "kind": "trasforma",
+     "data": "New style of the session; the color at line 724",
+     "cite": "src/app/launcher.rs:172",
+     "has": "self.state.style = style"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Name of the style",
+     "cite": "src/app/launcher.rs:175",
+     "has": "style: {}"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Keys table",
+     "kind": "trasferisce",
+     "data": "Style that decides the colors of the rows",
+     "cite": "src/app/renderer.rs:472",
+     "has": "app.state.style.is_colored()"
+    },
+    {
+     "from": "Keys table",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Rows in the new colors",
+     "cite": "src/app/renderer.rs:392",
+     "has": "frame.render_stateful_widget("
+    }
+   ]
+  },
+  {
+   "name": "Splash screen display at startup",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "GPG TUI app",
+    "Application command runner",
+    "Terminal device"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Start gpg-tui with --splash"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "The logo is shown before the key table"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "GPG TUI app",
+     "kind": "attiva",
+     "data": "--splash, or general.splash of the configuration file",
+     "cite": "src/args.rs:33",
+     "has": "pub splash: bool"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "Create the application state",
+     "cite": "src/main.rs:66",
+     "has": "App::new(&mut gpgme, &args)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Application command runner",
+     "kind": "trasforma",
+     "data": "Logo decoded and checked against its SHA-256",
+     "cite": "src/app/launcher.rs:100",
+     "has": "SplashScreen::new(SPLASH_CONFIG)?"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "The logo in 12 steps; meanwhile only the quit command is accepted",
+     "cite": "src/app/renderer.rs:32",
+     "has": "&mut app.splash_screen"
+    }
+   ]
+  },
+  {
+   "name": "Program exit with terminal restore",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "GPG TUI app",
+    "Terminal device"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press q"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "The terminal is as before the start"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "The q, Esc, Ctrl-c or Ctrl-d key",
+     "cite": "src/app/handler.rs:116",
+     "has": "Command::Quit"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "GPG TUI app",
+     "kind": "trasferisce",
+     "data": "End of the main loop",
+     "cite": "src/app/launcher.rs:958",
+     "has": "self.state.running = false"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Raw mode, alternate screen and mouse capture off",
+     "cite": "src/main.rs:90",
+     "has": "::reset()?"
+    }
+   ]
+  },
+  {
+   "name": "Log pane display",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Key binding dispatcher",
+    "Application command runner",
+    "Log pane",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Ctrl-l or F2",
+     "cite": "src/app/handler.rs:356",
+     "has": "Command::Logs"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Log pane",
+     "kind": "attiva",
+     "data": "Toggle of the pane",
+     "cite": "src/app/launcher.rs:952",
+     "has": "self.state.show_logs = !self.state.show_logs"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Key binding dispatcher",
+     "kind": "attiva",
+     "data": "Keys of the target selector and of the log view",
+     "cite": "src/app/handler.rs:99",
+     "has": "LoggerCommand::parse(key_event.code)"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Log pane",
+     "kind": "trasferisce",
+     "data": "Event of the logger widget",
+     "cite": "src/app/launcher.rs:955",
+     "has": "self.state.logger_state.transition(event.0)"
+    },
+    {
+     "from": "Log pane",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Log messages with target, level, file and line",
+     "cite": "src/app/renderer.rs:87",
+     "has": "frame.render_widget(logger_widget, rect)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press Ctrl-l"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "The log messages are shown"
+    }
+   ]
+  },
+  {
+   "name": "Log writing to a file",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "GPG TUI app",
+    "Log file",
+    "Key binding dispatcher",
+    "Application command runner"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "GPG TUI app",
+     "kind": "attiva",
+     "data": "--log-file, LOG_FILE or general.log_file",
+     "cite": "src/main.rs:47",
+     "has": "args.log_file"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Log file",
+     "kind": "scrive",
+     "data": "Log messages from the start of the program",
+     "cite": "src/main.rs:49",
+     "has": "tui_logger::set_log_file(file_options)"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Key binding dispatcher",
+     "kind": "chiama",
+     "data": "Key event",
+     "cite": "src/main.rs:79",
+     "has": "handler::handle_events("
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Log file",
+     "kind": "scrive",
+     "data": "Each executed command, at trace level",
+     "cite": "src/app/handler.rs:457",
+     "has": "running command"
+    },
+    {
+     "from": "Key binding dispatcher",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "The application command",
+     "cite": "src/app/handler.rs:461",
+     "has": "app.run_command(command)?"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Log file",
+     "kind": "scrive",
+     "data": "Command line of each gpg child process",
+     "cite": "src/app/launcher.rs:485",
+     "has": "running OS command"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Start gpg-tui with a log file"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Log file",
+     "what": "The log messages are in the file"
+    }
+   ]
+  },
+  {
+   "name": "Timed clearing of prompt messages",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "GPG TUI app",
+    "Application command runner",
+    "Command prompt"
+   ],
+   "arrows": [
+    {
+     "from": "GPG TUI app",
+     "to": "GPG TUI app",
+     "kind": "trasforma",
+     "data": "Tick of the event thread at each tick rate",
+     "cite": "src/term/event.rs:83",
+     "has": ".send(Event::Tick)"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Application command runner",
+     "kind": "chiama",
+     "data": "Tick",
+     "cite": "src/main.rs:85",
+     "has": "app.tick()"
+    },
+    {
+     "from": "Application command runner",
+     "to": "Command prompt",
+     "kind": "scrive",
+     "data": "Empty prompt when a message is older than 1750 ms and waits for no confirmation",
+     "cite": "src/app/launcher.rs:150",
+     "has": "self.prompt.clear()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GPG TUI app",
+     "kind": "orario",
+     "what": "Tick, every 250 ms by default"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command prompt",
+     "what": "The message disappears"
+    }
+   ]
+  },
+  {
+   "name": "Terminal restore and report after a panic",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "GPG TUI app",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "GPG TUI app",
+     "to": "GPG TUI app",
+     "kind": "trasforma",
+     "data": "Panic hook set with the interface",
+     "cite": "src/term/tui.rs:50",
+     "has": "panic::set_hook"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Raw mode and alternate screen off",
+     "cite": "src/term/tui.rs:51",
+     "has": "Self::reset()"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Panic report, then exit with code 1",
+     "cite": "src/term/tui.rs:55",
+     "has": ".create_panic_handler()(panic)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GPG TUI app",
+     "kind": "avvio di un processo",
+     "what": "The hook is set at the start and runs on a panic"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "The terminal is usable and shows the report"
+    }
+   ]
+  },
+  {
+   "name": "Weekly dependency vulnerability audit",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test automation",
+    "gpg-tui",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "kind": "attiva",
+     "data": "Weekly schedule",
+     "cite": ".github/workflows/audit.yml:5",
+     "has": "cron:"
+    },
+    {
+     "from": "gpg-tui",
+     "to": "Build and test automation",
+     "kind": "legge",
+     "data": "Locked dependencies",
+     "cite": ".github/workflows/audit.yml:17",
+     "has": "actions-rs/audit-check@v1"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "Audit result, with the token of the workflow",
+     "cite": ".github/workflows/audit.yml:17",
+     "has": "actions-rs/audit-check@v1"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Sunday at 00:00 UTC"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The audit result is on the repository"
+    }
+   ]
+  },
+  {
+   "name": "Signed GitHub release from a version tag",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "Build and test automation",
+    "GPG TUI app",
+    "Shell completion generator",
+    "Shell completion scripts",
+    "GnuPG local runtime",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push of the version tag",
+     "cite": "RELEASE.md:11",
+     "has": "git push --tags"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "kind": "attiva",
+     "data": "Tag v*.*.*",
+     "cite": ".github/workflows/cd.yml:6",
+     "has": "v*.*.*"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Release build for x86_64 Linux",
+     "cite": ".github/workflows/cd.yml:32",
+     "has": "cargo build --release --locked"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Shell completion generator",
+     "kind": "chiama",
+     "data": "Shell completions for the archive",
+     "cite": ".github/workflows/cd.yml:39",
+     "has": "--bin gpg-tui-completions"
+    },
+    {
+     "from": "Shell completion generator",
+     "to": "Shell completion scripts",
+     "kind": "scrive",
+     "data": "One script per shell from the clap definition",
+     "cite": "src/bin/completions.rs:14",
+     "has": "clap_complete::generate_to("
+    },
+    {
+     "from": "Shell completion scripts",
+     "to": "Build and test automation",
+     "kind": "legge",
+     "data": "Completions packed with the binary, the man pages and the documents",
+     "cite": ".github/workflows/cd.yml:43",
+     "has": "tar -czvf"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Detached signature of the archive with the release key",
+     "cite": ".github/workflows/cd.yml:52",
+     "has": "gpg --pinentry-mode=loopback"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "Archive, signature and SHA-512 file",
+     "cite": ".github/workflows/cd.yml:61",
+     "has": "softprops/action-gh-release@v3"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Push a tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The release holds the signed archive"
+    }
+   ]
+  },
+  {
+   "name": "Crate publication on crates.io",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "Build and test automation",
+    "crates.io"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push of the version tag",
+     "cite": "RELEASE.md:11",
+     "has": "git push --tags"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "kind": "attiva",
+     "data": "Job that waits for the GitHub release",
+     "cite": ".github/workflows/cd.yml:73",
+     "has": "needs: publish-github"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "crates.io",
+     "kind": "trasferisce",
+     "data": "Crate gpg-tui",
+     "cite": ".github/workflows/cd.yml:90",
+     "has": "cargo publish --locked"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Push a tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "crates.io",
+     "what": "The version is on crates.io"
+    }
+   ]
+  },
+  {
+   "name": "Container image publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test automation",
+    "Container image",
+    "Docker Hub",
+    "GPG TUI app",
+    "GitHub Container Registry"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "kind": "attiva",
+     "data": "Push to master, tag or weekly schedule",
+     "cite": ".github/workflows/docker.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Container image",
+     "kind": "chiama",
+     "data": "Image build",
+     "cite": ".github/workflows/docker.yml:70",
+     "has": "file: ./Dockerfile"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Container image",
+     "kind": "legge",
+     "data": "Rust builder image and Debian runtime image",
+     "cite": "Dockerfile:1",
+     "has": "FROM rust:1.87.0-slim-bullseye"
+    },
+    {
+     "from": "Container image",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Release build of the gpg-tui binary",
+     "cite": "Dockerfile:15",
+     "has": "cargo build --locked --release"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Docker Hub",
+     "kind": "trasferisce",
+     "data": "Image orhunp/gpg-tui, not on a pull request",
+     "cite": ".github/workflows/docker.yml:72",
+     "has": "push: ${{ github.event_name != 'pull_request' }}"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GitHub Container Registry",
+     "kind": "trasferisce",
+     "data": "Image gpg-tui/gpg-tui of the repository owner, not on a pull request",
+     "cite": ".github/workflows/docker.yml:72",
+     "has": "push: ${{ github.event_name != 'pull_request' }}"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Push to master or of a version tag"
+    },
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Sunday at 00:00 UTC"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Hub",
+     "what": "The image is on Docker Hub"
+    },
+    {
+     "node": "GitHub Container Registry",
+     "what": "The image is on the GitHub Container Registry"
+    }
+   ]
+  },
+  {
+   "name": "Container start on a mounted keyring",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Container image",
+    "GnuPG keyring",
+    "GPG TUI app",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Container image",
+     "kind": "attiva",
+     "data": "docker run with the GnuPG home as a volume",
+     "cite": "README.md:211",
+     "has": "docker run --rm -it"
+    },
+    {
+     "from": "GnuPG keyring",
+     "to": "Container image",
+     "kind": "legge",
+     "data": "Mounted GnuPG home",
+     "cite": "README.md:211",
+     "has": ".gnupg"
+    },
+    {
+     "from": "Container image",
+     "to": "GPG TUI app",
+     "kind": "attiva",
+     "data": "Entrypoint with --homedir",
+     "cite": "Dockerfile:31",
+     "has": "ENTRYPOINT"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "The interface",
+     "cite": "src/main.rs:76",
+     "has": "tui.draw(&mut app)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Run the published image"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "The keys of the mounted home are shown"
+    }
+   ]
+  },
+  {
+   "name": "Dependency update and automatic merge",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "gpg-tui",
+    "Dependabot",
+    "GitHub",
+    "Mergify"
+   ],
+   "arrows": [
+    {
+     "from": "gpg-tui",
+     "to": "Dependabot",
+     "kind": "legge",
+     "data": "Cargo and GitHub Actions versions",
+     "cite": ".github/dependabot.yml:4",
+     "has": "package-ecosystem: cargo"
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Pull requests, at most ten open per ecosystem",
+     "cite": ".github/dependabot.yml:8",
+     "has": "open-pull-requests-limit: 10"
+    },
+    {
+     "from": "GitHub",
+     "to": "Mergify",
+     "kind": "trasferisce",
+     "data": "Pull request whose author is Dependabot",
+     "cite": ".github/mergify.yml:4",
+     "has": "author=dependabot[bot]"
+    },
+    {
+     "from": "Mergify",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Squash merge",
+     "cite": ".github/mergify.yml:7",
+     "has": "method: squash"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Every day"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The update is merged"
     }
    ]
   }
@@ -333,7 +3920,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
@@ -357,8 +3944,16 @@
  ],
  "gaps": [
   {
-   "what": "Key modification, remote operations, and release signing",
-   "why": "This case represents local metadata browsing and the developer build/test lifecycle. It does not expand beyond that scope."
+   "what": "Which keyserver the send, receive and refresh operations reach",
+   "why": "The source passes no keyserver option to gpg (src/app/launcher.rs:451-483) and calls the extern export of GPGME (src/gpg/context.rs:225): the server is the one of the person's GnuPG configuration, outside the repository. Only a run with that configuration tells it."
+  },
+  {
+   "what": "Distribution packages of Arch, Alpine, Gentoo, Homebrew, FreeBSD and NetBSD",
+   "why": "README.md:138-269 documents their installation, but their recipes are in other repositories and no workflow here publishes to them; they are in commands.json as install commands and not as external systems."
+  },
+  {
+   "what": "Commands that only move or resize the view",
+   "why": "Scrolling, table size and margin, the minimize threshold, :out and the :get queries (src/app/launcher.rs:178, 525, 537, 586, 653, 699, 750) have no flow of their own: they change only what is drawn. They are among the commands and actions of graph.json."
   }
  ]
 }

@@ -16,14 +16,39 @@
         "cargo",
         "ratatui",
         "crossterm",
-        "gpgme"
+        "gpgme",
+        "clap",
+        "serde",
+        "arboard",
+        "tui-logger",
+        "ratatui-splash-screen",
+        "clap_complete",
+        "cargo-tarpaulin",
+        "docker"
       ],
       "runnable": true,
-      "description": "gpg-tui, a Ratatui terminal interface to list, inspect, import, export, sign and edit GnuPG keys through GPGME, with a second binary that generates shell completions.",
+      "description": "gpg-tui, a Ratatui terminal interface to list, inspect, import, export, sign, edit, send, receive, generate and delete GnuPG keys through GPGME and the gpg program, with a second binary that generates shell completions.",
       "category": "module",
       "kind": "app",
       "surfaces": [
         "tui"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.87.0",
+          "declared_in": "Cargo.toml:25"
+        },
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": ".github/workflows/ci.yml:30"
+        },
+        {
+          "tool": "rust",
+          "version": "1.87.0-slim-bullseye",
+          "declared_in": "Dockerfile:1"
+        }
       ]
     }
   ],
@@ -33,7 +58,15 @@
       "name": "GnuPG local runtime",
       "type": "servizio o API",
       "used_by": [
-        "src/gpg/context.rs:39"
+        "src/gpg/context.rs:39",
+        "src/gpg/config.rs:26",
+        "src/app/launcher.rs:450",
+        "prepare-test-env.sh:11",
+        "prepare-test-env.sh:16"
+      ],
+      "declared_in": [
+        "Cargo.toml:37",
+        "README.md:109"
       ]
     },
     {
@@ -41,7 +74,125 @@
       "registry": "github.actions",
       "type": "servizio o API",
       "used_by": [
-        ".github/workflows/ci.yml:1"
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/cd.yml:1",
+        ".github/workflows/docker.yml:1",
+        ".github/workflows/audit.yml:1"
+      ],
+      "declared_in": [
+        ".github/workflows/ci.yml:16",
+        ".github/workflows/cd.yml:11",
+        ".github/workflows/docker.yml:18",
+        ".github/workflows/audit.yml:10"
+      ]
+    },
+    {
+      "name": "OpenPGP keyserver",
+      "type": "servizio o API",
+      "declared_in": [
+        "prepare-test-env.sh:15"
+      ],
+      "used_by": [
+        "src/gpg/context.rs:225",
+        "src/app/launcher.rs:468",
+        "src/app/launcher.rs:482",
+        "prepare-test-env.sh:15"
+      ]
+    },
+    {
+      "name": "File explorer utility",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/args.rs:81"
+      ],
+      "used_by": [
+        "src/app/handler.rs:420",
+        "src/app/util.rs:13",
+        "src/app/util.rs:8"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cd.yml:61"
+      ],
+      "used_by": [
+        ".github/workflows/cd.yml:61",
+        ".github/workflows/audit.yml:17"
+      ]
+    },
+    {
+      "name": "crates.io",
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cd.yml:90"
+      ],
+      "used_by": [
+        ".github/workflows/cd.yml:90"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/docker.yml:28",
+        "Dockerfile:1",
+        "docker-compose.yml:4"
+      ],
+      "used_by": [
+        ".github/workflows/docker.yml:52",
+        ".github/workflows/docker.yml:67",
+        "Dockerfile:1",
+        "Dockerfile:18"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/docker.yml:29"
+      ],
+      "used_by": [
+        ".github/workflows/docker.yml:59",
+        ".github/workflows/docker.yml:67"
+      ]
+    },
+    {
+      "name": "Codecov",
+      "registry": "codecov",
+      "type": "servizio o API",
+      "declared_in": [
+        "codecov.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:75"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:4"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:4",
+        ".github/dependabot.yml:11"
+      ]
+    },
+    {
+      "name": "Mergify",
+      "registry": "mergify",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/mergify.yml:1"
+      ],
+      "used_by": [
+        ".github/mergify.yml:2"
       ]
     }
   ],
@@ -62,11 +213,640 @@
     "test": [
       {
         "module": "gpg-tui",
-        "at": "src/config.rs:274"
+        "at": "src/app/banner.rs:142",
+        "symbol": "src/app/banner.rs::test_app_banner"
       },
       {
         "module": "gpg-tui",
-        "at": "src/term/tui.rs:128"
+        "at": "src/app/command.rs:392",
+        "symbol": "src/app/command.rs::test_app_command"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/app/handler.rs:480",
+        "symbol": "src/app/handler.rs::test_app_handler",
+        "feature": "gpg-tests"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/app/keys.rs:304",
+        "symbol": "src/app/keys.rs::test_app_keys"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/app/launcher.rs:975",
+        "symbol": "src/app/launcher.rs::test_app_launcher"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/app/mode.rs:40",
+        "symbol": "src/app/mode.rs::test_app_mode"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/app/prompt.rs:214",
+        "symbol": "src/app/prompt.rs::test_app_prompt"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/app/renderer.rs:535",
+        "symbol": "src/app/renderer.rs::test_app_renderer",
+        "feature": "gpg-tests"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/app/selection.rs:48",
+        "symbol": "src/app/selection.rs::test_app_clipboard"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/app/state.rs:87",
+        "symbol": "src/app/state.rs::test_app_state"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/app/style.rs:227",
+        "symbol": "src/app/style.rs::test_app_style"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/app/tab.rs:44",
+        "symbol": "src/app/tab.rs::test_app_tab"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/args.rs:112",
+        "symbol": "src/args.rs::test_args"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/args.rs:116",
+        "symbol": "src/args.rs::test_tilde_expansion"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/config.rs:274",
+        "symbol": "src/config.rs::test_parse_config"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/config.rs:290",
+        "symbol": "src/config.rs::test_args_partial_config_general"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/config.rs:308",
+        "symbol": "src/config.rs::test_args_partial_config_gpg"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/config.rs:326",
+        "symbol": "src/config.rs::test_parse_key_bindings"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/gpg/config.rs:101",
+        "symbol": "src/gpg/config.rs::test_gpg_config"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/gpg/context.rs:267",
+        "symbol": "src/gpg/context.rs::test_gpg_context",
+        "feature": "gpg-tests"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/gpg/key.rs:320",
+        "symbol": "src/gpg/key.rs::test_gpg_key",
+        "feature": "gpg-tests"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/term/event.rs:118",
+        "symbol": "src/term/event.rs::test_term_event",
+        "feature": "tui-tests"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/term/tui.rs:128",
+        "symbol": "src/term/tui.rs::test_term_tui",
+        "feature": "tui-tests"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/widget/list.rs:64",
+        "symbol": "src/widget/list.rs::test_widget_list"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/widget/row.rs:182",
+        "symbol": "src/widget/row.rs::test_widget_row"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/widget/style.rs:74",
+        "symbol": "src/widget/style.rs::test_widget_style"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/widget/table.rs:172",
+        "symbol": "src/widget/table.rs::test_widget_table"
+      }
+    ],
+    "tui_screen": [
+      {
+        "module": "gpg-tui",
+        "name": "Keys table",
+        "at": "src/app/renderer.rs:386",
+        "rendered_by": "src/app/renderer.rs:56"
+      },
+      {
+        "module": "gpg-tui",
+        "name": "Command prompt",
+        "at": "src/app/renderer.rs:91",
+        "rendered_by": "src/app/renderer.rs:54"
+      },
+      {
+        "module": "gpg-tui",
+        "name": "Options menu",
+        "at": "src/app/renderer.rs:321",
+        "rendered_by": "src/app/renderer.rs:60"
+      },
+      {
+        "module": "gpg-tui",
+        "name": "Help screen",
+        "at": "src/app/renderer.rs:173",
+        "rendered_by": "src/app/renderer.rs:57"
+      },
+      {
+        "module": "gpg-tui",
+        "name": "Log pane",
+        "at": "src/app/renderer.rs:66",
+        "rendered_by": "src/app/renderer.rs:44"
+      },
+      {
+        "module": "gpg-tui",
+        "name": "Splash screen",
+        "at": "src/app/renderer.rs:32",
+        "rendered_by": "src/term/tui.rs:102"
+      }
+    ],
+    "event": [
+      {
+        "module": "gpg-tui",
+        "name": "Key press",
+        "at": "src/main.rs:79",
+        "handler": "src/app/handler.rs::handle_events"
+      },
+      {
+        "module": "gpg-tui",
+        "name": "Tick",
+        "at": "src/main.rs:85",
+        "handler": "src/app/launcher.rs::tick"
+      },
+      {
+        "module": "gpg-tui",
+        "name": "Mouse and resize, read and ignored",
+        "at": "src/main.rs:86"
+      }
+    ],
+    "action": [
+      {
+        "module": "gpg-tui",
+        "label": "?",
+        "what": "show help",
+        "at": "src/app/keys.rs:9",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "o,space,enter",
+        "what": "show options",
+        "at": "src/app/keys.rs:18",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "hjkl,arrows,pgkeys",
+        "what": "navigate",
+        "at": "src/app/keys.rs:26",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "n",
+        "what": "switch to normal mode",
+        "at": "src/app/keys.rs:36",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "v",
+        "what": "switch to visual mode",
+        "at": "src/app/keys.rs:44",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "c",
+        "what": "switch to copy mode",
+        "at": "src/app/keys.rs:52",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "p,C-v",
+        "what": "paste from clipboard",
+        "at": "src/app/keys.rs:64",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "x",
+        "what": "export key",
+        "at": "src/app/keys.rs:69",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "s",
+        "what": "sign key",
+        "at": "src/app/keys.rs:77",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "e",
+        "what": "edit key",
+        "at": "src/app/keys.rs:86",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "i",
+        "what": "import key(s)",
+        "at": "src/app/keys.rs:95",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "f",
+        "what": "receive key",
+        "at": "src/app/keys.rs:103",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "u",
+        "what": "send key",
+        "at": "src/app/keys.rs:112",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "g",
+        "what": "generate key",
+        "at": "src/app/keys.rs:120",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "d,backspace",
+        "what": "delete key",
+        "at": "src/app/keys.rs:129",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "C-r",
+        "what": "refresh keys",
+        "at": "src/app/keys.rs:137",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "a",
+        "what": "toggle armored output",
+        "at": "src/app/keys.rs:146",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "1,2,3",
+        "what": "set detail level",
+        "at": "src/app/keys.rs:155",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "t,tab",
+        "what": "toggle detail (all/selected)",
+        "at": "src/app/keys.rs:165",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "`",
+        "what": "toggle table margin",
+        "at": "src/app/keys.rs:170",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "m",
+        "what": "toggle table size",
+        "at": "src/app/keys.rs:175",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "C-s",
+        "what": "toggle style",
+        "at": "src/app/keys.rs:180",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "/",
+        "what": "search",
+        "at": "src/app/keys.rs:185",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": ":",
+        "what": "run command",
+        "at": "src/app/keys.rs:190",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "ctrl-l,f2",
+        "what": "show logs",
+        "at": "src/app/keys.rs:195",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "r,f5",
+        "what": "refresh application",
+        "at": "src/app/keys.rs:200",
+        "handler": "src/app/handler.rs::handle_key_event"
+      },
+      {
+        "module": "gpg-tui",
+        "label": "q,C-c/d,escape",
+        "what": "quit application",
+        "at": "src/app/keys.rs:205",
+        "handler": "src/app/handler.rs::handle_key_event"
+      }
+    ],
+    "command": [
+      {
+        "module": "gpg-tui",
+        "name": ":confirm",
+        "at": "src/app/command.rs:233",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":help, :h",
+        "at": "src/app/command.rs:238",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":style",
+        "at": "src/app/command.rs:239",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":output, :out",
+        "at": "src/app/command.rs:242",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":options, :opt",
+        "at": "src/app/command.rs:252",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":list, :ls",
+        "at": "src/app/command.rs:253",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":import, :receive",
+        "at": "src/app/command.rs:261",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":import-clipboard",
+        "at": "src/app/command.rs:269",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":export, :exp",
+        "at": "src/app/command.rs:270",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":delete, :del",
+        "at": "src/app/command.rs:291",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":send",
+        "at": "src/app/command.rs:302",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":edit",
+        "at": "src/app/command.rs:305",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":sign",
+        "at": "src/app/command.rs:308",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":generate, :gen",
+        "at": "src/app/command.rs:311",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":copy, :c",
+        "at": "src/app/command.rs:312",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":toggle, :t",
+        "at": "src/app/command.rs:321",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":scroll",
+        "at": "src/app/command.rs:330",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":set, :s",
+        "at": "src/app/command.rs:342",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":get, :g",
+        "at": "src/app/command.rs:346",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":mode, :m",
+        "at": "src/app/command.rs:349",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":normal, :n",
+        "at": "src/app/command.rs:365",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":visual, :v",
+        "at": "src/app/command.rs:366",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":paste, :p",
+        "at": "src/app/command.rs:367",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":input",
+        "at": "src/app/command.rs:368",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":search",
+        "at": "src/app/command.rs:369",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":next",
+        "at": "src/app/command.rs:370",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":previous, :prev",
+        "at": "src/app/command.rs:371",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":refresh, :r",
+        "at": "src/app/command.rs:372",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":quit, :q, :q!",
+        "at": "src/app/command.rs:379",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":logs, :l",
+        "at": "src/app/command.rs:380",
+        "handler": "src/app/launcher.rs::run_command"
+      },
+      {
+        "module": "gpg-tui",
+        "name": ":none",
+        "at": "src/app/command.rs:381",
+        "handler": "src/app/launcher.rs::run_command"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "gpg-tui",
+        "at": "src/term/event.rs:83",
+        "every": "--tick-rate, 250 ms by default",
+        "what": "tick that clears old prompt messages"
+      },
+      {
+        "module": "gpg-tui",
+        "at": ".github/workflows/ci.yml:11",
+        "every": "Sunday at 00:00 UTC",
+        "what": "CI checks and tests"
+      },
+      {
+        "module": "gpg-tui",
+        "at": ".github/workflows/audit.yml:5",
+        "every": "Sunday at 00:00 UTC",
+        "what": "dependency vulnerability audit"
+      },
+      {
+        "module": "gpg-tui",
+        "at": ".github/workflows/docker.yml:13",
+        "every": "Sunday at 00:00 UTC",
+        "what": "build and push of the container image"
+      },
+      {
+        "module": "gpg-tui",
+        "at": ".github/dependabot.yml:7",
+        "every": "day",
+        "what": "Dependabot check of the crates"
+      },
+      {
+        "module": "gpg-tui",
+        "at": ".github/dependabot.yml:14",
+        "every": "day",
+        "what": "Dependabot check of the GitHub Actions"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "gpg-tui",
+        "at": ".github/workflows/ci.yml:3",
+        "what": "formatting, compile check, lints, tests with coverage and link check, on a push or pull request on master and every week"
+      },
+      {
+        "module": "gpg-tui",
+        "at": ".github/workflows/cd.yml:3",
+        "what": "signed GitHub release, then crate publication, on a v*.*.* tag"
+      },
+      {
+        "module": "gpg-tui",
+        "at": ".github/workflows/docker.yml:3",
+        "what": "container image on a push to master, a v*.*.* tag, every week, and without the push of the image on a pull request"
+      },
+      {
+        "module": "gpg-tui",
+        "at": ".github/workflows/audit.yml:3",
+        "what": "dependency audit every week"
       }
     ]
   },
@@ -77,16 +857,229 @@
       "to": "GnuPG local runtime",
       "kind": "native binding",
       "operation": "Find local public key metadata"
+    },
+    {
+      "caller": "src/gpg/context.rs:95",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Get one public key"
+    },
+    {
+      "caller": "src/gpg/context.rs:96",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Get one secret key"
+    },
+    {
+      "caller": "src/gpg/context.rs:112",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Find local secret key metadata"
+    },
+    {
+      "caller": "src/gpg/context.rs:168",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Import a key file"
+    },
+    {
+      "caller": "src/gpg/context.rs:170",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Import key text of the clipboard"
+    },
+    {
+      "caller": "src/gpg/context.rs:188",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Export public or secret keys in memory"
+    },
+    {
+      "caller": "src/gpg/context.rs:225",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Send a public key to the default keyserver"
+    },
+    {
+      "caller": "src/gpg/context.rs:245",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Delete a public key"
+    },
+    {
+      "caller": "src/gpg/context.rs:249",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Delete a secret key"
+    },
+    {
+      "caller": "src/gpg/config.rs:28",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Set the GnuPG home of the engine"
+    },
+    {
+      "caller": "src/gpg/config.rs:32",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Read the default GnuPG home"
+    },
+    {
+      "caller": "src/gpg/config.rs:51",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Read the engine information"
+    },
+    {
+      "caller": "src/gpg/config.rs:92",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Check the GPGME version"
+    },
+    {
+      "caller": "src/app/launcher.rs:462",
+      "to": "GnuPG local runtime",
+      "kind": "child process",
+      "operation": "gpg --edit-key"
+    },
+    {
+      "caller": "src/app/launcher.rs:465",
+      "to": "GnuPG local runtime",
+      "kind": "child process",
+      "operation": "gpg --sign-key"
+    },
+    {
+      "caller": "src/app/launcher.rs:468",
+      "to": "GnuPG local runtime",
+      "kind": "child process",
+      "operation": "gpg --receive-keys"
+    },
+    {
+      "caller": "src/app/launcher.rs:479",
+      "to": "GnuPG local runtime",
+      "kind": "child process",
+      "operation": "gpg --export-secret-subkeys"
+    },
+    {
+      "caller": "src/app/launcher.rs:482",
+      "to": "GnuPG local runtime",
+      "kind": "child process",
+      "operation": "gpg --refresh-keys"
+    },
+    {
+      "caller": "src/app/launcher.rs:483",
+      "to": "GnuPG local runtime",
+      "kind": "child process",
+      "operation": "gpg --full-gen-key"
+    },
+    {
+      "caller": "src/app/util.rs:13",
+      "to": "File explorer utility",
+      "kind": "child process",
+      "operation": "Run the file explorer through sh -c and read the chosen paths"
+    },
+    {
+      "caller": "src/app/util.rs:8",
+      "to": "File explorer utility",
+      "kind": "child process",
+      "operation": "Run the file explorer through cmd /C on Windows"
+    },
+    {
+      "caller": "prepare-test-env.sh:11",
+      "to": "GnuPG local runtime",
+      "kind": "child process",
+      "operation": "gpg --quick-gen-key for the test key"
+    },
+    {
+      "caller": "prepare-test-env.sh:16",
+      "to": "GnuPG local runtime",
+      "kind": "child process",
+      "operation": "gpg --import of the downloaded public key"
+    },
+    {
+      "caller": "prepare-test-env.sh:15",
+      "to": "OpenPGP keyserver",
+      "kind": "HTTPS request",
+      "operation": "curl of the maintainer's public key from keyserver.ubuntu.com"
     }
   ],
   "stores": {
-    "config": {
+    "User configuration files": {
       "kind": "TOML",
       "declared_in": "src/config.rs:175",
       "reads": [
         "src/config.rs:192"
       ],
-      "writes": []
+      "writes": [],
+      "node_type": "filesystem"
+    },
+    "GnuPG keyring": {
+      "node_type": "filesystem",
+      "kind": "GnuPG home directory, handled by the GnuPG engine",
+      "declared_in": "src/gpg/config.rs:28",
+      "reads": [
+        "src/gpg/context.rs:95",
+        "src/gpg/context.rs:96",
+        "src/gpg/context.rs:109",
+        "src/gpg/context.rs:112",
+        "src/gpg/context.rs:188",
+        "src/app/launcher.rs:479"
+      ],
+      "writes": [
+        "src/gpg/context.rs:168",
+        "src/gpg/context.rs:170",
+        "src/gpg/context.rs:245",
+        "src/gpg/context.rs:249",
+        "src/app/launcher.rs:462",
+        "src/app/launcher.rs:465",
+        "src/app/launcher.rs:468",
+        "src/app/launcher.rs:482",
+        "src/app/launcher.rs:483"
+      ]
+    },
+    "Key files": {
+      "node_type": "filesystem",
+      "kind": "key files a person imports, and exports in the output directory, out under the GnuPG home by default",
+      "declared_in": "src/gpg/config.rs:35",
+      "reads": [
+        "src/gpg/context.rs:166"
+      ],
+      "writes": [
+        "src/gpg/context.rs:213",
+        "src/app/launcher.rs:478"
+      ]
+    },
+    "Log file": {
+      "node_type": "filesystem",
+      "kind": "optional log file of tui-logger",
+      "declared_in": "src/args.rs:88",
+      "reads": [],
+      "writes": [
+        "src/main.rs:49"
+      ]
+    },
+    "Test GnuPG home": {
+      "node_type": "filesystem",
+      "kind": "GnuPG home of the integration tests, gpg-tui under the cache directory",
+      "declared_in": "prepare-test-env.sh:5",
+      "reads": [
+        "src/gpg/context.rs:268",
+        "src/app/handler.rs:481",
+        "src/app/renderer.rs:536"
+      ],
+      "writes": [
+        "prepare-test-env.sh:11",
+        "prepare-test-env.sh:16"
+      ]
+    },
+    "Shell completion scripts": {
+      "node_type": "filesystem",
+      "kind": "completion scripts in OUT_DIR",
+      "declared_in": "src/bin/completions.rs:11",
+      "reads": [],
+      "writes": [
+        "src/bin/completions.rs:14"
+      ]
     }
   },
   "config": [
@@ -100,13 +1093,53 @@
     },
     {
       "name": "TOML configuration path override",
-      "at": "README.md:319"
+      "at": "src/args.rs:38"
+    },
+    {
+      "name": "Default configuration file",
+      "at": "config/gpg-tui.toml:1"
+    },
+    {
+      "name": "Places searched for the configuration file",
+      "at": "src/config.rs:177"
+    },
+    {
+      "name": "Settings of the [general] section",
+      "at": "src/config.rs:37"
+    },
+    {
+      "name": "Settings of the [gpg] section",
+      "at": "src/config.rs:152"
+    },
+    {
+      "name": "Custom key bindings",
+      "at": "src/config.rs:52"
+    },
+    {
+      "name": "Command-line options with their variables",
+      "at": "src/args.rs:27"
+    },
+    {
+      "name": "Log level RUST_LOG",
+      "at": "src/main.rs:24"
+    },
+    {
+      "name": "Minimum GPGME version",
+      "at": "src/lib.rs:12"
+    },
+    {
+      "name": "Coverage targets",
+      "at": "codecov.yml:1"
+    },
+    {
+      "name": "Changelog generation with git-cliff",
+      "at": "cliff.toml:3"
     }
   ],
   "gaps": [
     {
       "what": "No inbound application routes",
-      "why": "The terminal app calls local GPGME rather than serving an HTTP or network API."
+      "why": "The terminal app calls local GPGME rather than serving an HTTP or network API. A search of src for listeners, sockets and HTTP clients finds none: the events it handles are those of the terminal, read by src/term/event.rs:65."
     }
   ]
 }

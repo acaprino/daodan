@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "gpg-tui",
   "commit": "575dfc59b962a9965acff594637725a61bc9fd61",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -34,7 +34,8 @@
             "at": "README.md:110"
           }
         ]
-      }
+      },
+      "note": "It installs the crate of crates.io and not this checkout."
     },
     {
       "kind": "prepares",
@@ -48,7 +49,7 @@
       ],
       "declared_in": "README.md:280",
       "has": "cargo install --root",
-      "what": "Install the pinned source checkout into the local Cargo bin directory.",
+      "what": "Builds and installs the binaries of this checkout into the Cargo bin directory of the person.",
       "unit": "gpg-tui",
       "root": ".",
       "source": "project",
@@ -78,7 +79,7 @@
       ],
       "declared_in": ".github/workflows/ci.yml:66",
       "has": "./prepare-test-env.sh",
-      "what": "Prepare the dedicated GnuPG integration test fixtures.",
+      "what": "Creates the GnuPG home of the integration tests: generates a test key and imports a public key from keyserver.ubuntu.com.",
       "unit": "gpg-tui",
       "root": ".",
       "source": "ci",
@@ -97,12 +98,12 @@
         ],
         "services": [
           {
-            "name": "Public test-fixture service",
+            "name": "keyserver.ubuntu.com",
             "at": "prepare-test-env.sh:15"
           }
         ]
       },
-      "note": "The test preparation uses synthetic fixtures under the cache directory and imports a public test fixture."
+      "note": "It writes under $HOME/.cache/gpg-tui (prepare-test-env.sh:5). The passphrase of the test key is random and is not kept."
     },
     {
       "kind": "builds",
@@ -154,16 +155,12 @@
       "needs": {
         "tools": [
           {
-            "name": "Rust 1.87.0 or newer",
-            "at": "README.md:108"
+            "name": "Rust stable toolchain",
+            "at": ".github/workflows/ci.yml:30"
           },
           {
-            "name": "GnuPG, GPGME development libraries, and libgpg-error",
-            "at": "README.md:109"
-          },
-          {
-            "name": "Platform XCB development libraries",
-            "at": "README.md:110"
+            "name": "GPGME and XCB development libraries",
+            "at": ".github/workflows/ci.yml:24"
           }
         ]
       },
@@ -190,20 +187,12 @@
       "needs": {
         "tools": [
           {
-            "name": "Rust 1.87.0 or newer",
-            "at": "README.md:108"
+            "name": "Rust stable toolchain with the x86_64-unknown-linux-gnu target",
+            "at": ".github/workflows/cd.yml:28"
           },
           {
-            "name": "GnuPG, GPGME development libraries, and libgpg-error",
-            "at": "README.md:109"
-          },
-          {
-            "name": "Platform XCB development libraries",
-            "at": "README.md:110"
-          },
-          {
-            "name": "Rust x86_64-unknown-linux-gnu target",
-            "at": ".github/workflows/cd.yml:30"
+            "name": "GPGME and XCB development libraries",
+            "at": ".github/workflows/cd.yml:23"
           }
         ]
       }
@@ -264,7 +253,16 @@
           ],
           "declared_in": "README.md:221"
         }
-      ]
+      ],
+      "note": "The container holds no key: the keyring of the host needs a volume, as in README.md:211.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:214"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -285,15 +283,11 @@
       "needs": {
         "tools": [
           {
-            "name": "Rust 1.87.0 or newer",
-            "at": "README.md:108"
-          },
-          {
-            "name": "GnuPG, GPGME development libraries, and libgpg-error",
+            "name": "GnuPG and the GPGME library",
             "at": "README.md:109"
           },
           {
-            "name": "Platform XCB development libraries",
+            "name": "libxcb",
             "at": "README.md:110"
           }
         ]
@@ -321,7 +315,7 @@
       ],
       "declared_in": "CONTRIBUTING.md:31",
       "has": "cargo test",
-      "what": "Run the ordinary Cargo tests with default features.",
+      "what": "Runs the tests that need no feature: arguments, configuration, commands, widgets, and the application state on the GnuPG home of the person.",
       "unit": "gpg-tui",
       "root": ".",
       "source": "project",
@@ -377,6 +371,12 @@
             "name": "Platform XCB development libraries",
             "at": "README.md:110"
           }
+        ],
+        "services": [
+          {
+            "name": "GnuPG home prepared under the cache directory",
+            "at": "src/gpg/context.rs:270"
+          }
         ]
       },
       "before": [
@@ -388,7 +388,8 @@
           "declared_in": ".github/workflows/ci.yml:66"
         }
       ],
-      "scope": "integration"
+      "scope": "integration",
+      "note": "The test of src/term/tui.rs:133 calls tui.exit(), a method that Tui does not define at this commit, so the build with tui-tests is expected to fail. CI enables only gpg-tests."
     },
     {
       "kind": "tests",
@@ -413,16 +414,12 @@
       "needs": {
         "tools": [
           {
-            "name": "Rust 1.87.0 or newer",
-            "at": "README.md:108"
+            "name": "Rust stable toolchain",
+            "at": ".github/workflows/ci.yml:30"
           },
           {
-            "name": "GnuPG, GPGME development libraries, and libgpg-error",
-            "at": "README.md:109"
-          },
-          {
-            "name": "Platform XCB development libraries",
-            "at": "README.md:110"
+            "name": "GPGME and XCB development libraries",
+            "at": ".github/workflows/ci.yml:24"
           },
           {
             "name": "cargo-tarpaulin",
@@ -442,7 +439,7 @@
       "scope": "integration"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "argv": [
         "cargo",
         "run",
@@ -452,7 +449,7 @@
       ],
       "declared_in": ".github/workflows/cd.yml:39",
       "has": "cargo run --release --bin gpg-tui-completions",
-      "what": "Generate shell completion assets for release.",
+      "what": "Generates the shell completion scripts that go in the release archive.",
       "unit": "gpg-tui",
       "root": ".",
       "source": "ci",
@@ -476,6 +473,41 @@
       "needs": {
         "tools": [
           {
+            "name": "Rust stable toolchain with the x86_64-unknown-linux-gnu target",
+            "at": ".github/workflows/cd.yml:28"
+          },
+          {
+            "name": "GPGME and XCB development libraries",
+            "at": ".github/workflows/cd.yml:23"
+          }
+        ],
+        "env": [
+          {
+            "name": "OUT_DIR",
+            "at": "src/bin/completions.rs:11"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "surface": "tui",
+      "source": "convention",
+      "declared_in": "Cargo.toml:24",
+      "has": "default-run = \"gpg-tui\"",
+      "what": "Builds and runs the gpg-tui terminal interface from source (the crate's default binary).",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "interface": "GPG TUI app",
+      "needs": {
+        "tools": [
+          {
             "name": "Rust 1.87.0 or newer",
             "at": "README.md:108"
           },
@@ -495,34 +527,18 @@
       "unit": "gpg-tui",
       "root": ".",
       "argv": [
-        "cargo",
-        "run"
-      ],
-      "surface": "tui",
-      "source": "convention",
-      "declared_in": "Cargo.toml:24",
-      "has": "default-run = \"gpg-tui\"",
-      "what": "Builds and runs the gpg-tui terminal interface from source (the crate's default binary).",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "gpg-tui",
-      "root": ".",
-      "argv": [
         "./gpg-tui"
       ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:31",
       "has": "ENTRYPOINT",
-      "what": "Starts the GPG terminal interface in the container.",
+      "what": "Starts the terminal interface when the container starts, as the user gpg-user.",
       "in_daodan": "not measured",
       "surface": "tui",
       "interactive": true,
-      "port": null,
-      "interface": "GPG TUI app"
+      "interface": "GPG TUI app",
+      "note": "It runs inside the image in /app (Dockerfile:27). Arguments of docker run are passed to gpg-tui."
     },
     {
       "kind": "deploys",
@@ -539,8 +555,34 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd.yml:61",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Creates or updates the GitHub Release of the tag with the archive, its signature and its SHA-512 file.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/cd.yml:69"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:65"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gpg",
+            "--pinentry-mode=loopback",
+            "--passphrase-fd",
+            "0",
+            "--detach-sign"
+          ],
+          "declared_in": ".github/workflows/cd.yml:52"
+        }
+      ],
+      "note": "It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6)."
     },
     {
       "kind": "deploys",
@@ -558,8 +600,27 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd.yml:90",
       "has": "cargo publish",
-      "what": "Publish the Rust crate.",
-      "in_daodan": "not measured"
+      "what": "Publishes the gpg-tui crate on crates.io.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable toolchain",
+            "at": ".github/workflows/cd.yml:86"
+          },
+          {
+            "name": "GPGME and XCB development libraries",
+            "at": ".github/workflows/cd.yml:81"
+          }
+        ],
+        "env": [
+          {
+            "name": "CARGO_TOKEN",
+            "at": ".github/workflows/cd.yml:90"
+          }
+        ]
+      },
+      "note": "It runs on the push of a v*.*.* tag, after the job publish-github (.github/workflows/cd.yml:73), with --locked and the token as --token."
     },
     {
       "kind": "deploys",
@@ -576,8 +637,1112 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker.yml:67",
       "has": "docker/build-push-action@v7",
-      "what": "Build and push the container image when the workflow enables publishing.",
+      "what": "Builds the image and pushes it to Docker Hub as orhunp/gpg-tui and to ghcr.io as gpg-tui/gpg-tui of the repository owner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_TOKEN",
+            "at": ".github/workflows/docker.yml:55"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker.yml:63"
+          }
+        ]
+      },
+      "note": "It runs on a push to master, on a v*.*.* tag and every week. On a pull request it only builds the image (.github/workflows/docker.yml:72). The logins are at lines 52 and 59."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "--allow-unauthenticated",
+        "libgpgme-dev",
+        "libxcb-shape0-dev",
+        "libxcb-xfixes0-dev",
+        "libxkbcommon-dev"
+      ],
+      "declared_in": ".github/workflows/ci.yml:24",
+      "has": "sudo apt-get install -y",
+      "what": "Installs the native libraries for the build and the tests of the CI.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/ci.yml:23"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "--allow-unauthenticated",
+        "libgpgme-dev",
+        "libxcb-shape0-dev",
+        "libxcb-xfixes0-dev",
+        "libxkbcommon-dev"
+      ],
+      "declared_in": ".github/workflows/cd.yml:23",
+      "has": "sudo apt-get install -y",
+      "what": "Installs the native libraries for the release build.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/cd.yml:22"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "--allow-unauthenticated",
+        "libgpgme-dev",
+        "libxcb-shape0-dev",
+        "libxcb-xfixes0-dev",
+        "libxkbcommon-dev"
+      ],
+      "declared_in": ".github/workflows/cd.yml:81",
+      "has": "sudo apt-get install -y",
+      "what": "Installs the native libraries for the crate publication.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/cd.yml:80"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "pacman",
+        "-S",
+        "gpgme",
+        "libx11"
+      ],
+      "declared_in": "README.md:116",
+      "has": "pacman -S gpgme libx11",
+      "what": "Installs the native libraries on Arch Linux.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "apt-get",
+        "install",
+        "libgpgme-dev",
+        "libx11-dev",
+        "libxcb-shape0-dev",
+        "libxcb-xfixes0-dev",
+        "libxkbcommon-dev"
+      ],
+      "declared_in": "README.md:117",
+      "has": "apt-get install libgpgme-dev libx11-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev",
+      "what": "Installs the native libraries on Debian and Ubuntu.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "dnf",
+        "install",
+        "gpgme-devel",
+        "libX11-devel"
+      ],
+      "declared_in": "README.md:118",
+      "has": "dnf install gpgme-devel libX11-devel",
+      "what": "Installs the native libraries on Fedora.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "xbps-install",
+        "-S",
+        "gpgme-devel",
+        "libxcb-devel",
+        "libgpg-error-devel",
+        "gnupg"
+      ],
+      "declared_in": "README.md:119",
+      "has": "xbps-install -S gpgme-devel libxcb-devel libgpg-error-devel gnupg",
+      "what": "Installs the native libraries on Void Linux.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "argv": [],
+      "declared_in": ".github/workflows/ci.yml:69",
+      "has": "taiki-e/install-action@cargo-tarpaulin",
+      "what": "Installs cargo-tarpaulin for the coverage run.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "taiki-e/install-action@cargo-tarpaulin",
+        "job": "build",
+        "step": 9
+      }
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "pacman",
+        "-S",
+        "gpg-tui"
+      ],
+      "declared_in": "README.md:145",
+      "has": "pacman -S gpg-tui",
+      "what": "Installs the package of the Arch Linux extra repository.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It installs a published package and not this checkout."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "paru",
+        "-S",
+        "gpg-tui-git"
+      ],
+      "declared_in": "README.md:153",
+      "has": "paru -S gpg-tui-git",
+      "what": "Installs the AUR package with an AUR helper.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It installs a published package and not this checkout."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "makepkg",
+        "-si"
+      ],
+      "declared_in": "README.md:163",
+      "has": "makepkg -si",
+      "what": "Builds and installs the AUR package.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It runs in the clone of the AUR repository gpg-tui-git and not in this checkout (README.md:160)."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "apk",
+        "add",
+        "gpg-tui"
+      ],
+      "declared_in": "README.md:171",
+      "has": "apk add gpg-tui",
+      "what": "Installs the package of Alpine Edge.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It installs a published package and not this checkout."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "emerge",
+        "app-crypt/gpg-tui::dm9pZCAq"
+      ],
+      "declared_in": "README.md:181",
+      "has": "emerge app-crypt/gpg-tui::dm9pZCAq",
+      "what": "Installs the package of the Gentoo overlay dm9pZCAq.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It installs a published package and not this checkout.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "eselect",
+            "repository",
+            "enable",
+            "dm9pZCAq"
+          ],
+          "declared_in": "README.md:179"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "emerge",
+            "--sync",
+            "dm9pZCAq"
+          ],
+          "declared_in": "README.md:180"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "brew",
+        "install",
+        "gpg-tui"
+      ],
+      "declared_in": "README.md:189",
+      "has": "brew install gpg-tui",
+      "what": "Installs the Homebrew package.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It installs a published package and not this checkout."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "brew",
+        "upgrade",
+        "gpg-tui"
+      ],
+      "declared_in": "README.md:195",
+      "has": "brew upgrade gpg-tui",
+      "what": "Updates the Homebrew package.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It installs a published package and not this checkout."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "docker",
+        "pull",
+        "orhunp/gpg-tui:[tag]"
+      ],
+      "declared_in": "README.md:205",
+      "has": "docker pull orhunp/gpg-tui:[tag]",
+      "what": "Pulls the published image of a tag from Docker Hub.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "[tag] stands for a tag of the image."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "declared_in": "README.md:236",
+      "has": "make install",
+      "what": "Builds and installs the FreeBSD port.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It runs in /usr/ports/security/gpg-tui of FreeBSD and not in this checkout (README.md:235)."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "portmaster",
+        "security/gpg-tui"
+      ],
+      "declared_in": "README.md:241",
+      "has": "portmaster security/gpg-tui",
+      "what": "Builds and installs the FreeBSD port with portmaster.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It installs a published package and not this checkout."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "pkg",
+        "install",
+        "gpg-tui"
+      ],
+      "declared_in": "README.md:251",
+      "has": "pkg install gpg-tui",
+      "what": "Installs the FreeBSD package.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It installs a published package and not this checkout.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkg",
+            "update"
+          ],
+          "declared_in": "README.md:248"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "pkgin",
+        "install",
+        "gpg-tui"
+      ],
+      "declared_in": "README.md:261",
+      "has": "pkgin install gpg-tui",
+      "what": "Installs the NetBSD package.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It installs a published package and not this checkout."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "declared_in": "README.md:268",
+      "has": "make install",
+      "what": "Builds and installs the pkgsrc package on NetBSD.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It runs in /usr/pkgsrc/security/gpg-tui and not in this checkout (README.md:267)."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "--allow-unauthenticated",
+        "pkg-config",
+        "python3",
+        "libgpgme-dev",
+        "libxcb-shape0-dev",
+        "libxcb-xfixes0-dev",
+        "libxkbcommon-dev"
+      ],
+      "declared_in": "Dockerfile:3",
+      "has": "apt-get install -y",
+      "what": "Installs the native libraries for the build inside the builder image.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update"
+          ],
+          "declared_in": "Dockerfile:2"
+        }
+      ],
+      "note": "It runs while the image is built, in the stage builder (Dockerfile:1)."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "--allow-unauthenticated",
+        "libgpgme-dev",
+        "libxcb-shape0-dev",
+        "libxcb-xfixes0-dev",
+        "libxkbcommon-dev"
+      ],
+      "declared_in": "Dockerfile:20",
+      "has": "apt-get install -y",
+      "what": "Installs GPGME and the XCB libraries inside the runtime image.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update"
+          ],
+          "declared_in": "Dockerfile:19"
+        }
+      ],
+      "note": "It runs while the image is built, in the stage runner (Dockerfile:18)."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--verbose",
+        "--bin",
+        "gpg-tui"
+      ],
+      "declared_in": "Dockerfile:12",
+      "has": "cargo build --release --verbose --bin gpg-tui",
+      "what": "Compiles the dependencies with a placeholder main.rs into a cached image layer.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "It runs inside the builder image in /src (Dockerfile:8)."
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "build",
+        "--locked",
+        "--release",
+        "--verbose",
+        "--bin",
+        "gpg-tui"
+      ],
+      "declared_in": "Dockerfile:15",
+      "has": "cargo build --locked --release --verbose --bin gpg-tui",
+      "what": "Builds the binary that the image contains.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.87.0 image on Debian bullseye",
+            "at": "Dockerfile:1"
+          },
+          {
+            "name": "GPGME and XCB development libraries",
+            "at": "Dockerfile:3"
+          }
+        ]
+      },
+      "note": "It runs inside the builder image in /src (Dockerfile:8)."
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "docker",
+        "compose",
+        "build",
+        "app"
+      ],
+      "declared_in": "docker-compose.yml:5",
+      "has": "build: .",
+      "what": "Builds the image of the service app from the Dockerfile and tags it orhunp/gpg-tui.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "convention",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "docker-compose.yml:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "IMAGE_TAG",
+            "at": "docker-compose.yml:4"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "declared_in": "RELEASE.md:6",
+      "has": "cargo build",
+      "what": "Builds the project after a version bump, to update Cargo.lock.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.87.0 or newer",
+            "at": "README.md:108"
+          },
+          {
+            "name": "GnuPG, GPGME development libraries, and libgpg-error",
+            "at": "README.md:109"
+          },
+          {
+            "name": "Platform XCB development libraries",
+            "at": "README.md:110"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "gpg-tui-completions"
+      ],
+      "declared_in": "src/bin/completions.rs:6",
+      "has": "cargo run --bin gpg-tui-completions",
+      "what": "Generates the shell completion scripts in the directory of OUT_DIR.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.87.0 or newer",
+            "at": "README.md:108"
+          },
+          {
+            "name": "GnuPG, GPGME development libraries, and libgpg-error",
+            "at": "README.md:109"
+          },
+          {
+            "name": "Platform XCB development libraries",
+            "at": "README.md:110"
+          }
+        ],
+        "env": [
+          {
+            "name": "OUT_DIR",
+            "at": "src/bin/completions.rs:11"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "tar",
+        "-czvf",
+        "gpg-tui-${{env.RELEASE_VERSION}}-${{matrix.TARGET}}.tar.gz",
+        "gpg-tui-${{env.RELEASE_VERSION}}/"
+      ],
+      "declared_in": ".github/workflows/cd.yml:43",
+      "has": "tar -czvf gpg-tui-",
+      "what": "Packs the binary, the man pages, the completions and the documents into the release archive.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:43"
+          }
+        ]
+      },
+      "note": "The files are gathered at lines 35-40. The next command writes the SHA-512 file (line 45).",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "--target",
+            "x86_64-unknown-linux-gnu"
+          ],
+          "declared_in": ".github/workflows/cd.yml:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "run",
+            "--release",
+            "--bin",
+            "gpg-tui-completions"
+          ],
+          "declared_in": ".github/workflows/cd.yml:39"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-v",
+        "$HOME/.gnupg:/app/.gnupg",
+        "--user",
+        "1000:1000",
+        "orhunp/gpg-tui",
+        "--homedir",
+        "/app/.gnupg"
+      ],
+      "declared_in": "README.md:211",
+      "has": "docker run --rm -it",
+      "what": "Starts the published image on the keyring of the host.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:198"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "docker",
+        "compose",
+        "run",
+        "--rm",
+        "app"
+      ],
+      "declared_in": "docker-compose.yml:3",
+      "has": "app:",
+      "what": "Starts the service app with an interactive terminal.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "convention",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "docker-compose.yml:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "IMAGE_TAG",
+            "at": "docker-compose.yml:4"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app",
+      "note": "The service declares neither tty nor stdin_open, so docker compose up gives the interface no terminal. No volume mounts a keyring."
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "gpg-tui",
+        "--select",
+        "<option>"
+      ],
+      "declared_in": "README.md:574",
+      "has": "gpg-tui --select <option>",
+      "what": "Starts the interface in selection mode: the chosen value is printed on standard output.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "GnuPG and the GPGME library",
+            "at": "README.md:109"
+          },
+          {
+            "name": "libxcb",
+            "at": "README.md:110"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "gpg-tui",
+        "--file-explorer",
+        "fzf --color dark"
+      ],
+      "declared_in": "README.md:618",
+      "has": "gpg-tui --file-explorer \"fzf --color dark\"",
+      "what": "Starts the interface with another file picker for the import.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "GnuPG and the GPGME library",
+            "at": "README.md:109"
+          },
+          {
+            "name": "fzf",
+            "at": "README.md:618"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "gpg-tui",
+        "--log-file",
+        "gpg-tui.log"
+      ],
+      "declared_in": "README.md:661",
+      "has": "gpg-tui --log-file gpg-tui.log",
+      "what": "Starts the interface and writes the log messages to a file.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "GnuPG and the GPGME library",
+            "at": "README.md:109"
+          },
+          {
+            "name": "libxcb",
+            "at": "README.md:110"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "gpg-tui"
+      ],
+      "declared_in": "README.md:667",
+      "has": "RUST_LOG=debug gpg-tui",
+      "what": "Starts the interface with the log level debug.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "GnuPG and the GPGME library",
+            "at": "README.md:109"
+          },
+          {
+            "name": "libxcb",
+            "at": "README.md:110"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUST_LOG",
+            "at": "src/main.rs:24"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app",
+      "env": {
+        "RUST_LOG": "debug"
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "gpg-tui",
+        "--style",
+        "colored"
+      ],
+      "declared_in": "README.md:782",
+      "has": "gpg-tui --style colored",
+      "what": "Starts the interface with the colored style.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "GnuPG and the GPGME library",
+            "at": "README.md:109"
+          },
+          {
+            "name": "libxcb",
+            "at": "README.md:110"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "gpg-tui",
+        "--style",
+        "colored",
+        "--color",
+        "507030"
+      ],
+      "declared_in": "README.md:790",
+      "has": "gpg-tui --style colored --color 507030",
+      "what": "Starts the interface with the colored style and another accent color.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "GnuPG and the GPGME library",
+            "at": "README.md:109"
+          },
+          {
+            "name": "libxcb",
+            "at": "README.md:110"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "gpg-tui",
+        "--style",
+        "plain"
+      ],
+      "declared_in": "README.md:798",
+      "has": "gpg-tui --style plain",
+      "what": "Starts the interface without colors.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "GnuPG and the GPGME library",
+            "at": "README.md:109"
+          },
+          {
+            "name": "libxcb",
+            "at": "README.md:110"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "gpg-tui",
+        "--splash"
+      ],
+      "declared_in": "README.md:808",
+      "has": "gpg-tui --splash",
+      "what": "Starts the interface with the splash screen.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "GnuPG and the GPGME library",
+            "at": "README.md:109"
+          },
+          {
+            "name": "libxcb",
+            "at": "README.md:110"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "gpg-tui",
+        "--splash",
+        "--style",
+        "colored"
+      ],
+      "declared_in": "README.md:816",
+      "has": "gpg-tui --splash --style colored",
+      "what": "Starts the interface with the splash screen in colors.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "GnuPG and the GPGME library",
+            "at": "README.md:109"
+          },
+          {
+            "name": "libxcb",
+            "at": "README.md:110"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "GPG TUI app"
+    },
+    {
+      "kind": "deploys",
+      "argv": [
+        "git",
+        "push",
+        "--tags"
+      ],
+      "declared_in": "RELEASE.md:11",
+      "has": "git push --tags",
+      "what": "Pushes the version tag, which starts the release and the image workflows.",
+      "unit": "gpg-tui",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "-s",
+            "-a",
+            "v[X.Y.Z]"
+          ],
+          "declared_in": "RELEASE.md:10"
+        }
+      ],
+      "note": "v[X.Y.Z] stands for the version. The workflows start on v*.*.* tags (.github/workflows/cd.yml:6, .github/workflows/docker.yml:8)."
     }
   ],
   "environment": [
@@ -595,7 +1760,8 @@
       "used_for": [
         "starts"
       ],
-      "what": "Optional path to the user TOML configuration."
+      "what": "Optional path to the user TOML configuration.",
+      "set_in": []
     },
     {
       "name": "RUST_LOG",
@@ -609,10 +1775,16 @@
         "gpg-tui"
       ],
       "used_for": [
-        "starts",
-        "debug"
+        "starts"
       ],
-      "what": "Optional log level, defaulting to Trace."
+      "what": "Optional log level of the program, Trace when unset; a word that is no level stops the program.",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:667",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "OUT_DIR",
@@ -626,16 +1798,24 @@
         "gpg-tui"
       ],
       "used_for": [
-        "prepares"
+        "builds"
       ],
-      "what": "Required for the shell-completion generator only. CI sets the output directory explicitly."
+      "what": "Required for the shell-completion generator only. CI sets the output directory explicitly.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:39",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "GNUPGHOME",
       "secret": false,
       "required": false,
       "read_in": [
-        "src/args.rs:46"
+        "src/args.rs:46",
+        "prepare-test-env.sh:11"
       ],
       "default_in": null,
       "units": [
@@ -643,35 +1823,69 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "prepares"
       ],
-      "what": "Overrides the GnuPG home directory. Integration fixture preparation uses a separate directory."
+      "what": "GnuPG home directory, the same as --homedir; the default of the engine when unset. The integration tests set it to their own directory.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "prepare-test-env.sh:10",
+          "how": "reference"
+        }
+      ]
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
       "required": false,
-      "units": [],
-      "read_in": ".github/workflows/cd.yml:69",
+      "units": [
+        "gpg-tui"
+      ],
+      "read_in": [
+        ".github/workflows/cd.yml:69",
+        ".github/workflows/docker.yml:63",
+        ".github/workflows/audit.yml:19",
+        ".github/workflows/ci.yml:95"
+      ],
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/cd.yml:69",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:63",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/audit.yml:19",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:95",
+          "how": "secret"
         }
       ],
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Token GitHub gives to each workflow run: it uploads the release, logs in to ghcr.io, reports the audit and checks the links."
     },
     {
       "name": "CARGO_TOKEN",
       "secret": true,
       "required": false,
-      "units": [],
-      "read_in": ".github/workflows/cd.yml:90",
+      "units": [
+        "gpg-tui"
+      ],
+      "read_in": [
+        ".github/workflows/cd.yml:90"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -683,7 +1897,583 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "API token of crates.io, passed to cargo publish."
+    },
+    {
+      "name": "OUTDIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/args.rs:55"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Directory of the exported keys, the same as --outdir; out under the GnuPG home when unset."
+    },
+    {
+      "name": "OUTFILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/args.rs:64"
+      ],
+      "default_in": "src/args.rs:63",
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Template of the name of an exported file, the same as --outfile."
+    },
+    {
+      "name": "DEFAULT_KEY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/args.rs:69"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "ID of the key that signs, the same as --default-key. It is an identifier and not a credential."
+    },
+    {
+      "name": "TICK_RATE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/args.rs:72"
+      ],
+      "default_in": "src/args.rs:72",
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Milliseconds between two ticks of the interface, the same as --tick-rate."
+    },
+    {
+      "name": "COLOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/args.rs:75"
+      ],
+      "default_in": "src/args.rs:75",
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Accent color, the same as --color."
+    },
+    {
+      "name": "STYLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/args.rs:78"
+      ],
+      "default_in": "src/args.rs:78",
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Style plain or colored, the same as --style."
+    },
+    {
+      "name": "FILE_EXPLORER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/args.rs:81"
+      ],
+      "default_in": "src/args.rs:81",
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Command that picks the files to import, the same as --file-explorer."
+    },
+    {
+      "name": "DETAIL_LEVEL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/args.rs:84"
+      ],
+      "default_in": "src/args.rs:84",
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Detail level of the keys: minimum, standard or full, the same as --detail-level."
+    },
+    {
+      "name": "LOG_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/args.rs:87"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "File that receives the log messages, the same as --log-file."
+    },
+    {
+      "name": "SELECT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/args.rs:90"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Selection mode and value to print, the same as --select."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/config.rs:174"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Base directory of the configuration file on Linux, read by dirs-next; $HOME/.config when unset (README.md:329)."
+    },
+    {
+      "name": "XDG_CACHE_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/gpg/context.rs:270",
+        "src/app/handler.rs:483",
+        "src/app/renderer.rs:538"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [],
+      "what": "Base directory of the test GnuPG home, read by dirs-next. prepare-test-env.sh always writes under $HOME/.cache, so another value separates the tests from their keys."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "prepare-test-env.sh:5",
+        "src/args.rs:102"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Home directory: place of the test GnuPG home and value of a leading tilde in the path options."
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "README.md:801"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Disables the colors. No file of src reads it: the documentation names it, and the terminal library has to honour it."
+    },
+    {
+      "name": "IMAGE_TAG",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "docker-compose.yml:4"
+      ],
+      "default_in": "docker-compose.yml:4",
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Tag of the image orhunp/gpg-tui of the Compose service, latest when unset."
+    },
+    {
+      "name": "RELEASE_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd.yml:40",
+        ".github/workflows/cd.yml:43",
+        ".github/workflows/cd.yml:65"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:19",
+          "how": "reference"
+        }
+      ],
+      "what": "Version in the names of the release files, cut from the tag."
+    },
+    {
+      "name": "image",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd.yml:56"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:58",
+          "how": "literal"
+        }
+      ],
+      "what": "HTML of the logo at the top of the release note."
+    },
+    {
+      "name": "text",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd.yml:56"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:59",
+          "how": "literal"
+        }
+      ],
+      "what": "Text of the release note, a link to the changelog."
+    },
+    {
+      "name": "GPG_RELEASE_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd.yml:49"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:49",
+          "how": "secret"
+        }
+      ],
+      "what": "Private key, in base64, that signs the release archive. Only the release workflow of the owner needs it."
+    },
+    {
+      "name": "GPG_PASSPHRASE",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd.yml:50",
+        ".github/workflows/cd.yml:52"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:52",
+          "how": "secret"
+        }
+      ],
+      "what": "Passphrase of the release key, for its import and for the signature."
+    },
+    {
+      "name": "DOCKER_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/docker.yml:55"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:55",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the Docker Hub account orhunp, for the image push."
+    },
+    {
+      "name": "CODECOV_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/ci.yml:82"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:82",
+          "how": "secret"
+        }
+      ],
+      "what": "Upload token of Codecov. The step fails the job when the upload fails."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd.yml:19"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [],
+      "what": "Reference of the pushed tag, given by GitHub Actions; the version of the release is cut from it."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd.yml:19"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [],
+      "what": "File of GitHub Actions that passes RELEASE_VERSION to the next steps."
+    },
+    {
+      "name": "CARGO_PKG_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/app/banner.rs:5",
+        "src/bin/completions.rs:17",
+        "src/config.rs:175",
+        "src/config.rs:178",
+        "src/config.rs:179",
+        "src/config.rs:277",
+        "src/gpg/context.rs:272",
+        "src/app/handler.rs:485",
+        "src/app/renderer.rs:540"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "set_in": [],
+      "what": "Crate name, set by Cargo while it compiles: names of the banner, of the configuration file, of the completion scripts and of the test GnuPG home."
+    },
+    {
+      "name": "CARGO_PKG_DESCRIPTION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/app/banner.rs:130"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Description of the crate, set by Cargo while it compiles, for the banner of the help screen."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/app/banner.rs:131"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Version of the crate, set by Cargo while it compiles, for the banner of the help screen."
+    },
+    {
+      "name": "CARGO_PKG_AUTHORS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/app/banner.rs:132"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Authors of the crate, set by Cargo while it compiles, for the banner of the help screen."
+    },
+    {
+      "name": "CARGO_PKG_HOMEPAGE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/app/banner.rs:133"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Homepage of the crate, set by Cargo while it compiles, for the banner of the help screen."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/config.rs:275"
+      ],
+      "default_in": null,
+      "units": [
+        "gpg-tui"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [],
+      "what": "Folder of Cargo.toml, set by Cargo while it compiles: the configuration test reads config/gpg-tui.toml from it."
     }
   ],
   "logins": [],
@@ -692,19 +2482,25 @@
       "class": "no_debug",
       "unit": "gpg-tui",
       "what": "No debugger launcher is declared.",
-      "why": "The checkout documents Cargo build and tests and offers configurable logging."
+      "why": "The tree has no .vscode, .run, .idea or other launch profile, and no script or document names gdb, lldb or a debug port. The dev profile of Cargo.toml:78 keeps the debug information, and the log pane and RUST_LOG are the documented way to look inside."
     },
     {
       "class": "other_kind",
       "unit": "gpg-tui",
-      "what": "Release signing.",
-      "why": "Signing an artifact is separate from uploading it."
+      "what": "Formatting, lints, link check, dependency audit, coverage upload, release signing, changelog generation and demo recording.",
+      "why": "They are declared and have no kind here: cargo fmt (ci.yml:47, CONTRIBUTING.md:39), cargo clippy (ci.yml:59, CONTRIBUTING.md:40), lychee (ci.yml:91), cargo-audit (audit.yml:17), Codecov (ci.yml:75), gpg import and signature with sha512sum (cd.yml:45-54), git-cliff with the configuration cliff.toml and no declared command, demo/rec.sh for the GIF files (demo/README.md:3)."
     },
     {
       "class": "no_login",
       "unit": "gpg-tui",
-      "what": "No independent application account is required for the local TUI.",
-      "why": "The terminal calls the installed GnuPG engine for local metadata."
+      "what": "The program has no account and no login of its own.",
+      "why": "It works on the keyring of the operating system user. A passphrase is asked by GnuPG through its pinentry (src/gpg/context.rs:45), outside this code."
+    },
+    {
+      "class": "not_established",
+      "unit": "gpg-tui",
+      "what": "Whether the documented command with both test features still builds.",
+      "why": "src/term/tui.rs:133 calls tui.exit(), and a search of src finds no method of that name for Tui; no workflow enables tui-tests. Only a run can confirm the failure."
     }
   ]
 }
