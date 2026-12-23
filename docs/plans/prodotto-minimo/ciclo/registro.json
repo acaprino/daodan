@@ -2252,6 +2252,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Su QBit passano la build e i 360 test scelti. Il server risponde HTTP 404. La seconda connessione a Modal ritrova il processo originario."
+    },
+    {
+     "giro": 96,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Il confronto della scelta di avvio distingue il tipo di interfaccia dichiarato da quello predefinito dal motore. Nei riferimenti manca in 627 avvii di 119 progetti."
     }
    ]
   },
@@ -2306,7 +2312,8 @@
     "daodan/core/preparation/node.py",
     "daodan/core/dynamic/runner.py",
     "tests/test_codebase_map_dynamic_app.py",
-    "docs/reference/build-tools/families/node.md"
+    "docs/reference/build-tools/families/node.md",
+    "tests/test_module_runtime_report.py"
    ],
    "madre": null,
    "storia": [
@@ -2333,6 +2340,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "I passi selezionati della CI usano gli strumenti della cartella preparata per l’avvio. Kiri conferma Node e pnpm diversi su due moduli. Le impostazioni esplicite e le altre cartelle restano invariate."
+    },
+    {
+     "giro": 96,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Definita la prova con e senza una singola dipendenza opzionale di uv per Paperless e Mealie. Il gruppo deve appartenere all’ambiente selezionato."
     }
    ]
   },
@@ -7375,6 +7388,18 @@
    "eseguite": [
     "D07.2",
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 96,
+   "data": "2026-12-23",
+   "testa": "5ad1787242fc0ce8b70be0cf5a4f7fde1a10300d",
+   "eseguite": [
+    "D07.2",
+    "D07.5"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -155,6 +155,69 @@ def test_isolated_launch_replaces_the_default_without_adding_tests(tmp_path, mon
     assert len(observed) == 3
 
 
+def test_missing_surface_uses_only_the_runners_default(tmp_path, monkeypatch):
+    from daodan.core.dynamic import app
+
+    folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
+    monkeypatch.syspath_prepend(str(folder))
+    launch = runpy.run_path(str(folder / "selected_command.py"))["launch"]
+    start = {"kind": "starts", "root": ".", "argv": ["python", "shop.py"], "declared_in": "docs.md:8"}
+    result = launch(tmp_path, tmp_path / "out", {}, start, False)
+    assert result["matched"] == 1 and result["fallback_surface"] == "web" and "surface" not in start
+    original = app.plan
+
+    def changed(*args, **kwargs):
+        plan = original(*args, **kwargs)
+        plan["apps"][0]["surface"] = "desktop"
+        return plan
+
+    monkeypatch.setattr(app, "plan", changed)
+    monkeypatch.setattr(app, "observe", lambda *args: pytest.fail("wrong surface"))
+    for reference in (start, {**start, "surface": "web"}):
+        assert launch(tmp_path, tmp_path / "out", {}, reference, True)["matched"] == 0
+
+
+def test_an_optional_uv_installation_belongs_to_the_selected_environment(tmp_path, monkeypatch):
+    from daodan.core.dynamic import app
+
+    folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
+    monkeypatch.syspath_prepend(str(folder))
+    launch = runpy.run_path(str(folder / "selected_command.py"))["launch"]
+    for owner, name in ((tmp_path, "serve"), (tmp_path / "tools", "lint")):
+        (owner / "src").mkdir(parents=True)
+        (owner / "pyproject.toml").write_text(f'[project.optional-dependencies]\n{name} = ["example"]\n')
+        (owner / "uv.lock").write_text("version = 1\n")
+    record = {"units": [{"kind": "python-project", "root": root} for root in (".", "tools")]}
+    start = {"kind": "starts", "root": "src", "argv": ["python", "shop.py"], "declared_in": "docs.md:8"}
+    plans = []
+
+    def observe(project, plan, target):
+        plans.append(plan)
+        return {"state": "ran"}
+
+    monkeypatch.setattr(app, "observe", observe)
+    launch(tmp_path, tmp_path / "out", record, start, True)
+    assert not plans[0]["beside"]["steps"]
+    receipt = launch(tmp_path, tmp_path / "out", record, start, True, uv_extra="serve")
+    assert receipt["uv_extra"] == "serve" and not receipt["preselected"]
+    [install] = plans[1]["beside"]["steps"]
+    assert install["cwd"] == "src"
+    assert install["run"] == "uv sync --frozen --inexact --no-install-project --extra serve"
+    assert plans[1]["apps"][0]["argv"] == start["argv"] and "ci_steps" not in record
+    for extra in ("lint", "--all-extras", "serve && echo other", ""):
+        with pytest.raises(ValueError):
+            launch(tmp_path, tmp_path / "out", record, start, True, uv_extra=extra)
+    with pytest.raises(ValueError, match="does not declare"):
+        launch(tmp_path, tmp_path / "out", record, {**start, "root": "tools/src"}, True, uv_extra="serve")
+    monkeypatch.setattr(app, "plan", lambda *args, **kwargs: {**plans[1], "beside": {"steps": []}})
+    with pytest.raises(ValueError, match="retain"):
+        launch(tmp_path, tmp_path / "out", record, start, True, uv_extra="serve")
+    (tmp_path / "uv.lock").unlink()
+    with pytest.raises(ValueError, match="uv lock"):
+        launch(tmp_path, tmp_path / "out", record, start, True, uv_extra="serve")
+    assert len(plans) == 2
+
+
 @pytest.mark.parametrize("interrupt", [False, True])
 def test_temporary_launch_inputs_are_erased_and_cannot_reach_the_receipt(tmp_path, monkeypatch, interrupt):
     from daodan.core import commands

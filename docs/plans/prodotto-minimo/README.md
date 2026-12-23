@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 95.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 96.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -104,6 +104,8 @@ Nella [preparazione della CI](../../../benchmarks/module-runtime/README.md#the-c
 QBit e ConvertX trovano la propria versione di Bun. Quattro errori risolti. Con Mealie restano verdi 1.696 test.
 Nella [visita con build e test di QBit](../../../benchmarks/module-runtime/README.md#recovering-a-live-benchmark)
 passano 360 test. Il server risponde con HTTP 404. Resta da verificare la pagina.
+Per [Paperless e Mealie](../../../benchmarks/module-runtime/README.md#choosing-an-optional-python-dependency-for-one-launch)
+confrontiamo l’avvio con e senza un solo gruppo di dipendenze opzionali, scelto per quella prova.
 Con il [registratore configurato solo da Cargo](../../../benchmarks/module-runtime/README.md#what-recording-changes-in-cargo-tests)
 Bottom passa da 2 a 68 test superati su 68 e assert_cmd da 5 a 6 su 6. LLDAP risponde con HTTP 200
 in una prova separata con valori temporanei. Due test del server scadono ancora sotto registrazione.

@@ -107,7 +107,33 @@ def _step_key(step, path="declared_in"):
         return step["root"], step[path], step["argv"]
 
 
-def launch(project, folder, record, reference, execute, explore=False, fresh=(), check=None, build=None):
+def uv_installation(project, root, name):
+    """Offer just the named extra in the selected start's locked environment."""
+    from packaging.utils import canonicalize_name
+
+    from daodan.core import python_manifests
+    from daodan.core.preparation import python, system_packages
+
+    canonicalize_name(name, validate=True)
+    files = preparation.perimeter_files(project)
+    owners = python.python_environments(files)
+    env = python.python_environment(owners, root)
+    if env is None or owners[env] != "uv" or str(Path(env) / "uv.lock") not in files:
+        raise ValueError("the selected start needs a uv lock")
+    manifest = str(Path(env) / "pyproject.toml")
+    data = python_manifests.document(None, manifest, source_reader(project)(manifest) or "")
+    extra = f"project.optional-dependencies.{name}"
+    if not any(field == extra and isinstance(values, list) for field, values in python_manifests.lists(data)):
+        raise ValueError("the selected environment does not declare that extra")
+    source = f"{manifest}#{extra}"
+    argv = ["uv", "sync", "--frozen", "--inexact", "--no-install-project", "--extra", name]
+    step = system_packages.option(root, argv, source, assistant=True)
+    if not step:
+        raise ValueError("the installer cannot offer this uv operation")
+    return {**step, "by": "assistant"}
+
+
+def launch(project, folder, record, reference, execute, explore=False, fresh=(), check=None, build=None, uv_extra=None):
     """Select one start and only the explicitly numbered prerequisites of that visit."""
     from daodan.core.dynamic import app
 
@@ -115,6 +141,9 @@ def launch(project, folder, record, reference, execute, explore=False, fresh=(),
     item.update(grade=commands.GRADES["assistant"], declared_in=reference["declared_in"],
                 runner=item["argv"][0], mode="start", needs_build=False)
     given = {**record, "starts": [item, *record.get("starts", [])]}
+    install = uv_installation(project, item["root"], uv_extra) if uv_extra is not None else None
+    if install:
+        given["ci_steps"] = [*record.get("ci_steps", []), install]
     checks = []
     for kind, selected in (("builds", build), ("tests", check)):
         if selected is None:
@@ -142,10 +171,14 @@ def launch(project, folder, record, reference, execute, explore=False, fresh=(),
         plan = app.plan(given, picked=picked, project=project, choices=[choice, *checks], checks=checks,
                         verify=True, explore=explore)
         result["gaps"] = [{"kind": g["kind"]} for g in plan["gaps"]] if fresh else plan["gaps"]
+        # No UI record or stack units in this visit. Keep the runner's documented fallback explicit.
+        expected_start = {**item, "surface": app.surface(item, {})}
         keys = ("root", "declared_in", "argv", "surface", "port")
-        result["matched"] = sum(all(one.get(k) == item.get(k) for k in keys) for one in plan["apps"])
+        result["matched"] = sum(all(one.get(k) == expected_start.get(k) for k in keys) for one in plan["apps"])
         if len(plan["apps"]) != 1 or result["matched"] != 1:
             return result
+        if not item.get("surface"):
+            result["fallback_surface"] = expected_start["surface"]
         [target] = plan["apps"]
         actual = [_step_key(test, "path") for test in target.get("verify", [])]
         expected = [_step_key(check)] if check is not None else []
@@ -153,6 +186,11 @@ def launch(project, folder, record, reference, execute, explore=False, fresh=(),
             raise ValueError("the start must keep exactly the selected checks")
         if _step_key(build) != _step_key(target.get("build")):
             raise ValueError("the start must keep exactly the selected build")
+        if install:
+            steps = [s for s in plan["beside"]["steps"] if s["declared_in"] == install["declared_in"]]
+            if len(steps) != 1 or any(steps[0].get(k) != install[k] for k in ("cwd", "run")):
+                raise ValueError("the start did not retain the selected installation")
+            result["uv_extra"] = uv_extra
         if not execute:
             return result
         if fresh and not set(fresh) <= {key for root, key in plan["beside"].get("user_vars", ()) if root == item["root"]}:
@@ -236,6 +274,7 @@ def main():
     parser.add_argument("--check", type=int, metavar="NUMBER", help="test reference to verify during one selected start")
     parser.add_argument("--build", type=int, metavar="NUMBER", help="build reference for one selected start")
     parser.add_argument("--fresh", action="append", default=[], metavar="VARIABLE")
+    parser.add_argument("--uv-extra", help="select a locked optional dependency group for a single start")
     parser.add_argument("--cargo-control", choices=("plain", "parent"))
     parser.add_argument("--test-seconds", type=int, default=0, help="shorter timeout for one recorded suite")
     parser.add_argument("--calls", choices=["benchmarks/minimum-product"], help="join one recording to W1 labels")
@@ -250,8 +289,9 @@ def main():
         parser.error("--explore and --fresh require app, --environment requires a test observer")
     if args.fresh and (not args.execute or len(args.numbers) != 1):
         parser.error("--fresh requires one explicit start with --execute")
-    if (args.check is not None or args.build is not None) and (not starts or len(args.numbers) != 1 or args.fresh):
-        parser.error("--check and --build require one start without --fresh")
+    if any(value is not None for value in (args.check, args.build, args.uv_extra)):
+        if not starts or len(args.numbers) != 1 or args.fresh:
+            parser.error("--check, --build and --uv-extra require one start without --fresh")
     if args.cargo_control:
         if not args.execute or args.observer != rust.NAME or args.environment:
             parser.error("--cargo-control requires an isolated Rust execution")
@@ -283,7 +323,8 @@ def main():
             for number, entry in entries.items():
                 target = Path(work) / str(number)
                 if starts:
-                    measured = launch(project, target, record, entry, args.execute, args.explore, args.fresh, **selected)
+                    measured = launch(project, target, record, entry, args.execute, args.explore, args.fresh,
+                                      uv_extra=args.uv_extra, **selected)
                 elif args.cargo_control:
                     measured = cargo_control(project, target, record, entry, args.cargo_control)
                     report["control"] = args.cargo_control

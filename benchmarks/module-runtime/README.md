@@ -1750,3 +1750,44 @@ published test logs. The other project, observer and number combinations are
 The [selection and graph panel](https://modal.com/apps/alfio-caprino/main/ap-y6oZern6wSYshWzt193QWw)
 passed 194 tests. Twelve required a recorder. [All twelve and the selection control](https://modal.com/apps/alfio-caprino/main/ap-VFlOETLXjKfh4kGlhgRhtH)
 passed in Kiri once the VM included the module discovery fixture dependency.
+
+### Choosing an optional Python dependency for one launch
+
+**Example.** Cedar's support tool can read orders with SQLite. Its PostgreSQL driver is
+optional. Selecting the driver for this start still leaves the next visit and the tests
+of other folders unchanged.
+
+**Protocol fixed on 23 December 2026.** Test a single extra in the existing
+[prepared Python environment](../../docs/adr/2026-12-21-share-the-prepared-python-environment-within-each-module.md).
+The pinned Paperless backend declares [webserver](https://github.com/paperless-ngx/paperless-ngx/blob/c3fa454ffad47388277823f90ea48e1abd17b7a0/pyproject.toml#L94-L96).
+Its [image build](https://github.com/paperless-ngx/paperless-ngx/blob/c3fa454ffad47388277823f90ea48e1abd17b7a0/Dockerfile#L195-L196)
+exports all extras. Mealie declares [pgsql](https://github.com/mealie-recipes/mealie/blob/04ba6b722075d9d5428c8310027cded2d42969ae/pyproject.toml#L56-L59).
+Its Python app gives a separate control. A local response from Mealie cannot prove a PostgreSQL connection.
+
+Run each pair once at the same revision. Keep the original arguments, folder, source,
+port and surface. In the second visit only, select the optional installation
+`uv sync --frozen --inexact --no-install-project --extra NAME`. The proposal must match
+a declaration in the selected environment and reach the plan before Kiri starts.
+Require a lockfile and let uv resolve from it. Keep the failure of the installation, failure of the server process and HTTP response
+distinct. Look for Granian actually running and the control retaining its original outcome.
+One successful case gives no reason to select an optional dependency automatically.
+
+The runner defaults to web when no surface, UI or stack indication is supplied.
+The selection check used to reject the runner's own default as a different choice.
+Among commands with a declared source, 627 starts in 119 projects omit their surface.
+These are potential mismatches. None of those omissions proves the presence of a web server.
+The benchmark now records `fallback_surface` in that case. Any other surface still stops the visit.
+
+```sh
+modal run tests/modal_engine_pytest.py \
+  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 40 --execute --uv-extra webserver' \
+  --fetch receipt.json
+```
+
+Use the same command without `--uv-extra webserver` for the first visit. For Mealie use
+`mealie app 27 --execute` with and without `--uv-extra pgsql`. Keep the separate Paperless
+consumer (`paperless-ngx app 41 --execute`) outside both pairs and all server counts.
+
+[Selection and preparation checks](https://modal.com/apps/alfio-caprino/main/ap-JoROqR01yCwcTsYofBEQKy)
+passed 473 tests, with 28 environment-dependent skips. The tests reject a substituted
+surface, a missing installation, an option from another environment and a missing lock.

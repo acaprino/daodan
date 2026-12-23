@@ -2522,6 +2522,14 @@ da riga di comando. Una dichiarazione di un’altra fonte nello stesso punto rim
 verifica anche la cartella, la riga dichiarata e gli argomenti di ciascuna scelta prima di eseguire il piano.
 Se due build della CI condividono una riga, una scelta della prima esclude la seconda.
 
+**Controllo del 23 dicembre, giro 95.** Su QBit la [visita completa](../../../benchmarks/module-runtime/README.md#recovering-a-live-benchmark)
+conserva la build 8, la suite 4 e l’avvio 17. La build e i 360 test passano. Il server
+risponde con HTTP 404. Il recupero del processo già attivo lascia intatta la prova.
+
+**Controllo del 23 dicembre, giro 96.** Quando manca il tipo di interfaccia, il benchmark
+accetta e registra la scelta predefinita del motore. Rimane escluso qualsiasi cambiamento
+del tipo dichiarato. Il confronto riguarda 627 avvii privi di questo dato in 119 progetti.
+
 **Obiettivo.** Chiudere il rilievo F6 della deep review: ciò che gira coincide con ciò che la persona ha approvato.
 
 **File da avere davanti** (esistono su `develop`):
@@ -2584,9 +2592,10 @@ vedono gli strumenti della propria cartella anche nella preparazione prima dell�
 Risolti tre errori su QBit e uno su ConvertX. I 360 e 561 test dei due progetti restano verdi,
 come i 775 di Mealie. Il controllo con due versioni di Node e pnpm passa in Kiri.
 
-**Controllo del 23 dicembre, giro 95.** Su QBit la [visita completa](../../../benchmarks/module-runtime/README.md#recovering-a-live-benchmark)
-conserva la build 8, la suite 4 e l’avvio 17. La build e i 360 test passano. Il server
-risponde con HTTP 404. Il recupero del processo già attivo lascia intatta la prova.
+**Controllo del 23 dicembre, giro 96.** Per [Paperless e Mealie](../../../benchmarks/module-runtime/README.md#choosing-an-optional-python-dependency-for-one-launch)
+misuriamo cosa cambia aggiungendo un solo gruppo facoltativo con `uv`. L’installazione
+vale per l’avvio scelto e richiede una dichiarazione nell’ambiente corrispondente
+e il suo file di blocco. Il prodotto mantiene le scelte predefinite.
 
 **Obiettivo.** Chiudere il rilievo F4 della deep review: l'ambiente del modulo è uno solo.
 
