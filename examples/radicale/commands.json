@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "radicale",
   "commit": "72332c3028691934ac87d23e5db6222349854dea",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1686,7 +1686,7 @@
         ".github/workflows/docker-publish.yml:49"
       ],
       "required": false,
-      "default_in": ".github/workflows/docker-publish.yml:11",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1708,7 +1708,7 @@
         ".github/workflows/docker-publish.yml:50"
       ],
       "required": false,
-      "default_in": ".github/workflows/docker-publish.yml:12",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1775,7 +1775,6 @@
         "user": "admin"
       },
       "needed_for": [
-        "tests of Radicale (integ_tests)",
         "Web interface sign-in and principal bootstrap",
         "Collection sharing by map or token"
       ],
@@ -1795,7 +1794,6 @@
         "user": "max"
       },
       "needed_for": [
-        "tests of Radicale (integ_tests)",
         "Shared collection access via token or mapped path"
       ],
       "what": "Web UI form login for the secondary recipient fixture user (max) created by Playwright integration tests."
@@ -1834,7 +1832,6 @@
         "documented_in": "caldav_compat_tests/README.md:66"
       },
       "needed_for": [
-        "tests of Radicale (caldav_compat_tests)",
         "Calendar event and contact item upload and update",
         "CalDAV and CardDAV filtered query and sync report"
       ],
@@ -1941,6 +1938,12 @@
       "unit": "Radicale",
       "what": "Playwright UI tests (integ_tests/) and CalDAV compatibility tests (caldav_compat_tests/) do not listen on a fixed port.",
       "why": "Both harnesses bind an ephemeral free localhost port via get_free_port() (integ_tests/common.py:115, caldav_compat_tests/common.py:51)."
+    },
+    {
+      "what": "No declared debugger session",
+      "why": "Checked the tracked IDE launch profiles, task declarations, CI, startup instructions and debugger flags. No tracked command launches or attaches a debugger.",
+      "class": "no_debug",
+      "unit": "Radicale"
     }
   ]
 }
