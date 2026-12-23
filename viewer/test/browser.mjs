@@ -613,7 +613,7 @@ try {
     await webCard.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).waitFor();
     // What a start lacks, before it runs: the state is the picked start's, and a port typed in the list settles the doubt.
     await found.getByText('Avvii: 1 pronto.', { exact: true }).waitFor();
-    await webCard.getByRole('radio', { name: /^dev/ }).click();
+    await webCard.getByText('dev', { exact: true }).click();
     await webCard.getByText('Da verificare', { exact: true }).waitFor();
     await webCard.getByText(/^Il comando non la dichiara\./).waitFor();
     const startPort = webCard.getByRole('textbox', { name: 'Porta: Avvio dell’app in web', exact: true });
@@ -622,7 +622,7 @@ try {
     await startPort.fill('5173');
     await webCard.getByText('Pronto', { exact: true }).waitFor();
     await startPort.fill('');
-    await webCard.getByRole('radio', { name: /^start/ }).click();
+    await webCard.getByText('start', { exact: true }).click();
     await button(found, 'Esegui di nuovo (3)').waitFor();  // this analysis ran them: nothing is left to skip
     assert.equal(await button(found, 'No, salta').count(), 0);
     await tasks.click();
