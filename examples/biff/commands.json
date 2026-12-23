@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "biff",
   "commit": "bb789b6bdd2008767f6649865c7e8174e1832d5e",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1209,7 +1209,7 @@
       ],
       "read_in": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:17",
       "required": false,
-      "default_in": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:17",
+      "default_in": null,
       "set_in": [
         {
           "where": "script",
