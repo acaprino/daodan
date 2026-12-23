@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [locust](../../examples/locust/) | 359 | 57 | 22 | 21 → 43 | 61 → 139 | 3 → 11 | 14 → 18 | 23/12 12:13 |
 | [localsend](../../examples/localsend/) | 201 | 37 | 28 | 54 → 74 | 102 → 137 | 17 → 20 | 66 → 68 | 23/12 12:13 |
 | [lobsters](../../examples/lobsters/) | 228 | 83 | 14 | 97 → 126 | 34 → 63 | 1 → 6 | 46 → 46 | 23/12 12:13 |
 | [lldap](../../examples/lldap/) | 166 | 36 | 0 | 63 → 63 | 77 → 77 | 4 → 4 | 48 → 48 | 23/12 12:13 |
@@ -210,7 +211,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [rich](../../examples/rich/) | 170 | 53 | 16 | 24 → 45 | 25 → 58 | 0 → 1 | 26 → 26 | 23/12 11:54 |
 | [pyfa](../../examples/pyfa/) | 287 | 56 | 15 | 8 → 55 | 18 → 42 | 2 → 2 | 4 → 12 | 23/12 11:54 |
 | [mall](../../examples/mall/) | 168 | 59 | 9 | 73 → 120 | 36 → 48 | 0 → 0 | 56 → 66 | 23/12 11:54 |
-| [locust](../../examples/locust/) | 359 | 57 | 22 | 21 → 43 | 61 → 139 | 3 → 11 | 14 → 18 | 23/12 11:54 |
 | [lapce](../../examples/lapce/) | 190 | 84 | 12 | 22 → 32 | 52 → 89 | 1 → 2 | 18 → 18 | 23/12 11:54 |
 | [ink-lib](../../examples/ink-lib/) | 253 | 32 | 4 | 6 → 21 | 8 → 15 | 0 → 0 | 5 → 11 | 23/12 11:54 |
 | [devtoys](../../examples/devtoys/) | 132 | 66 | 17 | 19 → 38 | 40 → 61 | 0 → 1 | 19 → 28 | 23/12 11:54 |

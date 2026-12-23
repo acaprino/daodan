@@ -3996,12 +3996,12 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/grpc.yaml:10",
+          "at": "examples/azure/grpc.yaml:9",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:10",
+          "at": "examples/azure/postgres.yaml:9",
           "how": "literal"
         }
       ],
@@ -4023,7 +4023,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/grpc.yaml:12",
+          "at": "examples/azure/grpc.yaml:11",
           "how": "literal"
         }
       ],
@@ -4045,12 +4045,12 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/grpc.yaml:14",
+          "at": "examples/azure/grpc.yaml:13",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:12",
+          "at": "examples/azure/postgres.yaml:11",
           "how": "literal"
         }
       ],
@@ -4604,7 +4604,7 @@
       "set_in": [
         {
           "where": "docs",
-          "at": "docs/kubernetes-operator.rst:242",
+          "at": "docs/kubernetes-operator.rst:241",
           "how": "literal"
         }
       ],
@@ -5217,7 +5217,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:14",
+          "at": "examples/azure/postgres.yaml:13",
           "how": "literal"
         }
       ],
@@ -5240,7 +5240,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:16",
+          "at": "examples/azure/postgres.yaml:15",
           "how": "literal"
         }
       ],
@@ -5263,7 +5263,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:18",
+          "at": "examples/azure/postgres.yaml:17",
           "how": "literal"
         }
       ],
@@ -5286,7 +5286,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:20",
+          "at": "examples/azure/postgres.yaml:19",
           "how": "literal"
         }
       ],
@@ -5309,7 +5309,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:22",
+          "at": "examples/azure/postgres.yaml:21",
           "how": "literal"
         }
       ],
