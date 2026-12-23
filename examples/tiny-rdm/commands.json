@@ -2397,7 +2397,7 @@
       ],
       "read_in": ".github/workflows/docker-publish.yml:32",
       "required": false,
-      "default_in": ".github/workflows/docker-publish.yml:15",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -2416,7 +2416,7 @@
       ],
       "read_in": ".github/workflows/docker-publish.yml:40",
       "required": false,
-      "default_in": ".github/workflows/docker-publish.yml:16",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",

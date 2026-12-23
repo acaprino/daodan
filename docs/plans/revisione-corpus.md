@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [tiny-rdm](../../examples/tiny-rdm/) | 210 | 65 | 19 | 29 → 57 | 28 → 46 | 6 → 6 | 29 → 30 | 23/12 12:14 |
 | [teslamate](../../examples/teslamate/) | 316 | 112 | 20 | 18 → 34 | 60 → 69 | 3 → 4 | 30 → 34 | 23/12 12:14 |
 | [tailwind-merge](../../examples/tailwind-merge/) | 321 | 128 | 8 | 4 → 24 | 30 → 71 | 5 → 8 | 2 → 16 | 23/12 12:14 |
 | [symfony-demo](../../examples/symfony-demo/) | 64 | 62 | 17 | 30 → 32 | 20 → 20 | 0 → 0 | 57 → 49 | 23/12 12:14 |
@@ -185,7 +186,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [posting](../../examples/posting/) | 533 | 53 | 19 | 18 → 59 | 41 → 67 | 2 → 2 | 26 → 27 | 23/12 12:01 |
 | [fyne-lib](../../examples/fyne-lib/) | 361 | 34 | 6 | 4 → 46 | 15 → 39 | 0 → 0 | 4 → 19 | 23/12 12:01 |
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 90 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 12:01 |
-| [tiny-rdm](../../examples/tiny-rdm/) | 210 | 65 | 19 | 29 → 57 | 28 → 46 | 6 → 6 | 29 → 30 | 23/12 12:00 |
 | [qbitwebui](../../examples/qbitwebui/) | 101 | 61 | 7 | 30 → 45 | 30 → 35 | 3 → 3 | 18 → 22 | 23/12 12:00 |
 | [javapoet](../../examples/javapoet/) | 19 | 19 | 8 | 7 → 16 | 6 → 4 | 2 → 2 | 17 → 17 | 23/12 12:00 |
 | [ionic-conference](../../examples/ionic-conference/) | 65 | 41 | 8 | 22 → 27 | 26 → 29 | 0 → 0 | 29 → 38 | 23/12 12:00 |
