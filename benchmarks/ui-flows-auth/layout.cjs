@@ -8,14 +8,15 @@
 // (`agreement`). The page answers the rest with the platform's `getBoundingClientRect` and `elementFromPoint`.
 const STILL = 1000, IDLE = 250; // ms: how long a page may take to stop, a page left alone
 const SHOWN = 10; // examples kept for each clue; `counts` has them all
+const TRIED = 3; // covered controls of one press that Playwright's trial click is asked about
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const keyOf = c => `${c.role}\0${c.name}\0${c.occurrence}`;
 const named = ({ role, name, occurrence }) => ({ role, name, occurrence });
 
 // In the page, one pass for all: null for an element that is not shown, else its corner and who is at its centre.
 // With `still` the page is read until two reads, two drawn frames apart, are equal and no animation with an end is
-// running, or for that many ms (`unsettled`).
-const READ = async ([elements, still]) => {
+// running, or for that many ms (`unsettled`). `own`: the controls that never stop by themselves, which nobody waits for.
+const READ = async ([elements, still, own = []]) => {
   const round = value => Math.round(value * 10) / 10;
   const up = node => node.assignedSlot || node.parentElement || node.getRootNode().host || null;
   const describe = node => {
@@ -44,10 +45,11 @@ const READ = async ([elements, still]) => {
   if (!still) return now;
   const drawn = () => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, 100); }); // a page not drawn has no frames
   const running = () => document.getAnimations().some(one => one.playState === 'running' && one.effect?.getComputedTiming().endTime < Infinity);
+  const said = ({ scroll: at, controls }) => JSON.stringify([at, controls.filter((_, i) => !own.includes(i))]);
   for (const until = performance.now() + still; ;) {
     await drawn();
     const next = read();
-    if (JSON.stringify(now) === JSON.stringify(next) && !running()) return { ...next, unsettled: false };
+    if (said(now) === said(next) && !running()) return { ...next, unsettled: false };
     if (performance.now() > until) return { ...next, unsettled: true };
     now = next;
   }
@@ -56,7 +58,7 @@ const READ = async ([elements, still]) => {
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const bornOf = page => page.evaluate(() => performance.timeOrigin); // another number for each document
-const settled = (page, handles) => page.evaluate(READ, [handles, STILL]);
+const settled = (page, handles, own) => page.evaluate(READ, [handles, STILL, own]);
 
 // The elements of the page's own document. A control inside a frame has another origin for its box, and from another site
 // the page cannot even be asked about it: it is left out.
@@ -104,35 +106,44 @@ function clues(controls, before, after, { moving = new Set(), fresh = [], presse
 }
 
 // Holds the controls of one page and reads them right before the press. `finish()` reads them again after it.
-// The press scrolls its control into view: that comes first, or it would read as a movement of all the others.
+// The press scrolls its control into view: that comes first, or it would read as a movement of all the others. It is
+// called inside the explorer's own interval, so what the app does on a scroll is still counted with the press.
 // `cost` receives the time: `ms` of the measure, `check` of the trial's own check, which the product would not have.
 async function hold(page, controls, target, { controlsOf, moving, check = false, cost = {} }) {
   const timed = async (what, run) => {
     const from = Date.now();
     try { return await run(); } finally { cost[what] = (cost[what] || 0) + Date.now() - from; }
   };
+  const own = controls.flatMap((control, i) => moving.has(keyOf(control)) ? [i] : []);
   const [born, handles, before] = await timed('ms', async () => {
     const [born, handles] = await Promise.all([bornOf(page), handlesOf(page, controls)]);
     await page.getByRef(target.ref).scrollIntoViewIfNeeded({ timeout: 1000 }).catch(() => {});
-    return [born, handles, await settled(page, handles)];
+    return [born, handles, await settled(page, handles, own)];
   });
   const boxes = check ? await timed('check', () => officialBoxes(page)) : null;
   const compare = async () => {
     if (await bornOf(page) !== born) return null; // another document, or the same loaded again: nothing to compare
-    const after = await settled(page, handles);
+    const after = await settled(page, handles, own);
     const lost = controls.filter((_, i) => before.controls[i] && !after.controls[i]);
     const fresh = lost.length ? await replacements(page, controls, handles, lost, controlsOf) : [];
     const found = clues(controls, before, after, { moving, fresh, pressed: keyOf(target) });
     const unsettled = before.unsettled || after.unsettled;
     return [after, { ...found, ...(unsettled ? { unsettled } : {}) }];
   };
-  return async () => {
-    const url = page.url(), result = await timed('ms', compare);
+  let refusals = async () => {};
+  const finish = async () => {
+    const result = await timed('ms', compare);
     if (!result) return null;
     const [after, found] = result;
-    return { ...found, ...(check && page.url() === url
-      ? { check: await timed('check', () => agreement(page, controls, handles, before, after, boxes)) } : {}) };
+    if (check) {
+      found.check = { ...await timed('check', () => boxesAgree(page, controls, before, after, boxes, own)), covered: 0, refused: 0 };
+      refusals = () => tried(page, handles, before, after, own, found.check);
+    }
+    return found;
   };
+  // Asked once the explorer has done with the page: a trial click waits, and a menu that closes would be gone.
+  finish.refusals = () => refusals();
+  return finish;
 }
 
 // Which lost controls a new element stands for: one with the same role and name that is none of those held.
@@ -159,22 +170,29 @@ async function officialBoxes(page) {
   return found;
 }
 
-async function agreement(page, controls, handles, before, after, boxes) {
-  const now = await officialBoxes(page), result = { boxes: 0, agree: 0, covered: 0, refused: 0 };
+// Playwright gives whole pixels: rounding alone puts its difference up to 1 px from ours, which has tenths.
+async function boxesAgree(page, controls, before, after, boxes, own) {
+  const now = await officialBoxes(page), result = { boxes: 0, agree: 0 };
   controls.forEach((control, i) => {
     const [was, is, from, to] = [before.controls[i], after.controls[i], boxes.get(control.ref), now.get(control.ref)];
-    if (!was || !is || !from || !to) return;
+    if (!was || !is || !from || !to || own.includes(i)) return;
     result.boxes += 1;
-    const near = axis => Math.abs(Math.round(is[axis]) - Math.round(was[axis]) - (Math.round(to[axis]) - Math.round(from[axis]))) <= 1;
-    if (near('x') && near('y')) result.agree += 1;
+    if (['x', 'y'].every(axis => Math.abs(is[axis] - was[axis] - (to[axis] - from[axis])) <= 1.11)) result.agree += 1;
   });
-  for (const [i, is] of after.controls.entries()) {
-    if (result.covered >= SHOWN || before.controls[i]?.front !== true || is?.front !== false) continue;
-    result.covered += 1;
-    const said = await handles[i].click({ trial: true, scroll: 'none', timeout: 500 }).then(() => '', error => error.message);
-    if (/intercepts pointer events/.test(said)) result.refused += 1;
-  }
   return result;
+}
+
+async function tried(page, handles, before, after, own, result) {
+  const covered = async i => (await page.evaluate(READ, [handles, 0])).controls[i]?.front === false;
+  for (const [i, is] of after.controls.entries()) {
+    if (result.covered >= TRIED) return;
+    if (own.includes(i) || before.controls[i]?.front !== true || is?.front !== false || !await covered(i)) continue;
+    const said = await handles[i].click({ trial: true, scroll: 'none', timeout: 500 }).then(() => '', error => error.message);
+    const refused = /intercepts pointer events/.test(said);
+    if (!refused && !await covered(i)) continue; // what covered it went away meanwhile: nothing to ask
+    result.covered += 1;
+    if (refused) result.refused += 1;
+  }
 }
 
 module.exports = { hold, restless, clues, keyOf };

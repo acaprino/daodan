@@ -33,7 +33,8 @@ async function pressed(page, wanted) {
   const done = await layout.hold(page, controls, target, { controlsOf, moving, check: true });
   await page.getByRef(target.ref).click();
   await page.waitForTimeout(400);
-  const { check, read: seen, ...found } = await done();
+  const { read: seen, check, ...found } = await done();
+  await done.refusals();
   return { found, check };
 }
 

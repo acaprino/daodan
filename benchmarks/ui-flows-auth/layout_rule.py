@@ -17,29 +17,30 @@ SAME, REPEATING = 0.90, 0.75  # rule 3
 SOME, SOME_PROJECTS, ALWAYS = 0.10, 3, 0.50  # rule 4
 COST, FAILED = 0.10, 0.01  # rule 5
 PX = 1.0
-KEPT = ("effect", "layout", "layout_ms", "press_ms", "gesture_ms")
+KEPT = ("state", "effect", "layout", "layout_ms", "press_ms", "gesture_ms")
 
 
-def _walk(controls: list) -> list:
-    """The controls of a page and those their presses revealed (`modal_measure._walk`)."""
-    return [one for control in controls or () for one in (control, *_walk(control.get("revealed")))]
+def _walk(controls: list, opened: tuple = ()) -> list[tuple[list, dict]]:
+    """The controls of a page and those their presses revealed, each after the controls that opened it: a name alone does
+    not tell the «Confirm» of one row from that of another."""
+    found = []
+    for control in controls or ():
+        path = (*opened, [control["role"], control["name"], control.get("occurrence", 0)])
+        found += [([*path], control), *_walk(control.get("revealed"), path)]
+    return found
 
 
 def run_of(app: dict) -> dict:
-    """What one run of a project's app says to the rule: its presses, and the time spent watching each page alone."""
-    presses = []
-    for page in app.get("pages") or ():
-        at = urlsplit(page["url"])
-        for one in _walk(page.get("controls")):
-            if one.get("state") == "pressed":
-                presses.append({"id": [f"{at.path}?{at.query}", *(one.get("opened_by") or ()), one["role"], one["name"],
-                                       one.get("occurrence", 0)], **{key: one[key] for key in KEPT if key in one}})
+    """What one run of a project's app says to the rule: the presses the measure was started for, those that then failed
+    included, and the time spent watching each page alone."""
+    presses = [{"id": [urlsplit(page["url"]).path, page["layout_page"], *path], **{key: one[key] for key in KEPT if key in one}}
+               for page in app.get("pages") or () for path, one in _walk(page.get("controls")) if "press_ms" in one]
     return {"watch_ms": sum(page.get("layout_ms", 0) for page in app.get("pages") or ()), "presses": presses}
 
 
 def _stays(run: dict) -> list[dict]:
     """The presses that stay on the page: same address and same document. One that loads the page again has no `layout`."""
-    return [one for one in run["presses"] if one.get("effect") == "same_page" and "layout" in one]
+    return [one for one in run["presses"] if one["state"] == "pressed" and one.get("effect") == "same_page" and "layout" in one]
 
 
 def _clues(press: dict) -> dict:
@@ -71,6 +72,8 @@ def _share(part: float, whole: float) -> float | None:
 def figures(runs: list[dict]) -> dict:
     """The figures of one project over its two runs."""
     first, second = ({json.dumps(one["id"]): one for one in _stays(run)} for run in runs)
+    if len(first) + len(second) != sum(len(_stays(run)) for run in runs):
+        raise ValueError("two presses with the same id: they would be compared with each other")
     common = first.keys() & second.keys()
     presses = [one for run in runs for one in run["presses"]]
     stays = [one for run in runs for one in _stays(run)]
@@ -86,6 +89,18 @@ def figures(runs: list[dict]) -> dict:
         "cost_of_gesture": _share(spent, sum(one.get("gesture_ms", 0) for one in presses)),
         "failed": _share(sum(1 for one in presses if "failed" in (one.get("layout") or {})), len(presses)),
     }
+
+
+def begun(held: dict, name: str) -> dict:
+    """Where the new runs of a project go: beside the one it holds, or apart from the two it holds."""
+    now = held.get(name) or {"runs": [], "notes": []}
+    return {"runs": [], "notes": []} if len(now["runs"]) >= 2 else now
+
+
+def keep(held: dict, name: str, new: dict) -> None:
+    """Two runs give way only to two new ones."""
+    if len(new["runs"]) >= 2 or len((held.get(name) or new)["runs"]) < 2:
+        held[name] = new
 
 
 def decide(projects: dict) -> dict:

@@ -55,7 +55,8 @@ is `restless` for all its presses.
    [the UI measure](README.md#corpus), each twice, each run in a machine of its own. The first version of this page
    named five of them as already explored, and that was wrong for `sveltekit-realworld`, which [did not
    start](README.md#ui-edges). Corrected on 23 December 2026, before any project was run: all ten leave nothing to
-   choose, and four explored ones alone would leave no margin.
+   choose. Only four of them were explored on 11 December (`healthchecks`, `saaskit-deno`, `qwik-city-movies`,
+   `flower`), which is the least the rule needs: with one fewer and none of the others started, the run decides nothing.
 
 ## Decision rule
 
@@ -87,11 +88,13 @@ How its words are read, written on the same day after cases 1 and 2 and before a
   presses in each run.
 - **The same clues** are the same counts and the same examples, distances within 1 px. A press whose measure failed
   repeats nothing.
-- Rule 2 adds up the readings of all the explored projects. Without a covered control among them, its second half rests
-  on the page of pairs, and the result says so.
-- **The time of the presses** is all that the exploration spends on them, the page loaded again for each one included,
-  without the measure and without the check of rule 2. The share of the gesture alone is reported beside it and decides
-  nothing.
+- Rule 2 adds up the readings of all the explored projects. Playwright gives whole pixels, so its distance and the
+  measure's can differ by 1 px for the rounding alone. At most three covered controls of a press are asked about, once
+  the explorer has finished with the page, and only while they are still covered. Without a covered control on the
+  projects its second half rests on the page of pairs, and the result says so.
+- **The time of the presses** is all that the exploration spends on them, the page loaded again for each one and the
+  presses that then failed included, without the measure and without the check of rule 2. The share of the gesture alone
+  is reported beside it and decides nothing.
 
 ## Result
 
@@ -99,9 +102,9 @@ How its words are read, written on the same day after cases 1 and 2 and before a
 
 Measured on 23 December 2026 with Playwright 1.64.1 and Chromium 1243 (the product uses 1248).
 
-- **Page of pairs**: 26 answers of 26, and nothing else. Playwright's boxes agree on 51 readings of 51 and its trial
-  click refuses 4 covered controls of 4. Ten versions of the measure broken on purpose, one for each thing it takes
-  care of, are each caught by at least one case.
+- **Page of pairs**: 28 answers of 28, and nothing else. Playwright's boxes agree on 60 readings of 60 and its trial
+  click refuses 6 covered controls of 6. The twelve broken versions of the measure (`BROKEN` in
+  [`layout_driver.py`](layout_driver.py)), one for each thing it takes care of, are each caught by at least one case.
 - **Daodan's pages**:
 
 | Press | Before PR 193 | On its merge |
@@ -114,7 +117,11 @@ None of the three defects is on the merge. The `replaced` there is true and harm
 drawn again when it turns off, and the focus goes to the new one. It shows why the record is a clue and not a defect.
 
 - **Cost**: the first version added 16.1 % to the presses of the page of pairs, more than rule 5 allows. It now asks the
-  page once instead of twice, and about frames only where there are any: 8.7 %. The limit of rule 5 was not touched.
+  page once instead of twice, about frames only where there are any, and does not wait for what never stops: about 5 %.
+  The limit of rule 5 was not touched.
+- **An independent reading** of the trial before the full run found nine faults, all corrected. The worst two would have
+  compared different presses with each other and could have lost runs already paid. A first pair of runs of `flower`,
+  started before the corrections, is a rehearsal and is not in the figures.
 
 ### Projects without Sigrid (rules 2 to 5): not measured yet
 
@@ -128,20 +135,23 @@ The run costs money and waits for the owner. Until then the product stays as it 
   before that, and what moves later, is not seen. A page that never stops is marked `unsettled`.
 - One point stands for a control: something over its edge alone is not `covered`.
 - Controls inside a frame are left out, and so are the windows of Tauri, whose page gives no handle to the elements.
-- The clue is of the whole press, the pointer that arrives over the control included.
+- The clue is of the whole press, the pointer that arrives over the control included. The measure keeps the press's
+  interval open for as long as it reads, some 50 ms before the click: what the app does by itself in that time is
+  counted with the press.
 - What a control loses when it is `replaced` (focus, typed text) is not read.
 
 ## Rerun
 
 Cases 1 and 2 need Node, a Playwright and a browser, and run no analysed project. The commands stand at the top of
-[`layout_cases.cjs`](layout_cases.cjs) and [`layout_daodan.mjs`](layout_daodan.mjs). The rule and the places of the
+[`layout_cases.cjs`](layout_cases.cjs) and [`layout_daodan.mjs`](layout_daodan.mjs). For a broken version give
+`layout_driver.py` its name after the folder: the cases must then say `WRONG`. The rule and the places of the
 measure in the explorer are tested without a browser: `python -m pytest benchmarks/ui-flows-auth/test_layout.py -q`.
 
 Case 3 starts only when the owner asks for it, like [every paid run of this folder](README.md#rerun):
 
 ```sh
 modal run benchmarks/ui-flows-auth/modal_measure.py --layout                    # the ten UI projects, twice
-modal run benchmarks/ui-flows-auth/modal_measure.py --layout --only flower      # both runs of one project again
+modal run benchmarks/ui-flows-auth/modal_measure.py --layout --only flower      # one project: the run it lacks, or two new ones
 ```
 
 It writes `layout.json`, with the presses of each run and the decision.

@@ -302,13 +302,16 @@ if modal is not None and __name__ != "__main__":
                 "missing": [kind for kind in expected if kind not in kinds]}
 
     def _layout(names: list[str], parallel: int, path: Path) -> None:
-        """The trial of `layout.md`: each project twice, in two VMs. Naming a project does both its runs again."""
+        """The trial of `layout.md`: each project twice, in two VMs. A project that holds one run gets the other. One that
+        holds two gets two new ones, which take their place only when both are there."""
         import layout_rule
         held = json.loads(path.read_text(encoding="utf-8"))["projects"] if path.is_file() else {}
-        held.update({name: {"runs": [], "notes": []} for name in names})
+        path.parent.mkdir(parents=True, exist_ok=True)
+        new = {name: layout_rule.begun(held, name) for name in names}
         daodan = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
         with ThreadPoolExecutor(max(1, parallel)) as pool:
-            waiting = {pool.submit(_measured, name, True): name for name in names for _ in range(2)}
+            waiting = {pool.submit(_measured, name, True): name for name in names
+                       for _ in range(2 - len(new[name]["runs"]))}
             for done in as_completed(waiting):
                 name = waiting[done]
                 try:
@@ -318,12 +321,17 @@ if modal is not None and __name__ != "__main__":
                 print("EVIDENCE", name, json.dumps(row.pop("evidence", None), ensure_ascii=False), flush=True)
                 run = row.pop("run", None)
                 if run is not None:
-                    held[name]["runs"].append(run)
-                held[name]["notes"].append({"date": time.strftime("%Y-%m-%d"), "daodan": daodan, **{
+                    new[name]["runs"].append(run)
+                new[name]["notes"].append({"date": time.strftime("%Y-%m-%d"), "daodan": daodan, **{
                     key: row[key] for key in ("sandbox", "commit", "engine", "error", "presses", "gaps", "asked", "seconds") if key in row}})
                 print(name, json.dumps(row.get("presses") or row.get("error")), flush=True)
+                layout_rule.keep(held, name, new[name])
+                try:
+                    decision = layout_rule.decide(held)
+                except (KeyError, TypeError, ValueError) as error:  # the runs are paid: they are written all the same
+                    decision = {"error": f"{type(error).__name__}: {error}"}
                 # one press a line: the file is read by hand and in a diff
-                text = json.dumps({"decision": layout_rule.decide(held), "projects": held}, ensure_ascii=False)
+                text = json.dumps({"decision": decision, "projects": held}, ensure_ascii=False)
                 path.write_text(text.replace('{"id": ', '\n{"id": ') + "\n", encoding="utf-8")
         print("WROTE", path, flush=True)
 

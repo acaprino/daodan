@@ -19,7 +19,7 @@ NEXT = {"role": "button", "name": "Next", "occurrence": 0}
 
 def press(number: int, clue: bool, **more) -> dict:
     layout = {"counts": {"moved": 1}, "moved": [{"by": [0, 48], "count": 1, "controls": [NEXT]}]} if clue else {"counts": {}}
-    return {"id": ["/?", "button", f"B{number}", 0], "effect": "same_page", "layout_ms": 100, "press_ms": 2000, "gesture_ms": 500,
+    return {"id": ["/", "p", ["button", f"B{number}", 0]], "state": "pressed", "effect": "same_page", "layout_ms": 100, "press_ms": 2000, "gesture_ms": 500,
             "layout": {**layout, "check": {"boxes": 100, "agree": 100, "covered": 1, "refused": 1}}, **more}
 
 
@@ -92,13 +92,44 @@ def test_clues_are_the_same_within_a_pixel_and_a_failed_measure_repeats_nothing(
     assert not rule.same_clues(failed, failed) and not rule.same_clues(press(1, True), press(1, False))
 
 
-def test_a_run_keeps_the_pressed_controls_with_the_revealed():
-    app = {"pages": [{"url": "http://localhost:80/a?b=1", "layout_ms": 7, "controls": [
-        {**NEXT, "state": "pressed", "effect": "same_page", "layout": {"counts": {}}, "calls": [], "revealed": [
-            {**NEXT, "name": "In", "state": "pressed", "opened_by": ["Next"]}, {**NEXT, "state": "failed"}]}]}]}
-    assert rule.run_of(app) == {"watch_ms": 7, "presses": [
-        {"id": ["/a?b=1", "button", "Next", 0], "effect": "same_page", "layout": {"counts": {}}},
-        {"id": ["/a?b=1", "Next", "button", "In", 0]}]}
+def explored() -> dict:
+    """Two pages that differ by their query, which the explorer hides, each with two rows whose «Confirm» has one name."""
+    timed = {"state": "pressed", "effect": "same_page", "layout": {"counts": {}}, "layout_ms": 1, "press_ms": 9, "gesture_ms": 3}
+    rows = [{**timed, "role": "button", "name": "Delete", "occurrence": n, "calls": [], "revealed": [
+        {**timed, "role": "button", "name": "Confirm", "occurrence": 0, "opened_by": ["Delete"]}]} for n in range(2)]
+    late = {**NEXT, "state": "failed", "layout_ms": 1, "press_ms": 3000}
+    return {"pages": [{"url": "http://localhost/list", "layout_page": page, "layout_ms": 7, "controls": [
+        *copy.deepcopy(rows), late, {**NEXT, "state": "skipped"}]} for page in ("one", "two")]}
+
+
+def test_every_press_has_an_id_of_its_own_and_a_failed_one_costs_its_time():
+    run = rule.run_of(explored())
+    assert run["watch_ms"] == 14 and len(run["presses"]) == 10
+    assert run["presses"][1]["id"] == ["/list", "one", ["button", "Delete", 0], ["button", "Confirm", 0]]
+    assert "calls" not in run["presses"][0]
+    found = rule.figures([run, run])
+    assert found["stay"] == [8, 8] and found["common"] == 8 and found["same"] == 1
+    assert found["cost"] == round((2 * 10 + 28) / (2 * (8 * 9 + 2 * 3000)), 4)
+
+
+def test_presses_with_the_same_id_are_an_error_not_a_comparison():
+    run = {"watch_ms": 0, "presses": [press(1, True), press(1, False)]}
+    with pytest.raises(ValueError):
+        rule.figures([run, run])
+
+
+def test_paid_runs_give_way_only_to_two_new_ones():
+    held = {"a": {"runs": [1, 2], "notes": []}, "b": {"runs": [1], "notes": []}}
+    new = {name: rule.begun(held, name) for name in "abc"}
+    assert [len(new[name]["runs"]) for name in "abc"] == [0, 1, 0]
+    new["a"]["runs"].append(3)
+    new["b"]["runs"].append(3)
+    for name in "abc":
+        rule.keep(held, name, new[name])
+    assert held["a"]["runs"] == [1, 2] and held["b"]["runs"] == [1, 3] and held["c"]["runs"] == []
+    new["a"]["runs"].append(4)
+    rule.keep(held, "a", new["a"])
+    assert held["a"]["runs"] == [3, 4]
 
 
 def test_the_measure_finds_its_places_in_the_explorer_and_stops_without_one():
@@ -106,6 +137,13 @@ def test_the_measure_finds_its_places_in_the_explorer_and_stops_without_one():
     assert layout_driver.instrumented(text).count("layout.hold(") == 1
     with pytest.raises(SystemExit):
         layout_driver.instrumented(text.replace("await tab.load(url);", "", 1))
+
+
+@pytest.mark.parametrize("name", layout_driver.BROKEN)
+def test_each_way_to_break_the_measure_still_finds_its_place(name, tmp_path):
+    layout_driver.write(tmp_path / "whole")
+    layout_driver.write(tmp_path / "broken", name)
+    assert (tmp_path / "whole/layout.cjs").read_text(encoding="utf-8") != (tmp_path / "broken/layout.cjs").read_text(encoding="utf-8")
 
 
 def test_step_seven_explores_with_the_copy(tmp_path, monkeypatch):
