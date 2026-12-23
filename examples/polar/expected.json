@@ -693,6 +693,11 @@
    "evidence": "server/polar/config.py#L377"
   },
   {
+   "name": "Gravatar",
+   "kind": "api",
+   "evidence": "server/polar/models/customer.py#L116"
+  },
+  {
    "name": "Pydantic AI Gateway",
    "kind": "ai",
    "evidence": "server/polar/config.py#L323"
@@ -783,6 +788,16 @@
    "evidence": "clients/apps/web/src/components/Shared/StreamVideo.tsx#L4"
   },
   {
+   "name": "Shadow Document",
+   "kind": "service",
+   "evidence": "clients/apps/web/next.config.mjs#L96"
+  },
+  {
+   "name": "Let's Encrypt",
+   "kind": "service",
+   "evidence": "terraform/modules/render_service/backoffice.tf#L59"
+  },
+  {
    "name": "Expo Application Services",
    "kind": "hosting",
    "evidence": "clients/apps/app/eas.json#L6"
@@ -822,7 +837,7 @@
   "MinIO and LocalStack stand in locally for Amazon S3 and for SQS and Lambda; production PostgreSQL is PlanetScale, the Lambda worker's Redis is Amazon ElastiCache (aws_redis, polar-production-worker), and the Vercel test services get Neon and Upstash as Vercel integrations: all of them only in terraform/",
   "OpenAI, Anthropic and Google Vertex AI are reached through the Pydantic AI Gateway proxy (gateway-us.pydantic.dev) with provider SDKs pointed at it; only the i18n translate script calls Anthropic's SDK directly",
   "Terraform also manages AWS account plumbing (Organizations, IAM Identity Center, Inspector, VPC, ECR, ECS for a metrics exporter, Athena), Cloudflare DNS, Tailscale and Terraform Cloud: no unit calls them and they are not listed; GuardDuty is listed because the worker consumes its S3 malware scan results (file.guardduty_scan_result); CI-only services (CodSpeed, Blacksmith) are left out too",
-  "Segment, Heap, Plausible and Google Maps appear only in Content-Security-Policy allow-lists of clients/apps/web/src/csp.mjs, Gravatar only in schema examples and WorkOS only in a comment: none is a service of the project",
+  "Segment, Heap, Plausible and Google Maps appear only in Content-Security-Policy allow-lists of clients/apps/web/src/csp.mjs and WorkOS only in a comment: none is a service of the project",
   "the root app.json is {\"expo\": {}}, not a Heroku manifest, and vercel.toml has deployments disabled; the API runs on Render and the web app on Vercel",
   "OpenID Connect is the protocol of the organization SSO connections in server/polar/sso, whose identity providers are configured per organization at run time; the better-auth example keeps its sessions in a local SQLite file through better-sqlite3",
   "the Polar API at api.polar.sh is the product's own hosted API, called by the MCP worker, the mobile app, the SDKs and adapters, and by the server itself to bill its own customers (POLAR_ACCESS_TOKEN)",

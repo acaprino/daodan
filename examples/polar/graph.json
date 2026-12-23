@@ -349,7 +349,9 @@
     "testinglibrary",
     "jsdom",
     "postcss",
-    "typescript"
+    "typescript",
+    "radix-ui",
+    "opentelemetry"
    ],
    "start": {
     "command": "pnpm copy-aup && next dev --turbopack",
@@ -393,7 +395,8 @@
     "react-dom",
     "react-hook-form",
     "babel",
-    "typescript"
+    "typescript",
+    "react-navigation"
    ],
    "start": {
     "command": "expo start",
@@ -408,7 +411,8 @@
    "category": "module",
    "kind": "app",
    "surfaces": [
-    "android"
+    "android",
+    "ios"
    ]
   },
   {
@@ -534,7 +538,8 @@
     "testinglibrary",
     "jsdom",
     "typescript",
-    "react-hook-form"
+    "react-hook-form",
+    "radix-ui"
    ],
    "start": null,
    "test": {
@@ -570,7 +575,8 @@
     "vitest",
     "oxlint",
     "oxfmt",
-    "typescript"
+    "typescript",
+    "opentelemetry"
    ],
    "start": null,
    "test": {
@@ -689,7 +695,9 @@
     "muiicons",
     "materialui",
     "typescript",
-    "react-dom"
+    "react-dom",
+    "radix-ui",
+    "emotion"
    ],
    "start": null,
    "test": {
@@ -1034,7 +1042,8 @@
    "toolchains": [],
    "technologies": [
     "tsx",
-    "typescript"
+    "typescript",
+    "jscodeshift"
    ],
    "start": {
     "command": "tsx src/cli.ts",
@@ -1141,7 +1150,9 @@
     "ty",
     "just",
     "uv",
-    "codspeed"
+    "codspeed",
+    "redis",
+    "opentelemetry"
    ],
    "generated": true,
    "start": null,
@@ -2570,13 +2581,27 @@
    "from": "web",
    "to": "polar@server",
    "kind": "http",
-   "at": "clients/apps/web/src/utils/client/index.ts:43",
+   "at": "clients/apps/web/src/utils/client/index.ts:44",
    "via": "NEXT_PUBLIC_API_URL in the browser, POLAR_API_URL on the server",
    "declared_in": [
     "dev/docker/docker-compose.dev.yml:144",
     "dev/docker/docker-compose.dev.yml:151",
     "vercel.toml:19"
    ]
+  },
+  {
+   "from": "web",
+   "to": "image-resizer",
+   "kind": "http",
+   "at": "clients/apps/web/src/utils/getResizedImage.ts:34",
+   "via": "asks uploads.polar.sh for a width; the list of widths must match the handler of the resizer"
+  },
+  {
+   "from": "web",
+   "to": "polar-docs",
+   "kind": "http",
+   "at": "clients/apps/web/vercel.json:34",
+   "via": "rewrite of /docs to the site that Mintlify builds from docs"
   },
   {
    "from": "@polar-sh/app",
@@ -2595,7 +2620,7 @@
    "at": "clients/apps/mcp/src/index.ts:43",
    "via": "POLAR_SERVERS",
    "declared_in": [
-    "clients/apps/mcp/cloudflare.config.ts"
+    "clients/apps/mcp/cloudflare.config.ts:28"
    ]
   },
   {
@@ -2609,7 +2634,7 @@
    "from": "polar@server",
    "to": "react-email-pkg",
    "kind": "launches",
-   "at": "server/polar/email/react.py:21",
+   "at": "server/polar/email/react.py:22",
    "via": "POLAR_EMAIL_RENDERER_BINARY_PATH",
    "declared_in": [
     "server/Dockerfile:112"
@@ -2643,7 +2668,7 @@
    "from": "generator",
    "to": "polar@server",
    "kind": "codegen",
-   "at": "sdk/generator/generator/release.py:23",
+   "at": "sdk/generator/generator/release.py:24",
    "via": "OpenAPI document of the server"
   },
   {
@@ -2857,11 +2882,11 @@
    "via": "workspace dependency"
   },
   {
-   "from": "web",
-   "to": "polar@clients",
+   "from": "polar@server",
+   "to": "web",
    "kind": "assets",
    "at": ".github/workflows/deploy.yml:249",
-   "via": "the policy page is copied into server/polar/organization_review at deployment"
+   "via": "the acceptable use policy page of the web app is copied into server/polar/organization_review when the image is built"
   },
   {
    "from": "polar@clients",
@@ -3774,6 +3799,307 @@
    "at": "terraform/modules/planetscale_metrics/main.tf:80",
    "via": "local module source",
    "declared_in": "terraform/modules/planetscale_metrics/main.tf:80"
+  },
+  {
+   "from": "@polar-sh/adapter-utils",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/adapters/adapter-utils/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/better-auth",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/adapters/better-auth/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "example",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/adapters/better-auth/example/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/nextjs",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/adapters/nextjs/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/nuxt",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/adapters/nuxt/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/tanstack-start",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/adapters/tanstack-start/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "orbit-playground",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/apps/orbit/.oxlintrc.json:3",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "web",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/apps/web/.oxlintrc.json:3",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/checkout",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/packages/checkout/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/cli",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/packages/cli/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/client",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/packages/client/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/currency",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/packages/currency/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/i18n",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/packages/i18n/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/orbit",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/packages/orbit/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/polar",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/packages/polar/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "@polar-sh/ui",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "config",
+   "at": "clients/packages/ui/.oxlintrc.json:4",
+   "via": "shared rules named by extends"
+  },
+  {
+   "from": "mcp",
+   "to": "polar-docs",
+   "kind": "codegen",
+   "at": "clients/apps/mcp/scripts/generate-spec.ts:18",
+   "via": "the OpenAPI document of the documentation becomes the list of operations"
+  },
+  {
+   "from": "generator",
+   "to": "polar-docs",
+   "kind": "codegen",
+   "at": "sdk/generator/generator/docs_openapi.py:16",
+   "via": "writes the documentation copy of the OpenAPI documents"
+  },
+  {
+   "from": "@polar-sh/checkout",
+   "to": "polar@server",
+   "kind": "http",
+   "at": "clients/packages/checkout/src/providers/CheckoutProvider.tsx:241",
+   "via": "typed client to the production or sandbox API, or to serverURL"
+  },
+  {
+   "from": "@polar-sh/cli",
+   "to": "web",
+   "kind": "http",
+   "at": "clients/packages/cli/src/services/token-handoff.ts:57",
+   "via": "opens the dashboard page that creates a token"
+  },
+  {
+   "from": "web",
+   "to": "@polar-sh/cli",
+   "kind": "http",
+   "at": "clients/apps/web/src/app/(main)/dashboard/[organization]/cli/token/handoff.ts:3",
+   "via": "the page sends the browser back to the local server of the CLI"
+  },
+  {
+   "from": "@polar-sh/cli",
+   "to": "mcp",
+   "kind": "config",
+   "at": "clients/packages/cli/src/services/agent-setup/cursor.ts:7",
+   "via": "writes the address of the MCP server in the settings of the editor"
+  },
+  {
+   "from": "demo-app",
+   "to": "@polar-sh/cli",
+   "kind": "launches",
+   "at": ".github/workflows/demo_config_plan.yaml:58",
+   "via": "config plan of the demo on a pull request"
+  },
+  {
+   "from": "polar-nuxt-playground",
+   "to": "@polar-sh/nuxt",
+   "kind": "dependency",
+   "at": "clients/adapters/nuxt/playground/nuxt.config.ts:2",
+   "via": "Nuxt module taken from the source folder"
+  },
+  {
+   "from": "@polar-sh/nuxt",
+   "to": "polar-nuxt-playground",
+   "kind": "launches",
+   "at": "clients/adapters/nuxt/package.json:38",
+   "via": "the dev script of the module"
+  },
+  {
+   "from": "polar-sdk-e2e",
+   "to": "@polar-sh/sdk-e2e",
+   "kind": "launches",
+   "at": "sdk/e2e/harness.py:395",
+   "via": "the harness starts the TypeScript client with node"
+  },
+  {
+   "from": "dev/cli",
+   "to": "polar@server",
+   "kind": "launches",
+   "at": "dev/cli/commands/api.py:42",
+   "via": "API; the worker at dev/cli/commands/worker.py:21"
+  },
+  {
+   "from": "dev/cli",
+   "to": "web",
+   "kind": "launches",
+   "at": "dev/cli/commands/web.py:43",
+   "via": "pnpm dev"
+  },
+  {
+   "from": "dev/cli",
+   "to": "backoffice",
+   "kind": "launches",
+   "at": "dev/cli/up_steps/12_build_backoffice.py:33",
+   "via": "builds the CSS and the scripts of the backoffice"
+  },
+  {
+   "from": "dev/cli",
+   "to": "react-email-pkg",
+   "kind": "launches",
+   "at": "dev/cli/up_steps/10_build_email_templates.py:24",
+   "via": "builds the program that renders the e-mail templates"
+  },
+  {
+   "from": "terraform/modules/tailscale_router",
+   "to": "infra/tailscale",
+   "kind": "launches",
+   "at": "terraform/modules/tailscale_router/variables.tf:25",
+   "via": "Render background worker of the published image"
+  },
+  {
+   "from": "terraform/modules/lambda_edge_resizer",
+   "to": "image-resizer",
+   "kind": "launches",
+   "at": ".github/workflows/deploy_image_resizer.yml:60",
+   "via": "the function that the module creates gets the package of the resizer"
+  },
+  {
+   "from": "terraform/modules/render_service",
+   "to": "polar@server",
+   "kind": "launches",
+   "at": "terraform/modules/render_service/main.tf:176",
+   "via": "API at this line, workers and jobs at lines 245 and 283, from the image of server/Dockerfile"
+  },
+  {
+   "from": "terraform/modules/aws_task_worker",
+   "to": "polar@server",
+   "kind": "launches",
+   "at": "terraform/modules/aws_task_worker/main.tf:200",
+   "via": "Lambda worker from the image target lambda of server/Dockerfile"
+  },
+  {
+   "from": "terraform/modules/vercel",
+   "to": "web",
+   "kind": "launches",
+   "at": "terraform/modules/vercel/main.tf:12",
+   "via": "Vercel project of the web app"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/production",
+   "kind": "config",
+   "at": "terraform/sandbox/render.tf:17",
+   "via": "outputs of the production workspace"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/production",
+   "kind": "config",
+   "at": "terraform/test/render.tf:17",
+   "via": "outputs of the production workspace"
+  },
+  {
+   "from": "polar-sdk",
+   "to": "polar@server",
+   "kind": "http",
+   "at": "sdk/python/polar/v2027_01/client.py:49",
+   "via": "production and sandbox addresses written in the client of each API version"
+  },
+  {
+   "from": "@polar-sh/sdk",
+   "to": "polar@server",
+   "kind": "http",
+   "at": "sdk/typescript/src/2027-01/client.ts:33",
+   "via": "production and sandbox addresses written in the client of each API version"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/global",
+   "kind": "config",
+   "at": "terraform/global/production.tf:8",
+   "via": "variable set of the Terraform Cloud project, created by the global workspace"
+  },
+  {
+   "from": "terraform/production",
+   "to": "mcp",
+   "kind": "config",
+   "at": "terraform/production/mcp.tf:20",
+   "via": "route mcp.polar.sh/* to the Worker polar-mcp"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/global",
+   "kind": "config",
+   "at": "terraform/global/sandbox.tf:8",
+   "via": "variable set of the Terraform Cloud project, created by the global workspace"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/global",
+   "kind": "config",
+   "at": "terraform/global/test.tf:16",
+   "via": "variable set of the Terraform Cloud project, created by the global workspace"
   }
  ],
  "externals": [
@@ -3814,7 +4140,7 @@
    "type": "database",
    "declared_in": [
     "server/docker-compose.yml:111",
-    "server/tinybird"
+    "server/polar/config.py:368"
    ],
    "used_by": [
     "server/polar/integrations/tinybird/client.py:120"
@@ -3912,7 +4238,9 @@
    ],
    "used_by": [
     "server/polar/integrations/github/client.py:65",
-    "server/polar/integrations/github_repository_benefit/service.py:85"
+    "server/polar/integrations/github_repository_benefit/service.py:85",
+    "clients/packages/cli/src/services/github-releases.ts:37",
+    "clients/packages/cli/src/services/agent-setup/skills.ts:63"
    ]
   },
   {
@@ -3954,7 +4282,7 @@
    ],
    "used_by": [
     "server/polar/auth/turnstile.py:7",
-    "clients/apps/web/src/components/Auth/EmailOTPForm.tsx:5"
+    "clients/apps/web/src/hooks/useTurnstile.ts:27"
    ]
   },
   {
@@ -3965,7 +4293,8 @@
    ],
    "used_by": [
     "server/polar/integrations/slack/client.py:13",
-    "terraform/modules/inspector/notify.py:16"
+    "terraform/modules/inspector/notify.py:16",
+    ".github/scripts/deploy-notify/slack.mjs:10"
    ]
   },
   {
@@ -3975,7 +4304,8 @@
     "server/pyproject.toml:49"
    ],
    "used_by": [
-    "server/polar/integrations/plain/service.py:1829"
+    "server/polar/integrations/plain/service.py:1829",
+    "server/polar/integrations/plain/service.py:1361"
    ]
   },
   {
@@ -3999,7 +4329,8 @@
     "server/polar/posthog.py:59",
     "clients/apps/web/src/app/providers.tsx:23",
     "clients/packages/cli/src/services/telemetry.ts:23",
-    "clients/apps/mcp/src/analytics.ts:6"
+    "clients/apps/mcp/src/analytics.ts:133",
+    ".github/scripts/deploy_timings.py:65"
    ]
   },
   {
@@ -4012,8 +4343,9 @@
    ],
    "used_by": [
     "server/polar/sentry.py:155",
-    "clients/apps/web/src/instrumentation.ts:1",
-    "clients/apps/app/app/_layout.tsx:19"
+    "clients/apps/app/app/_layout.tsx:19",
+    "clients/apps/web/sentry.server.config.ts:9",
+    "clients/apps/web/instrumentation-client.ts:10"
    ]
   },
   {
@@ -4035,7 +4367,8 @@
    "used_by": [
     "server/polar/organization_review/analyzer.py:718",
     "clients/apps/web/src/app/(main)/onboarding/validate-description/route.ts:18",
-    "clients/packages/i18n/scripts/translate.ts:49"
+    "clients/packages/i18n/scripts/translate.ts:49",
+    ".github/workflows/agentic-review.yml:65"
    ]
   },
   {
@@ -4143,8 +4476,10 @@
     "terraform/production/aws.tf:85"
    ],
    "used_by": [
-    "server/polar/integrations/aws/s3/client.py:19",
-    "lambda/image-resizer/handler.py:25"
+    "lambda/image-resizer/handler.py:25",
+    "server/polar/integrations/aws/s3/service.py:78",
+    "server/polar/observability/s3_span_exporter.py:89",
+    "server/polar/observability/memory_profile.py:120"
    ]
   },
   {
@@ -4172,7 +4507,7 @@
    "registry": "aws.kms",
    "type": "servizio o API",
    "declared_in": [
-    "terraform/modules/jwks_signing_key"
+    "terraform/modules/jwks_signing_key/main.tf:45"
    ],
    "used_by": [
     "server/polar/kit/encryption.py:109",
@@ -4193,9 +4528,12 @@
    "registry": "aws.cloudfront",
    "type": "servizio o API",
    "declared_in": [
-    "terraform/modules/cloudfront_distribution"
+    "terraform/modules/cloudfront_distribution/main.tf:121"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/deploy_image_resizer.yml:64",
+    ".github/workflows/deploy_image_resizer.yml:68"
+   ]
   },
   {
    "registry": "aws.ecr",
@@ -4204,14 +4542,16 @@
     "terraform/production/aws.tf:30",
     ".github/workflows/deploy.yml:316"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/deploy.yml:316"
+   ]
   },
   {
    "name": "Amazon GuardDuty",
    "type": "servizio o API",
    "declared_in": [
     "terraform/modules/malware_protection/main.tf:41",
-    "terraform/organization/guardduty.tf"
+    "terraform/organization/guardduty.tf:1"
    ],
    "used_by": [
     "server/polar/file/tasks.py::guardduty_scan_result"
@@ -4233,7 +4573,9 @@
    "declared_in": [
     "terraform/modules/aws_redis/main.tf:31"
    ],
-   "used_by": []
+   "used_by": [
+    "terraform/production/aws.tf:69"
+   ]
   },
   {
    "registry": "render",
@@ -4242,7 +4584,9 @@
     "terraform/modules/render_service/main.tf:163",
     "infra/tailscale/render.yaml:1"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/deploy_server.sh:129"
+   ]
   },
   {
    "registry": "vercel",
@@ -4252,7 +4596,10 @@
     "clients/apps/web/vercel.json:3",
     "terraform/modules/vercel/main.tf:8"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/actions/vercel-build/action.yml:32",
+    ".github/workflows/deploy-environment.yml:143"
+   ]
   },
   {
    "registry": "planetscale",
@@ -4260,7 +4607,10 @@
    "declared_in": [
     "terraform/production/planetscale.tf:11"
    ],
-   "used_by": []
+   "used_by": [
+    "terraform/modules/planetscale_postgres/main.tf:7",
+    "terraform/modules/planetscale_metrics/main.tf:6"
+   ]
   },
   {
    "registry": "cloudflare",
@@ -4268,17 +4618,20 @@
    "declared_in": [
     "terraform/production/render.tf:177"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/actions/maintenance-mode/action.yml:48"
+   ]
   },
   {
    "registry": "cloudflare.workers",
    "type": "servizio o API",
    "declared_in": [
     "terraform/production/mcp.tf:17",
-    "clients/apps/mcp/cloudflare.config.ts"
+    "clients/apps/mcp/cloudflare.config.ts:28"
    ],
    "used_by": [
-    "clients/apps/mcp/src/index.ts:155"
+    "clients/apps/mcp/src/index.ts:155",
+    ".github/workflows/deploy.yml:552"
    ]
   },
   {
@@ -4288,17 +4641,22 @@
     "infra/tailscale/render.yaml:3",
     "server/Dockerfile:5"
    ],
-   "used_by": []
+   "used_by": [
+    "infra/tailscale/run-tailscale.sh:11",
+    "server/docker/run_private_backoffice.sh:6"
+   ]
   },
   {
    "registry": "github.actions",
    "type": "servizio o API",
    "declared_in": [
-    ".github/workflows/deploy.yml",
-    ".github/workflows/test_server.yaml",
-    ".github/workflows/test_client.yaml"
+    ".github/workflows/deploy.yml:3",
+    ".github/workflows/test_server.yaml:3",
+    ".github/workflows/test_client.yaml:3"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/deploy.yml:64"
+   ]
   },
   {
    "name": "GitHub Container Registry",
@@ -4306,16 +4664,23 @@
    "declared_in": [
     ".github/workflows/deploy.yml:227"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/deploy.yml:239",
+    ".github/workflows/build_infra_images.yml:73",
+    "terraform/modules/tailscale_router/variables.tf:25"
+   ]
   },
   {
    "registry": "npm",
    "type": "servizio o API",
    "declared_in": [
-    ".github/workflows/release_packages.yml",
+    ".github/workflows/release_packages.yml:37",
     ".github/workflows/sdk-release.yml:129"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/sdk-release.yml:129",
+    "clients/packages/cli/src/services/updater.ts:176"
+   ]
   },
   {
    "name": "PyPI",
@@ -4323,7 +4688,9 @@
    "declared_in": [
     ".github/workflows/sdk-release.yml:80"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/sdk-release.yml:80"
+   ]
   },
   {
    "name": "CodSpeed",
@@ -4331,7 +4698,9 @@
    "declared_in": [
     ".github/workflows/benchmark.yaml:314"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/benchmark.yaml:164"
+   ]
   },
   {
    "name": "Blacksmith",
@@ -4339,16 +4708,21 @@
    "declared_in": [
     ".github/workflows/test_server.yaml:21"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/deploy.yml:251",
+    ".github/workflows/test_server.yaml:65"
+   ]
   },
   {
    "name": "Terraform Cloud",
    "type": "servizio o API",
    "declared_in": [
-    "terraform/global/terraform.tf",
-    "terraform/modules/terraform_cloud_run_role"
+    "terraform/global/terraform.tf:2",
+    "terraform/production/terraform.tf:2"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/terraform_drift.yaml:43"
+   ]
   },
   {
    "name": "Organization website",
@@ -4357,7 +4731,7 @@
     "server/polar/organization_review/collectors/website.py:403"
    ],
    "used_by": [
-    "server/polar/organization_review/collectors/website.py"
+    "server/polar/organization_review/collectors/website.py:403"
    ]
   },
   {
@@ -4367,7 +4741,7 @@
     "server/polar/organization_domain/service.py:62"
    ],
    "used_by": [
-    "server/polar/organization_domain/service.py"
+    "server/polar/organization_domain/service.py:62"
    ]
   },
   {
@@ -4377,7 +4751,152 @@
     "server/polar/integrations/polar/client.py:157"
    ],
    "used_by": [
-    "server/polar/integrations/polar/client.py"
+    "server/polar/integrations/polar/client.py:157"
+   ]
+  },
+  {
+   "name": "Merchant server",
+   "type": "servizio o API",
+   "declared_in": [
+    "server/polar/models/webhook_endpoint.py:90"
+   ],
+   "used_by": [
+    "server/polar/webhook/tasks.py:168"
+   ]
+  },
+  {
+   "name": "Organization identity provider",
+   "type": "autenticazione",
+   "declared_in": [
+    "server/polar/sso/schemas.py:24"
+   ],
+   "used_by": [
+    "server/polar/auth/sso/factor.py:81"
+   ]
+  },
+  {
+   "registry": "google.analytics",
+   "type": "servizio o API",
+   "declared_in": [
+    "clients/apps/web/src/app/(main)/(website)/layout.tsx:2"
+   ],
+   "used_by": [
+    "clients/apps/web/src/app/(main)/(website)/layout.tsx:8"
+   ]
+  },
+  {
+   "registry": "googlefonts",
+   "type": "servizio o API",
+   "declared_in": [
+    "server/docker/download_cjk_fonts.sh:8"
+   ],
+   "used_by": [
+    "server/docker/download_cjk_fonts.sh:8",
+    "clients/apps/web/src/app/api/og/route.tsx:5",
+    "server/emails/src/components/WrapperBase.tsx:24"
+   ]
+  },
+  {
+   "name": "Cloudflare Stream",
+   "type": "servizio o API",
+   "declared_in": [
+    "clients/apps/web/src/components/Shared/StreamVideo.tsx:4"
+   ],
+   "used_by": [
+    "clients/apps/web/src/components/Shared/StreamVideo.tsx:54"
+   ]
+  },
+  {
+   "name": "Shadow Document",
+   "type": "servizio o API",
+   "declared_in": [
+    "clients/apps/web/next.config.mjs:96"
+   ],
+   "used_by": [
+    "clients/apps/web/next.config.mjs:96",
+    "clients/apps/web/next.config.mjs:100"
+   ]
+  },
+  {
+   "registry": "lets-encrypt",
+   "type": "servizio o API",
+   "declared_in": [
+    "terraform/modules/render_service/backoffice.tf:59"
+   ],
+   "used_by": [
+    "terraform/modules/render_service/backoffice.tf:59"
+   ]
+  },
+  {
+   "name": "Expo Application Services",
+   "type": "servizio o API",
+   "declared_in": [
+    "clients/apps/app/eas.json:6",
+    "clients/apps/app/app.config.js:125"
+   ],
+   "used_by": [
+    ".github/workflows/expo.yml:56"
+   ]
+  },
+  {
+   "registry": "firebase.messaging",
+   "type": "servizio o API",
+   "declared_in": [
+    "clients/apps/app/app.config.js:87"
+   ],
+   "used_by": [
+    "clients/apps/app/providers/NotificationsProvider.tsx:58"
+   ]
+  },
+  {
+   "registry": "neondb",
+   "type": "database",
+   "declared_in": [
+    "terraform/modules/vercel_services/main.tf:28"
+   ],
+   "used_by": [
+    "terraform/modules/vercel_services/main.tf:28"
+   ]
+  },
+  {
+   "registry": "upstash.redis",
+   "type": "database",
+   "declared_in": [
+    "terraform/modules/vercel_services/main.tf:29"
+   ],
+   "used_by": [
+    "terraform/modules/vercel_services/main.tf:29"
+   ]
+  },
+  {
+   "registry": "aws.ecs",
+   "type": "servizio o API",
+   "declared_in": [
+    "terraform/modules/ecs_service/main.tf:218",
+    "terraform/production/ecs.tf:1"
+   ],
+   "used_by": [
+    "terraform/modules/planetscale_metrics/main.tf:80"
+   ]
+  },
+  {
+   "name": "Apple notary service",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/release_cli.yml:203"
+   ],
+   "used_by": [
+    ".github/workflows/release_cli.yml:203"
+   ]
+  },
+  {
+   "name": "Polar dev analytics",
+   "type": "servizio o API",
+   "declared_in": [
+    "dev/cli/analytics.py:8"
+   ],
+   "used_by": [
+    "dev/cli/_analytics_send.py:68"
    ]
   }
  ],
@@ -4609,7 +5128,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/v1/auth/apple/authorize",
-    "handler": "server/polar/auth/oauth2/router.py",
+    "handler": "server/polar/auth/oauth2/router.py::_authorize",
     "at": "server/polar/auth/oauth2/router.py:58",
     "literal": "/authorize",
     "declared_in": "server/polar/auth/endpoints.py:87"
@@ -4627,7 +5146,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/v1/auth/github/authorize",
-    "handler": "server/polar/auth/oauth2/router.py",
+    "handler": "server/polar/auth/oauth2/router.py::_authorize",
     "at": "server/polar/auth/oauth2/router.py:58",
     "literal": "/authorize",
     "declared_in": "server/polar/auth/endpoints.py:89"
@@ -4654,7 +5173,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/v1/auth/github/link/callback",
-    "handler": "server/polar/auth/oauth2/router.py",
+    "handler": "server/polar/auth/oauth2/router.py::_callback",
     "at": "server/polar/auth/oauth2/router.py:249",
     "literal": "/callback",
     "declared_in": "server/polar/auth/endpoints.py:90"
@@ -4663,7 +5182,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/v1/auth/google/authorize",
-    "handler": "server/polar/auth/oauth2/router.py",
+    "handler": "server/polar/auth/oauth2/router.py::_authorize",
     "at": "server/polar/auth/oauth2/router.py:58",
     "literal": "/authorize",
     "declared_in": "server/polar/auth/endpoints.py:91"
@@ -4690,7 +5209,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/v1/auth/google/link/callback",
-    "handler": "server/polar/auth/oauth2/router.py",
+    "handler": "server/polar/auth/oauth2/router.py::_callback",
     "at": "server/polar/auth/oauth2/router.py:249",
     "literal": "/callback",
     "declared_in": "server/polar/auth/endpoints.py:92"
@@ -8086,7 +8605,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/auth/",
-    "handler": "server/polar/backoffice/auth/endpoints.py",
+    "handler": "server/polar/backoffice/auth/endpoints.py::index",
     "at": "server/polar/backoffice/auth/endpoints.py:39",
     "literal": "/"
    },
@@ -8094,7 +8613,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/auth/callback",
-    "handler": "server/polar/backoffice/auth/endpoints.py",
+    "handler": "server/polar/backoffice/auth/endpoints.py::callback",
     "at": "server/polar/backoffice/auth/endpoints.py:77",
     "literal": "/callback"
    },
@@ -8102,7 +8621,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/auth/logout",
-    "handler": "server/polar/backoffice/auth/endpoints.py",
+    "handler": "server/polar/backoffice/auth/endpoints.py::logout",
     "at": "server/polar/backoffice/auth/endpoints.py:156",
     "literal": "/logout"
    },
@@ -8110,6 +8629,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/benefits/",
+    "handler": "server/polar/backoffice/benefits/endpoints.py::list",
     "at": "server/polar/backoffice/benefits/endpoints.py:52",
     "literal": "/"
    },
@@ -8117,6 +8637,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/benefits/{id}",
+    "handler": "server/polar/backoffice/benefits/endpoints.py::get",
     "at": "server/polar/backoffice/benefits/endpoints.py:194",
     "literal": "/{id}"
    },
@@ -8124,6 +8645,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/customers/",
+    "handler": "server/polar/backoffice/customers/endpoints.py::list",
     "at": "server/polar/backoffice/customers/endpoints.py:155",
     "literal": "/"
    },
@@ -8131,6 +8653,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/customers/{id}",
+    "handler": "server/polar/backoffice/customers/endpoints.py::get",
     "at": "server/polar/backoffice/customers/endpoints.py:223",
     "literal": "/{id}"
    },
@@ -8138,6 +8661,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/customers/{id}/balance-transactions/create",
+    "handler": "server/polar/backoffice/customers/endpoints.py::create_balance_transaction",
     "at": "server/polar/backoffice/customers/endpoints.py:665",
     "literal": "/{id}/balance-transactions/create"
    },
@@ -8145,6 +8669,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/customers/{id}/wallets/{wallet_id}/transactions",
+    "handler": "server/polar/backoffice/customers/endpoints.py::wallet_transactions",
     "at": "server/polar/backoffice/customers/endpoints.py:731",
     "literal": "/{id}/wallets/{wallet_id}/transactions"
    },
@@ -8152,6 +8677,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/customers/{id}/generate_portal_link_modal",
+    "handler": "server/polar/backoffice/customers/endpoints.py::generate_portal_link_modal",
     "at": "server/polar/backoffice/customers/endpoints.py:822",
     "literal": "/{id}/generate_portal_link_modal"
    },
@@ -8159,6 +8685,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/customers/{id}/members/{member_id}/generate_portal_link_modal",
+    "handler": "server/polar/backoffice/customers/endpoints.py::generate_member_portal_link_modal",
     "at": "server/polar/backoffice/customers/endpoints.py:858",
     "literal": "/{id}/members/{member_id}/generate_portal_link_modal"
    },
@@ -8166,6 +8693,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/customers/{id}/restore",
+    "handler": "server/polar/backoffice/customers/endpoints.py::restore_customer",
     "at": "server/polar/backoffice/customers/endpoints.py:902",
     "literal": "/{id}/restore"
    },
@@ -8173,6 +8701,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/customers/{id}/revoke_benefits",
+    "handler": "server/polar/backoffice/customers/endpoints.py::revoke_benefits",
     "at": "server/polar/backoffice/customers/endpoints.py:956",
     "literal": "/{id}/revoke_benefits"
    },
@@ -8180,6 +8709,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/customers/{id}/edit_email",
+    "handler": "server/polar/backoffice/customers/endpoints.py::edit_email",
     "at": "server/polar/backoffice/customers/endpoints.py:1008",
     "literal": "/{id}/edit_email"
    },
@@ -8187,6 +8717,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/customers/{id}/subscriptions/{subscription_id}/grant_benefits",
+    "handler": "server/polar/backoffice/customers/endpoints.py::grant_benefits_subscription",
     "at": "server/polar/backoffice/customers/endpoints.py:1074",
     "literal": "/{id}/subscriptions/{subscription_id}/grant_benefits"
    },
@@ -8194,6 +8725,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/customers/{id}/orders/{order_id}/grant_benefits",
+    "handler": "server/polar/backoffice/customers/endpoints.py::grant_benefits_order",
     "at": "server/polar/backoffice/customers/endpoints.py:1144",
     "literal": "/{id}/orders/{order_id}/grant_benefits"
    },
@@ -8201,6 +8733,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/email-logs/",
+    "handler": "server/polar/backoffice/email_logs/endpoints.py::list_email_logs",
     "at": "server/polar/backoffice/email_logs/endpoints.py:51",
     "literal": "/"
    },
@@ -8208,6 +8741,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/email-logs/{id}",
+    "handler": "server/polar/backoffice/email_logs/endpoints.py::get_email_log",
     "at": "server/polar/backoffice/email_logs/endpoints.py:151",
     "literal": "/{id}"
    },
@@ -8215,6 +8749,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/external-events/",
+    "handler": "server/polar/backoffice/external_events/endpoints.py::list",
     "at": "server/polar/backoffice/external_events/endpoints.py:39",
     "literal": "/"
    },
@@ -8222,6 +8757,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/external-events/{id}/resend",
+    "handler": "server/polar/backoffice/external_events/endpoints.py::resend",
     "at": "server/polar/backoffice/external_events/endpoints.py:148",
     "literal": "/{id}/resend"
    },
@@ -8229,6 +8765,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/external-events/{id}/ignore",
+    "handler": "server/polar/backoffice/external_events/endpoints.py::ignore",
     "at": "server/polar/backoffice/external_events/endpoints.py:188",
     "literal": "/{id}/ignore"
    },
@@ -8236,6 +8773,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/feedbacks/",
+    "handler": "server/polar/backoffice/feedbacks/endpoints.py::list_inbox",
     "at": "server/polar/backoffice/feedbacks/endpoints.py:247",
     "literal": "/"
    },
@@ -8243,6 +8781,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/feedbacks/triaged",
+    "handler": "server/polar/backoffice/feedbacks/endpoints.py::list_triaged",
     "at": "server/polar/backoffice/feedbacks/endpoints.py:267",
     "literal": "/triaged"
    },
@@ -8250,6 +8789,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/feedbacks/{id}",
+    "handler": "server/polar/backoffice/feedbacks/endpoints.py::get",
     "at": "server/polar/backoffice/feedbacks/endpoints.py:298",
     "literal": "/{id}"
    },
@@ -8257,6 +8797,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/feedbacks/{id}/triage",
+    "handler": "server/polar/backoffice/feedbacks/endpoints.py::triage",
     "at": "server/polar/backoffice/feedbacks/endpoints.py:522",
     "literal": "/{id}/triage"
    },
@@ -8264,6 +8805,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/feedbacks/{id}/note",
+    "handler": "server/polar/backoffice/feedbacks/endpoints.py::update_note",
     "at": "server/polar/backoffice/feedbacks/endpoints.py:542",
     "literal": "/{id}/note"
    },
@@ -8271,6 +8813,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/feedbacks/{id}/support-thread-url",
+    "handler": "server/polar/backoffice/feedbacks/endpoints.py::update_support_thread_url",
     "at": "server/polar/backoffice/feedbacks/endpoints.py:583",
     "literal": "/{id}/support-thread-url"
    },
@@ -8278,6 +8821,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/feedbacks/{id}/reply-in-plain",
+    "handler": "server/polar/backoffice/feedbacks/endpoints.py::reply_in_plain",
     "at": "server/polar/backoffice/feedbacks/endpoints.py:615",
     "literal": "/{id}/reply-in-plain"
    },
@@ -8285,6 +8829,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/feedbacks/{id}/delete",
+    "handler": "server/polar/backoffice/feedbacks/endpoints.py::delete",
     "at": "server/polar/backoffice/feedbacks/endpoints.py:658",
     "literal": "/{id}/delete"
    },
@@ -8292,6 +8837,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/impersonation/start",
+    "handler": "server/polar/backoffice/impersonation/endpoints.py::start_impersonation",
     "at": "server/polar/backoffice/impersonation/endpoints.py:32",
     "literal": "/start"
    },
@@ -8299,6 +8845,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/impersonation/end",
+    "handler": "server/polar/backoffice/impersonation/endpoints.py::end_impersonation",
     "at": "server/polar/backoffice/impersonation/endpoints.py:116",
     "literal": "/end"
    },
@@ -8306,6 +8853,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/merchant-migrations/",
+    "handler": "server/polar/backoffice/merchant_migrations/endpoints.py::list_migrations",
     "at": "server/polar/backoffice/merchant_migrations/endpoints.py:229",
     "literal": "/"
    },
@@ -8313,6 +8861,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/merchant-migrations/{id}",
+    "handler": "server/polar/backoffice/merchant_migrations/endpoints.py::get_migration",
     "at": "server/polar/backoffice/merchant_migrations/endpoints.py:335",
     "literal": "/{id}"
    },
@@ -8320,6 +8869,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/merchant-migrations/{id}/steps/{key}/complete",
+    "handler": "server/polar/backoffice/merchant_migrations/endpoints.py::complete_step",
     "at": "server/polar/backoffice/merchant_migrations/endpoints.py:465",
     "literal": "/{id}/steps/{key}/complete"
    },
@@ -8327,6 +8877,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/merchant-migrations/{id}/steps/{key}/annotate",
+    "handler": "server/polar/backoffice/merchant_migrations/endpoints.py::annotate_step",
     "at": "server/polar/backoffice/merchant_migrations/endpoints.py:590",
     "literal": "/{id}/steps/{key}/annotate"
    },
@@ -8334,6 +8885,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/orders/",
+    "handler": "server/polar/backoffice/orders/endpoints.py::list",
     "at": "server/polar/backoffice/orders/endpoints.py:133",
     "literal": "/"
    },
@@ -8341,6 +8893,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/orders/{id}",
+    "handler": "server/polar/backoffice/orders/endpoints.py::get",
     "at": "server/polar/backoffice/orders/endpoints.py:278",
     "literal": "/{id}"
    },
@@ -8348,6 +8901,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/orders/{id}/refund",
+    "handler": "server/polar/backoffice/orders/endpoints.py::refund",
     "at": "server/polar/backoffice/orders/endpoints.py:830",
     "literal": "/{id}/refund"
    },
@@ -8355,6 +8909,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/orders/{id}/refunds/{refund_id}/credit-note",
+    "handler": "server/polar/backoffice/orders/endpoints.py::create_credit_note",
     "at": "server/polar/backoffice/orders/endpoints.py:961",
     "literal": "/{id}/refunds/{refund_id}/credit-note"
    },
@@ -8362,6 +8917,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/orders/{id}/refunds/{refund_id}/credit-note/download",
+    "handler": "server/polar/backoffice/orders/endpoints.py::download_credit_note",
     "at": "server/polar/backoffice/orders/endpoints.py:1005",
     "literal": "/{id}/refunds/{refund_id}/credit-note/download"
    },
@@ -8369,6 +8925,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/orders/{id}/block-refunds",
+    "handler": "server/polar/backoffice/orders/endpoints.py::block_refunds",
     "at": "server/polar/backoffice/orders/endpoints.py:1024",
     "literal": "/{id}/block-refunds"
    },
@@ -8376,6 +8933,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/orders/{id}/unblock-refunds",
+    "handler": "server/polar/backoffice/orders/endpoints.py::unblock_refunds",
     "at": "server/polar/backoffice/orders/endpoints.py:1047",
     "literal": "/{id}/unblock-refunds"
    },
@@ -8383,6 +8941,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/orders/{id}/retry-payment",
+    "handler": "server/polar/backoffice/orders/endpoints.py::retry_payment",
     "at": "server/polar/backoffice/orders/endpoints.py:1071",
     "literal": "/{id}/retry-payment"
    },
@@ -8390,6 +8949,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/orders/{id}/void",
+    "handler": "server/polar/backoffice/orders/endpoints.py::void",
     "at": "server/polar/backoffice/orders/endpoints.py:1138",
     "literal": "/{id}/void"
    },
@@ -8397,6 +8957,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/orders/{id}/unvoid",
+    "handler": "server/polar/backoffice/orders/endpoints.py::unvoid",
     "at": "server/polar/backoffice/orders/endpoints.py:1190",
     "literal": "/{id}/unvoid"
    },
@@ -8404,6 +8965,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/orders/{id}/regenerate-invoice",
+    "handler": "server/polar/backoffice/orders/endpoints.py::regenerate_invoice",
     "at": "server/polar/backoffice/orders/endpoints.py:1253",
     "literal": "/{id}/regenerate-invoice"
    },
@@ -8411,6 +8973,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/organizations/",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::list_organizations",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:586",
     "literal": "/"
    },
@@ -8418,6 +8981,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/organizations/status-counts",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::status_counts",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:869",
     "literal": "/status-counts"
    },
@@ -8425,6 +8989,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/organizations/{organization_id}",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::get_organization_detail",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:898",
     "literal": "/{organization_id}"
    },
@@ -8432,6 +8997,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/organizations/{organization_id}/overview/payment-metrics",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::overview_payment_metrics",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:1245",
     "literal": "/overview/payment-metrics"
    },
@@ -8439,6 +9005,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/organizations/{organization_id}/overview/setup-checklist",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::overview_setup_checklist",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:1260",
     "literal": "/overview/setup-checklist"
    },
@@ -8446,6 +9013,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/approve-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::approve_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:1338",
     "literal": "/approve-dialog"
    },
@@ -8453,6 +9021,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/organizations/{organization_id}/run-review-agent",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::run_review_agent",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:1483",
     "literal": "/run-review-agent"
    },
@@ -8460,6 +9029,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/deny-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::deny_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:1511",
     "literal": "/deny-dialog"
    },
@@ -8467,6 +9037,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/approve-denied-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::approve_denied_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:1665",
     "literal": "/approve-denied-dialog"
    },
@@ -8474,6 +9045,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/deny-appeal-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::deny_appeal_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:1824",
     "literal": "/deny-appeal-dialog"
    },
@@ -8481,6 +9053,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/appeal-case/approve-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::appeal_case_approve_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:1988",
     "literal": "/appeal-case/approve-dialog"
    },
@@ -8488,6 +9061,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/appeal-case/deny-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::appeal_case_deny_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:2116",
     "literal": "/appeal-case/deny-dialog"
    },
@@ -8495,6 +9069,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/unblock-approve-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::unblock_approve_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:2221",
     "literal": "/unblock-approve-dialog"
    },
@@ -8502,6 +9077,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/block-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::block_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:2366",
     "literal": "/block-dialog"
    },
@@ -8509,6 +9085,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/reset-onboarding-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::reset_onboarding_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:2444",
     "literal": "/reset-onboarding-dialog"
    },
@@ -8516,6 +9093,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/under-review-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::under_review_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:2538",
     "literal": "/under-review-dialog"
    },
@@ -8523,6 +9101,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/activate-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::activate_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:2612",
     "literal": "/activate-dialog"
    },
@@ -8530,6 +9109,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/snooze-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::snooze_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:2751",
     "literal": "/snooze-dialog"
    },
@@ -8537,6 +9117,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/organizations/{organization_id}/unsnooze",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::unsnooze",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:2914",
     "literal": "/unsnooze"
    },
@@ -8544,6 +9125,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/organizations/{organization_id}/startup-program/mark-invited",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::startup_program_mark_invited",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:2948",
     "literal": "/startup-program/mark-invited"
    },
@@ -8551,6 +9133,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/organizations/{organization_id}/startup-program/uninvite",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::startup_program_uninvite",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:2996",
     "literal": "/startup-program/uninvite"
    },
@@ -8558,6 +9141,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/review-ticket",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::create_review_ticket",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:3039",
     "literal": "/review-ticket"
    },
@@ -8565,6 +9149,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/offboard-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::offboard_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:3156",
     "literal": "/offboard-dialog"
    },
@@ -8572,6 +9157,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/offboarded-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::offboarded_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:3266",
     "literal": "/offboarded-dialog"
    },
@@ -8579,6 +9165,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/edit",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::edit_organization",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:3397",
     "literal": "/edit"
    },
@@ -8586,6 +9173,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/edit-details",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::edit_details",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:3505",
     "literal": "/edit-details"
    },
@@ -8593,6 +9181,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/edit-order-settings",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::edit_order_settings",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:3586",
     "literal": "/edit-order-settings"
    },
@@ -8600,6 +9189,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/edit-rate-limit-group",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::edit_rate_limit_group",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:3674",
     "literal": "/edit-rate-limit-group"
    },
@@ -8607,6 +9197,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/edit-catalog-limits",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::edit_catalog_limits",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:3741",
     "literal": "/edit-catalog-limits"
    },
@@ -8614,6 +9205,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/edit-socials",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::edit_socials",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:3813",
     "literal": "/edit-socials"
    },
@@ -8621,6 +9213,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/edit-features",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::edit_features",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:3974",
     "literal": "/edit-features"
    },
@@ -8628,6 +9221,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/edit-checkout-settings",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::edit_checkout_settings",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4092",
     "literal": "/edit-checkout-settings"
    },
@@ -8635,6 +9229,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/edit-account-settings",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::edit_account_settings",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4184",
     "literal": "/edit-account-settings"
    },
@@ -8642,6 +9237,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/add-note",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::add_note",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4259",
     "literal": "/add-note"
    },
@@ -8649,6 +9245,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/edit-note",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::edit_note",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4329",
     "literal": "/edit-note"
    },
@@ -8656,6 +9253,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/organizations/{organization_id}/make-owner/{user_id}",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::make_owner",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4399",
     "literal": "/make-owner/{user_id}"
    },
@@ -8663,6 +9261,7 @@
     "module": "polar@server",
     "method": "DELETE",
     "path": "/backoffice/organizations/{organization_id}/remove-member/{user_id}",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::remove_member",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4431",
     "literal": "/remove-member/{user_id}"
    },
@@ -8670,6 +9269,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/delete-dialog",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::delete_dialog",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4470",
     "literal": "/delete-dialog"
    },
@@ -8677,6 +9277,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/setup-account",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::setup_account",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4537",
     "literal": "/setup-account"
    },
@@ -8684,6 +9285,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/organizations/{organization_id}/resync-stripe-account",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::resync_stripe_account",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4626",
     "literal": "/resync-stripe-account"
    },
@@ -8691,6 +9293,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/delete-payout-account",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::delete_payout_account",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4676",
     "literal": "/delete-payout-account"
    },
@@ -8698,6 +9301,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/grant-credit",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::grant_credit",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4768",
     "literal": "/grant-credit"
    },
@@ -8705,6 +9309,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/credits/{credit_id}/revoke",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::revoke_credit",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:4928",
     "literal": "/credits/{credit_id}/revoke"
    },
@@ -8712,6 +9317,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/import-orders",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::import_orders",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:5022",
     "literal": "/import-orders"
    },
@@ -8719,6 +9325,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/add-payment-method-domain",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::add_payment_method_domain",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:5077",
     "literal": "/add-payment-method-domain"
    },
@@ -8726,6 +9333,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/organizations/{organization_id}/capabilities/{capability}",
+    "handler": "server/polar/backoffice/organizations_v2/endpoints.py::set_capability",
     "at": "server/polar/backoffice/organizations_v2/endpoints.py:5150",
     "literal": "/capabilities/{capability}"
    },
@@ -8733,6 +9341,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/payout-accounts/",
+    "handler": "server/polar/backoffice/payout_accounts/endpoints.py::list",
     "at": "server/polar/backoffice/payout_accounts/endpoints.py:54",
     "literal": "/"
    },
@@ -8740,6 +9349,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/payout-accounts/{id}",
+    "handler": "server/polar/backoffice/payout_accounts/endpoints.py::get",
     "at": "server/polar/backoffice/payout_accounts/endpoints.py:151",
     "literal": "/{id}"
    },
@@ -8747,6 +9357,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/payout-accounts/{id}/delete",
+    "handler": "server/polar/backoffice/payout_accounts/endpoints.py::delete",
     "at": "server/polar/backoffice/payout_accounts/endpoints.py:306",
     "literal": "/{id}/delete"
    },
@@ -8754,6 +9365,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/payouts/",
+    "handler": "server/polar/backoffice/payouts/endpoints.py::list",
     "at": "server/polar/backoffice/payouts/endpoints.py:151",
     "literal": "/"
    },
@@ -8761,6 +9373,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/payouts/{id}",
+    "handler": "server/polar/backoffice/payouts/endpoints.py::get",
     "at": "server/polar/backoffice/payouts/endpoints.py:274",
     "literal": "/{id}"
    },
@@ -8768,6 +9381,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/payouts/{id}/retry",
+    "handler": "server/polar/backoffice/payouts/endpoints.py::retry",
     "at": "server/polar/backoffice/payouts/endpoints.py:444",
     "literal": "/{id}/retry"
    },
@@ -8775,6 +9389,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/payouts/{id}/mark-paid",
+    "handler": "server/polar/backoffice/payouts/endpoints.py::mark_paid",
     "at": "server/polar/backoffice/payouts/endpoints.py:580",
     "literal": "/{id}/mark-paid"
    },
@@ -8782,6 +9397,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/payouts/{id}/release-held-payout",
+    "handler": "server/polar/backoffice/payouts/endpoints.py::release_held_payout",
     "at": "server/polar/backoffice/payouts/endpoints.py:632",
     "literal": "/{id}/release-held-payout"
    },
@@ -8789,6 +9405,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/payouts/{id}/cancel",
+    "handler": "server/polar/backoffice/payouts/endpoints.py::cancel",
     "at": "server/polar/backoffice/payouts/endpoints.py:704",
     "literal": "/{id}/cancel"
    },
@@ -8796,6 +9413,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/payouts/{id}/refresh",
+    "handler": "server/polar/backoffice/payouts/endpoints.py::refresh",
     "at": "server/polar/backoffice/payouts/endpoints.py:765",
     "literal": "/{id}/refresh"
    },
@@ -8803,6 +9421,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/products/",
+    "handler": "server/polar/backoffice/products/endpoints.py::list",
     "at": "server/polar/backoffice/products/endpoints.py:87",
     "literal": "/"
    },
@@ -8810,6 +9429,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/products/{id}",
+    "handler": "server/polar/backoffice/products/endpoints.py::get",
     "at": "server/polar/backoffice/products/endpoints.py:170",
     "literal": "/{id}"
    },
@@ -8817,6 +9437,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/subscriptions/",
+    "handler": "server/polar/backoffice/subscriptions/endpoints.py::list",
     "at": "server/polar/backoffice/subscriptions/endpoints.py:116",
     "literal": "/"
    },
@@ -8824,6 +9445,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/subscriptions/{id}",
+    "handler": "server/polar/backoffice/subscriptions/endpoints.py::get",
     "at": "server/polar/backoffice/subscriptions/endpoints.py:232",
     "literal": "/{id}"
    },
@@ -8831,6 +9453,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/subscriptions/{id}/cancel",
+    "handler": "server/polar/backoffice/subscriptions/endpoints.py::cancel",
     "at": "server/polar/backoffice/subscriptions/endpoints.py:456",
     "literal": "/{id}/cancel"
    },
@@ -8838,6 +9461,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/subscriptions/{id}/uncancel",
+    "handler": "server/polar/backoffice/subscriptions/endpoints.py::uncancel",
     "at": "server/polar/backoffice/subscriptions/endpoints.py:513",
     "literal": "/{id}/uncancel"
    },
@@ -8845,6 +9469,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/subscriptions/{id}/reinstate",
+    "handler": "server/polar/backoffice/subscriptions/endpoints.py::reinstate",
     "at": "server/polar/backoffice/subscriptions/endpoints.py:562",
     "literal": "/{id}/reinstate"
    },
@@ -8852,6 +9477,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/subscriptions/{id}/update_billing_period_end",
+    "handler": "server/polar/backoffice/subscriptions/endpoints.py::update_billing_period_end",
     "at": "server/polar/backoffice/subscriptions/endpoints.py:618",
     "literal": "/{id}/update_billing_period_end"
    },
@@ -8859,6 +9485,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/subscriptions/{id}/update_status",
+    "handler": "server/polar/backoffice/subscriptions/endpoints.py::update_status",
     "at": "server/polar/backoffice/subscriptions/endpoints.py:685",
     "literal": "/{id}/update_status"
    },
@@ -8866,6 +9493,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/support-cases/",
+    "handler": "server/polar/backoffice/support_cases/endpoints.py::list_cases",
     "at": "server/polar/backoffice/support_cases/endpoints.py:614",
     "literal": "/"
    },
@@ -8873,6 +9501,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/support-cases/{case_id}",
+    "handler": "server/polar/backoffice/support_cases/endpoints.py::case_detail",
     "at": "server/polar/backoffice/support_cases/endpoints.py:519",
     "literal": "/{case_id}"
    },
@@ -8880,6 +9509,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/support-cases/{case_id}/take",
+    "handler": "server/polar/backoffice/support_cases/endpoints.py::take_case",
     "at": "server/polar/backoffice/support_cases/endpoints.py:331",
     "literal": "/{case_id}/take"
    },
@@ -8887,6 +9517,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/support-cases/{case_id}/release",
+    "handler": "server/polar/backoffice/support_cases/endpoints.py::release_case",
     "at": "server/polar/backoffice/support_cases/endpoints.py:347",
     "literal": "/{case_id}/release"
    },
@@ -8894,6 +9525,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/support-cases/{case_id}/reply",
+    "handler": "server/polar/backoffice/support_cases/endpoints.py::reply_case",
     "at": "server/polar/backoffice/support_cases/endpoints.py:363",
     "literal": "/{case_id}/reply"
    },
@@ -8901,6 +9533,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/support-cases/attachments/{attachment_id}/download",
+    "handler": "server/polar/backoffice/support_cases/endpoints.py::download_attachment",
     "at": "server/polar/backoffice/support_cases/endpoints.py:407",
     "literal": "/attachments/{attachment_id}/download"
    },
@@ -8908,6 +9541,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/support-cases/{case_id}/attachments/merge",
+    "handler": "server/polar/backoffice/support_cases/endpoints.py::merge_case_attachments",
     "at": "server/polar/backoffice/support_cases/endpoints.py:428",
     "literal": "/{case_id}/attachments/merge"
    },
@@ -8915,6 +9549,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/support-cases/{case_id}/attachments/merged",
+    "handler": "server/polar/backoffice/support_cases/endpoints.py::merged_attachments_partial",
     "at": "server/polar/backoffice/support_cases/endpoints.py:490",
     "literal": "/{case_id}/attachments/merged"
    },
@@ -8922,6 +9557,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/tasks/",
+    "handler": "server/polar/backoffice/tasks/endpoints.py::list",
     "at": "server/polar/backoffice/tasks/endpoints.py:20",
     "literal": "/"
    },
@@ -8929,6 +9565,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/tasks/enqueue",
+    "handler": "server/polar/backoffice/tasks/endpoints.py::enqueue",
     "at": "server/polar/backoffice/tasks/endpoints.py:61",
     "literal": "/enqueue"
    },
@@ -8936,6 +9573,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/users/",
+    "handler": "server/polar/backoffice/users/endpoints.py::list",
     "at": "server/polar/backoffice/users/endpoints.py:216",
     "literal": "/"
    },
@@ -8943,6 +9581,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/users/{id}",
+    "handler": "server/polar/backoffice/users/endpoints.py::get",
     "at": "server/polar/backoffice/users/endpoints.py:306",
     "literal": "/{id}"
    },
@@ -8950,6 +9589,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/users/{id}/delete",
+    "handler": "server/polar/backoffice/users/endpoints.py::delete_user",
     "at": "server/polar/backoffice/users/endpoints.py:635",
     "literal": "/{id}/delete"
    },
@@ -8957,6 +9597,7 @@
     "module": "polar@server",
     "method": "GET, POST",
     "path": "/backoffice/users/{id}/delete-identity-verification",
+    "handler": "server/polar/backoffice/users/endpoints.py::delete_identity_verification",
     "at": "server/polar/backoffice/users/endpoints.py:725",
     "literal": "/{id}/delete-identity-verification"
    },
@@ -8964,6 +9605,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/webhooks/",
+    "handler": "server/polar/backoffice/webhooks/endpoints.py::list",
     "at": "server/polar/backoffice/webhooks/endpoints.py:25",
     "literal": "/"
    },
@@ -8971,6 +9613,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/webhooks/{id}",
+    "handler": "server/polar/backoffice/webhooks/endpoints.py::get",
     "at": "server/polar/backoffice/webhooks/endpoints.py:108",
     "literal": "/{id}"
    },
@@ -8978,6 +9621,7 @@
     "module": "polar@server",
     "method": "GET",
     "path": "/backoffice/webhooks/{id}/confirm-toggle-enabled",
+    "handler": "server/polar/backoffice/webhooks/endpoints.py::confirm_toggle_enabled",
     "at": "server/polar/backoffice/webhooks/endpoints.py:227",
     "literal": "/{id}/confirm-toggle-enabled"
    },
@@ -8985,6 +9629,7 @@
     "module": "polar@server",
     "method": "POST",
     "path": "/backoffice/webhooks/{id}/toggle-enabled",
+    "handler": "server/polar/backoffice/webhooks/endpoints.py::toggle_enabled",
     "at": "server/polar/backoffice/webhooks/endpoints.py:259",
     "literal": "/{id}/toggle-enabled"
    },
@@ -9872,6 +10517,191 @@
     "module": "polar-nuxt-playground",
     "route": "/",
     "template": "clients/adapters/nuxt/playground/app.vue"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/alert",
+    "template": "clients/apps/orbit/src/app/components/alert/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/avatar",
+    "template": "clients/apps/orbit/src/app/components/avatar/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/box",
+    "template": "clients/apps/orbit/src/app/components/box/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/button-group",
+    "template": "clients/apps/orbit/src/app/components/button-group/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/button",
+    "template": "clients/apps/orbit/src/app/components/button/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/checkbox",
+    "template": "clients/apps/orbit/src/app/components/checkbox/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/datatable",
+    "template": "clients/apps/orbit/src/app/components/datatable/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/grid",
+    "template": "clients/apps/orbit/src/app/components/grid/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/input",
+    "template": "clients/apps/orbit/src/app/components/input/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/list",
+    "template": "clients/apps/orbit/src/app/components/list/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/pill",
+    "template": "clients/apps/orbit/src/app/components/pill/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/segmented-control",
+    "template": "clients/apps/orbit/src/app/components/segmented-control/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/select",
+    "template": "clients/apps/orbit/src/app/components/select/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/spinner",
+    "template": "clients/apps/orbit/src/app/components/spinner/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/status",
+    "template": "clients/apps/orbit/src/app/components/status/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/subnav",
+    "template": "clients/apps/orbit/src/app/components/subnav/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/switch",
+    "template": "clients/apps/orbit/src/app/components/switch/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/tabs",
+    "template": "clients/apps/orbit/src/app/components/tabs/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/text",
+    "template": "clients/apps/orbit/src/app/components/text/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/textarea",
+    "template": "clients/apps/orbit/src/app/components/textarea/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/tooltip",
+    "template": "clients/apps/orbit/src/app/components/tooltip/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/components/truncated",
+    "template": "clients/apps/orbit/src/app/components/truncated/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/foundations/colors",
+    "template": "clients/apps/orbit/src/app/foundations/colors/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/foundations/icons",
+    "template": "clients/apps/orbit/src/app/foundations/icons/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/foundations/motion",
+    "template": "clients/apps/orbit/src/app/foundations/motion/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/foundations/radius",
+    "template": "clients/apps/orbit/src/app/foundations/radius/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/foundations/shadows",
+    "template": "clients/apps/orbit/src/app/foundations/shadows/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/foundations/spacing",
+    "template": "clients/apps/orbit/src/app/foundations/spacing/page.tsx"
+   },
+   {
+    "module": "orbit-playground",
+    "route": "/foundations/typography",
+    "template": "clients/apps/orbit/src/app/foundations/typography/page.tsx"
+   },
+   {
+    "module": "web",
+    "route": "/legal/acceptable-use-policy",
+    "template": "clients/apps/web/src/app/(main)/(website)/(landing)/(mdx)/legal/acceptable-use-policy/page.mdx"
+   },
+   {
+    "module": "web",
+    "route": "/legal/checkout-buyer-terms",
+    "template": "clients/apps/web/src/app/(main)/(website)/(landing)/(mdx)/legal/checkout-buyer-terms/page.mdx"
+   },
+   {
+    "module": "web",
+    "route": "/legal/data-processing-addendum",
+    "template": "clients/apps/web/src/app/(main)/(website)/(landing)/(mdx)/legal/data-processing-addendum/page.mdx"
+   },
+   {
+    "module": "web",
+    "route": "/legal/master-services-terms",
+    "template": "clients/apps/web/src/app/(main)/(website)/(landing)/(mdx)/legal/master-services-terms/page.mdx"
+   },
+   {
+    "module": "web",
+    "route": "/legal/payment-processor-partners",
+    "template": "clients/apps/web/src/app/(main)/(website)/(landing)/(mdx)/legal/payment-processor-partners/page.mdx"
+   },
+   {
+    "module": "web",
+    "route": "/legal/privacy-policy",
+    "template": "clients/apps/web/src/app/(main)/(website)/(landing)/(mdx)/legal/privacy-policy/page.mdx"
+   },
+   {
+    "module": "web",
+    "route": "/legal/sub-processors",
+    "template": "clients/apps/web/src/app/(main)/(website)/(landing)/(mdx)/legal/sub-processors/page.mdx"
+   },
+   {
+    "module": "web",
+    "route": "/customers/stilla-ai",
+    "template": "clients/apps/web/src/app/(main)/(website)/(landing)/customers/(stories)/stilla-ai/page.mdx"
    }
   ],
   "action": [],
@@ -9983,6 +10813,18 @@
     "module": "generator",
     "symbol": "sdk/generator/cli.py",
     "how": "uv run -m cli"
+   },
+   {
+    "module": "polar@server",
+    "symbol": "server/polar/worker/sqs.py::cli",
+    "how": "python -m polar.worker.sqs, local run or poll of the Lambda actors",
+    "at": "server/polar/worker/sqs.py:98"
+   },
+   {
+    "module": "@polar-sh/i18n",
+    "symbol": "clients/packages/i18n/scripts/translate.ts",
+    "how": "tsx scripts/translate.ts",
+    "at": "clients/packages/i18n/package.json:15"
    }
   ],
   "tool": [
@@ -10077,6 +10919,81 @@
     "module": "dev/cli",
     "what": "docker",
     "at": "dev/cli/commands/docker.py:641"
+   },
+   {
+    "module": "dev/cli",
+    "what": "db migrate, reset",
+    "at": "dev/cli/commands/db.py:14"
+   },
+   {
+    "module": "dev/cli",
+    "what": "down",
+    "at": "dev/cli/commands/down.py:11"
+   },
+   {
+    "module": "dev/cli",
+    "what": "e2e setup, run",
+    "at": "dev/cli/commands/e2e.py:89"
+   },
+   {
+    "module": "dev/cli",
+    "what": "enable-payments",
+    "at": "dev/cli/commands/enable_payments.py:9"
+   },
+   {
+    "module": "dev/cli",
+    "what": "intensify",
+    "at": "dev/cli/commands/intensify.py:134"
+   },
+   {
+    "module": "dev/cli",
+    "what": "kill-ports",
+    "at": "dev/cli/commands/killports.py:31"
+   },
+   {
+    "module": "dev/cli",
+    "what": "logs",
+    "at": "dev/cli/commands/logs.py:12"
+   },
+   {
+    "module": "dev/cli",
+    "what": "polar",
+    "at": "dev/cli/commands/polar.py:13"
+   },
+   {
+    "module": "dev/cli",
+    "what": "portal-urls",
+    "at": "dev/cli/commands/portal_urls.py:34"
+   },
+   {
+    "module": "dev/cli",
+    "what": "reset",
+    "at": "dev/cli/commands/reset.py:18"
+   },
+   {
+    "module": "dev/cli",
+    "what": "snap",
+    "at": "dev/cli/commands/snap.py:1028"
+   },
+   {
+    "module": "dev/cli",
+    "what": "status",
+    "at": "dev/cli/commands/status.py:145"
+   },
+   {
+    "module": "dev/cli",
+    "what": "stop",
+    "at": "dev/cli/commands/stop.py:11"
+   },
+   {
+    "module": "dev/cli",
+    "what": "stripe",
+    "at": "dev/cli/commands/stripe.py:10"
+   },
+   {
+    "module": "dev/cli",
+    "what": "switch",
+    "at": "dev/cli/commands/switch.py:60"
    }
   ],
   "scheduled": [
@@ -11189,6 +12106,66 @@
    {
     "what": "Emergency merge, issue comment",
     "at": ".github/workflows/emergency_merge.yml:4",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Deployment Notifications, after Build and Deploy",
+    "at": ".github/workflows/deploy-notify.yml:4",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Deploy Timings, after Build and Deploy",
+    "at": ".github/workflows/deploy-timings.yml:4",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Emergency merge test failure alert, after the tests",
+    "at": ".github/workflows/emergency_merge_test_failure_alert.yml:12",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Copilot Setup Steps, by hand, push and pull request",
+    "at": ".github/workflows/copilot-setup-steps.yml:6",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Deploy Environment, called by Build and Deploy",
+    "at": ".github/workflows/deploy-environment.yml:6",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Benchmarks, push and pull request",
+    "at": ".github/workflows/benchmark.yaml:4",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Deploy Lock, by hand",
+    "at": ".github/workflows/deploy-lock.yml:4",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Deploy Unlock, by hand",
+    "at": ".github/workflows/deploy-unlock.yml:4",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Migrations Lock, by hand",
+    "at": ".github/workflows/migrations-lock.yml:4",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Migrations Unlock, by hand",
+    "at": ".github/workflows/migrations-unlock.yml:4",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Enable Maintenance Mode, by hand",
+    "at": ".github/workflows/enable_maintenance_mode.yml:4",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Disable Maintenance Mode, by hand",
+    "at": ".github/workflows/disable_maintenance_mode.yml:4",
     "runs_in": "Github Actions"
    }
   ],
@@ -12875,6 +13852,1542 @@
    "method": "POST",
    "path": "/v1/config/plan",
    "handler": "server/polar/declarative_config/endpoints.py::plan"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/checkout_links.ts:16",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/checkout-links/{id}",
+   "handler": "server/polar/checkout_link/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/checkout_links.ts:37",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/checkout-links/",
+   "handler": "server/polar/checkout_link/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/checkout_links.ts:87",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/checkout-links/{id}",
+   "handler": "server/polar/checkout_link/endpoints.py::update"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/custom_fields.ts:18",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/custom-fields/",
+   "handler": "server/polar/custom_field/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/customers.ts:12",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customers/{id}",
+   "handler": "server/polar/customer/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/discounts.ts:18",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/discounts/",
+   "handler": "server/polar/discount/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/finance.ts:21",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/account",
+   "handler": "server/polar/organization/endpoints.py::get_account"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/finance.ts:47",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/payout-accounts/{id}",
+   "handler": "server/polar/payout_account/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/finance.ts:65",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/transactions/summary",
+   "handler": "server/polar/transaction/endpoints.py::get_summary"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/finance.ts:106",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/payouts/",
+   "handler": "server/polar/payout/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/notifications.ts:39",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/notifications/recipients",
+   "handler": "server/polar/notifications/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/notifications.ts:61",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/notifications/recipients/{id}",
+   "handler": "server/polar/notifications/endpoints.py::delete"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/notifications.ts:117",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/notifications/read",
+   "handler": "server/polar/notifications/endpoints.py::mark_read"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/orders.ts:12",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/orders/{id}",
+   "handler": "server/polar/order/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/organizations.ts:21",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/",
+   "handler": "server/polar/organization/endpoints.py::list_organizations"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/organizations.ts:61",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/organizations/{id}",
+   "handler": "server/polar/organization/endpoints.py::delete"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/products.ts:15",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/products/{id}",
+   "handler": "server/polar/product/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/subscriptions.ts:12",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/subscriptions/{id}",
+   "handler": "server/polar/subscription/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/subscriptions.ts:29",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/subscriptions/",
+   "handler": "server/polar/subscription/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/userOrganizations.ts:22",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/users/me/organizations/{organization_id}/notification-settings",
+   "handler": "server/polar/user/endpoints.py::get_authenticated_notification_settings"
+  },
+  {
+   "caller": "clients/apps/app/hooks/polar/userOrganizations.ts:47",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/users/me/organizations/{organization_id}/notification-settings",
+   "handler": "server/polar/user/endpoints.py::update_authenticated_notification_settings"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/[organization]/portal/overview/page.tsx:98",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-portal/seats/subscriptions",
+   "handler": "server/polar/customer_portal/endpoints/customer_seat.py::list_claimed_subscriptions"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/[organization]/portal/verify-email/page.tsx:40",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-portal/customers/me/email-update/check",
+   "handler": "server/polar/customer_portal/endpoints/customer_email_update.py::check_email_update"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/analytics/metrics/layout.tsx:19",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/metrics/limits",
+   "handler": "server/polar/metrics/endpoints.py::limits"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/customers/[customerId]/meter/[meterId]/page.tsx:23",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/meters/{id}",
+   "handler": "server/polar/meter/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/finance/account/page.tsx:23",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/review-status",
+   "handler": "server/polar/organization/endpoints.py::get_review_status"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/checkout-links/[checkoutLinkId]/page.tsx:23",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/checkout-links/{id}",
+   "handler": "server/polar/checkout_link/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/meters/(list)/page.tsx:26",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/meters/",
+   "handler": "server/polar/meter/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/versions/page.tsx:26",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/catalogs/",
+   "handler": "server/polar/catalog/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/components/Customer/CustomerPage/CustomerHeader.tsx:71",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customers/{id}/members",
+   "handler": "server/polar/member/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/components/Finance/Steps/PayoutAccountStep.tsx:77",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/payout-accounts/{id}/dashboard-link",
+   "handler": "server/polar/payout_account/endpoints.py::dashboard_link"
+  },
+  {
+   "caller": "clients/apps/web/src/components/Onboarding/BusinessDetailsStep.tsx:368",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/organizations/check-slug",
+   "handler": "server/polar/organization/endpoints.py::check_slug"
+  },
+  {
+   "caller": "clients/apps/web/src/components/Payouts/useInvoiceDownload.ts:88",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/accounts/{id}",
+   "handler": "server/polar/account/endpoints.py::patch"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/emailUpdate.ts:9",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/email-update/request",
+   "handler": "server/polar/email_update/endpoints.py::request_email_update"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/oauth-accounts.ts:35",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/users/me/oauth-accounts/{platform}",
+   "handler": "server/polar/user/endpoints.py::disconnect_oauth_account"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/accounts.ts:13",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/accounts/{id}/credits",
+   "handler": "server/polar/account/endpoints.py::get_credits"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:18",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/orders",
+   "handler": "server/polar/organization/endpoints.py::list_orders"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:33",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/orders/{order_id}/invoice",
+   "handler": "server/polar/organization/endpoints.py::get_order_invoice"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:49",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/plans",
+   "handler": "server/polar/organization/endpoints.py::list_plans"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:65",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/subscription",
+   "handler": "server/polar/organization/endpoints.py::get_subscription"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:85",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/organizations/{id}/startup-program/claim",
+   "handler": "server/polar/organization/endpoints.py::claim_startup_program"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:131",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/organizations/{id}/customer-session",
+   "handler": "server/polar/organization/endpoints.py::create_customer_session"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:146",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/payment-methods",
+   "handler": "server/polar/organization/endpoints.py::list_payment_methods"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:157",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/organizations/{id}/payment-methods/{payment_method_id}",
+   "handler": "server/polar/organization/endpoints.py::delete_payment_method"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:175",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/organizations/{id}/payment-methods/{payment_method_id}/default",
+   "handler": "server/polar/organization/endpoints.py::set_default_payment_method"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:210",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/billing-details",
+   "handler": "server/polar/organization/endpoints.py::get_billing_details"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:222",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/organizations/{id}/billing-details",
+   "handler": "server/polar/organization/endpoints.py::update_billing_details"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:246",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/benefit-grants",
+   "handler": "server/polar/organization/endpoints.py::list_benefit_grants"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/billing.ts:263",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/organizations/{id}/benefit-grants/{benefit_grant_id}",
+   "handler": "server/polar/organization/endpoints.py::update_benefit_grant"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/catalogs.ts:83",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/catalogs/{id}",
+   "handler": "server/polar/catalog/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/catalogs.ts:96",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/config/",
+   "handler": "server/polar/declarative_config/endpoints.py::export"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customFields.ts:39",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/custom-fields/",
+   "handler": "server/polar/custom_field/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customFields.ts:54",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/custom-fields/",
+   "handler": "server/polar/custom_field/endpoints.py::create"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customFields.ts:68",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/custom-fields/{id}",
+   "handler": "server/polar/custom_field/endpoints.py::update"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customFields.ts:88",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/custom-fields/{id}",
+   "handler": "server/polar/custom_field/endpoints.py::delete"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerMeters.ts:18",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-meters/",
+   "handler": "server/polar/customer_meter/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerMeters.ts:42",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/customer-meters/credits/{id}/reverse",
+   "handler": "server/polar/customer_meter/endpoints.py::reverse_credit"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:90",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/customer-portal/customers/me/email-update/verify",
+   "handler": "server/polar/customer_portal/endpoints/customer_email_update.py::verify_email_update"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:206",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-portal/customer-session/user",
+   "handler": "server/polar/customer_portal/endpoints/customer_session.py::get_authenticated_user"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:293",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/customer-portal/license-keys/{id}/rotate",
+   "handler": "server/polar/customer_portal/endpoints/license_keys.py::rotate"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:379",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-portal/subscriptions/{id}/charge-preview",
+   "handler": "server/polar/customer_portal/endpoints/subscription.py::get_charge_preview"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:396",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-portal/subscriptions/{id}/meter-charge-preview",
+   "handler": "server/polar/customer_portal/endpoints/subscription.py::get_meter_charge_preview"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:432",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-portal/subscriptions/{id}/cancel-preview",
+   "handler": "server/polar/customer_portal/endpoints/subscription.py::get_cancel_preview"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:702",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-portal/seats",
+   "handler": "server/polar/customer_portal/endpoints/customer_seat.py::list_seats"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:743",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/customer-portal/seats/{seat_id}",
+   "handler": "server/polar/customer_portal/endpoints/customer_seat.py::revoke_seat"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:765",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/customer-portal/seats/{seat_id}/resend",
+   "handler": "server/polar/customer_portal/endpoints/customer_seat.py::resend_invitation"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:787",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-portal/members",
+   "handler": "server/polar/customer_portal/endpoints/member.py::list_members"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:800",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/customer-portal/members/{id}",
+   "handler": "server/polar/customer_portal/endpoints/member.py::update_member"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/customerPortal.ts:845",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/customer-portal/members/{id}",
+   "handler": "server/polar/customer_portal/endpoints/member.py::remove_member"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/discounts.ts:34",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/discounts/{id}",
+   "handler": "server/polar/discount/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/discounts.ts:57",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/discounts/",
+   "handler": "server/polar/discount/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/discounts.ts:69",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/discounts/",
+   "handler": "server/polar/discount/endpoints.py::create"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/discounts.ts:85",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/discounts/{id}",
+   "handler": "server/polar/discount/endpoints.py::update"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/discounts.ts:109",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/discounts/{id}",
+   "handler": "server/polar/discount/endpoints.py::delete"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/event_types.ts:19",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/event-types/",
+   "handler": "server/polar/event_type/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/event_types.ts:33",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/event-types/{id}",
+   "handler": "server/polar/event_type/endpoints.py::update"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/events.ts:84",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/events/{id}",
+   "handler": "server/polar/event/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/events.ts:128",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/events/statistics/by-type",
+   "handler": "server/polar/event/endpoints.py::get_statistics_by_type"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/events.ts:189",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/events/statistics/histogram",
+   "handler": "server/polar/event/endpoints.py::get_histogram"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/events.ts:235",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/events/statistics/by-property",
+   "handler": "server/polar/event/endpoints.py::get_statistics_by_property"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/events.ts:293",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/events/statistics/by-customer",
+   "handler": "server/polar/event/endpoints.py::get_statistics_by_customer"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/events.ts:325",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/events/statistics/by-variance",
+   "handler": "server/polar/event/endpoints.py::get_statistics_by_variance"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/files.ts:22",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/files/",
+   "handler": "server/polar/file/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/files.ts:92",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/files/{id}",
+   "handler": "server/polar/file/endpoints.py::update"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/files.ts:114",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/files/{id}",
+   "handler": "server/polar/file/endpoints.py::delete"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/githubRepositoryBenefit.ts:11",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/integrations/github_repository_benefit/user/repositories",
+   "handler": "server/polar/integrations/github_repository_benefit/endpoints.py::user_repositories"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/index.ts:45",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/notifications/read",
+   "handler": "server/polar/notifications/endpoints.py::mark_read"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/license_keys.ts:48",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/license-keys/{id}",
+   "handler": "server/polar/license_key/endpoints.py::update"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/license_keys.ts:63",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/license-keys/{id}/rotate",
+   "handler": "server/polar/license_key/endpoints.py::rotate"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/license_keys.ts:79",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/license-keys/{id}",
+   "handler": "server/polar/license_key/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/license_keys.ts:103",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/license-keys/",
+   "handler": "server/polar/license_key/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/members.ts:49",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/members/{id}",
+   "handler": "server/polar/member/endpoints.py::update_member"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:22",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/merchant-migrations/",
+   "handler": "server/polar/merchant_migration/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:35",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/merchant-migrations/{id}",
+   "handler": "server/polar/merchant_migration/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:79",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/merchant-migrations/{id}/precheck",
+   "handler": "server/polar/merchant_migration/endpoints.py::precheck"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:141",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/merchant-migrations/{id}/pan-transfer",
+   "handler": "server/polar/merchant_migration/endpoints.py::pan_transfer"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:184",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/merchant-migrations/{id}/pan-transfer",
+   "handler": "server/polar/merchant_migration/endpoints.py::start_pan_transfer"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:202",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/merchant-migrations/{id}/pan-transfer/steps/{key}/complete",
+   "handler": "server/polar/merchant_migration/endpoints.py::complete_pan_transfer_step"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:230",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/merchant-migrations/{id}/records",
+   "handler": "server/polar/merchant_migration/endpoints.py::records"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:269",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/merchant-migrations/{id}/cutover",
+   "handler": "server/polar/merchant_migration/endpoints.py::get_cutover"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:307",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/merchant-migrations/{id}/records/summary",
+   "handler": "server/polar/merchant_migration/endpoints.py::records_summary"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:323",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/merchant-migrations/{id}/records/tax-behavior",
+   "handler": "server/polar/merchant_migration/endpoints.py::set_tax_behavior"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:347",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/merchant-migrations/{id}/records/{record_id}",
+   "handler": "server/polar/merchant_migration/endpoints.py::update_record"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/meters.ts:206",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/meters/{id}",
+   "handler": "server/polar/meter/endpoints.py::update"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/metrics.ts:37",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/metrics/dashboards",
+   "handler": "server/polar/metrics/endpoints.py::list_dashboards"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/metrics.ts:61",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/metrics/dashboards/{id}",
+   "handler": "server/polar/metrics/endpoints.py::update_dashboard"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/metrics.ts:76",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/metrics/dashboards/{id}",
+   "handler": "server/polar/metrics/endpoints.py::delete_dashboard"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/notifications.ts:9",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/notifications/recipients",
+   "handler": "server/polar/notifications/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/oauth.ts:12",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/oauth2/",
+   "handler": "server/polar/oauth2/endpoints/oauth2.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/oauth.ts:24",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/oauth2/register/{client_id}",
+   "handler": "server/polar/oauth2/endpoints/oauth2.py::get"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/oauth.ts:35",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/oauth2/register",
+   "handler": "server/polar/oauth2/endpoints/oauth2.py::create"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/oauth.ts:55",
+   "from": "web",
+   "module": "polar",
+   "method": "PUT",
+   "path": "/v1/oauth2/register/{client_id}",
+   "handler": "server/polar/oauth2/endpoints/oauth2.py::update"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/oauth.ts:72",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/oauth2/register/{client_id}",
+   "handler": "server/polar/oauth2/endpoints/oauth2.py::delete"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:18",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/members",
+   "handler": "server/polar/organization/endpoints.py::members"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:41",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/organizations/{id}/members/leave",
+   "handler": "server/polar/organization/endpoints.py::leave_organization"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:55",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/organizations/{id}/members/{user_id}",
+   "handler": "server/polar/organization/endpoints.py::remove_member"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:72",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/organizations/{id}/members/{user_id}",
+   "handler": "server/polar/organization/endpoints.py::set_member_role"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:156",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/organizations/{id}/enable-preview-access",
+   "handler": "server/polar/organization/endpoints.py::enable_preview_access"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:193",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/kyc",
+   "handler": "server/polar/organization/endpoints.py::get_kyc"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:206",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/account",
+   "handler": "server/polar/organization/endpoints.py::get_account"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:238",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organization-access-tokens/",
+   "handler": "server/polar/organization_access_token/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:277",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/organization-access-tokens/{id}",
+   "handler": "server/polar/organization_access_token/endpoints.py::update"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:299",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/organization-access-tokens/{id}",
+   "handler": "server/polar/organization_access_token/endpoints.py::delete"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:322",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/embed-status",
+   "handler": "server/polar/organization/endpoints.py::get_embed_status"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:337",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/payment-status",
+   "handler": "server/polar/organization/endpoints.py::get_payment_status"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:372",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/review",
+   "handler": "server/polar/organization/endpoints.py::get_review"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:425",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/organizations/{id}/appeal/human-review",
+   "handler": "server/polar/organization/endpoints.py::request_human_review"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/org.ts:447",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/support-cases/{id}",
+   "handler": "server/polar/support_case/endpoints.py::get_support_case"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/organizationDomains.ts:21",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/domains/",
+   "handler": "server/polar/organization_domain/endpoints.py::list_organization_domains"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/organizationDomains.ts:31",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/organizations/{id}/domains/",
+   "handler": "server/polar/organization_domain/endpoints.py::create_organization_domain"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/organizationDomains.ts:56",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/organizations/{id}/domains/{domain_id}",
+   "handler": "server/polar/organization_domain/endpoints.py::delete_organization_domain"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/organizationEmail.ts:12",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/email/",
+   "handler": "server/polar/organization_email/endpoints.py::get_organization_email"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/organizationEmail.ts:22",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/organizations/{id}/email/send-code",
+   "handler": "server/polar/organization_email/endpoints.py::send_organization_email_code"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/organizationEmail.ts:36",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/organizations/{id}/email/verify",
+   "handler": "server/polar/organization_email/endpoints.py::verify_organization_email"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/payout_accounts.ts:11",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/payout-accounts/{id}",
+   "handler": "server/polar/payout_account/endpoints.py::get"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/payout_accounts.ts:22",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/payout-accounts/",
+   "handler": "server/polar/payout_account/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/payout_accounts.ts:51",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/payout-accounts/{id}",
+   "handler": "server/polar/payout_account/endpoints.py::delete"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/payout_accounts.ts:66",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/organizations/{id}/payout-account",
+   "handler": "server/polar/organization/endpoints.py::set_payout_account"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/roles.ts:11",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/roles",
+   "handler": "server/polar/organization/endpoints.py::roles"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/seats.ts:68",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-seats",
+   "handler": "server/polar/customer_seat/endpoints.py::list_seats"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/seats.ts:105",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/customer-seats/{seat_id}",
+   "handler": "server/polar/customer_seat/endpoints.py::revoke_seat"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/seats.ts:124",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/customer-seats/{seat_id}/resend",
+   "handler": "server/polar/customer_seat/endpoints.py::resend_invitation"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/slack.ts:14",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/integrations/slack/{id}",
+   "handler": "server/polar/integrations/slack/endpoints.py::get_integration"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/slack.ts:36",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/integrations/slack",
+   "handler": "server/polar/integrations/slack/endpoints.py::list_integrations"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/slack.ts:51",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/integrations/slack/manifest",
+   "handler": "server/polar/integrations/slack/endpoints.py::post_manifest"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/slack.ts:70",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/benefits/slack/preview-channel-name",
+   "handler": "server/polar/benefit/strategies/slack_shared_channel/endpoints.py::preview_channel_name"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/slack.ts:80",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/integrations/slack/users",
+   "handler": "server/polar/integrations/slack/endpoints.py::list_workspace_users"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/slack.ts:95",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/integrations/slack/{id}",
+   "handler": "server/polar/integrations/slack/endpoints.py::delete_integration"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/sso.ts:18",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}/sso-connections/",
+   "handler": "server/polar/sso/endpoints.py::list_sso_connections"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/sso.ts:44",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/organizations/{id}/sso-connections/{connection_id}",
+   "handler": "server/polar/sso/endpoints.py::update_sso_connection"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/sso.ts:57",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/organizations/{id}/sso-connections/{connection_id}",
+   "handler": "server/polar/sso/endpoints.py::delete_sso_connection"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/subscriptions.ts:70",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/subscriptions/{id}/meter-charge-preview",
+   "handler": "server/polar/subscription/endpoints.py::get_meter_charge_preview"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/supportCases.ts:20",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/support-cases/",
+   "handler": "server/polar/support_case/endpoints.py::list_support_cases"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/taxes.ts:18",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/taxes/jurisdictions",
+   "handler": "server/polar/tax/endpoints.py::list_jurisdictions"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/transactions.ts:38",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/transactions/summary",
+   "handler": "server/polar/transaction/endpoints.py::get_summary"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/user.ts:12",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/personal_access_tokens/",
+   "handler": "server/polar/personal_access_token/endpoints.py::list_personal_access_tokens"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/user.ts:22",
+   "from": "web",
+   "module": "polar",
+   "method": "DELETE",
+   "path": "/v1/personal_access_tokens/{id}",
+   "handler": "server/polar/personal_access_token/endpoints.py::delete_personal_access_token"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/user.ts:48",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/users/me",
+   "handler": "server/polar/user/endpoints.py::update_authenticated"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/user_organizations.ts:14",
+   "from": "web",
+   "module": "polar",
+   "method": "PATCH",
+   "path": "/v1/users/me/organizations/{organization_id}/notification-settings",
+   "handler": "server/polar/user/endpoints.py::update_authenticated_notification_settings"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/user_organizations.ts:40",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/users/me/organizations/{organization_id}/notification-settings",
+   "handler": "server/polar/user/endpoints.py::get_authenticated_notification_settings"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/wallets.ts:17",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/wallets/",
+   "handler": "server/polar/wallet/endpoints.py::list"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/queries/webhooks.ts:72",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/webhooks/endpoints/{id}",
+   "handler": "server/polar/webhook/endpoints.py::get_webhook_endpoint"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/useURLValidation.ts:61",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/organizations/{id}/validate-website",
+   "handler": "server/polar/organization/endpoints.py::validate_website"
+  },
+  {
+   "caller": "clients/apps/web/src/utils/auth.ts:24",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/auth/github/link/authorize",
+   "handler": "server/polar/auth/oauth2/router.py::_authorize"
+  },
+  {
+   "caller": "clients/apps/web/src/utils/auth.ts:36",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/auth/google/link/authorize",
+   "handler": "server/polar/auth/oauth2/router.py::_authorize"
+  },
+  {
+   "caller": "clients/apps/web/src/utils/auth.ts:47",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/auth/{slug}/sso/{connection_id}/authorize",
+   "handler": "server/polar/auth/sso/endpoints.py::authorize"
+  },
+  {
+   "caller": "clients/apps/web/src/utils/auth.ts:53",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/auth/{slug}/complete",
+   "handler": "server/polar/auth/sso/endpoints.py::complete"
+  },
+  {
+   "caller": "clients/apps/web/src/utils/auth.ts:78",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/integrations/discord/bot/authorize",
+   "handler": "server/polar/integrations/discord/endpoints.py::discord_bot_authorize"
+  },
+  {
+   "caller": "clients/apps/web/src/utils/auth.ts:90",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/integrations/github_repository_benefit/user/authorize",
+   "handler": "server/polar/integrations/github_repository_benefit/endpoints.py::user_authorize"
+  },
+  {
+   "caller": "clients/apps/web/src/utils/auth.ts:130",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/auth/complete",
+   "handler": "server/polar/auth/endpoints.py::complete"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/verify-email/page.tsx:65",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/email-update/verify",
+   "handler": "server/polar/email_update/endpoints.py::verify_email_update"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/ai/chat/route.ts:241",
+   "from": "web",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/oauth2/token",
+   "handler": "server/polar/oauth2/endpoints/oauth2.py::token"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/settings/migrations/cards/StartCopyStep.tsx:28",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/merchant-migrations/{id}/customer-ids.csv",
+   "handler": "server/polar/merchant_migration/endpoints.py::export_customer_ids"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/finance/(wide)/payouts/PayoutsPage.tsx:222",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/payouts/{id}/csv",
+   "handler": "server/polar/payout/endpoints.py::get_csv"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/auth.ts:67",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/auth/logout",
+   "handler": "server/polar/auth/endpoints.py::logout"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/useSeatClaimFulfillment.ts:39",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customer-seats/claim/{invitation_token}/stream",
+   "handler": "server/polar/customer_seat/endpoints.py::claim_stream"
+  },
+  {
+   "caller": "clients/apps/web/src/components/SupportCase/chatAdapter.ts:88",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/support-cases/{id}/attachments/{attachment_id}/download",
+   "handler": "server/polar/support_case/endpoints.py::download_support_case_attachment"
+  },
+  {
+   "caller": "clients/apps/web/src/components/Customer/CustomerListSidebar.tsx:95",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/customers/export",
+   "handler": "server/polar/customer/endpoints.py::export"
+  },
+  {
+   "caller": "clients/apps/web/src/components/Metrics/dashboards/DashboardViewHeader.tsx:46",
+   "from": "web",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/metrics/export",
+   "handler": "server/polar/metrics/endpoints.py::export"
+  },
+  {
+   "caller": "clients/packages/checkout/src/hooks/fulfillment.ts:17",
+   "from": "@polar-sh/checkout",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/checkouts/client/{client_secret}/stream",
+   "handler": "server/polar/checkout/endpoints.py::client_stream"
+  },
+  {
+   "caller": "clients/apps/app/hooks/auth.ts:40",
+   "from": "@polar-sh/app",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/oauth2/revoke",
+   "handler": "server/polar/oauth2/endpoints/oauth2.py::revoke"
+  },
+  {
+   "caller": "clients/apps/mcp/src/auth.ts:9",
+   "from": "mcp",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/oauth2/userinfo",
+   "handler": "server/polar/oauth2/endpoints/oauth2.py::userinfo_get"
+  },
+  {
+   "caller": "clients/apps/mcp/src/auth.ts:10",
+   "from": "mcp",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/",
+   "handler": "server/polar/organization/endpoints.py::list_organizations"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/trigger.ts:143",
+   "from": "@polar-sh/cli",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/cli/events",
+   "handler": "server/polar/cli/endpoints.py::events"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/billing-config/init.ts:80",
+   "from": "@polar-sh/cli",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/config/",
+   "handler": "server/polar/declarative_config/endpoints.py::export"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/billing-config/init.ts:138",
+   "from": "@polar-sh/cli",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/config/init",
+   "handler": "server/polar/declarative_config/endpoints.py::init"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/billing-config/disable.ts:17",
+   "from": "@polar-sh/cli",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/config/disable",
+   "handler": "server/polar/declarative_config/endpoints.py::disable"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/billing-config/apply.ts:33",
+   "from": "@polar-sh/cli",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/config/apply",
+   "handler": "server/polar/declarative_config/endpoints.py::apply"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/billing-config/prune.ts:34",
+   "from": "@polar-sh/cli",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/config/prune",
+   "handler": "server/polar/declarative_config/endpoints.py::prune"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/billing-config/publish.ts:34",
+   "from": "@polar-sh/cli",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/catalogs/",
+   "handler": "server/polar/catalog/endpoints.py::list"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/billing-config/publish.ts:63",
+   "from": "@polar-sh/cli",
+   "module": "polar",
+   "method": "POST",
+   "path": "/v1/catalogs/{id}/publish",
+   "handler": "server/polar/catalog/endpoints.py::publish"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/billing-config/api.ts:171",
+   "from": "@polar-sh/cli",
+   "module": "polar",
+   "method": "GET",
+   "path": "/v1/organizations/{id}",
+   "handler": "server/polar/organization/endpoints.py::get"
   }
  ],
  "external_calls": [
@@ -13037,9 +15550,9 @@
    "what": "weekly report"
   },
   {
-   "caller": "server/polar/integrations/plain/service.py:1829",
+   "caller": "server/polar/integrations/plain/service.py:1361",
    "to": "plain",
-   "what": "customers, tenants and threads"
+   "what": "customers, tenants and threads; a thread is created at line 297"
   },
   {
    "caller": "server/polar/integrations/linear/client.py:46",
@@ -13113,9 +15626,9 @@
    "what": "push"
   },
   {
-   "caller": "server/polar/integrations/aws/s3/client.py:19",
+   "caller": "server/polar/integrations/aws/s3/service.py:78",
    "to": "aws.s3",
-   "what": "upload, download, presigned addresses"
+   "what": "upload; read at line 187; presigned addresses at line 264"
   },
   {
    "caller": "server/polar/worker/_sqs.py:330",
@@ -13133,9 +15646,9 @@
    "what": "signature of a token"
   },
   {
-   "caller": "server/polar/kit/encryption.py:109",
+   "caller": "server/polar/kit/encryption.py:122",
    "to": "aws.kms",
-   "what": "encryption of stored secrets"
+   "what": "data key for the encryption of stored secrets, and its decryption"
   },
   {
    "caller": "server/polar/kit/hash_secrets.py:100",
@@ -13149,7 +15662,7 @@
    "what": "metrics"
   },
   {
-   "caller": "server/polar/observability/slo_report/client.py:50",
+   "caller": "server/polar/observability/slo_report/client.py:58",
    "to": "grafana",
    "what": "queries of the weekly report"
   },
@@ -13164,9 +15677,9 @@
    "what": "traces and logs"
   },
   {
-   "caller": "server/polar/posthog.py:59",
+   "caller": "server/polar/posthog.py:88",
    "to": "posthog",
-   "what": "events and feature flags"
+   "what": "product events; the check of feature flags (line 69) has no caller in the repository"
   },
   {
    "caller": "server/polar/organization_domain/service.py:62",
@@ -13220,7 +15733,7 @@
    "what": "browser analytics, sent through /ingest"
   },
   {
-   "caller": "clients/apps/web/src/components/FileUpload/Upload.ts:181",
+   "caller": "clients/apps/web/src/components/FileUpload/Upload.ts:218",
    "to": "aws.s3",
    "method": "PUT",
    "what": "file parts, to presigned addresses"
@@ -13248,7 +15761,7 @@
    "what": "search of the documentation"
   },
   {
-   "caller": "clients/apps/mcp/src/analytics.ts:6",
+   "caller": "clients/apps/mcp/src/analytics.ts:133",
    "to": "posthog",
    "what": "tool calls"
   },
@@ -13274,6 +15787,117 @@
    "to": "slack",
    "kind": "http",
    "what": "Post Inspector notifications to Slack from the Terraform notification handler"
+  },
+  {
+   "caller": "server/polar/auth/oauth2/github.py:18",
+   "to": "github.oauth",
+   "what": "exchange of the code, profile and e-mail addresses of the user"
+  },
+  {
+   "caller": "server/polar/auth/oauth2/google.py:14",
+   "to": "google.oauth",
+   "what": "exchange of the code and profile of the user"
+  },
+  {
+   "caller": "server/polar/auth/oauth2/apple.py:19",
+   "to": "apple.signin",
+   "what": "exchange of the code and identity of the user"
+  },
+  {
+   "caller": "server/polar/auth/sso/factor.py:81",
+   "to": "Organization identity provider",
+   "what": "OpenID configuration and tokens of the provider of an organization"
+  },
+  {
+   "caller": "server/polar/checkout/ip_geolocation.py:41",
+   "to": "ipinfo",
+   "what": "download of the IP database, at build time; the image does it with server/docker/download_ipinfo.sh"
+  },
+  {
+   "caller": "clients/apps/web/src/app/api/og/route.tsx:5",
+   "to": "googlefonts",
+   "method": "GET",
+   "what": "font of the Open Graph images"
+  },
+  {
+   "caller": "clients/apps/web/src/app/(main)/(website)/layout.tsx:8",
+   "to": "google.analytics",
+   "what": "visits of the marketing pages"
+  },
+  {
+   "caller": "clients/apps/web/next.config.mjs:96",
+   "to": "Shadow Document",
+   "what": "pages of /perspectives, passed to the host of the service"
+  },
+  {
+   "caller": "clients/apps/web/src/components/Shared/StreamVideo.tsx:54",
+   "to": "Cloudflare Stream",
+   "what": "player of the videos of the website"
+  },
+  {
+   "caller": "clients/apps/web/src/hooks/useTurnstile.ts:27",
+   "to": "cloudflare.turnstile",
+   "what": "script of the widget"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/updater.ts:176",
+   "to": "npm",
+   "method": "GET",
+   "what": "latest version of the CLI"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/agent-setup/skills.ts:63",
+   "to": "github",
+   "method": "GET",
+   "what": "files of the agent skills, from the API and from raw.githubusercontent.com"
+  },
+  {
+   "caller": "clients/packages/cli/src/services/pull-request-comment.ts:109",
+   "to": "github",
+   "what": "comment with the plan on a pull request"
+  },
+  {
+   "caller": ".github/scripts/deploy-notify/slack.mjs:10",
+   "to": "slack",
+   "what": "messages about a deployment"
+  },
+  {
+   "caller": ".github/scripts/deploy_timings.py:65",
+   "to": "posthog",
+   "method": "POST",
+   "what": "timings of the deployments; .github/scripts/ci_timings.py:152 sends those of the CI"
+  },
+  {
+   "caller": ".github/workflows/deploy_server.sh:129",
+   "to": "render",
+   "method": "POST",
+   "what": "deployment of the server services, followed until its end"
+  },
+  {
+   "caller": ".github/workflows/deploy-environment.yml:143",
+   "to": "vercel",
+   "method": "POST",
+   "what": "promotion of the web deployment"
+  },
+  {
+   "caller": ".github/actions/maintenance-mode/action.yml:48",
+   "to": "cloudflare",
+   "what": "rule of the maintenance page, turned on and off"
+  },
+  {
+   "caller": "dev/cli/_analytics_send.py:68",
+   "to": "Polar dev analytics",
+   "what": "use of the dev commands"
+  },
+  {
+   "caller": "terraform/modules/planetscale_metrics/main.tf:6",
+   "to": "planetscale",
+   "what": "metrics of the databases, read by the Alloy container that the module starts"
+  },
+  {
+   "caller": "terraform/modules/planetscale_metrics/main.tf:37",
+   "to": "grafana",
+   "what": "metrics of the databases, written to the Prometheus of Grafana Cloud"
   }
  ],
  "stores": {
@@ -13284,10 +15908,10 @@
     "server/polar/models/user.py:181"
    ],
    "writes": [
-    "server/polar/user/service.py"
+    "server/polar/user/service.py:114"
    ],
    "reads": [
-    "server/polar/user/repository.py"
+    "server/polar/user/repository.py:24"
    ]
   },
   "postgres/user_sessions": {
@@ -13313,7 +15937,7 @@
     "server/polar/oauth2/authorization_server.py:435"
    ],
    "reads": [
-    "server/polar/oauth2/tasks.py"
+    "server/polar/oauth2/repository.py:68"
    ]
   },
   "postgres/organizations": {
@@ -13327,7 +15951,7 @@
     "server/polar/organization_review/tasks.py:312"
    ],
    "reads": [
-    "server/polar/organization/repository.py"
+    "server/polar/organization/repository.py:116"
    ]
   },
   "postgres/organization_access_tokens": {
@@ -13337,10 +15961,10 @@
     "server/polar/models/organization_access_token.py:14"
    ],
    "writes": [
-    "server/polar/organization_access_token/service.py"
+    "server/polar/organization_access_token/service.py:145"
    ],
    "reads": [
-    "server/polar/organization_access_token/repository.py"
+    "server/polar/organization_access_token/repository.py:26"
    ]
   },
   "postgres/organization_agent_reviews": {
@@ -13353,7 +15977,7 @@
     "server/polar/organization_review/repository.py:71"
    ],
    "reads": [
-    "server/polar/organization_review/repository.py"
+    "server/polar/organization_review/repository.py:80"
    ]
   },
   "postgres/products": {
@@ -13366,7 +15990,7 @@
     "server/polar/product/service.py:353"
    ],
    "reads": [
-    "server/polar/product/repository.py"
+    "server/polar/product/repository.py:47"
    ]
   },
   "postgres/benefits": {
@@ -13376,10 +16000,10 @@
     "server/polar/models/benefit.py:102"
    ],
    "writes": [
-    "server/polar/benefit/service.py"
+    "server/polar/benefit/service.py:252"
    ],
    "reads": [
-    "server/polar/benefit/repository.py"
+    "server/polar/benefit/repository.py:32"
    ]
   },
   "postgres/benefit_grants": {
@@ -13393,7 +16017,7 @@
     "server/polar/customer_portal/endpoints/oauth_accounts.py:315"
    ],
    "reads": [
-    "server/polar/benefit/grant/service.py:57"
+    "server/polar/benefit/grant/repository.py:38"
    ]
   },
   "postgres/license_keys": {
@@ -13406,7 +16030,7 @@
     "server/polar/license_key/service.py:187"
    ],
    "reads": [
-    "server/polar/license_key/repository.py"
+    "server/polar/license_key/repository.py:29"
    ]
   },
   "postgres/customers": {
@@ -13419,7 +16043,7 @@
     "server/polar/customer/service.py:402"
    ],
    "reads": [
-    "server/polar/customer/repository.py"
+    "server/polar/customer/repository.py:86"
    ]
   },
   "postgres/member_sessions": {
@@ -13432,7 +16056,7 @@
     "server/polar/member_session/service.py:25"
    ],
    "reads": [
-    "server/polar/member_session/service.py"
+    "server/polar/member_session/repository.py:24"
    ]
   },
   "postgres/checkouts": {
@@ -13446,7 +16070,7 @@
     "server/polar/checkout/service.py:1057"
    ],
    "reads": [
-    "server/polar/checkout/repository.py"
+    "server/polar/checkout/repository.py:55"
    ]
   },
   "postgres/checkout_links": {
@@ -13456,10 +16080,10 @@
     "server/polar/models/checkout_link.py:25"
    ],
    "writes": [
-    "server/polar/checkout_link/service.py"
+    "server/polar/checkout_link/service.py:188"
    ],
    "reads": [
-    "server/polar/checkout_link/repository.py"
+    "server/polar/checkout_link/repository.py:34"
    ]
   },
   "postgres/subscriptions": {
@@ -13473,7 +16097,7 @@
     "server/polar/subscription/service.py:1180"
    ],
    "reads": [
-    "server/polar/subscription/repository.py",
+    "server/polar/subscription/repository.py:88",
     "server/polar/subscription/scheduler.py:77"
    ]
   },
@@ -13488,7 +16112,7 @@
     "server/polar/order/service.py:1574"
    ],
    "reads": [
-    "server/polar/order/repository.py"
+    "server/polar/order/repository.py:94"
    ]
   },
   "postgres/payments": {
@@ -13498,10 +16122,11 @@
     "server/polar/models/payment.py:100"
    ],
    "writes": [
-    "server/polar/payment/service.py:111"
+    "server/polar/payment/service.py:127",
+    "server/polar/payment/service.py:189"
    ],
    "reads": [
-    "server/polar/payment/repository.py"
+    "server/polar/payment/repository.py:34"
    ]
   },
   "postgres/refunds": {
@@ -13514,7 +16139,7 @@
     "server/polar/refund/service.py:323"
    ],
    "reads": [
-    "server/polar/refund/repository.py"
+    "server/polar/refund/repository.py:28"
    ]
   },
   "postgres/disputes": {
@@ -13527,7 +16152,7 @@
     "server/polar/dispute/service.py:432"
    ],
    "reads": [
-    "server/polar/dispute/repository.py"
+    "server/polar/dispute/repository.py:36"
    ]
   },
   "postgres/transactions": {
@@ -13538,10 +16163,10 @@
    ],
    "writes": [
     "server/polar/payout/service.py:466",
-    "server/polar/transaction/service"
+    "server/polar/transaction/service/payment.py:107"
    ],
    "reads": [
-    "server/polar/transaction/repository.py"
+    "server/polar/transaction/repository.py:23"
    ]
   },
   "postgres/payouts": {
@@ -13554,7 +16179,7 @@
     "server/polar/payout/service.py:449"
    ],
    "reads": [
-    "server/polar/payout/repository.py"
+    "server/polar/payout/repository.py:31"
    ]
   },
   "postgres/payout_accounts": {
@@ -13567,7 +16192,7 @@
     "server/polar/payout_account/service.py:402"
    ],
    "reads": [
-    "server/polar/payout_account/repository.py"
+    "server/polar/payout_account/repository.py:20"
    ]
   },
   "postgres/events": {
@@ -13581,7 +16206,7 @@
     "server/polar/event/repository.py:219"
    ],
    "reads": [
-    "server/polar/event/repository.py"
+    "server/polar/event/repository.py:58"
    ]
   },
   "postgres/staged_events": {
@@ -13607,7 +16232,7 @@
     "server/polar/customer_meter/service.py:233"
    ],
    "reads": [
-    "server/polar/customer_meter/repository.py"
+    "server/polar/customer_meter/repository.py:29"
    ]
   },
   "postgres/billing_entry": {
@@ -13621,7 +16246,7 @@
     "server/polar/subscription/service.py:1461"
    ],
    "reads": [
-    "server/polar/billing_entry/service.py"
+    "server/polar/billing_entry/repository.py:29"
    ]
   },
   "postgres/webhook_events": {
@@ -13631,9 +16256,10 @@
     "server/polar/models/webhook_event.py:29"
    ],
    "writes": [
-    "server/polar/webhook/service.py"
+    "server/polar/webhook/service.py:965"
    ],
    "reads": [
+    "server/polar/webhook/repository.py:28",
     "server/polar/webhook/tasks.py:84"
    ]
   },
@@ -13660,7 +16286,7 @@
     "server/polar/file/service.py:132"
    ],
    "reads": [
-    "server/polar/file/repository.py"
+    "server/polar/file/repository.py:28"
    ]
   },
   "postgres/email_logs": {
@@ -13670,11 +16296,11 @@
     "server/polar/models/email_log.py:19"
    ],
    "writes": [
-    "server/polar/email/tasks.py",
+    "server/polar/email/tasks.py:78",
     "server/polar/integrations/resend/endpoints.py:101"
    ],
    "reads": [
-    "server/polar/email/repository.py"
+    "server/polar/email/repository.py:35"
    ]
   },
   "postgres/notifications": {
@@ -13700,7 +16326,7 @@
     "server/polar/feedback/service.py:46"
    ],
    "reads": [
-    "server/polar/feedback/repository.py"
+    "server/polar/feedback/repository.py:20"
    ]
   },
   "postgres/support_cases": {
@@ -13713,7 +16339,7 @@
     "server/polar/support_case/service.py:48"
    ],
    "reads": [
-    "server/polar/support_case/service.py"
+    "server/polar/support_case/repository.py:49"
    ]
   },
   "postgres/merchant_migrations": {
@@ -13726,7 +16352,7 @@
     "server/polar/merchant_migration/service.py:550"
    ],
    "reads": [
-    "server/polar/merchant_migration/repository.py"
+    "server/polar/merchant_migration/repository.py:81"
    ]
   },
   "postgres/processor_transactions": {
@@ -13739,7 +16365,7 @@
     "server/polar/processor_transaction/service.py:20"
    ],
    "reads": [
-    "server/polar/processor_transaction/repository.py"
+    "server/polar/processor_transaction/repository.py:9"
    ]
   },
   "redis/job queues": {
@@ -13754,7 +16380,7 @@
     "invoices_and_receipts"
    ],
    "declared_in": [
-    "server/polar/worker/_queues.py"
+    "server/polar/worker/_queues.py:11"
    ],
    "writes": [
     "server/polar/worker/_enqueue.py:228"
@@ -13825,20 +16451,22 @@
     "server/polar/cli/listener.py:14"
    ],
    "reads": [
-    "server/polar/cli/listener.py"
+    "server/polar/cli/listener.py:22"
    ]
   },
   "redis/rate limits": {
    "node_type": "database",
    "kind": "redis counters",
    "declared_in": [
-    "server/polar/rate_limit.py"
+    "server/polar/rate_limit.py:204"
    ],
    "writes": [
-    "server/polar/rate_limit.py"
+    "server/polar/rate_limit.py:204",
+    "server/polar/rate_limit.py:212"
    ],
    "reads": [
-    "server/polar/rate_limit.py"
+    "server/polar/rate_limit.py:204",
+    "server/polar/rate_limit.py:212"
    ]
   },
   "sqs/polar-tasks": {
@@ -13865,7 +16493,7 @@
    ],
    "reads": [
     "server/polar/metrics/queries_tinybird.py:34",
-    "server/polar/event/tinybird_repository.py"
+    "server/polar/event/tinybird_repository.py:37"
    ]
   },
   "s3/files": {
@@ -13878,7 +16506,7 @@
     "server/polar/file/service.py:121"
    ],
    "reads": [
-    "server/polar/file/service.py"
+    "server/polar/file/service.py:192"
    ]
   },
   "s3/public files": {
@@ -13918,7 +16546,7 @@
     "server/polar/receipt/service.py:84"
    ],
    "reads": [
-    "server/polar/receipt/service.py"
+    "server/polar/receipt/service.py:127"
    ]
   },
   "s3/payout invoices": {
@@ -13931,7 +16559,7 @@
     "server/polar/invoice/service.py:201"
    ],
    "reads": [
-    "server/polar/invoice/service.py"
+    "server/polar/invoice/service.py:212"
    ]
   },
   "browser/onboarding": {
@@ -13996,7 +16624,7 @@
     "clients/packages/cli/src/services/credentials.ts:60"
    ],
    "reads": [
-    "clients/packages/cli/src/services/credentials.ts"
+    "clients/packages/cli/src/services/credentials.ts:33"
    ]
   },
   "disk/ip geolocation database": {
@@ -14018,8 +16646,13 @@
    "declared_in": [
     "server/polar/models/oauth2_client.py:27"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "server/polar/oauth2/service/oauth2_client.py:92",
+    "server/polar/oauth2/authorization_server.py:152"
+   ],
+   "reads": [
+    "server/polar/oauth2/repository.py:39"
+   ]
   },
   "postgres/catalogs": {
    "node_type": "entità",
@@ -14027,8 +16660,12 @@
    "declared_in": [
     "server/polar/models/catalog.py:31"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "server/polar/catalog/service.py:340"
+   ],
+   "reads": [
+    "server/polar/catalog/repository.py:25"
+   ]
   },
   "postgres/discounts": {
    "node_type": "entità",
@@ -14036,8 +16673,12 @@
    "declared_in": [
     "server/polar/models/discount.py:57"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "server/polar/discount/service.py:201"
+   ],
+   "reads": [
+    "server/polar/discount/repository.py:31"
+   ]
   },
   "postgres/payment_methods": {
    "node_type": "entità",
@@ -14045,8 +16686,12 @@
    "declared_in": [
     "server/polar/models/payment_method.py:23"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "server/polar/payment_method/service.py:122"
+   ],
+   "reads": [
+    "server/polar/payment_method/repository.py:36"
+   ]
   },
   "postgres/meters": {
    "node_type": "entità",
@@ -14054,8 +16699,12 @@
    "declared_in": [
     "server/polar/models/meter.py:32"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "server/polar/meter/service.py:232"
+   ],
+   "reads": [
+    "server/polar/meter/repository.py:31"
+   ]
   },
   "postgres/webhook_endpoints": {
    "node_type": "entità",
@@ -14063,8 +16712,99 @@
    "declared_in": [
     "server/polar/models/webhook_endpoint.py:79"
    ],
-   "writes": [],
+   "writes": [
+    "server/polar/webhook/service.py:218"
+   ],
+   "reads": [
+    "server/polar/webhook/repository.py:187"
+   ]
+  },
+  "redis/outpost changes": {
+   "node_type": "coda",
+   "kind": "redis stream per organization",
+   "declared_in": [
+    "server/polar/outpost/stream.py:82"
+   ],
+   "writes": [
+    "server/polar/outpost/stream.py:124"
+   ],
+   "reads": [
+    "server/polar/outpost/stream.py:104"
+   ]
+  },
+  "redis/reducer buckets": {
+   "node_type": "database",
+   "kind": "redis key per reducer, customer and time bucket",
+   "declared_in": [
+    "server/polar/reducer/redis_store.py:28"
+   ],
+   "writes": [
+    "server/polar/reducer/redis_store.py:44"
+   ],
+   "reads": [
+    "server/polar/reducer/redis_store.py:82"
+   ]
+  },
+  "s3/logs": {
+   "node_type": "database",
+   "kind": "S3 bucket of the spans",
+   "declared_in": [
+    "server/polar/config.py:408"
+   ],
+   "writes": [
+    "server/polar/observability/s3_span_exporter.py:89"
+   ],
    "reads": []
+  },
+  "s3/memory profiles": {
+   "node_type": "database",
+   "kind": "S3 bucket",
+   "declared_in": [
+    "server/polar/config.py:399"
+   ],
+   "writes": [
+    "server/polar/observability/memory_profile.py:120"
+   ],
+   "reads": []
+  },
+  "disk/cli telemetry state": {
+   "node_type": "filesystem",
+   "kind": "file ~/.polar/telemetry.json",
+   "declared_in": [
+    "clients/packages/cli/src/services/telemetry.ts:231"
+   ],
+   "writes": [
+    "clients/packages/cli/src/services/telemetry.ts:249"
+   ],
+   "reads": [
+    "clients/packages/cli/src/services/telemetry.ts:235"
+   ]
+  },
+  "sqlite/better-auth example": {
+   "node_type": "database",
+   "kind": "SQLite file of the example",
+   "declared_in": [
+    "clients/adapters/better-auth/example/src/lib/auth.ts:77"
+   ],
+   "writes": [
+    "clients/adapters/better-auth/example/src/lib/auth.ts:77"
+   ],
+   "reads": [
+    "clients/adapters/better-auth/example/src/lib/auth.ts:77"
+   ]
+  },
+  "redis/outpost state of the merchant": {
+   "node_type": "database",
+   "kind": "redis of the merchant's own application, kept by the SDK",
+   "declared_in": [
+    "sdk/python/pyproject.toml:25"
+   ],
+   "writes": [
+    "sdk/python/polar/outpost/client.py:757"
+   ],
+   "reads": [
+    "sdk/python/polar/outpost/client.py:756"
+   ]
   }
  },
  "config": [
@@ -14136,7 +16876,7 @@
    ],
    "reads": [
     "server/polar/config.py:141",
-    "server/polar/app.py"
+    "server/polar/app.py:87"
    ]
   },
   {
@@ -14155,16 +16895,17 @@
    ],
    "reads": [
     "server/polar/config.py:154",
-    "server/polar/app.py"
+    "server/polar/app.py:260"
    ]
   },
   {
    "key": "POLAR_CHECKOUT_LINK_HOST",
    "declared_in": [
-    "server/polar/config.py:162"
+    "server/polar/config.py:162",
+    "terraform/modules/backend_environment/main.tf:90"
    ],
    "reads": [
-    "server/polar/app.py"
+    "server/polar/app.py:263"
    ]
   },
   {
@@ -14173,7 +16914,7 @@
     "server/polar/config.py:449"
    ],
    "reads": [
-    "server/polar/worker/_enqueue.py"
+    "server/polar/worker/_enqueue.py:59"
    ]
   },
   {
@@ -14194,7 +16935,7 @@
     "clients/turbo.json:13"
    ],
    "reads": [
-    "clients/apps/web/src/utils/client/index.ts:43"
+    "clients/apps/web/src/utils/client/index.ts:44"
    ]
   },
   {
@@ -14205,8 +16946,8 @@
     "clients/turbo.json:7"
    ],
    "reads": [
-    "clients/apps/web/src/utils/client/index.ts:80",
-    "clients/apps/web/src/utils/api/index.ts:7"
+    "clients/apps/web/src/utils/client/index.ts:83",
+    "clients/apps/web/src/utils/api/index.ts:9"
    ]
   },
   {
@@ -14222,7 +16963,7 @@
   {
    "key": "POLAR_SERVERS",
    "declared_in": [
-    "clients/apps/mcp/cloudflare.config.ts"
+    "clients/apps/mcp/cloudflare.config.ts:28"
    ],
    "reads": [
     "clients/apps/mcp/src/index.ts:43"
@@ -14245,15 +16986,11 @@
    "class": "duplicate_name"
   },
   {
-   "what": "365 calls of the typed client are written in the web app, the mobile app and the checkout package; the routes list joins 191 calls (those and the plain fetches of the main flows), mostly one per method and path, and leaves the others out",
+   "what": "the routes list joins 383 pairs of client and API route, one for each method and path that a client calls; further calls of the same route from other lines of the same client are not repeated (the typed client has 390 written calls in the web app, the mobile app and the checkout package). The routes that the generated SDKs, the adapters and the MCP tools can call are the whole API and are not joined",
    "class": "not_enumerated"
   },
   {
    "what": "the 707 lines with a handler (onClick, onPress, form, handleSubmit) of the web app and the 58 of the mobile app are not listed as actions; the buttons of the backoffice, made by server code with tagflow and htmx, are not listed either",
-   "class": "not_enumerated"
-  },
-  {
-   "what": "15 MDX pages (blog posts and legal pages) of the web app and 29 of the 30 pages of the design system site are not listed",
    "class": "not_enumerated"
   },
   {
@@ -14285,7 +17022,7 @@
    "class": "address_from_environment"
   },
   {
-   "what": "the tables that have no entry in stores (about 80 of the 117 model files) are join tables, codes, sessions and small records",
+   "what": "78 of the 119 tables declared in server/polar/models (117 files) have no entry in stores: join tables, codes, sessions and small records",
    "class": "not_enumerated"
   },
   {
@@ -14293,12 +17030,28 @@
    "class": "address_from_environment"
   },
   {
-   "what": "server/tinybird and terraform have no package manifest; the folder of the data sources and the Terraform file stand for it",
+   "what": "server/tinybird has no package manifest: the data sources and the pipes are files of the server unit, deployed by its tasks",
    "class": "no_manifest"
   },
   {
-   "what": "three manifests under sdk/generator (templates of the generated packages) are not modules: they hold placeholders and are copied",
+   "what": "three manifests under sdk/generator (templates of the generated packages) are not modules: they hold placeholders and are copied. clients/adapters/nuxt/test/fixtures/basic/package.json is a test fixture without dependencies and is not a module either",
    "class": "template"
+  },
+  {
+   "what": "7 blog posts under blog/(header)/_posts are MDX files of a private folder: they answer through /blog/[slug] (clients/apps/web/src/app/(main)/(website)/(landing)/(mdx)/blog/(header)/[slug]/page.tsx:51), so they are not listed as pages",
+   "class": "not_a_route"
+  },
+  {
+   "what": "the adapters, @polar-sh/polar, the CLI, sdk/cli-commands and the server take @polar-sh/sdk or polar-sdk at a pinned version from npm or PyPI, not from the folders sdk/typescript and sdk/python: there is no edge between those modules",
+   "class": "published_version"
+  },
+  {
+   "what": "AWS services that only Terraform creates and that no program of the repository calls (Athena, Inspector, IAM Identity Center, Organizations, VPC and private links) are not listed as externals",
+   "class": "not_enumerated"
+  },
+  {
+   "what": "terraform/modules/planetscale_migration has no edge: no other file of terraform/ or .github/ names it as a source, so nothing in the repository uses it now",
+   "class": "unused_module"
   }
  ]
 }

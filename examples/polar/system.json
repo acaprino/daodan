@@ -2,7 +2,7 @@
  "case": "polar",
  "root": "stack-polar-ee8e1c01",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "commit": "ee8e1c01492eeeb6bd773d35a51a01ed53e613dc",
  "nodes": [
   {
@@ -346,7 +346,7 @@
   },
   {
    "name": "Organization identity provider",
-   "type": "servizio o API",
+   "type": "autenticazione",
    "position": "external",
    "evidence": [
     "server/polar/auth/sso/factor.py:20"
@@ -450,7 +450,7 @@
     "clients/packages/cli/src/services/telemetry.ts:23",
     "clients/apps/mcp/src/analytics.ts:6"
    ],
-   "what": "Product analytics and feature flags.",
+   "what": "Product analytics.",
    "proof": [
     {
      "at": "server/polar/posthog.py:59",
@@ -458,7 +458,7 @@
     }
    ],
    "family": "provider",
-   "role": "product analytics and feature flags",
+   "role": "product analytics",
    "mode": "client libraries and capture calls"
   },
   {
@@ -499,6 +499,24 @@
    "family": "provider",
    "role": "traces and logs",
    "mode": "client library"
+  },
+  {
+   "name": "Polar dev analytics",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "dev/cli/analytics.py:8"
+   ],
+   "what": "Collects the use of the development command line.",
+   "proof": [
+    {
+     "at": "dev/cli/analytics.py:8",
+     "has": "ANALYTICS_URL"
+    }
+   ],
+   "family": "provider",
+   "role": "use of the development commands",
+   "mode": "HTTP calls"
   },
   {
    "name": "Grafana",
@@ -635,14 +653,14 @@
    "mode": "file downloaded at image build"
   },
   {
-   "name": "Expo",
+   "name": "Expo Push Service",
    "type": "servizio o API",
    "position": "external",
    "evidence": [
     "server/polar/notifications/tasks/push.py:26",
     "clients/apps/app/providers/NotificationsProvider.tsx:58"
    ],
-   "what": "Push service of the mobile app and builder of its previews.",
+   "what": "Delivers the push notifications to the phones.",
    "proof": [
     {
      "at": "server/polar/notifications/tasks/push.py:34",
@@ -650,8 +668,44 @@
     }
    ],
    "family": "provider",
-   "role": "push notifications and mobile builds",
-   "mode": "push API and EAS"
+   "role": "push notifications of the mobile app",
+   "mode": "push API"
+  },
+  {
+   "name": "Expo Application Services",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/expo.yml:56"
+   ],
+   "what": "Builds and distributes the previews of the mobile app.",
+   "proof": [
+    {
+     "at": ".github/workflows/expo.yml:56",
+     "has": "eas update"
+    }
+   ],
+   "family": "provider",
+   "role": "previews of the mobile app",
+   "mode": "EAS command from CI"
+  },
+  {
+   "name": "Apple notary service",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/release_cli.yml:203"
+   ],
+   "what": "Checks the macOS program of the CLI before its release.",
+   "proof": [
+    {
+     "at": ".github/workflows/release_cli.yml:203",
+     "has": "xcrun notarytool submit"
+    }
+   ],
+   "family": "provider",
+   "role": "notarisation of the macOS program",
+   "mode": "command from CI"
   },
   {
    "name": "Attio",
@@ -730,13 +784,32 @@
    "mode": "image addresses"
   },
   {
+   "name": "Google Fonts",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "googlefonts",
+   "evidence": [
+    "clients/apps/web/src/app/api/og/route.tsx:5"
+   ],
+   "what": "Font files drawn in the images for social previews.",
+   "proof": [
+    {
+     "at": "clients/apps/web/src/app/api/og/route.tsx:5",
+     "has": "fonts.googleapis.com"
+    }
+   ],
+   "family": "provider",
+   "role": "fonts of the generated images",
+   "mode": "HTTP download"
+  },
+  {
    "name": "Merchant server",
    "type": "servizio o API",
    "position": "external",
    "evidence": [
     "server/polar/webhook/tasks.py:169"
    ],
-   "what": "The merchant's own server: it receives webhooks and calls the API.",
+   "what": "The merchant's own server or application: it receives webhooks and calls the API.",
    "proof": [
     {
      "at": "server/polar/webhook/tasks.py:169",
@@ -746,6 +819,60 @@
    "family": "piattaforma di integrazione",
    "role": "system of the merchant that uses Polar",
    "mode": "API calls and signed webhooks"
+  },
+  {
+   "name": "Outpost cache",
+   "type": "database",
+   "position": "external",
+   "evidence": [
+    "sdk/python/polar/outpost/client.py:1989"
+   ],
+   "what": "Redis of the merchant, where the SDK keeps a local copy of the entitlements.",
+   "proof": [
+    {
+     "at": "sdk/python/polar/outpost/client.py:1989",
+     "has": "_apply_snapshot("
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "local copy of customers, balances and flags",
+   "mode": "Redis commands sent by the SDK"
+  },
+  {
+   "name": "DNS resolver",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "server/polar/organization_domain/service.py:62"
+   ],
+   "what": "Domain name system, asked for the TXT record of a merchant's domain.",
+   "proof": [
+    {
+     "at": "server/polar/organization_domain/service.py:62",
+     "has": "dns.asyncresolver.resolve("
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "proof that a merchant owns a domain",
+   "mode": "DNS query"
+  },
+  {
+   "name": "Organization website",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "server/polar/organization_review/collectors/website.py:398"
+   ],
+   "what": "Public site of the merchant under review.",
+   "proof": [
+    {
+     "at": "server/polar/organization_review/collectors/website.py:398",
+     "has": "agent"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "pages read by the review",
+   "mode": "HTTP requests"
   },
   {
    "name": "MCP client",
@@ -824,6 +951,25 @@
    "mode": "API calls and event source"
   },
   {
+   "name": "Amazon EventBridge Scheduler",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "server/polar/worker/_sqs.py:115",
+    "terraform/modules/aws_task_worker/main.tf:131"
+   ],
+   "what": "Schedules that put a job back in the queue when the delay is longer than the queue allows.",
+   "proof": [
+    {
+     "at": "server/polar/worker/_sqs.py:115",
+     "has": "scheduler"
+    }
+   ],
+   "family": "provider",
+   "role": "long delays of the jobs",
+   "mode": "API calls"
+  },
+  {
    "name": "AWS Lambda",
    "type": "servizio o API",
    "position": "external",
@@ -842,6 +988,26 @@
    "family": "provider",
    "role": "runtime of the queue worker and of the image resizer",
    "mode": "function deployments"
+  },
+  {
+   "name": "AWS Container Service",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "aws.ecs",
+   "evidence": [
+    "terraform/modules/planetscale_metrics/main.tf:80",
+    "terraform/modules/ecs_service/main.tf:218"
+   ],
+   "what": "Runs Grafana Alloy, which copies the metrics of PlanetScale to Grafana Cloud.",
+   "proof": [
+    {
+     "at": "terraform/modules/planetscale_metrics/main.tf:80",
+     "has": "../ecs_service"
+    }
+   ],
+   "family": "provider",
+   "role": "container that collects the metrics of the database",
+   "mode": "service created by Terraform"
   },
   {
    "name": "AWS CloudFront",
@@ -983,7 +1149,7 @@
   },
   {
    "name": "Amazon ElastiCache",
-   "type": "servizio o API",
+   "type": "database",
    "position": "external",
    "evidence": [
     "terraform/modules/aws_redis/main.tf:31"
@@ -1006,9 +1172,10 @@
    "registry": "cloudflare",
    "evidence": [
     "terraform/production/render.tf:177",
-    "terraform/production/mcp.tf:8"
+    "terraform/production/mcp.tf:8",
+    ".github/actions/maintenance-mode/action.yml:74"
    ],
-   "what": "DNS of the domains.",
+   "what": "Hosts the domains: address records from Terraform, and the rule that answers with the maintenance page.",
    "proof": [
     {
      "at": "terraform/production/render.tf:177",
@@ -1016,8 +1183,8 @@
     }
    ],
    "family": "provider",
-   "role": "DNS",
-   "mode": "Terraform records"
+   "role": "DNS and maintenance rule",
+   "mode": "Terraform records and API calls"
   },
   {
    "name": "Cloudflare Workers",
@@ -1038,6 +1205,80 @@
    "family": "provider",
    "role": "hosting of the MCP server",
    "mode": "worker deployment"
+  },
+  {
+   "name": "Cloudflare Stream",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "clients/apps/web/src/components/Shared/StreamVideo.tsx:54"
+   ],
+   "what": "Plays the videos of the website.",
+   "proof": [
+    {
+     "at": "clients/apps/web/src/components/Shared/StreamVideo.tsx:54",
+     "has": "<Stream"
+    }
+   ],
+   "family": "provider",
+   "role": "videos of the website",
+   "mode": "player in the page"
+  },
+  {
+   "name": "Google Analytics",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "google.analytics",
+   "evidence": [
+    "clients/apps/web/src/app/(main)/(website)/layout.tsx:8"
+   ],
+   "what": "Counts the visits of the marketing pages, when its identifier is set.",
+   "proof": [
+    {
+     "at": "clients/apps/web/src/app/(main)/(website)/layout.tsx:8",
+     "has": "<GoogleAnalytics"
+    }
+   ],
+   "family": "provider",
+   "role": "visits of the website",
+   "mode": "script in the page"
+  },
+  {
+   "name": "Shadow Document",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "clients/apps/web/next.config.mjs:96"
+   ],
+   "what": "Serves the pages under /perspectives.",
+   "proof": [
+    {
+     "at": "clients/apps/web/next.config.mjs:96",
+     "has": "polar.shadowdocument.com"
+    }
+   ],
+   "family": "provider",
+   "role": "pages under /perspectives",
+   "mode": "site rewrite"
+  },
+  {
+   "name": "Let's Encrypt",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "lets-encrypt",
+   "evidence": [
+    "terraform/modules/render_service/backoffice.tf:59"
+   ],
+   "what": "Gives the certificate of the private address of the backoffice.",
+   "proof": [
+    {
+     "at": "terraform/modules/render_service/backoffice.tf:59",
+     "has": "acme-v02.api.letsencrypt.org"
+    }
+   ],
+   "family": "provider",
+   "role": "certificates of the backoffice",
+   "mode": "ACME requests of Caddy"
   },
   {
    "name": "Tailscale",
@@ -1079,14 +1320,69 @@
    "mode": "workflows"
   },
   {
-   "name": "GitHub Container Registry",
+   "name": "Terraform Cloud",
    "type": "servizio o API",
    "position": "external",
    "evidence": [
-    ".github/workflows/deploy.yml:227",
-    "terraform/production/render.tf:6"
+    "terraform/production/terraform.tf:2"
    ],
-   "what": "Keeps the images of the API.",
+   "what": "State, variables and applies of the Terraform workspaces.",
+   "proof": [
+    {
+     "at": "terraform/production/terraform.tf:2",
+     "has": "cloud {"
+    }
+   ],
+   "family": "provider",
+   "role": "runs of the infrastructure code",
+   "mode": "Terraform CLI"
+  },
+  {
+   "name": "CodSpeed",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/benchmark.yaml:164"
+   ],
+   "what": "Measures of the benchmarks.",
+   "proof": [
+    {
+     "at": ".github/workflows/benchmark.yaml:164",
+     "has": "CodSpeedHQ/action@v5"
+    }
+   ],
+   "family": "provider",
+   "role": "comparison of the benchmark runs",
+   "mode": "GitHub action"
+  },
+  {
+   "name": "Blacksmith",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/test_server.yaml:21"
+   ],
+   "what": "Machines on which the workflows run.",
+   "proof": [
+    {
+     "at": ".github/workflows/test_server.yaml:21",
+     "has": "blacksmith"
+    }
+   ],
+   "family": "provider",
+   "role": "runners of the workflows",
+   "mode": "runner label"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "database",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/deploy.yml:227",
+    "terraform/production/render.tf:6",
+    ".github/workflows/build_infra_images.yml:73"
+   ],
+   "what": "Keeps the images of the API and of the Tailscale router.",
    "proof": [
     {
      "at": ".github/workflows/deploy.yml:227",
@@ -1094,7 +1390,7 @@
     }
    ],
    "family": "provider",
-   "role": "registry of the API images",
+   "role": "registry of the images",
    "mode": "image push and pull"
   },
   {
@@ -1178,7 +1474,7 @@
    "evidence": [
     "server/polar/config.py:97"
    ],
-   "what": "Temporary folder where the worker processes share their metrics.",
+   "what": "Temporary folder where the processes of the API and of the worker share their metrics.",
    "proof": [
     {
      "at": "server/polar/config.py:97",
@@ -1394,7 +1690,7 @@
    "members": [
     "clients/apps/web/src/app/api/og"
    ],
-   "what": "Route that draws the preview image of a page.",
+   "what": "Route that draws the preview image of a page; vercel.toml:40 sends its address to the web app, and no page of the checkout asks for it.",
    "routes": [
     "GET /api/og"
    ],
@@ -1759,7 +2055,10 @@
    "type": "schermata",
    "inside": "Dashboard",
    "members": [
-    "clients/apps/web/src/app/(main)/dashboard/account"
+    "clients/apps/web/src/app/(main)/dashboard/account",
+    "clients/apps/web/src/components/Settings/AuthenticationSettings.tsx",
+    "clients/apps/web/src/components/Settings/TOTPSetupModal.tsx",
+    "clients/apps/web/src/components/Form/EmailUpdateForm.tsx"
    ],
    "on": [
     "Browser"
@@ -2180,7 +2479,11 @@
     "GET /v1/auth/github/authorize",
     "GET /v1/auth/google/authorize",
     "GET /v1/auth/apple/authorize",
-    "POST /v1/auth/{slug}/start"
+    "POST /v1/auth/{slug}/start",
+    "POST /v1/auth/totp",
+    "POST /v1/auth/totp/enable",
+    "POST /v1/email-update/request",
+    "POST /v1/email-update/verify"
    ],
    "proof": [
     {
@@ -2724,7 +3027,10 @@
     "POST /v1/integrations/chargeback-stop/webhook",
     "POST /v1/integrations/polar/webhook",
     "POST /v1/integrations/github/secret-scanning",
-    "POST /v1/integrations/slack/events"
+    "POST /v1/integrations/slack/events",
+    "GET /v1/integrations/discord/bot/authorize",
+    "GET /v1/integrations/discord/bot/callback",
+    "GET /v1/integrations/github_repository_benefit/user/callback"
    ],
    "proof": [
     {
@@ -3146,7 +3452,8 @@
     "server/polar/event/tasks.py",
     "server/polar/customer_meter/tasks.py",
     "server/polar/meter/tasks.py",
-    "server/polar/customer_seat/tasks.py"
+    "server/polar/customer_seat/tasks.py",
+    "server/polar/reducer/tasks.py"
    ],
    "on": [
     "Redis"
@@ -3182,12 +3489,13 @@
    "type": "coda",
    "inside": "Worker",
    "members": [
-    "server/polar/email"
+    "server/polar/email",
+    "server/polar/integrations/resend/tasks.py"
    ],
    "on": [
     "Redis"
    ],
-   "what": "Rendering and sending of e-mails.",
+   "what": "Rendering and sending of e-mails, and copy of the users to the mailing list.",
    "proof": [
     {
      "at": "server/polar/email/tasks.py:30",
@@ -3612,7 +3920,10 @@
     "server/polar/customer_portal/tasks.py",
     "server/polar/customer_email_update/tasks.py",
     "server/polar/email_update/tasks.py",
-    "server/polar/external_event/tasks.py"
+    "server/polar/external_event/tasks.py",
+    "server/polar/webhook/tasks.py::webhook_event_archive",
+    "server/polar/webhook/tasks.py::webhook_delivery_prune",
+    "server/polar/email/tasks.py::email_log_prune"
    ],
    "what": "Every night deletes expired sessions, codes, tokens, events and logs.",
    "proof": [
@@ -3706,7 +4017,8 @@
    "members": [
     "server/polar/models/oauth2_client.py",
     "server/polar/models/oauth2_token.py",
-    "store:postgres/oauth2_clients"
+    "store:postgres/oauth2_clients",
+    "store:postgres/oauth2_tokens"
    ],
    "on": [
     "Postgres"
@@ -3716,6 +4028,24 @@
     {
      "at": "server/polar/models/oauth2_client.py:27",
      "has": "oauth2_clients"
+    }
+   ]
+  },
+  {
+   "name": "Agent",
+   "type": "entità",
+   "inside": "Postgres",
+   "members": [
+    "server/polar/models/agent.py"
+   ],
+   "on": [
+    "Postgres"
+   ],
+   "what": "The identity of an assistant, claimed by a person.",
+   "proof": [
+    {
+     "at": "server/polar/models/agent.py:22",
+     "has": "__tablename__"
     }
    ]
   },
@@ -3755,6 +4085,24 @@
     {
      "at": "server/polar/models/organization_access_token.py:14",
      "has": "organization_access_tokens"
+    }
+   ]
+  },
+  {
+   "name": "Organization domain",
+   "type": "entità",
+   "inside": "Postgres",
+   "members": [
+    "server/polar/models/organization_domain.py"
+   ],
+   "on": [
+    "Postgres"
+   ],
+   "what": "A domain that an organization proves to own.",
+   "proof": [
+    {
+     "at": "server/polar/models/organization_domain.py:16",
+     "has": "__tablename__"
     }
    ]
   },
@@ -3875,6 +4223,24 @@
    ]
   },
   {
+   "name": "Slack workspace",
+   "type": "entità",
+   "inside": "Postgres",
+   "members": [
+    "server/polar/models/slack_app.py"
+   ],
+   "on": [
+    "Postgres"
+   ],
+   "what": "The merchant's Slack app and the workspace where it is installed.",
+   "proof": [
+    {
+     "at": "server/polar/models/slack_app.py:28",
+     "has": "__tablename__"
+    }
+   ]
+  },
+  {
    "name": "License key",
    "type": "entità",
    "inside": "Postgres",
@@ -3930,6 +4296,24 @@
     {
      "at": "server/polar/models/member_session.py:26",
      "has": "member_sessions"
+    }
+   ]
+  },
+  {
+   "name": "Customer seat",
+   "type": "entità",
+   "inside": "Postgres",
+   "members": [
+    "server/polar/models/customer_seat.py"
+   ],
+   "on": [
+    "Postgres"
+   ],
+   "what": "A place of a subscription or an order, assigned to a member.",
+   "proof": [
+    {
+     "at": "server/polar/models/customer_seat.py:56",
+     "has": "__tablename__"
     }
    ]
   },
@@ -4045,6 +4429,25 @@
     {
      "at": "server/polar/models/payment_method.py:23",
      "has": "payment_methods"
+    }
+   ]
+  },
+  {
+   "name": "Wallet",
+   "type": "entità",
+   "inside": "Postgres",
+   "members": [
+    "server/polar/models/wallet.py",
+    "server/polar/models/wallet_transaction.py"
+   ],
+   "on": [
+    "Postgres"
+   ],
+   "what": "A balance of a customer, with its movements.",
+   "proof": [
+    {
+     "at": "server/polar/models/wallet.py:29",
+     "has": "__tablename__"
     }
    ]
   },
@@ -4205,6 +4608,24 @@
    ]
   },
   {
+   "name": "Metric dashboard",
+   "type": "entità",
+   "inside": "Postgres",
+   "members": [
+    "server/polar/models/metric_dashboard.py"
+   ],
+   "on": [
+    "Postgres"
+   ],
+   "what": "A saved choice of metrics.",
+   "proof": [
+    {
+     "at": "server/polar/models/metric_dashboard.py:15",
+     "has": "__tablename__"
+    }
+   ]
+  },
+  {
    "name": "Billing entry",
    "type": "entità",
    "inside": "Postgres",
@@ -4339,6 +4760,24 @@
    ]
   },
   {
+   "name": "Notification recipient",
+   "type": "entità",
+   "inside": "Postgres",
+   "members": [
+    "server/polar/models/notification_recipient.py"
+   ],
+   "on": [
+    "Postgres"
+   ],
+   "what": "A device that receives push notifications.",
+   "proof": [
+    {
+     "at": "server/polar/models/notification_recipient.py:14",
+     "has": "__tablename__"
+    }
+   ]
+  },
+  {
    "name": "Feedback",
    "type": "entità",
    "inside": "Postgres",
@@ -4421,7 +4860,16 @@
    "inside": "Polar",
    "members": [
     "server/polar/redis.py",
-    "server/polar/locker.py"
+    "server/polar/locker.py",
+    "store:redis/job queues",
+    "store:redis/live update channels",
+    "store:redis/customer state cache",
+    "store:redis/metrics cache",
+    "store:redis/reducers cache",
+    "store:redis/cli listener",
+    "store:redis/rate limits",
+    "store:redis/outpost changes",
+    "store:redis/reducer buckets"
    ],
    "on": [
     "Amazon ElastiCache"
@@ -4439,7 +4887,8 @@
    "type": "database",
    "inside": "Polar",
    "members": [
-    "server/tinybird"
+    "server/tinybird",
+    "store:tinybird/events"
    ],
    "on": [
     "Tinybird"
@@ -4458,7 +4907,14 @@
    "inside": "Polar",
    "members": [
     "server/polar/integrations/aws",
-    "server/.minio"
+    "server/.minio",
+    "store:s3/files",
+    "store:s3/public files",
+    "store:s3/customer invoices",
+    "store:s3/customer receipts",
+    "store:s3/payout invoices",
+    "store:s3/logs",
+    "store:s3/memory profiles"
    ],
    "on": [
     "AWS S3"
@@ -4952,16 +5408,16 @@
      "to": "Sign in",
      "data": "chosen provider",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/auth/page.tsx:17",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/Auth/GoogleLoginButton.tsx:51",
+     "has": "onClick={onClick}"
     },
     {
      "from": "Sign in",
      "to": "Authentication API",
      "data": "redirect to the authorize route",
      "kind": "chiama",
-     "cite": "clients/apps/web/src/utils/auth.ts:16",
-     "has": "/v1/auth/github/authorize"
+     "cite": "clients/apps/web/src/components/Auth/GoogleLoginButton.tsx:47",
+     "has": "getGoogleAuthorizeLoginURL()"
     },
     {
      "from": "Authentication API",
@@ -5032,7 +5488,8 @@
     "Sign in",
     "Authentication API",
     "Organization identity provider",
-    "User session"
+    "User session",
+    "Merchant"
    ],
    "arrows": [
     {
@@ -5048,8 +5505,8 @@
      "to": "Organization identity provider",
      "data": "authorization code",
      "kind": "chiama",
-     "cite": "server/polar/auth/sso/endpoints.py:229",
-     "has": "factor.callback"
+     "cite": "server/polar/auth/sso/endpoints.py:174",
+     "has": "factor.start("
     },
     {
      "from": "Authentication API",
@@ -5058,6 +5515,14 @@
      "kind": "scrive",
      "cite": "server/polar/auth/service.py:146",
      "has": "session.add(user_session)"
+    },
+    {
+     "from": "Merchant",
+     "to": "Sign in",
+     "data": "address of the organization",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Auth/OrgAuth.tsx:50",
+     "has": "useEffect(() => {"
     }
    ],
    "entries": [
@@ -5065,6 +5530,11 @@
      "node": "Sign in",
      "kind": "controllo dell'interfaccia",
      "what": "sign in to an organization"
+    },
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "open the sign-in page of the organization"
     }
    ],
    "effects": [
@@ -5087,7 +5557,8 @@
    "nodes": [
     "Merchant",
     "Sign in",
-    "Authentication API"
+    "Authentication API",
+    "User session"
    ],
    "arrows": [
     {
@@ -5095,8 +5566,8 @@
      "to": "Sign in",
      "data": "code of the authenticator or backup code",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/auth/totp/page.tsx:12",
-     "has": "Page()"
+     "cite": "clients/apps/web/src/app/(main)/auth/totp/VerifyPage.tsx:36",
+     "has": "totpVerify.mutateAsync(code)"
     },
     {
      "from": "Sign in",
@@ -5105,6 +5576,14 @@
      "kind": "chiama",
      "cite": "clients/apps/web/src/hooks/auth.ts:112",
      "has": "/v1/auth/totp/verify"
+    },
+    {
+     "from": "Authentication API",
+     "to": "User session",
+     "data": "session of the user",
+     "kind": "scrive",
+     "cite": "server/polar/auth/service.py:146",
+     "has": "session.add(user_session)"
     }
    ],
    "entries": [
@@ -5118,6 +5597,114 @@
     {
      "node": "Authentication API",
      "what": "the factor is recorded on the authentication session"
+    },
+    {
+     "node": "User session",
+     "what": "the signed-in session"
+    }
+   ]
+  },
+  {
+   "name": "Second factor setup",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Account preferences",
+    "Authentication API",
+    "Postgres"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Account preferences",
+     "data": "code of the authenticator",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Settings/TOTPSetupModal.tsx:150",
+     "has": "totpEnable.mutateAsync(code)"
+    },
+    {
+     "from": "Account preferences",
+     "to": "Authentication API",
+     "data": "request of a secret, then the code",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/auth.ts:135",
+     "has": "/v1/auth/totp"
+    },
+    {
+     "from": "Authentication API",
+     "to": "Postgres",
+     "data": "enrolment of the authenticator",
+     "kind": "scrive",
+     "cite": "server/polar/auth/factors.py:203",
+     "has": "session.add(totp_orm)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "turn on two-factor authentication"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Postgres",
+     "what": "the enrolment, enabled when the code is right"
+    }
+   ]
+  },
+  {
+   "name": "Single sign-on connection setup",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Organizations API",
+    "Postgres"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "settings of the identity provider",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Settings/SSO/NewSSOConnectionModal.tsx:56",
+     "has": "createConnection.mutateAsync("
+    },
+    {
+     "from": "Settings",
+     "to": "Organizations API",
+     "data": "settings of the identity provider",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/sso.ts:28",
+     "has": "/v1/organizations/{id}/sso-connections/"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Postgres",
+     "data": "new connection, turned off",
+     "kind": "scrive",
+     "cite": "server/polar/sso/service.py:87",
+     "has": "repository.create(connection"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "add a connection"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Postgres",
+     "what": "the connection"
     }
    ]
   },
@@ -5222,8 +5809,8 @@
      "to": "CLI sign in",
      "data": "login command",
      "kind": "attiva",
-     "cite": "clients/packages/cli/package.json:6",
-     "has": "bin/cli.js"
+     "cite": "clients/packages/cli/src/commands/auth.ts:197",
+     "has": "Command.make('login'"
     },
     {
      "from": "CLI sign in",
@@ -5297,8 +5884,8 @@
      "to": "Portal sign in",
      "data": "e-mail address and code",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/[organization]/portal/request/page.tsx:47",
-     "has": "Page("
+     "cite": "clients/apps/web/src/app/(main)/[organization]/portal/request/RequestPage.tsx:81",
+     "has": "sessionRequest.mutateAsync("
     },
     {
      "from": "Portal sign in",
@@ -5364,6 +5951,72 @@
    ]
   },
   {
+   "name": "Portal access given by the merchant",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant server",
+    "Customers API",
+    "Merchant",
+    "Customers",
+    "Customer session"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant server",
+     "to": "Customers API",
+     "data": "customer to let in",
+     "kind": "chiama",
+     "cite": "server/polar/customer_session/endpoints.py:27",
+     "has": "\"/\""
+    },
+    {
+     "from": "Merchant",
+     "to": "Customers",
+     "data": "customer to let in",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Customer/CustomerPage/CustomerHeader.tsx:91",
+     "has": "api.POST("
+    },
+    {
+     "from": "Customers",
+     "to": "Customers API",
+     "data": "customer to let in",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/components/Customer/CustomerPage/CustomerHeader.tsx:91",
+     "has": "/v1/customer-sessions/"
+    },
+    {
+     "from": "Customers API",
+     "to": "Customer session",
+     "data": "new session of the member",
+     "kind": "scrive",
+     "cite": "server/polar/member_session/service.py:25",
+     "has": "session.add(member_session)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant server",
+     "kind": "rotta",
+     "what": "POST /v1/customer-sessions/"
+    },
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "copy the link of the portal"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Customer session",
+     "what": "access to the portal without an e-mail code"
+    }
+   ]
+  },
+  {
    "name": "Agent identity claim",
    "area": "accesso e identità",
    "types": [
@@ -5372,7 +6025,8 @@
    "nodes": [
     "Merchant",
     "Agent claim",
-    "Agent identity API"
+    "Agent identity API",
+    "Agent"
    ],
    "arrows": [
     {
@@ -5380,8 +6034,8 @@
      "to": "Agent claim",
      "data": "confirmation",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/agent/claim/page.tsx:17",
-     "has": "Page("
+     "cite": "clients/apps/web/src/app/(main)/agent/claim/useClaimAgent.ts:35",
+     "has": "mutateAsync"
     },
     {
      "from": "Agent claim",
@@ -5390,6 +6044,14 @@
      "kind": "chiama",
      "cite": "clients/apps/web/src/hooks/queries/agents.ts:35",
      "has": "/v1/agent/claim"
+    },
+    {
+     "from": "Agent identity API",
+     "to": "Agent",
+     "data": "user and organization of the agent",
+     "kind": "scrive",
+     "cite": "server/polar/agent/service.py:266",
+     "has": "repository.update("
     }
    ],
    "entries": [
@@ -5403,6 +6065,10 @@
     {
      "node": "Agent identity API",
      "what": "the identity belongs to the merchant"
+    },
+    {
+     "node": "Agent",
+     "what": "the claimed identity"
     }
    ]
   },
@@ -5415,7 +6081,10 @@
    "nodes": [
     "GitHub",
     "Integration callbacks",
-    "OAuth server"
+    "OAuth server",
+    "Organizations API",
+    "Organization access token",
+    "E-mail jobs"
    ],
    "arrows": [
     {
@@ -5431,8 +6100,32 @@
      "to": "OAuth server",
      "data": "token to revoke",
      "kind": "chiama",
-     "cite": "server/polar/integrations/github/service/secret_scanning.py:78",
-     "has": "oauth2_client_service"
+     "cite": "server/polar/integrations/github/service/secret_scanning.py:155",
+     "has": "service.revoke_leaked("
+    },
+    {
+     "from": "Integration callbacks",
+     "to": "Organizations API",
+     "data": "leaked organization token",
+     "kind": "chiama",
+     "cite": "server/polar/organization_access_token/service.py:210",
+     "has": "async def revoke_leaked("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Organization access token",
+     "data": "deletion",
+     "kind": "scrive",
+     "cite": "server/polar/organization_access_token/service.py:225",
+     "has": "repository.soft_delete(organization_access_token)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "E-mail jobs",
+     "data": "notice of the leak",
+     "kind": "attiva",
+     "cite": "server/polar/organization_access_token/service.py:232",
+     "has": "enqueue_email_template("
     }
    ],
    "entries": [
@@ -5446,6 +6139,10 @@
     {
      "node": "OAuth server",
      "what": "the secret is revoked"
+    },
+    {
+     "node": "Organization access token",
+     "what": "the revoked token"
     }
    ]
   },
@@ -5471,8 +6168,8 @@
      "to": "Onboarding",
      "data": "business details",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/onboarding/business/page.tsx:5",
-     "has": "Page()"
+     "cite": "clients/apps/web/src/components/Onboarding/ProductDetailsStep.tsx:134",
+     "has": "createOrganization.mutateAsync("
     },
     {
      "from": "Onboarding",
@@ -5562,7 +6259,8 @@
     "Google Drive",
     "Pydantic AI Gateway",
     "Organization review record",
-    "Organization"
+    "Organization",
+    "Organization website"
    ],
    "arrows": [
     {
@@ -5570,8 +6268,8 @@
      "to": "Settings",
      "data": "request of review",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/hooks/queries/org.ts:384",
-     "has": "submit-review"
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/finance/account/AccountPageDetailsRequired.tsx:54",
+     "has": "useSubmitOrganizationReview"
     },
     {
      "from": "Settings",
@@ -5636,6 +6334,14 @@
      "kind": "scrive",
      "cite": "server/polar/organization_review/tasks.py:311",
      "has": "set_status"
+    },
+    {
+     "from": "Organization website",
+     "to": "Organization review",
+     "data": "pages of the site",
+     "kind": "legge",
+     "cite": "server/polar/organization_review/collectors/website.py:403",
+     "has": "async with httpx.AsyncClient("
     }
    ],
    "entries": [
@@ -5682,8 +6388,8 @@
      "to": "Catalogue",
      "data": "name, prices, benefits",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/page.tsx:12",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/Products/CreateProductPage.tsx:157",
+     "has": "createProduct.mutateAsync("
     },
     {
      "from": "Catalogue",
@@ -5735,8 +6441,8 @@
      "to": "Product assistant",
      "data": "request in words",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/ai/page.tsx:19",
-     "has": "Page("
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/ai/AIProductChat.tsx:73",
+     "has": "sendMessage({ text: input })"
     },
     {
      "from": "Product assistant",
@@ -5791,7 +6497,8 @@
     "Developer",
     "CLI config commands",
     "Catalog API",
-    "Product"
+    "Product",
+    "Catalog"
    ],
    "arrows": [
     {
@@ -5799,8 +6506,8 @@
      "to": "CLI config commands",
      "data": "configuration file",
      "kind": "attiva",
-     "cite": "clients/packages/cli/package.json:6",
-     "has": "bin/cli.js"
+     "cite": "clients/packages/cli/src/commands/config/plan.ts:49",
+     "has": "Command.make("
     },
     {
      "from": "CLI config commands",
@@ -5817,6 +6524,14 @@
      "kind": "scrive",
      "cite": "server/polar/declarative_config/endpoints.py:253",
      "has": "declarative_config_service.apply"
+    },
+    {
+     "from": "Catalog API",
+     "to": "Catalog",
+     "data": "version",
+     "kind": "scrive",
+     "cite": "server/polar/catalog/service.py:340",
+     "has": "repository.create("
     }
    ],
    "entries": [
@@ -5830,6 +6545,10 @@
     {
      "node": "Product",
      "what": "the catalogue as the file says"
+    },
+    {
+     "node": "Catalog",
+     "what": "the new version"
     }
    ]
   },
@@ -5868,8 +6587,8 @@
      "to": "Checkout API",
      "data": "country of the address",
      "kind": "legge",
-     "cite": "server/polar/checkout/ip_geolocation.py:48",
-     "has": "def get_client"
+     "cite": "server/polar/checkout/service.py:829",
+     "has": "self._get_ip_country(ip_geolocation_client, ip_address)"
     },
     {
      "from": "Checkout API",
@@ -5968,16 +6687,16 @@
      "to": "Checkout page",
      "data": "billing details and card",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(checkout)/checkout/[clientSecret]/page.tsx:39",
-     "has": "Page("
+     "cite": "clients/packages/checkout/src/components/CheckoutForm.tsx:363",
+     "has": "onSubmit={handleSubmit(onSubmit)}"
     },
     {
      "from": "Checkout page",
      "to": "Embedded checkout",
      "data": "checkout to pay",
      "kind": "usa",
-     "cite": "clients/apps/web/src/components/Checkout/Checkout.tsx:31",
-     "has": "@polar-sh/checkout/providers"
+     "cite": "clients/apps/web/src/components/Checkout/Checkout.tsx:115",
+     "has": "useCheckoutForm()"
     },
     {
      "from": "Embedded checkout",
@@ -6158,7 +6877,7 @@
     "Notification",
     "Notification jobs",
     "E-mail jobs",
-    "Expo",
+    "Expo Push Service",
     "Resend"
    ],
    "arrows": [
@@ -6196,7 +6915,7 @@
     },
     {
      "from": "Notification jobs",
-     "to": "Expo",
+     "to": "Expo Push Service",
      "data": "push",
      "kind": "chiama",
      "cite": "server/polar/notifications/tasks/push.py:34",
@@ -6224,7 +6943,7 @@
      "what": "e-mails sent"
     },
     {
-     "node": "Expo",
+     "node": "Expo Push Service",
      "what": "pushes sent"
     },
     {
@@ -6432,8 +7151,8 @@
      "to": "Portal subscription",
      "data": "new plan, seats or cancellation",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/[organization]/portal/subscriptions/[id]/page.tsx:49",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/CustomerPortal/CustomerSeatQuantityManager.tsx:63",
+     "has": "updateSubscription.mutateAsync("
     },
     {
      "from": "Portal subscription",
@@ -6485,8 +7204,8 @@
      "to": "Subscriptions",
      "data": "change or cancellation",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/components/Dashboard/navigation.tsx:262",
-     "has": "Subscriptions"
+     "cite": "clients/apps/web/src/components/Subscriptions/UpdateSubscriptionProductForm.tsx:60",
+     "has": "mutateAsync("
     },
     {
      "from": "Subscriptions",
@@ -6674,6 +7393,122 @@
    ]
   },
   {
+   "name": "License key check by an application",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant server",
+    "Customer portal API",
+    "Benefits API",
+    "License key"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant server",
+     "to": "Customer portal API",
+     "data": "key and organization",
+     "kind": "chiama",
+     "cite": "server/polar/customer_portal/endpoints/license_keys.py:145",
+     "has": "\"/validate\""
+    },
+    {
+     "from": "Merchant server",
+     "to": "Benefits API",
+     "data": "key, from a server with a token",
+     "kind": "chiama",
+     "cite": "server/polar/license_key/endpoints.py:204",
+     "has": "\"/validate\""
+    },
+    {
+     "from": "License key",
+     "to": "Customer portal API",
+     "data": "status, limits and expiry",
+     "kind": "legge",
+     "cite": "server/polar/license_key/service.py:127",
+     "has": "get_by_organization_and_key("
+    },
+    {
+     "from": "Customer portal API",
+     "to": "License key",
+     "data": "use and time of the check",
+     "kind": "scrive",
+     "cite": "server/polar/license_key/service.py:361",
+     "has": "record_validation("
+    },
+    {
+     "from": "Benefits API",
+     "to": "License key",
+     "data": "use and time of the check",
+     "kind": "scrive",
+     "cite": "server/polar/license_key/service.py:361",
+     "has": "record_validation("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant server",
+     "kind": "rotta",
+     "what": "POST /v1/customer-portal/license-keys/validate"
+    },
+    {
+     "node": "Merchant server",
+     "kind": "rotta",
+     "what": "POST /v1/license-keys/validate"
+    }
+   ],
+   "effects": [
+    {
+     "node": "License key",
+     "what": "the count of the checks"
+    }
+   ]
+  },
+  {
+   "name": "License key activation on a device",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant server",
+    "Customer portal API",
+    "License key"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant server",
+     "to": "Customer portal API",
+     "data": "key and name of the device",
+     "kind": "chiama",
+     "cite": "server/polar/customer_portal/endpoints/license_keys.py:176",
+     "has": "\"/activate\""
+    },
+    {
+     "from": "Customer portal API",
+     "to": "License key",
+     "data": "new activation, within the limit",
+     "kind": "scrive",
+     "cite": "server/polar/license_key/service.py:435",
+     "has": "session.add(instance)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant server",
+     "kind": "rotta",
+     "what": "POST /v1/customer-portal/license-keys/activate"
+    }
+   ],
+   "effects": [
+    {
+     "node": "License key",
+     "what": "the activation"
+    }
+   ]
+  },
+  {
    "name": "Connection of a customer's account",
    "area": "integrazioni esterne",
    "types": [
@@ -6693,8 +7528,8 @@
      "to": "Portal overview",
      "data": "account to connect",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/[organization]/portal/overview/page.tsx:56",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/Benefit/BenefitGrant.tsx:235",
+     "has": "onClick={authorize}"
     },
     {
      "from": "Portal overview",
@@ -7025,8 +7860,8 @@
      "to": "Settings",
      "data": "event to resend",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/settings/webhooks/page.tsx:12",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/Settings/Webhook/WebhookDeliveriesTable.tsx:270",
+     "has": "redeliver.mutateAsync("
     },
     {
      "from": "Settings",
@@ -7086,8 +7921,8 @@
      "to": "Orders",
      "data": "amount to give back",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/sales/[id]/page.tsx:13",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/Refunds/RefundModal.tsx:69",
+     "has": "mutateAsync("
     },
     {
      "from": "Orders",
@@ -7166,8 +8001,8 @@
      "to": "Dispute",
      "data": "dispute",
      "kind": "scrive",
-     "cite": "server/polar/dispute/service.py:236",
-     "has": "upsert_from_stripe"
+     "cite": "server/polar/integrations/stripe/tasks.py:399",
+     "has": "dispute_service.upsert_from_stripe(session, dispute)"
     }
    ],
    "entries": [
@@ -7255,8 +8090,8 @@
      "to": "Disputes",
      "data": "acceptance",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/sales/disputes/[id]/page.tsx:13",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/Disputes/DisputeBanner.tsx:92",
+     "has": "acceptDispute.mutateAsync("
     },
     {
      "from": "Disputes",
@@ -7366,8 +8201,8 @@
      "to": "Finance",
      "data": "withdrawal",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/finance/(wide)/payouts/page.tsx:12",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/Payouts/WithdrawModal.tsx:277",
+     "has": "onClick={onConfirm}"
     },
     {
      "from": "Finance",
@@ -7494,8 +8329,8 @@
      "to": "Finance",
      "data": "country",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/finance/account/page.tsx:12",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/Accounts/AccountCreateModal.tsx:128",
+     "has": "onSubmit={handleSubmit(onSubmit)}"
     },
     {
      "from": "Finance",
@@ -7603,8 +8438,8 @@
      "to": "Portal orders",
      "data": "invoice wanted",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/[organization]/portal/orders/page.tsx:49",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/Orders/DownloadInvoice.tsx:294",
+     "has": "onClick={onDownload}"
     },
     {
      "from": "Portal orders",
@@ -7642,6 +8477,58 @@
     {
      "node": "Object store",
      "what": "the invoice"
+    }
+   ]
+  },
+  {
+   "name": "Orders export",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Orders",
+    "Sales API",
+    "Order"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Orders",
+     "data": "dates and columns",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Orders/ExportOrdersModal.tsx:79",
+     "has": "onExport="
+    },
+    {
+     "from": "Orders",
+     "to": "Sales API",
+     "data": "filters and columns",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/components/Orders/ExportOrdersModal.tsx:81",
+     "has": "/v1/orders/export"
+    },
+    {
+     "from": "Order",
+     "to": "Sales API",
+     "data": "orders of the period",
+     "kind": "legge",
+     "cite": "server/polar/order/export.py:144",
+     "has": "get_readable_statement(auth_subject)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "export orders"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Orders",
+     "what": "the CSV file downloaded"
     }
    ]
   },
@@ -7751,8 +8638,8 @@
      "to": "Dashboard",
      "data": "feedback text",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/components/Feedback/FeedbackModal.tsx:32",
-     "has": "useSubmitFeedback"
+     "cite": "clients/apps/web/src/components/Feedback/FeedbackModal.tsx:48",
+     "has": "submitFeedback.mutateAsync("
     },
     {
      "from": "Dashboard",
@@ -7815,16 +8702,17 @@
     "Dashboard",
     "Feedback assistant",
     "Mintlify",
-    "Pydantic AI Gateway"
+    "Pydantic AI Gateway",
+    "Merchant"
    ],
    "arrows": [
     {
      "from": "Dashboard",
      "to": "Feedback assistant",
-     "data": "question",
+     "data": "question, checked first at /feedback/question/validate",
      "kind": "chiama",
-     "cite": "clients/apps/web/src/components/Feedback/FeedbackForm.tsx:62",
-     "has": "/feedback/question/validate"
+     "cite": "clients/apps/web/src/components/Feedback/QuestionFlow.tsx:100",
+     "has": "/feedback/question"
     },
     {
      "from": "Feedback assistant",
@@ -7841,11 +8729,19 @@
      "kind": "chiama",
      "cite": "clients/apps/web/src/app/(main)/feedback/question/route.ts:214",
      "has": "streamText"
+    },
+    {
+     "from": "Merchant",
+     "to": "Dashboard",
+     "data": "question",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Feedback/FeedbackForm.tsx:119",
+     "has": "handleSubmit(onSubmit)"
     }
    ],
    "entries": [
     {
-     "node": "Dashboard",
+     "node": "Merchant",
      "kind": "controllo dell'interfaccia",
      "what": "ask a question"
     }
@@ -7869,7 +8765,8 @@
    ],
    "nodes": [
     "Plain",
-    "Support API"
+    "Support API",
+    "Organization"
    ],
    "arrows": [
     {
@@ -7879,6 +8776,14 @@
      "kind": "chiama",
      "cite": "server/polar/integrations/plain/endpoints.py:17",
      "has": "/cards"
+    },
+    {
+     "from": "Organization",
+     "to": "Support API",
+     "data": "data of the customer of the desk",
+     "kind": "legge",
+     "cite": "server/polar/integrations/plain/endpoints.py:33",
+     "has": "plain_service.get_cards("
     }
    ],
    "entries": [
@@ -7913,8 +8818,8 @@
      "to": "Disputes",
      "data": "answer and documents",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/sales/disputes/[id]/respond/page.tsx:13",
-     "has": "Page("
+     "cite": "clients/apps/web/src/hooks/queries/org.ts:462",
+     "has": "useReplyToSupportCase"
     },
     {
      "from": "Disputes",
@@ -7965,8 +8870,8 @@
      "to": "Analytics",
      "data": "period",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/components/Dashboard/navigation.tsx:227",
-     "has": "Analytics"
+     "cite": "clients/apps/web/src/components/Metrics/dashboards/ClientPage.tsx:64",
+     "has": "useMetrics("
     },
     {
      "from": "Analytics",
@@ -8012,7 +8917,8 @@
     "Merchant migration API",
     "Source billing platform",
     "Merchant migration",
-    "Migration jobs"
+    "Migration jobs",
+    "Slack"
    ],
    "arrows": [
     {
@@ -8020,8 +8926,8 @@
      "to": "Settings",
      "data": "key of the old account",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/settings/migrations/page.tsx:12",
-     "has": "Page("
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/settings/migrations/CreateMigrationModal.tsx:39",
+     "has": "createMigration.mutateAsync("
     },
     {
      "from": "Settings",
@@ -8062,6 +8968,14 @@
      "kind": "scrive",
      "cite": "server/polar/merchant_migration/tasks.py:35",
      "has": "execute_precheck"
+    },
+    {
+     "from": "Migration jobs",
+     "to": "Slack",
+     "data": "notice to the staff",
+     "kind": "chiama",
+     "cite": "server/polar/merchant_migration/slack.py:105",
+     "has": "slack_client.chat_post_message("
     }
    ],
    "entries": [
@@ -8101,8 +9015,8 @@
      "to": "CLI webhook commands",
      "data": "listen command",
      "kind": "attiva",
-     "cite": "clients/packages/cli/package.json:6",
-     "has": "bin/cli.js"
+     "cite": "clients/packages/cli/src/commands/webhook/listen.ts:191",
+     "has": "Command.make('listen'"
     },
     {
      "from": "CLI webhook commands",
@@ -8216,7 +9130,8 @@
    "nodes": [
     "Merchant server",
     "Outpost API",
-    "Redis"
+    "Redis",
+    "Outpost cache"
    ],
    "arrows": [
     {
@@ -8234,6 +9149,14 @@
      "kind": "legge",
      "cite": "server/polar/outpost/service.py:68",
      "has": "redis, organization.id"
+    },
+    {
+     "from": "Merchant server",
+     "to": "Outpost cache",
+     "data": "snapshot of the entitlements",
+     "kind": "scrive",
+     "cite": "sdk/python/polar/outpost/client.py:1989",
+     "has": "_apply_snapshot("
     }
    ],
    "entries": [
@@ -8247,6 +9170,62 @@
     {
      "node": "Outpost API",
      "what": "the changes returned"
+    },
+    {
+     "node": "Outpost cache",
+     "what": "the refreshed copy"
+    }
+   ]
+  },
+  {
+   "name": "Entitlement change publication",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Merchant server",
+    "Usage API",
+    "Customer and event jobs",
+    "Redis"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant server",
+     "to": "Usage API",
+     "data": "events",
+     "kind": "chiama",
+     "cite": "server/polar/event/endpoints.py:430",
+     "has": "/ingest"
+    },
+    {
+     "from": "Usage API",
+     "to": "Customer and event jobs",
+     "data": "usage of a time bucket, to save when it closes",
+     "kind": "attiva",
+     "cite": "server/polar/reducer/service.py:471",
+     "has": "reducer_bucket.sync"
+    },
+    {
+     "from": "Customer and event jobs",
+     "to": "Redis",
+     "data": "change of the usage of a customer",
+     "kind": "scrive",
+     "cite": "server/polar/reducer/service.py:501",
+     "has": "_enqueue_outpost_event("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant server",
+     "kind": "rotta",
+     "what": "POST /v1/events/ingest"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Redis",
+     "what": "the change, kept one hour for the caches of the merchants"
     }
    ]
   },
@@ -8268,8 +9247,8 @@
      "to": "Website",
      "data": "application",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/(website)/(landing)/startup-program/page.tsx:32",
-     "has": "Page()"
+     "cite": "clients/apps/web/src/components/Landing/startup-program/StartupProgramForm.tsx:138",
+     "has": "onSubmit="
     },
     {
      "from": "Website",
@@ -8322,8 +9301,8 @@
      "to": "Benefits",
      "data": "file",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/benefits/page.tsx:14",
-     "has": "Page("
+     "cite": "clients/apps/web/src/components/FileUpload/index.ts:147",
+     "has": "const onDrop"
     },
     {
      "from": "Benefits",
@@ -8354,8 +9333,8 @@
      "to": "AWS S3",
      "data": "content",
      "kind": "trasferisce",
-     "cite": "clients/apps/web/src/components/FileUpload/Upload.ts:181",
-     "has": "XMLHttpRequest"
+     "cite": "clients/apps/web/src/components/FileUpload/Upload.ts:225",
+     "has": "xhr.send(blob)"
     }
    ],
    "entries": [
@@ -8377,6 +9356,71 @@
     {
      "node": "Object store",
      "what": "the upload opened"
+    }
+   ]
+  },
+  {
+   "name": "File download by the customer",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Portal overview",
+    "Customer portal API",
+    "Postgres",
+    "Object store"
+   ],
+   "arrows": [
+    {
+     "from": "Customer",
+     "to": "Portal overview",
+     "data": "file to download",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Benefit/Downloadables/DownloadablesBenefitGrant.tsx:86",
+     "has": "downloadable.file.download.url"
+    },
+    {
+     "from": "Portal overview",
+     "to": "Customer portal API",
+     "data": "files of the benefit",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/customerPortal.ts:348",
+     "has": "/v1/customer-portal/downloadables/"
+    },
+    {
+     "from": "Customer portal API",
+     "to": "Postgres",
+     "data": "one more download",
+     "kind": "scrive",
+     "cite": "server/polar/customer_portal/service/downloadables.py:142",
+     "has": "session.add(downloadable)"
+    },
+    {
+     "from": "Customer portal API",
+     "to": "Object store",
+     "data": "file whose temporary address is needed",
+     "kind": "chiama",
+     "cite": "server/polar/file/service.py:192",
+     "has": "generate_presigned_download_url("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Customer",
+     "kind": "controllo dell'interfaccia",
+     "what": "download a file"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Customer portal API",
+     "what": "the browser is sent to the temporary address of the file"
+    },
+    {
+     "node": "Postgres",
+     "what": "the count of the downloads"
     }
    ]
   },
@@ -8405,8 +9449,8 @@
      "to": "File",
      "data": "result",
      "kind": "scrive",
-     "cite": "server/polar/file/tasks.py:55",
-     "has": "FileRepository.from_session"
+     "cite": "server/polar/file/tasks.py:65",
+     "has": "flag_malicious("
     }
    ],
    "entries": [
@@ -8441,16 +9485,16 @@
      "to": "AWS CloudFront",
      "data": "image and size",
      "kind": "chiama",
-     "cite": "terraform/modules/lambda_edge_resizer/main.tf:61",
-     "has": "aws_lambda_function"
+     "cite": "terraform/modules/cloudfront_distribution/main.tf:124",
+     "has": "aliases         = [var.domain]"
     },
     {
      "from": "AWS CloudFront",
      "to": "Image resizer",
      "data": "origin request",
      "kind": "attiva",
-     "cite": "lambda/image-resizer/handler.py:115",
-     "has": "def handler"
+     "cite": "terraform/modules/cloudfront_distribution/main.tf:145",
+     "has": "lambda_arn   = lambda_function_association.value.lambda_arn"
     },
     {
      "from": "AWS S3",
@@ -8553,8 +9597,8 @@
      "to": "Settings",
      "data": "plan of Polar",
      "kind": "attiva",
-     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/settings/billing/change-plan/page.tsx:12",
-     "has": "Page("
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/settings/billing/change-plan/ChangePlanPage.tsx:236",
+     "has": "startCheckout.mutateAsync("
     },
     {
      "from": "Settings",
@@ -8569,8 +9613,8 @@
      "to": "API",
      "data": "checkout or change in Polar's own organization",
      "kind": "chiama",
-     "cite": "server/polar/integrations/polar/client.py:157",
-     "has": "PolarSDK("
+     "cite": "server/polar/integrations/polar/service.py:320",
+     "has": "client.create_checkout("
     }
    ],
    "entries": [
@@ -8853,8 +9897,8 @@
      "to": "Service level report",
      "data": "metrics of the week",
      "kind": "legge",
-     "cite": "server/polar/observability/slo_report/client.py:50",
-     "has": "async def query"
+     "cite": "server/polar/observability/slo_report/client.py:58",
+     "has": "/api/v1/query\""
     },
     {
      "from": "Service level report",
@@ -8930,7 +9974,10 @@
    ],
    "nodes": [
     "Cleanup",
-    "User session"
+    "User session",
+    "OAuth client",
+    "Customer session",
+    "External event"
    ],
    "arrows": [
     {
@@ -8940,6 +9987,30 @@
      "kind": "scrive",
      "cite": "server/polar/auth/tasks.py:21",
      "has": "delete_expired"
+    },
+    {
+     "from": "Cleanup",
+     "to": "OAuth client",
+     "data": "expired tokens and clients nobody used",
+     "kind": "scrive",
+     "cite": "server/polar/oauth2/tasks.py:31",
+     "has": "delete_stale(cutoff)"
+    },
+    {
+     "from": "Cleanup",
+     "to": "Customer session",
+     "data": "expired sessions of the portal",
+     "kind": "scrive",
+     "cite": "server/polar/member_session/tasks.py:14",
+     "has": "delete_expired(session)"
+    },
+    {
+     "from": "Cleanup",
+     "to": "External event",
+     "data": "handled messages past their retention",
+     "kind": "scrive",
+     "cite": "server/polar/external_event/tasks.py:19",
+     "has": "delete_before("
     }
    ],
    "entries": [
@@ -8953,6 +10024,18 @@
     {
      "node": "User session",
      "what": "expired sessions deleted"
+    },
+    {
+     "node": "OAuth client",
+     "what": "expired tokens and stale clients deleted"
+    },
+    {
+     "node": "Customer session",
+     "what": "expired sessions deleted"
+    },
+    {
+     "node": "External event",
+     "what": "old messages deleted"
     }
    ]
   },
@@ -9001,7 +10084,10 @@
     "Sentry",
     "Logfire",
     "Grafana",
-    "PostHog"
+    "PostHog",
+    "API",
+    "Prometheus metrics folder",
+    "AWS S3"
    ],
    "arrows": [
     {
@@ -9033,8 +10119,40 @@
      "to": "PostHog",
      "data": "product events",
      "kind": "trasferisce",
-     "cite": "server/polar/posthog.py:59",
-     "has": "Posthog("
+     "cite": "server/polar/posthog.py:88",
+     "has": "self.client.capture("
+    },
+    {
+     "from": "API",
+     "to": "Observability",
+     "data": "requests",
+     "kind": "chiama",
+     "cite": "server/polar/app.py:143",
+     "has": "start_remote_write_pusher"
+    },
+    {
+     "from": "Observability",
+     "to": "Prometheus metrics folder",
+     "data": "counters of every process",
+     "kind": "scrive",
+     "cite": "server/polar/observability/http_middleware.py:67",
+     "has": ").inc()"
+    },
+    {
+     "from": "Prometheus metrics folder",
+     "to": "Observability",
+     "data": "counters of every process",
+     "kind": "legge",
+     "cite": "server/polar/observability/remote_write.py:113",
+     "has": "multiprocess.MultiProcessCollector(registry)"
+    },
+    {
+     "from": "Observability",
+     "to": "AWS S3",
+     "data": "spans and memory snapshots",
+     "kind": "scrive",
+     "cite": "server/polar/observability/s3_span_exporter.py:89",
+     "has": "put_object("
     }
    ],
    "entries": [
@@ -9060,6 +10178,53 @@
     {
      "node": "PostHog",
      "what": "events"
+    },
+    {
+     "node": "AWS S3",
+     "what": "spans and memory snapshots, when a bucket is set"
+    }
+   ]
+  },
+  {
+   "name": "Metrics of the database",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "PlanetScale",
+    "AWS Container Service",
+    "Grafana"
+   ],
+   "arrows": [
+    {
+     "from": "PlanetScale",
+     "to": "AWS Container Service",
+     "data": "metrics of the database, every minute",
+     "kind": "legge",
+     "cite": "terraform/modules/planetscale_metrics/main.tf:6",
+     "has": "api.planetscale.com"
+    },
+    {
+     "from": "AWS Container Service",
+     "to": "Grafana",
+     "data": "metrics of the database",
+     "kind": "trasferisce",
+     "cite": "terraform/modules/planetscale_metrics/main.tf:37",
+     "has": "/api/prom/push"
+    }
+   ],
+   "entries": [
+    {
+     "node": "AWS Container Service",
+     "kind": "orario",
+     "what": "every minute"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Grafana",
+     "what": "the metrics of the database"
     }
    ]
   },
@@ -9439,7 +10604,8 @@
    "nodes": [
     "Delivery workflows",
     "GitHub",
-    "npm"
+    "npm",
+    "Apple notary service"
    ],
    "arrows": [
     {
@@ -9457,6 +10623,14 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/release_cli.yml:348",
      "has": "npm-publish"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "Apple notary service",
+     "data": "macOS archive",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release_cli.yml:203",
+     "has": "xcrun notarytool submit"
     }
    ],
    "entries": [
@@ -9485,12 +10659,12 @@
    ],
    "nodes": [
     "Delivery workflows",
-    "Expo"
+    "Expo Application Services"
    ],
    "arrows": [
     {
      "from": "Delivery workflows",
-     "to": "Expo",
+     "to": "Expo Application Services",
      "data": "update of the app",
      "kind": "chiama",
      "cite": ".github/workflows/expo.yml:56",
@@ -9506,7 +10680,7 @@
    ],
    "effects": [
     {
-     "node": "Expo",
+     "node": "Expo Application Services",
      "what": "the preview"
     }
    ]
@@ -9528,8 +10702,8 @@
      "to": "SDK generator",
      "data": "OpenAPI document",
      "kind": "legge",
-     "cite": "sdk/generator/generator/release.py:23",
-     "has": "def regenerate_openapi"
+     "cite": "sdk/generator/generator/release.py:24",
+     "has": "generate_openapi(OPENAPI_DIRECTORY)"
     },
     {
      "from": "SDK generator",
@@ -9628,6 +10802,5107 @@
     {
      "node": "Pydantic AI Gateway",
      "what": "the translations asked"
+    }
+   ]
+  },
+  {
+   "name": "Page access check",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "Page guard",
+    "Organizations API",
+    "Sign in"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Page guard",
+     "data": "request of a page",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/proxy.ts:216",
+     "has": "export async function proxy"
+    },
+    {
+     "from": "Page guard",
+     "to": "Organizations API",
+     "data": "session cookie",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/proxy.ts:374",
+     "has": "api.GET('/v1/users/me'"
+    },
+    {
+     "from": "Page guard",
+     "to": "Sign in",
+     "data": "redirect with the return address",
+     "kind": "trasferisce",
+     "cite": "clients/apps/web/src/proxy.ts:400",
+     "has": "getLoginResponse(request)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET of a protected page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sign in",
+     "what": "the visitor without a session is sent here"
+    }
+   ]
+  },
+  {
+   "name": "Request limit",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "API",
+    "Rate limit",
+    "Redis"
+   ],
+   "arrows": [
+    {
+     "from": "API",
+     "to": "Rate limit",
+     "data": "request",
+     "kind": "chiama",
+     "cite": "server/polar/app.py:221",
+     "has": "app.add_middleware(rate_limit.get_middleware, redis=rate_limit_redis)"
+    },
+    {
+     "from": "Rate limit",
+     "to": "Redis",
+     "data": "counters per subject and address",
+     "kind": "scrive",
+     "cite": "server/polar/rate_limit.py:204",
+     "has": "RateLimitMiddleware(app, _authenticate, RedisBackend(redis), rules)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API",
+     "kind": "rotta",
+     "what": "every request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Redis",
+     "what": "the counters"
+    }
+   ]
+  },
+  {
+   "name": "Token hashing keys",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "AWS Secrets Manager",
+    "API"
+   ],
+   "arrows": [
+    {
+     "from": "AWS Secrets Manager",
+     "to": "API",
+     "data": "versions of the hash secret",
+     "kind": "legge",
+     "cite": "server/polar/kit/hash_secrets.py:72",
+     "has": "client.list_secret_version_ids("
+    }
+   ],
+   "entries": [
+    {
+     "node": "API",
+     "kind": "avvio di un processo",
+     "what": "start of the server"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API",
+     "what": "the keys that hash the tokens"
+    }
+   ]
+  },
+  {
+   "name": "Signature of the identity tokens",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "OAuth server",
+    "AWS Kms"
+   ],
+   "arrows": [
+    {
+     "from": "OAuth server",
+     "to": "AWS Kms",
+     "data": "claims to sign",
+     "kind": "chiama",
+     "cite": "server/polar/kit/signer.py:71",
+     "has": "self._client.sign("
+    }
+   ],
+   "entries": [
+    {
+     "node": "OAuth server",
+     "kind": "rotta",
+     "what": "POST /v1/oauth2/token"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OAuth server",
+     "what": "the signed token"
+    }
+   ]
+  },
+  {
+   "name": "Organization token creation",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Organizations API",
+    "Organization access token"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "name, scopes and expiry",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Settings/useSubmitOrganizationAccessToken.ts:30",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Settings",
+     "to": "Organizations API",
+     "data": "name, scopes and expiry",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/org.ts:256",
+     "has": "/v1/organization-access-tokens/"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Organization access token",
+     "data": "hash of the token",
+     "kind": "scrive",
+     "cite": "server/polar/organization_access_token/service.py:145",
+     "has": "repository.create("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "create a token"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organization access token",
+     "what": "the token"
+    }
+   ]
+  },
+  {
+   "name": "CLI token handoff",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "CLI token",
+    "CLI sign in"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "CLI token",
+     "data": "permissions",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/cli/token/CLITokenPage.tsx:80",
+     "has": "onSubmit"
+    },
+    {
+     "from": "CLI token",
+     "to": "CLI sign in",
+     "data": "token, to an address of this computer",
+     "kind": "trasferisce",
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/cli/token/CLITokenPage.tsx:62",
+     "has": "window.location.assign(await getCLITokenURL"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "create the token for the command line"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CLI sign in",
+     "what": "the received token"
+    }
+   ]
+  },
+  {
+   "name": "Domain verification",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Organizations API",
+    "DNS resolver",
+    "Organization domain"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "domain",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Settings/OrganizationDomainsSettings.tsx:33",
+     "has": "createDomain.mutateAsync"
+    },
+    {
+     "from": "Settings",
+     "to": "Organizations API",
+     "data": "domain to verify",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/organizationDomains.ts:44",
+     "has": "/verify"
+    },
+    {
+     "from": "Organizations API",
+     "to": "DNS resolver",
+     "data": "name of the TXT record",
+     "kind": "chiama",
+     "cite": "server/polar/organization_domain/service.py:62",
+     "has": "dns.asyncresolver.resolve("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Organization domain",
+     "data": "date of the verification",
+     "kind": "scrive",
+     "cite": "server/polar/organization_domain/service.py:143",
+     "has": "repository.update("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "add and verify a domain"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organization domain",
+     "what": "the verified domain"
+    }
+   ]
+  },
+  {
+   "name": "Identity verification",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Merchant",
+    "Finance",
+    "Organizations API",
+    "Stripe",
+    "Integration callbacks",
+    "Stripe jobs",
+    "User"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Finance",
+     "data": "request",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/finance/account/AccountPageApproved.tsx:30",
+     "has": "createIdentityVerification.mutateAsync()"
+    },
+    {
+     "from": "Finance",
+     "to": "Organizations API",
+     "data": "request of a session",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/user.ts:41",
+     "has": "/v1/users/me/identity-verification"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Stripe",
+     "data": "verification session",
+     "kind": "chiama",
+     "cite": "server/polar/user/service.py:192",
+     "has": "stripe_service.create_verification_session("
+    },
+    {
+     "from": "Finance",
+     "to": "Stripe",
+     "data": "document and picture",
+     "kind": "trasferisce",
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/finance/account/AccountPageApproved.tsx:70",
+     "has": "stripe.verifyIdentity("
+    },
+    {
+     "from": "Stripe",
+     "to": "Integration callbacks",
+     "data": "outcome",
+     "kind": "chiama",
+     "cite": "server/polar/integrations/stripe/endpoints.py:122",
+     "has": "@router.post(\"/webhook\", status_code=202, name=\"integrations.stripe.webhook\")"
+    },
+    {
+     "from": "Integration callbacks",
+     "to": "Stripe jobs",
+     "data": "event",
+     "kind": "attiva",
+     "cite": "server/polar/external_event/service.py:52",
+     "has": "enqueue_job(task_name, event.id, delay=delay)"
+    },
+    {
+     "from": "Stripe jobs",
+     "to": "User",
+     "data": "state of the verification",
+     "kind": "scrive",
+     "cite": "server/polar/integrations/stripe/tasks.py:528",
+     "has": "user_service.identity_verification_verified("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "start the verification"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "the state of the verification"
+    }
+   ]
+  },
+  {
+   "name": "Member invitation",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Organizations API",
+    "User",
+    "Organization",
+    "E-mail jobs",
+    "Resend"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "e-mail and role",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/settings/members/InviteMemberModal.tsx:24",
+     "has": "inviteMember.mutateAsync("
+    },
+    {
+     "from": "Settings",
+     "to": "Organizations API",
+     "data": "e-mail and role",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/org.ts:26",
+     "has": "/members/invite"
+    },
+    {
+     "from": "Organizations API",
+     "to": "User",
+     "data": "account of the invited person",
+     "kind": "scrive",
+     "cite": "server/polar/user/service.py:114",
+     "has": "repository.create("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Organization",
+     "data": "membership",
+     "kind": "scrive",
+     "cite": "server/polar/organization/endpoints.py:648",
+     "has": "organization_service.add_user("
+    },
+    {
+     "from": "Organizations API",
+     "to": "E-mail jobs",
+     "data": "invitation",
+     "kind": "attiva",
+     "cite": "server/polar/organization/endpoints.py:654",
+     "has": "enqueue_email_template("
+    },
+    {
+     "from": "E-mail jobs",
+     "to": "Resend",
+     "data": "message",
+     "kind": "chiama",
+     "cite": "server/polar/email/sender.py:145",
+     "has": "self.client.post(\"/emails\", json=payload)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "invite a member"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organization",
+     "what": "the new member"
+    },
+    {
+     "node": "Resend",
+     "what": "the invitation"
+    }
+   ]
+  },
+  {
+   "name": "Review appeal",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Organizations API",
+    "Organization jobs",
+    "Organization review",
+    "Organization review record"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "reason",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Organization/AppealForm.tsx:62",
+     "has": "appealMutation.mutateAsync("
+    },
+    {
+     "from": "Settings",
+     "to": "Organizations API",
+     "data": "reason",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/org.ts:350",
+     "has": "/v1/organizations/{id}/appeal"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Organization jobs",
+     "data": "appeal",
+     "kind": "attiva",
+     "cite": "server/polar/organization/service.py:2580",
+     "has": "\"organization_review.appeal_submitted\""
+    },
+    {
+     "from": "Organization jobs",
+     "to": "Organization review",
+     "data": "appeal to judge",
+     "kind": "chiama",
+     "cite": "server/polar/organization_review/tasks.py:400",
+     "has": "run_organization_review("
+    },
+    {
+     "from": "Organization jobs",
+     "to": "Organization review record",
+     "data": "approval or denial",
+     "kind": "scrive",
+     "cite": "server/polar/organization_review/tasks.py:413",
+     "has": "approve_appeal("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "send an appeal"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organization review record",
+     "what": "the decision on the appeal"
+    }
+   ]
+  },
+  {
+   "name": "Organization deletion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Organizations API",
+    "Organization",
+    "Organization jobs",
+    "Plain"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "confirmation",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Settings/OrganizationDeleteSettings.tsx:28",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Settings",
+     "to": "Organizations API",
+     "data": "organization",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/org.ts:481",
+     "has": "api.DELETE('/v1/organizations/{id}'"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Organization",
+     "data": "deletion",
+     "kind": "scrive",
+     "cite": "server/polar/organization/service.py:986",
+     "has": "repository.soft_delete(organization)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Organization jobs",
+     "data": "request that needs the staff",
+     "kind": "attiva",
+     "cite": "server/polar/organization/service.py:893",
+     "has": "\"organization.deletion_requested\""
+    },
+    {
+     "from": "Organization jobs",
+     "to": "Plain",
+     "data": "thread of the request",
+     "kind": "chiama",
+     "cite": "server/polar/organization/tasks.py:239",
+     "has": "plain_service.create_organization_deletion_thread("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "delete the organization"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organization",
+     "what": "deleted, when nothing prevents it"
+    },
+    {
+     "node": "Plain",
+     "what": "the request for the staff, otherwise"
+    }
+   ]
+  },
+  {
+   "name": "Organization offboarding",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Organization lifecycle",
+    "Organization jobs",
+    "Organization",
+    "Subscription jobs",
+    "Subscription",
+    "E-mail jobs"
+   ],
+   "arrows": [
+    {
+     "from": "Organization lifecycle",
+     "to": "Organization jobs",
+     "data": "organizations whose time has passed",
+     "kind": "attiva",
+     "cite": "server/polar/organization/service.py:1734",
+     "has": "\"organization.offboard_expired_one\""
+    },
+    {
+     "from": "Organization jobs",
+     "to": "Organization",
+     "data": "state",
+     "kind": "scrive",
+     "cite": "server/polar/organization/service.py:1822",
+     "has": "OrganizationStatus.OFFBOARDED"
+    },
+    {
+     "from": "Organization jobs",
+     "to": "Subscription jobs",
+     "data": "organization whose subscriptions end",
+     "kind": "attiva",
+     "cite": "server/polar/organization/service.py:1795",
+     "has": "\"subscription.cancel_for_organization\""
+    },
+    {
+     "from": "Subscription jobs",
+     "to": "Subscription",
+     "data": "cancellation",
+     "kind": "scrive",
+     "cite": "server/polar/subscription/tasks.py:125",
+     "has": "cancel_for_organization"
+    },
+    {
+     "from": "Organization jobs",
+     "to": "E-mail jobs",
+     "data": "notice to the members",
+     "kind": "attiva",
+     "cite": "server/polar/organization/tasks.py:143",
+     "has": "enqueue_email_template("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organization lifecycle",
+     "kind": "orario",
+     "what": "every night"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organization",
+     "what": "offboarded"
+    },
+    {
+     "node": "Subscription",
+     "what": "cancelled"
+    }
+   ]
+  },
+  {
+   "name": "Snooze end",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Organization lifecycle",
+    "Organization"
+   ],
+   "arrows": [
+    {
+     "from": "Organization lifecycle",
+     "to": "Organization",
+     "data": "state",
+     "kind": "scrive",
+     "cite": "server/polar/organization/service.py:1702",
+     "has": "_exit_snooze_to_review"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organization lifecycle",
+     "kind": "orario",
+     "what": "every hour"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organization",
+     "what": "back under review"
+    }
+   ]
+  },
+  {
+   "name": "Custom dashboard",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Analytics",
+    "Metrics API",
+    "Metric dashboard"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Analytics",
+     "data": "name and metrics",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Metrics/dashboards/DashboardViewHeader.tsx:307",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Analytics",
+     "to": "Metrics API",
+     "data": "name and metrics",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/metrics.ts:49",
+     "has": "api.POST('/v1/metrics/dashboards'"
+    },
+    {
+     "from": "Metrics API",
+     "to": "Metric dashboard",
+     "data": "name and metrics",
+     "kind": "scrive",
+     "cite": "server/polar/metrics/service.py:167",
+     "has": "repository.create("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "save a dashboard"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Metric dashboard",
+     "what": "the chosen metrics"
+    }
+   ]
+  },
+  {
+   "name": "Overview of the organization",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Overview",
+    "Metrics API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Overview",
+     "data": "organization",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Dashboard/navigation.tsx:168",
+     "has": "title: 'Overview'"
+    },
+    {
+     "from": "Overview",
+     "to": "Metrics API",
+     "data": "period",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/components/DashboardOverview/OverviewSection.tsx:52",
+     "has": "useMetrics("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "open the overview"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Overview",
+     "what": "the figures"
+    }
+   ]
+  },
+  {
+   "name": "Dashboard search",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Dashboard",
+    "Search API",
+    "Postgres"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Dashboard",
+     "data": "words",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Search/OmniSearch.tsx:281",
+     "has": "onValueChange"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Search API",
+     "data": "words",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/components/Search/OmniSearch.tsx:122",
+     "has": "fetch(url.toString()"
+    },
+    {
+     "from": "Postgres",
+     "to": "Search API",
+     "data": "customers, products, orders and subscriptions",
+     "kind": "legge",
+     "cite": "server/polar/search/service.py:116",
+     "has": "session.execute("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "type in the search box"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Dashboard",
+     "what": "the results"
+    }
+   ]
+  },
+  {
+   "name": "Discount creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Discounts",
+    "Catalog API",
+    "Discount"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Discounts",
+     "data": "amount, code and limits",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Discounts/CreateDiscountModalContent.tsx:44",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Discounts",
+     "to": "Catalog API",
+     "data": "amount, code and limits",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/discounts.ts:69",
+     "has": "api.POST('/v1/discounts/'"
+    },
+    {
+     "from": "Catalog API",
+     "to": "Discount",
+     "data": "amount, code and limits",
+     "kind": "scrive",
+     "cite": "server/polar/discount/service.py:201",
+     "has": "repository.create("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "create a discount"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Discount",
+     "what": "the discount"
+    }
+   ]
+  },
+  {
+   "name": "Benefit creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Benefits",
+    "Benefits API",
+    "Benefit"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Benefits",
+     "data": "type and properties",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Benefit/CreateBenefitModalContent.tsx:79",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Benefits",
+     "to": "Benefits API",
+     "data": "type and properties",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/benefits.ts:174",
+     "has": "api.POST('/v1/benefits/'"
+    },
+    {
+     "from": "Benefits API",
+     "to": "Benefit",
+     "data": "type and properties",
+     "kind": "scrive",
+     "cite": "server/polar/benefit/service.py:252",
+     "has": "session.add(benefit)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "create a benefit"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Benefit",
+     "what": "the benefit"
+    }
+   ]
+  },
+  {
+   "name": "Meter creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Merchant",
+    "Meters",
+    "Usage API",
+    "Meter",
+    "Customer and event jobs"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Meters",
+     "data": "filter and aggregation",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/meters/create/CreatePage.tsx:49",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Meters",
+     "to": "Usage API",
+     "data": "filter and aggregation",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/meters.ts:186",
+     "has": "api.POST('/v1/meters/'"
+    },
+    {
+     "from": "Usage API",
+     "to": "Meter",
+     "data": "filter and aggregation",
+     "kind": "scrive",
+     "cite": "server/polar/meter/service.py:232",
+     "has": "repository.create("
+    },
+    {
+     "from": "Usage API",
+     "to": "Customer and event jobs",
+     "data": "meter to fill",
+     "kind": "attiva",
+     "cite": "server/polar/meter/service.py:260",
+     "has": "\"meter.backfill_events\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "create a meter"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Meter",
+     "what": "the meter"
+    },
+    {
+     "node": "Customer and event jobs",
+     "what": "the count of the past events"
+    }
+   ]
+  },
+  {
+   "name": "Checkout link creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Checkout links",
+    "Checkout links API",
+    "Checkout link"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Checkout links",
+     "data": "products and options",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/CheckoutLinks/CheckoutLinkForm.tsx:233",
+     "has": "createCheckoutLink("
+    },
+    {
+     "from": "Checkout links",
+     "to": "Checkout links API",
+     "data": "products and options",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/checkout_links.ts:45",
+     "has": "/v1/checkout-links/"
+    },
+    {
+     "from": "Checkout links API",
+     "to": "Checkout link",
+     "data": "products and options",
+     "kind": "scrive",
+     "cite": "server/polar/checkout_link/service.py:188",
+     "has": "repository.create(checkout_link)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "create a checkout link"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Checkout link",
+     "what": "the link"
+    }
+   ]
+  },
+  {
+   "name": "Customer creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Customers",
+    "Customers API",
+    "Customer record"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Customers",
+     "data": "name and e-mail",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Customer/CreateCustomerModal.tsx:58",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Customers",
+     "to": "Customers API",
+     "data": "name and e-mail",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/customers.ts:142",
+     "has": "api.POST('/v1/customers/'"
+    },
+    {
+     "from": "Customers API",
+     "to": "Customer record",
+     "data": "name and e-mail",
+     "kind": "scrive",
+     "cite": "server/polar/customer/service.py:392",
+     "has": "repository.create_context(customer)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "add a customer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Customer record",
+     "what": "the customer"
+    }
+   ]
+  },
+  {
+   "name": "Checkout list",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Checkouts",
+    "Checkout",
+    "Checkout API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Checkouts",
+     "data": "filters",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/sales/checkouts/CheckoutsPage.tsx:81",
+     "has": "onQueryChange"
+    },
+    {
+     "from": "Checkout",
+     "to": "Checkout API",
+     "data": "sessions",
+     "kind": "legge",
+     "cite": "server/polar/checkout/service.py:353",
+     "has": "repository.paginate("
+    },
+    {
+     "from": "Checkouts",
+     "to": "Checkout API",
+     "data": "filters",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/checkouts.ts:18",
+     "has": "api.GET('/v1/checkouts/'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "open the checkouts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Checkouts",
+     "what": "the sessions"
+    }
+   ]
+  },
+  {
+   "name": "Seat assignment",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Portal overview",
+    "Customer portal API",
+    "Customer seat",
+    "E-mail jobs",
+    "Resend"
+   ],
+   "arrows": [
+    {
+     "from": "Customer",
+     "to": "Portal overview",
+     "data": "e-mail of the member",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/CustomerPortal/SeatManagementTable.tsx:97",
+     "has": "assignSeat.mutateAsync("
+    },
+    {
+     "from": "Portal overview",
+     "to": "Customer portal API",
+     "data": "e-mail of the member",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/customerPortal.ts:724",
+     "has": "/v1/customer-portal/seats"
+    },
+    {
+     "from": "Customer portal API",
+     "to": "Customer seat",
+     "data": "pending seat",
+     "kind": "scrive",
+     "cite": "server/polar/customer_seat/service.py:335",
+     "has": "session.add(seat)"
+    },
+    {
+     "from": "Customer portal API",
+     "to": "E-mail jobs",
+     "data": "invitation",
+     "kind": "attiva",
+     "cite": "server/polar/customer_seat/sender.py:37",
+     "has": "enqueue_email_template("
+    },
+    {
+     "from": "E-mail jobs",
+     "to": "Resend",
+     "data": "message",
+     "kind": "chiama",
+     "cite": "server/polar/email/sender.py:145",
+     "has": "self.client.post(\"/emails\", json=payload)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Customer",
+     "kind": "controllo dell'interfaccia",
+     "what": "assign a seat"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Customer seat",
+     "what": "the pending seat"
+    },
+    {
+     "node": "Resend",
+     "what": "the invitation"
+    }
+   ]
+  },
+  {
+   "name": "Seat claim",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Customer",
+    "Seat claim",
+    "Customers API",
+    "Customer seat",
+    "Benefit jobs",
+    "Benefit grant"
+   ],
+   "arrows": [
+    {
+     "from": "Customer",
+     "to": "Seat claim",
+     "data": "confirmation",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(main)/[organization]/portal/claim/ClaimPage.tsx:239",
+     "has": "onClick={handleClaim}"
+    },
+    {
+     "from": "Seat claim",
+     "to": "Customers API",
+     "data": "token of the invitation",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/app/(main)/[organization]/portal/claim/ClaimPage.tsx:69",
+     "has": "/v1/customer-seats/claim"
+    },
+    {
+     "from": "Customers API",
+     "to": "Customer seat",
+     "data": "claimed seat",
+     "kind": "scrive",
+     "cite": "server/polar/customer_seat/service.py:469",
+     "has": "seat.status = SeatStatus.claimed"
+    },
+    {
+     "from": "Customers API",
+     "to": "Benefit jobs",
+     "data": "member who receives the benefits",
+     "kind": "attiva",
+     "cite": "server/polar/customer_seat/service.py:153",
+     "has": "\"benefit.enqueue_benefits_grants\""
+    },
+    {
+     "from": "Benefit jobs",
+     "to": "Benefit grant",
+     "data": "given benefit",
+     "kind": "scrive",
+     "cite": "server/polar/benefit/grant/service.py:215",
+     "has": "session.add(grant)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Customer",
+     "kind": "controllo dell'interfaccia",
+     "what": "accept the invitation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Customer seat",
+     "what": "the claimed seat"
+    },
+    {
+     "node": "Benefit grant",
+     "what": "the benefits of the member"
+    }
+   ]
+  },
+  {
+   "name": "Usage and wallet of the customer",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Portal usage and wallet",
+    "Customer portal API",
+    "Customer",
+    "Wallet"
+   ],
+   "arrows": [
+    {
+     "from": "Portal usage and wallet",
+     "to": "Customer portal API",
+     "data": "session of the customer",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/app/(main)/[organization]/portal/wallet/page.tsx:73",
+     "has": "/v1/customer-portal/wallets"
+    },
+    {
+     "from": "Customer",
+     "to": "Portal usage and wallet",
+     "data": "open the page",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(main)/[organization]/portal/wallet/page.tsx:49",
+     "has": "export default async function Page"
+    },
+    {
+     "from": "Wallet",
+     "to": "Customer portal API",
+     "data": "balance",
+     "kind": "legge",
+     "cite": "server/polar/customer_portal/endpoints/wallet.py:36",
+     "has": ".list("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Customer",
+     "kind": "controllo dell'interfaccia",
+     "what": "open usage and wallet"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Portal usage and wallet",
+     "what": "balances"
+    }
+   ]
+  },
+  {
+   "name": "E-mail change of the customer",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Portal settings",
+    "Customer portal API",
+    "E-mail jobs",
+    "Resend",
+    "Customer record"
+   ],
+   "arrows": [
+    {
+     "from": "Customer",
+     "to": "Portal settings",
+     "data": "new e-mail",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/CustomerPortal/ChangeEmailForm.tsx:30",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Portal settings",
+     "to": "Customer portal API",
+     "data": "new e-mail, then the code",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/customerPortal.ts:61",
+     "has": "email-update/request"
+    },
+    {
+     "from": "Customer portal API",
+     "to": "E-mail jobs",
+     "data": "verification",
+     "kind": "attiva",
+     "cite": "server/polar/customer_email_update/service.py:102",
+     "has": "enqueue_email_template("
+    },
+    {
+     "from": "E-mail jobs",
+     "to": "Resend",
+     "data": "message",
+     "kind": "chiama",
+     "cite": "server/polar/email/sender.py:145",
+     "has": "self.client.post(\"/emails\", json=payload)"
+    },
+    {
+     "from": "Customer portal API",
+     "to": "Customer record",
+     "data": "verified e-mail",
+     "kind": "scrive",
+     "cite": "server/polar/customer_email_update/service.py:153",
+     "has": "customer_repository.update("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Customer",
+     "kind": "controllo dell'interfaccia",
+     "what": "ask for a new e-mail"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Customer record",
+     "what": "the new e-mail"
+    }
+   ]
+  },
+  {
+   "name": "E-mail change of the user",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Account preferences",
+    "Authentication API",
+    "E-mail jobs",
+    "Resend",
+    "User"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Account preferences",
+     "data": "new e-mail",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Form/EmailUpdateForm.tsx:34",
+     "has": "sendEmailUpdate(email"
+    },
+    {
+     "from": "Account preferences",
+     "to": "Authentication API",
+     "data": "new e-mail",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/emailUpdate.ts:9",
+     "has": "/v1/email-update/request"
+    },
+    {
+     "from": "Authentication API",
+     "to": "E-mail jobs",
+     "data": "link of the confirmation",
+     "kind": "attiva",
+     "cite": "server/polar/email_update/service.py:90",
+     "has": "enqueue_email_template("
+    },
+    {
+     "from": "E-mail jobs",
+     "to": "Resend",
+     "data": "message",
+     "kind": "chiama",
+     "cite": "server/polar/email/sender.py:145",
+     "has": "self.client.post(\"/emails\", json=payload)"
+    },
+    {
+     "from": "Merchant",
+     "to": "Authentication API",
+     "data": "token of the link",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/app/(main)/verify-email/page.tsx:65",
+     "has": "/v1/email-update/verify"
+    },
+    {
+     "from": "Authentication API",
+     "to": "User",
+     "data": "confirmed e-mail",
+     "kind": "scrive",
+     "cite": "server/polar/email_update/service.py:122",
+     "has": "session.add(user)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "ask for a new e-mail"
+    },
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "confirm the new e-mail"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "the new e-mail"
+    },
+    {
+     "node": "Resend",
+     "what": "the e-mail with the link"
+    }
+   ]
+  },
+  {
+   "name": "Payment method in an embedded page",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Embedded payment method",
+    "Stripe",
+    "Customer portal API",
+    "Payment method"
+   ],
+   "arrows": [
+    {
+     "from": "Customer",
+     "to": "Embedded payment method",
+     "data": "card",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(embed)/embed/payment-method/PaymentMethodForm.tsx:284",
+     "has": "onSubmit="
+    },
+    {
+     "from": "Embedded payment method",
+     "to": "Stripe",
+     "data": "card",
+     "kind": "trasferisce",
+     "cite": "clients/apps/web/src/app/(embed)/embed/payment-method/PaymentMethodForm.tsx:96",
+     "has": "loadStripe("
+    },
+    {
+     "from": "Embedded payment method",
+     "to": "Customer portal API",
+     "data": "confirmation token",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/app/(embed)/embed/payment-method/PaymentMethodForm.tsx:207",
+     "has": "/v1/customer-portal/customers/me/payment-methods"
+    },
+    {
+     "from": "Customer portal API",
+     "to": "Stripe",
+     "data": "setup of the card",
+     "kind": "chiama",
+     "cite": "server/polar/customer_portal/service/customer.py:293",
+     "has": "create_setup_intent("
+    },
+    {
+     "from": "Customer portal API",
+     "to": "Payment method",
+     "data": "card",
+     "kind": "scrive",
+     "cite": "server/polar/payment_method/service.py:134",
+     "has": "repository.update(payment_method, flush=flush)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Customer",
+     "kind": "controllo dell'interfaccia",
+     "what": "save the card"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Payment method",
+     "what": "the saved card"
+    }
+   ]
+  },
+  {
+   "name": "Payment retry by the customer",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Portal orders",
+    "Customer portal API",
+    "Stripe"
+   ],
+   "arrows": [
+    {
+     "from": "Customer",
+     "to": "Portal orders",
+     "data": "payment method",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/CustomerPortal/OrderPaymentRetry.tsx:470",
+     "has": "onSubmit"
+    },
+    {
+     "from": "Portal orders",
+     "to": "Customer portal API",
+     "data": "payment method",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/customerPortal.ts:659",
+     "has": "/confirm-payment"
+    },
+    {
+     "from": "Customer portal API",
+     "to": "Stripe",
+     "data": "payment",
+     "kind": "chiama",
+     "cite": "server/polar/order/service.py:2134",
+     "has": "create_payment_intent("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Customer",
+     "kind": "controllo dell'interfaccia",
+     "what": "pay an overdue order"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Stripe",
+     "what": "the payment"
+    }
+   ]
+  },
+  {
+   "name": "Slack workspace connection",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Benefits",
+    "Integration callbacks",
+    "AWS Kms",
+    "Slack",
+    "Slack workspace"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Benefits",
+     "data": "credentials of the app",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Benefit/SlackIntegrationSetupPanel.tsx:72",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Benefits",
+     "to": "Integration callbacks",
+     "data": "credentials of the app",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/slack.ts:57",
+     "has": "/v1/integrations/slack/credentials"
+    },
+    {
+     "from": "Integration callbacks",
+     "to": "AWS Kms",
+     "data": "key that encrypts the credentials",
+     "kind": "chiama",
+     "cite": "server/polar/kit/encryption.py:122",
+     "has": "generate_data_key("
+    },
+    {
+     "from": "Integration callbacks",
+     "to": "Slack",
+     "data": "code of the installation",
+     "kind": "chiama",
+     "cite": "server/polar/integrations/slack/service.py:251",
+     "has": "oauth_v2_access("
+    },
+    {
+     "from": "Integration callbacks",
+     "to": "Slack workspace",
+     "data": "workspace and encrypted token",
+     "kind": "scrive",
+     "cite": "server/polar/integrations/slack/service.py:270",
+     "has": "repository.update("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "connect a Slack app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack workspace",
+     "what": "the installed app"
+    }
+   ]
+  },
+  {
+   "name": "Discord server connection",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Benefits",
+    "Integration callbacks",
+    "Discord",
+    "Postgres"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Benefits",
+     "data": "choice to connect a server",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Benefit/BenefitForm.tsx:237",
+     "has": "href={authorizeURL}"
+    },
+    {
+     "from": "Benefits",
+     "to": "Integration callbacks",
+     "data": "organization and page to return to",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/utils/auth.ts:78",
+     "has": "/v1/integrations/discord/bot/authorize"
+    },
+    {
+     "from": "Integration callbacks",
+     "to": "Discord",
+     "data": "code of the authorization",
+     "kind": "chiama",
+     "cite": "server/polar/integrations/discord/endpoints.py:112",
+     "has": "get_access_token("
+    },
+    {
+     "from": "Integration callbacks",
+     "to": "Postgres",
+     "data": "server connected to the organization",
+     "kind": "scrive",
+     "cite": "server/polar/integrations/discord/endpoints.py:131",
+     "has": "create_if_absent("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "connect a Discord server"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Postgres",
+     "what": "the connected server"
+    }
+   ]
+  },
+  {
+   "name": "GitHub account connection for a benefit",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Benefits",
+    "Integration callbacks",
+    "GitHub",
+    "Postgres"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Benefits",
+     "data": "choice to connect the account",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Benefit/GitHubRepositoryBenefitForm.tsx:220",
+     "has": "href={authorizeURL}"
+    },
+    {
+     "from": "Benefits",
+     "to": "Integration callbacks",
+     "data": "page to return to",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/utils/auth.ts:90",
+     "has": "/v1/integrations/github_repository_benefit/user/authorize"
+    },
+    {
+     "from": "Integration callbacks",
+     "to": "GitHub",
+     "data": "token of the account, to read who it is",
+     "kind": "chiama",
+     "cite": "server/polar/integrations/github_repository_benefit/service.py:86",
+     "has": "async_get_authenticated()"
+    },
+    {
+     "from": "Integration callbacks",
+     "to": "Postgres",
+     "data": "connected account",
+     "kind": "scrive",
+     "cite": "server/polar/integrations/github_repository_benefit/service.py:114",
+     "has": "session.add(oauth_account)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "connect a GitHub account"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Postgres",
+     "what": "the connected account, used to list the repositories"
+    }
+   ]
+  },
+  {
+   "name": "Slack app event",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Slack",
+    "Integration callbacks",
+    "Slack workspace"
+   ],
+   "arrows": [
+    {
+     "from": "Slack",
+     "to": "Integration callbacks",
+     "data": "event",
+     "kind": "chiama",
+     "cite": "server/polar/integrations/slack/endpoints.py:252",
+     "has": "@router.post("
+    },
+    {
+     "from": "Integration callbacks",
+     "to": "Slack workspace",
+     "data": "revocation of the token",
+     "kind": "scrive",
+     "cite": "server/polar/integrations/slack/service.py:305",
+     "has": "repository.update("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Slack",
+     "kind": "rotta",
+     "what": "events of the workspace"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack workspace",
+     "what": "marked as revoked"
+    }
+   ]
+  },
+  {
+   "name": "Webhook endpoint creation",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Webhooks API",
+    "Webhook endpoint"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "address and events",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Settings/Webhook/NewWebhookModal.tsx:43",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Settings",
+     "to": "Webhooks API",
+     "data": "address and events",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/webhooks.ts:83",
+     "has": "api.POST('/v1/webhooks/endpoints'"
+    },
+    {
+     "from": "Webhooks API",
+     "to": "Webhook endpoint",
+     "data": "address and events",
+     "kind": "scrive",
+     "cite": "server/polar/webhook/service.py:218",
+     "has": "repository.create("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "add an endpoint"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Webhook endpoint",
+     "what": "the endpoint"
+    }
+   ]
+  },
+  {
+   "name": "Failing webhook endpoint",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Webhook jobs",
+    "Webhook endpoint",
+    "E-mail jobs"
+   ],
+   "arrows": [
+    {
+     "from": "Webhook jobs",
+     "to": "Webhook endpoint",
+     "data": "disabled",
+     "kind": "scrive",
+     "cite": "server/polar/webhook/service.py:483",
+     "has": "enabled"
+    },
+    {
+     "from": "Webhook jobs",
+     "to": "E-mail jobs",
+     "data": "notice to the members",
+     "kind": "attiva",
+     "cite": "server/polar/webhook/service.py:526",
+     "has": "enqueue_email_template("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Webhook jobs",
+     "kind": "messaggio",
+     "what": "webhook_event.failed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Webhook endpoint",
+     "what": "disabled after repeated failures"
+    },
+    {
+     "node": "E-mail jobs",
+     "what": "the notice"
+    }
+   ]
+  },
+  {
+   "name": "Test event from the command line",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "CLI webhook commands",
+    "CLI API",
+    "Redis"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "CLI webhook commands",
+     "data": "type of event",
+     "kind": "attiva",
+     "cite": "clients/packages/cli/src/commands/webhook/trigger.ts:146",
+     "has": "Command.make('trigger'"
+    },
+    {
+     "from": "CLI webhook commands",
+     "to": "CLI API",
+     "data": "type of event",
+     "kind": "chiama",
+     "cite": "clients/packages/cli/src/services/trigger.ts:165",
+     "has": "/cli/trigger/"
+    },
+    {
+     "from": "CLI API",
+     "to": "Redis",
+     "data": "test event",
+     "kind": "scrive",
+     "cite": "server/polar/cli/service.py:157",
+     "has": "publish_webhook_event("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "polar trigger"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Redis",
+     "what": "the test event"
+    }
+   ]
+  },
+  {
+   "name": "Import of the merchant records",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Merchant migration API",
+    "Migration jobs",
+    "Product",
+    "Subscription"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "chosen records",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/settings/migrations/review/ReviewToolbarActions.tsx:64",
+     "has": "onClick={onImport}"
+    },
+    {
+     "from": "Settings",
+     "to": "Merchant migration API",
+     "data": "migration to import",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:112",
+     "has": "/import"
+    },
+    {
+     "from": "Merchant migration API",
+     "to": "Migration jobs",
+     "data": "migration to import",
+     "kind": "attiva",
+     "cite": "server/polar/merchant_migration/service.py:778",
+     "has": "enqueue_job(_IMPORT_TASK"
+    },
+    {
+     "from": "Migration jobs",
+     "to": "Product",
+     "data": "products",
+     "kind": "scrive",
+     "cite": "server/polar/merchant_migration/importer.py:902",
+     "has": "product_service.create("
+    },
+    {
+     "from": "Migration jobs",
+     "to": "Subscription",
+     "data": "subscriptions not yet active",
+     "kind": "scrive",
+     "cite": "server/polar/merchant_migration/importer.py:336",
+     "has": "subscription_service.create_imported("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "start the import"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Product",
+     "what": "the imported products"
+    },
+    {
+     "node": "Subscription",
+     "what": "the imported subscriptions"
+    }
+   ]
+  },
+  {
+   "name": "Switch of the imported subscriptions",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Merchant migration API",
+    "Migration jobs",
+    "Source billing platform",
+    "Subscription"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "chosen subscriptions",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/settings/migrations/ImportedHandoff.tsx:123",
+     "has": "start.mutate()"
+    },
+    {
+     "from": "Settings",
+     "to": "Merchant migration API",
+     "data": "chosen subscriptions",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/merchantMigrations.ts:282",
+     "has": "/cutover"
+    },
+    {
+     "from": "Merchant migration API",
+     "to": "Migration jobs",
+     "data": "migration to switch",
+     "kind": "attiva",
+     "cite": "server/polar/merchant_migration/service.py:1032",
+     "has": "enqueue_job(task, merchant_migration_id=migration.id)"
+    },
+    {
+     "from": "Migration jobs",
+     "to": "Source billing platform",
+     "data": "end of the old subscription",
+     "kind": "chiama",
+     "cite": "server/polar/merchant_migration/cutover.py:518",
+     "has": "adapter.stop_source_subscription("
+    },
+    {
+     "from": "Migration jobs",
+     "to": "Subscription",
+     "data": "activation",
+     "kind": "scrive",
+     "cite": "server/polar/merchant_migration/cutover.py:478",
+     "has": "subscription_service.activate_imported("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "switch the subscriptions to Polar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Source billing platform",
+     "what": "the subscription stopped"
+    },
+    {
+     "node": "Subscription",
+     "what": "active"
+    }
+   ]
+  },
+  {
+   "name": "Feedback of an assistant",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP server",
+    "PostHog"
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP server",
+     "data": "feedback",
+     "kind": "chiama",
+     "cite": "clients/apps/mcp/src/tools/feedback.ts:60",
+     "has": "'feedback'"
+    },
+    {
+     "from": "MCP server",
+     "to": "PostHog",
+     "data": "feedback",
+     "kind": "trasferisce",
+     "cite": "clients/apps/mcp/src/analytics.ts:133",
+     "has": "fetch(CAPTURE_URL"
+    }
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "rotta",
+     "what": "feedback tool"
+    }
+   ],
+   "effects": [
+    {
+     "node": "PostHog",
+     "what": "the feedback"
+    }
+   ]
+  },
+  {
+   "name": "Usage telemetry of the cache",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Merchant server",
+    "Outpost API",
+    "Logfire"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant server",
+     "to": "Outpost API",
+     "data": "counters",
+     "kind": "chiama",
+     "cite": "server/polar/outpost/endpoints.py:93",
+     "has": "\"/telemetry\""
+    },
+    {
+     "from": "Outpost API",
+     "to": "Logfire",
+     "data": "counters",
+     "kind": "trasferisce",
+     "cite": "server/polar/outpost/service.py:128",
+     "has": "logfire.forward_export_request("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant server",
+     "kind": "avvio di un processo",
+     "what": "the SDK flushes its counters"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Logfire",
+     "what": "the measures"
+    }
+   ]
+  },
+  {
+   "name": "Checkout through a framework adapter",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Merchant server",
+    "Framework adapters",
+    "Checkout API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant server",
+     "to": "Framework adapters",
+     "data": "products in the address",
+     "kind": "chiama",
+     "cite": "clients/adapters/nextjs/src/checkout/checkout.ts:42",
+     "has": "async (req"
+    },
+    {
+     "from": "Framework adapters",
+     "to": "Checkout API",
+     "data": "products and customer",
+     "kind": "chiama",
+     "cite": "clients/adapters/nextjs/src/checkout/checkout.ts:62",
+     "has": "createCheckouts(polar)("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant server",
+     "kind": "rotta",
+     "what": "checkout route of the merchant"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Checkout API",
+     "what": "the session"
+    }
+   ]
+  },
+  {
+   "name": "Events of the runtime library",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Merchant server",
+    "Runtime library",
+    "Usage API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant server",
+     "to": "Runtime library",
+     "data": "usage",
+     "kind": "chiama",
+     "cite": "clients/packages/polar/src/client/actor.ts:228",
+     "has": "ingestEvents("
+    },
+    {
+     "from": "Runtime library",
+     "to": "Usage API",
+     "data": "events",
+     "kind": "chiama",
+     "cite": "clients/packages/polar/src/internal/api/events.ts:15",
+     "has": "sdk.events.ingest("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant server",
+     "kind": "avvio di un processo",
+     "what": "code that records usage"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Usage API",
+     "what": "the events"
+    }
+   ]
+  },
+  {
+   "name": "Checkout of the demo app",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Demo app",
+    "Checkout API"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Demo app",
+     "data": "product",
+     "kind": "attiva",
+     "cite": "clients/apps/demo-app/app/demo.tsx:386",
+     "has": "action={upgrade}"
+    },
+    {
+     "from": "Demo app",
+     "to": "Checkout API",
+     "data": "product",
+     "kind": "chiama",
+     "cite": "clients/apps/demo-app/polar.ts:93",
+     "has": "checkouts.create("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "buy in the demo app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Checkout API",
+     "what": "the session"
+    }
+   ]
+  },
+  {
+   "name": "Documentation pages",
+   "area": "comunicazioni",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Visitor",
+    "Documentation site",
+    "Mintlify"
+   ],
+   "arrows": [
+    {
+     "from": "Visitor",
+     "to": "Documentation site",
+     "data": "address of a page",
+     "kind": "attiva",
+     "cite": "clients/apps/web/vercel.json:33",
+     "has": "\"/docs"
+    },
+    {
+     "from": "Documentation site",
+     "to": "Mintlify",
+     "data": "address of a page",
+     "kind": "chiama",
+     "cite": "clients/apps/web/vercel.json:34",
+     "has": "polar.mintlify.dev/docs"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Visitor",
+     "kind": "rotta",
+     "what": "GET /docs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Visitor",
+     "what": "the page"
+    }
+   ]
+  },
+  {
+   "name": "Free checkout",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Checkout API",
+    "Checkout jobs",
+    "Checkout",
+    "Order"
+   ],
+   "arrows": [
+    {
+     "from": "Checkout API",
+     "to": "Checkout jobs",
+     "data": "checkout without a payment",
+     "kind": "attiva",
+     "cite": "server/polar/checkout/service.py:1447",
+     "has": "\"checkout.handle_free_success\""
+    },
+    {
+     "from": "Checkout jobs",
+     "to": "Checkout",
+     "data": "success",
+     "kind": "scrive",
+     "cite": "server/polar/checkout/tasks.py:110",
+     "has": "checkout_service.handle_success(session, checkout)"
+    },
+    {
+     "from": "Checkout jobs",
+     "to": "Order",
+     "data": "order",
+     "kind": "scrive",
+     "cite": "server/polar/checkout/service.py:1516",
+     "has": "order_service.create_from_checkout_one_time("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Checkout API",
+     "kind": "rotta",
+     "what": "confirmation without a payment"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Order",
+     "what": "the order"
+    }
+   ]
+  },
+  {
+   "name": "End of the payment retries",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Order jobs",
+    "Subscription",
+    "Benefit jobs",
+    "Benefit grant"
+   ],
+   "arrows": [
+    {
+     "from": "Order jobs",
+     "to": "Subscription",
+     "data": "revocation",
+     "kind": "scrive",
+     "cite": "server/polar/order/service.py:3376",
+     "has": "subscription_service.revoke("
+    },
+    {
+     "from": "Order jobs",
+     "to": "Benefit jobs",
+     "data": "subscription that loses the benefits",
+     "kind": "attiva",
+     "cite": "server/polar/subscription/service.py:4433",
+     "has": "enqueue_job("
+    },
+    {
+     "from": "Benefit jobs",
+     "to": "Benefit grant",
+     "data": "revocation",
+     "kind": "scrive",
+     "cite": "server/polar/benefit/grant/service.py:308",
+     "has": "grant.set_revoked("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Order jobs",
+     "kind": "messaggio",
+     "what": "order.process_dunning_order"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Subscription",
+     "what": "revoked"
+    },
+    {
+     "node": "Benefit grant",
+     "what": "revoked"
+    }
+   ]
+  },
+  {
+   "name": "Trial end reminder",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Renewal and trial reminders",
+    "Subscription jobs",
+    "E-mail jobs"
+   ],
+   "arrows": [
+    {
+     "from": "Renewal and trial reminders",
+     "to": "Subscription jobs",
+     "data": "subscriptions whose trial ends",
+     "kind": "attiva",
+     "cite": "server/polar/subscription/tasks.py:322",
+     "has": "enqueue_job(\"subscription.send_trial"
+    },
+    {
+     "from": "Subscription jobs",
+     "to": "E-mail jobs",
+     "data": "reminder",
+     "kind": "attiva",
+     "cite": "server/polar/subscription/service.py:4700",
+     "has": "enqueue_email_template("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Renewal and trial reminders",
+     "kind": "orario",
+     "what": "every hour"
+    }
+   ],
+   "effects": [
+    {
+     "node": "E-mail jobs",
+     "what": "the reminder"
+    }
+   ]
+  },
+  {
+   "name": "Payout that does not add up",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Payout jobs",
+    "Linear",
+    "Payout"
+   ],
+   "arrows": [
+    {
+     "from": "Payout jobs",
+     "to": "Linear",
+     "data": "amounts that differ",
+     "kind": "chiama",
+     "cite": "server/polar/payout/service.py:560",
+     "has": "linear_service.create_issue_from_template("
+    },
+    {
+     "from": "Payout jobs",
+     "to": "Payout",
+     "data": "held",
+     "kind": "scrive",
+     "cite": "server/polar/payout/service.py:571",
+     "has": "repository.update("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Payout jobs",
+     "kind": "messaggio",
+     "what": "payout.transfer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Payout",
+     "what": "held"
+    },
+    {
+     "node": "Linear",
+     "what": "the issue"
+    }
+   ]
+  },
+  {
+   "name": "Startup program claim",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Organizations API",
+    "API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "claim of the discount",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Settings/Billing/StartupProgramCallout.tsx:73",
+     "has": "claim.mutateAsync("
+    },
+    {
+     "from": "Settings",
+     "to": "Organizations API",
+     "data": "claim of the discount",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/billing.ts:85",
+     "has": "startup-program/claim"
+    },
+    {
+     "from": "Organizations API",
+     "to": "API",
+     "data": "checkout with the discount",
+     "kind": "chiama",
+     "cite": "server/polar/integrations/polar/service.py:449",
+     "has": "client.create_checkout("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "claim the startup discount"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API",
+     "what": "the discounted checkout of the own plan"
+    }
+   ]
+  },
+  {
+   "name": "Account deletion",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Account preferences",
+    "Organizations API",
+    "User"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Account preferences",
+     "data": "confirmation",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Settings/UserDeleteSettings.tsx:19",
+     "has": "mutateAsync("
+    },
+    {
+     "from": "Account preferences",
+     "to": "Organizations API",
+     "data": "request",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/user.ts:61",
+     "has": "api.DELETE('/v1/users/me'"
+    },
+    {
+     "from": "Organizations API",
+     "to": "User",
+     "data": "anonymised record",
+     "kind": "scrive",
+     "cite": "server/polar/user/service.py:464",
+     "has": "repository.soft_delete(user)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "delete the account"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "anonymised and deleted"
+    }
+   ]
+  },
+  {
+   "name": "Customer picture",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Merchant",
+    "Customers",
+    "Customer record",
+    "Gravatar",
+    "Logo.dev"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Customers",
+     "data": "choice of a customer",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Customer/CustomerListSidebar.tsx:242",
+     "has": "/customers/${customer.id}"
+    },
+    {
+     "from": "Customer record",
+     "to": "Customers",
+     "data": "address of the picture",
+     "kind": "legge",
+     "cite": "clients/apps/web/src/components/Customer/CustomerListSidebar.tsx:253",
+     "has": "avatar_url={customer.avatar_url}"
+    },
+    {
+     "from": "Customers",
+     "to": "Gravatar",
+     "data": "hash of the e-mail",
+     "kind": "chiama",
+     "cite": "server/polar/models/customer.py:116",
+     "has": "gravatar.com"
+    },
+    {
+     "from": "Customers",
+     "to": "Logo.dev",
+     "data": "domain of the e-mail",
+     "kind": "chiama",
+     "cite": "server/polar/models/customer.py:118",
+     "has": "logo.dev"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "open the customers"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Customers",
+     "what": "the pictures"
+    }
+   ]
+  },
+  {
+   "name": "Notification reading",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Dashboard",
+    "Notifications API",
+    "Notification"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Dashboard",
+     "data": "open the list",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Notifications/NotificationsPopover.tsx:30",
+     "has": "markRead.mutate"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Notifications API",
+     "data": "last notice read",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/index.ts:45",
+     "has": "/v1/notifications/read"
+    },
+    {
+     "from": "Notification",
+     "to": "Notifications API",
+     "data": "notices of the user",
+     "kind": "legge",
+     "cite": "server/polar/notifications/endpoints.py:39",
+     "has": "notifications.get_for_user("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "open the notices"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Notifications API",
+     "what": "the last notice read"
+    }
+   ]
+  },
+  {
+   "name": "Notification preferences",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "Organizations API",
+    "Organization"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "choice",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Settings/OrganizationNotificationSettings.tsx:28",
+     "has": "updateUserOrganizationNotificationSettings.mutateAsync("
+    },
+    {
+     "from": "Settings",
+     "to": "Organizations API",
+     "data": "choice",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/user_organizations.ts:41",
+     "has": "/notification-settings"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Organization",
+     "data": "choice of the member",
+     "kind": "scrive",
+     "cite": "server/polar/user_organization/service.py:464",
+     "has": "user_org.notification_settings = {"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "switch a notice on or off"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organization",
+     "what": "the choice of the member"
+    }
+   ]
+  },
+  {
+   "name": "Push registration",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Expo Push Service",
+    "Mobile home",
+    "Notifications API",
+    "Notification recipient"
+   ],
+   "arrows": [
+    {
+     "from": "Expo Push Service",
+     "to": "Mobile home",
+     "data": "push token of the device",
+     "kind": "legge",
+     "cite": "clients/apps/app/providers/NotificationsProvider.tsx:58",
+     "has": "Notifications.getExpoPushTokenAsync("
+    },
+    {
+     "from": "Mobile home",
+     "to": "Notifications API",
+     "data": "push token of the device",
+     "kind": "chiama",
+     "cite": "clients/apps/app/hooks/polar/notifications.ts:14",
+     "has": "/v1/notifications/recipients"
+    },
+    {
+     "from": "Notifications API",
+     "to": "Notification recipient",
+     "data": "device",
+     "kind": "scrive",
+     "cite": "server/polar/notification_recipient/service.py:48",
+     "has": "repository.create("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Mobile home",
+     "kind": "avvio di un processo",
+     "what": "the app opens"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Notification recipient",
+     "what": "the device"
+    }
+   ]
+  },
+  {
+   "name": "Figures on the phone",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Mobile home",
+    "Metrics API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Mobile home",
+     "data": "period",
+     "kind": "attiva",
+     "cite": "clients/apps/app/components/Home/RevenueTile.tsx:24",
+     "has": "useMetrics("
+    },
+    {
+     "from": "Mobile home",
+     "to": "Metrics API",
+     "data": "period",
+     "kind": "chiama",
+     "cite": "clients/apps/app/hooks/polar/metrics.ts:38",
+     "has": "/v1/metrics/"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "open the home of the app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mobile home",
+     "what": "the figures"
+    }
+   ]
+  },
+  {
+   "name": "Figures in the widget",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Home screen widget",
+    "Metrics API",
+    "Device secure storage",
+    "OAuth server"
+   ],
+   "arrows": [
+    {
+     "from": "Home screen widget",
+     "to": "Metrics API",
+     "data": "period",
+     "kind": "chiama",
+     "cite": "clients/apps/app/targets/widget/widgets.swift:136",
+     "has": "URLSession.shared.data(for: request)"
+    },
+    {
+     "from": "Device secure storage",
+     "to": "Home screen widget",
+     "data": "token",
+     "kind": "legge",
+     "cite": "clients/apps/app/targets/widget/WidgetTokenStore.swift:156",
+     "has": "SecItemCopyMatching("
+    },
+    {
+     "from": "Home screen widget",
+     "to": "OAuth server",
+     "data": "refresh of the token",
+     "kind": "chiama",
+     "cite": "clients/apps/app/targets/widget/WidgetTokenStore.swift:13",
+     "has": "/v1/oauth2/token"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Home screen widget",
+     "kind": "orario",
+     "what": "refresh decided by the phone"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Home screen widget",
+     "what": "the figures"
+    }
+   ]
+  },
+  {
+   "name": "Subscription change on the phone",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Mobile sales",
+    "Sales API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Mobile sales",
+     "data": "new product",
+     "kind": "attiva",
+     "cite": "clients/apps/app/app/(authenticated)/subscriptions/[id]/update/index.tsx:61",
+     "has": "mutateAsync"
+    },
+    {
+     "from": "Mobile sales",
+     "to": "Sales API",
+     "data": "new product",
+     "kind": "chiama",
+     "cite": "clients/apps/app/hooks/polar/subscriptions.ts:53",
+     "has": "/v1/subscriptions/{id}"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "change a subscription"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sales API",
+     "what": "the change"
+    }
+   ]
+  },
+  {
+   "name": "Checkout link on the phone",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Mobile catalogue",
+    "Checkout links API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Mobile catalogue",
+     "data": "products and options",
+     "kind": "attiva",
+     "cite": "clients/apps/app/app/(authenticated)/checkout-links/new/index.tsx:88",
+     "has": "mutateAsync"
+    },
+    {
+     "from": "Mobile catalogue",
+     "to": "Checkout links API",
+     "data": "products and options",
+     "kind": "chiama",
+     "cite": "clients/apps/app/hooks/polar/checkout_links.ts:62",
+     "has": "/v1/checkout-links/"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "create a checkout link"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Checkout links API",
+     "what": "the link"
+    }
+   ]
+  },
+  {
+   "name": "Payout from the phone",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Mobile finance",
+    "Finance API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Mobile finance",
+     "data": "confirmation",
+     "kind": "attiva",
+     "cite": "clients/apps/app/app/(authenticated)/finance/withdraw/index.tsx:97",
+     "has": "withdrawFunds("
+    },
+    {
+     "from": "Mobile finance",
+     "to": "Finance API",
+     "data": "account",
+     "kind": "chiama",
+     "cite": "clients/apps/app/hooks/polar/finance.ts:160",
+     "has": "/v1/payouts/"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "withdraw the balance"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Finance API",
+     "what": "the payout"
+    }
+   ]
+  },
+  {
+   "name": "Notification preferences on the phone",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Mobile notifications and settings",
+    "Organizations API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Mobile notifications and settings",
+     "data": "choice",
+     "kind": "attiva",
+     "cite": "clients/apps/app/app/(authenticated)/settings/notifications/index.tsx:40",
+     "has": "mutate"
+    },
+    {
+     "from": "Mobile notifications and settings",
+     "to": "Organizations API",
+     "data": "choice",
+     "kind": "chiama",
+     "cite": "clients/apps/app/hooks/polar/userOrganizations.ts:48",
+     "has": "/notification-settings"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "switch a notice on or off"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organizations API",
+     "what": "the choice"
+    }
+   ]
+  },
+  {
+   "name": "Payout retry by the staff",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Polar staff",
+    "Backoffice payouts",
+    "Payout jobs",
+    "Stripe"
+   ],
+   "arrows": [
+    {
+     "from": "Polar staff",
+     "to": "Backoffice payouts",
+     "data": "payout",
+     "kind": "attiva",
+     "cite": "server/polar/backoffice/payouts/endpoints.py:444",
+     "has": "\"/{id}/retry\""
+    },
+    {
+     "from": "Backoffice payouts",
+     "to": "Payout jobs",
+     "data": "payout",
+     "kind": "attiva",
+     "cite": "server/polar/backoffice/payouts/endpoints.py:525",
+     "has": "\"payout.trigger_stripe_payout\""
+    },
+    {
+     "from": "Payout jobs",
+     "to": "Stripe",
+     "data": "bank payout",
+     "kind": "chiama",
+     "cite": "server/polar/payout/service.py:793",
+     "has": "stripe_service.create_payout("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Polar staff",
+     "kind": "controllo dell'interfaccia",
+     "what": "retry a payout"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Stripe",
+     "what": "the new attempt"
+    }
+   ]
+  },
+  {
+   "name": "Reply to a support case",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Polar staff",
+    "Backoffice support",
+    "Support case",
+    "Feedback and support jobs",
+    "E-mail jobs"
+   ],
+   "arrows": [
+    {
+     "from": "Polar staff",
+     "to": "Backoffice support",
+     "data": "message",
+     "kind": "attiva",
+     "cite": "server/polar/backoffice/support_cases/endpoints.py:363",
+     "has": "\"/{case_id}/reply\""
+    },
+    {
+     "from": "Backoffice support",
+     "to": "Support case",
+     "data": "message",
+     "kind": "scrive",
+     "cite": "server/polar/backoffice/support_cases/endpoints.py:389",
+     "has": "support_case_service.post_message("
+    },
+    {
+     "from": "Backoffice support",
+     "to": "Feedback and support jobs",
+     "data": "message to announce",
+     "kind": "attiva",
+     "cite": "server/polar/backoffice/support_cases/endpoints.py:398",
+     "has": "enqueue_job("
+    },
+    {
+     "from": "Feedback and support jobs",
+     "to": "E-mail jobs",
+     "data": "notice",
+     "kind": "attiva",
+     "cite": "server/polar/support_case/tasks.py:112",
+     "has": "enqueue_email_template("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Polar staff",
+     "kind": "controllo dell'interfaccia",
+     "what": "answer a case"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Support case",
+     "what": "the message"
+    },
+    {
+     "node": "E-mail jobs",
+     "what": "the notice to the merchant"
+    }
+   ]
+  },
+  {
+   "name": "Job started by the staff",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Polar staff",
+    "Backoffice operations",
+    "Redis",
+    "Worker"
+   ],
+   "arrows": [
+    {
+     "from": "Polar staff",
+     "to": "Backoffice operations",
+     "data": "job and arguments",
+     "kind": "attiva",
+     "cite": "server/polar/backoffice/tasks/endpoints.py:61",
+     "has": "\"/enqueue\""
+    },
+    {
+     "from": "Backoffice operations",
+     "to": "Redis",
+     "data": "job and arguments",
+     "kind": "scrive",
+     "cite": "server/polar/backoffice/tasks/endpoints.py:70",
+     "has": "enqueue_job("
+    },
+    {
+     "from": "Redis",
+     "to": "Worker",
+     "data": "jobs of the queues",
+     "kind": "ascolta",
+     "cite": "server/polar/worker/_broker.py:281",
+     "has": "RoutingRedisBroker("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Polar staff",
+     "kind": "controllo dell'interfaccia",
+     "what": "run a job"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Worker",
+     "what": "the job"
+    }
+   ]
+  },
+  {
+   "name": "External event sent again",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Polar staff",
+    "Backoffice operations",
+    "External event"
+   ],
+   "arrows": [
+    {
+     "from": "Polar staff",
+     "to": "Backoffice operations",
+     "data": "event",
+     "kind": "attiva",
+     "cite": "server/polar/backoffice/external_events/endpoints.py:148",
+     "has": "\"/{id}/resend\""
+    },
+    {
+     "from": "Backoffice operations",
+     "to": "External event",
+     "data": "event to handle",
+     "kind": "scrive",
+     "cite": "server/polar/backoffice/external_events/endpoints.py:162",
+     "has": "external_event_service.resend("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Polar staff",
+     "kind": "controllo dell'interfaccia",
+     "what": "send an event again"
+    }
+   ],
+   "effects": [
+    {
+     "node": "External event",
+     "what": "the event to handle"
+    }
+   ]
+  },
+  {
+   "name": "Private access to the backoffice",
+   "area": "amministrazione",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Polar staff",
+    "Tailscale",
+    "Backoffice"
+   ],
+   "arrows": [
+    {
+     "from": "Polar staff",
+     "to": "Tailscale",
+     "data": "address of the private service",
+     "kind": "usa",
+     "cite": "terraform/modules/render_service/backoffice.tf:41",
+     "has": "svc:polar-backoffice-"
+    },
+    {
+     "from": "Tailscale",
+     "to": "Backoffice",
+     "data": "request",
+     "kind": "trasferisce",
+     "cite": "terraform/modules/render_service/backoffice.tf:44",
+     "has": "TCPForward = "
+    }
+   ],
+   "entries": [
+    {
+     "node": "Polar staff",
+     "kind": "rotta",
+     "what": "private address of the backoffice"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Backoffice",
+     "what": "the page"
+    }
+   ]
+  },
+  {
+   "name": "Certificate of the backoffice",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Backoffice",
+    "Let's Encrypt"
+   ],
+   "arrows": [
+    {
+     "from": "Backoffice",
+     "to": "Let's Encrypt",
+     "data": "private address to certify",
+     "kind": "chiama",
+     "cite": "terraform/modules/render_service/backoffice.tf:59",
+     "has": "acme_ca"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Backoffice",
+     "kind": "avvio di un processo",
+     "what": "start of Caddy"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Let's Encrypt",
+     "what": "the certificate issued"
+    }
+   ]
+  },
+  {
+   "name": "IP geolocation data",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Delivery workflows",
+    "IPinfo",
+    "IP geolocation database"
+   ],
+   "arrows": [
+    {
+     "from": "Delivery workflows",
+     "to": "IPinfo",
+     "data": "request of the file",
+     "kind": "chiama",
+     "cite": "server/docker/download_ipinfo.sh:6",
+     "has": "ipinfo.io/data/free"
+    },
+    {
+     "from": "IPinfo",
+     "to": "IP geolocation database",
+     "data": "file",
+     "kind": "trasferisce",
+     "cite": "server/Dockerfile:104",
+     "has": "COPY --from=download-ipinfo /data /data"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Delivery workflows",
+     "kind": "evento del repository",
+     "what": "build of the back end image"
+    }
+   ],
+   "effects": [
+    {
+     "node": "IP geolocation database",
+     "what": "the file in the image"
+    }
+   ]
+  },
+  {
+   "name": "Health of the back end",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Render",
+    "Health check",
+    "Postgres",
+    "Redis"
+   ],
+   "arrows": [
+    {
+     "from": "Render",
+     "to": "Health check",
+     "data": "request",
+     "kind": "chiama",
+     "cite": "terraform/modules/render_service/main.tf:168",
+     "has": "health_check_path"
+    },
+    {
+     "from": "Health check",
+     "to": "Postgres",
+     "data": "test query",
+     "kind": "chiama",
+     "cite": "server/polar/health/endpoints.py:18",
+     "has": "session.execute(select(1))"
+    },
+    {
+     "from": "Health check",
+     "to": "Redis",
+     "data": "ping",
+     "kind": "chiama",
+     "cite": "server/polar/health/endpoints.py:23",
+     "has": "redis.ping()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Render",
+     "kind": "orario",
+     "what": "periodic request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Render",
+     "what": "the state of the service"
+    }
+   ]
+  },
+  {
+   "name": "Failed Lambda job",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Lambda worker",
+    "AWS SQS",
+    "Amazon EventBridge Scheduler"
+   ],
+   "arrows": [
+    {
+     "from": "Lambda worker",
+     "to": "AWS SQS",
+     "data": "job to retry, or the dead letter",
+     "kind": "invia",
+     "cite": "server/polar/worker/aws_lambda.py:151",
+     "has": "send_delayed_message("
+    },
+    {
+     "from": "Lambda worker",
+     "to": "Amazon EventBridge Scheduler",
+     "data": "job to retry later",
+     "kind": "chiama",
+     "cite": "server/polar/worker/aws_lambda.py:164",
+     "has": "schedule_delayed_message("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Lambda worker",
+     "kind": "messaggio",
+     "what": "job that fails"
+    }
+   ],
+   "effects": [
+    {
+     "node": "AWS SQS",
+     "what": "the retry or the dead letter"
+    },
+    {
+     "node": "Amazon EventBridge Scheduler",
+     "what": "the late retry"
+    }
+   ]
+  },
+  {
+   "name": "Broken invariant alert",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Lambda worker",
+    "Slack"
+   ],
+   "arrows": [
+    {
+     "from": "Lambda worker",
+     "to": "Slack",
+     "data": "broken invariant",
+     "kind": "chiama",
+     "cite": "server/polar/observability/invariants/service.py:99",
+     "has": "slack_client.chat_post_message("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Lambda worker",
+     "kind": "messaggio",
+     "what": "check of an invariant"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack",
+     "what": "the alert"
+    }
+   ]
+  },
+  {
+   "name": "Webhook and e-mail history cleanup",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Cleanup",
+    "Webhook event",
+    "E-mail log"
+   ],
+   "arrows": [
+    {
+     "from": "Cleanup",
+     "to": "Webhook event",
+     "data": "removal of the old payloads",
+     "kind": "scrive",
+     "cite": "server/polar/webhook/service.py:999",
+     "has": "update(WebhookEvent)"
+    },
+    {
+     "from": "Cleanup",
+     "to": "E-mail log",
+     "data": "deletion",
+     "kind": "scrive",
+     "cite": "server/polar/email/tasks.py:104",
+     "has": "repository.delete_before("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Cleanup",
+     "kind": "orario",
+     "what": "every night"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Webhook event",
+     "what": "without its payload"
+    },
+    {
+     "node": "E-mail log",
+     "what": "old rows deleted"
+    }
+   ]
+  },
+  {
+   "name": "Checkout anonymisation",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Checkout expiry",
+    "Checkout"
+   ],
+   "arrows": [
+    {
+     "from": "Checkout expiry",
+     "to": "Checkout",
+     "data": "anonymised sessions",
+     "kind": "scrive",
+     "cite": "server/polar/checkout/tasks.py:161",
+     "has": "repository.anonymize_expired("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Checkout expiry",
+     "kind": "orario",
+     "what": "every night"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Checkout",
+     "what": "without personal data"
+    }
+   ]
+  },
+  {
+   "name": "Maintenance mode",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Delivery workflows",
+    "Cloudflare"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Delivery workflows",
+     "data": "start of the workflow",
+     "kind": "attiva",
+     "cite": ".github/workflows/enable_maintenance_mode.yml:4",
+     "has": "workflow_dispatch"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "Cloudflare",
+     "data": "rule of the zone",
+     "kind": "chiama",
+     "cite": ".github/actions/maintenance-mode/action.yml:74",
+     "has": "api.cloudflare.com"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "workflow Enable maintenance mode"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cloudflare",
+     "what": "the rule that answers for the site"
+    }
+   ]
+  },
+  {
+   "name": "Deployment notice",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Delivery workflows",
+    "Slack"
+   ],
+   "arrows": [
+    {
+     "from": "Delivery workflows",
+     "to": "Slack",
+     "data": "result of the deployment",
+     "kind": "chiama",
+     "cite": ".github/scripts/deploy-notify/slack.mjs:100",
+     "has": "chat.postMessage"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Delivery workflows",
+     "kind": "evento del repository",
+     "what": "end of a deployment workflow"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack",
+     "what": "the notice"
+    }
+   ]
+  },
+  {
+   "name": "Infrastructure drift check",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Delivery workflows",
+    "Infrastructure",
+    "Terraform Cloud",
+    "Slack"
+   ],
+   "arrows": [
+    {
+     "from": "Delivery workflows",
+     "to": "Infrastructure",
+     "data": "plan",
+     "kind": "usa",
+     "cite": ".github/workflows/terraform_drift.yaml:70",
+     "has": "terraform plan"
+    },
+    {
+     "from": "Infrastructure",
+     "to": "Terraform Cloud",
+     "data": "state and variables",
+     "kind": "usa",
+     "cite": "terraform/production/terraform.tf:2",
+     "has": "cloud {"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "Slack",
+     "data": "differences",
+     "kind": "chiama",
+     "cite": ".github/workflows/terraform_drift.yaml:104",
+     "has": "slack"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Delivery workflows",
+     "kind": "orario",
+     "what": "every day at 06:00"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack",
+     "what": "the differences"
+    }
+   ]
+  },
+  {
+   "name": "Address records",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Infrastructure",
+    "Cloudflare"
+   ],
+   "arrows": [
+    {
+     "from": "Infrastructure",
+     "to": "Cloudflare",
+     "data": "records of the zone",
+     "kind": "chiama",
+     "cite": "terraform/production/render.tf:177",
+     "has": "resource \"cloudflare_dns_record\" \"api\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Infrastructure",
+     "kind": "comando",
+     "what": "terraform apply"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cloudflare",
+     "what": "the records"
+    }
+   ]
+  },
+  {
+   "name": "Backoffice exposure check",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Delivery workflows",
+    "Backoffice",
+    "Slack"
+   ],
+   "arrows": [
+    {
+     "from": "Delivery workflows",
+     "to": "Backoffice",
+     "data": "connection from the public network",
+     "kind": "chiama",
+     "cite": ".github/workflows/backoffice_reachability.yml:35",
+     "has": "socket.create_connection"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "Slack",
+     "data": "alert",
+     "kind": "chiama",
+     "cite": ".github/workflows/backoffice_reachability.yml:50",
+     "has": "slack"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Delivery workflows",
+     "kind": "orario",
+     "what": "every hour"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack",
+     "what": "the alert"
+    }
+   ]
+  },
+  {
+   "name": "Workflow timings",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Delivery workflows",
+    "PostHog"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Delivery workflows",
+     "data": "runs of the workflows",
+     "kind": "legge",
+     "cite": ".github/scripts/ci_timings.py:40",
+     "has": "\"gh\", \"api\""
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "PostHog",
+     "data": "timings",
+     "kind": "trasferisce",
+     "cite": ".github/scripts/ci_timings.py:152",
+     "has": "posthog"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Delivery workflows",
+     "kind": "orario",
+     "what": "every six hours"
+    }
+   ],
+   "effects": [
+    {
+     "node": "PostHog",
+     "what": "the timings"
+    }
+   ]
+  },
+  {
+   "name": "Weekly review by the assistant",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "PostHog",
+    "Delivery workflows",
+    "Pydantic AI Gateway",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "PostHog",
+     "to": "Delivery workflows",
+     "data": "dashboards",
+     "kind": "legge",
+     "cite": ".github/workflows/agentic-review.yml:40",
+     "has": "posthog"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "Pydantic AI Gateway",
+     "data": "instructions and figures",
+     "kind": "chiama",
+     "cite": ".github/workflows/agentic-review.yml:65",
+     "has": "gateway-us.pydantic.dev"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "GitHub",
+     "data": "branch and draft pull request",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/agentic-review.yml:176",
+     "has": "gh pr create"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Delivery workflows",
+     "kind": "orario",
+     "what": "Monday at 08:00"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "the draft pull request"
+    }
+   ]
+  },
+  {
+   "name": "Emergency merge",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Delivery workflows",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Delivery workflows",
+     "data": "comment",
+     "kind": "attiva",
+     "cite": ".github/workflows/emergency_merge.yml:4",
+     "has": "issue_comment"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "GitHub",
+     "data": "merge",
+     "kind": "chiama",
+     "cite": ".github/workflows/emergency_merge.yml:135",
+     "has": "github.rest.pulls.merge("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "comment /emergency"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "the merged pull request"
+    }
+   ]
+  },
+  {
+   "name": "Benchmark comparison",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Delivery workflows",
+    "CodSpeed"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Delivery workflows",
+     "data": "change of the code",
+     "kind": "attiva",
+     "cite": ".github/workflows/benchmark.yaml:26",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "CodSpeed",
+     "data": "measures",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/benchmark.yaml:164",
+     "has": "CodSpeedHQ/action@v5"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "push, pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CodSpeed",
+     "what": "the measures"
+    }
+   ]
+  },
+  {
+   "name": "Back end test",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Delivery workflows",
+    "Blacksmith"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Delivery workflows",
+     "data": "change of the code",
+     "kind": "attiva",
+     "cite": ".github/workflows/test_server.yaml:6",
+     "has": "pull_request"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "Blacksmith",
+     "data": "machine of the job",
+     "kind": "usa",
+     "cite": ".github/workflows/test_server.yaml:21",
+     "has": "blacksmith"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "push, pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Delivery workflows",
+     "what": "the result"
+    }
+   ]
+  },
+  {
+   "name": "CLI usage report",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "CLI",
+    "PostHog"
+   ],
+   "arrows": [
+    {
+     "from": "CLI",
+     "to": "PostHog",
+     "data": "command and outcome",
+     "kind": "trasferisce",
+     "cite": "clients/packages/cli/src/services/telemetry.ts:314",
+     "has": "client.execute("
+    }
+   ],
+   "entries": [
+    {
+     "node": "CLI",
+     "kind": "comando",
+     "what": "any command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "PostHog",
+     "what": "the use of the command"
+    }
+   ]
+  },
+  {
+   "name": "CLI update",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "CLI",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "CLI",
+     "data": "request",
+     "kind": "attiva",
+     "cite": "clients/packages/cli/src/commands/update.ts:73",
+     "has": "Command.make("
+    },
+    {
+     "from": "GitHub",
+     "to": "CLI",
+     "data": "last release",
+     "kind": "legge",
+     "cite": "clients/packages/cli/src/services/github-releases.ts:37",
+     "has": "api.github.com"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "polar update"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CLI",
+     "what": "the new version"
+    }
+   ]
+  },
+  {
+   "name": "Configuration plan on a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Delivery workflows",
+    "CLI config commands",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Delivery workflows",
+     "data": "change of the configuration",
+     "kind": "attiva",
+     "cite": ".github/workflows/demo_config_plan.yaml:4",
+     "has": "pull_request"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "CLI config commands",
+     "data": "configuration of the demo",
+     "kind": "usa",
+     "cite": ".github/workflows/demo_config_plan.yaml:58",
+     "has": "config plan --pr-comment"
+    },
+    {
+     "from": "CLI config commands",
+     "to": "GitHub",
+     "data": "comment",
+     "kind": "chiama",
+     "cite": "clients/packages/cli/src/services/pull-request-comment.ts:146",
+     "has": "client.execute("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "the comment with the plan"
+    }
+   ]
+  },
+  {
+   "name": "Image for social previews",
+   "area": "comunicazioni",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "Open graph images",
+    "Google Fonts"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Open graph images",
+     "data": "words of the image",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/app/api/og/route.tsx:19",
+     "has": "export async function GET"
+    },
+    {
+     "from": "Google Fonts",
+     "to": "Open graph images",
+     "data": "font",
+     "kind": "legge",
+     "cite": "clients/apps/web/src/app/api/og/route.tsx:10",
+     "has": "fetch("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET /api/og"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Open graph images",
+     "what": "the picture"
+    }
+   ]
+  },
+  {
+   "name": "Agent registration",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Agent identity API",
+    "Agent"
+   ],
+   "arrows": [
+    {
+     "from": "Agent identity API",
+     "to": "Agent",
+     "data": "identity",
+     "kind": "scrive",
+     "cite": "server/polar/agent/service.py:136",
+     "has": "repository.create("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Agent identity API",
+     "kind": "rotta",
+     "what": "POST /v1/agent/identity"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Agent",
+     "what": "the identity that nobody has claimed yet"
+    }
+   ]
+  },
+  {
+   "name": "Personal token removal",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Merchant",
+    "Settings",
+    "API"
+   ],
+   "arrows": [
+    {
+     "from": "Merchant",
+     "to": "Settings",
+     "data": "token to delete",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/Settings/AccessTokenSettings.tsx:32",
+     "has": "deleteToken.mutateAsync({ id })"
+    },
+    {
+     "from": "Settings",
+     "to": "API",
+     "data": "token to delete",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/hooks/queries/user.ts:22",
+     "has": "api.DELETE('/v1/personal_access_tokens/{id}'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Merchant",
+     "kind": "controllo dell'interfaccia",
+     "what": "delete a personal token"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API",
+     "what": "the token is removed"
+    }
+   ]
+  },
+  {
+   "name": "Expiring card notice",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Payment method",
+    "Renewal and trial reminders",
+    "E-mail jobs",
+    "Resend"
+   ],
+   "arrows": [
+    {
+     "from": "Payment method",
+     "to": "Renewal and trial reminders",
+     "data": "cards that expire soon",
+     "kind": "legge",
+     "cite": "server/polar/payment_method/tasks.py:36",
+     "has": "repository.get_cards_needing_expiration_reminder("
+    },
+    {
+     "from": "Renewal and trial reminders",
+     "to": "E-mail jobs",
+     "data": "notice",
+     "kind": "attiva",
+     "cite": "server/polar/payment_method/service.py:264",
+     "has": "enqueue_email_template("
+    },
+    {
+     "from": "E-mail jobs",
+     "to": "Resend",
+     "data": "message",
+     "kind": "chiama",
+     "cite": "server/polar/email/sender.py:145",
+     "has": "self.client.post(\"/emails\", json=payload)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Renewal and trial reminders",
+     "kind": "orario",
+     "what": "every hour"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Resend",
+     "what": "the notice"
+    }
+   ]
+  },
+  {
+   "name": "Startup program invitation",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Polar staff",
+    "Backoffice organizations",
+    "API",
+    "E-mail jobs"
+   ],
+   "arrows": [
+    {
+     "from": "Polar staff",
+     "to": "Backoffice organizations",
+     "data": "invitation",
+     "kind": "attiva",
+     "cite": "server/polar/backoffice/organizations_v2/endpoints.py:2982",
+     "has": "startup_program_service.mark_invited(organization)"
+    },
+    {
+     "from": "Backoffice organizations",
+     "to": "API",
+     "data": "discount for the organization",
+     "kind": "chiama",
+     "cite": "server/polar/startup_program/service.py:113",
+     "has": "client.create_percentage_discount("
+    },
+    {
+     "from": "Backoffice organizations",
+     "to": "E-mail jobs",
+     "data": "welcome message",
+     "kind": "attiva",
+     "cite": "server/polar/startup_program/service.py:320",
+     "has": "enqueue_email_template("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Polar staff",
+     "kind": "controllo dell'interfaccia",
+     "what": "invite an organization"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API",
+     "what": "the discount"
+    },
+    {
+     "node": "E-mail jobs",
+     "what": "the welcome message"
+    }
+   ]
+  },
+  {
+   "name": "Review ticket by the staff",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Polar staff",
+    "Backoffice organizations",
+    "Plain"
+   ],
+   "arrows": [
+    {
+     "from": "Polar staff",
+     "to": "Backoffice organizations",
+     "data": "title",
+     "kind": "attiva",
+     "cite": "server/polar/backoffice/organizations_v2/endpoints.py:3064",
+     "has": "CreateReviewTicketForm.model_validate_form("
+    },
+    {
+     "from": "Backoffice organizations",
+     "to": "Plain",
+     "data": "thread",
+     "kind": "chiama",
+     "cite": "server/polar/backoffice/organizations_v2/endpoints.py:3072",
+     "has": "plain_service.create_manual_organization_thread("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Polar staff",
+     "kind": "controllo dell'interfaccia",
+     "what": "open a ticket on an organization"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plain",
+     "what": "the thread"
+    }
+   ]
+  },
+  {
+   "name": "Contact of the mailing list",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Organizations API",
+    "E-mail jobs",
+    "Resend"
+   ],
+   "arrows": [
+    {
+     "from": "Organizations API",
+     "to": "E-mail jobs",
+     "data": "user to copy",
+     "kind": "attiva",
+     "cite": "server/polar/user_organization/service.py:358",
+     "has": "resend_service.enqueue_sync_user("
+    },
+    {
+     "from": "E-mail jobs",
+     "to": "Resend",
+     "data": "contact",
+     "kind": "chiama",
+     "cite": "server/polar/integrations/resend/client.py:65",
+     "has": "self.client.post("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations API",
+     "kind": "cambio di un dato",
+     "what": "member or e-mail that changes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Resend",
+     "what": "the contact"
+    }
+   ]
+  },
+  {
+   "name": "Lock of the deployments and of the migrations",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Delivery workflows",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Delivery workflows",
+     "data": "reason of the lock",
+     "kind": "attiva",
+     "cite": ".github/workflows/deploy-lock.yml:4",
+     "has": "workflow_dispatch"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "GitHub",
+     "data": "rule of the repository",
+     "kind": "chiama",
+     "cite": ".github/workflows/deploy-lock.yml:28",
+     "has": "gh api --method PUT"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "workflow Deploy Lock or Migrations Lock"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "the rule that stops the merges"
+    }
+   ]
+  },
+  {
+   "name": "Unapproved merges report",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Delivery workflows",
+    "Slack"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Delivery workflows",
+     "data": "merged pull requests",
+     "kind": "legge",
+     "cite": ".github/workflows/unapproved_merges_report.yml:56",
+     "has": "search.nodes"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "Slack",
+     "data": "list",
+     "kind": "chiama",
+     "cite": ".github/workflows/unapproved_merges_report.yml:140",
+     "has": "slack.com/api/chat.postMessage"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Delivery workflows",
+     "kind": "orario",
+     "what": "Monday at 08:00"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack",
+     "what": "the list"
+    }
+   ]
+  },
+  {
+   "name": "Failed test after an emergency merge",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Delivery workflows",
+    "Slack"
+   ],
+   "arrows": [
+    {
+     "from": "Delivery workflows",
+     "to": "Slack",
+     "data": "alert",
+     "kind": "chiama",
+     "cite": ".github/workflows/emergency_merge_test_failure_alert.yml:82",
+     "has": "slack.com/api/chat.postMessage"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Delivery workflows",
+     "kind": "evento del repository",
+     "what": "end of the tests on main"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack",
+     "what": "the alert"
+    }
+   ]
+  },
+  {
+   "name": "Checkout test in a browser",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Delivery workflows",
+    "Checkout page",
+    "Slack"
+   ],
+   "arrows": [
+    {
+     "from": "Delivery workflows",
+     "to": "Checkout page",
+     "data": "test of the purchase",
+     "kind": "usa",
+     "cite": ".github/workflows/test_e2e.yaml:56",
+     "has": "test:e2e"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "Slack",
+     "data": "failure",
+     "kind": "chiama",
+     "cite": ".github/workflows/test_e2e.yaml:127",
+     "has": "slackapi/slack-github-action"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Delivery workflows",
+     "kind": "evento del repository",
+     "what": "end of the workflow Build and Deploy"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack",
+     "what": "the failure"
+    }
+   ]
+  },
+  {
+   "name": "Infrastructure image build",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Delivery workflows",
+    "GitHub Container Registry"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Delivery workflows",
+     "data": "change of the image",
+     "kind": "attiva",
+     "cite": ".github/workflows/build_infra_images.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Delivery workflows",
+     "to": "GitHub Container Registry",
+     "data": "images",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/build_infra_images.yml:80",
+     "has": "push: true"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "push to main that changes infra"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub Container Registry",
+     "what": "the images"
+    }
+   ]
+  },
+  {
+   "name": "Security finding notice",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Amazon GuardDuty",
+    "Maintainer"
+   ],
+   "arrows": [
+    {
+     "from": "Amazon GuardDuty",
+     "to": "Maintainer",
+     "data": "finding, by e-mail",
+     "kind": "trasferisce",
+     "cite": "terraform/security/alerting.tf:83",
+     "has": "resource \"aws_sns_topic_subscription\" \"guardduty_findings_email_us_east_1\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Amazon GuardDuty",
+     "kind": "messaggio",
+     "what": "finding"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Maintainer",
+     "what": "the e-mail"
+    }
+   ]
+  },
+  {
+   "name": "Video of the website",
+   "area": "comunicazioni",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Visitor",
+    "Website",
+    "Cloudflare Stream"
+   ],
+   "arrows": [
+    {
+     "from": "Visitor",
+     "to": "Website",
+     "data": "page",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/components/FieldGuide/Chapter.tsx:28",
+     "has": "<StreamVideo"
+    },
+    {
+     "from": "Website",
+     "to": "Cloudflare Stream",
+     "data": "identifier of the video",
+     "kind": "chiama",
+     "cite": "clients/apps/web/src/components/Shared/StreamVideo.tsx:54",
+     "has": "<Stream"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Visitor",
+     "kind": "rotta",
+     "what": "page with a video"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cloudflare Stream",
+     "what": "the played video"
+    }
+   ]
+  },
+  {
+   "name": "Visits of the website",
+   "area": "comunicazioni",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Visitor",
+    "Website",
+    "Google Analytics"
+   ],
+   "arrows": [
+    {
+     "from": "Visitor",
+     "to": "Website",
+     "data": "page",
+     "kind": "attiva",
+     "cite": "clients/apps/web/src/app/(main)/(website)/layout.tsx:4",
+     "has": "Layout("
+    },
+    {
+     "from": "Website",
+     "to": "Google Analytics",
+     "data": "visit",
+     "kind": "trasferisce",
+     "cite": "clients/apps/web/src/app/(main)/(website)/layout.tsx:8",
+     "has": "<GoogleAnalytics"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Visitor",
+     "kind": "rotta",
+     "what": "any page of the website"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Google Analytics",
+     "what": "the visit counted"
+    }
+   ]
+  },
+  {
+   "name": "Perspectives pages",
+   "area": "comunicazioni",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Visitor",
+    "Website",
+    "Shadow Document"
+   ],
+   "arrows": [
+    {
+     "from": "Visitor",
+     "to": "Website",
+     "data": "address of a page",
+     "kind": "attiva",
+     "cite": "clients/apps/web/next.config.mjs:95",
+     "has": "/perspectives"
+    },
+    {
+     "from": "Website",
+     "to": "Shadow Document",
+     "data": "address of a page",
+     "kind": "chiama",
+     "cite": "clients/apps/web/next.config.mjs:96",
+     "has": "polar.shadowdocument.com"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Visitor",
+     "kind": "rotta",
+     "what": "GET /perspectives"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Visitor",
+     "what": "the page"
+    }
+   ]
+  },
+  {
+   "name": "Use of the development commands",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Development tooling",
+    "Polar dev analytics"
+   ],
+   "arrows": [
+    {
+     "from": "Development tooling",
+     "to": "Polar dev analytics",
+     "data": "command, outcome and GitHub user",
+     "kind": "trasferisce",
+     "cite": "dev/cli/_analytics_send.py:68",
+     "has": "urllib.request.urlopen("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Development tooling",
+     "kind": "comando",
+     "what": "dev"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Polar dev analytics",
+     "what": "the command and its outcome"
     }
    ]
   }
@@ -9896,7 +16171,7 @@
    "why": "instructions and settings of editors and assistants"
   },
   {
-   "what": "39 of the 117 model files have an entity node; the others are join tables, sessions, codes, small records (wallets, seats, agents, campaigns, SSO connections) or part of a listed entity",
+   "what": "46 entity nodes cover 60 of the 117 files of server/polar/models; the others are join tables, sessions, codes, small records (campaigns, SSO connections, custom fields) or part of a listed entity",
    "why": "the map stops at the data a person names"
   },
   {
@@ -9916,12 +16191,36 @@
    "why": "outside the checkout"
   },
   {
-   "what": "flows not drawn: seat invitation and claim, wallet top-up, slack workspace connection, domain verification, account deletion, identity verification, notification preferences, custom dashboards, startup program claim, search",
-   "why": "the routes are listed in graph.json; they follow the same screen, route, entity path as the drawn ones"
-  },
-  {
    "what": "the arrow from the API to its own callback (Own plan notice) is Polar calling itself: in production the caller and the receiver are the same deployment",
    "why": "POLAR_API_URL and the webhook endpoint are configuration"
+  },
+  {
+   "what": "iPhone, Android phone, Developer computer, Tinybird, Amazon ElastiCache and Github Actions have no arrow of their own",
+   "why": "they are the place where a node runs: the flows touch the screen, the command, Analytics store, Redis or Delivery workflows that names them in its field on"
+  },
+  {
+   "what": "Polar, Web app, Customer portal, Mobile app and Backoffice assets are in no flow",
+   "why": "the first four only hold other nodes, and the flows touch the screens and services inside them; the assets are files built with the backoffice"
+  },
+  {
+   "what": "Design system site and Handbook are in no flow",
+   "why": "pages to read, with no request to another node of the map found in their files"
+  },
+  {
+   "what": "no route or screen where a customer adds money to a wallet was found: the wallet flow shows only the reading of the balance",
+   "why": "the code that charges a wallet (server/polar/integrations/stripe/payment.py) handles a Stripe payment that carries the identifier of a wallet, and what starts that payment is not in a route of the checkout"
+  },
+  {
+   "what": "the flow Image for social previews starts at a request whose sender is unknown",
+   "why": "vercel.toml:40 routes /api/og to the web app, and no page of the checkout puts that address in its tags"
+  },
+  {
+   "what": "Firebase Cloud Messaging, Neon, Upstash, MinIO, LocalStack and Prometheus are in the technical graph and are not nodes here",
+   "why": "Firebase only carries the messages that Expo sends to Android phones; Neon and Upstash serve the Vercel test project; the last three stand in for S3, SQS and Grafana during development"
+  },
+  {
+   "what": "lists, simple edits and exports with the same shape as a described flow (custom fields, product edits, OAuth apps, backup codes, export of subscriptions and transactions) have no flow of their own",
+   "why": "one screen, one route and one table each: the routes are in the technical graph"
   }
  ]
 }
