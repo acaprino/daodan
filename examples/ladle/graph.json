@@ -2071,6 +2071,186 @@
     {
       "name": "Docs analytics",
       "at": "packages/website/docusaurus.config.js:103"
+    },
+    {
+      "key": "TYPE",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/addons/package.json:12",
+        "e2e/addons/package.json:13",
+        "e2e/babel/package.json:11",
+        "e2e/babel/package.json:12",
+        "e2e/config/package.json:11",
+        "e2e/config/package.json:12",
+        "e2e/config-ts/package.json:11",
+        "e2e/config-ts/package.json:12",
+        "e2e/css/package.json:11",
+        "e2e/css/package.json:12",
+        "e2e/decorators/package.json:11",
+        "e2e/decorators/package.json:12",
+        "e2e/playwright/package.json:12",
+        "e2e/playwright/package.json:13",
+        "e2e/playwright/package.json:15",
+        "e2e/programmatic/package.json:13",
+        "e2e/programmatic/package.json:14",
+        "e2e/provider/package.json:11",
+        "e2e/provider/package.json:12",
+        "e2e/baseweb/package.json:11",
+        "e2e/baseweb/package.json:12",
+        "e2e/msw/package.json:11",
+        "e2e/msw/package.json:12"
+      ],
+      "reads": [
+        "e2e/playwright-config/src/index.ts:32",
+        "e2e/provider/tests/hmr.spec.ts:33"
+      ]
+    },
+    {
+      "key": "IMPORT_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/ladle/package.json:34",
+        "packages/ladle/package.json:35"
+      ],
+      "reads": [
+        "packages/ladle/lib/cli/vite-plugin/utils.js:2"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:17"
+      ],
+      "reads": [
+        "e2e/playwright-config/src/index.ts:23",
+        "e2e/playwright-config/src/index.ts:25",
+        "e2e/playwright-config/src/index.ts:27"
+      ]
+    },
+    {
+      "key": "BROWSER",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/ladle/lib/cli/open-browser.js:26"
+      ],
+      "reads": [
+        "packages/ladle/lib/cli/open-browser.js:26"
+      ]
+    },
+    {
+      "key": "BROWSER_ARGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/ladle/lib/cli/open-browser.js:27"
+      ],
+      "reads": [
+        "packages/ladle/lib/cli/open-browser.js:27",
+        "packages/ladle/lib/cli/open-browser.js:28"
+      ]
+    },
+    {
+      "key": "VITE_LADLE_APP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/ladle/lib/cli/serve.js:13",
+        "packages/ladle/lib/cli/build.js:21"
+      ],
+      "reads": [
+        "packages/ladle/lib/app/src/local-storage.tsx:7"
+      ]
+    },
+    {
+      "key": "TURBO_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:15"
+      ]
+    },
+    {
+      "key": "TURBO_TEAM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:16"
+      ]
+    },
+    {
+      "key": "VITE_PUBLIC_LADLE_THEME",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/ladle/lib/cli/apply-cli-config.js:26"
+      ],
+      "reads": [
+        "packages/ladle/lib/app/src/addons/theme.tsx:17"
+      ]
+    },
+    {
+      "key": "BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/msw/src/posts.stories.tsx:7"
+      ],
+      "reads": [
+        "e2e/msw/src/posts.stories.tsx:7",
+        "e2e/msw/src/todos.stories.tsx:7"
+      ]
+    },
+    {
+      "key": "RELEASE_BOT_APP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:23"
+      ]
+    },
+    {
+      "key": "RELEASE_BOT_PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:24"
+      ]
+    },
+    {
+      "key": "VARIANT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:6"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:2"
+      ]
+    },
+    {
+      "key": "USER_UID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:12"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:12",
+        ".devcontainer/Dockerfile:42"
+      ]
+    },
+    {
+      "key": "USER_GID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:41"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:41"
+      ]
     }
   ],
   "gaps": [
