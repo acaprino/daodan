@@ -1623,7 +1623,8 @@
       ],
       "reads": [
         "libs/ktem/ktem/index/file/graph/pipelines.py:56",
-        "libs/ktem/ktem/index/file/graph/pipelines.py:256"
+        "libs/ktem/ktem/index/file/graph/pipelines.py:256",
+        "settings.yaml.example:8"
       ]
     },
     {
@@ -1837,7 +1838,8 @@
         ".env.example:5"
       ],
       "reads": [
-        "flowsettings.py:144"
+        "flowsettings.py:144",
+        "templates/project-default/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/pipeline.py:39"
       ]
     },
     {
@@ -1888,7 +1890,8 @@
     {
       "key": "PDFJS_PREBUILT_DIR",
       "reads": [
-        "libs/ktem/ktem/assets/__init__.py:9"
+        "libs/ktem/ktem/assets/__init__.py:9",
+        "Dockerfile:36"
       ]
     },
     {
@@ -2004,6 +2007,127 @@
       "key": "VOYAGE_EMBEDDINGS_MODEL",
       "reads": [
         "flowsettings.py:181"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-bump-and-release.yaml:20",
+        ".github/workflows/auto-bump-and-release.yaml:50",
+        ".github/workflows/build-push-docker.yaml:92"
+      ],
+      "reads": [
+        ".github/workflows/auto-bump-and-release.yaml:20",
+        ".github/workflows/auto-bump-and-release.yaml:50",
+        ".github/workflows/build-push-docker.yaml:92",
+        ".github/workflows/pr-lint.yaml:22",
+        ".github/workflows/pr-lint.yaml:56"
+      ]
+    },
+    {
+      "key": "HAYSTACK_TELEMETRY_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        "libs/kotaemon/kotaemon/__init__.py:18"
+      ],
+      "reads": [
+        "libs/kotaemon/kotaemon/__init__.py:18",
+        "libs/kotaemon/tests/test_telemetry.py:39"
+      ]
+    },
+    {
+      "key": "HF_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "flowsettings.py:62"
+      ],
+      "reads": [
+        "flowsettings.py:62"
+      ]
+    },
+    {
+      "key": "HF_HUB_CACHE",
+      "kind": "environment variable",
+      "declared_in": [
+        "flowsettings.py:63"
+      ],
+      "reads": [
+        "flowsettings.py:63"
+      ]
+    },
+    {
+      "key": "TARGETARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:27"
+      ],
+      "reads": [
+        "Dockerfile:27",
+        "Dockerfile:54"
+      ]
+    },
+    {
+      "key": "CUDA_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:104"
+      ],
+      "reads": [
+        "Dockerfile:110"
+      ]
+    },
+    {
+      "key": "CONDA_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/run_linux.sh:85"
+      ],
+      "reads": [
+        "scripts/run_linux.sh:85",
+        "scripts/run_macos.sh:84",
+        "scripts/update_linux.sh:31"
+      ]
+    },
+    {
+      "key": "REGISTRY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-docker.yaml:15"
+      ],
+      "reads": [
+        ".github/workflows/build-push-docker.yaml:53",
+        ".github/workflows/build-push-docker.yaml:90"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-docker.yaml:55"
+      ],
+      "reads": [
+        ".github/workflows/build-push-docker.yaml:53"
+      ]
+    },
+    {
+      "key": "FULL_IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-docker.yaml:53"
+      ],
+      "reads": [
+        ".github/workflows/build-push-docker.yaml:74"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-docker.yaml:53"
+      ],
+      "reads": [
+        ".github/workflows/build-push-docker.yaml:53"
       ]
     }
   ],
