@@ -426,15 +426,6 @@
         {
           "root": ".",
           "argv": [
-            "sudo",
-            "make",
-            "ubuntu-deps"
-          ],
-          "declared_in": ".github/workflows/ci.yml:43"
-        },
-        {
-          "root": ".",
-          "argv": [
             "cargo",
             "fetch",
             "--locked"
@@ -451,7 +442,8 @@
         ]
       },
       "what": "Builds the root package's lapce and lapce-proxy binaries with the ci profile on Ubuntu, macOS and Windows and uploads target/ci/lapce*.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "On Ubuntu only, run sudo make ubuntu-deps before fetching the locked dependencies (.github/workflows/ci.yml:42-43)."
     },
     {
       "kind": "builds",
@@ -590,6 +582,15 @@
           "root": ".",
           "argv": [
             "cargo",
+            "fetch",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/release.yml:70"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
             "build",
             "--frozen",
             "--profile",
@@ -600,7 +601,16 @@
         {
           "root": ".",
           "argv": [
-            "candle.exe"
+            "candle.exe",
+            "-arch",
+            "x64",
+            "-ext",
+            "WixUIExtension",
+            "-ext",
+            "WixUtilExtension",
+            "-out",
+            "./lapce.wixobj",
+            "extra/windows/wix/lapce.wxs"
           ],
           "declared_in": ".github/workflows/release.yml:77"
         }
@@ -709,11 +719,7 @@
         "buildx",
         "bake",
         "--pull",
-        "${{",
-        "matrix.os-name",
-        "}}-${{",
-        "matrix.os-version",
-        "}}-package"
+        "${{ matrix.os-name }}-${{ matrix.os-version }}-package"
       ],
       "shell": true,
       "source": "ci",
@@ -1437,11 +1443,7 @@
         "buildx",
         "bake",
         "--pull",
-        "${{",
-        "matrix.os-name",
-        "}}-${{",
-        "matrix.os-version",
-        "}}-package"
+        "${{ matrix.os-name }}-${{ matrix.os-version }}-package"
       ],
       "source": "ci",
       "grade": "dichiarato",
@@ -1954,7 +1956,8 @@
       "has": "ubuntu-deps:",
       "what": "Installs clang, xkbcommon, Vulkan, GTK 3, Wayland, X.org and XCB development packages with apt-get (Makefile:36-37).",
       "platform": "linux",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The Ubuntu CI job runs this target with sudo (.github/workflows/ci.yml:43) because it updates and installs system packages."
     },
     {
       "kind": "prepares",
@@ -1992,7 +1995,8 @@
       ],
       "what": "Installs the native libraries the editor links against on Ubuntu.",
       "platform": "linux",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The Ubuntu CI job runs this target with sudo (.github/workflows/ci.yml:43) because it updates and installs system packages."
     },
     {
       "kind": "prepares",

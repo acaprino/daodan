@@ -174,7 +174,7 @@
         "source": "ci"
       },
       "runnable": true,
-      "description": "Proxy process of Lapce that serves the editor's file, search, terminal, LSP, DAP and WASI plugin requests over JSON-RPC, locally or over SSH and WSL.",
+      "description": "Proxy engine for files, search, terminals, LSP, DAP and WASI plugins. The editor runs Dispatcher in-process for local workspaces (lapce-app/src/proxy.rs:80). SSH and WSL launch lapce-proxy with --proxy for remote JSON-RPC.",
       "category": "module",
       "kind": "service",
       "surfaces": []
@@ -975,7 +975,8 @@
         "literal": "GetSignature",
         "kind": "request",
         "at": "lapce-rpc/src/proxy.rs:96",
-        "handler": "lapce-proxy/src/dispatch.rs:520"
+        "handler": "lapce-proxy/src/dispatch.rs:520",
+        "what": "Declared request with an empty dispatch arm. It sends no response."
       },
       {
         "module": "lapce-proxy",
@@ -2969,6 +2970,45 @@
         "lapce-app/src/terminal/panel.rs:522"
       ],
       "writes": []
+    },
+    "memory/proxy/buffers": {
+      "node_type": "entità",
+      "kind": "Open files indexed by path in the proxy.",
+      "declared_in": [
+        "lapce-proxy/src/dispatch.rs:60"
+      ],
+      "writes": [
+        "lapce-proxy/src/dispatch.rs:141",
+        "lapce-proxy/src/dispatch.rs:169",
+        "lapce-proxy/src/dispatch.rs:418",
+        "lapce-proxy/src/dispatch.rs:880"
+      ],
+      "reads": [
+        "lapce-proxy/src/dispatch.rs:121",
+        "lapce-proxy/src/dispatch.rs:169",
+        "lapce-proxy/src/dispatch.rs:457",
+        "lapce-proxy/src/dispatch.rs:616",
+        "lapce-proxy/src/dispatch.rs:647",
+        "lapce-proxy/src/dispatch.rs:811",
+        "lapce-proxy/src/dispatch.rs:880"
+      ]
+    },
+    "memory/proxy/terminals": {
+      "node_type": "entità",
+      "kind": "Proxy terminal senders indexed by terminal ID.",
+      "declared_in": [
+        "lapce-proxy/src/dispatch.rs:61"
+      ],
+      "writes": [
+        "lapce-proxy/src/dispatch.rs:210",
+        "lapce-proxy/src/dispatch.rs:238"
+      ],
+      "reads": [
+        "lapce-proxy/src/dispatch.rs:163",
+        "lapce-proxy/src/dispatch.rs:217",
+        "lapce-proxy/src/dispatch.rs:226",
+        "lapce-proxy/src/dispatch.rs:238"
+      ]
     }
   },
   "config": [
@@ -3386,7 +3426,7 @@
   "gaps": [
     {
       "what": "Proxy messages declared without an editor caller: ProxyNotification lsp_cancel, signature_help, git_discard_workspace_changes and dap_disconnect; ProxyRequest get_type_definition, lsp_folding_range (caller commented out at lapce-app/src/doc.rs:1180), get_code_lens_resolve, get_selection_range, get_signature (no client method, empty arm at lapce-proxy/src/dispatch.rs:520)",
-      "why": "Listed in entry_points.route with their handlers; routes joins only the call sites found in lapce-app (and the proxy's own callers of open_paths, open_file_changed and get_open_files_content)"
+      "why": "Entry points record declared handlers. Routes record actual calls by the editor and internal proxy callers, including the DAP client sending TerminalClose (lapce-proxy/src/plugin/dap.rs:496), plus OpenPaths, OpenFileChanged and GetOpenFilesContent."
     },
     {
       "what": "CoreNotification variants SignatureHelpResponse, LspCancel, HomeDir, VoltInstalling and VoltRemoving have no arm in handle_core_notification",
