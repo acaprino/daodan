@@ -2816,7 +2816,6 @@
         "at": "app/controllers/setup_controller.rb:31"
       },
       "needed_for": [
-        "starts of .",
         "Template creation from an uploaded document",
         "Signature request to recipients",
         "Storage service choice",
@@ -2868,7 +2867,8 @@
         "Templates list and search",
         "Submission status and event log"
       ],
-      "what": "E-mail and password, then a one-time code when two-factor authentication is on; the first account is made by a person in the setup form shown while no user exists, the others by an administrator in the user form, who can choose the password, and an invitation e-mail is sent (app/controllers/users_controller.rb:62). With DEMO an account is created and signed in without a form (app/controllers/application_controller.rb:130)."
+      "what": "E-mail and password, then a one-time code when two-factor authentication is on; the first account is made by a person in the setup form shown while no user exists, the others by an administrator in the user form, who can choose the password, and an invitation e-mail is sent (app/controllers/users_controller.rb:62). With DEMO an account is created and signed in without a form (app/controllers/application_controller.rb:130).",
+      "note": "Command context · starts of .."
     },
     {
       "interface": "Web app",
@@ -2883,9 +2883,10 @@
         "at": "spec/factories/users.rb:4"
       },
       "needed_for": [
-        "tests of ."
+        "Sign-in with password and one-time code"
       ],
-      "what": "The specs create a user with a factory and sign in with Devise's test helper, or through the form in sign_in_spec.rb."
+      "what": "The specs create a user with a factory and sign in with Devise's test helper, or through the form in sign_in_spec.rb.",
+      "note": "Command context · tests of .."
     },
     {
       "interface": "Public signing pages",

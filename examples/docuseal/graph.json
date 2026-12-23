@@ -6101,11 +6101,13 @@
    ],
    "writes": [
     "app/javascript/template_builder/builder.vue:2864",
-    "app/javascript/template_builder/builder.vue:2902"
+    "app/javascript/template_builder/builder.vue:2902",
+    "app/javascript/template_builder/builder.vue:2915"
    ],
    "reads": [
     "app/javascript/template_builder/builder.vue:2908",
-    "app/javascript/template_builder/page_context_menu.vue:88"
+    "app/javascript/template_builder/page_context_menu.vue:88",
+    "app/javascript/template_builder/builder.vue:3082"
    ]
   },
   "localStorage/docuseal_builder_tab": {
