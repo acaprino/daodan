@@ -3781,7 +3781,7 @@
       "interface": "Headless Chrome",
       "port": 9222,
       "port_in": "docker/chrome/Dockerfile:64",
-      "note": "The script is docker/chrome/entrypoint.sh, copied into the image (Dockerfile:56).",
+      "note": "The script is docker/chrome/entrypoint.sh, copied into the image (Dockerfile:56). The launcher binds the Chromium debug endpoint to 127.0.0.1:9223 inside the container (docker/chrome/entrypoint.sh:30-31).",
       "what": "Start headless Chrome with its debugging port in the karakeep-chrome image.",
       "in_daodan": "not measured"
     },
@@ -10450,6 +10450,50 @@
         }
       ],
       "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/chrome.yml:36",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/ci.yml:113",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/cli.yml:26",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_RUN_ID provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_RUN_ATTEMPT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/cli.yml:26",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_RUN_ATTEMPT provided to the job on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

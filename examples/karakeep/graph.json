@@ -1846,7 +1846,8 @@
    ],
    "used_by": [
     "packages/db/drizzle.ts::db",
-    "packages/plugins/queue-liteque/src/index.ts:66"
+    "packages/plugins/queue-liteque/src/index.ts:66",
+    "packages/db/sqlite.ts"
    ]
   },
   {
@@ -1920,7 +1921,8 @@
    "used_by": [
     "packages/trpc/lib/revenueCat.ts:184",
     "apps/mobile/lib/purchases.ts:21",
-    "packages/api/routes/webhooks.ts:45"
+    "packages/api/routes/webhooks.ts:45",
+    "apps/mobile/app/dashboard/settings/subscription.tsx"
    ]
   },
   {
@@ -1963,7 +1965,8 @@
    ],
    "used_by": [
     "packages/plugins/assetstore-s3/src/index.ts:67",
-    "packages/plugins/assetstore-s3/src/index.ts:122"
+    "packages/plugins/assetstore-s3/src/index.ts:122",
+    "packages/plugins/assetstore-s3/index.ts"
    ]
   },
   {
@@ -1983,7 +1986,8 @@
     "packages/plugins/queue-restate/src/env.ts:13"
    ],
    "used_by": [
-    "packages/plugins/queue-restate/src/index.ts:61"
+    "packages/plugins/queue-restate/src/index.ts:61",
+    "packages/plugins/queue-restate/src/admin.ts"
    ]
   },
   {
@@ -7663,7 +7667,9 @@
     "docker/Dockerfile:127"
    ],
    "reads": [
-    "packages/shared/config.ts:369"
+    "packages/shared/config.ts:369",
+    "docker/root/etc/s6-overlay/scripts/drop-privileges:42",
+    "scripts/dev-worktree.sh:107"
    ]
   },
   {
@@ -7681,7 +7687,8 @@
     "packages/shared/config.ts:22"
    ],
    "reads": [
-    "packages/shared/config.ts:372"
+    "packages/shared/config.ts:372",
+    "docker/root/etc/s6-overlay/scripts/drop-privileges:42"
    ]
   },
   {
@@ -7904,7 +7911,8 @@
     "apps/mcp/src/shared.ts:14"
    ],
    "reads": [
-    "apps/mcp/src/shared.ts:29"
+    "apps/mcp/src/shared.ts:29",
+    "apps/mcp/src/shared.ts:14"
    ]
   },
   {
@@ -7917,7 +7925,8 @@
    "reads": [
     "apps/mcp/src/shared.ts:33",
     "apps/cli/src/index.ts:28",
-    "tools/compare-models/src/apiClient.ts:14"
+    "tools/compare-models/src/apiClient.ts:14",
+    "apps/mcp/src/shared.ts:15"
    ]
   },
   {
@@ -7929,7 +7938,8 @@
    ],
    "reads": [
     "apps/cli/src/index.ts:30",
-    "tools/compare-models/src/apiClient.ts:11"
+    "tools/compare-models/src/apiClient.ts:11",
+    "apps/cli/src/index.ts:71"
    ]
   },
   {
@@ -8751,7 +8761,8 @@
     "packages/shared/config.ts:191"
    ],
    "reads": [
-    "packages/shared/config.ts:548"
+    "packages/shared/config.ts:548",
+    "karakeep-linux.sh:81"
    ]
   },
   {
@@ -9478,7 +9489,8 @@
     "apps/mobile/lib/purchases.ts:13"
    ],
    "reads": [
-    "apps/mobile/lib/purchases.ts:13"
+    "apps/mobile/lib/purchases.ts:13",
+    ".github/workflows/ios.yml:33"
    ]
   },
   {
@@ -9487,7 +9499,8 @@
     "apps/mobile/lib/purchases.ts:14"
    ],
    "reads": [
-    "apps/mobile/lib/purchases.ts:14"
+    "apps/mobile/lib/purchases.ts:14",
+    ".github/workflows/android.yml:44"
    ]
   },
   {
@@ -9631,7 +9644,10 @@
     "packages/e2e_tests/utils/api.ts:46",
     "packages/e2e_tests/utils/api.ts:68",
     "packages/e2e_tests/utils/trpc.ts:8",
-    "tools/seed-snapshot/src/index.ts:299"
+    "tools/seed-snapshot/src/index.ts:299",
+    "packages/e2e_tests/docker-compose.yml:22",
+    "packages/benchmarks/docker-compose.yml:9",
+    "tools/seed-snapshot/docker-compose.yml:11"
    ]
   },
   {
@@ -9716,6 +9732,587 @@
     "packages/api/middlewares/trpcAdapter.ts:22",
     "apps/web/lib/providers.tsx:77",
     "apps/browser-extension/src/Layout.tsx:42"
+   ]
+  },
+  {
+   "key": "KARAKEEP_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "kubernetes/.env_sample:3"
+   ],
+   "reads": [
+    "docker/docker-compose.yml:3"
+   ]
+  },
+  {
+   "key": "KARAKEEP_DISABLE_PRIVILEGE_DROP",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/root/etc/s6-overlay/scripts/drop-privileges:22"
+   ],
+   "reads": [
+    "docker/root/etc/s6-overlay/scripts/drop-privileges:22"
+   ]
+  },
+  {
+   "key": "WATCHPACK_POLLING",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/docker-compose.dev.yml:31"
+   ],
+   "reads": [
+    "scripts/dev-worktree.sh:123"
+   ]
+  },
+  {
+   "key": "DEV_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/dev-worktree.sh:120"
+   ],
+   "reads": [
+    "scripts/dev-worktree.sh:120"
+   ]
+  },
+  {
+   "key": "KARAKEEP_REMOTE_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/e2e_tests/setup/startContainers.ts:64"
+   ],
+   "reads": [
+    "packages/e2e_tests/docker-compose.yml:47"
+   ]
+  },
+  {
+   "key": "MEILI_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/e2e_tests/setup/startContainers.ts:87",
+    "packages/e2e_tests/setup/startContainers.ts:66"
+   ],
+   "reads": [
+    "packages/e2e_tests/docker-compose.yml:92"
+   ]
+  },
+  {
+   "key": "AIMOCK_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/e2e_tests/setup/startContainers.ts:86",
+    "packages/e2e_tests/setup/startContainers.ts:65"
+   ],
+   "reads": [
+    "packages/e2e_tests/docker-compose.yml:141"
+   ]
+  },
+  {
+   "key": "KARAKEEP_CHROME_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:113"
+   ],
+   "reads": [
+    "packages/e2e_tests/docker-compose.yml:97",
+    ".github/workflows/ci.yml:144"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:374"
+   ],
+   "reads": [
+    "tools/seed-snapshot/docker-compose.yml:4"
+   ]
+  },
+  {
+   "key": "KARAKEEP_CHROME_SANDBOX",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/chrome/entrypoint.sh:15"
+   ],
+   "reads": [
+    "docker/chrome/entrypoint.sh:15"
+   ]
+  },
+  {
+   "key": "RESTATE_INGRESS_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:60"
+   ],
+   "reads": [
+    "packages/plugins/queue-restate/src/tests/docker-compose.yml:5"
+   ]
+  },
+  {
+   "key": "RESTATE_ADMIN_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:61"
+   ],
+   "reads": [
+    "packages/plugins/queue-restate/src/tests/docker-compose.yml:6"
+   ]
+  },
+  {
+   "key": "REDIS_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/plugins/ratelimit-redis/src/tests/setup/startContainers.ts:52"
+   ],
+   "reads": [
+    "packages/plugins/ratelimit-redis/src/tests/docker-compose.yml:5"
+   ]
+  },
+  {
+   "key": "EXPO_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/android.yml:36",
+    ".github/workflows/ios.yml:25"
+   ],
+   "reads": [
+    ".github/workflows/android.yml:36",
+    ".github/workflows/ios.yml:25"
+   ]
+  },
+  {
+   "key": "SENTRY_AUTH_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/android.yml:43",
+    ".github/workflows/ios.yml:32"
+   ],
+   "reads": [
+    ".github/workflows/android.yml:43",
+    ".github/workflows/ios.yml:32"
+   ]
+  },
+  {
+   "key": "IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:21"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:135"
+   ]
+  },
+  {
+   "key": "GOOGLE_CHROME_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:23",
+    ".github/workflows/chrome.yml:67",
+    ".github/workflows/chrome.yml:129"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:135"
+   ]
+  },
+  {
+   "key": "IMAGE_REVISION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:24"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:135"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:112",
+    ".github/workflows/chrome.yml:159"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:112",
+    ".github/workflows/chrome.yml:159"
+   ]
+  },
+  {
+   "key": "VERSION_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:116",
+    ".github/workflows/chrome.yml:165",
+    ".github/workflows/chrome.yml:178"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:118",
+    ".github/workflows/chrome.yml:168",
+    ".github/workflows/chrome.yml:180"
+   ]
+  },
+  {
+   "key": "LATEST_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:163",
+    ".github/workflows/chrome.yml:176"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:169",
+    ".github/workflows/chrome.yml:181"
+   ]
+  },
+  {
+   "key": "RELEASE_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:164",
+    ".github/workflows/chrome.yml:177"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:170",
+    ".github/workflows/chrome.yml:182"
+   ]
+  },
+  {
+   "key": "BASE_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:133"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:137",
+    ".github/workflows/ci.yml:140"
+   ]
+  },
+  {
+   "key": "GHCR_GITHUB_PAT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:37",
+    ".github/workflows/docker.yml:89"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:37",
+    ".github/workflows/docker.yml:89"
+   ]
+  },
+  {
+   "key": "TAGS_LATEST",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:93"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:110"
+   ]
+  },
+  {
+   "key": "TAGS_RELEASE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:94"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:118"
+   ]
+  },
+  {
+   "key": "IS_RELEASE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:95"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:117"
+   ]
+  },
+  {
+   "key": "IS_PUSH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:96"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:109"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_DATA_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:373"
+   ],
+   "reads": [
+    "tools/seed-snapshot/docker-compose.yml:21"
+   ]
+  },
+  {
+   "key": "PNPM_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:23",
+    "docker/Dockerfile.dev:4"
+   ],
+   "reads": [
+    "docker/Dockerfile:24",
+    "docker/Dockerfile.dev:5"
+   ]
+  },
+  {
+   "key": "NODE_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:20"
+   ],
+   "reads": [
+    "docker/Dockerfile:20"
+   ]
+  },
+  {
+   "key": "MONOLITH_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:17"
+   ],
+   "reads": [
+    "docker/Dockerfile:17"
+   ]
+  },
+  {
+   "key": "S6_OVERLAY_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:157"
+   ],
+   "reads": [
+    "docker/Dockerfile:157"
+   ]
+  },
+  {
+   "key": "YTDLP_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:193"
+   ],
+   "reads": [
+    "docker/Dockerfile:193"
+   ]
+  },
+  {
+   "key": "DEBIAN_DIGEST",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/chrome/Dockerfile:9"
+   ],
+   "reads": [
+    "docker/chrome/Dockerfile:9",
+    "docker/chrome/Dockerfile:15",
+    "docker/chrome/Dockerfile:31"
+   ]
+  },
+  {
+   "key": "BUILD_REVISION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:65",
+    ".github/workflows/chrome.yml:127"
+   ],
+   "reads": [
+    "docker/chrome/Dockerfile:28"
+   ]
+  },
+  {
+   "key": "BUILD_CREATED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:66",
+    ".github/workflows/chrome.yml:128"
+   ],
+   "reads": [
+    "docker/chrome/Dockerfile:29"
+   ]
+  },
+  {
+   "key": "TARGETARCH",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:152"
+   ],
+   "reads": [
+    "docker/Dockerfile:152",
+    "docker/Dockerfile:188",
+    "docker/chrome/Dockerfile:17",
+    "docker/chrome/Dockerfile:42"
+   ]
+  },
+  {
+   "key": "TMPDIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/dev-worktree.sh:26"
+   ],
+   "reads": [
+    "scripts/dev-worktree.sh:26"
+   ]
+  },
+  {
+   "key": "ANTHROPIC_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:34"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:34"
+   ]
+  },
+  {
+   "key": "CLAUDE_CODE_OAUTH_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:35"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:35"
+   ]
+  },
+  {
+   "key": "GOOGLE_GENERATIVE_AI_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:38"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:38"
+   ]
+  },
+  {
+   "key": "GEMINI_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:39"
+   ]
+  },
+  {
+   "key": "XAI_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:40"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:40"
+   ]
+  },
+  {
+   "key": "DEEPSEEK_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:41"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:41"
+   ]
+  },
+  {
+   "key": "MOONSHOT_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:42"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:42"
+   ]
+  },
+  {
+   "key": "KIMI_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:43"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:43"
+   ]
+  },
+  {
+   "key": "META_MODEL_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:44"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:44"
+   ]
+  },
+  {
+   "key": "OPENROUTER_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:45"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:45"
+   ]
+  },
+  {
+   "key": "AI_GATEWAY_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:46"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:46"
+   ]
+  },
+  {
+   "key": "OPENCODE_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:47"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:47"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:36"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:36"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:113"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:113"
+   ]
+  },
+  {
+   "key": "GITHUB_RUN_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/cli.yml:26"
+   ],
+   "reads": [
+    ".github/workflows/cli.yml:26"
+   ]
+  },
+  {
+   "key": "GITHUB_RUN_ATTEMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/cli.yml:26"
+   ],
+   "reads": [
+    ".github/workflows/cli.yml:26"
    ]
   }
  ],
