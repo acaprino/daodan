@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63436 voci aggiunte, 16836 corrette e 4237 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63436 voci aggiunte, 16844 corrette e 4237 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [react-email](../../examples/react-email/) | 578 | 83 | 24 | 7 → 33 | 52 → 130 | 3 → 5 | 3 → 21 | 23/12 12:31 |
 | [qbitwebui](../../examples/qbitwebui/) | 101 | 61 | 7 | 30 → 45 | 30 → 35 | 3 → 3 | 18 → 22 | 23/12 12:31 |
 | [python-semver](../../examples/python-semver/) | 10 | 8 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:31 |
+| [auth0-go](../../examples/auth0-go/) | 2 | 14 | 0 | 18 → 18 | 38 → 38 | 0 → 0 | 33 → 35 | 23/12 12:31 |
 | [alacritty](../../examples/alacritty/) | 31 | 4 | 0 | 16 → 16 | 40 → 43 | 1 → 1 | 22 → 22 | 23/12 12:31 |
 | [koel](../../examples/koel/) | 479 | 76 | 9 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 57 | 23/12 12:30 |
 | [hexpm](../../examples/hexpm/) | 552 | 137 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 12:30 |
@@ -112,7 +113,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [eshop-support](../../examples/eshop-support/) | 133 | 92 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 12:12 |
 | [elk](../../examples/elk/) | 120 | 47 | 13 | 44 → 104 | 37 → 49 | 1 → 6 | 51 → 58 | 23/12 12:12 |
 | [elia](../../examples/elia/) | 48 | 14 | 6 | 16 → 22 | 8 → 17 | 0 → 0 | 22 → 25 | 23/12 12:12 |
-| [auth0-go](../../examples/auth0-go/) | 2 | 6 | 0 | 18 → 18 | 38 → 38 | 0 → 0 | 33 → 35 | 23/12 12:12 |
 | [supersonic](../../examples/supersonic/) | 18 | 6 | 1 | 24 → 24 | 55 → 56 | 1 → 1 | 22 → 23 | 23/12 12:11 |
 | [spring-boot-admin](../../examples/spring-boot-admin/) | 85 | 9 | 1 | 20 → 20 | 67 → 67 | 10 → 10 | 13 → 13 | 23/12 12:11 |
 | [screentogif](../../examples/screentogif/) | 54 | 28 | 10 | 21 → 24 | 13 → 23 | 0 → 0 | 27 → 29 | 23/12 12:11 |
