@@ -89,7 +89,10 @@
         "script",
         "e2e"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "@primer/doc-gen",
+        "@primer/react-compiler-check"
+      ],
       "config": {
         "nested_modules": [
           "examples/codesandbox",

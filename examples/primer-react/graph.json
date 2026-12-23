@@ -1839,6 +1839,966 @@
     {
       "name": "CodeSandbox tasks",
       "at": "examples/codesandbox/.codesandbox/tasks.json"
+    },
+    {
+      "key": "STORYBOOK",
+      "kind": "environment",
+      "declared_in": [
+        "packages/react/package.json:42"
+      ],
+      "reads": [
+        "packages/react/package.json:42"
+      ]
+    },
+    {
+      "key": "DEPLOY_ENV",
+      "kind": "environment",
+      "declared_in": [
+        "script/build-docs:5",
+        "script/build-docs:8"
+      ],
+      "reads": [
+        "packages/react/.storybook/main.ts:12",
+        "packages/styled-react/.storybook/main.ts:8"
+      ]
+    },
+    {
+      "key": "NODE_OPTIONS",
+      "kind": "environment",
+      "declared_in": [
+        "package.json:21",
+        "package.json:22",
+        "packages/react/package.json:44",
+        "packages/react/package.json:45"
+      ],
+      "reads": [
+        "package.json:21",
+        "package.json:22"
+      ]
+    },
+    {
+      "key": "STORYBOOK_URL",
+      "kind": "environment",
+      "declared_in": [
+        "script/test-e2e:15",
+        ".github/workflows/vrt-reports.yml:56",
+        ".github/workflows/vrt.yml:71",
+        ".github/workflows/aat-reports.yml:49",
+        ".github/workflows/stress-tests.yml:30"
+      ],
+      "reads": [
+        "script/test-e2e:14",
+        "e2e/test-helpers/storybook.ts:25"
+      ]
+    },
+    {
+      "key": "STYLED_REACT_STORYBOOK_URL",
+      "kind": "environment",
+      "declared_in": [
+        "script/test-e2e:21",
+        ".github/workflows/vrt-reports.yml:57",
+        ".github/workflows/vrt.yml:72"
+      ],
+      "reads": [
+        "script/test-e2e:20",
+        "e2e/test-helpers/storybook.ts:25"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment",
+      "declared_in": [
+        "playwright.config.ts:19"
+      ],
+      "reads": [
+        "playwright.config.ts:19",
+        "playwright.config.ts:20",
+        "playwright.config.ts:41",
+        "e2e/test-helpers/storybook.ts:38",
+        "packages/vitest-config/src/config.ts:7",
+        "packages/vitest-config/src/setup.ts:10",
+        "packages/react/vitest.config.browser.mts:29",
+        "packages/react/script/get-export-sizes.cjs:120"
+      ]
+    },
+    {
+      "key": "FIGMA_ACCESS_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/figma_connect_publish.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/figma_connect_publish.yml:36",
+        "packages/react/script/figma-connect-icons.ts:91",
+        "packages/react/script/figma-connect-icons.ts:96"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yml:64",
+        ".github/workflows/release.yml:106",
+        ".github/workflows/release.yml:150",
+        ".github/workflows/deploy_production.yml:62",
+        ".github/workflows/lock-release.yml:50",
+        ".github/workflows/lock-release.yml:80",
+        ".github/workflows/lock-release.yml:94",
+        ".github/workflows/graphql-test.yml:397",
+        ".github/workflows/deploy_preview.yml:81",
+        ".github/workflows/stress-tests.yml:48",
+        ".github/workflows/pull_request.yml:24",
+        ".github/workflows/recommend-integration-tests.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:64",
+        ".github/workflows/release.yml:106",
+        ".github/workflows/release.yml:150",
+        "script/component-status-project/deploy.rb:16",
+        ".github/workflows/graphql-test.yml:352",
+        ".github/workflows/graphql-test.yml:397",
+        ".github/workflows/lock-release.yml:50",
+        ".github/workflows/lock-release.yml:80",
+        ".github/workflows/lock-release.yml:94"
+      ]
+    },
+    {
+      "key": "VITEST_FAIL_ON_CONSOLE",
+      "kind": "environment",
+      "declared_in": [
+        "packages/vitest-config/src/config.ts:6"
+      ],
+      "reads": [
+        "packages/vitest-config/src/config.ts:6",
+        "packages/vitest-config/src/config.ts:7",
+        "packages/vitest-config/src/setup.ts:9",
+        "packages/vitest-config/src/setup.ts:10"
+      ]
+    },
+    {
+      "key": "DEBUG_BROWSER_TESTS",
+      "kind": "environment",
+      "declared_in": [
+        "packages/react/vitest.config.browser.mts:53"
+      ],
+      "reads": [
+        "packages/react/vitest.config.browser.mts:53",
+        "packages/styled-react/vitest.config.browser.ts:35"
+      ]
+    },
+    {
+      "key": "SHOW_ALL",
+      "kind": "environment",
+      "declared_in": [
+        "packages/doc-gen/src/index.ts:112"
+      ],
+      "reads": [
+        "packages/doc-gen/src/index.ts:112"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment",
+      "declared_in": [
+        "packages/doc-gen/src/ts-utils.ts:240"
+      ],
+      "reads": [
+        "packages/doc-gen/src/ts-utils.ts:240"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment",
+      "declared_in": [
+        "packages/canvas/rolldown.config.ts:49"
+      ],
+      "reads": [
+        "packages/react/rolldown.config.ts:127",
+        "packages/canvas/rolldown.config.ts:49"
+      ]
+    },
+    {
+      "key": "API_URL",
+      "kind": "environment",
+      "declared_in": [
+        "packages/react/script/figma-connect-icons.ts:82"
+      ],
+      "reads": [
+        "packages/react/script/figma-connect-icons.ts:82"
+      ]
+    },
+    {
+      "key": "FILE_URL",
+      "kind": "environment",
+      "declared_in": [
+        "packages/react/script/figma-connect-icons.ts:83"
+      ],
+      "reads": [
+        "packages/react/script/figma-connect-icons.ts:83"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/deploy_production.yml:47",
+        ".github/workflows/report-workflow-failures.yml:166",
+        ".github/workflows/add_staff_label.yml:14",
+        ".github/workflows/check_for_changeset.yml:24",
+        ".github/workflows/integration-result.yml:21",
+        ".github/workflows/status-checks.yml:72"
+      ],
+      "reads": [
+        ".github/workflows/deploy_production.yml:47",
+        ".github/workflows/add_staff_label.yml:14",
+        ".github/workflows/check_for_changeset.yml:24",
+        ".github/workflows/integration-result.yml:21",
+        ".github/workflows/integration-result.yml:44",
+        ".github/workflows/integration-result.yml:75",
+        ".github/workflows/report-workflow-failures.yml:166",
+        ".github/workflows/status-checks.yml:72",
+        ".github/workflows/status-checks.yml:95",
+        ".github/workflows/status-checks.yml:138"
+      ]
+    },
+    {
+      "key": "PRIMER_APP_ID_SHARED",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:49",
+        ".github/workflows/lock-release.yml:28",
+        ".github/workflows/lock-release.yml:61"
+      ]
+    },
+    {
+      "key": "PRIMER_APP_PRIVATE_KEY_SHARED",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yml:50",
+        ".github/workflows/lock-release.yml:31",
+        ".github/workflows/lock-release.yml:64"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:50",
+        ".github/workflows/lock-release.yml:31",
+        ".github/workflows/lock-release.yml:64"
+      ]
+    },
+    {
+      "key": "APP_ID",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup.yml:19",
+        ".github/workflows/cleanup.yml:124",
+        ".github/workflows/lint-autofix.yml:58",
+        ".github/workflows/update-snapshots.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/cleanup.yml:19",
+        ".github/workflows/cleanup.yml:124",
+        ".github/workflows/lint-autofix.yml:58",
+        ".github/workflows/update-snapshots.yml:67"
+      ]
+    },
+    {
+      "key": "PRIVATE_KEY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup.yml:20",
+        ".github/workflows/cleanup.yml:125",
+        ".github/workflows/lint-autofix.yml:59",
+        ".github/workflows/update-snapshots.yml:68"
+      ],
+      "reads": [
+        ".github/workflows/cleanup.yml:20",
+        ".github/workflows/cleanup.yml:125",
+        ".github/workflows/lint-autofix.yml:59",
+        ".github/workflows/update-snapshots.yml:68"
+      ]
+    },
+    {
+      "key": "PRIMER_INTEGRATION_APP_PRIVATE_KEY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/status-checks.yml:35"
+      ],
+      "reads": [
+        ".github/workflows/status-checks.yml:35"
+      ]
+    },
+    {
+      "key": "DATADOG_API_KEY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release_tracking.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/release_tracking.yml:19"
+      ]
+    },
+    {
+      "key": "PAGERDUTY_API_KEY_SID",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release-schedule.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/release-schedule.yml:29"
+      ]
+    },
+    {
+      "key": "PAGERDUTY_TOKEN_SHARED",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/assign_release_conductor.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/assign_release_conductor.yml:26"
+      ]
+    },
+    {
+      "key": "PAGERDUTY_API_KEY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/actions/pagerduty/action.yml:47"
+      ],
+      "reads": [
+        ".github/actions/pagerduty/action.yml:47"
+      ]
+    },
+    {
+      "key": "GH_AW_AGENT_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/report-workflow-failures.yml:166",
+        ".github/workflows/issue-triage.lock.yml:2454"
+      ],
+      "reads": [
+        ".github/workflows/report-workflow-failures.yml:166",
+        ".github/workflows/issue-triage.lock.yml:2454"
+      ]
+    },
+    {
+      "key": "GH_AW_CI_TRIGGER_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:2348",
+        ".github/workflows/fix-flaky-tests.lock.yml:2354"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:2348",
+        ".github/workflows/fix-flaky-tests.lock.yml:2354"
+      ]
+    },
+    {
+      "key": "GH_AW_GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:241",
+        ".github/workflows/fix-flaky-tests.lock.yml:242",
+        ".github/workflows/issue-triage.lock.yml:253"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:241",
+        ".github/workflows/fix-flaky-tests.lock.yml:242",
+        ".github/workflows/issue-triage.lock.yml:253"
+      ]
+    },
+    {
+      "key": "GH_AW_GITHUB_MCP_SERVER_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:242",
+        ".github/workflows/fix-flaky-tests.lock.yml:243",
+        ".github/workflows/issue-triage.lock.yml:254"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:242",
+        ".github/workflows/fix-flaky-tests.lock.yml:243",
+        ".github/workflows/issue-triage.lock.yml:254"
+      ]
+    },
+    {
+      "key": "GH_AW_DEFAULT_OTLP_ENDPOINT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:78",
+        ".github/workflows/fix-flaky-tests.lock.yml:83",
+        ".github/workflows/issue-triage.lock.yml:74"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:78",
+        ".github/workflows/fix-flaky-tests.lock.yml:83",
+        ".github/workflows/issue-triage.lock.yml:74"
+      ]
+    },
+    {
+      "key": "GH_AW_DEFAULT_OTLP_HEADERS",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:83",
+        ".github/workflows/fix-flaky-tests.lock.yml:88",
+        ".github/workflows/issue-triage.lock.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:83",
+        ".github/workflows/fix-flaky-tests.lock.yml:88",
+        ".github/workflows/issue-triage.lock.yml:79"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_BROWSERS_PATH",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/fix-flaky-tests.md:22"
+      ],
+      "reads": [
+        ".github/workflows/fix-flaky-tests.md:22"
+      ]
+    },
+    {
+      "key": "BASE_REF",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/ci.yml:88"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:88",
+        ".github/workflows/ci.yml:89"
+      ]
+    },
+    {
+      "key": "DRY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release-schedule.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/release-schedule.yml:46"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/aat-reports.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/aat-reports.yml:44",
+        ".github/workflows/cleanup-feature-flags.lock.yml:595",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1480",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1860",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1893",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1896",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2306",
+        ".github/workflows/deploy_production.yml:42",
+        ".github/workflows/deploy_production.yml:44",
+        ".github/workflows/fix-flaky-tests.lock.yml:600",
+        ".github/workflows/fix-flaky-tests.lock.yml:1544",
+        ".github/workflows/fix-flaky-tests.lock.yml:1924",
+        ".github/workflows/fix-flaky-tests.lock.yml:1957",
+        ".github/workflows/fix-flaky-tests.lock.yml:1960",
+        ".github/workflows/fix-flaky-tests.lock.yml:2312",
+        ".github/workflows/integration-result.yml:39",
+        ".github/workflows/integration-result.yml:69",
+        ".github/workflows/integration-result.yml:70",
+        ".github/workflows/integration-result.yml:71",
+        ".github/workflows/issue-triage.lock.yml:638",
+        ".github/workflows/issue-triage.lock.yml:1627",
+        ".github/workflows/issue-triage.lock.yml:2006",
+        ".github/workflows/issue-triage.lock.yml:2039",
+        ".github/workflows/issue-triage.lock.yml:2042",
+        ".github/workflows/issue-triage.lock.yml:2431",
+        ".github/workflows/recommend-integration-tests.yml:25",
+        ".github/workflows/recommend-integration-tests.yml:27",
+        ".github/workflows/stress-tests.yml:25",
+        ".github/workflows/vrt-reports.yml:44",
+        ".github/workflows/vrt-reports.yml:51",
+        ".github/workflows/vrt.yml:59",
+        ".github/workflows/vrt.yml:66"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_PATH",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/check_for_changeset.yml:30"
+      ],
+      "reads": [
+        ".github/workflows/check_for_changeset.yml:30",
+        ".github/workflows/cleanup-feature-flags.lock.yml:875",
+        ".github/workflows/cleanup-feature-flags.lock.yml:877",
+        ".github/workflows/cleanup-feature-flags.lock.yml:936",
+        ".github/workflows/fix-flaky-tests.lock.yml:939",
+        ".github/workflows/fix-flaky-tests.lock.yml:941",
+        ".github/workflows/fix-flaky-tests.lock.yml:1000",
+        ".github/workflows/issue-triage.lock.yml:1006",
+        ".github/workflows/issue-triage.lock.yml:1008",
+        ".github/workflows/issue-triage.lock.yml:1084"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/check_for_changeset.yml:35"
+      ],
+      "reads": [
+        ".github/workflows/check_for_changeset.yml:35",
+        ".github/workflows/cleanup-feature-flags.lock.yml:937",
+        ".github/workflows/fix-flaky-tests.lock.yml:1001",
+        ".github/workflows/issue-triage.lock.yml:1085",
+        ".github/workflows/report-workflow-failures.yml:174",
+        ".github/workflows/report-workflow-failures.yml:180"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:142"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:142",
+        ".github/workflows/cleanup-feature-flags.lock.yml:153",
+        ".github/workflows/cleanup-feature-flags.lock.yml:239",
+        ".github/workflows/cleanup-feature-flags.lock.yml:261",
+        ".github/workflows/cleanup-feature-flags.lock.yml:295",
+        ".github/workflows/cleanup-feature-flags.lock.yml:429",
+        ".github/workflows/cleanup-feature-flags.lock.yml:444",
+        ".github/workflows/cleanup-feature-flags.lock.yml:481",
+        ".github/workflows/cleanup-feature-flags.lock.yml:592",
+        ".github/workflows/cleanup-feature-flags.lock.yml:593",
+        ".github/workflows/cleanup-feature-flags.lock.yml:594",
+        ".github/workflows/cleanup-feature-flags.lock.yml:597",
+        ".github/workflows/cleanup-feature-flags.lock.yml:599",
+        ".github/workflows/cleanup-feature-flags.lock.yml:611",
+        ".github/workflows/cleanup-feature-flags.lock.yml:613",
+        ".github/workflows/cleanup-feature-flags.lock.yml:631",
+        ".github/workflows/cleanup-feature-flags.lock.yml:649",
+        ".github/workflows/cleanup-feature-flags.lock.yml:655",
+        ".github/workflows/cleanup-feature-flags.lock.yml:673",
+        ".github/workflows/cleanup-feature-flags.lock.yml:678",
+        ".github/workflows/cleanup-feature-flags.lock.yml:682",
+        ".github/workflows/cleanup-feature-flags.lock.yml:684",
+        ".github/workflows/cleanup-feature-flags.lock.yml:687",
+        ".github/workflows/cleanup-feature-flags.lock.yml:874",
+        ".github/workflows/cleanup-feature-flags.lock.yml:876",
+        ".github/workflows/cleanup-feature-flags.lock.yml:891",
+        ".github/workflows/cleanup-feature-flags.lock.yml:902",
+        ".github/workflows/cleanup-feature-flags.lock.yml:903",
+        ".github/workflows/cleanup-feature-flags.lock.yml:907",
+        ".github/workflows/cleanup-feature-flags.lock.yml:913",
+        ".github/workflows/cleanup-feature-flags.lock.yml:916",
+        ".github/workflows/cleanup-feature-flags.lock.yml:941",
+        ".github/workflows/cleanup-feature-flags.lock.yml:989",
+        ".github/workflows/cleanup-feature-flags.lock.yml:990",
+        ".github/workflows/cleanup-feature-flags.lock.yml:994",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1016",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1039",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1040",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1076",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1083",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1103",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1104",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1105",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1142",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1164",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1168",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1177",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1213",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1269",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1312",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1322",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1703",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1884",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1902",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1908",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1934",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1941",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1951",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2007",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2008",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2032",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2039",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2040",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2050",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2051",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2150",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2290",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2326",
+        ".github/workflows/fix-flaky-tests.lock.yml:143",
+        ".github/workflows/fix-flaky-tests.lock.yml:154",
+        ".github/workflows/fix-flaky-tests.lock.yml:240",
+        ".github/workflows/fix-flaky-tests.lock.yml:262",
+        ".github/workflows/fix-flaky-tests.lock.yml:296",
+        ".github/workflows/fix-flaky-tests.lock.yml:430",
+        ".github/workflows/fix-flaky-tests.lock.yml:446",
+        ".github/workflows/fix-flaky-tests.lock.yml:484",
+        ".github/workflows/fix-flaky-tests.lock.yml:597",
+        ".github/workflows/fix-flaky-tests.lock.yml:598",
+        ".github/workflows/fix-flaky-tests.lock.yml:599",
+        ".github/workflows/fix-flaky-tests.lock.yml:602",
+        ".github/workflows/fix-flaky-tests.lock.yml:604",
+        ".github/workflows/fix-flaky-tests.lock.yml:616",
+        ".github/workflows/fix-flaky-tests.lock.yml:618",
+        ".github/workflows/fix-flaky-tests.lock.yml:647",
+        ".github/workflows/fix-flaky-tests.lock.yml:665",
+        ".github/workflows/fix-flaky-tests.lock.yml:671",
+        ".github/workflows/fix-flaky-tests.lock.yml:689",
+        ".github/workflows/fix-flaky-tests.lock.yml:694",
+        ".github/workflows/fix-flaky-tests.lock.yml:698",
+        ".github/workflows/fix-flaky-tests.lock.yml:700",
+        ".github/workflows/fix-flaky-tests.lock.yml:703",
+        ".github/workflows/fix-flaky-tests.lock.yml:938",
+        ".github/workflows/fix-flaky-tests.lock.yml:940",
+        ".github/workflows/fix-flaky-tests.lock.yml:955",
+        ".github/workflows/fix-flaky-tests.lock.yml:966",
+        ".github/workflows/fix-flaky-tests.lock.yml:967",
+        ".github/workflows/fix-flaky-tests.lock.yml:971",
+        ".github/workflows/fix-flaky-tests.lock.yml:977",
+        ".github/workflows/fix-flaky-tests.lock.yml:980",
+        ".github/workflows/fix-flaky-tests.lock.yml:1005",
+        ".github/workflows/fix-flaky-tests.lock.yml:1053",
+        ".github/workflows/fix-flaky-tests.lock.yml:1054",
+        ".github/workflows/fix-flaky-tests.lock.yml:1058",
+        ".github/workflows/fix-flaky-tests.lock.yml:1080",
+        ".github/workflows/fix-flaky-tests.lock.yml:1103",
+        ".github/workflows/fix-flaky-tests.lock.yml:1104",
+        ".github/workflows/fix-flaky-tests.lock.yml:1140",
+        ".github/workflows/fix-flaky-tests.lock.yml:1147",
+        ".github/workflows/fix-flaky-tests.lock.yml:1167",
+        ".github/workflows/fix-flaky-tests.lock.yml:1168",
+        ".github/workflows/fix-flaky-tests.lock.yml:1169",
+        ".github/workflows/fix-flaky-tests.lock.yml:1206",
+        ".github/workflows/fix-flaky-tests.lock.yml:1228",
+        ".github/workflows/fix-flaky-tests.lock.yml:1232",
+        ".github/workflows/fix-flaky-tests.lock.yml:1241",
+        ".github/workflows/fix-flaky-tests.lock.yml:1277",
+        ".github/workflows/fix-flaky-tests.lock.yml:1333",
+        ".github/workflows/fix-flaky-tests.lock.yml:1376",
+        ".github/workflows/fix-flaky-tests.lock.yml:1386",
+        ".github/workflows/fix-flaky-tests.lock.yml:1767",
+        ".github/workflows/fix-flaky-tests.lock.yml:1948",
+        ".github/workflows/fix-flaky-tests.lock.yml:1966",
+        ".github/workflows/fix-flaky-tests.lock.yml:1972",
+        ".github/workflows/fix-flaky-tests.lock.yml:1998",
+        ".github/workflows/fix-flaky-tests.lock.yml:2005",
+        ".github/workflows/fix-flaky-tests.lock.yml:2015",
+        ".github/workflows/fix-flaky-tests.lock.yml:2071",
+        ".github/workflows/fix-flaky-tests.lock.yml:2072",
+        ".github/workflows/fix-flaky-tests.lock.yml:2096",
+        ".github/workflows/fix-flaky-tests.lock.yml:2103",
+        ".github/workflows/fix-flaky-tests.lock.yml:2104",
+        ".github/workflows/fix-flaky-tests.lock.yml:2114",
+        ".github/workflows/fix-flaky-tests.lock.yml:2115",
+        ".github/workflows/fix-flaky-tests.lock.yml:2214",
+        ".github/workflows/fix-flaky-tests.lock.yml:2296",
+        ".github/workflows/fix-flaky-tests.lock.yml:2332",
+        ".github/workflows/issue-triage.lock.yml:139",
+        ".github/workflows/issue-triage.lock.yml:150",
+        ".github/workflows/issue-triage.lock.yml:251",
+        ".github/workflows/issue-triage.lock.yml:273",
+        ".github/workflows/issue-triage.lock.yml:321",
+        ".github/workflows/issue-triage.lock.yml:463",
+        ".github/workflows/issue-triage.lock.yml:478",
+        ".github/workflows/issue-triage.lock.yml:515",
+        ".github/workflows/issue-triage.lock.yml:635",
+        ".github/workflows/issue-triage.lock.yml:636",
+        ".github/workflows/issue-triage.lock.yml:637",
+        ".github/workflows/issue-triage.lock.yml:640",
+        ".github/workflows/issue-triage.lock.yml:642",
+        ".github/workflows/issue-triage.lock.yml:654",
+        ".github/workflows/issue-triage.lock.yml:656",
+        ".github/workflows/issue-triage.lock.yml:669",
+        ".github/workflows/issue-triage.lock.yml:687",
+        ".github/workflows/issue-triage.lock.yml:693",
+        ".github/workflows/issue-triage.lock.yml:711",
+        ".github/workflows/issue-triage.lock.yml:716",
+        ".github/workflows/issue-triage.lock.yml:720",
+        ".github/workflows/issue-triage.lock.yml:722",
+        ".github/workflows/issue-triage.lock.yml:725",
+        ".github/workflows/issue-triage.lock.yml:1005",
+        ".github/workflows/issue-triage.lock.yml:1007",
+        ".github/workflows/issue-triage.lock.yml:1022",
+        ".github/workflows/issue-triage.lock.yml:1033",
+        ".github/workflows/issue-triage.lock.yml:1034",
+        ".github/workflows/issue-triage.lock.yml:1038",
+        ".github/workflows/issue-triage.lock.yml:1061",
+        ".github/workflows/issue-triage.lock.yml:1064",
+        ".github/workflows/issue-triage.lock.yml:1089",
+        ".github/workflows/issue-triage.lock.yml:1137",
+        ".github/workflows/issue-triage.lock.yml:1138",
+        ".github/workflows/issue-triage.lock.yml:1142",
+        ".github/workflows/issue-triage.lock.yml:1180",
+        ".github/workflows/issue-triage.lock.yml:1181",
+        ".github/workflows/issue-triage.lock.yml:1217",
+        ".github/workflows/issue-triage.lock.yml:1224",
+        ".github/workflows/issue-triage.lock.yml:1244",
+        ".github/workflows/issue-triage.lock.yml:1245",
+        ".github/workflows/issue-triage.lock.yml:1246",
+        ".github/workflows/issue-triage.lock.yml:1313",
+        ".github/workflows/issue-triage.lock.yml:1317",
+        ".github/workflows/issue-triage.lock.yml:1326",
+        ".github/workflows/issue-triage.lock.yml:1362",
+        ".github/workflows/issue-triage.lock.yml:1418",
+        ".github/workflows/issue-triage.lock.yml:1461",
+        ".github/workflows/issue-triage.lock.yml:1471",
+        ".github/workflows/issue-triage.lock.yml:1850",
+        ".github/workflows/issue-triage.lock.yml:2030",
+        ".github/workflows/issue-triage.lock.yml:2048",
+        ".github/workflows/issue-triage.lock.yml:2054",
+        ".github/workflows/issue-triage.lock.yml:2080",
+        ".github/workflows/issue-triage.lock.yml:2087",
+        ".github/workflows/issue-triage.lock.yml:2097",
+        ".github/workflows/issue-triage.lock.yml:2153",
+        ".github/workflows/issue-triage.lock.yml:2154",
+        ".github/workflows/issue-triage.lock.yml:2178",
+        ".github/workflows/issue-triage.lock.yml:2185",
+        ".github/workflows/issue-triage.lock.yml:2186",
+        ".github/workflows/issue-triage.lock.yml:2196",
+        ".github/workflows/issue-triage.lock.yml:2197",
+        ".github/workflows/issue-triage.lock.yml:2296",
+        ".github/workflows/issue-triage.lock.yml:2415"
+      ]
+    },
+    {
+      "key": "RUNNER_TOOL_CACHE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:588"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:588",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1086",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1105",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2043",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2051",
+        ".github/workflows/fix-flaky-tests.lock.yml:593",
+        ".github/workflows/fix-flaky-tests.lock.yml:1150",
+        ".github/workflows/fix-flaky-tests.lock.yml:1169",
+        ".github/workflows/fix-flaky-tests.lock.yml:2107",
+        ".github/workflows/fix-flaky-tests.lock.yml:2115",
+        ".github/workflows/issue-triage.lock.yml:631",
+        ".github/workflows/issue-triage.lock.yml:1227",
+        ".github/workflows/issue-triage.lock.yml:1246",
+        ".github/workflows/issue-triage.lock.yml:2189",
+        ".github/workflows/issue-triage.lock.yml:2197"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:589"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:589",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2335",
+        ".github/workflows/fix-flaky-tests.lock.yml:594",
+        ".github/workflows/fix-flaky-tests.lock.yml:2341",
+        ".github/workflows/issue-triage.lock.yml:632",
+        ".github/workflows/issue-triage.lock.yml:2441"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:608"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:608",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1095",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1875",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1996",
+        ".github/workflows/fix-flaky-tests.lock.yml:613",
+        ".github/workflows/fix-flaky-tests.lock.yml:1159",
+        ".github/workflows/fix-flaky-tests.lock.yml:1939",
+        ".github/workflows/fix-flaky-tests.lock.yml:2060",
+        ".github/workflows/issue-triage.lock.yml:651",
+        ".github/workflows/issue-triage.lock.yml:1236",
+        ".github/workflows/issue-triage.lock.yml:2021",
+        ".github/workflows/issue-triage.lock.yml:2142"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ATTEMPT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:608"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:608",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1095",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1875",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1996",
+        ".github/workflows/fix-flaky-tests.lock.yml:613",
+        ".github/workflows/fix-flaky-tests.lock.yml:1159",
+        ".github/workflows/fix-flaky-tests.lock.yml:1939",
+        ".github/workflows/fix-flaky-tests.lock.yml:2060",
+        ".github/workflows/issue-triage.lock.yml:651",
+        ".github/workflows/issue-triage.lock.yml:1236",
+        ".github/workflows/issue-triage.lock.yml:2021",
+        ".github/workflows/issue-triage.lock.yml:2142"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:891"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:891",
+        ".github/workflows/cleanup-feature-flags.lock.yml:903",
+        ".github/workflows/cleanup-feature-flags.lock.yml:913",
+        ".github/workflows/cleanup-feature-flags.lock.yml:914",
+        ".github/workflows/cleanup-feature-flags.lock.yml:940",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1104",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1105",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1904",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2050",
+        ".github/workflows/fix-flaky-tests.lock.yml:955",
+        ".github/workflows/fix-flaky-tests.lock.yml:967",
+        ".github/workflows/fix-flaky-tests.lock.yml:977",
+        ".github/workflows/fix-flaky-tests.lock.yml:978",
+        ".github/workflows/fix-flaky-tests.lock.yml:1004",
+        ".github/workflows/fix-flaky-tests.lock.yml:1168",
+        ".github/workflows/fix-flaky-tests.lock.yml:1169",
+        ".github/workflows/fix-flaky-tests.lock.yml:1968",
+        ".github/workflows/fix-flaky-tests.lock.yml:2114",
+        ".github/workflows/issue-triage.lock.yml:1022",
+        ".github/workflows/issue-triage.lock.yml:1034",
+        ".github/workflows/issue-triage.lock.yml:1061",
+        ".github/workflows/issue-triage.lock.yml:1062",
+        ".github/workflows/issue-triage.lock.yml:1088",
+        ".github/workflows/issue-triage.lock.yml:1245",
+        ".github/workflows/issue-triage.lock.yml:1246",
+        ".github/workflows/issue-triage.lock.yml:2050",
+        ".github/workflows/issue-triage.lock.yml:2196"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:935"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:935",
+        ".github/workflows/fix-flaky-tests.lock.yml:999",
+        ".github/workflows/issue-triage.lock.yml:1083"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:938"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:938",
+        ".github/workflows/fix-flaky-tests.lock.yml:1002",
+        ".github/workflows/issue-triage.lock.yml:1086"
+      ]
+    },
+    {
+      "key": "GITHUB_AW_OTEL_TRACE_ID",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:965"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:965",
+        ".github/workflows/fix-flaky-tests.lock.yml:1029",
+        ".github/workflows/issue-triage.lock.yml:1113"
+      ]
+    },
+    {
+      "key": "GITHUB_AW_OTEL_PARENT_SPAN_ID",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:966"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:966",
+        ".github/workflows/fix-flaky-tests.lock.yml:1030",
+        ".github/workflows/issue-triage.lock.yml:1114"
+      ]
+    },
+    {
+      "key": "RUNNER_ENVIRONMENT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:1312"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:1312",
+        ".github/workflows/fix-flaky-tests.lock.yml:1376",
+        ".github/workflows/issue-triage.lock.yml:1461"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:1504"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:1504",
+        ".github/workflows/fix-flaky-tests.lock.yml:1568",
+        ".github/workflows/issue-triage.lock.yml:1651",
+        ".github/workflows/migration-status.yml:19",
+        ".github/workflows/migration-status.yml:34",
+        ".github/workflows/status-checks.yml:26"
+      ]
+    },
+    {
+      "key": "GITHUB_SERVER_URL",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:2333"
+      ],
+      "reads": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:2333",
+        ".github/workflows/fix-flaky-tests.lock.yml:2339",
+        ".github/workflows/issue-triage.lock.yml:1046",
+        ".github/workflows/issue-triage.lock.yml:2439"
+      ]
+    },
+    {
+      "key": "GITHUB_MCP_SERVER_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/issue-triage.lock.yml:1047"
+      ],
+      "reads": [
+        ".github/workflows/issue-triage.lock.yml:1047"
+      ]
+    },
+    {
+      "key": "GITHUB_MCP_GUARD_MIN_INTEGRITY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/issue-triage.lock.yml:1053"
+      ],
+      "reads": [
+        ".github/workflows/issue-triage.lock.yml:1053"
+      ]
+    },
+    {
+      "key": "GITHUB_MCP_GUARD_REPOS",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/issue-triage.lock.yml:1054"
+      ],
+      "reads": [
+        ".github/workflows/issue-triage.lock.yml:1054"
+      ]
     }
   ],
   "gaps": [
