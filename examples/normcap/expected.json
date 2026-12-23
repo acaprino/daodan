@@ -19,6 +19,26 @@
     {
       "path": "pyproject.toml",
       "language": "TOML"
+    },
+    {
+      "path": "bundle/build.py",
+      "language": "Python"
+    },
+    {
+      "path": "tests/integration/test_normcap.py",
+      "language": "Python"
+    },
+    {
+      "path": "uv.lock",
+      "language": "TOML"
+    },
+    {
+      "path": "mkdocs.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
     }
   ],
   "excluded": [
@@ -43,7 +63,10 @@
       "depends_on": [],
       "config": {
         "entry_files": [
-          "normcap/__main__.py"
+          "normcap/__main__.py",
+          "normcap/app.py",
+          "bundle/build.py",
+          "bundle/l10n.py"
         ]
       }
     }
@@ -54,6 +77,16 @@
       "version": ">=3.11",
       "declared_in": "pyproject.toml",
       "tool": "Python"
+    },
+    {
+      "version": "3.13",
+      "declared_in": ".github/actions/setup-python-uv/action.yaml",
+      "tool": "Python"
+    },
+    {
+      "version": "0.11.27",
+      "declared_in": ".github/actions/setup-python-uv/action.yaml",
+      "tool": "uv"
     }
   ],
   "dependencies": [
@@ -88,23 +121,389 @@
       "resolved": "3.1.1",
       "scope": "runtime",
       "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "normcap",
+      "name": "hatchling",
+      "declared": "*",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml#build-system.requires"
+    },
+    {
+      "unit": "normcap",
+      "name": "babel",
+      "declared": "*",
+      "resolved": "2.18.0",
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.build"
+    },
+    {
+      "unit": "normcap",
+      "name": "babel",
+      "declared": ">=2.12.1",
+      "resolved": "2.18.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "briefcase",
+      "declared": "==0.4.4",
+      "resolved": "0.4.4",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "coverage",
+      "declared": ">=6.5",
+      "resolved": "7.16.2",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "coveralls",
+      "declared": ">=3.3.1",
+      "resolved": "4.1.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "mdformat-gfm",
+      "declared": ">=0.3.6",
+      "resolved": "1.0.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "mdformat-simple-breaks",
+      "declared": ">=0.0.1",
+      "resolved": "0.1.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "mdformat-mkdocs",
+      "declared": ">=2.0.1",
+      "resolved": "5.3.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "mdformat-frontmatter",
+      "declared": ">=2.0.1",
+      "resolved": "2.1.2",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "zensical",
+      "declared": "==0.0.71",
+      "resolved": "0.0.71",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "prek",
+      "declared": ">=0.1.6",
+      "resolved": "0.5.5",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "pydeps",
+      "declared": ">=1.11.0",
+      "resolved": "3.0.9",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "pytest-cov",
+      "declared": ">=4.0.0",
+      "resolved": "7.1.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "pytest-instafail",
+      "declared": ">=0.5.0",
+      "resolved": "0.5.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "pytest-qt",
+      "declared": ">=4.2.0",
+      "resolved": "4.5.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "pytest-xvfb",
+      "declared": ">=3.0.0",
+      "resolved": "3.1.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "pytest",
+      "declared": ">=7.2.1",
+      "resolved": "9.1.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "retry2",
+      "declared": ">=0.9.5",
+      "resolved": "0.9.5",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "rope",
+      "declared": ">=1.7.0",
+      "resolved": "1.15.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "ruff",
+      "declared": ">=0.0.239",
+      "resolved": "0.17.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "tbump",
+      "declared": ">=6.9.0",
+      "resolved": "6.11.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "types-retry",
+      "declared": ">=0.9.9.4",
+      "resolved": "0.9.9.20260408",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "typing-extensions",
+      "declared": ">=4.4.0",
+      "resolved": "4.16.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "poethepoet",
+      "declared": ">=0.29.0",
+      "resolved": "0.49.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "ty",
+      "declared": ">=0.0.58",
+      "resolved": "0.0.89",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "zizmor",
+      "declared": ">=1.31.1",
+      "resolved": "1.31.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "normcap",
+      "name": "radon",
+      "declared": ">=5.1.0",
+      "resolved": "6.0.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.analysis"
+    },
+    {
+      "unit": "normcap",
+      "name": "viztracer",
+      "declared": ">=0.15.3",
+      "resolved": "1.1.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.analysis"
+    },
+    {
+      "unit": "normcap",
+      "name": "vulture",
+      "declared": ">=2.4",
+      "resolved": "2.16",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.analysis"
     }
   ],
   "frameworks": [
     {
       "name": "PySide6",
       "unit": "normcap",
-      "evidence": "pyproject.toml#L34"
+      "evidence": "normcap/gui/window.py#L144"
+    },
+    {
+      "name": "Briefcase",
+      "unit": "normcap",
+      "evidence": "pyproject.toml#L244"
+    },
+    {
+      "name": "Zensical",
+      "unit": "normcap",
+      "evidence": "pyproject.toml#L106"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "Tesseract OCR",
+      "kind": "local process",
+      "evidence": "normcap/detection/ocr/tesseract.py#L66"
+    },
+    {
+      "name": "System clipboard",
+      "kind": "desktop API",
+      "evidence": "normcap/clipboard/handlers/windll.py#L183"
+    },
+    {
+      "name": "XDG desktop portal",
+      "kind": "D-Bus",
+      "evidence": "normcap/screenshot/handlers/dbus_portal.py#L97"
+    },
+    {
+      "name": "Linux screenshot programs",
+      "kind": "local process",
+      "evidence": "normcap/screenshot/handlers/gnome_screenshot.py#L50"
+    },
+    {
+      "name": "Desktop notification area",
+      "kind": "desktop API",
+      "evidence": "normcap/notification/handlers/notify_send.py#L64"
+    },
+    {
+      "name": "Wayland window managers",
+      "kind": "D-Bus",
+      "evidence": "normcap/positioning/handlers/window_calls.py#L78"
+    },
+    {
+      "name": "macOS privacy control",
+      "kind": "desktop API",
+      "evidence": "normcap/screenshot/permissions.py#L41"
+    },
+    {
+      "name": "Default desktop programs",
+      "kind": "desktop API",
+      "evidence": "normcap/gui/notification_utils.py#L42"
+    },
+    {
+      "name": "GitHub",
+      "kind": "HTTPS",
+      "evidence": "normcap/gui/downloader.py#L47"
+    },
+    {
+      "name": "PyPI",
+      "kind": "HTTPS",
+      "evidence": "normcap/gui/downloader.py#L47"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "CI",
+      "evidence": ".github/workflows/cicd.yaml#L24"
+    },
+    {
+      "name": "GitHub CodeQL",
+      "kind": "CI action",
+      "evidence": ".github/workflows/cicd.yaml#L289"
+    },
+    {
+      "name": "Github Pages",
+      "kind": "static hosting",
+      "evidence": ".github/workflows/cicd.yaml#L393"
+    },
+    {
+      "name": "Coveralls",
+      "kind": "CI action",
+      "evidence": ".github/workflows/cicd.yaml#L117"
+    },
+    {
+      "name": "Flathub",
+      "kind": "HTTPS",
+      "evidence": ".github/workflows/cicd.yaml#L161"
+    },
+    {
+      "name": "NormCap FTPS server",
+      "kind": "FTPS",
+      "evidence": ".github/workflows/cicd.yaml#L331"
+    },
+    {
+      "name": "picnico.de build mirror",
+      "kind": "HTTPS",
+      "evidence": "bundle/platforms/utils.py#L222"
+    },
+    {
+      "name": "Overbyte OpenSSL downloads",
+      "kind": "HTTPS",
+      "evidence": "bundle/platforms/windows_briefcase.py#L28"
+    },
+    {
+      "name": "Homebrew",
+      "kind": "package manager",
+      "evidence": "bundle/platforms/macos_briefcase.py#L92"
+    },
+    {
+      "name": "UB Mannheim Tesseract downloads",
+      "kind": "HTTPS",
+      "evidence": ".github/workflows/cicd.yaml#L91"
+    },
+    {
+      "name": "Weblate",
+      "kind": "translation platform",
+      "evidence": "normcap/resources/locales/it_IT/LC_MESSAGES/messages.po#L19"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The project declares native desktop tooling. Capturing a real desktop also requires a usable GUI session and permissions."
   },
   "traps": [
-    "The pinned pyproject requires Python 3.11 or newer. The README's prebuilt/PyPI instructions are separate.",
-    "Successful barcode detection short-circuits OCR.",
-    "CLI mode prints recognition results after graphical selection."
+    "pyproject.toml requires Python 3.11 or newer (line 11). README.md:70 still says 3.10 or newer for the Python package.",
+    "Successful barcode detection short-circuits OCR (normcap/detection/detector.py:30).",
+    "CLI mode prints recognition results after graphical selection: it still needs a desktop session.",
+    "The option --update looks for a new version only when the last check is less than seven days old (normcap/gui/application.py:281). With the default date of a new installation (normcap/gui/settings.py:140) the check never starts.",
+    "hatch_build.py defines a build hook, but pyproject.toml has no hooks table that loads it. The translations are compiled by bundle/l10n.py.",
+    "The Python package uses the Tesseract of the system and has no language manager. Only the native packages and the Flatpak have their own language files (normcap/app.py:34, normcap/gui/window.py:229).",
+    "mkdocs.yml is read by Zensical: MkDocs is not a dependency.",
+    "WindowsBriefcase and WindowsBriefcaseZip run in the same job, while Linux and macOS build one package each (bundle/build.py:21).",
+    "poe cicd-check starts with the task format, which rewrites files and compiles the translations.",
+    "A click on a Qt notification (Windows, macOS, or the fallback on Linux) does not open the result: normcap/notification/handlers/qt.py:66 calls the action with one argument, while _handle_action_activate (normcap/gui/application.py:191) needs a name and a list. The tests use a callback of one argument (tests/test_notification/test_handlers/test_qt.py:60).",
+    "The next notification method is tried only when one raises an exception. The handlers of the portal and of notify-send return False after an error, but normcap/notification/main.py:72 ignores the value and records the message as sent.",
+    "The input refToBuild of a manual start is used only by the checkout of the job test (.github/workflows/cicd.yaml:44) and by the Flatpak build (line 171). The other jobs build the branch on which the workflow starts.",
+    "Downloads go on without checking the certificate when the system gives no certificate authority (normcap/gui/downloader.py:41)."
   ]
 }

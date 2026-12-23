@@ -7,15 +7,16 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 132 di 238** · in corso 31 · da iniziare 75 · aggiornato il 23/12/2026 alle 10:50, ora italiana
+**Chiusi 133 di 238** · in corso 30 · da iniziare 75 · aggiornato il 23/12/2026 alle 10:50, ora italiana
 
 ## Chiusi
 
-In tutto 41381 voci aggiunte, 11901 corrette e 3193 rimosse. Una voce sostituita con una più precisa conta
+In tutto 41745 voci aggiunte, 11938 corrette e 3203 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [normcap](../../examples/normcap/) | 364 | 37 | 10 | 4 → 31 | 15 → 86 | 5 → 10 | 4 → 17 | 23/12 10:50 |
 | [jhipster-sample](../../examples/jhipster-sample/) | 220 | 48 | 18 | 51 → 67 | 71 → 83 | 0 → 0 | 46 → 43 | 23/12 10:50 |
 | [gotify](../../examples/gotify/) | 194 | 92 | 22 | 23 → 40 | 41 → 48 | 1 → 3 | 23 → 17 | 23/12 10:50 |
 | [lively](../../examples/lively/) | 339 | 134 | 13 | 8 → 53 | 16 → 49 | 0 → 0 | 19 → 28 | 23/12 10:49 |
@@ -151,7 +152,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[apache-answer](../../examples/apache-answer/), [bank-of-anthos](../../examples/bank-of-anthos/), [beekeeper-studio](../../examples/beekeeper-studio/), [betterdiscord-installer](../../examples/betterdiscord-installer/), [bluesky-social-app](../../examples/bluesky-social-app/), [bruno](../../examples/bruno/), [btop](../../examples/btop/), [echo](../../examples/echo/), [elia](../../examples/elia/), [elk](../../examples/elk/), [gpg-tui](../../examples/gpg-tui/), [ilspy](../../examples/ilspy/), [indicatif](../../examples/indicatif/), [ionic-conference](../../examples/ionic-conference/), [javapoet](../../examples/javapoet/), [lipgloss-lib](../../examples/lipgloss-lib/), [normcap](../../examples/normcap/), [nx-examples](../../examples/nx-examples/), [petclinic-microservices](../../examples/petclinic-microservices/), [qbitwebui](../../examples/qbitwebui/), [rn-template-obytes](../../examples/rn-template-obytes/), [semver](../../examples/semver/), [spotify-player](../../examples/spotify-player/), [streamlit-llm-examples](../../examples/streamlit-llm-examples/), [tilt-example-microservices](../../examples/tilt-example-microservices/), [tiny-rdm](../../examples/tiny-rdm/), [vaadin-crm](../../examples/vaadin-crm/), [vaultwarden](../../examples/vaultwarden/), [wallabag](../../examples/wallabag/), [whisper-webui](../../examples/whisper-webui/), [zls](../../examples/zls/)
+[apache-answer](../../examples/apache-answer/), [bank-of-anthos](../../examples/bank-of-anthos/), [beekeeper-studio](../../examples/beekeeper-studio/), [betterdiscord-installer](../../examples/betterdiscord-installer/), [bluesky-social-app](../../examples/bluesky-social-app/), [bruno](../../examples/bruno/), [btop](../../examples/btop/), [echo](../../examples/echo/), [elia](../../examples/elia/), [elk](../../examples/elk/), [gpg-tui](../../examples/gpg-tui/), [ilspy](../../examples/ilspy/), [indicatif](../../examples/indicatif/), [ionic-conference](../../examples/ionic-conference/), [javapoet](../../examples/javapoet/), [lipgloss-lib](../../examples/lipgloss-lib/), [nx-examples](../../examples/nx-examples/), [petclinic-microservices](../../examples/petclinic-microservices/), [qbitwebui](../../examples/qbitwebui/), [rn-template-obytes](../../examples/rn-template-obytes/), [semver](../../examples/semver/), [spotify-player](../../examples/spotify-player/), [streamlit-llm-examples](../../examples/streamlit-llm-examples/), [tilt-example-microservices](../../examples/tilt-example-microservices/), [tiny-rdm](../../examples/tiny-rdm/), [vaadin-crm](../../examples/vaadin-crm/), [vaultwarden](../../examples/vaultwarden/), [wallabag](../../examples/wallabag/), [whisper-webui](../../examples/whisper-webui/), [zls](../../examples/zls/)
 
 ## Da iniziare
 
