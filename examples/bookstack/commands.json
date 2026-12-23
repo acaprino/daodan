@@ -7444,13 +7444,13 @@
         "documented_in": "dev/docs/development.md:87"
       },
       "needed_for": [
-        "starts of bookstackapp/bookstack",
         "Sign-in with e-mail and password",
         "Page creation",
         "Settings change",
         "User invitation"
       ],
-      "what": "The e-mail and password form, with the administrator that the first migration creates."
+      "what": "The e-mail and password form, with the administrator that the first migration creates.",
+      "note": "Command context · starts of bookstackapp/bookstack."
     },
     {
       "interface": "Website",
@@ -7465,9 +7465,10 @@
         "at": "app/Console/Commands/CreateAdminCommand.php:74"
       },
       "needed_for": [
-        "starts of bookstackapp/bookstack"
+        "Sign-in with e-mail and password"
       ],
-      "what": "The e-mail and password form, with an administrator made by bookstack:create-admin, whose options give the e-mail and the password."
+      "what": "The e-mail and password form, with an administrator made by bookstack:create-admin, whose options give the e-mail and the password.",
+      "note": "Command context · starts of bookstackapp/bookstack."
     },
     {
       "interface": "Website",
@@ -7482,9 +7483,10 @@
         "at": "database/seeders/DummyContentSeeder.php:29"
       },
       "needed_for": [
-        "tests of bookstackapp/bookstack"
+        "Sign-in with e-mail and password"
       ],
-      "what": "The editor and the viewer of the sample data, with generated e-mails; the tests act as them without the form."
+      "what": "The editor and the viewer of the sample data, with generated e-mails; the tests act as them without the form.",
+      "note": "Command context · tests of bookstackapp/bookstack."
     },
     {
       "interface": "Website",
@@ -7818,11 +7820,11 @@
         "at": "database/seeders/DummyContentSeeder.php:73"
       },
       "needed_for": [
-        "tests of bookstackapp/bookstack",
         "Page creation through the API",
         "Search through the API"
       ],
-      "what": "The id and secret of an API token in the Authorization header, with the token of the sample data's editor."
+      "what": "The id and secret of an API token in the Authorization header, with the token of the sample data's editor.",
+      "note": "Command context · tests of bookstackapp/bookstack."
     },
     {
       "interface": "REST API",

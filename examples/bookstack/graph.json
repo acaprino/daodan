@@ -414,7 +414,8 @@
     ".env.example.complete:163"
    ],
    "used_by": [
-    "app/App/Providers/EventServiceProvider.php:22"
+    "app/App/Providers/EventServiceProvider.php:22",
+    "app/Access/SocialAuthService.php:35"
    ]
   },
   {
@@ -426,7 +427,8 @@
     ".env.example.complete:196"
    ],
    "used_by": [
-    "app/App/Providers/EventServiceProvider.php:23"
+    "app/App/Providers/EventServiceProvider.php:23",
+    "app/Access/SocialAuthService.php:35"
    ]
   },
   {
@@ -438,7 +440,8 @@
     ".env.example.complete:184"
    ],
    "used_by": [
-    "app/App/Providers/EventServiceProvider.php:24"
+    "app/App/Providers/EventServiceProvider.php:24",
+    "app/Access/SocialAuthService.php:35"
    ]
   },
   {
@@ -450,7 +453,8 @@
     ".env.example.complete:207"
    ],
    "used_by": [
-    "app/App/Providers/EventServiceProvider.php:25"
+    "app/App/Providers/EventServiceProvider.php:25",
+    "app/Access/SocialAuthService.php:35"
    ]
   },
   {
@@ -462,7 +466,8 @@
     ".env.example.complete:169"
    ],
    "used_by": [
-    "app/App/Providers/EventServiceProvider.php:26"
+    "app/App/Providers/EventServiceProvider.php:26",
+    "app/Access/SocialAuthService.php:35"
    ]
   },
   {
