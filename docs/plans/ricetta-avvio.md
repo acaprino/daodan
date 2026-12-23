@@ -2,7 +2,7 @@
 
 [Decisione](../adr/2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) · [Come funziona il modulo](../specs/module-preparation-and-start.md#the-start-recipe) · [Roadmap](../roadmap.md)
 
-**Stato al 23 dicembre 2026 · Approvato dal proprietario. La PR 1A è scritta, la prima misura è da fare.**
+**Stato al 23 dicembre 2026 · Approvato dal proprietario. La PR 1A e la prima misura sono fatte. Il passo dopo è da scegliere.**
 
 Prima di ogni avvio Daodan costruisce una ricetta: che cosa parte, che cosa serve, da dove viene ogni informazione e
 che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi confronta la previsione con l'esito.
@@ -10,8 +10,8 @@ che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi con
 | Passo | Che cosa cambia per la persona | Dipende da | Stato |
 |---|---|---|---|
 | PR 1A · Osservazione | Nulla. Daodan registra previsione ed esito | Approvazione di questo piano | Fatta |
-| Prima misura | Si sa quali avvii falliscono per una causa già nota | PR 1A e una corsa richiesta dal proprietario | Da fare |
-| PR 1B · Integrazione | Nulla. L'esecutore usa la ricetta | Prima misura | Da confermare dopo la misura |
+| Prima misura | Si sa quali avvii falliscono per una causa già nota | PR 1A e una corsa richiesta dal proprietario | Fatta |
+| PR 1B · Integrazione | Nulla. L'esecutore usa la ricetta | Prima misura | Da confermare |
 | Fase 2 · App | Vede e fornisce ciò che manca, prima di partire | PR 1B | Da confermare |
 | Fase 3 · Dockerfile e Compose | Più variabili trovate da sole | Fase 2 | Da confermare |
 | Fase 4 · Kubernetes | Avvii dai manifesti, dove il legame è dimostrato | Fase 2 | Da confermare |
@@ -65,6 +65,10 @@ sguardo, non una stima su tutti i progetti.
 4. **Da verificare e sempre avviato.** Il controllo è forse superfluo: si decide se toglierlo.
 
 Se nessun caso indica altro, si procede con la PR 1B. Le cause esterne, come un servizio remoto fermo, non contano.
+
+**Esito del 23 dicembre 2026.** Su 19 avvii in sei progetti, 4 sono partiti e 15 no. I 2 «pronti» sono partiti. Vale il
+caso 3: la porta dell'immagine ferma 5 avvii, tutti di Bank of Anthos, e indica Kubernetes come fonte. Le letture una per
+una e i limiti sono nel [risultato](../../benchmarks/start-recipe/README.md#result).
 
 ## PR 1B · Integrazione
 

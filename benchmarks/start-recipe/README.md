@@ -63,8 +63,48 @@ External causes, such as a remote service that is down, do not count. If no case
 
 ## Result
 
-None yet. The first measure proposed is the base group of the five-project pilot, one repetition, and Bank of Anthos. It
-runs on Modal and starts only when the owner asks for it.
+### 23 December 2026, Daodan `0f22be9b`
+
+Base group of the five-project pilot and Bank of Anthos, one repetition, six machines, 22 minutes. Nothing was
+interrupted, refused by the plan or taken from a kept result.
+
+```
+uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <folder> --groups base-1 \
+  --only normcap,healthchecks,paperless-ngx,alacritty,lldap,bank-of-anthos
+```
+
+| | Started | Failed | Inconclusive |
+| --- | --- | --- | --- |
+| `ready` | 2 (2 projects) | 0 | 0 |
+| `to_verify` | 2 (2 projects) | 15 (2 projects) | 0 |
+| `incomplete` | 0 | 0 | 0 |
+
+`to_verify` holds 17 of the 19 starts. The 15 failures belong to Bank of Anthos (11) and lldap (4). Read one by one
+against the output and the reference of each case in `examples/`:
+
+| Cause | Starts | Which |
+| --- | --- | --- |
+| The port is only in the Kubernetes manifests | 3 | `frontend`, `contacts`, `userservice` |
+| `VERSION` is missing, the first variable the program checks | 3 | `balancereader`, `ledgerwriter`, `ledgermonolith` |
+| The database password is missing | 2 | `accounts-db`, `ledger-db` |
+| It serves nothing: a test suite and a traffic generator | 2 | `ui-tests`, `loadgenerator` |
+| The command lacks its arguments | 3 | lldap `server`, `set-password`, `migration-tool` |
+| The project's `pom.xml` names a class that does not exist | 1 | `transactionhistory` |
+| The proxy of the run refused a download of the image build | 1 | lldap's `Dockerfile` |
+
+**The rule.** Cases 1 and 2 do not appear. Case 3 does: `image_port` stopped 5 starts and is the only reason that
+stopped any. It names the Kubernetes manifests as the source to look at. All 5 are in one project, and 2 of them serve
+nothing, so the measure does not say how common the case is.
+
+**What the tables do not say.**
+
+- The recipe foresaw none of the missing variables: no Bank of Anthos start lists one, so none is `incomplete`.
+- The port of the images in the manifests is already read for the map (`profile_flows.deployment`), and no start uses it.
+- Both profile sources lost every ConfigMap of the project (`source_unavailable`). The secret check withholds the whole
+  answer when one value is a connection address with a password: the match runs past the end of the value and into the
+  JSON around it. An invented ConfigMap with one such address reproduces it.
+- The three lldap commands count as «external cause» for the refused download of another start of the same run. They
+  stopped for their arguments.
 
 ## Limits
 
