@@ -1956,9 +1956,9 @@
           "from": "Component gallery",
           "to": "Email components",
           "kind": "usa",
-          "data": "Components of react-email that a block is made of",
-          "cite": "apps/web/components/avatars-circular/tailwind.tsx:1",
-          "has": "from 'react-email'"
+          "data": "Render a row containing columns and images for the circular avatars block.",
+          "cite": "apps/web/components/avatars-circular/tailwind.tsx:5",
+          "has": "<Row>"
         },
         {
           "from": "Website and email checks",
