@@ -182,7 +182,8 @@
         "app/models/concerns/has_authentication.rb::HasAuthentication.begin_password_reset",
         "app/models/server.rb::Server.send_limit_warning",
         "app/models/server.rb::Server.suspend",
-        "script/test_app_smtp.rb"
+        "script/test_app_smtp.rb",
+        "config/initializers/smtp.rb"
       ]
     },
     {
@@ -6702,7 +6703,8 @@
         "spec/rails_helper.rb:3"
       ],
       "reads": [
-        "lib/postal/config.rb:49"
+        "lib/postal/config.rb:49",
+        "spec/rails_helper.rb:3"
       ]
     },
     {
@@ -7018,6 +7020,109 @@
         "config/boot.rb:3",
         "bin/bundle:21",
         "bin/bundle:41"
+      ]
+    },
+    {
+      "key": "SILENCE_POSTAL_CONFIG_LOCATION_MESSAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "script/default_dkim_record.rb:3"
+      ],
+      "reads": [
+        "script/default_dkim_record.rb:3"
+      ]
+    },
+    {
+      "key": "BUNDLE_GEMFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/boot.rb:3"
+      ],
+      "reads": [
+        "config/boot.rb:3",
+        "bin/rspec:11",
+        "bin/bundle:41"
+      ]
+    },
+    {
+      "key": "BUNDLER_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "bin/bundle:21"
+      ],
+      "reads": [
+        "bin/bundle:21"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/wait-for.sh:2"
+      ],
+      "reads": [
+        "docker/wait-for.sh:2"
+      ]
+    },
+    {
+      "key": "WAIT_FOR_TARGETS",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:19"
+      ],
+      "reads": [
+        "docker/wait-for.sh:49"
+      ]
+    },
+    {
+      "key": "WAIT_FOR_TIMEOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:18"
+      ],
+      "reads": [
+        "docker/wait-for.sh:53"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:32",
+        ".github/workflows/ci.yml:54",
+        ".github/workflows/ci.yml:80",
+        ".github/workflows/ci.yml:124"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:32",
+        ".github/workflows/ci.yml:54",
+        ".github/workflows/ci.yml:80",
+        ".github/workflows/ci.yml:124"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:85"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:85"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:89"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:89",
+        ".github/workflows/ci.yml:90",
+        ".github/workflows/ci.yml:92",
+        ".github/workflows/ci.yml:94",
+        ".github/workflows/ci.yml:96",
+        ".github/workflows/ci.yml:98"
       ]
     }
   ],

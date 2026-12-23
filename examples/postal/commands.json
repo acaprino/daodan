@@ -4269,6 +4269,35 @@
       "default_in": null,
       "set_in": [],
       "what": "Manual OIDC JWKS URI when OIDC_DISCOVERY is false."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/ci.yml:85",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/ci.yml:89",
+        ".github/workflows/ci.yml:90",
+        ".github/workflows/ci.yml:92",
+        ".github/workflows/ci.yml:94",
+        ".github/workflows/ci.yml:96",
+        ".github/workflows/ci.yml:98"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
