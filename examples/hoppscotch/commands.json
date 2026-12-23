@@ -7713,7 +7713,7 @@
       ],
       "read_in": "prod.Dockerfile:219",
       "required": false,
-      "default_in": "prod.Dockerfile:219",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -7749,7 +7749,7 @@
       ],
       "read_in": "prod.Dockerfile:220",
       "required": false,
-      "default_in": "prod.Dockerfile:220",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -8884,7 +8884,7 @@
       ],
       "read_in": "prod.Dockerfile:11",
       "required": false,
-      "default_in": "prod.Dockerfile:8",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -9172,6 +9172,79 @@
         }
       ],
       "what": "Makes Docker Compose build with the Docker command line in the Nix development shell."
+    },
+    {
+      "name": "BASE_URL",
+      "secret": false,
+      "required": false,
+      "read_in": "packages/hoppscotch-sh-admin/src/modules/router.ts:45",
+      "default_in": null,
+      "what": "Vite base path for the admin router.",
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "units": [
+        "hoppscotch-sh-admin"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "required": false,
+      "read_in": "packages/hoppscotch-common/src/helpers/dev.ts:4",
+      "default_in": null,
+      "what": "Vite development-mode flag.",
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "units": [
+        "@hoppscotch/common"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "CARGO_PKG_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/src/api/client.rs:57",
+      "default_in": null,
+      "what": "Package name supplied by Cargo.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [
+        "@CuriousCorrelation/plugin-appload"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": "packages/hoppscotch-desktop/crates/webapp-bundler/src/main.rs:196",
+      "default_in": null,
+      "what": "Package version supplied by Cargo.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [
+        "webapp-bundler"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "HOPP_LINT_FOR_PROD",
+      "secret": false,
+      "required": false,
+      "read_in": "packages/hoppscotch-agent/eslint.config.mjs:43",
+      "default_in": null,
+      "what": "Enables production lint rules.",
+      "used_for": [],
+      "units": [],
+      "set_in": []
     }
   ],
   "logins": [

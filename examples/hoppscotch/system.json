@@ -8326,7 +8326,8 @@
    "nodes": [
     "Backend",
     "Instance configuration API",
-    "Instance configuration"
+    "Instance configuration",
+    "Postgres"
    ],
    "entries": [
     {
@@ -8348,6 +8349,22 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Backend",
+     "to": "Postgres",
+     "kind": "chiama",
+     "data": "Test the connection pool and release the client. A failure aborts module initialization.",
+     "cite": "packages/hoppscotch-backend/src/prisma/prisma.service.ts:133",
+     "has": "this.pool.connect()"
+    },
+    {
+     "from": "Backend",
+     "to": "Postgres",
+     "kind": "chiama",
+     "data": "Connect the Prisma client after checking the pool.",
+     "cite": "packages/hoppscotch-backend/src/prisma/prisma.service.ts:136",
+     "has": "this.$connect()"
+    },
     {
      "from": "Backend",
      "to": "Instance configuration API",
@@ -8593,8 +8610,8 @@
    "why": "the transport is the framework's (subscriptions-transport-ws in packages/hoppscotch-backend/src/app.module.ts:60 and the SubscriptionClient of the front end): no line of the project joins a publish to the client that receives it"
   },
   {
-   "what": "Browser, Windows PC, Mac, Linux PC and Postgres are touched by no arrow",
-   "why": "they are where the parts run, not steps of a flow: the nodes name them in on (Postgres hosts Database, whose tables the flows read and write)"
+   "what": "Browser, Windows PC, Mac and Linux PC are touched by no arrow",
+   "why": "These are hosts of the browser and native applications. The nodes name their host in on."
   },
   {
    "what": "Error page and GraphQL editor grammar are in no flow, and Hoppscotch, Shared libraries and Realtime only through the nodes inside them",

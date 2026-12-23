@@ -1558,7 +1558,9 @@
     "packages/hoppscotch-backend/prisma.config.ts:10"
    ],
    "used_by": [
-    "packages/hoppscotch-backend/src/prisma/prisma.service.ts::PrismaService"
+    "packages/hoppscotch-backend/src/prisma/prisma.service.ts::PrismaService",
+    "packages/hoppscotch-backend/src/prisma/prisma.service.ts:133",
+    "packages/hoppscotch-backend/src/prisma/prisma.service.ts:136"
    ]
   },
   {
@@ -1673,7 +1675,12 @@
     "packages/hoppscotch-common/src/helpers/graphql/testRunner.ts:287",
     "packages/hoppscotch-common/src/helpers/auth/digest.ts:89",
     "packages/hoppscotch-cli/src/utils/auth/digest.ts:103",
-    "packages/hoppscotch-kernel/src/relay/impl/desktop/v/1.ts:156"
+    "packages/hoppscotch-kernel/src/relay/impl/desktop/v/1.ts:156",
+    "packages/hoppscotch-common/src/pages/import.vue:136",
+    "packages/hoppscotch-common/src/services/oauth/flows/authCode.ts:264",
+    "packages/hoppscotch-common/src/services/oauth/flows/clientCredentials.ts:72",
+    "packages/hoppscotch-common/src/services/oauth/flows/password.ts:112",
+    "packages/hoppscotch-common/src/services/oauth/utils.ts:78"
    ],
    "note": "any address the user writes: the target of the product, not a fixed service"
   },
@@ -7356,6 +7363,11 @@
    ],
    "to": "User's API",
    "what": "the first request of a digest authentication, to read the challenge"
+  },
+  {
+   "caller": "packages/hoppscotch-backend/src/prisma/prisma.service.ts:133",
+   "to": "postgresql",
+   "what": "PrismaService checks the connection pool at module initialization."
   }
  ],
  "stores": {
@@ -8373,6 +8385,769 @@
     "packages/hoppscotch-js-sandbox/src/__tests__/combined/script-imports.spec.ts:301"
    ],
    "note": "1 runs the tests that load a module from the network; skipped when unset"
+  },
+  {
+   "at": "packages/hoppscotch-desktop/src-tauri/tauri.portable.macos.conf.json:1",
+   "what": "Portable Tauri configuration for macos."
+  },
+  {
+   "at": "packages/hoppscotch-desktop/src-tauri/tauri.portable.windows.conf.json:1",
+   "what": "Portable Tauri configuration for windows."
+  },
+  {
+   "key": "WEBAPP_SERVER_READ_TIMEOUT",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/config/config.go:75"
+   ],
+   "reads": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/config/config.go:75"
+   ]
+  },
+  {
+   "key": "WEBAPP_SERVER_WRITE_TIMEOUT",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/config/config.go:76"
+   ],
+   "reads": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/config/config.go:76"
+   ]
+  },
+  {
+   "key": "WEBAPP_SERVER_IDLE_TIMEOUT",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/config/config.go:77"
+   ],
+   "reads": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/config/config.go:77"
+   ]
+  },
+  {
+   "key": "WEBAPP_SERVER_SIGNING_KEY",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/crypto/keys.go:41"
+   ],
+   "reads": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/crypto/keys.go:41"
+   ]
+  },
+  {
+   "key": "WEBAPP_SERVER_SIGNING_SEED",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/crypto/keys.go:45"
+   ],
+   "reads": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/crypto/keys.go:45"
+   ]
+  },
+  {
+   "key": "WEBAPP_SERVER_SIGNING_SECRET",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/crypto/keys.go:49"
+   ],
+   "reads": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/crypto/keys.go:49"
+   ]
+  },
+  {
+   "key": "WEBAPP_SERVER_SIGNING_KEY_FILE",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/crypto/keys.go:64"
+   ],
+   "reads": [
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/crypto/keys.go:64"
+   ]
+  },
+  {
+   "key": "XDG_DATA_HOME",
+   "kind": "environment",
+   "declared_in": [
+    "prod.Dockerfile:219",
+    "prod.Dockerfile:252",
+    "prod.Dockerfile:297",
+    "prod.Dockerfile:343"
+   ],
+   "reads": [
+    "prod.Dockerfile:219"
+   ]
+  },
+  {
+   "key": "XDG_CONFIG_HOME",
+   "kind": "environment",
+   "declared_in": [
+    "prod.Dockerfile:220",
+    "prod.Dockerfile:253",
+    "prod.Dockerfile:298",
+    "prod.Dockerfile:344"
+   ],
+   "reads": [
+    "prod.Dockerfile:220"
+   ]
+  },
+  {
+   "key": "POSTGRES_USER",
+   "kind": "environment",
+   "declared_in": [
+    "docker-compose.yml:154",
+    "docker-compose.deploy.yml:9"
+   ],
+   "reads": [
+    "docker-compose.yml:154"
+   ]
+  },
+  {
+   "key": "POSTGRES_PASSWORD",
+   "kind": "environment",
+   "declared_in": [
+    "docker-compose.yml:156",
+    "docker-compose.deploy.yml:10"
+   ],
+   "reads": [
+    "docker-compose.yml:156"
+   ]
+  },
+  {
+   "key": "POSTGRES_DB",
+   "kind": "environment",
+   "declared_in": [
+    "docker-compose.yml:157",
+    "docker-compose.deploy.yml:11"
+   ],
+   "reads": [
+    "docker-compose.yml:157"
+   ]
+  },
+  {
+   "key": "VITEST",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-js-sandbox/src/utils/cage.ts:6"
+   ],
+   "reads": [
+    "packages/hoppscotch-js-sandbox/src/utils/cage.ts:6"
+   ]
+  },
+  {
+   "key": "REQ_BODY_ENV_VARS_COLL_ID",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-cli/src/__tests__/e2e/commands/test.spec.ts:911"
+   ],
+   "reads": [
+    "packages/hoppscotch-cli/src/__tests__/e2e/commands/test.spec.ts:911"
+   ]
+  },
+  {
+   "key": "COLLECTION_LEVEL_HEADERS_AUTH_COLL_ID",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-cli/src/__tests__/e2e/commands/test.spec.ts:912"
+   ],
+   "reads": [
+    "packages/hoppscotch-cli/src/__tests__/e2e/commands/test.spec.ts:912"
+   ]
+  },
+  {
+   "key": "REQ_BODY_ENV_VARS_ENVS_ID",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-cli/src/__tests__/e2e/commands/test.spec.ts:913"
+   ],
+   "reads": [
+    "packages/hoppscotch-cli/src/__tests__/e2e/commands/test.spec.ts:913"
+   ]
+  },
+  {
+   "key": "PERSONAL_ACCESS_TOKEN",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-cli/src/__tests__/e2e/commands/test.spec.ts:914"
+   ],
+   "reads": [
+    "packages/hoppscotch-cli/src/__tests__/e2e/commands/test.spec.ts:914"
+   ]
+  },
+  {
+   "key": "WORKSPACE_PATH",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:111"
+   ]
+  },
+  {
+   "key": "WEB_PATH",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:52"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:122"
+   ]
+  },
+  {
+   "key": "DESKTOP_PATH",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:53"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:119"
+   ]
+  },
+  {
+   "key": "BUNDLER_PATH",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:54"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:126"
+   ]
+  },
+  {
+   "key": "CARGO_TERM_COLOR",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:50",
+    ".github/workflows/build-hoppscotch-agent.yml:47"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:50"
+   ]
+  },
+  {
+   "key": "RUST_LOG",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:136"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:136"
+   ]
+  },
+  {
+   "key": "PERL",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:169"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:169"
+   ]
+  },
+  {
+   "key": "OPENSSL_SRC_PERL",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:170"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:170"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:133",
+    ".github/workflows/build-hoppscotch-agent.yml:111"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:133"
+   ]
+  },
+  {
+   "key": "TAURI_SIGNING_PRIVATE_KEY",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:134",
+    ".github/workflows/build-hoppscotch-agent.yml:112"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:134"
+   ]
+  },
+  {
+   "key": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:135",
+    ".github/workflows/build-hoppscotch-agent.yml:113"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:135"
+   ]
+  },
+  {
+   "key": "TAURI_PRIVATE_KEY",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:346",
+    ".github/workflows/build-hoppscotch-agent.yml:319"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:346",
+    ".github/workflows/build-hoppscotch-agent.yml:319"
+   ]
+  },
+  {
+   "key": "TAURI_KEY_PASSWORD",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:347",
+    ".github/workflows/build-hoppscotch-agent.yml:320"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:347",
+    ".github/workflows/build-hoppscotch-agent.yml:320"
+   ]
+  },
+  {
+   "key": "APPLE_ID",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:336",
+    ".github/workflows/build-hoppscotch-agent.yml:114"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:336"
+   ]
+  },
+  {
+   "key": "APPLE_PASSWORD",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:337",
+    ".github/workflows/build-hoppscotch-agent.yml:115"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:337"
+   ]
+  },
+  {
+   "key": "APPLE_TEAM_ID",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:338",
+    ".github/workflows/build-hoppscotch-agent.yml:116"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:338"
+   ]
+  },
+  {
+   "key": "APPLE_SIGNING_IDENTITY",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:339",
+    ".github/workflows/build-hoppscotch-agent.yml:117"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:339"
+   ]
+  },
+  {
+   "key": "AZURE_TENANT_ID",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:239",
+    ".github/workflows/build-hoppscotch-agent.yml:498"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:239"
+   ]
+  },
+  {
+   "key": "AZURE_CLIENT_ID",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:240",
+    ".github/workflows/build-hoppscotch-agent.yml:499"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:240"
+   ]
+  },
+  {
+   "key": "AZURE_CLIENT_SECRET",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:241",
+    ".github/workflows/build-hoppscotch-agent.yml:500"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:241"
+   ]
+  },
+  {
+   "key": "AZURE_ENDPOINT",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:194",
+    ".github/workflows/build-hoppscotch-agent.yml:473"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:194",
+    ".github/workflows/build-hoppscotch-agent.yml:473"
+   ]
+  },
+  {
+   "key": "AZURE_CODE_SIGNING_NAME",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:194",
+    ".github/workflows/build-hoppscotch-agent.yml:473"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:194",
+    ".github/workflows/build-hoppscotch-agent.yml:473"
+   ]
+  },
+  {
+   "key": "AZURE_CERT_PROFILE_NAME",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:194",
+    ".github/workflows/build-hoppscotch-agent.yml:473"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:194",
+    ".github/workflows/build-hoppscotch-agent.yml:473"
+   ]
+  },
+  {
+   "key": "WINDOWS_SIGN_COMMAND",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:194",
+    ".github/workflows/build-hoppscotch-agent.yml:473"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:196"
+   ]
+  },
+  {
+   "key": "ENV_FILE_CONTENT",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:111"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:110"
+   ]
+  },
+  {
+   "key": "HOPPSCOTCH_GITHUB_CHECKOUT_TOKEN",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:64",
+    ".github/workflows/build-hoppscotch-agent.yml:63"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:64"
+   ]
+  },
+  {
+   "key": "HOPPSCOTCH_APPLE_CERTIFICATE",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:297",
+    ".github/workflows/build-hoppscotch-agent.yml:92"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:297"
+   ]
+  },
+  {
+   "key": "HOPPSCOTCH_APPLE_CERTIFICATE_PASSWORD",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:298",
+    ".github/workflows/build-hoppscotch-agent.yml:93"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:298"
+   ]
+  },
+  {
+   "key": "KEYCHAIN_PASSWORD",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-hoppscotch-desktop.yml:299",
+    ".github/workflows/build-hoppscotch-agent.yml:94"
+   ],
+   "reads": [
+    ".github/workflows/build-hoppscotch-desktop.yml:299"
+   ]
+  },
+  {
+   "key": "DOCKER_USERNAME",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/release-push-docker.yml:36"
+   ],
+   "reads": [
+    ".github/workflows/release-push-docker.yml:36"
+   ]
+  },
+  {
+   "key": "DOCKER_PASSWORD",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/release-push-docker.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/release-push-docker.yml:37"
+   ]
+  },
+  {
+   "key": "DOCKER_ORG_NAME",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/release-push-docker.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/release-push-docker.yml:51"
+   ]
+  },
+  {
+   "key": "DOCKER_BACKEND_CONTAINER_NAME",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/release-push-docker.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/release-push-docker.yml:51"
+   ]
+  },
+  {
+   "key": "DOCKER_FRONTEND_CONTAINER_NAME",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/release-push-docker.yml:66"
+   ],
+   "reads": [
+    ".github/workflows/release-push-docker.yml:66"
+   ]
+  },
+  {
+   "key": "DOCKER_SH_ADMIN_CONTAINER_NAME",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/release-push-docker.yml:81"
+   ],
+   "reads": [
+    ".github/workflows/release-push-docker.yml:81"
+   ]
+  },
+  {
+   "key": "DOCKER_AIO_CONTAINER_NAME",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/release-push-docker.yml:96"
+   ],
+   "reads": [
+    ".github/workflows/release-push-docker.yml:96"
+   ]
+  },
+  {
+   "key": "npm_package_version",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-backend/src/posthog/posthog.service.ts:47"
+   ],
+   "reads": [
+    "packages/hoppscotch-backend/src/posthog/posthog.service.ts:47"
+   ]
+  },
+  {
+   "key": "GOLANG_VERSION",
+   "kind": "environment",
+   "declared_in": [
+    "prod.Dockerfile:8"
+   ],
+   "reads": [
+    "prod.Dockerfile:11"
+   ]
+  },
+  {
+   "key": "GOPATH",
+   "kind": "environment",
+   "declared_in": [
+    "prod.Dockerfile:25"
+   ],
+   "reads": [
+    "prod.Dockerfile:25"
+   ]
+  },
+  {
+   "key": "GOBIN",
+   "kind": "environment",
+   "declared_in": [
+    "prod.Dockerfile:26"
+   ],
+   "reads": [
+    "prod.Dockerfile:26"
+   ]
+  },
+  {
+   "key": "CGO_ENABLED",
+   "kind": "environment",
+   "declared_in": [
+    "prod.Dockerfile:69"
+   ],
+   "reads": [
+    "prod.Dockerfile:69"
+   ]
+  },
+  {
+   "key": "GOOS",
+   "kind": "environment",
+   "declared_in": [
+    "prod.Dockerfile:69"
+   ],
+   "reads": [
+    "prod.Dockerfile:69"
+   ]
+  },
+  {
+   "key": "NODE_VERSION",
+   "kind": "environment",
+   "declared_in": [
+    "netlify.toml:2"
+   ],
+   "reads": [
+    "netlify.toml:2"
+   ]
+  },
+  {
+   "key": "NPM_FLAGS",
+   "kind": "environment",
+   "declared_in": [
+    "netlify.toml:3"
+   ],
+   "reads": [
+    "netlify.toml:3"
+   ]
+  },
+  {
+   "key": "PRISMA_QUERY_ENGINE_LIBRARY",
+   "kind": "environment",
+   "declared_in": [
+    "devenv.nix:50"
+   ],
+   "reads": [
+    "devenv.nix:50"
+   ]
+  },
+  {
+   "key": "PRISMA_QUERY_ENGINE_BINARY",
+   "kind": "environment",
+   "declared_in": [
+    "devenv.nix:51"
+   ],
+   "reads": [
+    "devenv.nix:51"
+   ]
+  },
+  {
+   "key": "PRISMA_SCHEMA_ENGINE_BINARY",
+   "kind": "environment",
+   "declared_in": [
+    "devenv.nix:52"
+   ],
+   "reads": [
+    "devenv.nix:52"
+   ]
+  },
+  {
+   "key": "LD_LIBRARY_PATH",
+   "kind": "environment",
+   "declared_in": [
+    "devenv.nix:54"
+   ],
+   "reads": [
+    "devenv.nix:54"
+   ]
+  },
+  {
+   "key": "DOCKER_BUILDKIT",
+   "kind": "environment",
+   "declared_in": [
+    "devenv.nix:44"
+   ],
+   "reads": [
+    "devenv.nix:44"
+   ]
+  },
+  {
+   "key": "COMPOSE_DOCKER_CLI_BUILD",
+   "kind": "environment",
+   "declared_in": [
+    "devenv.nix:45"
+   ],
+   "reads": [
+    "devenv.nix:45"
+   ]
+  },
+  {
+   "key": "BASE_URL",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-sh-admin/src/modules/router.ts:45"
+   ],
+   "reads": [
+    "packages/hoppscotch-sh-admin/src/modules/router.ts:45"
+   ]
+  },
+  {
+   "key": "DEV",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-common/src/helpers/dev.ts:4"
+   ],
+   "reads": [
+    "packages/hoppscotch-common/src/helpers/dev.ts:4"
+   ]
+  },
+  {
+   "key": "CARGO_PKG_NAME",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/src/api/client.rs:57"
+   ],
+   "reads": [
+    "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/src/api/client.rs:57"
+   ]
+  },
+  {
+   "key": "CARGO_PKG_VERSION",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-desktop/crates/webapp-bundler/src/main.rs:196"
+   ],
+   "reads": [
+    "packages/hoppscotch-desktop/crates/webapp-bundler/src/main.rs:196"
+   ]
+  },
+  {
+   "key": "HOPP_LINT_FOR_PROD",
+   "kind": "environment",
+   "declared_in": [
+    "packages/hoppscotch-agent/eslint.config.mjs:43"
+   ],
+   "reads": [
+    "packages/hoppscotch-agent/eslint.config.mjs:43"
+   ]
   }
  ],
  "gaps": [
