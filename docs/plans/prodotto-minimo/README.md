@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 84.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 85.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -101,6 +101,8 @@ Bottom passa da 2 a 68 test superati su 68 e assert_cmd da 5 a 6 su 6. LLDAP ris
 in una prova separata con valori temporanei. Due test del server scadono ancora sotto registrazione.
 Nella [prova desktop separata](../../../benchmarks/minimum-product/pilot.md#supplementary-desktop-check) NormCap registra una pressione con chiamate collegate.
 Alacritty supera 267 test e apre la finestra, ma manca la prova di interazione.
+Il [controllo su altre finestre](../../../benchmarks/minimum-product/pilot.md#reading-and-using-a-desktop-window-on-23-december-2026)
+distingue una lettura vuota da una visita interrotta dopo alcune azioni. Nessun nuovo avvio verificato nel pilota.
 Paperless e Healthchecks partono anche nel [`Daodan.exe` su Windows](../../../benchmarks/minimum-product/pilot.md#two-of-the-projects-in-daodanexe-on-windows).
 Il cancello di W3 resta aperto: a ogni progetto del pilota [manca almeno un obiettivo](../../../benchmarks/minimum-product/pilot.md#still-open-for-d074).
 I [52 test di W3](../../../benchmarks/minimum-product/w3.md#two-modules-with-separate-ci-setup) hanno un esito positivo dopo la correzione di un controllo.

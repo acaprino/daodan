@@ -3031,6 +3031,13 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Esito | Fatta il 21 dicembre 2026. La scansione ordinaria verificava il controllo ma poteva premere nella vecchia finestra. Dopo il primo gesto richiede che la finestra iniziale resti la sola visibile. La visita guidata può rinnovare il riferimento. Resta la distinzione tra consegna ed effetto della PR 133. Doppioni e azionabilità aspettano M2 e M4 in D12.4. [Prove](../../../benchmarks/gui-atspi/README.md#remaining-actions-from-a-previous-window) |
 | Nel foglio Jira | Sì: livello 2, priorità Medium |
 
+**Esempio.** Nel negozio Cedar il terzo pulsante apre una finestra di conferma.
+Daodan mostra le tre pressioni e spiega perché ha saltato il quarto pulsante.
+
+**Controllo del 23 dicembre, giro 85.** Nella [prova desktop](../../../benchmarks/minimum-product/pilot.md#reading-and-using-a-desktop-window-on-23-december-2026)
+la seconda finestra ferma 44 e poi 48 azioni su CTk Theme Builder e 72 in entrambe le prove su Fluent-M3U8.
+Daodan riporta i conteggi. Su Alacritty e Neovide riporta la lettura vuota senza attribuirla a una libreria.
+
 **Obiettivo.** La seconda azione su una finestra desktop raggiunge il bersaglio attuale, oppure si ferma con una causa precisa.
 
 **File da avere davanti** (esistono su `develop`):

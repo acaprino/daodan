@@ -490,6 +490,51 @@ The two VMs took 744.7 seconds in total, including 667.6 seconds in Kiri. No mod
 The comparable runs still lack an additional launch that has both its surface evidence and a
 verified module. The supplementary run shows why a window alone would overstate coverage.
 
+### Reading and using a desktop window on 23 December 2026
+
+**Example.** Cedar opens a window with six buttons. The third opens a second window.
+Daodan retains the first three presses and stops before sending the fourth. A recorded call
+shows work during the press, but only a check of the result can prove what changed on screen.
+
+Use the [desktop check](#supplementary-desktop-check) settings at `0363a98e6` with two workers.
+The extra projects require the corpus runner.
+
+```sh
+KIRI_VERIFY=1 KIRI_AUTO_APPROVE=1 KIRI_EXPLORE=1 KIRI_PILOT_REPEAT=1 KIRI_READERS=1 \
+  KIRI_CORPUS_ENDPOINT=base KIRI_CORPUS_LLM=0 KIRI_PLANNER=0 KIRI_SKILLS=off KIRI_CORRECT=0 \
+  uv run --no-project --with 'modal[api-proxy-support]' python -m modal run benchmarks/module-runtime/modal_corpus.py \
+  --only normcap,alacritty,neovide,fluent-m3u8,ctk-theme-builder --parallel 2 --out runs/desktop.json
+```
+
+Run the [explicit starts](../module-runtime/README.md#checking-one-start-on-its-own) separately
+with `--execute --explore`. They omit the module checks. Keep each visit independent.
+[Five projects in Kiri](https://modal.com/apps/alfio-caprino/main/ap-NbC3eULkhFpTj58NGdAZ6V)
+· [Filtered evidence](results/pilot-2026-12-23-desktop.json).
+
+| Window | Check with the project's tests | Explicit start alone |
+| --- | --- | --- |
+| Alacritty and Neovide | Both windows opened. Zero elements and no controls returned. Alacritty was ready. Neovide failed its module check. | No additional selection |
+| NormCap | Two controls, one eligible press and calls linked to it. Tests failed. | [Start 2](https://modal.com/apps/alfio-caprino/main/ap-WA859fEeicDQmZk7504kv7) exposed three controls. Both eligible presses had calls. |
+| CTk Theme Builder | Six of 50 eligible controls pressed, all six with linked calls. The driver skipped 44 when a second window appeared. | No additional selection |
+| Fluent-M3U8 | No start selected | [Start 5](https://modal.com/apps/alfio-caprino/main/ap-SfCUyu66ZoOuiM9mf4uSx2) exposed 104 controls. Of 80 eligible, eight were pressed, two with calls. Another window stopped the remaining 72. |
+| Pyfa | Outside the panel | [Start 5](https://modal.com/apps/alfio-caprino/main/ap-LHOZGalnhSOoPOK8vI2Pfl) stopped while building wxPython 4.3.1. No window. |
+
+An empty accessibility reading cannot identify the toolkit. The driver now reports the reader's
+counts and the outcome of the Tk attempt. It also reports the number pressed and the number
+skipped when the [window changes](../../docs/adr/2026-12-21-stop-native-actions-when-the-window-changes.md).
+The stop rule and pilot scores are unchanged.
+
+**Repeat with the reporting change on the same base.** In the
+[three-project run](https://modal.com/apps/alfio-caprino/main/ap-MVeUO8C591AyBb4oFBx8Hd),
+Alacritty and Neovide again returned zero controls. CTk Theme Builder stopped after two
+presses with linked calls and skipped 48. [Fluent-M3U8](https://modal.com/apps/alfio-caprino/main/ap-h5xfgoTGQWd1R7Qckpo09P)
+again stopped after eight and skipped 72. The number of presses before a second window
+appears can vary. The [driver test](../../tests/ui_gestures.test.cjs) checks that a lost
+window receives no further dispatch or recording.
+[Python](https://modal.com/apps/alfio-caprino/main/ap-KxrRXGfdsSVj9N6D0lOWdk) passed 229 tests
+and skipped 11 that need Kiri. The [Tk start in Kiri](https://modal.com/apps/alfio-caprino/main/ap-gruvmHQt2g61DSHR2qOIkr)
+and [14 gesture tests including Chromium](https://modal.com/apps/alfio-caprino/main/ap-ydurhdkeemWIjsNXXL4l3O) passed.
+
 ### The recovered start
 
 **Decision, 22 December 2026.** The owner counts the Paperless UI as the recovered start, and D07.4 closes with it. The UI

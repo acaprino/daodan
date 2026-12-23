@@ -135,10 +135,14 @@ is outside the wait, as it was outside the pause.
 
 ## Limits and gaps
 
+**Example.** Cedar opens its checkout window. The driver presses three of four controls and a
+confirmation dialog appears. The report keeps the three presses and says why the fourth was skipped.
+If the readers found no actions in the first place, the report shows their counts.
+
 | What happens | What the result says |
 |---|---|
-| No reader has the window's controls | `window_not_explored`, with the cause: no Tk application answered (or why Tk's reader gave no reading, `tk_failed`) and the bus holds no tree |
-| The original window disappears, changes or has company | `window_not_explored` with the skipped count. The controls carry `window_unavailable`, `window_changed` or `multiple_windows` and `not_delivered` |
+| The reading contains no control with an action | `window_not_explored` with the reader and element count. For an empty AT-SPI reading, include the Tk failure if known. An empty reading cannot identify a toolkit. |
+| The original window disappears, changes or has company | `window_not_explored` reports successful presses, eligible controls and the number skipped for that reason. Those controls carry `window_unavailable`, `window_changed` or `multiple_windows` and `not_delivered`. |
 | The start is not a Python app under the recorder | `window_not_explored`: the controls are read and counted, none is pressed |
 | A press ends the app (a «Quit», a «Close») | `window_not_explored`, naming the control: the ones after it are not pressed |
 | More than 40 presses, or 240 s of them | `explore_cap` |

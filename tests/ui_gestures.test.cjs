@@ -130,6 +130,7 @@ test('a lost window stops the batch before another dispatch or recording', async
   assert.equal(report.gaps.length, 1);
   assert.equal(report.gaps[0].kind, 'window_not_explored');
   assert.equal(report.gaps[0].controls, 2);
+  assert.equal(report.gaps[0].detail, 'Pressed 1 of 3 eligible controls. Skipped 2 because the current window could not be verified.');
   for (const action of report.pages[0].controls.slice(1)) {
     assert.equal(action.reason, 'window_unavailable');
     assert.equal(action.delivery, 'not_delivered');

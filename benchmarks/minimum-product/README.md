@@ -475,8 +475,12 @@ and observed dispatch.
 
 ## D07.1 · Pilot
 
-The [five project targets](../module-runtime/README.md) separate commands reported by the project,
-proposed commands and unlabelled goals. D07.3 needs a separate authorized run.
+The [five project targets](../module-runtime/README.md#d071--base-pilot-targets-before-execution)
+separate commands reported by the project, proposed commands and unlabelled goals.
+The [pilot](pilot.md) keeps the original runs and the comparisons. In the
+[additional desktop check](pilot.md#reading-and-using-a-desktop-window-on-23-december-2026),
+enable exploration and check each window separately. Two windows returned zero controls,
+two visits stopped when another window appeared, and one visit recorded a press despite a failing suite.
 
 ## D08.1 · Two flows from the gesture to the effect
 

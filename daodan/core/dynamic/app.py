@@ -581,26 +581,30 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
         read["explored"] = totals
     if totals and totals.get("pressed"):
         said = None  # the driver's own gaps say what the presses left out
-    elif reading and (reading.get("by") == "tk" or reading["controls"] or reading["nodes"] > reading["apps"]):
-        why = (f"none of the {totals.get('controls', 0)} a press is the use of was pressed" if totals else
-               "none was pressed: the driver gave no result of the presses" if _window_recorded(one) else
-               "none is pressed: a press runs only under the call recorder of a Python app")
-        gave = "Tk" if reading.get("by") == "tk" else "the accessibility bus"
-        said = f"{gave} gave {reading['nodes']} elements of it, {len(reading['controls'])} with an action, and {why}"
     elif reading:
-        no_tk = reading.get("tk_failed", "").strip()[:300]
-        said = ((f"the Tk reader gave no reading ({no_tk})" if no_tk else "no Tk application answered for it") +
-                " and its toolkit put no element of it on the accessibility bus (Kivy and Dear PyGui put none): the "
-                "window is not explored")
+        tk = reading.get("by") == "tk"
+        source = "Tk" if tk else "AT-SPI"
+        elements = "element" if read["read"] == 1 else "elements"
+        said = f"{source} returned {read['read']} {elements}, {read['controls']} with an action."
+        if not reading["controls"]:
+            if not tk:
+                failure = reading.get("tk_failed", "").strip()[:300]
+                said += f" The Tk reader failed ({failure})." if failure else " No Tk application answered."
+        elif totals:
+            said += " The driver pressed no control." if totals.get("controls") else " No control qualified for a press."
+        elif _window_recorded(one):
+            said += " The driver returned no result for the presses."
+        else:
+            said += " Presses require a Python app under the call recorder."
     else:
         failed = runner.checked_json(window_file, WINDOW_FAILED)
         detail = failed["failed"].strip()[:300] if failed and failed["failed"].strip() else ""
         why_no_reading = f" ({detail})" if detail else ""
-        said = f"the window reader gave no reading of it{why_no_reading}: the window is not explored"
+        said = f"The window reader returned no result{why_no_reading}."
     gaps = [{
         "kind": WINDOW_GAP,
         "path": one["declared_in"],
-        "detail": f"{_command(one)} in {one['root']} opened its window on the desktop surface; {said}",
+        "detail": f"{_command(one)} in {one['root']} opened its window on the desktop surface. {said}",
     }] if asked and said else []
     gaps += [{"path": one["declared_in"], **item} for item in (explored or {}).get("gaps", ())]
     if not _window_recorded(one):

@@ -198,8 +198,11 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
     for (const control of reading.controls) await press(control);
   }
   const count = state => controls.filter(c => c.state === state).length;
-  if (lost) gaps.push({ kind: 'window_not_explored', controls: controls.filter(c => c.reason === lost).length,
-    detail: `The batch stopped because ${LOST_WINDOW[lost]}. The remaining controls were not pressed.` });
+  if (lost) {
+    const skipped = controls.filter(c => c.state === 'skipped' && c.reason === lost).length;
+    gaps.push({ kind: 'window_not_explored', controls: skipped,
+      detail: `Pressed ${count('pressed')} of ${controls.length} eligible controls. Skipped ${skipped} because ${LOST_WINDOW[lost]}.` });
+  }
   const unpressed = controls.filter(c => c.reason === 'app_closed').length;
   if (closedBy && unpressed) gaps.push({ kind: 'window_not_explored', controls: unpressed,
     detail: `the press of "${closedBy.name}" (${closedBy.role}) ended the app: the ${unpressed} controls after it were not pressed` });

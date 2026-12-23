@@ -343,7 +343,7 @@ you trust the result.
 | `no_start_command` | `app.py` | no start command was found |
 | `start_runner_not_supported` | `app.py` | the start's runner cannot be prepared |
 | `ui_execution_deferred:<surface>` | `app.py` | a module on a surface the step does not run |
-| `window_not_explored` | `app.py`, `app.cjs` | a desktop window opened and none of its controls was pressed (no Tk application answered and its toolkit put none on the accessibility bus, the reader gave no reading, or no call recorder ran), or a press ended the app and the controls after it were not pressed |
+| `window_not_explored` | `app.py`, `app.cjs` | a desktop window opened and the visit left controls unexplored. The reader found no action, a reader or recorder was unavailable, the app closed, or the driver could no longer verify the original window as the only target. A partial visit keeps the presses already made. |
 | `sequential_starts` | `app.py` | servers of the project started one at a time, so requests between them may have failed ([example](../architecture/steps/07-run-and-observe.md#explicit-gaps-and-edge-cases)) |
 | `frontiers_not_observed` | `app.py` | the app was explored beside non-HTTP services that are not instrumented |
 | `passive_scan_not_piloted` | `app.py` | the selected start lacks a supported web pilot |

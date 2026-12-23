@@ -2825,7 +2825,9 @@
     "https://modal.com/apps/alfio-caprino/main/ap-lOjQZdlmviNFkIn3AUPRrg",
     "https://modal.com/apps/alfio-caprino/main/ap-NgPdQDEJ19rP4WF1xFbqPY",
     "https://modal.com/apps/alfio-caprino/main/ap-2kybnE6z1BVL1PXUTyvMNx",
-    "https://modal.com/apps/alfio-caprino/main/ap-wjNUueUgp7m8MkhQEvO0VG"
+    "https://modal.com/apps/alfio-caprino/main/ap-wjNUueUgp7m8MkhQEvO0VG",
+    "benchmarks/minimum-product/pilot.md",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-desktop.json"
    ],
    "madre": null,
    "storia": [
@@ -2834,6 +2836,12 @@
      "data": "2026-12-21",
      "stato": "fatta",
      "riga": "La scansione ordinaria verificava il controllo ma poteva premere nella vecchia finestra. Dopo il primo gesto richiede che la finestra iniziale resti la sola visibile. La visita guidata può rinnovare il riferimento. Resta la distinzione tra consegna ed effetto della PR 133. Doppioni e azionabilità aspettano M2 e M4 in D12.4."
+    },
+    {
+     "giro": 85,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Nei controlli su Modal, Alacritty e Neovide aprono finestre senza controlli leggibili. CTk Theme Builder e Fluent-M3U8 si fermano alla seconda finestra. Ora Daodan mostra le pressioni riuscite e quante ha saltato, senza dedurre la libreria o premere altrove."
     }
    ]
   },
@@ -2929,7 +2937,8 @@
     "docs/architecture/steps/07-run-and-observe.md",
     "docs/adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md",
     "tests/test_codebase_map_dynamic_rust.py",
-    "tests/test_module_runtime_report.py"
+    "tests/test_module_runtime_report.py",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-desktop.json"
    ],
    "madre": null,
    "storia": [
@@ -3010,6 +3019,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Limitata a Cargo la variabile del registratore. Bottom 68/68 e assert_cmd 6/6, con tracce anche nei processi figli. LLDAP risponde con HTTP 200 in una prova isolata, due test con registrazione scadono ancora. Scartata la riduzione delle tracce. Nessuna modifica ai totali del pilota."
+    },
+    {
+     "giro": 85,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Prova desktop separata in Kiri. Un gesto con chiamate collegate su NormCap, suite fallita. Nessun controllo su Alacritty. Le prove con avvio selezionato senza suite restano separate e il pilota conserva uno dei sei avvii verificati."
     }
    ]
   },
@@ -7065,6 +7080,18 @@
    "data": "2026-12-23",
    "testa": "9e6d09ce0a2f909bb0e3d36407af6253f263aa76",
    "eseguite": [
+    "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 85,
+   "data": "2026-12-23",
+   "testa": "0363a98e63dd8f5b19dc5a1c28a53079350be788",
+   "eseguite": [
+    "D12.2",
     "D07.4"
    ],
    "chiuse": [],

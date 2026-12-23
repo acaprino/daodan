@@ -1180,36 +1180,37 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
         encoding="utf-8")
     entry, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
     assert entry["state"] == "ready" and entry["window"]["title"] == "Shop"
-    assert gap["kind"] == app.WINDOW_GAP and "the window reader gave no reading of it" in gap["detail"]
+    assert gap["kind"] == app.WINDOW_GAP and "The window reader returned no result" in gap["detail"]
     assert app._outcome(one, 0, None, "0", tmp_path) == (entry, [])  # not asked: no gap
     # what the accessibility bus gave of the window (`window-<n>.json`, the window reader): its controls are counted
-    # on the app and the gap says none is pressed; a toolkit that put nothing there is named as the cause
+    # on the app. An empty reading says nothing about which toolkit drew the window.
     save = {"role": "push button", "name": "Save", "actions": ["Press"], "path": [0, 0, 1]}
     redacted = {**save, "name": "a" * 115 + "[redacted]"}
     for reading, counted, said in [
         ({"apps": 1, "nodes": 7, "cut": False, "roles": {"push button": 1}, "controls": [save]},
-         {"read": 7, "controls": 1}, "1 with an action, and none is pressed: a press runs only under the call recorder"),
+         {"read": 7, "controls": 1}, "1 with an action. Presses require a Python app under the call recorder."),
         ({"apps": 2, "nodes": 2, "controls": [save]},
-         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
+         {"read": 2, "controls": 1}, "AT-SPI returned 2 elements, 1 with an action. Presses require"),
         ({"apps": 1, "nodes": 2, "controls": [redacted]},
-         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
+         {"read": 2, "controls": 1}, "AT-SPI returned 2 elements, 1 with an action. Presses require"),
         # Tk's own reading (`window_tk.py`): a control's path is the application, the widget and a menu's index
         ({"by": "tk", "apps": 1, "nodes": 4, "controls": [{**save, "actions": ["invoke"], "path": ["tk", ".m", 2]}]},
-         {"read": 4, "controls": 1}, "Tk gave 4 elements of it, 1 with an action, and none is pressed"),
+         {"read": 4, "controls": 1}, "Tk returned 4 elements, 1 with an action. Presses require"),
         # a Tk window with nothing in it answered all the same: it is Tk that gave it, not a toolkit that gave none
         ({"by": "tk", "apps": 1, "nodes": 1, "controls": []},
-         {"read": 1, "controls": 0}, "Tk gave 1 elements of it, 0 with an action, and none is pressed"),
+         {"read": 1, "controls": 0}, "Tk returned 1 element, 0 with an action."),
         ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0},
-         "no Tk application answered for it and its toolkit put no element of it"),
-        ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "put no element of it"),
+         "AT-SPI returned 0 elements, 0 with an action. No Tk application answered."),
+        ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "AT-SPI returned 1 element, 0 with an action."),
         ({"apps": 0, "nodes": 0, "controls": [], "tk_failed": "Killed"}, {"read": 0, "controls": 0},
-         "the Tk reader gave no reading (Killed) and its toolkit put no element of it"),
-        ({"failed": "no display"}, {}, "gave no reading of it (no display)"),
-        ({"apps": 1, "nodes": 2, "controls": [{"role": "push button"}]}, {}, "gave no reading"),  # not the reader's
+         "AT-SPI returned 0 elements, 0 with an action. The Tk reader failed (Killed)."),
+        ({"failed": "no display"}, {}, "returned no result (no display)"),
+        ({"apps": 1, "nodes": 2, "controls": [{"role": "push button"}]}, {}, "returned no result"),  # not the reader's
     ]:
         (tmp_path / "window-0.json").write_text(json.dumps(reading), encoding="utf-8")
         read, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
         assert read == {**entry, **counted} and gap["kind"] == app.WINDOW_GAP and said in gap["detail"], gap
+        assert "toolkit" not in gap["detail"] and "Kivy" not in gap["detail"]
 
 
 PY_WINDOW = {"root": ".", "mode": "run", "runner": "python", "argv": ["python", "main.py"], "declared_in": "main.py#L2",
@@ -1253,8 +1254,8 @@ def test_a_python_window_starts_under_the_recorder_and_gives_the_calls_made_unti
         ({"pages": [{"url": "window:/", "title": "Shop", "controls": [pressed]}], "totals": totals, "gaps": [closed]},
          {"explored": totals}, [{"path": "main.py#L2", **closed}]),
         ({"pages": [{"url": "window:/", "controls": []}], "totals": {**totals, "controls": 0, "pressed": 0}, "gaps": []},
-         {"explored": {**totals, "controls": 0, "pressed": 0}}, "none of the 0 a press is the use of was pressed"),
-        (None, {}, "none was pressed: the driver gave no result of the presses"),
+         {"explored": {**totals, "controls": 0, "pressed": 0}}, "No control qualified for a press."),
+        (None, {}, "The driver returned no result for the presses."),
     ]:
         played = Played({**files, **({"explore-0.json": json.dumps(explored)} if explored else {})},
                         {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
@@ -1970,7 +1971,11 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     if by_tk:
         # each press ran the project's handler, which calls `note`: a button's `invoke`, a menu's, and one that
         # opens a modal dialog and does not return. The batch stops before dispatching the button after it.
-        *pressed, after = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))["pages"][0]["controls"]
+        visit = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
+        *pressed, after = visit["pages"][0]["controls"]
+        assert any(gap["kind"] == app.WINDOW_GAP and gap["controls"] == 1 and
+                   gap["detail"] == "Pressed 3 of 4 eligible controls. Skipped 1 because more than one window is visible."
+                   for gap in visit["gaps"])
         assert [(one["name"], one["state"], one["action"]) for one in pressed] == [
             ("Save", "pressed", "invoke"), ("About", "pressed", "invoke"), ("Ask", "pressed", "invoke")], pressed
         assert all("note" in {site["name"] for site in one["server_sites"]} for one in pressed), pressed
