@@ -183,7 +183,25 @@
       "what": "installs the dependencies and devDependencies from the npm registry, without a lockfile"
     }
   ],
-  "stores": {},
+  "stores": {
+    "memory/spinner-frame": {
+      "node_type": "entità",
+      "kind": "Current animation frame, reset by stopping or changing the spinner, advanced on the render timer.",
+      "declared_in": [
+        "index.js:126"
+      ],
+      "writes": [
+        "index.js:295",
+        "index.js:520",
+        "index.js:601"
+      ],
+      "reads": [
+        "index.js:204",
+        "index.js:600",
+        "index.js:601"
+      ]
+    }
+  },
   "config": [
     {
       "key": "NODE_ENV",
