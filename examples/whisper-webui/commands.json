@@ -57,12 +57,6 @@
         }
       ],
       "needs": {
-        "env": [
-          {
-            "name": "DEEPL_API_KEY",
-            "at": ".github/workflows/ci.yml:23"
-          }
-        ],
         "tools": [
           {
             "name": "python",
@@ -335,6 +329,10 @@
           {
             "name": "python",
             "at": "Install.sh:5"
+          },
+          {
+            "name": "git",
+            "at": "requirements.txt:15"
           }
         ]
       },
@@ -354,6 +352,14 @@
         {
           "root": ".",
           "argv": [
+            "source",
+            "venv/bin/activate"
+          ],
+          "declared_in": "Install.sh:8"
+        },
+        {
+          "root": ".",
+          "argv": [
             "python",
             "-m",
             "pip",
@@ -363,7 +369,8 @@
           ],
           "declared_in": "Install.sh:10"
         }
-      ]
+      ],
+      "note": "Create the environment only if absent, then activate it in the same shell before upgrading pip and installing VCS dependencies (Install.sh:8, Install.bat:9)."
     },
     {
       "kind": "prepares",
@@ -388,11 +395,16 @@
           {
             "name": "python",
             "at": "Install.bat:5"
+          },
+          {
+            "name": "git",
+            "at": "requirements.txt:15"
           }
         ]
       },
       "what": "Creates a local venv, upgrades pip and installs requirements.txt on Windows.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Create the environment only if absent, then activate it in the same shell before upgrading pip and installing VCS dependencies (Install.sh:8, Install.bat:9)."
     },
     {
       "kind": "prepares",
@@ -440,6 +452,14 @@
             "venv"
           ],
           "declared_in": "Dockerfile:12"
+        },
+        {
+          "root": ".",
+          "argv": [
+            ".",
+            "venv/bin/activate"
+          ],
+          "declared_in": "Dockerfile:13"
         }
       ],
       "note": "In the image it runs in /Whisper-WebUI (Dockerfile:8)."
@@ -992,10 +1012,17 @@
             "name": "Install.bat",
             "at": "README.md:97"
           }
+        ],
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:89"
+          }
         ]
       },
       "what": "Activates the venv and launches the Gradio Web UI on Windows.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The launcher activates the existing environment before invoking Python (start-webui.bat:3–4). Audio processing requires FFmpeg on PATH."
     },
     {
       "kind": "starts",
@@ -1123,12 +1150,6 @@
             "at": "backend/Dockerfile:15"
           }
         ],
-        "env": [
-          {
-            "name": "DB_URL",
-            "at": "backend/main.py:38"
-          }
-        ],
         "tools": [
           {
             "name": "ffmpeg",
@@ -1138,7 +1159,7 @@
       },
       "what": "Starts the FastAPI REST API backend (and Swagger UI at /docs) on port 8000 from the repository root.",
       "in_daodan": "not measured",
-      "note": "In the image it runs in /Whisper-WebUI (backend/Dockerfile:24)."
+      "note": "In the image it runs in /Whisper-WebUI (backend/Dockerfile:24). DB_URL is optional. Database initialization falls back to local SQLite (backend/db/db_instance.py:16)."
     },
     {
       "kind": "starts",

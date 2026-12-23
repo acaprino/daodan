@@ -184,9 +184,11 @@
         "backend/routers/transcription/router.py:71",
         "modules/whisper/base_transcription_pipeline.py:202",
         "modules/whisper/base_transcription_pipeline.py:607",
-        "app.py:45"
+        "app.py:45",
+        "docker-compose.yaml:13",
+        "backend/docker-compose.yaml:15"
       ],
-      "via": "every transcription of the REST API rewrites configs/default_parameters.yaml, the file the Web UI reads its defaults from; both also use the models/ folder"
+      "via": "In a shared checkout both programs use models/ and configs/default_parameters.yaml. Transcription updates the YAML when it reaches the save step. Separate Compose containers do not automatically share this file."
     }
   ],
   "externals": [
@@ -885,7 +887,7 @@
     {
       "caller": "modules/translation/nllb_inference.py:58",
       "to": "huggingface",
-      "what": "downloads Facebook NLLB-200 tokenizer files via transformers",
+      "what": "Load the Facebook NLLB-200 tokenizer through Transformers. The model check controls local_files_only, so a download is not unconditional.",
       "used_by": [
         "modules/translation/translation_base.py:91"
       ]
@@ -1046,7 +1048,8 @@
       ],
       "reads": [
         "backend/db/task/dao.py::get_task_status_from_db",
-        "backend/db/task/dao.py::get_all_tasks_status_from_db"
+        "backend/db/task/dao.py::get_all_tasks_status_from_db",
+        "backend/db/task/dao.py:54"
       ],
       "through": {
         "writes": [
@@ -1158,7 +1161,7 @@
     },
     "files/outputs": {
       "node_type": "filesystem",
-      "kind": "output directory tree under outputs/ for subtitles, translations, and UVR separated WAV tracks",
+      "kind": "Default outputs/ tree for subtitles, translations and separated tracks. The UI accepts --output_dir. File transcription can write subtitles next to the input file instead.",
       "declared_in": [
         "modules/utils/paths.py:14"
       ],
@@ -1184,7 +1187,7 @@
     },
     "files/backend_cache": {
       "node_type": "filesystem",
-      "kind": "TTL-managed temporary directory backend/cache for separated UVR WAV tracks and download ZIPs; a transcription request with save_file leaves its tracks there too, because the pipeline of the REST API has this folder as output_dir",
+      "kind": "TTL-managed backend/cache for UVR WAV tracks and ZIP downloads. Transcription can leave tracks under cache/UVR only when both background separation and saving are enabled.",
       "declared_in": [
         "modules/utils/paths.py:22"
       ],
@@ -1208,13 +1211,14 @@
     },
     "files/yt_tmp.wav": {
       "node_type": "filesystem",
-      "kind": "temporary WAV files modules/yt_tmp.wav and modules/yt_tmp_fixed.wav written during YouTube audio conversion and removed after transcription",
+      "kind": "Temporary modules/yt_tmp.wav download and modules/yt_tmp_fixed.wav conversion output. The fixed file replaces the download before transcription. After successful subtitle generation the caller removes the remaining WAV if present. The test probe checks for its existence.",
       "declared_in": [
         "modules/utils/youtube_manager.py:19"
       ],
       "writes": [
         "modules/utils/youtube_manager.py::get_ytaudio",
-        "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube"
+        "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube",
+        "modules/utils/youtube_manager.py:29"
       ],
       "reads": [
         "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube",
