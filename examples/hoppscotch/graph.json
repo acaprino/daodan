@@ -7945,6 +7945,19 @@
    ],
    "reads": [],
    "note": "read by the tauri-plugin-appload git dependency, outside the checkout"
+  },
+  "localStorage/selectedEnvIndex": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "packages/hoppscotch-common/src/services/persistence/index.ts:348"
+   ],
+   "writes": [
+    "packages/hoppscotch-common/src/services/persistence/index.ts:348"
+   ],
+   "reads": [
+    "packages/hoppscotch-common/src/services/persistence/index.ts:336"
+   ]
   }
  },
  "config": [
@@ -8237,7 +8250,8 @@
     "packages/hoppscotch-sh-admin/prod_run.mjs:31",
     "packages/hoppscotch-sh-admin/prod_run.mjs:48",
     "packages/hoppscotch-sh-admin/sh-admin-multiport-setup.Caddyfile:6",
-    "packages/hoppscotch-sh-admin/sh-admin-subpath-access.Caddyfile:6"
+    "packages/hoppscotch-sh-admin/sh-admin-subpath-access.Caddyfile:6",
+    "docker-compose.yml:54"
    ]
   },
   {
