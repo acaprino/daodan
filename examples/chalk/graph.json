@@ -28,6 +28,11 @@
           "tool": "node",
           "version": "22",
           "declared_in": ".github/workflows/main.yml:14"
+        },
+        {
+          "tool": "typescript",
+          "version": "^6.0.3",
+          "declared_in": "package.json:60"
         }
       ],
       "technologies": [
@@ -71,7 +76,7 @@
         ".github/workflows/main.yml:1"
       ],
       "used_by": [
-        ".github/workflows/main.yml"
+        ".github/workflows/main.yml:8"
       ]
     },
     {
@@ -79,8 +84,7 @@
       "name": "GitHub",
       "type": "servizio o API",
       "declared_in": [
-        "package.json:6",
-        "package.json:7"
+        "package.json:6"
       ],
       "used_by": [
         ".github/workflows/main.yml:16"
@@ -235,8 +239,10 @@
         "source/vendor/supports-color/index.js:39"
       ],
       "reads": [
-        "source/vendor/supports-color/index.js:39",
         "source/vendor/supports-color/index.js:35",
+        "source/vendor/supports-color/index.js:39",
+        "source/vendor/supports-color/index.js:43",
+        "source/vendor/supports-color/index.js:47",
         "source/vendor/supports-color/index.js:55"
       ],
       "note": "0 or false disables color, true or empty enables it and lets the level be detected, a number sets the level exactly (clamped to 3)."
@@ -250,8 +256,11 @@
       "reads": [
         "source/vendor/supports-color/index.js:112",
         "source/vendor/supports-color/index.js:150",
+        "source/vendor/supports-color/index.js:154",
+        "source/vendor/supports-color/index.js:158",
         "source/vendor/supports-color/index.js:177",
-        "source/vendor/supports-color/index.js:181"
+        "source/vendor/supports-color/index.js:181",
+        "test/chalk.js:15"
       ]
     },
     {
@@ -272,6 +281,7 @@
         "source/vendor/supports-color/index.js:162"
       ],
       "reads": [
+        "source/vendor/supports-color/index.js:162",
         "source/vendor/supports-color/index.js:165"
       ]
     },
@@ -297,6 +307,105 @@
       "note": "With CI set, GITHUB_ACTIONS, GITEA_ACTIONS or CIRCLECI give level 3; TRAVIS, APPVEYOR, GITLAB_CI, BUILDKITE, DRONE or CI_NAME=codeship give level 1 (lines 131 and 135)."
     },
     {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "source/vendor/supports-color/index.js:131"
+      ],
+      "reads": [
+        "source/vendor/supports-color/index.js:131"
+      ],
+      "note": "With CI, gives level 3."
+    },
+    {
+      "key": "GITEA_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "source/vendor/supports-color/index.js:131"
+      ],
+      "reads": [
+        "source/vendor/supports-color/index.js:131"
+      ],
+      "note": "With CI, gives level 3."
+    },
+    {
+      "key": "CIRCLECI",
+      "kind": "environment variable",
+      "declared_in": [
+        "source/vendor/supports-color/index.js:131"
+      ],
+      "reads": [
+        "source/vendor/supports-color/index.js:131"
+      ],
+      "note": "With CI, gives level 3."
+    },
+    {
+      "key": "TRAVIS",
+      "kind": "environment variable",
+      "declared_in": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "reads": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "note": "With CI, gives level 1."
+    },
+    {
+      "key": "APPVEYOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "reads": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "note": "With CI, gives level 1."
+    },
+    {
+      "key": "GITLAB_CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "reads": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "note": "With CI, gives level 1."
+    },
+    {
+      "key": "BUILDKITE",
+      "kind": "environment variable",
+      "declared_in": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "reads": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "note": "With CI, gives level 1."
+    },
+    {
+      "key": "DRONE",
+      "kind": "environment variable",
+      "declared_in": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "reads": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "note": "With CI, gives level 1."
+    },
+    {
+      "key": "CI_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "reads": [
+        "source/vendor/supports-color/index.js:135"
+      ],
+      "note": "With CI, the value codeship gives level 1."
+    },
+    {
       "key": "TF_BUILD",
       "kind": "environment variable",
       "declared_in": [
@@ -308,12 +417,24 @@
       "note": "Azure DevOps: TF_BUILD with AGENT_NAME gives level 1 even without a TTY."
     },
     {
+      "key": "AGENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "source/vendor/supports-color/index.js:102"
+      ],
+      "reads": [
+        "source/vendor/supports-color/index.js:102"
+      ],
+      "note": "Read with TF_BUILD: both must be set."
+    },
+    {
       "key": "TEAMCITY_VERSION",
       "kind": "environment variable",
       "declared_in": [
         "source/vendor/supports-color/index.js:142"
       ],
       "reads": [
+        "source/vendor/supports-color/index.js:142",
         "source/vendor/supports-color/index.js:143"
       ]
     },
@@ -322,13 +443,23 @@
       "kind": "command-line flags of the calling process",
       "declared_in": [
         "source/vendor/supports-color/index.js:18",
+        "source/vendor/supports-color/index.js:19",
+        "source/vendor/supports-color/index.js:20",
+        "source/vendor/supports-color/index.js:21",
         "source/vendor/supports-color/index.js:25",
+        "source/vendor/supports-color/index.js:26",
+        "source/vendor/supports-color/index.js:27",
+        "source/vendor/supports-color/index.js:28",
         "source/vendor/supports-color/index.js:84",
+        "source/vendor/supports-color/index.js:85",
+        "source/vendor/supports-color/index.js:86",
         "source/vendor/supports-color/index.js:90"
       ],
       "reads": [
-        "source/vendor/supports-color/index.js:7"
-      ]
+        "source/vendor/supports-color/index.js:7",
+        "source/vendor/supports-color/index.js:9"
+      ],
+      "note": "Off: --no-color, --no-colors, --color=false, --color=never. On: --color, --colors, --color=true, --color=always. Exact: --color=256 (level 2), --color=16m, --color=full, --color=truecolor (level 3). Flags after -- are ignored; under Deno they are read from Deno.args. FORCE_COLOR wins over the on and off flags; the exact flags win over a FORCE_COLOR that does not disable color."
     },
     {
       "key": "exports",
@@ -394,7 +525,7 @@
     },
     {
       "class": "vendored_code",
-      "what": "source/vendor/ansi-styles and source/vendor/supports-color are copies of third-party packages with no recorded version; the public API is built on them."
+      "what": "source/vendor/ansi-styles and source/vendor/supports-color are copies of third-party packages with no recorded version, and the ansi-styles copy is extended here (lines 21 and 75 of its index.js mark underline styles and colors that upstream lacks); the public API is built on them."
     },
     {
       "class": "grouped_test_entries",
@@ -402,7 +533,7 @@
     },
     {
       "class": "release_outside_repository",
-      "what": "no workflow or script publishes chalk to npm; the release is done outside the checkout."
+      "what": "no workflow, script or document publishes chalk to npm (.github/workflows/main.yml and the scripts of package.json only test and benchmark): how a release is made cannot be read in the repository."
     }
   ]
 }

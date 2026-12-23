@@ -3,7 +3,7 @@
  "root": "chalk",
  "scope": "sistema",
  "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Chalk",
@@ -112,10 +112,11 @@
    "type": "funzionalità",
    "inside": "Styling library",
    "members": ["source/vendor/ansi-styles"],
-   "what": "Vendored copy of ansi-styles: open and close codes of every modifier, foreground, background and underline color, and the RGB, hex and ANSI 256 conversions.",
+   "what": "Vendored copy of ansi-styles, extended with underline styles and underline colors that upstream lacks: open and close codes of every modifier, foreground, background and underline color, and the RGB, hex and ANSI 256 conversions.",
    "proof": [
     {"at": "source/vendor/ansi-styles/index.js:259", "has": "const ansiStyles = assembleStyles();"},
-    {"at": "source/vendor/ansi-styles/index.js:149", "has": "rgbToAnsi256: {"}
+    {"at": "source/vendor/ansi-styles/index.js:149", "has": "rgbToAnsi256: {"},
+    {"at": "source/vendor/ansi-styles/index.js:75", "has": "Not in upstream `ansi-styles`"}
    ]
   },
   {
@@ -123,7 +124,7 @@
    "type": "funzionalità",
    "inside": "Styling library",
    "members": ["source/vendor/supports-color"],
-   "what": "Vendored copy of supports-color: in Node.js it derives a level 0-3 for stdout and stderr from flags, FORCE_COLOR, CI and terminal variables and the TTY; in a browser from the user agent.",
+   "what": "Vendored copy of supports-color: in Node.js it derives a level 0-3 for stdout and stderr from flags, FORCE_COLOR, CI and terminal variables, the Windows release and the TTY; in a browser from the navigator.",
    "proof": [
     {"at": "source/vendor/supports-color/index.js:192", "has": "export function createSupportsColor"},
     {"at": "source/vendor/supports-color/browser.js:13", "has": "globalThis.navigator.userAgent"}
@@ -170,7 +171,7 @@
    "inside": "Examples",
    "on": ["Terminal"],
    "members": ["examples/rainbow.js"],
-   "what": "Terminal script that animates a sentence through the hue circle, one hex color per character, redrawn with log-update.",
+   "what": "Terminal script that animates a sentence through the hue circle, one hex color per visible character, redrawn with log-update.",
    "proof": [
     {"at": "examples/rainbow.js:21", "has": "chalk.hex(convertColor.hsl.hex(hue, 100, 50))"},
     {"at": "examples/rainbow.js:31", "has": "updateLog(rainbow(string, index));"}
@@ -182,7 +183,7 @@
    "inside": "Examples",
    "on": ["Terminal"],
    "members": ["examples/screenshot.js"],
-   "what": "Terminal script that prints every ansi-styles style name in its own style, the source of the readme screenshot.",
+   "what": "Terminal script that prints the style names of the ansi-styles package, each in its own style, for the readme screenshot. It skips reset, hidden, overline, the bright colors and the duplicate gray names.",
    "proof": [
     {"at": "examples/screenshot.js:6", "has": "for (const key of Object.keys(styles))"},
     {"at": "examples/screenshot.js:26", "has": "process.stdout.write(chalk[key](returnValue)"}
@@ -242,9 +243,9 @@
    "position": "external",
    "registry": "github",
    "family": "provider",
-   "role": "source repository, pull requests and sponsorship",
+   "role": "source repository, pushes and pull requests",
    "mode": "Git hosting and repository events",
-   "evidence": ["package.json:6", "package.json:7", ".github/funding.yml:1"],
+   "evidence": ["package.json:6", ".github/workflows/main.yml:3", ".github/workflows/main.yml:4"],
    "what": "Hosts chalk/chalk, whose pushes and pull requests start the CI workflow.",
    "proof": [
     {"at": "package.json:6", "has": "\"repository\": \"chalk/chalk\""},
@@ -293,26 +294,27 @@
     {"from": "ANSI style codes", "to": "Chalk API", "data": "open and close escape codes of every style", "kind": "legge", "cite": "source/index.js:68", "has": "Object.entries(ansiStyles)"},
     {"from": "Chalk API", "to": "Escape code utilities", "data": "text whose nested close codes must re-open the outer style", "kind": "chiama", "cite": "source/index.js:216", "has": "stringReplaceAll(string, styler.close, styler.open)"},
     {"from": "Chalk API", "to": "Escape code utilities", "data": "text whose line breaks must close and re-open the styles", "kind": "chiama", "cite": "source/index.js:227", "has": "stringEncaseCRLFWithFirstIndex(string, closeAll, openAll, lfIndex)"},
+    {"from": "Chalk API", "to": "Chalk API", "data": "text wrapped in the open and close codes of the whole chain", "kind": "trasforma", "cite": "source/index.js:230", "has": "return openAll + string + closeAll;"},
     {"from": "Calling program", "to": "Terminal", "data": "styled string", "kind": "scrive", "cite": "readme.md:49", "has": "console.log(chalk.blue('Hello world!'));"}
    ],
    "entries": [
     {"node": "Calling program", "kind": "comando", "what": "chalk.<style>...(text), e.g. chalk.blue.bgRed.bold('Hello')"}
    ],
    "effects": [
-    {"node": "Chalk API", "kind": "returned value", "what": "the text wrapped in the open and close codes of the chain, or unchanged at level 0"},
+    {"node": "Chalk API", "kind": "returned value", "what": "the text wrapped in the open and close codes of the chain, or unchanged at level 0 (empty when the chain has visible)"},
     {"node": "Terminal", "kind": "state change", "what": "text shown in the requested colors and modifiers"}
    ]
   },
   {
-   "name": "Color level detection",
+   "name": "Color level detection in Node.js",
    "area": "funzioni principali",
    "types": ["tecnico"],
-   "nodes": ["Calling program", "Terminal", "Browser", "Color support detection", "Chalk API"],
+   "nodes": ["Calling program", "Terminal", "Color support detection", "Chalk API"],
    "arrows": [
-    {"from": "Calling program", "to": "Color support detection", "data": "--color and --no-color command-line flags", "kind": "legge", "cite": "source/vendor/supports-color/index.js:7", "has": "process.argv"},
-    {"from": "Calling program", "to": "Color support detection", "data": "FORCE_COLOR, CI, TERM, COLORTERM and TERM_PROGRAM variables", "kind": "legge", "cite": "source/vendor/supports-color/index.js:14", "has": "const {env} = process;"},
+    {"from": "Calling program", "to": "Color support detection", "data": "--color, --no-color, --color=256 and --color=16m command-line flags", "kind": "legge", "cite": "source/vendor/supports-color/index.js:7", "has": "process.argv"},
+    {"from": "Calling program", "to": "Color support detection", "data": "FORCE_COLOR, the terminal variables (TERM, COLORTERM, TERM_PROGRAM) and those of the CI services", "kind": "legge", "cite": "source/vendor/supports-color/index.js:14", "has": "const {env} = process;"},
     {"from": "Terminal", "to": "Color support detection", "data": "whether stdout and stderr are TTYs", "kind": "legge", "cite": "source/vendor/supports-color/index.js:202", "has": "tty.isatty(1)"},
-    {"from": "Browser", "to": "Color support detection", "data": "Chromium brand version and user agent", "kind": "legge", "cite": "source/vendor/supports-color/browser.js:7", "has": "userAgentData.brands.find"},
+    {"from": "Color support detection", "to": "Color support detection", "data": "flags, variables, platform and TTY turned into a level from 0 to 3 for each stream", "kind": "trasforma", "cite": "source/vendor/supports-color/index.js:193", "has": "const level = _supportsColor(stream, {"},
     {"from": "Color support detection", "to": "Chalk API", "data": "color level of stdout and of stderr", "kind": "legge", "cite": "source/index.js:8", "has": "const {stdout: stdoutColor, stderr: stderrColor} = supportsColor;"}
    ],
    "entries": [
@@ -323,6 +325,58 @@
    ]
   },
   {
+   "name": "Color level detection in a browser",
+   "area": "funzioni principali",
+   "types": ["tecnico"],
+   "nodes": ["Calling program", "Browser", "Color support detection", "Chalk API"],
+   "arrows": [
+    {"from": "Calling program", "to": "Color support detection", "data": "import of chalk where the node condition is not set, so #supports-color resolves to browser.js", "kind": "attiva", "cite": "package.json:17", "has": "\"default\": \"./source/vendor/supports-color/browser.js\""},
+    {"from": "Browser", "to": "Color support detection", "data": "version of the Chromium brand: above 93 gives level 3", "kind": "legge", "cite": "source/vendor/supports-color/browser.js:7", "has": "userAgentData.brands.find"},
+    {"from": "Browser", "to": "Color support detection", "data": "user agent: Chrome or Chromium gives level 1, anything else 0", "kind": "legge", "cite": "source/vendor/supports-color/browser.js:13", "has": "test(globalThis.navigator.userAgent)"},
+    {"from": "Color support detection", "to": "Chalk API", "data": "the same color level for stdout and stderr", "kind": "legge", "cite": "source/index.js:8", "has": "const {stdout: stdoutColor, stderr: stderrColor} = supportsColor;"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "avvio di un processo", "what": "a program built for the browser loads chalk"}
+   ],
+   "effects": [
+    {"node": "Chalk API", "kind": "state change", "what": "level 3, 1 or 0 of the default chalk instance and of chalkStderr"}
+   ]
+  },
+  {
+   "name": "Color level override on an instance",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Calling program", "Chalk API"],
+   "arrows": [
+    {"from": "Calling program", "to": "Chalk API", "data": "level option of a new isolated instance", "kind": "chiama", "cite": "readme.md:133", "has": "new Chalk({level: 0})"},
+    {"from": "Calling program", "to": "Chalk API", "data": "level assigned to an instance or to a style of its chain, which writes it to the instance", "kind": "scrive", "cite": "source/index.js:146", "has": "this[GENERATOR].level = level;"},
+    {"from": "Chalk API", "to": "Chalk API", "data": "level checked to be an integer from 0 to 3 before it is stored", "kind": "trasforma", "cite": "source/index.js:30", "has": "assertValidLevel(level);"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "new Chalk({level}) or instance.level = n"}
+   ],
+   "effects": [
+    {"node": "Chalk API", "kind": "state change", "what": "every style of that instance, cached ones too, follows the new level; other instances keep theirs"},
+    {"node": "Calling program", "kind": "returned value", "what": "an error is thrown when the level is not an integer from 0 to 3, and the old level stays"}
+   ]
+  },
+  {
+   "name": "Listing of the supported style names",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Calling program", "Chalk API", "ANSI style codes"],
+   "arrows": [
+    {"from": "ANSI style codes", "to": "Chalk API", "data": "names of the modifiers and of the text, background and underline colors", "kind": "legge", "cite": "source/index.js:252", "has": "from './vendor/ansi-styles/index.js'"},
+    {"from": "Chalk API", "to": "Calling program", "data": "name lists used to validate a style given as input", "kind": "legge", "cite": "readme.md:166", "has": "modifierNames.includes('bold')"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "import of modifierNames, foregroundColorNames, backgroundColorNames, underlineColorNames or colorNames"}
+   ],
+   "effects": [
+    {"node": "Calling program", "kind": "returned value", "what": "arrays of the style names chalk accepts"}
+   ]
+  },
+  {
    "name": "RGB, hex and ANSI 256 color downsampling",
    "area": "funzioni principali",
    "types": ["funzionale"],
@@ -330,7 +384,8 @@
    "arrows": [
     {"from": "Calling program", "to": "Chalk API", "data": "RGB triple, hex string or ANSI 256 code", "kind": "chiama", "cite": "source/index.js:124", "has": "const styleFunction = function (first, second, third)"},
     {"from": "Chalk API", "to": "ANSI style codes", "data": "color to convert to the model of the current level", "kind": "chiama", "cite": "source/index.js:92", "has": "ansiStyles.rgbToAnsi256(red, green, blue)"},
-    {"from": "Chalk API", "to": "ANSI style codes", "data": "hex color to convert", "kind": "chiama", "cite": "source/index.js:97", "has": "ansiStyles.hexToAnsi(hex)"}
+    {"from": "Chalk API", "to": "ANSI style codes", "data": "hex color to convert", "kind": "chiama", "cite": "source/index.js:97", "has": "ansiStyles.hexToAnsi(hex)"},
+    {"from": "Chalk API", "to": "ANSI style codes", "data": "ANSI 256 code to convert to a basic color at level 1", "kind": "chiama", "cite": "source/index.js:103", "has": "ansiStyles.ansi256ToAnsi(code)"}
    ],
    "entries": [
     {"node": "Calling program", "kind": "comando", "what": "chalk.rgb(r, g, b), chalk.hex('#...'), chalk.ansi256(n) and their bg and underline forms"}
@@ -346,14 +401,14 @@
    "nodes": ["Developer", "Rainbow animation", "Chalk API", "Terminal"],
    "arrows": [
     {"from": "Developer", "to": "Rainbow animation", "data": "start of the example script", "kind": "attiva", "cite": "examples/rainbow.js:37", "has": "await animateString("},
-    {"from": "Rainbow animation", "to": "Chalk API", "data": "one hex color per character", "kind": "chiama", "cite": "examples/rainbow.js:21", "has": "chalk.hex(convertColor.hsl.hex(hue, 100, 50))"},
+    {"from": "Rainbow animation", "to": "Chalk API", "data": "one hex color per visible character; spaces stay plain", "kind": "chiama", "cite": "examples/rainbow.js:21", "has": "chalk.hex(convertColor.hsl.hex(hue, 100, 50))"},
     {"from": "Rainbow animation", "to": "Terminal", "data": "redrawn rainbow line", "kind": "scrive", "cite": "examples/rainbow.js:31", "has": "updateLog(rainbow(string, index));"}
    ],
    "entries": [
     {"node": "Developer", "kind": "avvio di un processo", "what": "the script examples/rainbow.js is run with Node.js"}
    ],
    "effects": [
-    {"node": "Terminal", "kind": "state change", "what": "the sentence cycles through the hue circle 1,800 times"}
+    {"node": "Terminal", "kind": "state change", "what": "the sentence is redrawn 1,800 times, one degree of hue at a time: five turns of the hue circle"}
    ]
   },
   {
@@ -370,7 +425,7 @@
     {"node": "Developer", "kind": "avvio di un processo", "what": "the script examples/screenshot.js is run with Node.js"}
    ],
    "effects": [
-    {"node": "Terminal", "kind": "state change", "what": "every shown style printed once, as in media/screenshot.png"}
+    {"node": "Terminal", "kind": "state change", "what": "each style the script does not skip printed once, as in media/screenshot.png"}
    ]
   },
   {
@@ -384,13 +439,15 @@
     {"from": "GitHub", "to": "CI workflow", "data": "repository checkout", "kind": "legge", "cite": ".github/workflows/main.yml:16", "has": "actions/checkout@v7"},
     {"from": "npm", "to": "CI workflow", "data": "devDependencies", "kind": "legge", "cite": ".github/workflows/main.yml:20", "has": "npm install"},
     {"from": "CI workflow", "to": "Package manifest", "data": "npm test", "kind": "chiama", "cite": ".github/workflows/main.yml:21", "has": "npm test"},
+    {"from": "Chalk API", "to": "Package manifest", "data": "source code linted by xo, which skips source/vendor; a finding stops the script before the tests", "kind": "legge", "cite": "package.json:25", "has": "xo && c8"},
     {"from": "Package manifest", "to": "Style and instance tests", "data": "test files not starting with _, run by node --test under c8", "kind": "attiva", "cite": "package.json:25", "has": "c8 node --test 'test/[!_]*.js'"},
     {"from": "Package manifest", "to": "Color detection tests", "data": "test files not starting with _, run by node --test under c8", "kind": "attiva", "cite": "package.json:25", "has": "c8 node --test 'test/[!_]*.js'"},
     {"from": "Chalk API", "to": "Package manifest", "data": "type declarations checked by tsc", "kind": "legge", "cite": "package.json:25", "has": "tsc --noEmit --types node source/index.d.ts"},
-    {"from": "Style and instance tests", "to": "Chalk API", "data": "styles, levels and instances under test", "kind": "chiama", "cite": "test/chalk.js:4", "has": "import chalk, {"},
+    {"from": "Style and instance tests", "to": "Chalk API", "data": "styles, levels and instances under test", "kind": "chiama", "cite": "test/chalk.js:19", "has": "chalk('foo')"},
     {"from": "Style and instance tests", "to": "Child-process fixtures", "data": "empty environment, to check colors are off", "kind": "chiama", "cite": "test/level.js:43", "has": "execaNode(fileURLToPath(new URL('_fixture.js', import.meta.url))"},
     {"from": "Color detection tests", "to": "Child-process fixtures", "data": "FORCE_COLOR values and --color flags in a clean environment", "kind": "chiama", "cite": "test/force-color.js:10", "has": "execaNode(fixture, flags"},
-    {"from": "Chalk API", "to": "Child-process fixtures", "data": "detected color level, re-exported as supportsColor", "kind": "legge", "cite": "test/_force-color-fixture.js:1", "has": "import {supportsColor} from '../source/index.js';"}
+    {"from": "Chalk API", "to": "Child-process fixtures", "data": "detected color level, re-exported as supportsColor", "kind": "legge", "cite": "test/_force-color-fixture.js:4", "has": "supportsColor ? supportsColor.level : 0"},
+    {"from": "Child-process fixtures", "to": "Chalk API", "data": "one text styled for stdout and one for stderr", "kind": "chiama", "cite": "test/_fixture.js:3", "has": "chalkStderr.hex('#ff6159')('testerr')"}
    ],
    "entries": [
     {"node": "GitHub", "kind": "evento del repository", "what": "push or pull_request"}
@@ -432,9 +489,10 @@
  ],
  "gaps": [
   {"what": "Documentation, media and repository metadata (readme.md, contributing.md, code-of-conduct.md, license, .github/security.md, .github/funding.yml, media/, .editorconfig, .gitattributes, .gitignore)", "why": "Documentation, images and editor or Git settings rather than code; owned only by the root Chalk node (.)."},
-  {"what": "Release and publication of chalk to npm", "why": "No workflow, script or release file in the repository publishes the package; the release happens outside the checkout, so no release flow is drawn."},
-  {"what": "Upstream origin and version of the vendored ansi-styles and supports-color copies", "why": "source/vendor/ carries no version, licence header or sync script; ansi-styles ^7.0.0 is a devDependency used only by examples/screenshot.js, and supports-color is declared nowhere."},
-  {"what": "How the examples are started", "why": "No script, documentation or configuration names a command for examples/rainbow.js or examples/screenshot.js; they are plain ESM scripts with top-level code."},
+  {"what": "Release and publication of chalk to npm", "why": "The only workflow tests, the scripts of package.json are test and bench, and no release document or credential is tracked: how a version reaches npm cannot be read here, so no release flow is drawn."},
+  {"what": "Upstream version of the vendored ansi-styles and supports-color copies", "why": "The upstream packages are named (readme.md:312-313, source/vendor/ansi-styles/index.js:21), but source/vendor/ carries no version, licence header or sync script; ansi-styles ^7.0.0 is a devDependency used only by examples/screenshot.js, and supports-color is declared nowhere."},
+  {"what": "How the examples are started", "why": "No script, documentation or configuration names a command for examples/rainbow.js or examples/screenshot.js; they are plain ESM scripts with top-level code. commands.json proposes node and the file."},
+  {"what": "Upload of the test coverage to Codecov", "why": "readme.md:12 shows a Codecov badge and c8 writes an lcov report (package.json:82-85), but no workflow or script uploads it, so Codecov is not a node: whether the badge is still fed cannot be read here."},
   {"what": "Funding platforms named in .github/funding.yml (GitHub Sponsors, Open Collective, Tidelift)", "why": "They only drive the sponsor button of the repository page; no code or flow of the project uses them, so they are not nodes."}
  ]
 }
