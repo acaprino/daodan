@@ -1150,7 +1150,11 @@
         "src/loadgenerator/Dockerfile",
         "src/accounts/accounts-db/Dockerfile",
         "src/ledger/ledger-db/Dockerfile",
-        ".github/workflows/ui-tests/Dockerfile"
+        ".github/workflows/ui-tests/Dockerfile",
+        "src/ledger/balancereader/pom.xml",
+        "src/ledger/ledgerwriter/pom.xml",
+        "src/ledger/transactionhistory/pom.xml",
+        "src/ledgermonolith/pom.xml"
       ]
     },
     {
@@ -3245,7 +3249,8 @@
         "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:47",
         "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:48",
         "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:47",
-        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:41"
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:41",
+        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:178"
       ]
     },
     {
@@ -3512,7 +3517,9 @@
       ],
       "reads": [
         "src/accounts/accounts-db/initdb/1-load-testdata.sh:20",
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh:27"
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:27",
+        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:143",
+        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:141"
       ]
     },
     {
@@ -3577,7 +3584,8 @@
       ],
       "reads": [
         "src/accounts/accounts-db/initdb/1-load-testdata.sh:28",
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh:35"
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:35",
+        "src/ledgermonolith/init/install-script.sh:64"
       ]
     },
     {
@@ -3588,7 +3596,8 @@
       ],
       "reads": [
         "src/accounts/accounts-db/initdb/1-load-testdata.sh:29",
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh:36"
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:36",
+        "src/ledgermonolith/init/install-script.sh:75"
       ]
     },
     {
@@ -3598,7 +3607,8 @@
         "kubernetes-manifests/ledger-db.yaml:18"
       ],
       "reads": [
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh:37"
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:37",
+        "src/ledgermonolith/init/install-script.sh:75"
       ]
     },
     {
@@ -3684,7 +3694,9 @@
       "reads": [
         "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:127",
         "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:133",
-        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:127"
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:127",
+        ".github/cloudbuild/ci-pr.yaml:68",
+        "extras/cloudsql/setup_workload_identity.sh:23"
       ]
     },
     {
@@ -3694,6 +3706,601 @@
         "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:120",
         "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:126",
         "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:120"
+      ]
+    },
+    {
+      "key": "ROLLOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/cloudbuild/ci-pr.yaml:82",
+        ".github/cloudbuild/ci-pr.yaml:77"
+      ],
+      "reads": [
+        ".github/workflows/ui-tests/run_for_env.sh:40"
+      ]
+    },
+    {
+      "key": "ARTIFACTS_BUCKET_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/cloudbuild/ci-pr.yaml:83"
+      ],
+      "reads": [
+        ".github/workflows/ui-tests/run_for_env.sh:40"
+      ]
+    },
+    {
+      "key": "ANTHOS_MEMBERSHIP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ui-tests/run_for_env.sh:22"
+      ],
+      "reads": [
+        ".github/workflows/ui-tests/run_for_env.sh:22"
+      ]
+    },
+    {
+      "key": "PIPELINE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ui-tests/run_for_env.sh:23"
+      ],
+      "reads": [
+        ".github/workflows/ui-tests/run_for_env.sh:23"
+      ]
+    },
+    {
+      "key": "PROJECT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ui-tests/run_for_env.sh:23"
+      ],
+      "reads": [
+        ".github/workflows/ui-tests/run_for_env.sh:23"
+      ]
+    },
+    {
+      "key": "PROJECT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/development.md:10",
+        "README.md:61",
+        "docs/ci-cd-pipeline.md:69",
+        "extras/tls-ip-selfsigned/README.md:17"
+      ],
+      "reads": [
+        "src/ledgermonolith/scripts/build-artifacts.sh:21",
+        "src/ledgermonolith/scripts/deploy-monolith.sh:19",
+        "Makefile:22",
+        "README.md:73",
+        "extras/asm-multicluster/cluster-setup.sh:20",
+        "extras/cloudsql/setup_workload_identity.sh:20",
+        "extras/cloudsql/create_cloudsql_instance.sh:19",
+        "extras/cloudsql-multicluster/register_clusters.sh:16",
+        "extras/tls-ip-selfsigned/setup.sh:16"
+      ]
+    },
+    {
+      "key": "ZONE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/ledgermonolith/README.md:78"
+      ],
+      "reads": [
+        "src/ledgermonolith/scripts/deploy-monolith.sh:22"
+      ]
+    },
+    {
+      "key": "GCS_BUCKET",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/ledgermonolith/README.md:114"
+      ],
+      "reads": [
+        "src/ledgermonolith/scripts/build-artifacts.sh:24",
+        "src/ledgermonolith/scripts/deploy-monolith.sh:32",
+        "src/ledgermonolith/init/install-script.sh:160"
+      ]
+    },
+    {
+      "key": "CONTAINER_REGISTRY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/cloudbuild/ci-pr.yaml:96"
+      ],
+      "reads": [
+        ".github/cloudbuild/ci-pr.yaml:46"
+      ]
+    },
+    {
+      "key": "CACHE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/cloudbuild/ci-pr.yaml:97"
+      ],
+      "reads": [
+        ".github/cloudbuild/ci-pr.yaml:46"
+      ]
+    },
+    {
+      "key": "MAVEN_USER_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/cloudbuild/ci-pr.yaml:95",
+        "src/ledger/cloudbuild.yaml:37"
+      ],
+      "reads": [
+        ".github/cloudbuild/ci-pr.yaml:45",
+        "src/ledger/cloudbuild.yaml:33"
+      ]
+    },
+    {
+      "key": "NEW_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/make-release.yaml:86"
+      ],
+      "reads": [
+        "docs/releasing/make-release.sh:29"
+      ]
+    },
+    {
+      "key": "REPO_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/make-release.yaml:87"
+      ],
+      "reads": [
+        "docs/releasing/make-release.sh:19"
+      ]
+    },
+    {
+      "key": "GCP_WORKLOAD_IDENTITY_PROVIDER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/make-release.yaml:70"
+      ],
+      "reads": [
+        ".github/workflows/make-release.yaml:70"
+      ]
+    },
+    {
+      "key": "GCP_SERVICE_ACCOUNT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/make-release.yaml:71"
+      ],
+      "reads": [
+        ".github/workflows/make-release.yaml:71"
+      ]
+    },
+    {
+      "key": "GCP_CREDENTIALS_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/make-release.yaml:72"
+      ],
+      "reads": [
+        ".github/workflows/make-release.yaml:72"
+      ]
+    },
+    {
+      "key": "RELEASE_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/make-release.yaml:44"
+      ],
+      "reads": [
+        ".github/workflows/make-release.yaml:44",
+        ".github/workflows/make-release.yaml:97"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/make-release.yaml:44"
+      ],
+      "reads": [
+        ".github/workflows/make-release.yaml:44",
+        ".github/workflows/make-release.yaml:97"
+      ]
+    },
+    {
+      "key": "CLUSTER",
+      "kind": "environment variable",
+      "declared_in": [
+        "extras/cloudsql/README.md:25",
+        "src/ledgermonolith/README.md:170"
+      ],
+      "reads": [
+        "Makefile:21",
+        "Makefile:29",
+        "extras/cloudsql/README.md:38"
+      ]
+    },
+    {
+      "key": "E2E_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ui-tests/README.md:32"
+      ],
+      "reads": [
+        "Makefile:84",
+        ".github/workflows/ui-tests/README.md:34"
+      ]
+    },
+    {
+      "key": "REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:62",
+        "docs/ci-cd-pipeline.md:70",
+        "docs/development.md:11"
+      ],
+      "reads": [
+        "README.md:73",
+        "docs/ci-cd-pipeline.md:144",
+        "docs/ci-cd-pipeline.md:185"
+      ]
+    },
+    {
+      "key": "DOMAIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/ci-cd-pipeline.md:71"
+      ],
+      "reads": [
+        "docs/ci-cd-pipeline.md:110"
+      ]
+    },
+    {
+      "key": "SAMPLE_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/terraform-validate-ci.yaml:44"
+      ],
+      "reads": [
+        ".github/workflows/terraform-validate-ci.yaml:46"
+      ]
+    },
+    {
+      "key": "DB_REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        "extras/cloudsql/README.md:23",
+        "extras/cloudsql-multicluster/README.md:39"
+      ],
+      "reads": [
+        "extras/cloudsql/create_cloudsql_instance.sh:27"
+      ]
+    },
+    {
+      "key": "CLUSTER_1_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "extras/cloudsql-multicluster/README.md:40",
+        "extras/asm-multicluster/cluster-setup.sh:25"
+      ],
+      "reads": [
+        "extras/cloudsql-multicluster/register_clusters.sh:50",
+        "extras/asm-multicluster/cluster-setup.sh:48"
+      ]
+    },
+    {
+      "key": "CLUSTER_1_ZONE",
+      "kind": "environment variable",
+      "declared_in": [
+        "extras/cloudsql-multicluster/README.md:41",
+        "extras/asm-multicluster/cluster-setup.sh:26"
+      ],
+      "reads": [
+        "extras/cloudsql-multicluster/register_clusters.sh:50",
+        "extras/asm-multicluster/cluster-setup.sh:51"
+      ]
+    },
+    {
+      "key": "CLUSTER_2_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "extras/cloudsql-multicluster/README.md:42",
+        "extras/asm-multicluster/cluster-setup.sh:28"
+      ],
+      "reads": [
+        "extras/cloudsql-multicluster/register_clusters.sh:58",
+        "extras/asm-multicluster/cluster-setup.sh:59"
+      ]
+    },
+    {
+      "key": "CLUSTER_2_ZONE",
+      "kind": "environment variable",
+      "declared_in": [
+        "extras/cloudsql-multicluster/README.md:43",
+        "extras/asm-multicluster/cluster-setup.sh:29"
+      ],
+      "reads": [
+        "extras/cloudsql-multicluster/register_clusters.sh:58",
+        "extras/asm-multicluster/cluster-setup.sh:62"
+      ]
+    },
+    {
+      "key": "SLACK_WEBHOOK_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "extras/prometheus/gmp/README.md:17"
+      ],
+      "reads": [
+        "extras/prometheus/gmp/README.md:19"
+      ]
+    },
+    {
+      "key": "NETWORK",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/ledgermonolith/scripts/deploy-monolith.sh:63"
+      ],
+      "reads": [
+        "src/ledgermonolith/scripts/deploy-monolith.sh:63"
+      ]
+    },
+    {
+      "key": "SUBNET",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/ledgermonolith/scripts/deploy-monolith.sh:64"
+      ],
+      "reads": [
+        "src/ledgermonolith/scripts/deploy-monolith.sh:64"
+      ]
+    },
+    {
+      "key": "POSTGRES_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/ledgermonolith/init/install-script.sh:50"
+      ],
+      "reads": [
+        "src/ledgermonolith/init/install-script.sh:50",
+        "src/ledgermonolith/init/install-script.sh:194"
+      ]
+    },
+    {
+      "key": "COMPONENT",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/ledgermonolith/init/install-script.sh:199"
+      ],
+      "reads": [
+        "src/ledgermonolith/init/install-script.sh:52",
+        "src/ledgermonolith/init/install-script.sh:203"
+      ]
+    },
+    {
+      "key": "POSTGRESQL_CONF",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/ledgermonolith/init/install-script.sh:54"
+      ],
+      "reads": [
+        "src/ledgermonolith/init/install-script.sh:54"
+      ]
+    },
+    {
+      "key": "POSTGRESQL_HBA_CONF_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/ledgermonolith/init/install-script.sh:56"
+      ],
+      "reads": [
+        "src/ledgermonolith/init/install-script.sh:56"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/ledgermonolith/init/install-script.sh:116",
+        "docs/development.md:52"
+      ],
+      "reads": [
+        "mvnw:69",
+        "mvnw:140"
+      ]
+    },
+    {
+      "key": "M2_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/development.md:53"
+      ],
+      "reads": [
+        "mvnw:75"
+      ]
+    },
+    {
+      "key": "MAVEN_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:285"
+      ],
+      "reads": [
+        "mvnw:285",
+        "mvnw:307"
+      ]
+    },
+    {
+      "key": "MAVEN_SKIP_RC",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:37"
+      ],
+      "reads": [
+        "mvnw:37"
+      ]
+    },
+    {
+      "key": "MAVEN_BASEDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:281"
+      ],
+      "reads": [
+        "mvnw:281"
+      ]
+    },
+    {
+      "key": "MVNW_REPOURL",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:214"
+      ],
+      "reads": [
+        "mvnw:214"
+      ]
+    },
+    {
+      "key": "MVNW_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:235"
+      ],
+      "reads": [
+        "mvnw:235",
+        "mvnw:244"
+      ]
+    },
+    {
+      "key": "MVNW_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:235"
+      ],
+      "reads": [
+        "mvnw:235",
+        "mvnw:244"
+      ]
+    },
+    {
+      "key": "MVNW_VERBOSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:207"
+      ],
+      "reads": [
+        "mvnw:207"
+      ]
+    },
+    {
+      "key": "SERVICE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/accounts/cloudbuild.yaml:41",
+        "src/ledger/cloudbuild.yaml:36"
+      ],
+      "reads": [
+        "src/accounts/cloudbuild.yaml:38",
+        "src/ledger/cloudbuild.yaml:33"
+      ]
+    },
+    {
+      "key": "TEAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/frontend/cloudbuild.yaml:37"
+      ],
+      "reads": [
+        "src/frontend/cloudbuild.yaml:34"
+      ]
+    },
+    {
+      "key": "_SERVICE",
+      "kind": "environment variable",
+      "declared_in": [
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:32"
+      ],
+      "reads": [
+        "src/accounts/cloudbuild.yaml:27",
+        "src/accounts/cloudbuild.yaml:48",
+        "src/ledger/cloudbuild.yaml:27",
+        "src/ledger/cloudbuild.yaml:45"
+      ]
+    },
+    {
+      "key": "_TEAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:33"
+      ],
+      "reads": [
+        "src/frontend/cloudbuild.yaml:25",
+        "src/frontend/cloudbuild.yaml:43",
+        "src/accounts/cloudbuild.yaml:51",
+        "src/ledger/cloudbuild.yaml:48"
+      ]
+    },
+    {
+      "key": "_CACHE_URI",
+      "kind": "environment variable",
+      "declared_in": [
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:34",
+        "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:174"
+      ],
+      "reads": [
+        ".github/cloudbuild/ci-pr.yaml:40",
+        "src/frontend/cloudbuild.yaml:17",
+        "src/accounts/cloudbuild.yaml:18",
+        "src/ledger/cloudbuild.yaml:18"
+      ]
+    },
+    {
+      "key": "_CONTAINER_REGISTRY",
+      "kind": "environment variable",
+      "declared_in": [
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:35",
+        "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:175"
+      ],
+      "reads": [
+        ".github/cloudbuild/ci-pr.yaml:96",
+        "src/frontend/cloudbuild.yaml:23",
+        "src/accounts/cloudbuild.yaml:25",
+        "src/ledger/cloudbuild.yaml:25"
+      ]
+    },
+    {
+      "key": "_SOURCE_STAGING_BUCKET",
+      "kind": "environment variable",
+      "declared_in": [
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:36"
+      ],
+      "reads": [
+        "src/frontend/cloudbuild.yaml:48",
+        "src/accounts/cloudbuild.yaml:53",
+        "src/ledger/cloudbuild.yaml:50"
+      ]
+    },
+    {
+      "key": "_CACHE",
+      "kind": "environment variable",
+      "declared_in": [
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:37",
+        "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:176"
+      ],
+      "reads": [
+        ".github/cloudbuild/ci-pr.yaml:97",
+        "src/frontend/cloudbuild.yaml:24",
+        "src/accounts/cloudbuild.yaml:26",
+        "src/ledger/cloudbuild.yaml:26"
+      ]
+    },
+    {
+      "key": "_PR_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/cloudbuild/ci-pr.yaml:93"
+      ],
+      "reads": [
+        ".github/cloudbuild/ci-pr.yaml:93",
+        ".github/cloudbuild/ci-pr.yaml:82"
       ]
     }
   ],
