@@ -7,10 +7,15 @@
       "root": ".",
       "manifest": "go.mod",
       "tool": "go",
-      "lockfile": null,
+      "lockfile": "go.sum",
       "languages": [
         "go",
-        "yaml"
+        "yaml",
+        "nix",
+        "shell",
+        "python",
+        "ruby",
+        "javascript"
       ],
       "toolchains": [
         {
@@ -21,11 +26,30 @@
       ],
       "technologies": [
         "Go",
-        "Kong",
+        "Kong (Go command-line parser)",
         "Bubble Tea",
         "Bubbles",
         "Glamour",
-        "Lip Gloss"
+        "Lip Gloss",
+        "Log",
+        "mango-kong",
+        "roff",
+        "Semver",
+        "fuzzy",
+        "x/ansi",
+        "x/editor",
+        "x/xpty",
+        "x/term",
+        "x/exp/ordered",
+        "colorprofile",
+        "uniseg",
+        "golang.org/x/text",
+        "golangcilint",
+        "goreleaser",
+        "nix",
+        "docker",
+        "github.actions",
+        "VHS"
       ],
       "runnable": true,
       "description": "Command-line tool of interactive prompts, pickers, spinners and text formatting for shell scripts, built on Bubble Tea and Lip Gloss.",
@@ -41,13 +65,108 @@
     {
       "name": "Caller-selected child command",
       "type": "servizio o API",
-      "declared_in": "spin/spin.go:75"
+      "declared_in": "spin/spin.go:75",
+      "used_by": [
+        "spin/spin.go:87",
+        "spin/spin.go:111",
+        "spin/spin.go:118"
+      ]
+    },
+    {
+      "name": "Text editor",
+      "type": "servizio o API",
+      "declared_in": "write/write.go:194",
+      "used_by": [
+        "write/write.go:203"
+      ]
+    },
+    {
+      "name": "Git",
+      "type": "servizio o API",
+      "declared_in": "examples/commit.sh:28",
+      "used_by": [
+        "examples/commit.sh:28",
+        "examples/git-stage.sh:9",
+        "examples/git-stage.sh:11",
+        "examples/git-branch-manager.sh:52",
+        "examples/git-branch-manager.sh:57"
+      ]
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
       "declared_in": ".github/workflows/build.yml:11",
-      "registry": "github.actions"
+      "registry": "github.actions",
+      "used_by": [
+        ".github/workflows/build.yml",
+        ".github/workflows/lint.yml",
+        ".github/workflows/nightly.yml",
+        ".github/workflows/goreleaser.yml",
+        ".github/workflows/dependabot-sync.yml",
+        ".github/workflows/lint-sync.yml"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "declared_in": ".goreleaser.yml:9",
+      "registry": "github",
+      "used_by": [
+        ".goreleaser.yml:9",
+        ".goreleaser.yml:21",
+        "flake.nix:5",
+        "flake.nix:6",
+        ".github/workflows/dependabot-sync.yml:9",
+        ".github/workflows/lint-sync.yml:10"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/goreleaser.yml:18",
+      "registry": "docker-hub",
+      "used_by": [
+        ".github/workflows/goreleaser.yml:16",
+        ".github/workflows/nightly.yml:10"
+      ]
+    },
+    {
+      "name": "Google Container Registry",
+      "type": "servizio o API",
+      "declared_in": "Dockerfile:1",
+      "registry": "google-container-registry",
+      "used_by": [
+        "Dockerfile:1"
+      ]
+    },
+    {
+      "name": "Gemfury",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/goreleaser.yml:22",
+      "used_by": [
+        ".github/workflows/goreleaser.yml:16"
+      ]
+    },
+    {
+      "name": "Apple",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/goreleaser.yml:29",
+      "registry": "apple",
+      "used_by": [
+        ".github/workflows/goreleaser.yml:16",
+        ".github/workflows/nightly.yml:10"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "declared_in": ".github/dependabot.yml:1",
+      "registry": "dependabot",
+      "used_by": [
+        ".github/dependabot.yml:4",
+        ".github/dependabot.yml:22",
+        ".github/dependabot.yml:36"
+      ]
     }
   ],
   "entry_points": {
@@ -62,27 +181,114 @@
       {
         "module": "charm.land/gum/v2",
         "name": "choose",
-        "at": "choose/command.go:23"
+        "at": "choose/command.go:23",
+        "declared_in": "gum.go:46"
       },
       {
         "module": "charm.land/gum/v2",
-        "name": "input",
-        "at": "input/command.go:19"
-      },
-      {
-        "module": "charm.land/gum/v2",
-        "name": "spin",
-        "at": "spin/command.go:17"
-      },
-      {
-        "module": "charm.land/gum/v2",
-        "name": "format",
-        "at": "format/command.go:22"
+        "name": "confirm",
+        "at": "confirm/command.go:18",
+        "declared_in": "gum.go:60"
       },
       {
         "module": "charm.land/gum/v2",
         "name": "file",
-        "at": "file/command.go:17"
+        "at": "file/command.go:17",
+        "declared_in": "gum.go:74"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "filter",
+        "at": "filter/command.go:26",
+        "declared_in": "gum.go:87"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "format",
+        "at": "format/command.go:22",
+        "declared_in": "gum.go:92"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "input",
+        "at": "input/command.go:19",
+        "declared_in": "gum.go:102"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "join",
+        "at": "join/command.go:26",
+        "declared_in": "gum.go:120"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "pager",
+        "at": "pager/command.go:16",
+        "declared_in": "gum.go:139"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "spin",
+        "at": "spin/command.go:17",
+        "declared_in": "gum.go:156"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "style",
+        "at": "style/command.go:18",
+        "declared_in": "gum.go:181"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "table",
+        "at": "table/command.go:23",
+        "declared_in": "gum.go:198"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "write",
+        "at": "write/command.go:20",
+        "declared_in": "gum.go:208"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "log",
+        "at": "log/command.go:16",
+        "declared_in": "gum.go:217"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "version-check",
+        "at": "version/command.go:12",
+        "declared_in": "gum.go:227"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "completion bash",
+        "at": "completion/bash.go:19",
+        "declared_in": "completion/command.go:14",
+        "what": "Hidden from the help."
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "completion zsh",
+        "at": "completion/zsh.go:15",
+        "declared_in": "completion/command.go:15",
+        "what": "Hidden from the help."
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "completion fish",
+        "at": "completion/fish.go:15",
+        "declared_in": "completion/command.go:16",
+        "what": "Hidden from the help."
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "man",
+        "at": "man/command.go:16",
+        "declared_in": "gum.go:33",
+        "what": "Hidden from the help. It runs in a parsing hook and exits there."
       }
     ],
     "test": [
@@ -90,34 +296,197 @@
         "module": "charm.land/gum/v2",
         "symbol": "filter/filter_test.go::TestMatchedRanges",
         "at": "filter/filter_test.go:10"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "symbol": "filter/filter_test.go::TestByteToChar",
+        "at": "filter/filter_test.go:45"
+      }
+    ],
+    "ci": [
+      {
+        "module": "charm.land/gum/v2",
+        "at": ".github/workflows/build.yml:10",
+        "what": "Shared build, on a push to main and on a pull request."
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "at": ".github/workflows/lint.yml:7",
+        "what": "Shared lint, on every push and pull request."
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "at": ".github/workflows/nightly.yml:9",
+        "what": "Shared nightly publication, on a push to main."
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "at": ".github/workflows/goreleaser.yml:15",
+        "what": "Shared release, on a version tag."
+      }
+    ],
+    "schedule": [
+      {
+        "module": "charm.land/gum/v2",
+        "at": ".github/workflows/dependabot-sync.yml:4",
+        "schedule": "0 0 * * 0",
+        "what": "Shared Dependabot settings sync, every Sunday at midnight. It can also be started by hand."
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "at": ".github/workflows/lint-sync.yml:5",
+        "schedule": "0 0 * * 0",
+        "what": "Shared lint settings sync, every Sunday at midnight. It can also be started by hand."
       }
     ]
   },
   "routes": [],
   "external_calls": [
     {
-      "caller": "spin/spin.go:75",
-      "at": "spin/spin.go:75",
+      "caller": "spin/spin.go:111",
       "to": "Caller-selected child command",
       "kind": "local subprocess",
-      "what": "Executes the user-selected command while the spinner runs."
+      "what": "Runs the program on two pseudo terminals and captures its output, when stdout is a terminal outside Windows."
+    },
+    {
+      "caller": "spin/spin.go:87",
+      "to": "Caller-selected child command",
+      "kind": "local subprocess",
+      "what": "Runs the program with captured pipes, when stdout is a terminal on Windows."
+    },
+    {
+      "caller": "spin/spin.go:118",
+      "to": "Caller-selected child command",
+      "kind": "local subprocess",
+      "what": "Runs the program with the stdout and stderr of gum, when stdout is not a terminal."
+    },
+    {
+      "caller": "spin/spin.go:137",
+      "to": "Caller-selected child command",
+      "kind": "signal",
+      "what": "Sends SIGINT to the running program."
+    },
+    {
+      "caller": "write/write.go:203",
+      "to": "Text editor",
+      "kind": "local subprocess",
+      "what": "Suspends the prompt and opens the temporary file at the current line."
+    },
+    {
+      "caller": "examples/commit.sh:28",
+      "to": "Git",
+      "kind": "local subprocess",
+      "command": "git commit",
+      "what": "Commits after the confirmation."
+    },
+    {
+      "caller": "examples/git-stage.sh:9",
+      "to": "Git",
+      "kind": "local subprocess",
+      "command": "git add | git restore",
+      "what": "Stages or restores the chosen files."
+    },
+    {
+      "caller": "examples/git-branch-manager.sh:52",
+      "to": "Git",
+      "kind": "local subprocess",
+      "command": "git fetch | checkout | rebase | branch -D | pull",
+      "what": "Rebases, deletes or updates the chosen branches."
     }
   ],
-  "stores": {},
+  "stores": {
+    "folder tree": {
+      "kind": "filesystem",
+      "declared_in": "file/command.go:32",
+      "reads": [
+        "file/file.go:67",
+        "internal/files/files.go:14"
+      ],
+      "writes": []
+    },
+    "CSV file": {
+      "kind": "csv",
+      "declared_in": "table/options.go:16",
+      "reads": [
+        "table/command.go:27",
+        "table/command.go:65"
+      ],
+      "writes": []
+    },
+    "log file": {
+      "kind": "filesystem",
+      "declared_in": "log/options.go:11",
+      "reads": [],
+      "writes": [
+        "log/command.go:20",
+        "log/command.go:26"
+      ]
+    },
+    "editor temporary file": {
+      "kind": "filesystem",
+      "declared_in": "write/write.go:163",
+      "reads": [
+        "write/write.go:186"
+      ],
+      "writes": [
+        "write/write.go:167"
+      ]
+    }
+  },
   "config": [
     {
+      "at": "style/options.go:17",
+      "what": "Style flags shared by the commands. Each use adds its own flag prefix and environment prefix."
+    },
+    {
+      "at": "main.go:55",
+      "what": "Default values of the style flags and the version the commands read."
+    },
+    {
+      "at": "main.go:23",
+      "what": "Version and commit, set by the linker. A plain build reports «unknown (built from source)»."
+    },
+    {
       "at": "input/options.go:11",
-      "what": "Environment-driven input prompt settings."
+      "what": "Input settings read from GUM_INPUT_ variables. The other commands follow the same scheme in their options.go."
+    },
+    {
+      "at": "internal/files/files.go:28",
+      "what": "Path prefixes that the file list of gum filter leaves out."
     },
     {
       "at": "Dockerfile:2",
       "what": "The container expects a prebuilt gum binary."
+    },
+    {
+      "at": ".goreleaser.yml:8",
+      "what": "Release settings included from charmbracelet/meta. The project gives only its names, description and maintainer."
+    },
+    {
+      "at": "default.nix:5",
+      "what": "Version and vendored module hash of the Nix package, kept by hand."
+    },
+    {
+      "at": "flake.nix:15",
+      "what": "Flake with the default package and an overlay for nixpkgs."
     }
   ],
   "gaps": [
     {
-      "what": "No HTTP service or persistent data store",
-      "why": "Terminal tools use arguments, stdin, environment, filesystem views and result streams."
+      "what": "What the release builds is not in the graph: targets, packages, image names and package managers.",
+      "why": ".goreleaser.yml:9 includes goreleaser-full.yaml from charmbracelet/meta, and the workflows call reusable workflows of the same repository at main. The checkout holds only the Scoop name (.goreleaser.yml:13), the author of the Homebrew commits (.goreleaser.yml:17-18) and the credentials handed over."
+    },
+    {
+      "what": "Whether the Ctrl+C branch of gum spin ever runs, and whether its SIGINT reaches the program.",
+      "why": "spin/spin.go:188 waits for a key message, while spin/command.go:44 starts the interface with no input. The signal of the terminal takes another path, inside Bubble Tea. Only a run can tell."
+    },
+    {
+      "what": "Programs called by single examples have no external of their own.",
+      "why": "convert-to-gif.sh runs ffmpeg, kaomoji.sh runs mods and xclip or pbcopy, skate.sh runs skate, diyfetch runs system tools, and the ten .tape files are recorded with VHS. They serve one sample each and no part of gum depends on them."
+    },
+    {
+      "what": "Whether the Nix package still builds.",
+      "why": "default.nix:5 says version 0.15.2 while go.mod:1 names the module v2, and default.nix:9 pins the hash of the vendored modules by hand. The locked nixpkgs is of 16 January 2025 (lastModified, flake.lock:23), when Go 1.26.7 of go.mod:3 did not exist. A build with the lock probably fails, and one with a newer nixpkgs still has to match the hash. Only a build can tell."
     }
   ]
 }
