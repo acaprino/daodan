@@ -230,7 +230,37 @@
       "what": "installs the devDependencies from the npm registry, without a lockfile"
     }
   ],
-  "stores": {},
+  "stores": {
+    "memory/chalk/level": {
+      "node_type": "entità",
+      "kind": "Current color level of each Chalk instance. Style builders refer back to the generator.",
+      "declared_in": [
+        "source/index.js:13"
+      ],
+      "writes": [
+        "source/index.js:31",
+        "source/index.js:42",
+        "source/index.js:146"
+      ],
+      "reads": [
+        "source/index.js:27",
+        "source/index.js:125",
+        "source/index.js:143",
+        "source/index.js:199"
+      ]
+    },
+    "file/coverage": {
+      "node_type": "filesystem",
+      "kind": "LCOV output produced by c8 during the package test script. No local consumer was identified.",
+      "declared_in": [
+        "package.json:84"
+      ],
+      "writes": [
+        "package.json:25"
+      ],
+      "reads": []
+    }
+  },
   "config": [
     {
       "key": "FORCE_COLOR",
@@ -517,7 +547,7 @@
   "gaps": [
     {
       "class": "library_without_runtime_entry",
-      "what": "chalk is an in-process library: no server, route, screen or worker; callers import source/index.js. The only runnable files are the two examples and the benchmark."
+      "what": "The package has no server, worker or application entry point. Callers import source/index.js. Executable files include the examples, benchmark, tests and child-process fixtures."
     },
     {
       "class": "no_lockfile",
