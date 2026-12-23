@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 198 · aggiornato il 23/12/2026 alle 12:07, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 199 · aggiornato il 23/12/2026 alle 12:07, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [sqlmodel](../../examples/sqlmodel/) | 147 | 8 | 3 | 4 → 8 | 15 → 29 | 3 → 3 | 2 → 4 | 23/12 12:07 |
 | [reflex-chat](../../examples/reflex-chat/) | 4 | 2 | 0 | 5 → 5 | 7 → 7 | 0 → 0 | 18 → 19 | 23/12 12:07 |
 | [radix-themes](../../examples/radix-themes/) | 28 | 4 | 3 | 3 → 6 | 20 → 31 | 1 → 2 | 3 → 3 | 23/12 12:07 |
 | [radicale](../../examples/radicale/) | 51 | 10 | 0 | 23 → 24 | 38 → 38 | 2 → 2 | 11 → 12 | 23/12 12:07 |
@@ -49,7 +50,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [caprine](../../examples/caprine/) | 6 | 4 | 1 | 23 → 23 | 21 → 24 | 1 → 1 | 27 → 28 | 23/12 12:06 |
 | [biff](../../examples/biff/) | 3 | 3 | 0 | 21 → 21 | 39 → 39 | 3 → 3 | 28 → 28 | 23/12 12:06 |
 | [axum](../../examples/axum/) | 423 | 6 | 70 | 9 → 10 | 81 → 82 | 1 → 1 | 12 → 11 | 23/12 12:06 |
-| [sqlmodel](../../examples/sqlmodel/) | 147 | 8 | 3 | 4 → 8 | 15 → 29 | 3 → 3 | 2 → 4 | 23/12 12:05 |
 | [ratatui-lib](../../examples/ratatui-lib/) | 656 | 132 | 15 | 3 → 34 | 13 → 118 | 1 → 1 | 3 → 22 | 23/12 12:05 |
 | [mediamtx](../../examples/mediamtx/) | 254 | 28 | 9 | 25 → 26 | 30 → 74 | 3 → 9 | 16 → 16 | 23/12 12:05 |
 | [chi](../../examples/chi/) | 7 | 1 | 0 | 16 → 16 | 22 → 24 | 0 → 0 | 30 → 31 | 23/12 12:05 |
