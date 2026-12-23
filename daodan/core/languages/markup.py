@@ -19,7 +19,7 @@ from . import _treesitter
 from .base import LanguageAdapter, ParseResult
 from .comments import CommentToken
 
-__all__ = ["adapter", "style_blocks", "style_symbols"]
+__all__ = ["adapter", "form_submissions", "style_blocks", "style_symbols"]
 
 _LANGUAGE_NAME = "markup"
 _DIALECTS = {"css": "css", "postcss": "css", "pcss": "css", "scss": "scss", "sass": "sass", "less": "less"}
@@ -67,6 +67,62 @@ def _markup_parser(language: str | None = None):
         if pair is not None:
             return pair[0]
     return None
+
+
+def _tag_name(tag_node, raw: bytes) -> str:
+    name_node = next((child for child in tag_node.children if child.type == "tag_name"), None)
+    if name_node is None:
+        return ""
+    return raw[name_node.start_byte:name_node.end_byte].decode("utf-8", errors="replace").strip().lower()
+
+
+def form_submissions(content: str, language: str | None = None) -> list[tuple[int, str, str]]:
+    """Return `(line, action, method)` for WHATWG HTML5 `<form action>` and submit `<button|input formaction>` tags."""
+    parser = _markup_parser(language)
+    if parser is None:
+        return []
+    raw = content.encode("utf-8")
+    tree = parser.parse(raw)
+    found: list[tuple[int, str, str]] = []
+    # Explicit stack `(node, enclosing_form_method)` avoids Python recursion limits on deeply nested HTML.
+    stack: list[tuple[object, str]] = [(tree.root_node, "get")]
+    while stack:
+        node, form_method = stack.pop()
+        next_method = form_method
+        if node.type == "element":
+            open_tag = next((child for child in node.children if child.type in ("start_tag", "self_closing_tag")), None)
+            if open_tag is not None:
+                tag = _tag_name(open_tag, raw)
+                attrs = _tag_attrs(open_tag, raw)
+                line = open_tag.start_point[0] + 1
+                if tag == "form":
+                    next_method = (attrs.get("method") or "get").strip()
+                    if "action" in attrs and attrs["action"].strip():
+                        found.append((line, attrs["action"].strip(), next_method))
+                elif tag == "button" and "formaction" in attrs and attrs["formaction"].strip():
+                    btn_type = (attrs.get("type") or "submit").strip().lower()
+                    if btn_type == "submit":
+                        method = (attrs.get("formmethod") or form_method or "get").strip()
+                        found.append((line, attrs["formaction"].strip(), method))
+                elif tag == "input" and "formaction" in attrs and attrs["formaction"].strip():
+                    inp_type = (attrs.get("type") or "text").strip().lower()
+                    if inp_type in ("submit", "image"):
+                        method = (attrs.get("formmethod") or form_method or "get").strip()
+                        found.append((line, attrs["formaction"].strip(), method))
+        elif node.type == "self_closing_tag":
+            tag = _tag_name(node, raw)
+            attrs = _tag_attrs(node, raw)
+            line = node.start_point[0] + 1
+            if tag == "input" and "formaction" in attrs and attrs["formaction"].strip():
+                inp_type = (attrs.get("type") or "text").strip().lower()
+                if inp_type in ("submit", "image"):
+                    method = (attrs.get("formmethod") or form_method or "get").strip()
+                    found.append((line, attrs["formaction"].strip(), method))
+        children = getattr(node, "children", ())
+        for child in reversed(children):
+            if child.type not in ("style_element", "script_element"):
+                stack.append((child, next_method))
+    return found
 
 
 def style_blocks(content: str, language: str | None = None) -> list[tuple[str | None, int, str, str]]:

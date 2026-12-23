@@ -336,6 +336,10 @@ class Facts:
         self._nodes: dict[str, str | None] = {}
         self.route_named: dict[str, str] = {}  # a function written in place as a route handler: its route
         self._held: dict[str, Counter] = {}  # per file: how many functions hold each node as their own (`own_node`)
+        self.env_constants: dict[str, str] = {}
+        self._map_loaded: set[str] = set()
+        self._map_poisoned: set[tuple[str, tuple[str, ...]]] = set()
+        self._map_values: dict[tuple[tuple[str, tuple[str, ...]], str], list[tuple[Tree, object]]] = defaultdict(list)
 
     def targets(self, name: str, file: str, line: int, column: int, kinds: tuple) -> list[str]:
         """Declarations an identifier names: its resolved read, else the one module-level
@@ -535,23 +539,217 @@ class Facts:
             return []
         return [self.declarations[target] for target in self.targets(name, file, line, column, ("binding",))]
 
-    def literal(self, node, tree: Tree) -> str | None:
-        """The text of a string literal, or of a constant bound to one; None when computed: a concatenation, a
-        parameter, a name the snapshot does not resolve. A template keeps its `${...}` parts for the caller to
-        accept or refuse."""
+    def _fold_template(self, node, tree: Tree, raw: str, seen: frozenset) -> str:
         from daodan.core import entries
+        from tree_sitter import QueryCursor
+
+        if node.type == "template_string":
+            subs = [ch for ch in node.named_children if ch.type == "template_substitution"]
+            if not subs:
+                return raw
+            out: list[str] = []
+            pos = node.start_byte + 1
+            end = node.end_byte - 1
+            for sub in subs:
+                out.append(tree.source[pos:sub.start_byte].decode("utf-8", errors="replace"))
+                inner = next((ch for ch in sub.named_children if not ch.is_extra), None)
+                val = self._literal(inner, tree, seen) if inner is not None else None
+                out.append(val if val is not None else "${}")
+                pos = sub.end_byte
+            out.append(tree.source[pos:end].decode("utf-8", errors="replace"))
+            return "".join(out)
+
+        query = entries._query(tree.grammar, "strings") if tree.grammar in entries.QUERIES["strings"] else None
+        if query is None:
+            return raw
+        pieces: dict[int, tuple[bool, object]] = {}
+        for _, captures in QueryCursor(query).matches(node):
+            for kind in ("fragment", "hole"):
+                pieces.update({found.start_byte: (kind == "hole", found) for found in captures.get(kind, []) if found.parent == node})
+        if not any(is_hole for is_hole, _ in pieces.values()):
+            return raw
+        parts: list[str] = []
+        for _, (is_hole, found) in sorted(pieces.items()):
+            if not is_hole:
+                parts.append(entries._text(tree.source, found))
+                continue
+            exprs = [ch for ch in found.named_children if not ch.is_extra]
+            val = self._literal(exprs[0], tree, seen) if len(exprs) == 1 else None
+            parts.append(val if val is not None else "${}")
+        return "".join(parts)
+
+    def _map_holder(self, node, tree: Tree) -> tuple[str, tuple[str, ...]] | None:
+        from daodan.core import entries
+
+        cur = _unwrapped(node)
+        attrs: list[str] = []
+        while cur is not None and cur.type in MEMBERS:
+            prop = cur.child_by_field_name("property") or cur.child_by_field_name("attribute")
+            if prop is None:
+                return None
+            attrs.append(entries._text(tree.source, prop))
+            cur = _unwrapped(cur.child_by_field_name("object"))
+        if cur is None or cur.type not in ("identifier", "this"):
+            return None
+        attrs.reverse()
+        root_name = entries._text(tree.source, cur)
+        line, col = entries._at(cur)
+        if root_name in entries.RECEIVERS and attrs:
+            cls = entries._holder(self.classes, tree.file, line)
+            return (cls["id"], tuple(attrs)) if cls is not None else None
+        reads = self.reads.get((tree.file, line, col), ())
+        if any(edge_view.uncertainty(ref) for ref in reads):
+            return None
+        for ref in reads:
+            if vid := (ref.get("binding_id") or ref.get("value_id")):
+                return vid, tuple(attrs)
+        scope_id = reads[0].get("scope") if reads and reads[0].get("scope") else None
+        if not scope_id:
+            enc = self.enclosing(tree.file, line, column=col)
+            scope_id = f"scope-{enc['id'].split('::', 1)[1]}" if enc is not None and "::" in enc["id"] else "module"
+        bound = self.bound(tree.file, scope_id, root_name)
+        if bound and bound[0] == "declaration":
+            return bound[1], tuple(attrs)
+        targets = self.targets(root_name, tree.file, line, col, ("binding",))
+        return (targets[0], tuple(attrs)) if len(targets) == 1 else None
+
+    def _index_map_file(self, decl_file: str) -> None:
+        if decl_file in self._map_loaded:
+            return
+        self._map_loaded.add(decl_file)
+        from daodan.core import entries
+
+        related = [decl_file, *(rel for rel, targets in self.imports.items() if decl_file in targets)]
+        for rel in related:
+            if semantic_store._is_test_path(rel):
+                continue
+            home = self.tree(rel)
+            if isinstance(home, str):
+                continue
+            for decl in self.by_name.values():
+                for item in decl:
+                    if item["file"] == rel and item["kind"] == "binding":
+                        init = _unwrapped(home.placed.get((item["line"], item["column"])))
+                        if init is not None and init.type in OBJECTS:
+                            members = _members(init, home)
+                            holder = (item["id"], ())
+                            if members is None or members[1]:
+                                self._map_poisoned.add(holder)
+                            else:
+                                for k_name, v_node in members[0].items():
+                                    if v_node is not None:
+                                        self._map_values[(holder, k_name)].append((home, v_node))
+            for _target, _at, rhs in entries._assignments({}, rel, home.source, home.root):
+                parent = rhs.parent
+                lhs = parent.child_by_field_name("left") if parent is not None else None
+                lhs = _unwrapped(lhs)
+                if lhs is None or lhs.type not in SUBSCRIPTS:
+                    continue
+                base = lhs.child_by_field_name("object") or lhs.child_by_field_name("value")
+                holder = self._map_holder(base, home)
+                if holder is None:
+                    continue
+                idx_node = _unwrapped(lhs.child_by_field_name("index") or lhs.child_by_field_name("subscript"))
+                key_lit = entries._string(idx_node, home.source, home.grammar, exact=True) if idx_node is not None else None
+                if key_lit is None or "${" in key_lit:
+                    self._map_poisoned.add(holder)
+                else:
+                    self._map_values[(holder, key_lit)].append((home, rhs))
+
+    def _env_call_literal(self, node, tree: Tree, seen: frozenset) -> str | None:
+        from daodan.core import entries, protocol_stores
+
+        callee = node.child_by_field_name("function") or (
+            node if node.type == "method_invocation" else (node.named_children[0] if node.named_children else None)
+        )
+        if callee is None:
+            return None
+        refs = self.calls_at.get((tree.file, *entries._at(callee)), ())
+        if not refs or any(edge_view.uncertainty(ref) for ref in refs):
+            return None
+        specs = [protocol_stores.env_reader(ref) for ref in refs]
+        if not all(specs):
+            return None
+        spec = specs[0]
+        args = _positional(node, tree)
+        if args is None:
+            return None
+        call = {"file": tree.file, "line": entries._at(node)[0], "parts": [], "tree": tree, "node": node,
+                "args": args, "scope": None, "callees": refs[0].get("external_symbols") or [],
+                "parameters": spec.get("parameters")}
+        key_node = _argument(call, spec["key"], self)
+        if key_node is None or key_node is ABSENT:
+            return None
+        env_key = self._literal(key_node, tree, seen)
+        if env_key is None or "${" in env_key:
+            return None
+        if env_key in self.env_constants:
+            return self.env_constants[env_key]
+        if "default" in spec:
+            def_node = _argument(call, spec["default"], self)
+            if def_node is not None and def_node is not ABSENT:
+                return self._literal(def_node, tree, seen)
+        return None
+
+    def literal(self, node, tree: Tree) -> str | None:
+        """The text of a string literal, or of a constant bound to one; None when computed: a concatenation with a
+        non-constant, a parameter, a name the snapshot does not resolve. A template folds constant holes and keeps
+        non-constant `${...}` parts for the caller to accept or refuse."""
+        return self._literal(node, tree, frozenset())
+
+    def _literal(self, node, tree: Tree, seen: frozenset) -> str | None:
+        from daodan.core import entries
+
         node = _unwrapped(node)
-        if node is None:
+        if node is None or len(seen) > 16:
             return None
         found = entries._string(node, tree.source, tree.grammar, exact=True)
-        if found is not None or not (node.type in NAMES or node.type in MEMBERS and _dotted(node)):
-            return found
-        for declaration in self.constants(entries._text(tree.source, node), tree.file, *entries._at(node)):
-            home = self.tree(declaration["file"])
-            value = _unwrapped(home.placed.get((declaration["line"], declaration["column"]))) if isinstance(home, Tree) else None
-            found = entries._string(value, home.source, home.grammar, exact=True) if value is not None else None
-            if found is not None:
-                return found
+        if found is not None:
+            return self._fold_template(node, tree, found, seen) if "${" in found else found
+        if node.type in ("binary_expression", "binary_operator") and any(not ch.is_named and ch.type == "+" for ch in node.children):
+            left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
+            if left is not None and right is not None:
+                lhs, rhs = self._literal(left, tree, seen), self._literal(right, tree, seen)
+                if lhs is not None and rhs is not None:
+                    return lhs + rhs
+            return None
+        if node.type in NAMES or (node.type in MEMBERS and _dotted(node)):
+            for declaration in self.constants(entries._text(tree.source, node), tree.file, *entries._at(node)):
+                visit = (declaration["file"], declaration["line"], declaration["column"])
+                if visit in seen:
+                    continue
+                home = self.tree(declaration["file"])
+                value = _unwrapped(home.placed.get((declaration["line"], declaration["column"]))) if isinstance(home, Tree) else None
+                if value is not None and (resolved := self._literal(value, home, seen | {visit})) is not None:
+                    return resolved
+            return None
+        if node.type in SUBSCRIPTS:
+            base = node.child_by_field_name("object") or node.child_by_field_name("value")
+            idx_node = node.child_by_field_name("index") or node.child_by_field_name("subscript")
+            key_str = self._literal(idx_node, tree, seen) if idx_node is not None else None
+            if key_str is None or "${" in key_str:
+                return None
+            holder = self._map_holder(base, tree)
+            if holder is None or "::" not in holder[0]:
+                return None
+            self._index_map_file(holder[0].split("::", 1)[0])
+            if holder in self._map_poisoned:
+                return None
+            writes = self._map_values.get((holder, key_str))
+            if not writes:
+                return None
+            evaluated: set[str] = set()
+            for home, rhs in writes:
+                site_visit = (home.file, *entries._at(rhs))
+                if site_visit in seen:
+                    return None
+                val = self._literal(rhs, home, seen | {site_visit})
+                if val is None:
+                    return None
+                evaluated.add(val)
+            return next(iter(evaluated)) if len(evaluated) == 1 else None
+        if entries._arg_list_node(node) is not None:
+            return self._env_call_literal(node, tree, seen)
         return None
 
     def handler(self, node, source: bytes, file: str) -> str | None:
@@ -662,7 +860,7 @@ def _positional(node, tree: Tree) -> list | None:
     (`f(a, key=b)`: its place is not the one a rule counts, `_argument` reads it by the engine's binding, `_named`);
     None when the node is no call."""
     from daodan.core import entries
-    listed = node.child_by_field_name("arguments")
+    listed = entries._arg_list_node(node)
     if listed is None or not listed.children or listed.children[0].type != "(":
         return None
     return [None if keyword else value for keyword, value in entries._arguments(node, tree.source)]
@@ -670,11 +868,26 @@ def _positional(node, tree: Tree) -> list | None:
 
 def _named(node) -> list[tuple]:
     """The arguments of a call node passed by name, `(keyword node, value node)`, as `entries._arguments` reads them."""
+    from daodan.core import entries
     out = []
-    for child in node.child_by_field_name("arguments").named_children:
+    listed = entries._arg_list_node(node)
+    for child in listed.named_children if listed is not None else ():
+        if child.is_extra:
+            continue
         name, value = child.child_by_field_name("name"), child.child_by_field_name("value")
-        if not child.is_extra and name is not None and value is not None:
+        if name is not None and value is not None:
             out.append((name, value))
+        elif child.type == "argument":
+            colon = next((sub for sub in child.named_children if sub.type == "name_colon"), None)
+            expr = next((sub for sub in reversed(child.named_children) if sub is not colon and not sub.is_extra), None)
+            if colon is not None and expr is not None:
+                kw = colon.child_by_field_name("name") or (colon.named_children[0] if colon.named_children else None)
+                if kw is not None:
+                    out.append((kw, expr))
+        elif child.type == "value_argument":
+            named = [sub for sub in child.named_children if not sub.is_extra]
+            if len(named) >= 2 and any(tok.type == "=" for tok in child.children):
+                out.append((named[0], named[-1]))
     return out
 
 
@@ -1151,6 +1364,9 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
     with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
         view = edge_view.load_edge_view(store)
         facts = Facts(store, db, view)
+        from daodan.core import profile_flows
+        declared_profiles = profile_flows.load_profiles(manifest)
+        facts.env_constants = profile_flows.config_constants(declared_profiles)
         candidates = entry_reader._cached_rows(manifest, (facts, db, view))
         from daodan.core import entry_points
         from daodan.core.entry_points.flow_entries import evidence
@@ -1365,13 +1581,18 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         observed_offered = _observed_route_targets(entries, routes_offered)
         external = _external_nodes(manifest, module_graph)
         ties = _package_services(manifest)
-        from daodan.core import memory_stores
+        from daodan.core import memory_stores, protocol_stores
         ruled_callees = {rule["callee"] for rule in rules if "callee" in rule and "shape" not in rule
                          and rule.get("link") in ("scrive", "legge", "offre", "ingresso")}
         accesses.extend(memory_stores.collect(facts, view, ruled_callees, ties, ECOSYSTEMS))
-        from daodan.core import profile_flows
-        declared_profiles = profile_flows.load_profiles(manifest)
-        modules_of = _file_modules_from(manifest, module_graph) if declared_profiles else {}
+        all_modules_of = _file_modules_from(manifest, module_graph)
+        modules_of = all_modules_of if declared_profiles else {}
+        form_routes, proto_accesses, store_declarations, proto_gaps = protocol_stores.collect(
+            facts, store, view, asking, ruled_callees, all_modules_of
+        )
+        route_calls.extend(form_routes)
+        accesses.extend(proto_accesses)
+        gaps.extend(proto_gaps)
         caller_literals: dict[str, frozenset[str]] = {}
         if declared_profiles and route_calls:
             for call in route_calls:
@@ -1465,9 +1686,12 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                                   tuple(edge.get("route") or ()), edge.get("profile")), edge)
         if edge.get("rule"):  # the same link given twice keeps the rule one of the two came from
             kept["rule"] = True
+    store_types = {"sql": "database"} if any(name.startswith("sql/") for name in stores) else {}
+    store_types.update({rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")})
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
             **({"passive": reports} if reports else {}),
             **({"environments": view["environments"]} if view.get("environments") else {}),
+            **({"store_declarations": store_declarations} if store_declarations else {}),
             "symbol_coverage": _symbol_coverage(symbols_by_file, entries, unique.values()),
             "stores": {name: {"writes": sorted(v["writes"]), "reads": sorted(v["reads"])} for name, v in sorted(stores.items())},
             "entries": sorted({(e["symbol"], e["kind"], e["site"], e.get("column"), e.get("shape"),
@@ -1479,7 +1703,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             "source_gaps": source_gaps,
             "edges": sorted(unique.values(), key=lambda e: (e["from"], e["to"], e["type"], e["site"], e.get("profile") or "")),
             "unmet_rules": [rule for rule in rules if "shape" not in rule and id(rule) not in met],
-            "store_types": {rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")},
+            "store_types": store_types,
             "routes": {"offered": len({o["key"] for o in routes_offered}),
                        "called": len(route_calls),
                        "linked": linked_calls,
@@ -1527,9 +1751,12 @@ def _links_reader_digest() -> str:
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
                  SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "memory_stores.py",
+                 SCRIPT_DIR / "protocol_stores.py",
+                 SCRIPT_DIR / "languages" / "markup.py", SCRIPT_DIR / "languages" / "sql.py",
                  SCRIPT_DIR / "profile_flows.py", SCRIPT_DIR / "passive.py",
                  SCRIPT_DIR / "observed_entries.py",
-                 SCRIPT_DIR.parent / "data" / "http-clients.json"):
+                 SCRIPT_DIR.parent / "data" / "http-clients.json",
+                 SCRIPT_DIR.parent / "data" / "protocol-stores.json"):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 

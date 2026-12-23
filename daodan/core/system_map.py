@@ -399,7 +399,15 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
     return out
 
 
-def _owns(item: dict, endpoint: str) -> bool:
+def _owns_declared_store(item: dict, store_key: str, store_declarations: dict[str, list[str]]) -> bool:
+    for decl in store_declarations.get(store_key, ()):
+        path, _, sym = decl.partition("::")
+        if path in item["whole"] or any(p == path and s.casefold() == sym.casefold() for p, s in item["symbols"]):
+            return True
+    return False
+
+
+def _owns(item: dict, endpoint: str, store_declarations: dict[str, list[str]] | None = None) -> bool:
     if endpoint.startswith("store:"):
         if endpoint in item["others"]:
             return True
@@ -407,6 +415,8 @@ def _owns(item: dict, endpoint: str) -> bool:
             memory_key = endpoint.removeprefix("store:memory/")
             return any(memory_key == f"{p}/{s}" or memory_key.startswith(f"{p}/{s}.")
                        for p, s in item["symbols"])
+        if store_declarations and _owns_declared_store(item, endpoint[6:], store_declarations):
+            return True
         return False
     if endpoint.startswith("module:"):
         return "module:" + modules.slug(endpoint[7:]) in item["others"]
@@ -530,7 +540,10 @@ def _only_read_inputs(record: dict, arrows: list[dict], outside: set[str]) -> bo
     return sources == outside
 
 
-def _effect_store_proved(effect_id: str, record: dict, arrows: list[dict], items: dict, inputs: set[str]) -> bool:
+def _effect_store_proved(
+    effect_id: str, record: dict, arrows: list[dict], items: dict, inputs: set[str],
+    store_declarations: dict[str, list[str]] | None = None,
+) -> bool:
     item = items[effect_id]
     if item["report"].get("unlinked"):
         return False
@@ -541,12 +554,16 @@ def _effect_store_proved(effect_id: str, record: dict, arrows: list[dict], items
     stores = {m[6:] for m in node_rec["members"] if m.startswith("store:")}
     stores |= {v for v in proved_via if v.startswith("memory/")
                and any(v == f"memory/{p}/{s}" or v.startswith(f"memory/{p}/{s}.") for p, s in item["symbols"])}
+    if store_declarations:
+        stores |= {v for v in proved_via if _owns_declared_store(item, v, store_declarations)}
     if not stores:
         return not (node_rec["position"] == "internal" and node_rec["type"] in ("entità", "database"))
     return bool(stores & proved_via)
 
 
-def _flow_verdict(record: dict, arrows: list[dict], items: dict) -> dict:
+def _flow_verdict(
+    record: dict, arrows: list[dict], items: dict, store_declarations: dict[str, list[str]] | None = None,
+) -> dict:
     def named(ids):
         return sorted(items[i]["report"]["name"] for i in ids)
 
@@ -577,7 +594,7 @@ def _flow_verdict(record: dict, arrows: list[dict], items: dict) -> dict:
     joined = {i: (outs | backward[i]) - inputs for i, outs in forward.items() if i not in inputs}
     disconnected = joined.keys() - _reachable([next(iter(joined))], joined)
     if endpoints and not (inputs and disconnected):
-        if all(_effect_store_proved(e, record, arrows, items, inputs) for e in record["effects"]):
+        if all(_effect_store_proved(e, record, arrows, items, inputs, store_declarations) for e in record["effects"]):
             out["reachability"] = "verified"
     if disconnected:
         return {**out, "status": "incomplete",
@@ -605,8 +622,9 @@ def _standing_proof(saved, candidates):
 def _verify(manifest: Path, links: dict, nodes: list[dict], flow_records: list[dict], headers: dict):
     """Reports of nodes and flows referenced by id, and the node items they were checked with."""
     items = _check_nodes(manifest, links, nodes, headers)
+    store_decls = links.get("store_declarations") or {}
     endpoints = {end for edge in links["edges"] for end in (edge["from"], edge["to"])}
-    owners = {end: {i for i, item in items.items() if _owns(item, end)} for end in endpoints}
+    owners = {end: {i for i, item in items.items() if _owns(item, end, store_decls)} for end in endpoints}
     index = {"owners": owners, "near": {end: owners[end] | _beside(items, end) for end in endpoints},
              "leaving": {}, "leaving_near": {}, "readers": {}}
     for edge in links["edges"]:
@@ -632,7 +650,8 @@ def _verify(manifest: Path, links: dict, nodes: list[dict], flow_records: list[d
                 matches = pinned.get((proof["from"], proof["to"], proof["site"]), ())
                 standing = _standing_proof(proof, matches)
                 if (standing and line.isdigit() and 1 <= int(line) <= (headers.get(path) or {}).get("lines", 0)
-                        and _owns(items[proposed["from"]], proof["from"]) and _owns(items[proposed["to"]], proof["to"])
+                        and _owns(items[proposed["from"]], proof["from"], store_decls)
+                        and _owns(items[proposed["to"]], proof["to"], store_decls)
                         and arrow["status"] == "proved"):
                     pinned_via = [v[6:] for v in ([standing["to"]] if standing["type"] == "scrive"
                                                   else [standing["from"]] if standing["type"] == "legge" else [])
@@ -641,7 +660,7 @@ def _verify(manifest: Path, links: dict, nodes: list[dict], flow_records: list[d
                 else:
                     arrow.update(status="refused", reason="the cited directed link no longer holds at this site",
                                  proof=[], asserts=[], via=[])
-        result = _flow_verdict(record, arrows, items)
+        result = _flow_verdict(record, arrows, items, store_decls)
         if "trace_review" in record and result["status"] != "refused":
             result.update(status="incomplete", reachability="unproved", reason="the path decision changed; review its event card")
         if trace and not any(b["entry"] in links["entries"] for b in trace_bindings(trace)):

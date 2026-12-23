@@ -32,7 +32,7 @@ from .base import (
 from .comments import CommentToken, extract_sql_comments
 from .reading import code_lines
 
-__all__ = ["adapter"]
+__all__ = ["adapter", "statement_tables"]
 
 _LANGUAGE_NAME = "sql"
 
@@ -103,6 +103,167 @@ def _byte_span(content: str, start: int, end: int) -> list[int]:
     line1_start = content.rfind("\n", 0, end) + 1
     c1 = len(content[line1_start:end].encode("utf-8"))
     return [l0, c0, l1, c1]
+
+
+_HOLE_TOKEN = "__daodan_hole__"
+
+
+def _replace_unquoted_holes(content: str) -> str | None:
+    """Replace `${...}` holes outside SQL quotes with `_HOLE_TOKEN`; return None on an unclosed hole."""
+    out: list[str] = []
+    idx = 0
+    size = len(content)
+    while idx < size:
+        ch = content[idx]
+        if ch in ("'", '"'):
+            quote = ch
+            out.append(ch)
+            idx += 1
+            while idx < size:
+                cur = content[idx]
+                out.append(cur)
+                idx += 1
+                if cur == quote:
+                    if idx < size and content[idx] == quote:
+                        out.append(content[idx])
+                        idx += 1
+                        continue
+                    break
+            continue
+        if content.startswith("${", idx):
+            depth = 0
+            end = idx + 1
+            while end < size:
+                if content[end] == "{":
+                    depth += 1
+                elif content[end] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                end += 1
+            if depth != 0:
+                return None
+            out.append(_HOLE_TOKEN)
+            idx = end + 1
+            continue
+        out.append(ch)
+        idx += 1
+    return "".join(out)
+
+
+def _split_top_statements(content: str) -> list[tuple[int, str]]:
+    """Split `content` on top-level semicolons using `_mask_sql_comments` so comments and literals stay intact."""
+    masked = _mask_sql_comments(content)
+    parts: list[tuple[int, str]] = []
+    start = 0
+    for idx, ch in enumerate(masked):
+        if ch == ";":
+            chunk = content[start:idx].strip()
+            if chunk:
+                offset = start + (len(content[start:idx]) - len(content[start:idx].lstrip()))
+                parts.append((_line_no(content, offset), chunk))
+            start = idx + 1
+    tail = content[start:].strip()
+    if tail:
+        offset = start + (len(content[start:]) - len(content[start:].lstrip()))
+        parts.append((_line_no(content, offset), tail))
+    return parts
+
+
+def statement_tables(content: str) -> tuple[list[dict[str, object]], bool, bool]:
+    """Parse ANSI/vendor-neutral SQL via `sqlglot` AST into table reads/writes and DDL declarations.
+
+    Returns `(rows, has_dynamic_table, parse_failed)` where each row is
+    `{"line": int, "link": "scrive"|"legge", "schema": str, "table": str, "raw": str, "ddl": bool}`.
+    """
+    try:
+        import sqlglot  # type: ignore
+        from sqlglot import exp  # type: ignore
+    except Exception:
+        return [], False, True
+
+    statements = _split_top_statements(content)
+    if not statements:
+        return [], False, False
+
+    rows: list[dict[str, object]] = []
+    dynamic_table = False
+    parse_failed = False
+
+    for stmt_line, stmt_text in statements:
+        prepared = _replace_unquoted_holes(stmt_text)
+        if prepared is None:
+            parse_failed = True
+            continue
+        try:
+            parsed_nodes = sqlglot.parse(prepared)
+        except Exception:
+            parse_failed = True
+            continue
+        for ast_node in parsed_nodes:
+            if ast_node is None:
+                continue
+            ctes = {
+                str(cte.alias_or_name).casefold()
+                for cte in ast_node.find_all(exp.CTE)
+                if getattr(cte, "alias_or_name", None)
+            }
+            write_ids: set[int] = set()
+            ddl_ids: set[int] = set()
+            if isinstance(ast_node, exp.Create):
+                create_kind = str(ast_node.args.get("kind") or "").upper()
+                if create_kind in ("TABLE", "VIEW", "MATERIALIZED VIEW"):
+                    target = ast_node.this.this if isinstance(ast_node.this, exp.Schema) else ast_node.this
+                    if isinstance(target, exp.Table):
+                        write_ids.add(id(target))
+                        ddl_ids.add(id(target))
+                else:
+                    continue
+            elif isinstance(ast_node, exp.Insert):
+                target = ast_node.this.this if isinstance(ast_node.this, exp.Schema) else ast_node.this
+                if isinstance(target, exp.Table):
+                    write_ids.add(id(target))
+            elif isinstance(ast_node, (exp.Update, exp.Delete, exp.Merge)):
+                target = ast_node.this
+                if isinstance(target, exp.Table):
+                    write_ids.add(id(target))
+            elif isinstance(ast_node, exp.TruncateTable):
+                for tbl in ast_node.find_all(exp.Table):
+                    write_ids.add(id(tbl))
+
+            seen_stmt: set[tuple[str, str, str, bool]] = set()
+            for tbl in ast_node.find_all(exp.Table):
+                if tbl.find_ancestor(exp.Reference, exp.ForeignKey) is not None:
+                    continue
+                raw_name = str(getattr(tbl, "name", None) or "")
+                raw_schema = str(getattr(tbl, "db", None) or "")
+                raw_catalog = str(getattr(tbl, "catalog", None) or "")
+                if not raw_name:
+                    continue
+                if any(_HOLE_TOKEN in part.casefold() for part in (raw_name, raw_schema, raw_catalog)):
+                    dynamic_table = True
+                    continue
+                low_name = raw_name.casefold()
+                low_schema = raw_schema.casefold()
+                if not low_schema and low_name in ctes:
+                    continue
+                if low_name == "dual" or low_schema == "information_schema":
+                    continue
+                link = "scrive" if id(tbl) in write_ids else "legge"
+                is_ddl = id(tbl) in ddl_ids
+                dedup_key = (link, low_schema, low_name, is_ddl)
+                if dedup_key in seen_stmt:
+                    continue
+                seen_stmt.add(dedup_key)
+                rows.append({
+                    "line": stmt_line,
+                    "link": link,
+                    "schema": low_schema,
+                    "table": low_name,
+                    "raw": raw_name,
+                    "ddl": is_ddl,
+                })
+    return rows, dynamic_table, parse_failed
 
 
 def _try_sqlglot_tables(content: str) -> tuple[set[str], set[str], bool]:

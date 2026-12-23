@@ -57,10 +57,17 @@ def _is_non_local(facts, decl: dict) -> bool:
     return True
 
 
+def _first_named(node, *, kind: str | None = None):
+    for child in node.named_children:
+        if not child.is_extra and (kind is None or child.type == kind):
+            return child
+    return None
+
+
 def _outer_type_name(node, source: bytes) -> str | None:
     cur = node
     while cur is not None and cur.type in _GENERIC_TYPES:
-        cur = next((child for child in cur.named_children if not child.is_extra), None)
+        cur = _first_named(cur)
     return entries._text(source, cur) if cur is not None and cur.type in _TYPE_NAMES else None
 
 
@@ -75,9 +82,7 @@ def _has_project_type(facts, decl: dict) -> bool:
         cur = cur.parent
     if cur is None:
         return False
-    type_node = cur.child_by_field_name("type") or next(
-        (child for child in cur.named_children if child.type == "type_annotation"), None
-    )
+    type_node = cur.child_by_field_name("type") or _first_named(cur, kind="type_annotation")
     type_name = _outer_type_name(type_node, tree.source)
     if not type_name:
         return False
