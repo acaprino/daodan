@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "radix-themes",
   "commit": "1faff10ac26ae17f09944d418c6949b93fc6b566",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "unit": null,
@@ -51,6 +51,9 @@
           ],
           "declared_in": ".github/actions/ci-setup/action.yml:19"
         }
+      ],
+      "also_in": [
+        "package.json:9"
       ]
     },
     {
@@ -485,7 +488,16 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@radix-ui/*",
+        "publish",
+        "--access",
+        "public",
+        "--provenance",
+        "--no-git-checks"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -497,18 +509,352 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:41",
-      "has": "pnpm --filter",
+      "has": "publish --access public --provenance --no-git-checks",
       "what": "Publish the filtered Radix UI packages to npm with provenance.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@radix-ui/themes"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:js:cjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:82",
+      "has": "\"build:js:cjs\"",
+      "what": "Build CommonJS JavaScript.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "packages/radix-ui-themes/package.json:82"
+          },
+          {
+            "name": "node",
+            "at": "packages/radix-ui-themes/package.json:82"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:js:cjs:types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:83",
+      "has": "\"build:js:cjs:types\"",
+      "what": "Build CommonJS type declarations.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "packages/radix-ui-themes/package.json:83"
+          },
+          {
+            "name": "node",
+            "at": "packages/radix-ui-themes/package.json:83"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:js:esm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:84",
+      "has": "\"build:js:esm\"",
+      "what": "Build ES module JavaScript.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "packages/radix-ui-themes/package.json:84"
+          },
+          {
+            "name": "node",
+            "at": "packages/radix-ui-themes/package.json:84"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:js:esm:types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:85",
+      "has": "\"build:js:esm:types\"",
+      "what": "Build ES module type declarations.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "packages/radix-ui-themes/package.json:85"
+          },
+          {
+            "name": "node",
+            "at": "packages/radix-ui-themes/package.json:85"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev:js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:88",
+      "has": "\"dev:js\"",
+      "what": "Watch and rebuild JavaScript and declarations.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "packages/radix-ui-themes/package.json:88"
+          },
+          {
+            "name": "node",
+            "at": "packages/radix-ui-themes/package.json:88"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev:js:cjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:89",
+      "has": "\"dev:js:cjs\"",
+      "what": "Watch and rebuild CommonJS JavaScript.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "packages/radix-ui-themes/package.json:89"
+          },
+          {
+            "name": "node",
+            "at": "packages/radix-ui-themes/package.json:89"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev:js:cjs:types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:90",
+      "has": "\"dev:js:cjs:types\"",
+      "what": "Watch and rebuild CommonJS type declarations.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "packages/radix-ui-themes/package.json:90"
+          },
+          {
+            "name": "node",
+            "at": "packages/radix-ui-themes/package.json:90"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev:js:esm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:91",
+      "has": "\"dev:js:esm\"",
+      "what": "Watch and rebuild ES module JavaScript.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "packages/radix-ui-themes/package.json:91"
+          },
+          {
+            "name": "node",
+            "at": "packages/radix-ui-themes/package.json:91"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev:js:esm:types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:92",
+      "has": "\"dev:js:esm:types\"",
+      "what": "Watch and rebuild ES module type declarations.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "packages/radix-ui-themes/package.json:92"
+          },
+          {
+            "name": "node",
+            "at": "packages/radix-ui-themes/package.json:92"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:vr"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "\"test:vr\"",
+      "what": "Run visual regression tests recursively in workspace packages.",
+      "in_daodan": "not measured",
+      "runner": "Playwright",
+      "scope": "ui",
+      "targets": [
+        "playground"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "package.json:10"
+          }
+        ]
+      }
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/publish.yml:8",
+      "default_in": null,
+      "what": "GitHub token exposed to the release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": ".github/workflows/publish.yml:8",
+          "where": "ci",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "apps/playground/playwright.config.ts:9",
+        "apps/playground/playwright.config.ts:10",
+        "apps/playground/playwright.config.ts:11",
+        "apps/playground/playwright.config.ts:31",
+        "apps/playground/playwright.config.ts:51"
+      ],
+      "default_in": null,
+      "units": [
+        "playground"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Playwright forbids focused tests, enables retries, selects the GitHub reporter and Chromium, and prevents server reuse on CI."
+    }
+  ],
   "logins": [],
   "gaps": [
     {
       "class": "other_kind",
       "what": "Lint and formatting checks",
       "why": "The workspace defines separate lint and format checks. These are not visual regression tests."
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "The library watch scripts, playground scripts, workflows and tracked editor files provide no debugger profile or inspector flag.",
+      "class": "no_debug"
+    },
+    {
+      "what": "No application login.",
+      "why": "The component library and playground render examples. Publishing requires repository or registry permissions outside the end-user interface.",
+      "class": "no_login"
     }
   ]
 }

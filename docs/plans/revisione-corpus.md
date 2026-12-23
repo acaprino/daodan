@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 230 di 238** · in corso 8 · da iniziare 0 · terzo passaggio fatto su 172 · aggiornato il 23/12/2026 alle 12:05, ora italiana
+**Chiusi 231 di 238** · in corso 7 · da iniziare 0 · terzo passaggio fatto su 172 · aggiornato il 23/12/2026 alle 12:05, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,12 +15,13 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 62035 voci aggiunte, 16289 corrette e 4142 rimosse. Una voce sostituita con una più precisa conta
+In tutto 62057 voci aggiunte, 16292 corrette e 4145 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [ratatui-lib](../../examples/ratatui-lib/) | 656 | 132 | 15 | 3 → 34 | 13 → 118 | 1 → 1 | 3 → 22 | 23/12 12:05 |
+| [radix-themes](../../examples/radix-themes/) | 22 | 3 | 3 | 3 → 4 | 20 → 30 | 1 → 1 | 3 → 3 | 23/12 12:05 |
 | [pywebview-lib](../../examples/pywebview-lib/) | 42 | 2 | 0 | 13 → 13 | 25 → 25 | 2 → 2 | 17 → 17 | 23/12 12:05 |
 | [neovide](../../examples/neovide/) | 67 | 1 | 2 | 3 → 4 | 21 → 24 | 10 → 10 | 4 → 3 | 23/12 12:05 |
 | [mediamtx](../../examples/mediamtx/) | 254 | 28 | 9 | 25 → 26 | 30 → 74 | 3 → 9 | 16 → 16 | 23/12 12:05 |
@@ -253,7 +254,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[axum](../../examples/axum/), [biff](../../examples/biff/), [ecopaste](../../examples/ecopaste/), [openfga](../../examples/openfga/), [radix-themes](../../examples/radix-themes/), [requests](../../examples/requests/), [sqlmodel](../../examples/sqlmodel/), [wger](../../examples/wger/)
+[axum](../../examples/axum/), [biff](../../examples/biff/), [ecopaste](../../examples/ecopaste/), [openfga](../../examples/openfga/), [requests](../../examples/requests/), [sqlmodel](../../examples/sqlmodel/), [wger](../../examples/wger/)
 
 ## Da iniziare
 

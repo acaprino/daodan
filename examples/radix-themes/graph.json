@@ -92,7 +92,18 @@
       "at": "pnpm-workspace.yaml:3"
     }
   ],
-  "externals": [],
+  "externals": [
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/publish.yml:41"
+      ],
+      "used_by": [
+        ".github/workflows/publish.yml:41"
+      ]
+    }
+  ],
   "entry_points": {
     "server": [
       {
@@ -118,8 +129,28 @@
     ]
   },
   "routes": [],
-  "external_calls": [],
-  "stores": {},
+  "external_calls": [
+    {
+      "caller": ".github/workflows/publish.yml:41",
+      "at": ".github/workflows/publish.yml:41",
+      "to": "npm registry",
+      "what": "Publish the filtered package with provenance."
+    }
+  ],
+  "stores": {
+    "files/visual-snapshots": {
+      "kind": "Playwright reference screenshots",
+      "declared_in": [
+        "apps/playground/tests/visual-regression.spec.ts:270"
+      ],
+      "reads": [
+        "apps/playground/tests/visual-regression.spec.ts:270"
+      ],
+      "writes": [
+        "apps/playground/package.json:13"
+      ]
+    }
+  },
   "config": [
     {
       "name": "Build dependency ordering",
@@ -132,12 +163,17 @@
     {
       "name": "Theme accent data attribute",
       "at": "packages/radix-ui-themes/src/components/theme.tsx:197"
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/publish.yml:8"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:8"
+      ]
     }
   ],
-  "gaps": [
-    {
-      "what": "The component library is imported by a consumer.",
-      "why": "A running playground is provided in a separate workspace."
-    }
-  ]
+  "gaps": []
 }
