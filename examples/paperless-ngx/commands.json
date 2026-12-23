@@ -9622,9 +9622,10 @@
         "user": "viewer"
       },
       "needed_for": [
-        "tests of paperless-ngx-ui"
+        "Front-end tests"
       ],
-      "what": "The permission tests send a basic authorization header of a person with few permissions."
+      "what": "The permission tests send a basic authorization header of a person with few permissions.",
+      "note": "Command context · tests of paperless-ngx-ui."
     },
     {
       "interface": "Sign in",

@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16761 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16769 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [paperless-ngx](../../examples/paperless-ngx/) | 624 | 213 | 26 | 91 → 129 | 89 → 126 | 2 → 7 | 45 → 35 | 23/12 12:14 |
 | [pake](../../examples/pake/) | 320 | 78 | 19 | 22 → 48 | 40 → 74 | 6 → 10 | 21 → 22 | 23/12 12:14 |
 | [otel-demo](../../examples/otel-demo/) | 300 | 323 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 12:14 |
 | [opengym](../../examples/opengym/) | 769 | 236 | 50 | 34 → 100 | 85 → 143 | 4 → 14 | 46 → 52 | 23/12 12:14 |
@@ -243,7 +244,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [tqdm](../../examples/tqdm/) | 336 | 32 | 11 | 5 → 37 | 20 → 75 | 7 → 14 | 4 → 22 | 23/12 11:48 |
 | [robot-shop](../../examples/robot-shop/) | 125 | 81 | 29 | 27 → 43 | 54 → 72 | 10 → 16 | 67 → 68 | 23/12 11:48 |
 | [peopleinspace](../../examples/peopleinspace/) | 63 | 48 | 3 | 21 → 23 | 44 → 54 | 2 → 2 | 62 → 70 | 23/12 11:48 |
-| [paperless-ngx](../../examples/paperless-ngx/) | 624 | 205 | 26 | 91 → 129 | 89 → 126 | 2 → 7 | 45 → 35 | 23/12 11:48 |
 | [hono](../../examples/hono/) | 396 | 80 | 24 | 21 → 43 | 57 → 87 | 5 → 8 | 32 → 31 | 23/12 11:48 |
 | [blueprint](../../examples/blueprint/) | 208 | 106 | 28 | 21 → 48 | 122 → 183 | 4 → 4 | 39 → 50 | 23/12 11:48 |
 | [workbench-gtk](../../examples/workbench-gtk/) | 195 | 77 | 9 | 23 → 45 | 34 → 61 | 1 → 2 | 26 → 32 | 23/12 11:47 |
