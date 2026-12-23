@@ -807,7 +807,11 @@
    "used_by": [
     "packages/lib/meilisearchClient.ts::meiliClient",
     "apps/worker/workers/linkIndexing.ts::startIndexing",
-    "apps/web/lib/api/controllers/search/searchLinks.ts::searchLinks"
+    "apps/web/lib/api/controllers/search/searchLinks.ts::searchLinks",
+    "apps/web/lib/api/controllers/links/linkId/deleteLinkById.ts",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts",
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts",
+    "apps/web/lib/api/controllers/links/bulk/deleteLinksById.ts"
    ]
   },
   {
@@ -1110,7 +1114,10 @@
     "docker-compose.yml:13",
     ".github/workflows/release-container.yml:55"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/release-container.yml",
+    ".github/workflows/release-edge-container.yml"
+   ]
   },
   {
    "name": "Dependabot",
@@ -1150,7 +1157,11 @@
     ".github/workflows/mobile-release.yml:216",
     ".github/workflows/close-inactive-issues.yml:23"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/mobile-release.yml",
+    ".github/workflows/close-inactive-issues.yml",
+    ".github/workflows/reopen-issues-on-comment.yml"
+   ]
   }
  ],
  "entry_points": {
@@ -4529,6 +4540,62 @@
     "packages/router/links.tsx",
     "packages/router/publicLinks.tsx"
    ]
+  },
+  "localStorage/tagDisclosure": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "apps/web/components/Sidebar.tsx:79"
+   ],
+   "writes": [
+    "apps/web/components/Sidebar.tsx:79"
+   ],
+   "reads": [
+    "apps/web/components/Sidebar.tsx:46"
+   ]
+  },
+  "localStorage/color": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "apps/web/store/localSettings.ts:54"
+   ],
+   "writes": [
+    "apps/web/store/localSettings.ts:54",
+    "apps/web/store/localSettings.ts:79"
+   ],
+   "reads": [
+    "apps/web/store/localSettings.ts:78"
+   ]
+  },
+  "localStorage/columns": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "apps/web/store/localSettings.ts:59"
+   ],
+   "writes": [
+    "apps/web/store/localSettings.ts:59",
+    "apps/web/store/localSettings.ts:85"
+   ],
+   "reads": [
+    "apps/web/store/localSettings.ts:84"
+   ]
+  },
+  "localStorage/show": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "apps/web/store/localSettings.ts:66"
+   ],
+   "writes": [
+    "apps/web/store/localSettings.ts:66",
+    "apps/web/store/localSettings.ts:102"
+   ],
+   "reads": [
+    "apps/web/store/localSettings.ts:62",
+    "apps/web/store/localSettings.ts:87"
+   ]
   }
  },
  "config": [
@@ -4540,7 +4607,8 @@
    ],
    "reads": [
     "packages/prisma/schema.prisma:7",
-    "apps/web/lib/api/controllers/links/getLinks.ts:14"
+    "apps/web/lib/api/controllers/links/getLinks.ts:14",
+    "apps/web/lib/api/controllers/migration/importConnections.integration.test.ts:27"
    ]
   },
   {
@@ -4550,7 +4618,8 @@
    ],
    "reads": [
     "apps/web/pages/api/v1/auth/[...nextauth].ts:55",
-    "apps/web/lib/api/setSessionCookie.ts:8"
+    "apps/web/lib/api/setSessionCookie.ts:8",
+    "apps/web/lib/api/sendInvitationRequest.ts:43"
    ]
   },
   {
@@ -4560,7 +4629,9 @@
    ],
    "reads": [
     "apps/web/lib/api/controllers/session/createSession.ts:38",
-    "apps/web/lib/api/controllers/tokens/postToken.ts:72"
+    "apps/web/lib/api/controllers/tokens/postToken.ts:72",
+    "apps/web/lib/api/preserved/createPreservedFormatUrl.ts:23",
+    "apps/web/lib/api/emailVerificationCode.ts:20"
    ]
   },
   {
@@ -4618,7 +4689,8 @@
    ],
    "reads": [
     "packages/lib/transporter.ts:5",
-    "apps/web/pages/api/v1/auth/[...nextauth].ts:44"
+    "apps/web/pages/api/v1/auth/[...nextauth].ts:44",
+    "apps/web/lib/api/verifyByCredentials.ts:25"
    ]
   },
   {
@@ -4628,7 +4700,8 @@
    ],
    "reads": [
     "apps/web/pages/api/v1/auth/[...nextauth].ts:44",
-    "apps/web/lib/api/controllers/users/postUser.ts:10"
+    "apps/web/lib/api/controllers/users/postUser.ts:10",
+    "apps/web/lib/api/sendPasswordResetRequest.ts:35"
    ]
   },
   {
@@ -4636,7 +4709,8 @@
    "declared_in": [],
    "reads": [
     "apps/web/pages/api/v1/payment/index.ts:9",
-    "apps/web/lib/api/billing/stripeSDK.ts:4"
+    "apps/web/lib/api/billing/stripeSDK.ts:4",
+    "apps/web/lib/api/verifyUser.ts:12"
    ]
   },
   {
@@ -4710,7 +4784,8 @@
    ],
    "reads": [
     "packages/lib/ssrf.ts:354",
-    "apps/worker/lib/preservationScheme/handleMonolith.ts:47"
+    "apps/worker/lib/preservationScheme/handleMonolith.ts:47",
+    "packages/lib/safeFetch.ts:76"
    ]
   },
   {
@@ -4720,7 +4795,8 @@
    ],
    "reads": [
     "apps/worker/lib/autoTagLink.ts:27",
-    "apps/web/pages/api/v1/config/index.ts:11"
+    "apps/web/pages/api/v1/config/index.ts:11",
+    "apps/worker/workers/autoTagPreservedLinks.ts:12"
    ]
   },
   {
@@ -4730,7 +4806,8 @@
    ],
    "reads": [
     "apps/worker/lib/autoTagLink.ts:47",
-    "apps/web/pages/api/v1/config/index.ts:10"
+    "apps/web/pages/api/v1/config/index.ts:10",
+    "apps/worker/workers/autoTagPreservedLinks.ts:11"
    ]
   },
   {
@@ -4740,7 +4817,8 @@
    ],
    "reads": [
     "apps/web/pages/api/v1/worker/index.ts:12",
-    "apps/web/pages/api/v1/config/index.ts:21"
+    "apps/web/pages/api/v1/config/index.ts:21",
+    "apps/web/lib/api/controllers/users/postUser.ts:24"
    ],
    "default": "1"
   },
@@ -4761,7 +4839,8 @@
    ],
    "reads": [
     "apps/web/lib/api/verifyUser.ts:51",
-    "apps/web/pages/api/v1/config/index.ts:24"
+    "apps/web/pages/api/v1/config/index.ts:24",
+    "apps/worker/lib/getLinkBatchFairly.ts:72"
    ]
   },
   {
@@ -4865,7 +4944,8 @@
     ".env.sample:69"
    ],
    "reads": [
-    "apps/worker/lib/autoTagLink.ts:46"
+    "apps/worker/lib/autoTagLink.ts:46",
+    "apps/worker/lib/autoTagLink.ts:45"
    ]
   },
   {
@@ -4988,7 +5068,9 @@
    "declared_in": [],
    "reads": [
     "apps/web/lib/api/billing/verifySubscription.ts:13",
-    "apps/worker/lib/getLinkBatchFairly.ts:10"
+    "apps/worker/lib/getLinkBatchFairly.ts:10",
+    "apps/web/lib/api/paymentCheckout.ts:5",
+    "apps/worker/workers/rssPolling.ts:12"
    ]
   },
   {
@@ -4996,7 +5078,9 @@
    "declared_in": [],
    "reads": [
     "apps/web/lib/api/billing/verifySubscription.ts:12",
-    "apps/web/lib/api/paymentCheckout.ts:63"
+    "apps/web/lib/api/paymentCheckout.ts:63",
+    "apps/worker/workers/rssPolling.ts:11",
+    "packages/lib/verifyCapacity.ts:5"
    ],
    "default": "14"
   },
@@ -5063,7 +5147,9 @@
     ".env.sample:20"
    ],
    "reads": [
-    "apps/web/pages/api/v1/archives/[linkId].ts:44"
+    "apps/web/pages/api/v1/archives/[linkId].ts:44",
+    "packages/lib/verifyCapacity.ts:3",
+    "apps/web/pages/api/v1/archives/index.ts:30"
    ],
    "default": "30000"
   },
@@ -5073,7 +5159,9 @@
     ".env.sample:29"
    ],
    "reads": [
-    "apps/web/pages/api/v1/archives/[linkId].ts:203"
+    "apps/web/pages/api/v1/archives/[linkId].ts:203",
+    "apps/web/pages/api/v1/archives/index.ts:106",
+    "packages/lib/schemaValidation.ts:200"
    ],
    "default": "10"
   },
@@ -5114,6 +5202,1267 @@
    ],
    "reads": [
     "apps/mobile/store/auth.ts:43"
+   ]
+  },
+  {
+   "key": "POSTGRES_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:11",
+    ".github/workflows/integration-tests.yml:25",
+    ".github/workflows/e2e-tests.yml:29"
+   ],
+   "reads": [
+    "docker-compose.yml:11"
+   ]
+  },
+  {
+   "key": "MEILI_TIMEOUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:46"
+   ],
+   "reads": [
+    "apps/worker/workers/linkIndexing.ts:76",
+    "apps/worker/workers/linkIndexing.ts:202"
+   ]
+  },
+  {
+   "key": "BASE_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:101"
+   ],
+   "reads": [
+    "apps/web/lib/api/paymentCheckout.ts:75",
+    "apps/web/lib/api/sendPasswordResetRequest.ts:41",
+    "apps/web/lib/api/sendChangeEmailVerificationRequest.ts:62",
+    "apps/worker/workers/trialEndEmailWorker.ts:92"
+   ]
+  },
+  {
+   "key": "DISABLE_NEW_SSO_USERS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:19"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/[...nextauth].ts:46",
+    "apps/web/pages/api/v1/auth/mobile/apple.ts:7",
+    "apps/web/pages/api/v1/auth/mobile/google.ts:7"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_DEMO_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:26"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/config/index.ts:41",
+    "apps/web/lib/api/verifyByCredentials.ts:59"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_DEMO_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:27"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/config/index.ts:45"
+   ]
+  },
+  {
+   "key": "OIDC_CUSTOM_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:490"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:775"
+   ]
+  },
+  {
+   "key": "OIDC_SCOPES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:494"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:777"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_APPLE_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:124"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/mobile/apple.ts:17"
+   ]
+  },
+  {
+   "key": "APPLE_BUNDLE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/pages/api/v1/auth/mobile/apple.ts:8"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/mobile/apple.ts:8"
+   ]
+  },
+  {
+   "key": "APPLE_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:126"
+   ],
+   "reads": [
+    "apps/web/lib/api/apple.ts:20"
+   ]
+  },
+  {
+   "key": "APPLE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/apple.ts:20"
+   ],
+   "reads": [
+    "apps/web/lib/api/apple.ts:20"
+   ]
+  },
+  {
+   "key": "APPLE_TEAM_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:127"
+   ],
+   "reads": [
+    "apps/web/lib/api/apple.ts:48"
+   ]
+  },
+  {
+   "key": "APPLE_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:128"
+   ],
+   "reads": [
+    "apps/web/lib/api/apple.ts:51"
+   ]
+  },
+  {
+   "key": "APPLE_PRIVATE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:129"
+   ],
+   "reads": [
+    "apps/web/lib/api/apple.ts:30"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_GOOGLE_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:277"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/mobile/google.ts:16",
+    "apps/web/pages/api/v1/config/index.ts:47"
+   ]
+  },
+  {
+   "key": "GOOGLE_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:279"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/mobile/google.ts:21"
+   ]
+  },
+  {
+   "key": "AUTOSCROLL_TIMEOUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:16"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts:12"
+   ]
+  },
+  {
+   "key": "PLAYWRIGHT_LAUNCH_OPTIONS_EXECUTABLE_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:37"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:24"
+   ]
+  },
+  {
+   "key": "ALLOW_INSECURE_TLS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:48"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:38",
+    "packages/lib/safeFetch.ts:87"
+   ]
+  },
+  {
+   "key": "IGNORE_HTTPS_ERRORS",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/worker/lib/browser.ts:39"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:39"
+   ]
+  },
+  {
+   "key": "IGNORE_UNAUTHORIZED_CA",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/lib/safeFetch.ts:88"
+   ],
+   "reads": [
+    "packages/lib/safeFetch.ts:88"
+   ]
+  },
+  {
+   "key": "IGNORE_URL_SIZE_LIMIT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:24"
+   ],
+   "reads": [
+    "apps/worker/lib/fetchHeaders.ts:4"
+   ]
+  },
+  {
+   "key": "PROXY_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:105"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:18",
+    "packages/lib/safeFetch.ts:63"
+   ]
+  },
+  {
+   "key": "PROXY_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:106"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:19",
+    "packages/lib/safeFetch.ts:65"
+   ]
+  },
+  {
+   "key": "PROXY_BYPASS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:107"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:17"
+   ]
+  },
+  {
+   "key": "MONOLITH_CUSTOM_OPTIONS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:35"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleMonolith.ts:61"
+   ]
+  },
+  {
+   "key": "PDF_MARGIN_TOP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:110"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts:54"
+   ]
+  },
+  {
+   "key": "PDF_MARGIN_BOTTOM",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:111"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts:55"
+   ]
+  },
+  {
+   "key": "SCREENSHOT_MAX_BUFFER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:31"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts:31"
+   ]
+  },
+  {
+   "key": "READABILITY_MAX_BUFFER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:32"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleReadability.ts:45"
+   ]
+  },
+  {
+   "key": "PREVIEW_MAX_BUFFER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:33"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleArchivePreview.ts:60",
+    "packages/lib/generatePreview.ts:24"
+   ]
+  },
+  {
+   "key": "TEXT_CONTENT_LIMIT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:43"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleReadability.ts:14"
+   ]
+  },
+  {
+   "key": "CUSTOM_OPENAI_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:60"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:31"
+   ]
+  },
+  {
+   "key": "AZURE_RESOURCE_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:64"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:41"
+   ]
+  },
+  {
+   "key": "OPENROUTER_MODEL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:73"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:57"
+   ]
+  },
+  {
+   "key": "PERPLEXITY_MODEL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:77"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:65"
+   ]
+  },
+  {
+   "key": "AI_GENERATE_TAGS_PROMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:81"
+   ],
+   "reads": [
+    "apps/worker/lib/prompts.ts:19"
+   ]
+  },
+  {
+   "key": "AI_PREDEFINED_TAGS_PROMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:82"
+   ],
+   "reads": [
+    "apps/worker/lib/prompts.ts:42"
+   ]
+  },
+  {
+   "key": "AI_EXISTING_TAGS_PROMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:83"
+   ],
+   "reads": [
+    "apps/worker/lib/prompts.ts:61"
+   ]
+  },
+  {
+   "key": "STRIPE_API_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/billing/stripeSDK.ts:12"
+   ],
+   "reads": [
+    "apps/web/lib/api/billing/stripeSDK.ts:12"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_STRIPE",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/pages/api/v1/config/index.ts:30"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/config/index.ts:30"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_STRIPE_BILLING_PORTAL_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/pages/api/v1/config/index.ts:34"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/config/index.ts:34"
+   ]
+  },
+  {
+   "key": "MANAGED_PAYMENTS_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/paymentCheckout.ts:7"
+   ],
+   "reads": [
+    "apps/web/lib/api/paymentCheckout.ts:7"
+   ]
+  },
+  {
+   "key": "APP_STORE_BUNDLE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/billing/appStore.ts:13"
+   ],
+   "reads": [
+    "apps/web/lib/api/billing/appStore.ts:13"
+   ]
+  },
+  {
+   "key": "APP_STORE_WEBHOOK_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/pages/api/v1/webhooks/app-store.ts:14"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/webhooks/app-store.ts:14"
+   ]
+  },
+  {
+   "key": "STORE_ACCEPT_SANDBOX",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/billing/syncStoreSubscription.ts:32"
+   ],
+   "reads": [
+    "apps/web/lib/api/billing/syncStoreSubscription.ts:32"
+   ]
+  },
+  {
+   "key": "RSS_SUBSCRIPTION_LIMIT_PER_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:42"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/rss/index.ts:60"
+   ]
+  },
+  {
+   "key": "PAGINATION_TAKE_COUNT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:14"
+   ],
+   "reads": [
+    "apps/web/lib/api/controllers/links/getLinks.ts:99",
+    "apps/web/lib/api/controllers/search/searchLinks.ts:25"
+   ]
+  },
+  {
+   "key": "SEARCH_FILTER_LIMIT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:44"
+   ],
+   "reads": [
+    "apps/web/lib/api/searchQueryBuilder.ts:74"
+   ]
+  },
+  {
+   "key": "IMPORT_LIMIT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:36"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/migration/index.ts:72"
+   ]
+  },
+  {
+   "key": "DISABLE_DEPRECATED_ROUTES",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/controllers/links/getLinks.ts:6"
+   ],
+   "reads": [
+    "apps/web/lib/api/controllers/links/getLinks.ts:6"
+   ]
+  },
+  {
+   "key": "DEBUG",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/prisma/index.ts:9"
+   ],
+   "reads": [
+    "packages/prisma/index.ts:9"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:2"
+   ],
+   "reads": [
+    "apps/mobile/app.config.ts:57"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_IAP_MONTHLY_SKU_IOS",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:5"
+   ],
+   "reads": [
+    "apps/mobile/lib/iap.ts:12"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_IAP_YEARLY_SKU_IOS",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:6"
+   ],
+   "reads": [
+    "apps/mobile/lib/iap.ts:17"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_IAP_MONTHLY_SKU_ANDROID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:7"
+   ],
+   "reads": [
+    "apps/mobile/lib/iap.ts:13"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_IAP_YEARLY_SKU_ANDROID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:8"
+   ],
+   "reads": [
+    "apps/mobile/lib/iap.ts:18"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_SHOW_LOGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:10"
+   ],
+   "reads": [
+    "apps/mobile/store/auth.ts:340"
+   ]
+  },
+  {
+   "key": "E2E_BASE_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:42",
+    "apps/extension/README.md:80",
+    "apps/mobile/.maestro/README.md:74"
+   ],
+   "reads": [
+    "apps/web/playwright.config.ts:24",
+    "apps/extension/playwright.config.ts:19",
+    "apps/mobile/.maestro/subflows/self-hosted-server.yaml:10"
+   ]
+  },
+  {
+   "key": "E2E_MAIL_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:74"
+   ],
+   "reads": [
+    "apps/web/playwright.config.ts:54",
+    "apps/web/e2e/support/accounts.ts:10"
+   ]
+  },
+  {
+   "key": "E2E_OIDC_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:75"
+   ],
+   "reads": [
+    "apps/web/e2e/support/accounts.ts:166"
+   ]
+  },
+  {
+   "key": "MAIL_SINK_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.maestro/README.md:74"
+   ],
+   "reads": [
+    "apps/mobile/.maestro/email/login-with-code.yaml:46",
+    "apps/mobile/.maestro/email/older-server-link.yaml:37",
+    "apps/mobile/.maestro/email/sign-up-with-code.yaml:33"
+   ]
+  },
+  {
+   "key": "TEST_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/e2e/.env.example:1",
+    ".github/workflows/e2e-tests.yml:43"
+   ],
+   "reads": [
+    "apps/web/e2e/tests/global/setup.dashboard.ts:6",
+    "apps/mobile/.maestro/subflows/login.yaml:13"
+   ]
+  },
+  {
+   "key": "TEST_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/e2e/.env.example:2",
+    ".github/workflows/e2e-tests.yml:44"
+   ],
+   "reads": [
+    "apps/web/e2e/tests/global/setup.dashboard.ts:7",
+    "apps/mobile/.maestro/subflows/login.yaml:18"
+   ]
+  },
+  {
+   "key": "MAX_WORKERS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:39"
+   ],
+   "reads": [
+    "apps/web/playwright.config.ts:18",
+    "apps/extension/playwright.config.ts:15"
+   ]
+  },
+  {
+   "key": "CI",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/playwright.config.ts:14"
+   ],
+   "reads": [
+    "apps/web/playwright.config.ts:14",
+    "apps/extension/playwright.config.ts:13"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:51"
+   ],
+   "reads": [
+    "packages/prisma/index.ts:14",
+    "apps/web/lib/api/billing/syncStoreSubscription.ts:33",
+    "apps/web/next-i18next.config.js:22"
+   ]
+  },
+  {
+   "key": "AREA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/unit-tests.yml:35",
+    ".github/workflows/integration-tests.yml:53",
+    ".github/workflows/e2e-tests.yml:100"
+   ],
+   "reads": [
+    ".github/workflows/unit-tests.yml:37",
+    ".github/workflows/integration-tests.yml:55",
+    ".github/workflows/e2e-tests.yml:110"
+   ]
+  },
+  {
+   "key": "SUITE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:99"
+   ],
+   "reads": [
+    ".github/workflows/e2e-tests.yml:105",
+    ".github/workflows/e2e-tests.yml:110"
+   ]
+  },
+  {
+   "key": "AREAS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/unit-tests.yml:36",
+    ".github/workflows/integration-tests.yml:54",
+    ".github/workflows/e2e-tests.yml:101"
+   ],
+   "reads": [
+    ".github/scripts/test-areas.mjs:107"
+   ]
+  },
+  {
+   "key": "EXPO_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/mobile-release.yml:61",
+    ".github/workflows/mobile-release.yml:124",
+    ".github/workflows/mobile-release.yml:187"
+   ],
+   "reads": [
+    ".github/workflows/mobile-release.yml:61",
+    ".github/workflows/mobile-release.yml:124",
+    ".github/workflows/mobile-release.yml:187"
+   ]
+  },
+  {
+   "key": "APPLE_DIST_CERT_P12",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:220"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:220"
+   ]
+  },
+  {
+   "key": "APPLE_INSTALLER_CERT_P12",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:221"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:221"
+   ]
+  },
+  {
+   "key": "APPLE_CERT_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:222"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:222"
+   ]
+  },
+  {
+   "key": "ASC_KEY_P8",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:223"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:223"
+   ]
+  },
+  {
+   "key": "ASC_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:257",
+    ".github/workflows/extension-build.yml:274"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:257",
+    ".github/workflows/extension-build.yml:274"
+   ]
+  },
+  {
+   "key": "ASC_ISSUER_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:258",
+    ".github/workflows/extension-build.yml:275"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:258",
+    ".github/workflows/extension-build.yml:275"
+   ]
+  },
+  {
+   "key": "BUILDS_RELEASE_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/mobile-release.yml:212"
+   ],
+   "reads": [
+    ".github/workflows/mobile-release.yml:212"
+   ]
+  },
+  {
+   "key": "FORTY_TWO_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/authProviders.ts:148"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:148"
+   ]
+  },
+  {
+   "key": "FORTY_TWO_CLIENT_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/authProviders.ts:149"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:149"
+   ]
+  },
+  {
+   "key": "AUTH0_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:142"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:217"
+   ]
+  },
+  {
+   "key": "AUTHENTIK_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:155"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:231"
+   ]
+  },
+  {
+   "key": "AZURE_AD_B2C_TENANT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:161"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:247"
+   ]
+  },
+  {
+   "key": "AZURE_AD_B2C_PRIMARY_USER_FLOW",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:164"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:248"
+   ]
+  },
+  {
+   "key": "AZURE_AD_TENANT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:170"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:263"
+   ]
+  },
+  {
+   "key": "BATTLENET_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:177"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:277"
+   ]
+  },
+  {
+   "key": "COGNITO_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:197"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:299"
+   ]
+  },
+  {
+   "key": "DUENDE_IDS6_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:222"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:335"
+   ]
+  },
+  {
+   "key": "FOURSQUARE_APIVERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:247"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:374"
+   ]
+  },
+  {
+   "key": "FUSIONAUTH_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:260"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:401"
+   ]
+  },
+  {
+   "key": "FUSIONAUTH_TENANT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:261"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:402"
+   ]
+  },
+  {
+   "key": "GITLAB_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:272"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:421"
+   ]
+  },
+  {
+   "key": "GITLAB_CLIENT_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:273"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:422"
+   ]
+  },
+  {
+   "key": "GITLAB_AUTH_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:274"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:426"
+   ]
+  },
+  {
+   "key": "KEYCLOAK_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:304"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:488"
+   ]
+  },
+  {
+   "key": "OKTA_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:349"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:550"
+   ]
+  },
+  {
+   "key": "ONELOGIN_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:356"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:564"
+   ]
+  },
+  {
+   "key": "OSSO_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:363"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:575"
+   ]
+  },
+  {
+   "key": "UNITED_EFFECTS_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:443"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:682"
+   ]
+  },
+  {
+   "key": "ZITADEL_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:474"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:733"
+   ]
+  },
+  {
+   "key": "VERCEL",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/setSessionCookie.ts:8"
+   ],
+   "reads": [
+    "apps/web/lib/api/setSessionCookie.ts:8"
+   ]
+  },
+  {
+   "key": "EXPO_OS",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/components/HapticTab.tsx:10"
+   ],
+   "reads": [
+    "apps/mobile/components/HapticTab.tsx:10"
+   ]
+  },
+  {
+   "key": "NO_COLOR",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/extension/scripts/safari-next-steps.mjs:1"
+   ],
+   "reads": [
+    "apps/extension/scripts/safari-next-steps.mjs:1"
+   ]
+  },
+  {
+   "key": "MONOLITH_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:5"
+   ],
+   "reads": [
+    "Dockerfile:6"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-container.yml:45",
+    ".github/workflows/release-container.yml:99",
+    ".github/workflows/release-edge-container.yml:34",
+    ".github/workflows/release-edge-container.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/release-container.yml:45",
+    ".github/workflows/release-container.yml:99",
+    ".github/workflows/release-edge-container.yml:34",
+    ".github/workflows/release-edge-container.yml:51"
+   ]
+  },
+  {
+   "key": "REGISTRY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-container.yml:10",
+    ".github/workflows/release-edge-container.yml:12"
+   ],
+   "reads": [
+    ".github/workflows/release-container.yml:43",
+    ".github/workflows/release-container.yml:60",
+    ".github/workflows/release-container.yml:112",
+    ".github/workflows/release-edge-container.yml:32",
+    ".github/workflows/release-edge-container.yml:51"
+   ]
+  },
+  {
+   "key": "IMAGE_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-container.yml:11",
+    ".github/workflows/release-edge-container.yml:13"
+   ],
+   "reads": [
+    ".github/workflows/release-container.yml:51",
+    ".github/workflows/release-container.yml:60",
+    ".github/workflows/release-container.yml:112",
+    ".github/workflows/release-edge-container.yml:51",
+    ".github/workflows/release-edge-container.yml:63"
+   ]
+  },
+  {
+   "key": "PLATFORM_PAIR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-container.yml:32"
+   ],
+   "reads": [
+    ".github/workflows/release-container.yml:71"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:51",
+    ".github/workflows/extension-build.yml:103",
+    ".github/workflows/extension-build.yml:198"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:74",
+    ".github/workflows/extension-build.yml:137",
+    ".github/workflows/extension-build.yml:168",
+    ".github/workflows/extension-build.yml:311",
+    ".github/workflows/extension-build.yml:317"
+   ]
+  },
+  {
+   "key": "KEYCHAIN_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:228"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:326",
+    ".github/workflows/extension-build.yml:327"
+   ]
+  },
+  {
+   "key": "BASE_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/locale-action.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/locale-action.yml:39"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:69"
+   ],
+   "reads": [
+    ".github/workflows/e2e-tests.yml:69",
+    ".github/workflows/e2e-tests.yml:70",
+    ".github/workflows/e2e-tests.yml:74",
+    ".github/workflows/extension-build.yml:145",
+    ".github/workflows/extension-build.yml:146",
+    ".github/workflows/extension-build.yml:147",
+    ".github/workflows/extension-build.yml:152",
+    ".github/workflows/extension-build.yml:153",
+    ".github/workflows/extension-build.yml:154",
+    ".github/workflows/extension-build.yml:159",
+    ".github/workflows/extension-build.yml:163",
+    ".github/workflows/extension-build.yml:225",
+    ".github/workflows/extension-build.yml:234",
+    ".github/workflows/extension-build.yml:235",
+    ".github/workflows/extension-build.yml:238",
+    ".github/workflows/extension-build.yml:242",
+    ".github/workflows/extension-build.yml:253",
+    ".github/workflows/extension-build.yml:265",
+    ".github/workflows/extension-build.yml:266",
+    ".github/workflows/extension-build.yml:277",
+    ".github/workflows/extension-build.yml:297",
+    ".github/workflows/extension-build.yml:298",
+    ".github/workflows/extension-build.yml:299",
+    ".github/workflows/extension-build.yml:300",
+    ".github/workflows/extension-build.yml:305",
+    ".github/workflows/extension-build.yml:310",
+    ".github/workflows/extension-build.yml:311",
+    ".github/workflows/extension-build.yml:312",
+    ".github/workflows/extension-build.yml:325"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:83"
+   ],
+   "reads": [
+    ".github/workflows/e2e-tests.yml:83",
+    ".github/workflows/extension-build.yml:51",
+    ".github/workflows/extension-build.yml:103",
+    ".github/workflows/extension-build.yml:198",
+    ".github/workflows/extension-build.yml:228",
+    ".github/workflows/release-container.yml:32"
+   ]
+  },
+  {
+   "key": "GITHUB_ACTOR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-edge-container.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/release-edge-container.yml:51"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-edge-container.yml:54"
+   ],
+   "reads": [
+    ".github/workflows/release-edge-container.yml:54"
    ]
   }
  ],

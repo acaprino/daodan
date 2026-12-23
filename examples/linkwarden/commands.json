@@ -14892,6 +14892,91 @@
         }
       ],
       "what": "Base commit of the translation pull request whose commits get the author of the bot."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/e2e-tests.yml:69",
+        ".github/workflows/e2e-tests.yml:70",
+        ".github/workflows/e2e-tests.yml:74",
+        ".github/workflows/extension-build.yml:145",
+        ".github/workflows/extension-build.yml:146",
+        ".github/workflows/extension-build.yml:147",
+        ".github/workflows/extension-build.yml:152",
+        ".github/workflows/extension-build.yml:153",
+        ".github/workflows/extension-build.yml:154",
+        ".github/workflows/extension-build.yml:159",
+        ".github/workflows/extension-build.yml:163",
+        ".github/workflows/extension-build.yml:225",
+        ".github/workflows/extension-build.yml:234",
+        ".github/workflows/extension-build.yml:235",
+        ".github/workflows/extension-build.yml:238",
+        ".github/workflows/extension-build.yml:242",
+        ".github/workflows/extension-build.yml:253",
+        ".github/workflows/extension-build.yml:265",
+        ".github/workflows/extension-build.yml:266",
+        ".github/workflows/extension-build.yml:277",
+        ".github/workflows/extension-build.yml:297",
+        ".github/workflows/extension-build.yml:298",
+        ".github/workflows/extension-build.yml:299",
+        ".github/workflows/extension-build.yml:300",
+        ".github/workflows/extension-build.yml:305",
+        ".github/workflows/extension-build.yml:310",
+        ".github/workflows/extension-build.yml:311",
+        ".github/workflows/extension-build.yml:312",
+        ".github/workflows/extension-build.yml:325"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the temporary directory of the runner on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/e2e-tests.yml:83",
+        ".github/workflows/extension-build.yml:51",
+        ".github/workflows/extension-build.yml:103",
+        ".github/workflows/extension-build.yml:198",
+        ".github/workflows/extension-build.yml:228",
+        ".github/workflows/release-container.yml:32"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ACTOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release-edge-container.yml:51",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_ACTOR provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release-edge-container.yml:54",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

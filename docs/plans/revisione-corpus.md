@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 90 · aggiornato il 23/12/2026 alle 11:57, ora italiana
+**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 91 · aggiornato il 23/12/2026 alle 11:57, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 56372 voci aggiunte, 15609 corrette e 4036 rimosse. Una voce sostituita con una più precisa conta
+In tutto 56496 voci aggiunte, 15622 corrette e 4036 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [linkwarden](../../examples/linkwarden/) | 782 | 107 | 17 | 19 → 43 | 95 → 108 | 5 → 7 | 40 → 41 | 23/12 11:57 |
 | [docuseal](../../examples/docuseal/) | 285 | 69 | 14 | 72 → 94 | 36 → 40 | 1 → 1 | 48 → 56 | 23/12 11:57 |
 | [reflex-chat](../../examples/reflex-chat/) | 4 | 2 | 0 | 5 → 5 | 7 → 7 | 0 → 0 | 18 → 19 | 23/12 11:56 |
 | [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 11:56 |
@@ -208,7 +209,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [gorm](../../examples/gorm/) | 297 | 44 | 17 | 6 → 43 | 15 → 23 | 0 → 1 | 9 → 17 | 23/12 10:34 |
 | [cjson](../../examples/cjson/) | 179 | 62 | 43 | 20 → 32 | 29 → 41 | 0 → 0 | 18 → 21 | 23/12 10:34 |
 | [yazi](../../examples/yazi/) | 270 | 319 | 38 | 14 → 56 | 40 → 58 | 7 → 11 | 38 → 43 | 23/12 10:33 |
-| [linkwarden](../../examples/linkwarden/) | 658 | 94 | 17 | 19 → 43 | 95 → 108 | 5 → 7 | 40 → 41 | 23/12 10:32 |
 | [notepad-next](../../examples/notepad-next/) | 118 | 51 | 11 | 20 → 51 | 26 → 45 | 6 → 11 | 26 → 33 | 23/12 10:29 |
 | [actual](../../examples/actual/) | 238 | 144 | 35 | 99 → 139 | 169 → 214 | 16 → 25 | 68 → 78 | 23/12 10:29 |
 | [flutter-wonderous](../../examples/flutter-wonderous/) | 107 | 31 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 10:27 |
