@@ -242,7 +242,8 @@
         "e2e/Dockerfile",
         "flake.nix",
         "default.nix",
-        "shell.nix"
+        "shell.nix",
+        ".github/workflows/release.yml:40"
       ]
     },
     {
@@ -1312,6 +1313,28 @@
         "internal/config/loader.go:90",
         "internal/config/loader.go:317",
         "internal/config/loader.go:346"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:30"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:30"
+      ]
+    },
+    {
+      "key": "XDG_CACHE_HOME",
+      "declared_in": [],
+      "reads": [
+        "internal/ui/exec_prompt/exec_prompt_test.go:20",
+        "internal/ui/quick_search/quick_search_test.go:20"
       ]
     }
   ],
