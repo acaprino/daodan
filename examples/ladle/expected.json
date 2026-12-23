@@ -357,6 +357,11 @@
       "declared_in": "package.json#engines.node"
     },
     {
+      "tool": "node",
+      "version": "v24.18.0",
+      "declared_in": ".nvmrc"
+    },
+    {
       "tool": "pnpm",
       "version": "11.9.0",
       "declared_in": "package.json#packageManager"
@@ -1629,6 +1634,11 @@
       "evidence": "packages/ladle/package.json#L40"
     },
     {
+      "name": "Koa",
+      "unit": "@ladle/react",
+      "evidence": "packages/ladle/lib/cli/vite-dev.js#L2"
+    },
+    {
       "name": "Vitest",
       "unit": "@ladle/react",
       "evidence": "packages/ladle/tests/get-meta-json.test.ts#L1"
@@ -1647,6 +1657,21 @@
       "name": "Turborepo",
       "unit": "ladle",
       "evidence": "package.json#L12"
+    },
+    {
+      "name": "Tailwind",
+      "unit": "test-css",
+      "evidence": "e2e/css/.ladle/styles.css#L1"
+    },
+    {
+      "name": "Base Web",
+      "unit": "test-baseweb",
+      "evidence": "e2e/baseweb/.ladle/components.tsx#L3"
+    },
+    {
+      "name": "Mock Service Worker",
+      "unit": "@ladle/react",
+      "evidence": "packages/ladle/lib/app/src/msw.tsx#L15"
     }
   ],
   "services": [
@@ -1659,6 +1684,36 @@
       "name": "Algolia",
       "kind": "search",
       "evidence": "packages/website/docusaurus.config.js#L25"
+    },
+    {
+      "name": "Google Analytics",
+      "kind": "analytics",
+      "evidence": "packages/website/docusaurus.config.js#L103"
+    },
+    {
+      "name": "npm registry",
+      "kind": "package registry",
+      "evidence": ".github/workflows/release.yml#L40"
+    },
+    {
+      "name": "GitHub",
+      "kind": "repository",
+      "evidence": ".github/workflows/release.yml#L51"
+    },
+    {
+      "name": "Github Pages",
+      "kind": "hosting",
+      "evidence": "packages/website/README.md#L33"
+    },
+    {
+      "name": "Vercel Remote Cache",
+      "kind": "build cache",
+      "evidence": ".github/workflows/ci.yml#L15"
+    },
+    {
+      "name": "Microsoft Artifact Registry",
+      "kind": "container registry",
+      "evidence": ".devcontainer/Dockerfile#L2"
     }
   ],
   "needs": {
@@ -1669,6 +1724,11 @@
     "The private root package dispatches workspace tasks with Turbo. The browser examples run from their own working directories using the local @ladle/react link.",
     "The workspace file includes e2e/commonjs but that path has no manifest or lock importer in this commit.",
     "Development discovers stories from the process working directory and can use a fallback port when the requested port is unavailable.",
-    "Production preview serves an existing output directory. Test fixtures start their own development or preview server according to TYPE."
+    "Production preview serves an existing output directory. Test fixtures start their own development or preview server according to TYPE.",
+    "release.sh runs the Turbo build of @ladle/react, which has no build script: the published output comes from its types script.",
+    "publish-next.js logs a refused npm publication and exits normally, so the release job stays green without a next version.",
+    "ladle build ignores the failure value of the Vite build (packages/ladle/lib/cli/build.js:23) and goes on to write meta.json.",
+    "vite-base.js looks for e2e/addons/package.json to know whether it runs inside this repository, and then does not pre-bundle @ladle/react.",
+    "The CI job uploads a report folder named after matrix.runs-on, a key the matrix does not define."
   ]
 }
