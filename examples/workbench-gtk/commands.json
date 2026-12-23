@@ -105,7 +105,15 @@
       "has": "mutter --wayland --no-x11 --headless --wayland-display=wayland-0 --virtual-monitor 1280x720",
       "what": "Starts a headless Wayland compositor in the background so the demo checks can create GTK windows.",
       "note": "Output goes to /tmp/mutter.log, printed after the tests (.github/workflows/CI.yaml:59).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "mutter",
+            "at": ".github/workflows/CI.yaml:46"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -727,7 +735,15 @@
         "workbench-crasher",
         "workbench-0"
       ],
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "foundry",
+            "at": ".github/workflows/CI.yaml:46"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -752,6 +768,22 @@
           {
             "name": "foundry",
             "at": ".github/workflows/CI.yaml:46"
+          },
+          {
+            "name": "make",
+            "at": "Makefile:7"
+          },
+          {
+            "name": "flatpak",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "git",
+            "at": "Makefile:13"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:14"
           }
         ]
       },
@@ -788,7 +820,15 @@
         "workbench-0"
       ],
       "configured_in": "build-aux/re.sonny.Workbench.json:53",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "foundry",
+            "at": ".github/workflows/CI.yaml:46"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1290,6 +1330,18 @@
           {
             "name": "flatpak",
             "at": ".github/workflows/CI.yaml:46"
+          },
+          {
+            "name": "make",
+            "at": "Makefile:7"
+          },
+          {
+            "name": "git",
+            "at": "Makefile:13"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:14"
           }
         ]
       },
@@ -1350,7 +1402,27 @@
       "what": "Documented way to check every demo with workbench-cli in the foundry build.",
       "note": "make cli writes into flatpak/files, the folder of make flatpak; whether foundry run sees that copy or only its own build is not written in the repository.",
       "in_daodan": "not measured",
-      "interface": "Workbench CLI"
+      "interface": "Workbench CLI",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "src/cli/README.md:11"
+          },
+          {
+            "name": "gjspack",
+            "at": "Makefile:26"
+          },
+          {
+            "name": "cp",
+            "at": "Makefile:27"
+          },
+          {
+            "name": "foundry",
+            "at": "src/cli/README.md:13"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -1531,7 +1603,15 @@
       "inside": "demos/Makefile",
       "what": "The command inside make all.",
       "in_daodan": "not measured",
-      "interface": "Workbench CLI"
+      "interface": "Workbench CLI",
+      "needs": {
+        "tools": [
+          {
+            "name": "flatpak",
+            "at": "demos/Makefile:20"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",

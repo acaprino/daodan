@@ -1183,6 +1183,22 @@
         "name": "save a document when its buffer changes",
         "handler": "src/Document.js",
         "at": "src/Document.js:38"
+      },
+      {
+        "module": "Workbench",
+        "kind": "signal",
+        "name": "panel_ui.updated",
+        "handler": "src/Previewer/Previewer.js::schedule_update",
+        "at": "src/Previewer/Previewer.js:115",
+        "what": "Connect in start and disconnect in stop at line 126 to avoid duplicate updates."
+      },
+      {
+        "module": "Workbench",
+        "kind": "signal",
+        "name": "code_view_css.changed",
+        "handler": "src/Previewer/Previewer.js::schedule_update",
+        "at": "src/Previewer/Previewer.js:118",
+        "what": "Connect in start and disconnect in stop at line 130 to avoid duplicate updates."
       }
     ],
     "test": [
@@ -1827,7 +1843,10 @@
         "src/langs/javascript/Builder.js:14",
         "src/langs/typescript/Compiler.js:31",
         "src/meson.build:10",
-        "src/Previewer/DBusPreviewer.js:14"
+        "src/Previewer/DBusPreviewer.js:14",
+        "src/langs/typescript/Compiler.js:29",
+        "src/langs/typescript/Compiler.js:47",
+        "src/langs/javascript/Builder.js:30"
       ],
       "reads": [
         "src/langs/javascript/Builder.js:24",
@@ -1847,8 +1866,7 @@
         "src/Previewer/Internal.js:295"
       ],
       "reads": [
-        "src/Previewer/Previewer.js:466",
-        "src/actions.js:103"
+        "src/Previewer/Previewer.js:466"
       ]
     },
     "filesystem/rust_build_cache": {
