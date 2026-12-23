@@ -260,7 +260,9 @@
       "declared_in": [
         ".github/workflows/semgrep.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/semgrep.yml:23"
+      ]
     },
     {
       "registry": "dependabot",

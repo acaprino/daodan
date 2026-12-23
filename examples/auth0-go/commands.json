@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "auth0-go",
   "commit": "c497850bb91f05f452572aac022945ba9d5ab857",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
@@ -2183,7 +2183,6 @@
         "used_in": "tests/login.spec.js:9"
       },
       "needed_for": [
-        "tests of auth0-golang-web-app-tests",
         "Sign-in in the Login sample",
         "Sign-out from the Login sample",
         "Profile copy in the Login sample",
@@ -2206,7 +2205,6 @@
         "used_in": "tests/login.spec.js:9"
       },
       "needed_for": [
-        "tests of auth0-golang-web-app-tests",
         "Sign-in in the Login Quickstart",
         "Sign-out from the Login Quickstart",
         "Profile copy in the Login Quickstart",
@@ -2287,6 +2285,16 @@
       "unit": null,
       "what": "No whole-system start.",
       "why": "01-Login and 01-Login-Quickstart are two independent samples that both listen on port 3000 (01-Login/main.go:26, 01-Login-Quickstart/main.go:34); CI starts each one in its own matrix job (.github/workflows/ci.yml:22)."
+    },
+    {
+      "what": "No deployment or publication command was found.",
+      "why": "The two application Dockerfiles and CI steps build or run the samples for tests. The workflows include no registry push or hosting step.",
+      "class": "not_established"
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "Neither Go sample, its Dockerfile, startup script or CI workflow declares a debugger. The two debug entries are proposals.",
+      "class": "no_debug"
     }
   ]
 }
