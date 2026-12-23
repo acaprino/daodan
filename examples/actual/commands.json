@@ -7693,7 +7693,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:70",
+      "read_in": ".github/workflows/publish-ios.yml:75",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7712,7 +7712,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:71",
+      "read_in": ".github/workflows/publish-ios.yml:80",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7731,7 +7731,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:91",
+      "read_in": [
+        ".github/workflows/publish-ios.yml:93",
+        ".github/workflows/publish-ios.yml:139"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7755,7 +7758,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:99",
+      "read_in": [
+        ".github/workflows/publish-ios.yml:102",
+        ".github/workflows/publish-ios.yml:139"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7779,7 +7785,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:100",
+      "read_in": [
+        ".github/workflows/publish-ios.yml:102",
+        ".github/workflows/publish-ios.yml:139"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9847,9 +9856,10 @@
         "user": "admin"
       },
       "needed_for": [
-        "tests of @actual-app/sync-server"
+        "Checks of a change"
       ],
-      "what": "The tests create an administrator with its sessions."
+      "what": "The tests create an administrator with its sessions.",
+      "note": "Command context · tests of @actual-app/sync-server."
     },
     {
       "interface": null,
@@ -9865,9 +9875,10 @@
         "user": "user"
       },
       "needed_for": [
-        "tests of @actual-app/sync-server"
+        "Checks of a change"
       ],
-      "what": "The tests create a basic user too."
+      "what": "The tests create a basic user too.",
+      "note": "Command context · tests of @actual-app/sync-server."
     },
     {
       "interface": "Command line",

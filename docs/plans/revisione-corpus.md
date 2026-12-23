@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 199 · aggiornato il 23/12/2026 alle 12:07, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 199 · aggiornato il 23/12/2026 alle 12:08, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63285 voci aggiunte, 16384 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63285 voci aggiunte, 16391 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [actual](../../examples/actual/) | 316 | 157 | 35 | 99 → 139 | 169 → 214 | 16 → 25 | 68 → 78 | 23/12 12:08 |
 | [sqlmodel](../../examples/sqlmodel/) | 147 | 8 | 3 | 4 → 8 | 15 → 29 | 3 → 3 | 2 → 4 | 23/12 12:07 |
 | [reflex-chat](../../examples/reflex-chat/) | 4 | 2 | 0 | 5 → 5 | 7 → 7 | 0 → 0 | 18 → 19 | 23/12 12:07 |
 | [radix-themes](../../examples/radix-themes/) | 28 | 4 | 3 | 3 → 6 | 20 → 31 | 1 → 2 | 3 → 3 | 23/12 12:07 |
@@ -106,7 +107,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [fyne-lib](../../examples/fyne-lib/) | 361 | 34 | 6 | 4 → 46 | 15 → 39 | 0 → 0 | 4 → 19 | 23/12 12:01 |
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 90 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 12:01 |
 | [auto-dark-mode](../../examples/auto-dark-mode/) | 89 | 73 | 13 | 19 → 50 | 29 → 37 | 0 → 0 | 32 → 34 | 23/12 12:01 |
-| [actual](../../examples/actual/) | 316 | 150 | 35 | 99 → 139 | 169 → 214 | 16 → 25 | 68 → 78 | 23/12 12:01 |
 | [tiny-rdm](../../examples/tiny-rdm/) | 210 | 65 | 19 | 29 → 57 | 28 → 46 | 6 → 6 | 29 → 30 | 23/12 12:00 |
 | [qbitwebui](../../examples/qbitwebui/) | 101 | 61 | 7 | 30 → 45 | 30 → 35 | 3 → 3 | 18 → 22 | 23/12 12:00 |
 | [mattermost-mobile](../../examples/mattermost-mobile/) | 675 | 262 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 12:00 |

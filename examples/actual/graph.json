@@ -6733,7 +6733,9 @@
    ],
    "writes": [
     "packages/desktop-client/src/components/FatalError.tsx:312",
-    "packages/loot-core/src/platform/client/browser-preload/start.ts:58"
+    "packages/loot-core/src/platform/client/browser-preload/start.ts:58",
+    "packages/loot-core/src/platform/client/browser-preload/start.ts:84",
+    "packages/loot-core/src/platform/client/browser-preload/start.ts:114"
    ],
    "reads": [
     "packages/loot-core/src/platform/client/browser-preload/start.ts:90",
@@ -6763,7 +6765,8 @@
     "packages/desktop-client/src/components/reports/setSessionReport.ts::setSessionReport"
    ],
    "reads": [
-    "packages/desktop-client/src/components/reports/reports/CustomReport.tsx:185"
+    "packages/desktop-client/src/components/reports/reports/CustomReport.tsx:185",
+    "packages/desktop-client/src/components/reports/setSessionReport.ts:12"
    ]
   }
  },
