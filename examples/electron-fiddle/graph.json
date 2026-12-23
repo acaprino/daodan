@@ -117,6 +117,35 @@
       "used_by": [
         ".github/workflows/ci.yml:1"
       ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:233"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:233",
+        "packages/app/src/main/github/service.ts:171",
+        "packages/app/src/main/github/service.ts:243",
+        "packages/app/src/main/github/service.ts:254",
+        "packages/app/src/main/github/service.ts:332",
+        "packages/app/src/main/github/service.ts:333",
+        "packages/app/src/main/github/service.ts:338"
+      ]
+    },
+    {
+      "name": "Sentry",
+      "registry": "sentry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:258"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:258",
+        ".github/workflows/release.yml:267"
+      ]
     }
   ],
   "entry_points": {
@@ -149,6 +178,531 @@
       "caller": "packages/app/src/renderer/editor/models.ts:81",
       "handler": "packages/app/src/main/documents/ipc.ts:25",
       "at": "packages/app/src/ipc/fiddle.eipc:132"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetFiles",
+      "at": "packages/app/src/ipc/fiddle.eipc:129",
+      "handler": "packages/app/src/main/documents/ipc.ts:24",
+      "caller": "packages/app/src/renderer/editor/models.ts:171"
+    },
+    {
+      "method": "INVOKE",
+      "path": "AddFile",
+      "at": "packages/app/src/ipc/fiddle.eipc:134",
+      "handler": "packages/app/src/main/documents/ipc.ts:26",
+      "caller": "packages/app/src/renderer/features/files/Sidebar.tsx:92"
+    },
+    {
+      "method": "INVOKE",
+      "path": "RenameFile",
+      "at": "packages/app/src/ipc/fiddle.eipc:135",
+      "handler": "packages/app/src/main/documents/ipc.ts:27",
+      "caller": "packages/app/src/renderer/editor/editor-state.ts:98"
+    },
+    {
+      "method": "INVOKE",
+      "path": "RemoveFile",
+      "at": "packages/app/src/ipc/fiddle.eipc:136",
+      "handler": "packages/app/src/main/documents/ipc.ts:28",
+      "caller": "packages/app/src/renderer/features/files/Sidebar.tsx:120"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SetFileVisible",
+      "at": "packages/app/src/ipc/fiddle.eipc:137",
+      "handler": "packages/app/src/main/documents/ipc.ts:29",
+      "caller": "packages/app/src/renderer/shell/window-state.ts:76"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SetActiveFile",
+      "at": "packages/app/src/ipc/fiddle.eipc:138",
+      "handler": "packages/app/src/main/documents/ipc.ts:31",
+      "caller": "packages/app/src/renderer/features/onboarding/OnboardingTour.tsx:198"
+    },
+    {
+      "method": "INVOKE",
+      "path": "MoveFile",
+      "at": "packages/app/src/ipc/fiddle.eipc:140",
+      "handler": "packages/app/src/main/documents/ipc.ts:32",
+      "caller": "packages/app/src/renderer/shell/window-state.ts:100"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SetLayout",
+      "at": "packages/app/src/ipc/fiddle.eipc:141",
+      "handler": "packages/app/src/main/documents/ipc.ts:34",
+      "caller": "packages/app/src/renderer/shell/window-state.ts:23"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SetView",
+      "at": "packages/app/src/ipc/fiddle.eipc:142",
+      "handler": "packages/app/src/main/documents/ipc.ts:35",
+      "caller": "packages/app/src/renderer/shell/window-state.ts:119"
+    },
+    {
+      "method": "INVOKE",
+      "path": "LoadGist",
+      "at": "packages/app/src/ipc/fiddle.eipc:146",
+      "handler": "packages/app/src/main/documents/ipc.ts:36",
+      "caller": "packages/app/src/renderer/features/gists/HistoryDialog.tsx:42"
+    },
+    {
+      "method": "INVOKE",
+      "path": "LoadExample",
+      "at": "packages/app/src/ipc/fiddle.eipc:148",
+      "handler": "packages/app/src/main/documents/ipc.ts:37",
+      "caller": "packages/app/src/renderer/features/palette/CommandPalette.tsx:136"
+    },
+    {
+      "method": "INVOKE",
+      "path": "OpenDropped",
+      "at": "packages/app/src/ipc/fiddle.eipc:150",
+      "handler": "packages/app/src/main/documents/ipc.ts:38",
+      "caller": "packages/app/src/renderer/features/documents/useDocumentDrop.ts:84"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetCredentialStorage",
+      "at": "packages/app/src/ipc/fiddle.eipc:415",
+      "handler": "packages/app/src/main/github/ipc.ts:27",
+      "caller": "packages/app/src/renderer/features/gists/SignInDialog.tsx:48"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SignIn",
+      "at": "packages/app/src/ipc/fiddle.eipc:418",
+      "handler": "packages/app/src/main/github/ipc.ts:28",
+      "caller": "packages/app/src/renderer/features/gists/SignInDialog.tsx:70"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SignOut",
+      "at": "packages/app/src/ipc/fiddle.eipc:422",
+      "handler": "packages/app/src/main/github/ipc.ts:29",
+      "caller": "packages/app/src/renderer/features/gists/GitHubAccountSection.tsx:18"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SignInFromClipboard",
+      "at": "packages/app/src/ipc/fiddle.eipc:421",
+      "handler": "packages/app/src/main/github/ipc.ts:31",
+      "caller": "packages/app/src/renderer/features/gists/SignInDialog.tsx:69"
+    },
+    {
+      "method": "INVOKE",
+      "path": "HasClipboardToken",
+      "at": "packages/app/src/ipc/fiddle.eipc:424",
+      "handler": "packages/app/src/main/github/ipc.ts:42",
+      "caller": "packages/app/src/renderer/features/gists/SignInDialog.tsx:42"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ReadClipboardGist",
+      "at": "packages/app/src/ipc/fiddle.eipc:427",
+      "handler": "packages/app/src/main/github/ipc.ts:45",
+      "caller": "packages/app/src/renderer/features/gists/OpenGistDialog.tsx:24"
+    },
+    {
+      "method": "INVOKE",
+      "path": "OpenNewTokenPage",
+      "at": "packages/app/src/ipc/fiddle.eipc:428",
+      "handler": "packages/app/src/main/github/ipc.ts:46",
+      "caller": "packages/app/src/renderer/features/gists/SignInDialog.tsx:139"
+    },
+    {
+      "method": "INVOKE",
+      "path": "TakeNotice",
+      "at": "packages/app/src/ipc/fiddle.eipc:430",
+      "handler": "packages/app/src/main/github/ipc.ts:51",
+      "caller": "packages/app/src/renderer/features/gists/PublishButton.tsx:51"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Publish",
+      "at": "packages/app/src/ipc/fiddle.eipc:432",
+      "handler": "packages/app/src/main/github/ipc.ts:52",
+      "caller": "packages/app/src/renderer/features/gists/PublishDialog.tsx:37"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Update",
+      "at": "packages/app/src/ipc/fiddle.eipc:433",
+      "handler": "packages/app/src/main/github/ipc.ts:54",
+      "caller": "packages/app/src/renderer/features/gists/actions.ts:68"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Delete",
+      "at": "packages/app/src/ipc/fiddle.eipc:434",
+      "handler": "packages/app/src/main/github/ipc.ts:55",
+      "caller": "packages/app/src/renderer/features/gists/actions.ts:87"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetHistory",
+      "at": "packages/app/src/ipc/fiddle.eipc:435",
+      "handler": "packages/app/src/main/github/ipc.ts:56",
+      "caller": "packages/app/src/renderer/features/gists/HistoryDialog.tsx:25"
+    },
+    {
+      "method": "INVOKE",
+      "path": "CopyShareLink",
+      "at": "packages/app/src/ipc/fiddle.eipc:436",
+      "handler": "packages/app/src/main/github/ipc.ts:70",
+      "caller": "packages/app/src/renderer/features/gists/actions.ts:21"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ReportReady",
+      "at": "packages/app/src/ipc/fiddle.eipc:68",
+      "handler": "packages/app/src/main/ipc.ts:42",
+      "caller": "packages/app/src/renderer/App.tsx:42"
+    },
+    {
+      "method": "INVOKE",
+      "path": "RunCommand",
+      "at": "packages/app/src/ipc/fiddle.eipc:71",
+      "handler": "packages/app/src/main/ipc.ts:43",
+      "caller": "packages/app/src/renderer/features/commands/keybindings.ts:87"
+    },
+    {
+      "method": "INVOKE",
+      "path": "DoubleClickTitleBar",
+      "at": "packages/app/src/ipc/fiddle.eipc:75",
+      "handler": "packages/app/src/main/ipc.ts:45",
+      "caller": "packages/app/src/renderer/shell/TitleBar.tsx:84"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ReportContextMenu",
+      "at": "packages/app/src/ipc/fiddle.eipc:80",
+      "handler": "packages/app/src/main/ipc.ts:58",
+      "caller": "packages/app/src/renderer/features/commands/keybindings.ts:91"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ActivateMenuItem",
+      "at": "packages/app/src/ipc/fiddle.eipc:85",
+      "handler": "packages/app/src/main/ipc.ts:59",
+      "caller": "packages/app/src/renderer/shell/TitleBar.tsx:144"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SearchPackages",
+      "at": "packages/app/src/ipc/fiddle.eipc:253",
+      "handler": "packages/app/src/main/modules/ipc.ts:10",
+      "caller": "packages/app/src/renderer/features/packages/PackagesSection.tsx:78"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetPackageVersions",
+      "at": "packages/app/src/ipc/fiddle.eipc:255",
+      "handler": "packages/app/src/main/modules/ipc.ts:11",
+      "caller": "packages/app/src/renderer/features/packages/PackagesSection.tsx:34"
+    },
+    {
+      "method": "INVOKE",
+      "path": "AddModule",
+      "at": "packages/app/src/ipc/fiddle.eipc:257",
+      "handler": "packages/app/src/main/modules/ipc.ts:12",
+      "caller": "packages/app/src/renderer/shell/window-state.ts:141"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SetModuleVersion",
+      "at": "packages/app/src/ipc/fiddle.eipc:259",
+      "handler": "packages/app/src/main/modules/ipc.ts:13",
+      "caller": "packages/app/src/renderer/features/packages/PackagesSection.tsx:230"
+    },
+    {
+      "method": "INVOKE",
+      "path": "RemoveModule",
+      "at": "packages/app/src/ipc/fiddle.eipc:260",
+      "handler": "packages/app/src/main/modules/ipc.ts:14",
+      "caller": "packages/app/src/renderer/features/packages/PackagesSection.tsx:240"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Log",
+      "at": "packages/app/src/ipc/fiddle.eipc:457",
+      "handler": "packages/app/src/main/platform/ipc.ts:17",
+      "caller": "packages/app/src/renderer/features/about/log.ts:25"
+    },
+    {
+      "method": "INVOKE",
+      "path": "OpenUpdatePage",
+      "at": "packages/app/src/ipc/fiddle.eipc:459",
+      "handler": "packages/app/src/main/platform/ipc.ts:18",
+      "caller": "packages/app/src/renderer/features/about/index.tsx:81"
+    },
+    {
+      "method": "INVOKE",
+      "path": "TakeCrashReportsNotice",
+      "at": "packages/app/src/ipc/fiddle.eipc:462",
+      "handler": "packages/app/src/main/platform/ipc.ts:20",
+      "caller": "packages/app/src/renderer/features/about/index.tsx:46"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Relaunch",
+      "at": "packages/app/src/ipc/fiddle.eipc:464",
+      "handler": "packages/app/src/main/platform/ipc.ts:23",
+      "caller": "packages/app/src/renderer/features/settings/SettingsPage.tsx:269"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ResetPrivacyPermissions",
+      "at": "packages/app/src/ipc/fiddle.eipc:467",
+      "handler": "packages/app/src/main/platform/ipc.ts:28",
+      "caller": "packages/app/src/renderer/features/settings/SettingsPage.tsx:585"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ShouldOfferTour",
+      "at": "packages/app/src/ipc/fiddle.eipc:470",
+      "handler": "packages/app/src/main/platform/ipc.ts:29",
+      "caller": "packages/app/src/renderer/features/onboarding/OnboardingTour.tsx:177"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SetTourDone",
+      "at": "packages/app/src/ipc/fiddle.eipc:472",
+      "handler": "packages/app/src/main/platform/ipc.ts:30",
+      "caller": "packages/app/src/renderer/features/onboarding/OnboardingTour.tsx:205"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetOutput",
+      "at": "packages/app/src/ipc/fiddle.eipc:345",
+      "handler": "packages/app/src/main/run/ipc.ts:12",
+      "caller": "packages/app/src/renderer/features/run/use-run.ts:85"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ClearOutput",
+      "at": "packages/app/src/ipc/fiddle.eipc:346",
+      "handler": "packages/app/src/main/run/ipc.ts:13",
+      "caller": "packages/app/src/renderer/features/commands/window-commands.ts:113"
+    },
+    {
+      "method": "INVOKE",
+      "path": "StartBisect",
+      "at": "packages/app/src/ipc/fiddle.eipc:351",
+      "handler": "packages/app/src/main/run/ipc.ts:14",
+      "caller": "packages/app/src/renderer/features/bisect/Bisect.tsx:106"
+    },
+    {
+      "method": "INVOKE",
+      "path": "BisectGood",
+      "at": "packages/app/src/ipc/fiddle.eipc:352",
+      "handler": "packages/app/src/main/run/ipc.ts:15",
+      "caller": "packages/app/src/renderer/features/bisect/Bisect.tsx:27"
+    },
+    {
+      "method": "INVOKE",
+      "path": "BisectBad",
+      "at": "packages/app/src/ipc/fiddle.eipc:353",
+      "handler": "packages/app/src/main/run/ipc.ts:16",
+      "caller": "packages/app/src/renderer/features/bisect/Bisect.tsx:30"
+    },
+    {
+      "method": "INVOKE",
+      "path": "BisectSkip",
+      "at": "packages/app/src/ipc/fiddle.eipc:354",
+      "handler": "packages/app/src/main/run/ipc.ts:17",
+      "caller": "packages/app/src/renderer/features/bisect/Bisect.tsx:33"
+    },
+    {
+      "method": "INVOKE",
+      "path": "StopBisect",
+      "at": "packages/app/src/ipc/fiddle.eipc:355",
+      "handler": "packages/app/src/main/run/ipc.ts:18",
+      "caller": "packages/app/src/renderer/features/bisect/Bisect.tsx:38"
+    },
+    {
+      "method": "INVOKE",
+      "path": "OpenBisectCompare",
+      "at": "packages/app/src/ipc/fiddle.eipc:357",
+      "handler": "packages/app/src/main/run/ipc.ts:19",
+      "caller": "packages/app/src/renderer/features/bisect/Bisect.tsx:70"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SetSetting",
+      "at": "packages/app/src/ipc/fiddle.eipc:196",
+      "handler": "packages/app/src/main/settings/ipc.ts:112",
+      "caller": "packages/app/src/renderer/features/gists/actions.ts:27"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ResetSetting",
+      "at": "packages/app/src/ipc/fiddle.eipc:197",
+      "handler": "packages/app/src/main/settings/ipc.ts:113",
+      "caller": "packages/app/src/renderer/features/settings/use-settings.ts:46"
+    },
+    {
+      "method": "INVOKE",
+      "path": "OpenSettingsFile",
+      "at": "packages/app/src/ipc/fiddle.eipc:199",
+      "handler": "packages/app/src/main/settings/ipc.ts:115",
+      "caller": "packages/app/src/renderer/features/settings/SettingsPage.tsx:164"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ImportSettings",
+      "at": "packages/app/src/ipc/fiddle.eipc:201",
+      "handler": "packages/app/src/main/settings/ipc.ts:126",
+      "caller": "packages/app/src/renderer/features/settings/SettingsPage.tsx:172"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ExportSettings",
+      "at": "packages/app/src/ipc/fiddle.eipc:202",
+      "handler": "packages/app/src/main/settings/ipc.ts:153",
+      "caller": "packages/app/src/renderer/features/settings/SettingsPage.tsx:180"
+    },
+    {
+      "method": "INVOKE",
+      "path": "DismissStorageNotice",
+      "at": "packages/app/src/ipc/fiddle.eipc:203",
+      "handler": "packages/app/src/main/settings/ipc.ts:163",
+      "caller": "packages/app/src/renderer/features/settings/StorageNotices.tsx:25"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetTheme",
+      "at": "packages/app/src/ipc/fiddle.eipc:206",
+      "handler": "packages/app/src/main/settings/ipc.ts:165",
+      "caller": "packages/app/src/renderer/shell/theme.ts:78"
+    },
+    {
+      "method": "INVOKE",
+      "path": "RefreshThemes",
+      "at": "packages/app/src/ipc/fiddle.eipc:208",
+      "handler": "packages/app/src/main/settings/ipc.ts:166",
+      "caller": "packages/app/src/renderer/features/settings/SettingsPage.tsx:115"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ImportTheme",
+      "at": "packages/app/src/ipc/fiddle.eipc:210",
+      "handler": "packages/app/src/main/settings/ipc.ts:168",
+      "caller": "packages/app/src/renderer/features/settings/SettingsPage.tsx:326"
+    },
+    {
+      "method": "INVOKE",
+      "path": "CreateTheme",
+      "at": "packages/app/src/ipc/fiddle.eipc:213",
+      "handler": "packages/app/src/main/settings/ipc.ts:185",
+      "caller": "packages/app/src/renderer/features/settings/SettingsPage.tsx:332"
+    },
+    {
+      "method": "INVOKE",
+      "path": "OpenThemesFolder",
+      "at": "packages/app/src/ipc/fiddle.eipc:214",
+      "handler": "packages/app/src/main/settings/ipc.ts:210",
+      "caller": "packages/app/src/renderer/features/settings/SettingsPage.tsx:341"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetReleases",
+      "at": "packages/app/src/ipc/fiddle.eipc:311",
+      "handler": "packages/app/src/main/versions/ipc.ts:12",
+      "caller": "packages/app/src/renderer/features/run/use-run.ts:120"
+    },
+    {
+      "method": "INVOKE",
+      "path": "RefreshReleases",
+      "at": "packages/app/src/ipc/fiddle.eipc:313",
+      "handler": "packages/app/src/main/versions/ipc.ts:13",
+      "caller": "packages/app/src/renderer/features/versions/VersionManager.tsx:267"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SetVersion",
+      "at": "packages/app/src/ipc/fiddle.eipc:315",
+      "handler": "packages/app/src/main/versions/ipc.ts:14",
+      "caller": "packages/app/src/renderer/features/palette/CommandPalette.tsx:81"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Download",
+      "at": "packages/app/src/ipc/fiddle.eipc:316",
+      "handler": "packages/app/src/main/versions/ipc.ts:15",
+      "caller": "packages/app/src/renderer/features/versions/VersionManager.tsx:136"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Remove",
+      "at": "packages/app/src/ipc/fiddle.eipc:317",
+      "handler": "packages/app/src/main/versions/ipc.ts:18",
+      "caller": "packages/app/src/renderer/features/versions/VersionManager.tsx:124"
+    },
+    {
+      "method": "INVOKE",
+      "path": "DownloadAll",
+      "at": "packages/app/src/ipc/fiddle.eipc:319",
+      "handler": "packages/app/src/main/versions/ipc.ts:19",
+      "caller": "packages/app/src/renderer/features/versions/VersionManager.tsx:295"
+    },
+    {
+      "method": "INVOKE",
+      "path": "StopDownloadAll",
+      "at": "packages/app/src/ipc/fiddle.eipc:320",
+      "handler": "packages/app/src/main/versions/ipc.ts:22",
+      "caller": "packages/app/src/renderer/features/versions/VersionManager.tsx:284"
+    },
+    {
+      "method": "INVOKE",
+      "path": "DeleteAll",
+      "at": "packages/app/src/ipc/fiddle.eipc:322",
+      "handler": "packages/app/src/main/versions/ipc.ts:23",
+      "caller": "packages/app/src/renderer/features/versions/VersionManager.tsx:235"
+    },
+    {
+      "method": "INVOKE",
+      "path": "AddLocalBuild",
+      "at": "packages/app/src/ipc/fiddle.eipc:324",
+      "handler": "packages/app/src/main/versions/ipc.ts:24",
+      "caller": "packages/app/src/renderer/features/versions/VersionManager.tsx:275"
+    },
+    {
+      "method": "INVOKE",
+      "path": "RemoveLocalBuild",
+      "at": "packages/app/src/ipc/fiddle.eipc:325",
+      "handler": "packages/app/src/main/versions/ipc.ts:25",
+      "caller": "packages/app/src/renderer/features/versions/VersionManager.tsx:101"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetTypes",
+      "at": "packages/app/src/ipc/fiddle.eipc:333",
+      "handler": "packages/app/src/main/versions/ipc.ts:26",
+      "caller": "packages/app/src/renderer/editor/types.ts:27"
+    },
+    {
+      "method": "INVOKE",
+      "path": "RetryDownload",
+      "at": "packages/app/src/ipc/fiddle.eipc:327",
+      "handler": "packages/app/src/main/versions/ipc.ts:32",
+      "caller": "packages/app/src/renderer/features/versions/VersionPicker.tsx:143"
+    },
+    {
+      "method": "INVOKE",
+      "path": "CopyVersion",
+      "at": "packages/app/src/ipc/fiddle.eipc:329",
+      "handler": "packages/app/src/main/versions/ipc.ts:33",
+      "caller": "packages/app/src/renderer/features/versions/VersionPicker.tsx:211"
+    },
+    {
+      "method": "INVOKE",
+      "path": "DismissNotice",
+      "at": "packages/app/src/ipc/fiddle.eipc:331",
+      "handler": "packages/app/src/main/versions/ipc.ts:36",
+      "caller": "packages/app/src/renderer/features/versions/VersionPicker.tsx:135"
     }
   ],
   "external_calls": [
@@ -157,6 +711,60 @@
       "to": "Electron binary distribution",
       "kind": "SDK",
       "operation": "Download requested Electron binary"
+    },
+    {
+      "caller": ".github/workflows/release.yml:233",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Publish the prepared build."
+    },
+    {
+      "caller": ".github/workflows/release.yml:258",
+      "to": "Sentry",
+      "kind": "HTTPS",
+      "what": "Report the renderer release."
+    },
+    {
+      "caller": ".github/workflows/release.yml:267",
+      "to": "Sentry",
+      "kind": "HTTPS",
+      "what": "Report a production deployment."
+    },
+    {
+      "caller": "packages/app/src/main/github/service.ts:171",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Verify the GitHub identity."
+    },
+    {
+      "caller": "packages/app/src/main/github/service.ts:243",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Update the loaded gist."
+    },
+    {
+      "caller": "packages/app/src/main/github/service.ts:254",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Delete the loaded gist."
+    },
+    {
+      "caller": "packages/app/src/main/github/service.ts:332",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Publish project files."
+    },
+    {
+      "caller": "packages/app/src/main/github/service.ts:333",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Create the initial revision."
+    },
+    {
+      "caller": "packages/app/src/main/github/service.ts:338",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Apply the next revision."
     }
   ],
   "stores": {
@@ -164,18 +772,112 @@
       "kind": "JSON",
       "declared_in": "packages/app/src/main/settings/index.ts:61",
       "reads": [
-        "packages/app/src/main/index.ts:71"
+        "packages/app/src/main/persistence/json-store.ts:140",
+        "packages/app/src/main/persistence/json-store.ts:176",
+        "packages/app/src/main/persistence/json-store.ts:179",
+        "packages/app/src/main/persistence/json-store.ts:194",
+        "packages/app/src/main/persistence/json-store.ts:242",
+        "packages/app/src/main/persistence/json-store.ts:296",
+        "packages/app/src/main/settings/index.ts:197"
       ],
       "writes": [
-        "packages/app/src/main/settings/index.ts:126"
+        "packages/app/src/main/settings/index.ts:126",
+        "packages/app/src/main/persistence/json-store.ts:104",
+        "packages/app/src/main/persistence/json-store.ts:160",
+        "packages/app/src/main/persistence/json-store.ts:267"
       ]
     },
     "electron_versions": {
       "kind": "filesystem",
       "declared_in": "packages/core/src/installer.ts:32",
-      "reads": [],
+      "reads": [
+        "packages/core/src/installer.ts:241",
+        "packages/core/src/installer.ts:243",
+        "packages/core/src/installer.ts:286",
+        "packages/core/src/installer.ts:320",
+        "packages/core/src/installer.ts:325",
+        "packages/core/src/installer.ts:542",
+        "packages/core/src/installer.ts:549",
+        "packages/core/src/installer.ts:561"
+      ],
       "writes": [
-        "packages/core/src/installer.ts:562"
+        "packages/core/src/installer.ts:309",
+        "packages/core/src/installer.ts:310",
+        "packages/core/src/installer.ts:330",
+        "packages/core/src/installer.ts:507",
+        "packages/core/src/installer.ts:552",
+        "packages/core/src/installer.ts:559",
+        "packages/core/src/installer.ts:562",
+        "packages/core/src/installer.ts:564"
+      ]
+    },
+    "GitHub credentials": {
+      "kind": "encrypted file",
+      "declared_in": "packages/app/src/main/github/credentials.ts:69",
+      "reads": [
+        "packages/app/src/main/github/credentials.ts:69"
+      ],
+      "writes": [
+        "packages/app/src/main/github/credentials.ts:105",
+        "packages/app/src/main/github/credentials.ts:113"
+      ]
+    },
+    "memory/documents": {
+      "kind": "Map",
+      "declared_in": "packages/app/src/main/documents/service.ts:162",
+      "reads": [
+        "packages/app/src/main/documents/service.ts:291",
+        "packages/app/src/main/documents/service.ts:469",
+        "packages/app/src/main/documents/service.ts:473",
+        "packages/app/src/main/documents/service.ts:485",
+        "packages/app/src/main/documents/service.ts:525",
+        "packages/app/src/main/documents/service.ts:527",
+        "packages/app/src/main/documents/service.ts:537",
+        "packages/app/src/main/documents/service.ts:554",
+        "packages/app/src/main/documents/service.ts:612",
+        "packages/app/src/main/documents/service.ts:622",
+        "packages/app/src/main/documents/service.ts:714",
+        "packages/app/src/main/documents/service.ts:732",
+        "packages/app/src/main/documents/service.ts:768",
+        "packages/app/src/main/documents/service.ts:792",
+        "packages/app/src/main/documents/service.ts:870",
+        "packages/app/src/main/documents/service.ts:897",
+        "packages/app/src/main/documents/service.ts:916",
+        "packages/app/src/main/documents/service.ts:932",
+        "packages/app/src/main/documents/service.ts:934",
+        "packages/app/src/main/documents/service.ts:945",
+        "packages/app/src/main/documents/service.ts:1151",
+        "packages/app/src/main/documents/service.ts:1241",
+        "packages/app/src/main/documents/service.ts:1276",
+        "packages/app/src/main/documents/service.ts:1289",
+        "packages/app/src/main/documents/service.ts:1355"
+      ],
+      "writes": [
+        "packages/app/src/main/documents/service.ts:456",
+        "packages/app/src/main/documents/service.ts:468",
+        "packages/app/src/main/documents/service.ts:535",
+        "packages/app/src/main/documents/service.ts:623",
+        "packages/app/src/main/documents/service.ts:685"
+      ]
+    },
+    "electron_downloads": {
+      "kind": "filesystem",
+      "declared_in": "packages/core/src/installer.ts:29",
+      "reads": [
+        "packages/core/src/installer.ts:230",
+        "packages/core/src/installer.ts:320",
+        "packages/core/src/installer.ts:325",
+        "packages/core/src/installer.ts:443",
+        "packages/core/src/installer.ts:476",
+        "packages/core/src/installer.ts:559"
+      ],
+      "writes": [
+        "packages/core/src/installer.ts:330",
+        "packages/core/src/installer.ts:456",
+        "packages/core/src/installer.ts:460",
+        "packages/core/src/installer.ts:464",
+        "packages/core/src/installer.ts:466",
+        "packages/core/src/installer.ts:569"
       ]
     }
   },
@@ -191,12 +893,496 @@
     {
       "name": "Generated EIPC document contract",
       "at": "packages/app/src/ipc/fiddle.eipc:132"
+    },
+    {
+      "key": "FIDDLE_E2E_WORKERS",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/vitest.config.mts:11"
+      ]
+    },
+    {
+      "key": "FIDDLE_E2E_DISPLAY",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/driver.ts:444"
+      ]
+    },
+    {
+      "key": "FIDDLE_E2E_SKIP_BUILD",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/global-setup.ts:6"
+      ]
+    },
+    {
+      "key": "FIDDLE_E2E_VERBOSE",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/driver.ts:550"
+      ]
+    },
+    {
+      "key": "FIDDLE_E2E_FOREGROUND",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/driver.ts:413"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/ci.yml:96",
+        ".github/workflows/release.yml:255"
+      ]
+    },
+    {
+      "key": "ANTHROPIC_API_KEY",
+      "declared_in": [],
+      "reads": [
+        "packages/app/tools/i18n-translate.mjs:318"
+      ]
+    },
+    {
+      "key": "APPLE_ID",
+      "declared_in": [
+        ".github/workflows/release.yml:71"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:71"
+      ]
+    },
+    {
+      "key": "APPLE_ID_PASSWORD",
+      "declared_in": [
+        ".github/workflows/release.yml:72"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:72"
+      ]
+    },
+    {
+      "key": "APPLE_SIGNING_IDENTITY",
+      "declared_in": [
+        ".github/workflows/release.yml:70"
+      ],
+      "reads": [
+        "packages/app/forge.config.ts:132"
+      ]
+    },
+    {
+      "key": "AZURE_CODE_SIGNING_ACCOUNT_NAME",
+      "declared_in": [
+        ".github/workflows/release.yml:157"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:157"
+      ]
+    },
+    {
+      "key": "AZURE_CODE_SIGNING_CERTIFICATE_PROFILE_NAME",
+      "declared_in": [
+        ".github/workflows/release.yml:158"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:158"
+      ]
+    },
+    {
+      "key": "AZURE_CODE_SIGNING_ENDPOINT",
+      "declared_in": [
+        ".github/workflows/release.yml:156"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:156"
+      ]
+    },
+    {
+      "key": "DISPLAY",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/driver.ts:447"
+      ]
+    },
+    {
+      "key": "ELECTRON_CACHE",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/fixtures/server.ts:71"
+      ]
+    },
+    {
+      "key": "ELECTRON_CUSTOM_DIR",
+      "declared_in": [],
+      "reads": [
+        "packages/core/tests/additions.test.ts:611"
+      ]
+    },
+    {
+      "key": "ELECTRON_CUSTOM_FILENAME",
+      "declared_in": [],
+      "reads": [
+        "packages/core/tests/additions.test.ts:612"
+      ]
+    },
+    {
+      "key": "ELECTRON_FIDDLE_DRIVER_SOCKET",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/test-driver/index.ts:97"
+      ]
+    },
+    {
+      "key": "ELECTRON_MIRROR",
+      "declared_in": [],
+      "reads": [
+        "packages/core/tests/additions.test.ts:610"
+      ]
+    },
+    {
+      "key": "FAKE_EXIT",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/fiddle/modules.test.ts:410"
+      ]
+    },
+    {
+      "key": "FIDDLE_CLI_SKIP_BUILD",
+      "declared_in": [],
+      "reads": [
+        "packages/app/tools/electron-run.mjs:67"
+      ]
+    },
+    {
+      "key": "FIDDLE_CLI_VERBOSE",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/cli/index.ts:109",
+        "packages/app/tools/electron-run.mjs:70"
+      ]
+    },
+    {
+      "key": "FIDDLE_DEV_ELECTRON_FLAGS",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/driver.ts:407",
+        "packages/app/src/main/run/process.ts:34"
+      ]
+    },
+    {
+      "key": "FIDDLE_DEV_MENUBAR",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/menu-model.ts:27"
+      ]
+    },
+    {
+      "key": "FIDDLE_DEV_MENU_DUMP",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/context-menu.ts:160"
+      ]
+    },
+    {
+      "key": "FIDDLE_DEV_QUIT",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/window.ts:230"
+      ]
+    },
+    {
+      "key": "FIDDLE_DEV_SCREENSHOT",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/window.ts:223"
+      ]
+    },
+    {
+      "key": "FIDDLE_DRIVER_SESSION",
+      "declared_in": [],
+      "reads": [
+        "packages/app/tools/driver.ts:53"
+      ]
+    },
+    {
+      "key": "FIDDLE_E2E_ELECTRON_ZIPS",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/fixtures/server.ts:70"
+      ]
+    },
+    {
+      "key": "FIDDLE_LOCALE",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/i18n.ts:21",
+        "packages/app/src/main/platform/locale.ts:21",
+        "packages/app/src/main/platform/locale.ts:22"
+      ]
+    },
+    {
+      "key": "FIDDLE_SELFCHECK_MARKER",
+      "declared_in": [],
+      "reads": [
+        "packages/app/native/disclaim/selfcheck.c:40"
+      ]
+    },
+    {
+      "key": "FIDDLE_TEST_DIR",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/test-driver/index.ts:65",
+        "packages/app/src/main/test-driver/index.ts:66",
+        "packages/app/src/main/test-mode.ts:31"
+      ]
+    },
+    {
+      "key": "FIDDLE_TEST_FIXTURE_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/test-mode.ts:56"
+      ]
+    },
+    {
+      "key": "FIDDLE_TEST_FOREGROUND",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/test-driver/index.ts:275"
+      ]
+    },
+    {
+      "key": "FIDDLE_TEST_LOCALE",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/test-driver/index.ts:78"
+      ]
+    },
+    {
+      "key": "FIDDLE_TEST_MENUBAR",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/test-mode.ts:26"
+      ]
+    },
+    {
+      "key": "FIDDLE_TEST_MODE",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/test-mode.ts:21"
+      ]
+    },
+    {
+      "key": "FIDDLE_TRANSLATE_MODEL",
+      "declared_in": [],
+      "reads": [
+        "packages/app/tools/i18n-translate.mjs:323"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "declared_in": [],
+      "reads": [
+        "tools/release-data.mjs:31"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/refresh-data.yml:33",
+        ".github/workflows/release.yml:232",
+        ".github/workflows/semantic.yml:24"
+      ],
+      "reads": [
+        "packages/app/src/fiddle/modules.test.ts:406",
+        "packages/app/src/fiddle/modules.test.ts:441",
+        "packages/app/src/fiddle/modules.test.ts:444",
+        "packages/app/src/main/cli/commands.test.ts:50",
+        "packages/app/src/main/cli/commands.test.ts:51",
+        "packages/app/src/main/cli/commands.test.ts:55",
+        "packages/app/src/main/cli/commands.test.ts:56",
+        "packages/app/src/main/cli/commands.test.ts:549",
+        "packages/app/src/main/cli/commands.ts:135",
+        "packages/app/src/main/cli/commands.ts:144",
+        "tools/release-data.mjs:31"
+      ]
+    },
+    {
+      "key": "IDENTITY_RESULT",
+      "declared_in": [
+        ".github/workflows/ci.yml:158"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:162"
+      ]
+    },
+    {
+      "key": "INIT_CWD",
+      "declared_in": [],
+      "reads": [
+        "packages/app/tools/driver.ts:63",
+        "packages/app/tools/electron-run.mjs:75"
+      ]
+    },
+    {
+      "key": "LD_PRELOAD",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/cli.e2e.ts:114"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/fixtures/server.ts:76"
+      ]
+    },
+    {
+      "key": "MACOS_CERT_P12",
+      "declared_in": [
+        ".github/workflows/release.yml:64"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:64"
+      ]
+    },
+    {
+      "key": "MACOS_CERT_PASSWORD",
+      "declared_in": [
+        ".github/workflows/release.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:65"
+      ]
+    },
+    {
+      "key": "MODE",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/context-menu.ts:158",
+        "packages/app/src/main/menu-model.ts:25",
+        "packages/app/src/main/run/process.ts:33",
+        "packages/app/src/main/window.ts:224",
+        "packages/app/src/preload/index.ts:15"
+      ]
+    },
+    {
+      "key": "NPM_TOKEN",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/fiddle/modules.test.ts:407",
+        "packages/app/src/fiddle/modules.test.ts:442",
+        "packages/app/src/fiddle/modules.test.ts:445"
+      ]
+    },
+    {
+      "key": "NUM_STABLE_BRANCHES",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/versions/service.ts:78"
+      ]
+    },
+    {
+      "key": "PATH",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/driver.ts:331",
+        "packages/app/src/main/run/process.test.ts:71"
+      ]
+    },
+    {
+      "key": "SENTRY_AUTH_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:260",
+        ".github/workflows/release.yml:269"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:260",
+        ".github/workflows/release.yml:269"
+      ]
+    },
+    {
+      "key": "SENTRY_ORG",
+      "declared_in": [
+        ".github/workflows/release.yml:261",
+        ".github/workflows/release.yml:270"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:261",
+        ".github/workflows/release.yml:270"
+      ]
+    },
+    {
+      "key": "SENTRY_PROJECT",
+      "declared_in": [
+        ".github/workflows/release.yml:262",
+        ".github/workflows/release.yml:271"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:262",
+        ".github/workflows/release.yml:271"
+      ]
+    },
+    {
+      "key": "TEMP",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/packaging/service.test.ts:70",
+        "packages/app/src/main/packaging/service.test.ts:73"
+      ]
+    },
+    {
+      "key": "TEST_RESULT",
+      "declared_in": [
+        ".github/workflows/ci.yml:157"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:161"
+      ]
+    },
+    {
+      "key": "TMP",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/packaging/service.test.ts:71",
+        "packages/app/src/main/packaging/service.test.ts:73"
+      ]
+    },
+    {
+      "key": "TMPDIR",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/packaging/service.test.ts:69",
+        "packages/app/src/main/packaging/service.test.ts:73"
+      ]
+    },
+    {
+      "key": "TZ",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/main/test-driver/index.ts:144"
+      ]
+    },
+    {
+      "key": "XDG_CACHE_HOME",
+      "declared_in": [],
+      "reads": [
+        "packages/app/e2e/fixtures/server.ts:80"
+      ]
+    },
+    {
+      "key": "YARN_ENABLE_SCRIPTS",
+      "declared_in": [],
+      "reads": [
+        "packages/app/src/fiddle/modules.test.ts:405"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Desktop APIs are exposed through EIPC rather than HTTP",
-      "why": "The app bootstraps preload bindings and registers per-document handlers. Only a representative editor invocation is shown."
+      "what": "Indirect EIPC callers and runtime dispatch",
+      "why": "The 76 matched capitalized handlers in src/main ipc.ts files have declarations in fiddle.eipc. Direct renderer member calls were not located for 0 handlers. Generated bindings and callbacks need separate tracing to identify callers at runtime."
     }
   ]
 }

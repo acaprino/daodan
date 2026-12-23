@@ -596,7 +596,18 @@
    "evidence": "packages/core/package.json#L31"
   }
  ],
- "services": [],
+ "services": [
+  {
+   "name": "GitHub",
+   "kind": "service",
+   "evidence": ".github/workflows/release.yml#L233"
+  },
+  {
+   "name": "Sentry",
+   "kind": "service",
+   "evidence": ".github/workflows/release.yml#L258"
+  }
+ ],
  "needs": {
   "container": false,
   "reason": "The desktop app and end-to-end tests use an OS Electron runtime. Linux end-to-end tests use a virtual display."
