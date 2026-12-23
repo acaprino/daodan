@@ -425,6 +425,16 @@
    "declared_in": ".github/workflows/release.yml#jobs.build_macos.steps"
   },
   {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/release.yml#jobs.build_linux.steps"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/release.yml#jobs.build_windows.steps"
+  },
+  {
    "tool": "ios",
    "version": "14.0",
    "declared_in": "src-tauri/gen/apple/project.yml#options.deploymentTarget.iOS"
@@ -1047,7 +1057,7 @@
   {
    "name": "OpenAI",
    "kind": "api",
-   "evidence": "src-tauri/src/shared/account.rs#L76"
+   "evidence": "src-tauri/src/shared/codex_core.rs#L681"
   },
   {
    "name": "Tailscale",
@@ -1068,6 +1078,21 @@
    "name": "Google Fonts",
    "kind": "cdn",
    "evidence": "docs/index.html#L26"
+  },
+  {
+   "name": "GitHub Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/ci.yml#L1"
+  },
+  {
+   "name": "Git remote hosts",
+   "kind": "git",
+   "evidence": "src-tauri/src/shared/git_ui_core/commands.rs#L346"
+  },
+  {
+   "name": "npm registry",
+   "kind": "package registry",
+   "evidence": "src-tauri/src/shared/codex_update_core.rs#L129"
   }
  ],
  "needs": {
@@ -1157,7 +1182,7 @@
   "src-tauri/Cargo.toml produces a library (codex_monitor_lib, staticlib/cdylib/rlib) plus three binaries: default codex-monitor (src/main.rs), codex_monitor_daemon (src/bin/codex_monitor_daemon.rs), and codex_monitor_daemonctl (src/bin/codex_monitor_daemonctl.rs)",
   "src-tauri/Cargo.toml declares objc2 twice under separate cfg(target_os = \"macos\") and cfg(target_os = \"ios\") dependency tables, and declares desktop-only crates (whisper-rs, cpal, portable-pty, tauri-plugin-updater, tauri-plugin-window-state) under cfg(not(any(target_os = \"android\", target_os = \"ios\")))",
   "fix-path-env in src-tauri/Cargo.toml is a git dependency with no declared version range, locked to version 0.0.0 at commit c4c45d503ea115a839aae718d02f79e7c7f0f673 in src-tauri/Cargo.lock",
-  "tokio-tungstenite is declared in src-tauri/Cargo.toml but unused in src-tauri/src: remote backend communication uses raw newline-delimited JSON-RPC over TCP (TcpStream/TcpListener)",
+  "tokio-tungstenite and futures-util are declared in src-tauri/Cargo.toml but unused in src-tauri/src: remote backend communication uses raw newline-delimited JSON-RPC over TCP (TcpStream/TcpListener)",
   "src-tauri/gen/apple/Podfile is an extensionless Ruby file with empty iOS/macOS targets and no Podfile.lock; CocoaPods installs no pods",
   "src-tauri/gen/apple/Sources/codex-monitor/bindings/bindings.h uses a .h extension for C++ (namespace ffi) included by Objective-C++ main.mm",
   "docs/ mixes Markdown documentation (excluded), PNG screenshots/assets (excluded), and a live static website (docs/index.html, docs/changelog.html, docs/styles.css, docs/CNAME) whose changelog page fetches GitHub Releases API at runtime",
