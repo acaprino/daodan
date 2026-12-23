@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "fluent-m3u8",
   "commit": "b78f52cc7b63fea803b112a113511697b13a3336",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -92,6 +92,28 @@
         "docs/README_zh.md:47"
       ],
       "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "conda",
+            "create",
+            "-n",
+            "fluent-m3u8",
+            "python=3.11"
+          ],
+          "declared_in": "README.md:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "conda",
+            "activate",
+            "fluent-m3u8"
+          ],
+          "declared_in": "README.md:44"
+        }
+      ],
       "needs": {
         "files": [
           {
@@ -110,6 +132,232 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-c",
+        "from app.common.setting import VERSION; print(VERSION)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-Linux.yml:27",
+      "has": "python3 -c \"from app.common.setting import VERSION; print(VERSION)\"",
+      "also_in": [
+        ".github/workflows/build-Windows.yml:27",
+        ".github/workflows/build-macOS-Apple.yml:28",
+        ".github/workflows/build-macOS-Intel.yml:32",
+        ".github/workflows/release.yml:53",
+        ".github/workflows/release.yml:103",
+        ".github/workflows/release.yml:179",
+        ".github/workflows/release.yml:239"
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".github/workflows/build-Linux.yml:23"
+        }
+      ],
+      "note": "The Windows jobs call python instead of python3. Importing app/common/setting.py also creates AppData/Cover in the checkout (app/common/setting.py:23, 33).",
+      "what": "Reads the application version from the code for the VERSION variable that names the packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-L",
+        "$ZIP_URL",
+        "-o",
+        "/tmp/package.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-Linux.yml:39",
+      "has": "curl -L \"$ZIP_URL\" -o \"/tmp/package.zip\"",
+      "also_in": [
+        ".github/workflows/build-macOS-Apple.yml:42",
+        ".github/workflows/build-macOS-Intel.yml:50",
+        ".github/workflows/release.yml:117",
+        ".github/workflows/release.yml:197",
+        ".github/workflows/release.yml:251"
+      ],
+      "shell": true,
+      "note": "ZIP_URL is a release asset of zhiyiYo/Fluent-M3U8-Tools v0.2.0, Linux-<architecture>.zip or macOS-<architecture>.zip (build-Linux.yml:34, build-macOS-Apple.yml:37).",
+      "what": "Downloads the prebuilt FFmpeg and N_m3u8DL-RE archive for the platform on the Linux and macOS runners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "$ZIP_URL",
+        "-OutFile",
+        "$env:TEMP/package.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-Windows.yml:41",
+      "has": "Invoke-WebRequest -Uri $ZIP_URL -OutFile \"$env:TEMP/package.zip\"",
+      "also_in": [
+        ".github/workflows/release.yml:39"
+      ],
+      "shell": true,
+      "platform": "windows",
+      "needs": {
+        "env": [
+          {
+            "name": "TEMP",
+            "at": ".github/workflows/build-Windows.yml:41"
+          }
+        ]
+      },
+      "note": "ZIP_URL is the release asset Windows-x86_64.zip of zhiyiYo/Fluent-M3U8-Tools v0.2.0 (build-Windows.yml:36).",
+      "what": "Downloads the prebuilt FFmpeg and N_m3u8DL-RE archive on the Windows runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/ChineseSimplified.isl",
+        "-OutFile",
+        "C:\\Program Files (x86)\\Inno Setup 6\\Languages\\ChineseSimplified.isl"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-Windows.yml:54",
+      "has": "Invoke-WebRequest -Uri \"https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/ChineseSimplified.isl\"",
+      "also_in": [
+        ".github/workflows/release.yml:67"
+      ],
+      "shell": true,
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Inno Setup 6",
+            "at": ".github/workflows/build-Windows.yml:54"
+          }
+        ]
+      },
+      "note": "The file comes from the main branch of jrsoftware/issrc, with no pinned version; Fluent-M3U8.iss:37 reads it.",
+      "what": "Downloads the Simplified Chinese messages of the installer into the Inno Setup folder of the Windows runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "brew",
+        "remove",
+        "--force",
+        "--ignore-dependencies",
+        "openssl@3"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-macOS-Intel.yml:18",
+      "has": "brew remove --force --ignore-dependencies openssl@3",
+      "also_in": [
+        ".github/workflows/release.yml:165"
+      ],
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": ".github/workflows/build-macOS-Intel.yml:18"
+          }
+        ]
+      },
+      "what": "Removes Homebrew's OpenSSL from the Intel macOS runner before Python is set up and the app is packaged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "brew",
+        "cleanup",
+        "openssl@3"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-macOS-Intel.yml:19",
+      "has": "brew cleanup openssl@3",
+      "also_in": [
+        ".github/workflows/release.yml:166"
+      ],
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": ".github/workflows/build-macOS-Intel.yml:19"
+          }
+        ]
+      },
+      "what": "Cleans up the removed Homebrew OpenSSL on the Intel macOS runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "openssl@3"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-macOS-Intel.yml:40",
+      "has": "brew install openssl@3",
+      "also_in": [
+        ".github/workflows/release.yml:187"
+      ],
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": ".github/workflows/build-macOS-Intel.yml:40"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "deploy.py"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Intel.yml:34"
+        }
+      ],
+      "what": "Installs Homebrew's OpenSSL again after the app is packaged, before curl downloads the tools.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "tests",
       "unit": ".",
       "root": ".",
@@ -122,7 +370,7 @@
         "tests"
       ],
       "runner": "unittest",
-      "scope": "unit",
+      "scope": "integration",
       "source": "proposal",
       "grade": "proposto",
       "evidence": [
@@ -152,7 +400,25 @@
         "tests/test_media_parser.py:1",
         "tests/test_version_manager.py:1"
       ],
-      "why": "The four test modules are unittest TestCases and no file writes the command that runs them."
+      "why": "The four test modules are unittest TestCases and no file writes the command that runs them.",
+      "needs": {
+        "services": [
+          {
+            "name": "public M3U8 and MPD test streams",
+            "at": "tests/test_media_parser.py:12"
+          },
+          {
+            "name": "GitHub Releases API",
+            "at": "app/service/version_service.py:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "tests/test_ffmpeg_service.py:16"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -183,60 +449,15 @@
             "requirements.txt"
           ],
           "declared_in": "README.md:45"
-        }
-      ],
-      "needs": {
-        "commands": [
-          {
-            "name": "pip install -r requirements.txt",
-            "at": "README.md:45"
-          }
-        ],
-        "files": [
-          {
-            "name": "tools/N_m3u8DL-RE",
-            "at": "README.md:50"
-          },
-          {
-            "name": "tools/ffmpeg",
-            "at": "README.md:50"
-          }
-        ]
-      },
-      "what": "Starts the PySide6 Fluent M3U8 desktop GUI application.",
-      "note": "Native desktop GUI with no TCP listening port (uses QSharedMemory and QLocalServer named Fluent-M3U8 for single-instance IPC). The GUI launches without tools/N_m3u8DL-RE and tools/ffmpeg, which are required to execute downloads and extract covers.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Desktop app",
-      "root": ".",
-      "argv": [
-        "python",
-        "Fluent-M3U8.py"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "README.md:56",
-      "has": "python Fluent-M3U8.py",
-      "also_in": [
-        "docs/README_zh.md:58"
-      ],
-      "from_docs": true,
-      "port": null,
-      "surface": "desktop",
-      "before": [
+        },
         {
           "root": ".",
           "argv": [
-            "pip",
-            "install",
-            "-r",
-            "requirements.txt"
+            "conda",
+            "activate",
+            "fluent-m3u8"
           ],
-          "declared_in": "README.md:45"
+          "declared_in": "README.md:55"
         }
       ],
       "needs": {
@@ -257,7 +478,8 @@
           }
         ]
       },
-      "what": "Starts the complete single-process desktop application, initializing its embedded SQLite database and QConfig store.",
+      "what": "Starts the PySide6 Fluent M3U8 desktop GUI application, which opens its embedded SQLite database and its QConfig file.",
+      "note": "Native desktop GUI with no TCP listening port (uses QSharedMemory and QLocalServer named Fluent-M3U8 for single-instance IPC). The GUI launches without tools/N_m3u8DL-RE and tools/ffmpeg, which are required to execute downloads and extract covers.",
       "in_daodan": "not measured"
     },
     {
@@ -302,7 +524,8 @@
         ]
       },
       "what": "Builds the standalone desktop application bundle in CI using Nuitka on Windows/macOS and PyInstaller on Linux.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The four build-*.yml workflows start only by hand (workflow_dispatch) and upload the result as a CI artifact (build-Linux.yml:51, build-Windows.yml:62 and 68, build-macOS-Apple.yml:75, build-macOS-Intel.yml:67); release.yml runs the same script when a release is published. deploy.py:52 drops the exit code of the packager, so the step ends well also when the packaging fails. On macOS the step then runs chmod u+x on the executable and deletes dist/Fluent-M3U8.build."
     },
     {
       "kind": "builds",
@@ -330,6 +553,15 @@
             "requirements.txt"
           ],
           "declared_in": "README.md:45"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "conda",
+            "activate",
+            "fluent-m3u8"
+          ],
+          "declared_in": "README.md:63"
         }
       ],
       "needs": {
@@ -341,7 +573,8 @@
         ]
       },
       "what": "Runs the local packaging script to build the standalone desktop bundle.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "README.md:67-69 then asks to copy the tools folder by hand into the bundle. The Linux folder it names, dist/Fluent-M3U8.dist/tools, is the Nuitka one: on Linux deploy.py runs PyInstaller, and CI uses dist/Fluent-M3U8/_internal/tools (build-Linux.yml:35)."
     },
     {
       "kind": "builds",
@@ -370,6 +603,7 @@
       "declared_in": "deploy.py:7",
       "has": "'nuitka'",
       "inside": "deploy.py",
+      "platform": "windows",
       "needs": {
         "tools": [
           {
@@ -379,7 +613,7 @@
         ]
       },
       "what": "Compiles the standalone Windows executable into dist/Fluent-M3U8.dist using Nuitka and MinGW64.",
-      "note": "deploy.py interpolates VERSION from app/common/setting.py:12 and executes the joined command via os.system.",
+      "note": "deploy.py interpolates VERSION from app/common/setting.py:12 and executes the joined command via os.system. --assume-yes-for-downloads lets Nuitka download the MinGW64 compiler.",
       "in_daodan": "not measured"
     },
     {
@@ -411,6 +645,7 @@
       "declared_in": "deploy.py:28",
       "has": "'python3 -m nuitka'",
       "inside": "deploy.py",
+      "platform": "macos",
       "needs": {
         "tools": [
           {
@@ -432,11 +667,13 @@
         "-w",
         "Fluent-M3U8.py"
       ],
+      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "deploy.py:46",
       "has": "'pyinstaller'",
       "inside": "deploy.py",
+      "platform": "linux",
       "needs": {
         "tools": [
           {
@@ -446,6 +683,430 @@
         ]
       },
       "what": "Packages the standalone Linux desktop bundle into dist/Fluent-M3U8 using PyInstaller.",
+      "note": "deploy.py:52 executes the joined command via os.system. The workflows build the x86_64 and arm64 matrix entries on the same ubuntu-20.04 image (build-Linux.yml:10-11, release.yml:222-223) and the matrix value reaches only the tools address and the package name, never this command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "unzip",
+        "-o",
+        "/tmp/package.zip",
+        "-d",
+        "$DEST_DIR"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-Linux.yml:43",
+      "has": "unzip -o \"/tmp/package.zip\" -d \"$DEST_DIR\"",
+      "also_in": [
+        ".github/workflows/build-macOS-Apple.yml:46",
+        ".github/workflows/build-macOS-Intel.yml:54",
+        ".github/workflows/release.yml:121",
+        ".github/workflows/release.yml:201",
+        ".github/workflows/release.yml:255"
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "deploy.py"
+          ],
+          "declared_in": ".github/workflows/build-Linux.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "curl",
+            "-L",
+            "$ZIP_URL",
+            "-o",
+            "/tmp/package.zip"
+          ],
+          "declared_in": ".github/workflows/build-Linux.yml:39"
+        }
+      ],
+      "note": "DEST_DIR is dist/Fluent-M3U8/_internal/tools on Linux (build-Linux.yml:35) and dist/Fluent-M3U8.app/Contents/MacOS/tools on macOS (build-macOS-Apple.yml:38).",
+      "what": "Adds FFmpeg and N_m3u8DL-RE to the Linux and macOS bundles.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "Expand-Archive",
+        "-Path",
+        "$env:TEMP/package.zip",
+        "-DestinationPath",
+        "$DEST_DIR",
+        "-Force"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-Windows.yml:45",
+      "has": "Expand-Archive -Path \"$env:TEMP/package.zip\" -DestinationPath $DEST_DIR -Force",
+      "also_in": [
+        ".github/workflows/release.yml:43"
+      ],
+      "shell": true,
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "deploy.py"
+          ],
+          "declared_in": ".github/workflows/build-Windows.yml:30"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Invoke-WebRequest",
+            "-Uri",
+            "$ZIP_URL",
+            "-OutFile",
+            "$env:TEMP/package.zip"
+          ],
+          "declared_in": ".github/workflows/build-Windows.yml:41"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TEMP",
+            "at": ".github/workflows/build-Windows.yml:45"
+          }
+        ]
+      },
+      "what": "Adds FFmpeg and N_m3u8DL-RE to the Windows bundle, in dist/Fluent-M3U8.dist/tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "Minionguyjpro/Inno-Setup-Action@v1.2.5",
+        "job": "build-windows",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-Windows.yml:57",
+      "has": "Minionguyjpro/Inno-Setup-Action@v1.2.5",
+      "also_in": [
+        ".github/workflows/release.yml:70"
+      ],
+      "configured_in": "Fluent-M3U8.iss:12",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "deploy.py"
+          ],
+          "declared_in": ".github/workflows/build-Windows.yml:30"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Expand-Archive",
+            "-Path",
+            "$env:TEMP/package.zip",
+            "-DestinationPath",
+            "$DEST_DIR",
+            "-Force"
+          ],
+          "declared_in": ".github/workflows/build-Windows.yml:45"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Invoke-WebRequest",
+            "-Uri",
+            "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/ChineseSimplified.isl",
+            "-OutFile",
+            "C:\\Program Files (x86)\\Inno Setup 6\\Languages\\ChineseSimplified.isl"
+          ],
+          "declared_in": ".github/workflows/build-Windows.yml:54"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "dist/Fluent-M3U8.dist",
+            "at": "Fluent-M3U8.iss:44"
+          }
+        ]
+      },
+      "what": "Compiles Fluent-M3U8.iss into the Windows installer dist/Fluent-M3U8-v<version>-Windows-x86_64-Setup.exe.",
+      "note": "The installer takes its version from its own line, Fluent-M3U8.iss:5, while the upload steps look for the one of app/common/setting.py:12: both must be changed together. After setup the installer offers to start the app (Fluent-M3U8.iss:93).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "hdiutil",
+        "create",
+        "-srcfolder",
+        "dist/",
+        "-volname",
+        "Fluent-M3U8",
+        "-fs",
+        "HFS+",
+        "-fsargs",
+        "-c c=64,a=16,e=16",
+        "-format",
+        "UDZO",
+        "-size",
+        "400m",
+        "Fluent-M3U8-v${{ env.VERSION }}-macOS-${{ matrix.architecture }}.dmg"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-macOS-Apple.yml:60",
+      "has": "hdiutil create -srcfolder \"dist/\" -volname \"Fluent-M3U8\" -fs HFS+",
+      "also_in": [
+        ".github/workflows/release.yml:135"
+      ],
+      "shell": true,
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "deploy.py"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Apple.yml:30"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "chmod",
+            "u+x",
+            "dist/Fluent-M3U8.app/Contents/MacOS/Fluent-M3U8"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Apple.yml:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "ln",
+            "-s",
+            "/Applications",
+            "dist/Applications"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Apple.yml:55"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "unzip",
+            "-o",
+            "/tmp/package.zip",
+            "-d",
+            "$DEST_DIR"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Apple.yml:46"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/build-macOS-Apple.yml:62"
+          }
+        ]
+      },
+      "note": "Tried up to 10 times, one second apart. After the last failure build-macOS-Apple.yml:71 stops the job; release.yml:144-146 only prints the message and goes on to the upload.",
+      "what": "Creates the macOS arm64 disk image with the app bundle and a link to /Applications.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "hdiutil",
+        "create",
+        "-srcfolder",
+        "dist/",
+        "-volname",
+        "Fluent-M3U8",
+        "-fs",
+        "HFS+",
+        "-fsargs",
+        "-c c=64,a=16,e=16",
+        "-format",
+        "UDZO",
+        "-size",
+        "400m",
+        "Fluent-M3U8-v${{ env.VERSION }}-macOS-${{ matrix.architecture }}.dmg"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-macOS-Intel.yml:64",
+      "has": "hdiutil create -srcfolder \"dist/\" -volname \"Fluent-M3U8\" -fs HFS+",
+      "also_in": [
+        ".github/workflows/release.yml:211"
+      ],
+      "shell": true,
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "deploy.py"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Intel.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "chmod",
+            "u+x",
+            "dist/Fluent-M3U8.app/Contents/MacOS/Fluent-M3U8"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Intel.yml:35"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "ln",
+            "-s",
+            "/Applications",
+            "dist/Applications"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Intel.yml:63"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "unzip",
+            "-o",
+            "/tmp/package.zip",
+            "-d",
+            "$DEST_DIR"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Intel.yml:54"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/build-macOS-Intel.yml:64"
+          }
+        ]
+      },
+      "note": "One attempt only, unlike the arm64 job.",
+      "what": "Creates the macOS x86_64 disk image with the app bundle and a link to /Applications.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "$distPath\\*",
+        "-DestinationPath",
+        "$zipFile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:62",
+      "has": "Compress-Archive -Path \"$distPath\\*\" -DestinationPath $zipFile",
+      "shell": true,
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "deploy.py"
+          ],
+          "declared_in": ".github/workflows/release.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Expand-Archive",
+            "-Path",
+            "$env:TEMP/package.zip",
+            "-DestinationPath",
+            "$DEST_DIR",
+            "-Force"
+          ],
+          "declared_in": ".github/workflows/release.yml:43"
+        }
+      ],
+      "note": "distPath is dist/Fluent-M3U8.dist (release.yml:57).",
+      "what": "Zips the Windows bundle into Fluent-M3U8-v<version>-Windows-x86_64.zip for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "$distPath\\*",
+        "-DestinationPath",
+        "$zipFile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:270",
+      "has": "Compress-Archive -Path \"$distPath\\*\" -DestinationPath $zipFile",
+      "shell": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "deploy.py"
+          ],
+          "declared_in": ".github/workflows/release.yml:241"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "unzip",
+            "-o",
+            "/tmp/package.zip",
+            "-d",
+            "$DEST_DIR"
+          ],
+          "declared_in": ".github/workflows/release.yml:255"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/release.yml:266"
+          }
+        ]
+      },
+      "note": "distPath is dist/Fluent-M3U8 (release.yml:265); the step runs in PowerShell on the Linux runner.",
+      "what": "Zips the Linux bundle into Fluent-M3U8-v<version>-Linux-<architecture>.zip for the release.",
       "in_daodan": "not measured"
     },
     {
@@ -492,14 +1153,40 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "softprops/action-gh-release@v2"
+        "type": "softprops/action-gh-release@v2",
+        "job": "build-windows",
+        "step": 9,
+        "conditional": true
       },
       "declared_in": ".github/workflows/release.yml:75",
       "has": "softprops/action-gh-release@v2",
       "source": "ci",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Attach the Windows archive and installer to the tagged GitHub release."
+      "what": "Attach the Windows x86_64 archive and installer to the tagged GitHub release.",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "Compress-Archive",
+            "-Path",
+            "$distPath\\*",
+            "-DestinationPath",
+            "$zipFile"
+          ],
+          "declared_in": ".github/workflows/release.yml:62"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/release.yml:79"
+          }
+        ]
+      },
+      "note": "Runs when a GitHub release is published (release.yml:3-5) and only if the ref is a tag (release.yml:76). No token is named: see the gaps. The installer it attaches comes from the Inno Setup action of the step before (release.yml:70)."
     },
     {
       "unit": ".",
@@ -508,14 +1195,50 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "softprops/action-gh-release@v2"
+        "type": "softprops/action-gh-release@v2",
+        "job": "build-macos-14-arm",
+        "step": 7,
+        "conditional": true
       },
       "declared_in": ".github/workflows/release.yml:149",
       "has": "softprops/action-gh-release@v2",
       "source": "ci",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Attach the macOS DMG to the tagged GitHub release."
+      "what": "Attach the macOS arm64 DMG to the tagged GitHub release.",
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "hdiutil",
+            "create",
+            "-srcfolder",
+            "dist/",
+            "-volname",
+            "Fluent-M3U8",
+            "-fs",
+            "HFS+",
+            "-fsargs",
+            "-c c=64,a=16,e=16",
+            "-format",
+            "UDZO",
+            "-size",
+            "400m",
+            "Fluent-M3U8-v${{ env.VERSION }}-macOS-${{ matrix.architecture }}.dmg"
+          ],
+          "declared_in": ".github/workflows/release.yml:135"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/release.yml:152"
+          }
+        ]
+      },
+      "note": "Runs when a GitHub release is published (release.yml:3-5) and only if the ref is a tag (release.yml:150). No token is named: see the gaps."
     },
     {
       "unit": ".",
@@ -524,14 +1247,50 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "softprops/action-gh-release@v2"
+        "type": "softprops/action-gh-release@v2",
+        "job": "build-macos-13-x86_64",
+        "step": 9,
+        "conditional": true
       },
       "declared_in": ".github/workflows/release.yml:214",
       "has": "softprops/action-gh-release@v2",
       "source": "ci",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Attach the macOS 13 x86_64 DMG to the tagged GitHub release."
+      "what": "Attach the macOS x86_64 DMG, built on macOS 13, to the tagged GitHub release.",
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "hdiutil",
+            "create",
+            "-srcfolder",
+            "dist/",
+            "-volname",
+            "Fluent-M3U8",
+            "-fs",
+            "HFS+",
+            "-fsargs",
+            "-c c=64,a=16,e=16",
+            "-format",
+            "UDZO",
+            "-size",
+            "400m",
+            "Fluent-M3U8-v${{ env.VERSION }}-macOS-${{ matrix.architecture }}.dmg"
+          ],
+          "declared_in": ".github/workflows/release.yml:211"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/release.yml:217"
+          }
+        ]
+      },
+      "note": "Runs when a GitHub release is published (release.yml:3-5) and only if the ref is a tag (release.yml:215). No token is named: see the gaps."
     },
     {
       "unit": ".",
@@ -540,14 +1299,40 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "softprops/action-gh-release@v2"
+        "type": "softprops/action-gh-release@v2",
+        "job": "build-ubuntu",
+        "step": 7,
+        "conditional": true
       },
       "declared_in": ".github/workflows/release.yml:274",
       "has": "softprops/action-gh-release@v2",
       "source": "ci",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Attach the Linux archive to the tagged GitHub release."
+      "what": "Attach the two Linux archives (x86_64 and arm64, one per matrix entry) to the tagged GitHub release.",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "Compress-Archive",
+            "-Path",
+            "$distPath\\*",
+            "-DestinationPath",
+            "$zipFile"
+          ],
+          "declared_in": ".github/workflows/release.yml:270"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/release.yml:277"
+          }
+        ]
+      },
+      "note": "Runs when a GitHub release is published (release.yml:3-5) and only if the ref is a tag (release.yml:275). No token is named: see the gaps."
     }
   ],
   "environment": [
@@ -563,10 +1348,10 @@
       ],
       "read_in": "app/common/utils.py:131",
       "required": false,
-      "feature": "HTTP proxy for GitHub release update check on Linux or when OS proxy settings are unavailable",
+      "feature": "HTTP proxy of the GitHub release update check",
       "default_in": null,
       "set_in": [],
-      "what": "Fallback HTTP proxy address returned by getSystemProxy() for VersionService.getLatestVersion()."
+      "what": "Proxy address returned by getSystemProxy() for VersionService.getLatestVersion(): the only one on Linux, the one really used on Windows, where the registry address is lost to an error (app/common/utils.py:119), and the fallback on macOS."
     },
     {
       "name": "VERSION",
@@ -578,10 +1363,23 @@
       ],
       "read_in": [
         ".github/workflows/build-Windows.yml:64",
+        ".github/workflows/build-Windows.yml:65",
+        ".github/workflows/build-Windows.yml:70",
         ".github/workflows/build-Linux.yml:53",
         ".github/workflows/build-macOS-Apple.yml:62",
+        ".github/workflows/build-macOS-Apple.yml:77",
+        ".github/workflows/build-macOS-Apple.yml:78",
         ".github/workflows/build-macOS-Intel.yml:64",
-        ".github/workflows/release.yml:79"
+        ".github/workflows/build-macOS-Intel.yml:69",
+        ".github/workflows/build-macOS-Intel.yml:70",
+        ".github/workflows/release.yml:79",
+        ".github/workflows/release.yml:80",
+        ".github/workflows/release.yml:137",
+        ".github/workflows/release.yml:152",
+        ".github/workflows/release.yml:211",
+        ".github/workflows/release.yml:217",
+        ".github/workflows/release.yml:266",
+        ".github/workflows/release.yml:277"
       ],
       "required": false,
       "default_in": "app/common/setting.py:12",
@@ -610,9 +1408,135 @@
           "where": "ci",
           "at": ".github/workflows/release.yml:55",
           "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:104",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:180",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:240",
+          "how": "variable"
         }
       ],
       "what": "Application version exported to GITHUB_ENV in CI workflows from app.common.setting.VERSION to name archives, DMGs, and release artifacts."
+    },
+    {
+      "name": "QT_ENABLE_HIGHDPI_SCALING",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "Fluent-M3U8.py:21",
+      "required": false,
+      "feature": "interface zoom",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Fluent-M3U8.py:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Qt, not by the project's code: the program writes it before it creates the application when the MainWindow.DpiScale setting is not Auto, to turn off Qt's own scaling."
+    },
+    {
+      "name": "QT_SCALE_FACTOR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "Fluent-M3U8.py:22",
+      "required": false,
+      "feature": "interface zoom",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Fluent-M3U8.py:22",
+          "how": "variable"
+        }
+      ],
+      "what": "Read by Qt, not by the project's code: the program writes in it the value of the MainWindow.DpiScale setting when that is not Auto."
+    },
+    {
+      "name": "RE_KEEP_IMAGE_SEGMENTS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/service/m3u8dl_service.py:245",
+      "required": false,
+      "feature": "keep image segments",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "app/service/m3u8dl_service.py:245",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by N_m3u8DL-RE, not by the project's code: the program adds it to the environment of the child process when the M3U8DL.KeepImageSegments setting is on. The child also inherits the whole environment of the app (app/service/m3u8dl_service.py:242)."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-Windows.yml:29",
+        ".github/workflows/build-Linux.yml:28",
+        ".github/workflows/build-macOS-Apple.yml:29",
+        ".github/workflows/build-macOS-Intel.yml:33",
+        ".github/workflows/release.yml:55",
+        ".github/workflows/release.yml:104",
+        ".github/workflows/release.yml:180",
+        ".github/workflows/release.yml:240"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner, given by GitHub Actions, where each build job writes VERSION for its later steps."
+    },
+    {
+      "name": "TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-Windows.yml:41",
+        ".github/workflows/build-Windows.yml:45",
+        ".github/workflows/build-Windows.yml:48",
+        ".github/workflows/release.yml:39",
+        ".github/workflows/release.yml:43",
+        ".github/workflows/release.yml:46"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary folder of the Windows runner, given by the system, where CI keeps the tools archive."
     }
   ],
   "logins": [],
@@ -621,7 +1545,7 @@
       "class": "no_login",
       "unit": ".",
       "what": "Fluent M3U8 has no user authentication or login screen",
-      "why": "local desktop GUI application with no accounts, sessions, or sign-in endpoints"
+      "why": "local desktop GUI application with no accounts, sessions, or sign-in endpoints; the only credentials a person types are HTTP headers, such as a cookie of a media site, and decryption keys, which go to N_m3u8DL-RE as arguments (app/components/config_card.py:399, 697)"
     },
     {
       "class": "no_ui_tests",
@@ -633,37 +1557,43 @@
       "class": "secret_in_source",
       "unit": ".",
       "what": "a sample KID:KEY decryption key literal is written at tests/test_media_parser.py:33",
-      "why": "unused local variable in test_get_encrypted_live_stream_infos; its value was omitted"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "release packaging, archive creation, and macOS Homebrew OpenSSL workarounds in CI: hdiutil create (.github/workflows/build-macOS-Apple.yml:60, build-macOS-Intel.yml:64, release.yml:135, 211), Compress-Archive (release.yml:62, 270), Minionguyjpro/Inno-Setup-Action on Fluent-M3U8.iss (build-Windows.yml:57, release.yml:70), and brew remove/install openssl@3 (build-macOS-Intel.yml:18, 40, release.yml:165, 187)",
-      "why": "Release artifact packaging and runner workarounds."
+      "why": "unused local variable in test_get_encrypted_live_stream_infos; its value was omitted and its place is in secrets.json"
     },
     {
       "class": "outside_repository",
       "unit": ".",
-      "what": "external N_m3u8DL-RE and ffmpeg executables required in tools/ plus Inno Setup ChineseSimplified.isl",
-      "why": "tools/* is gitignored; developers download them manually (README.md:48-50), and CI fetches prebuilt archives from https://github.com/zhiyiYo/Fluent-M3U8-Tools/releases/download/v0.2.0/ and raw.githubusercontent.com/jrsoftware/issrc"
+      "what": "the N_m3u8DL-RE and ffmpeg executables that must stand in tools/, and the copy of tools/ into a bundle built by hand",
+      "why": "tools/* is gitignored (.gitignore:5); README.md:48-50 asks a person to download both and README.md:67-69 to copy the folder, with no command and no version. Only CI fetches them, from zhiyiYo/Fluent-M3U8-Tools v0.2.0, whose archives are not in the repository"
     },
     {
       "class": "not_established",
       "unit": ".",
-      "what": "whether the unittest suite passes offline or outside the author's macOS environment",
-      "why": "tests/test_ffmpeg_service.py:14 hardcodes /Users/shokokawaii/Downloads/西瓜视频.mp4, while tests/test_media_parser.py and tests/test_version_manager.py make live HTTP requests to external hosts"
+      "what": "which of the nine unittest methods pass outside the author's computer",
+      "why": "only a run can tell: tests/test_ffmpeg_service.py:14 reads a video at an absolute path of the author's Mac; the six methods of tests/test_media_parser.py depend on public streams that may have changed; tests/test_version_manager.py:15 expects no release newer than 0.11.0. No workflow runs the tests"
     },
     {
       "class": "not_established",
       "unit": ".",
-      "what": "commands to regenerate app/common/resource.py from app/resource/resource.qrc or compile .qm translations from Fluent-M3U8.pro",
-      "why": "no script or workflow declares pyside6-rcc, pyside6-lupdate, or lrelease; compiled resource.py and .qm files are committed directly"
+      "what": "the commands that write the committed generated files: app/common/resource.py from app/resource/resource.qrc, the .ts files from Fluent-M3U8.pro and the .qm files from the .ts files",
+      "why": "searched in scripts, workflows, both READMEs and the source: no line names rcc, lupdate or lrelease. The header of app/common/resource.py:2-3 only says that the Qt 6.6.2 resource compiler wrote it"
     },
     {
       "class": "not_established",
       "unit": ".",
-      "what": "installation of macOS PyObjC packages (AppKit, Foundation) imported by Fluent-M3U8.py:29 and app/common/speed_badge/mac.py:3-4",
-      "why": "neither requirements.txt nor the macOS CI workflows explicitly install pyobjc-framework-Cocoa"
+      "what": "what installs the macOS PyObjC packages (AppKit, Foundation) imported by Fluent-M3U8.py:29 and app/common/speed_badge/mac.py:3-4",
+      "why": "neither requirements.txt nor the macOS workflows name a pyobjc package and there is no lockfile; whether PySide6-Fluent-Widgets brings it as a dependency is written in that package, outside the repository"
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "the token with which release.yml uploads to the GitHub release, and whether it may write",
+      "why": "the four softprops/action-gh-release steps (release.yml:75, 149, 214, 274) pass no token and the workflow has no permissions block: the token is the default of the action and its rights are a setting of the GitHub repository. No file of the project names a secret"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "whether the Linux arm64 package holds an arm64 program",
+      "why": "both matrix entries run on ubuntu-20.04 (release.yml:222-223, build-Linux.yml:10-11) and the architecture is used only for the tools archive and the package name; deploy.py:45-49 gives PyInstaller no target. Only the built package can tell"
     }
   ]
 }
