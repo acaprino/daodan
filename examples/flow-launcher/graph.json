@@ -3572,6 +3572,100 @@
     {
       "at": ".github/dependabot.yml:8",
       "what": "daily update of the NuGet packages and of the actions"
+    },
+    {
+      "key": "PUBLISH_PLUGINS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/default_plugins.yml:56",
+        ".github/workflows/default_plugins.yml:79",
+        ".github/workflows/default_plugins.yml:102",
+        ".github/workflows/default_plugins.yml:125",
+        ".github/workflows/default_plugins.yml:148",
+        ".github/workflows/default_plugins.yml:171",
+        ".github/workflows/default_plugins.yml:194",
+        ".github/workflows/default_plugins.yml:217",
+        ".github/workflows/default_plugins.yml:240",
+        ".github/workflows/default_plugins.yml:263",
+        ".github/workflows/default_plugins.yml:286",
+        ".github/workflows/default_plugins.yml:309"
+      ],
+      "reads": [
+        ".github/workflows/default_plugins.yml:56",
+        ".github/workflows/default_plugins.yml:79",
+        ".github/workflows/default_plugins.yml:102",
+        ".github/workflows/default_plugins.yml:125",
+        ".github/workflows/default_plugins.yml:148",
+        ".github/workflows/default_plugins.yml:171",
+        ".github/workflows/default_plugins.yml:194",
+        ".github/workflows/default_plugins.yml:217",
+        ".github/workflows/default_plugins.yml:240",
+        ".github/workflows/default_plugins.yml:263",
+        ".github/workflows/default_plugins.yml:286",
+        ".github/workflows/default_plugins.yml:309"
+      ]
+    },
+    {
+      "key": "BUILD_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dotnet.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/dotnet.yml:30"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release_pr.yml:22"
+      ],
+      "reads": [
+        ".github/update_release_pr.py:184",
+        ".github/workflows/pr_milestone.yml:20",
+        ".github/workflows/top-ranking-issues.yml:15"
+      ]
+    },
+    {
+      "key": "PR_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release_pr.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/release_pr.yml:22"
+      ]
+    },
+    {
+      "key": "DEPLOY_FLOW_DOCS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release_deploy.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/release_deploy.yml:19"
+      ]
+    },
+    {
+      "key": "DEPLOY_FLOW_WEBSITE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release_deploy.yml:32"
+      ],
+      "reads": [
+        ".github/workflows/release_deploy.yml:32"
+      ]
+    },
+    {
+      "key": "WINGET_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/winget.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/winget.yml:13"
+      ]
     }
   ],
   "gaps": [

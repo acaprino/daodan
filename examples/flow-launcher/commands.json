@@ -3814,6 +3814,12 @@
       "unit": "Flow.Launcher.Plugin.Explorer",
       "what": "The full list of the environment variables the app can read.",
       "why": "Explorer lists every variable of the user whose value is a folder (Plugins/Flow.Launcher.Plugin.Explorer/Search/EnvironmentVariables.cs:48), and Explorer, Shell and Program expand any name typed by the person or written in a shortcut (for example Plugins/Flow.Launcher.Plugin.Shell/Main.cs:220). Only the names written in the source have an entry."
+    },
+    {
+      "unit": "Flow.Launcher",
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included Directory.Build.props, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }
