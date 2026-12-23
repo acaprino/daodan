@@ -428,6 +428,16 @@
    "name": "Google Drive",
    "kind": "storage",
    "evidence": "notebook/whisper-webui.ipynb#L84"
+  },
+  {
+   "name": "Google Colab",
+   "kind": "notebook-hosting",
+   "evidence": "notebook/whisper-webui.ipynb#L82"
+  },
+  {
+   "name": "PyTorch wheel index",
+   "kind": "package-registry",
+   "evidence": "requirements.txt#L1"
   }
  ],
  "needs": {
@@ -437,14 +447,16 @@
  "traps": [
   "two unnamed python-project units exist with requirements.txt at . and backend/requirements-backend.txt at backend; backend includes -r ../requirements.txt and imports modules.* from the repository root while being started from the root as uvicorn backend.main:app",
   "requirements.txt has no lockfile and mixes exact == pins, version ranges (>=2.8.0,<2.9.0), unpinned names (matplotlib, pytubefix), an --extra-index-url for PyTorch CUDA 12.8 wheels, and three unpinned git+https://github.com/jhj0517/... VCS URLs without #egg= fragments",
-  "distribution and repository names differ from Python import names: jhj0517-whisper is imported as whisper, ultimatevocalremover_api as uvr, pyannote.audio as pyannote, python-dotenv as dotenv, and ruamel.yaml as ruamel.yaml",
+  "distribution and repository names differ from Python import names: jhj0517-whisper is imported as whisper, ultimatevocalremover_api as uvr, python-dotenv as dotenv, SQLAlchemy as sqlalchemy, and faster-whisper and gradio-i18n take an underscore; pyannote.audio and ruamel.yaml keep their dotted names",
   "both units directly import transitive packages not declared in their manifests (fastapi, pydantic in root, httpx, starlette, ctranslate2, huggingface_hub, numpy, pandas, requests, rich, scipy, soundfile, yaml), while matplotlib and pyrubberband are listed in requirements.txt without direct imports",
   "pytest, pytest-asyncio, and jiwer are imported by tests/ and backend/tests/ but are not active entries in either requirements file (pytest and pytest-asyncio are commented out in backend/requirements-backend.txt:12-13; all three are installed only in .github/workflows/ci.yml)",
   "Dockerfile and backend/Dockerfile use debian:bookworm-slim with unversioned apt python3 yet hardcode python3.11 inside LD_LIBRARY_PATH; explicit Python versions (3.10, 3.11, 3.12) are declared only in the CI matrices of .github/workflows/ci.yml",
   "backend/db/db_instance.py reads DB_URL from the untracked backend/configs/.env (template in backend/configs/.env.example) and defaults to sqlite:///backend/records.db with SQLite-specific check_same_thread=False",
   "configs/default_parameters.yaml is tracked in Git despite being listed in .gitignore line 13 and is rewritten at runtime by app.py workflows; backend/common/config_loader.py rewrites backend/configs/config.yaml when TEST_ENV=true",
   "backend/nginx/nginx.conf is an Nginx reverse-proxy configuration under the generic .conf extension, and models/, outputs/, backend/cache/, and backend/nginx/{logs,temp}/ contain 0-byte placeholder files (*_here) rather than source code",
-  "notebook/whisper-webui.ipynb is a Google Colab notebook with its own inline pip install cells (specifying pyannote.audio==3.3.1 vs 3.3.2 in requirements.txt and CUDA 12.6 vs 12.8) and optional Google Drive mounting"
+  "notebook/whisper-webui.ipynb is a Google Colab notebook with its own inline pip install cells (specifying pyannote.audio==3.3.1 vs 3.3.2 in requirements.txt and CUDA 12.6 vs 12.8) and optional Google Drive mounting",
+  "backend/docker-compose.yaml mounts ./models, ./outputs and ./backend, which Compose resolves from the folder of that file: with the documented command the last one is backend/backend, mounted over the folder of the image that holds the code",
+  "backend/configs/config.yaml declares whisper.enable_offload and bgm_separation.enable_offload, which no code reads, and app.py declares --diarization_model_dir, which App never passes on"
  ],
  "cases": [
   "unit-no-name",
