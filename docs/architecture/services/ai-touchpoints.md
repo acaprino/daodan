@@ -250,6 +250,15 @@ across App, CLI and MCP):
    Cards (`flow-cards.json`, checked by `flows.check_card`) and upserts Meta-Code symbol cards (`cards.sqlite`, checked
    by `card_store.validate_card` and bound to snapshot digests by `semantic_store.upsert_meta_cards`).
 
+**Example.** A payment handler and a retry job both touch the same payment store. Once Daodan verifies the
+rules, the map request can show both entries next to that resource. The shared store alone establishes
+no call between them.
+
+The two Step 8 requests use [`system_brief.fit`](../../../daodan/core/system_brief.py) to render snapshot
+facts before prompt masking. The brief budget is 12,000 characters for link rules and 14,000 for the
+map. Daodan rebuilds the latter with the saved rules. The brief includes counts and groups of shared
+resources. A particular write still needs its own [path evidence](../../../daodan/core/flow_paths.py).
+
 **Example.** In the shop project, `web/api.ts` wraps `fetch` in `apiPost('/orders')` and `server/http.py` registers
 handlers with `@route('POST', '/orders')`. In Step 8, `consolidate_links` reads `web/api.ts`, writes the validated
 `rotta` and `offre` rules to `flow-rules.json`, and `AssembleGraph.routes` links the checkout call to `create_order` in

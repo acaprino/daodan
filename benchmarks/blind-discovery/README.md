@@ -157,6 +157,56 @@ the model can write it as `*.create|save`. The person still sees only «no entry
 **Example.** A person signs in and gets a session cookie. The reference records that journey. Daodan accepts only paths
 that end in a write to a store, so it refuses this one whatever the model answers.
 
+### Linkding evidence available to the model
+
+**Example.** A shop records a payment in a database. The recorder places the write in the function
+that made it. A model can propose a checkout flow from that evidence. An access elsewhere in the
+same file gives a lead to inspect, without establishing the step.
+
+The [23 December summary](results/linkding-dd19e9b-replay-summary.json) transcribes the owner's
+report of replaying the saved `d4e1a21b0` preparation with `rules=[]` and no model. The original JSON
+and archive were unavailable for independent replay. These are reported graph measurements.
+
+| Daodan | Store keys | Tables matching by unique suffix | Entry functions reaching a write | Precise internal arrows on the unmodified reference |
+| --- | ---: | ---: | ---: | ---: |
+| `da98aa101` | 0 | 0/10 | 0/28 | 20/105 |
+| `d4e1a21b0` | 33 | 3/10 | 1/28 | 19/105 |
+| `dd19e9b26` | 47 | 9/10 | 13/28 | 25/105 |
+
+Of 47 keys, 19 were SQL. The 11 additional same-file matches (`_beside`) stay separate.
+Replacing `database/*` with `sql/*` by suffix produced 30 precise arrows in a diagnostic copy.
+The reference stays unchanged. Neither the suffix match nor a shared file proves ownership.
+The archive predates Python's 4,096-event limit. A fresh capture is needed to measure it.
+
+**Reference check.** The [earlier](https://github.com/acaprino/daodan/blob/d4e1a21b03ad192e9eb0cae76fd8fd81d569ecab/examples/linkding/system.json)
+and [later](https://github.com/acaprino/daodan/blob/dd19e9b26f407c2fdbf59498bd14611a55dae7dd/examples/linkding/system.json)
+references have 26 and 28 flows respectively at the same Linkding revision. Count an arrow once per
+occurrence when both nodes are internal. Group by flow, source and destination, retaining multiplicity.
+Both contain the same 105 occurrences across 104 distinct triples. Other fields changed on 21 arrows.
+Pin the same reference for both sides of any new comparison. The 28 entry functions above and the
+28 flows in the later reference count different things.
+
+**Step 8 control.** The separate in-pipeline requests for link rules and the map looked up formatted
+text in the raw brief. Require both requests to include masked snapshot facts within their existing
+budgets on both npm and FastAPI fixtures. The [first run](https://modal.com/apps/alfio-caprino/main/ap-GJvnINdmymeQJUzWL5x0nX)
+found zero brief characters in all four requests. [After rendering](https://modal.com/apps/alfio-caprino/main/ap-I8D84SX2bo4WMCdFEsXNJA),
+both tasks received the counts and directories. A third fixture checks that the map sees a shared
+store after validating link rules. These [tests](../../tests/test_ai_consolidation.py) use a simulated
+engine. The earlier App sessions read the brief via MCP.
+
+The wider Modal run passed 210 tests. All seven failures also reproduced on
+[`8b51a965c` before the change](https://modal.com/apps/alfio-caprino/main/ap-UJPw0zKZ9GYnIneTCN7Zv5).
+Three [observation tests](../../tests/test_codebase_map_dynamic_protocol_stores.py) need attention
+when interpreting the next map. An INSERT loses its table after masking, the Python recorder misses
+a file write, and a proposed backup path remains unproved. The other failures concern the Java
+indexer fixture, a pre-map fixture, the tool-name check and the regular-expression count.
+
+**Next comparison.** On each fixed preparation, record which writes have a site, which paths the model
+actually received and which flows the verifier accepted. Include unresolved paths and lost proofs.
+Keep the reference, scores and this summary outside the model input. Compare a context change on
+Linkding and Bank of Anthos with the same model, rules and budget per pair. Count a gain only for
+newly verified flows and report any lost flow or unsupported attribution separately.
+
 ### The nine runs before
 
 Nine runs from a cloud session on `bank-of-anthos` at `db35fea9`. Six used `openrouter-qwen4-35b`

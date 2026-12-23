@@ -4782,7 +4782,11 @@
     "benchmarks/blind-discovery/README.md",
     "benchmarks/blind-discovery/results/bank-of-anthos-mistral-5-nano.json",
     "benchmarks/blind-discovery/results/linkding-mistral-5-nano.json",
-    "tests/test_map_refused_answers.py"
+    "tests/test_map_refused_answers.py",
+    "benchmarks/blind-discovery/results/linkding-dd19e9b-replay-summary.json",
+    "tests/test_ai_consolidation.py",
+    "tests/test_codebase_map_system_brief.py",
+    "tests/test_codebase_map_dynamic_protocol_stores.py"
    ],
    "madre": null,
    "storia": [
@@ -4791,6 +4795,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. Una corsa per progetto, preparata su Modal e disegnata con openrouter-mistral-5-nano. Bank of Anthos: 11 nodi su 47 e 0 flussi su 26. Linkding: 0 su 55 e 0 su 26, perché Daodan non chiedeva le parti quando nessun flusso era provato. Ora le chiede sempre, ma le due mappe non sono state rifatte. Restano quattro correzioni: le regole che non trovano chiamate, «in» scritto come testo, le rotte lette due volte e il punteggio dei flussi."
+    },
+    {
+     "giro": 109,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Il resoconto di Linkding senza regole del modello indica 13 funzioni di ingresso su 28 con un percorso verso una scrittura e 25 frecce precise su 105. Passo 8: ripristinato il riepilogo nelle due richieste automatiche. Restano da misurare il limite di 4.096 eventi e il contributo del contesto ai flussi verificati. D20.3 conserva i risultati delle due mappe del 22 dicembre."
     }
    ]
   },
@@ -7656,6 +7666,17 @@
    "testa": "9316afb3d9076baeb8f95ca5952f2e8c750afb43",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 109,
+   "data": "2026-12-23",
+   "testa": "8b51a965c6c3b34ea7b0cc73cbb137f6e45e1f79",
+   "eseguite": [
+    "D20.3"
    ],
    "chiuse": [],
    "riparazione": false,
