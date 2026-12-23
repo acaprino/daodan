@@ -1878,6 +1878,16 @@
       "reads": [
         ".circleci/config.yml:22"
       ]
+    },
+    {
+      "key": "BASH_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".circleci/config.yml:29"
+      ],
+      "reads": [
+        ".circleci/config.yml:29"
+      ]
     }
   ],
   "gaps": [
