@@ -102,7 +102,7 @@
         {
           "tool": "llvm",
           "version": "23 (FreeBSD CI)",
-          "declared_in": ".github/workflows/ci.yml:166"
+          "declared_in": ".github/workflows/ci.yml:167"
         },
         {
           "tool": "gcc",
@@ -128,11 +128,6 @@
           "tool": "lowdown",
           "version": null,
           "declared_in": "CMakeLists.txt:253"
-        },
-        {
-          "tool": "node",
-          "version": "20.x",
-          "declared_in": ".github/workflows/test-snap-can-build.yml:43"
         }
       ],
       "technologies": [
@@ -263,7 +258,7 @@
     {
       "from": "btop",
       "to": "igt",
-      "kind": "build-dependency",
+      "kind": "dependency",
       "declared_in": "CMakeLists.txt:80",
       "via": "add_subdirectory and $<TARGET_OBJECTS:igt> linked into libbtop on Linux when BTOP_GPU is ON (and compiled via Makefile:255 on linux x86_64 non-static builds)"
     },
@@ -314,6 +309,69 @@
       ],
       "used_by": [
         ".github/renovate.json5"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:106"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "name": "Homebrew",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:145",
+        ".github/workflows/cmake.yml:112"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/cmake.yml"
+      ]
+    },
+    {
+      "name": "LLVM APT repository",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cmake.yml:89"
+      ],
+      "used_by": [
+        ".github/workflows/cmake.yml"
+      ]
+    },
+    {
+      "name": "Operating system package repositories",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:120",
+        ".github/workflows/ci.yml:187",
+        ".github/workflows/ci.yml:221",
+        ".github/workflows/ci.yml:249",
+        ".github/workflows/cmake.yml:83",
+        ".github/workflows/cmake.yml:142",
+        ".github/workflows/cmake.yml:165",
+        ".github/workflows/cmake.yml:190"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/cmake.yml"
+      ]
+    },
+    {
+      "name": "GPU vendor libraries",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/linux/btop_collect.cpp:1260",
+        "src/linux/btop_collect.cpp:1265",
+        "src/linux/btop_collect.cpp:1578"
+      ],
+      "used_by": [
+        "src/linux/btop_collect.cpp"
       ]
     }
   ],
@@ -442,7 +500,7 @@
     {
       "caller": ".github/workflows/cmake.yml:77",
       "to": "github.actions",
-      "what": "runs actions/checkout, dorny/paths-filter, rui314/setup-mold, apt.llvm.org install script, and vmactions/{freebsd,openbsd,netbsd}-vm"
+      "what": "runs actions/checkout, dorny/paths-filter, rui314/setup-mold, and vmactions/{freebsd,openbsd,netbsd}-vm"
     },
     {
       "caller": ".github/workflows/test-snap-can-build.yml:50",
@@ -452,12 +510,87 @@
     {
       "caller": ".github/workflows/zizmor.yml:28",
       "to": "github.actions",
-      "what": "executes zizmorcore/zizmor-action security analysis and SARIF upload"
+      "what": "executes zizmorcore/zizmor-action security analysis, which uploads its SARIF findings to code scanning"
     },
     {
       "caller": ".github/renovate.json5:3",
       "to": "renovate",
       "what": "configures Renovate dependency update automation with config:recommended"
+    },
+    {
+      "caller": "snap/snapcraft.yaml:45",
+      "to": "github",
+      "what": "clones https://github.com/aristocratos/btop as the source of the snap part, so the snap is built from the upstream default branch and not from the checked out commit"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:106",
+      "to": "docker-hub",
+      "what": "pulls the Alpine 3.24.4 image, pinned by digest, as the container of the Linux GPU job"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:145",
+      "to": "Homebrew",
+      "what": "installs gcc@16 for the macOS Make build"
+    },
+    {
+      "caller": ".github/workflows/cmake.yml:112",
+      "to": "Homebrew",
+      "what": "installs cmake, lld, llvm and ninja for the macOS CMake build"
+    },
+    {
+      "caller": ".github/workflows/cmake.yml:89",
+      "to": "LLVM APT repository",
+      "what": "downloads https://apt.llvm.org/llvm.sh and runs it as root to install clang 21 or 23"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:120",
+      "to": "Operating system package repositories",
+      "what": "apk adds g++, linux-headers, make and mold in the Alpine container"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:187",
+      "to": "Operating system package repositories",
+      "what": "pkg installs coreutils, gmake and llvm23 or gcc16 in the FreeBSD VM"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:221",
+      "to": "Operating system package repositories",
+      "what": "pkg_add installs coreutils and gmake in the OpenBSD VM"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:249",
+      "to": "Operating system package repositories",
+      "what": "pkgin installs coreutils, gcc14 and gmake in the NetBSD VM"
+    },
+    {
+      "caller": ".github/workflows/cmake.yml:83",
+      "to": "Operating system package repositories",
+      "what": "apt-get installs g++-16 on the Ubuntu runner"
+    },
+    {
+      "caller": ".github/workflows/cmake.yml:142",
+      "to": "Operating system package repositories",
+      "what": "pkg installs cmake, git and ninja in the FreeBSD VM"
+    },
+    {
+      "caller": ".github/workflows/cmake.yml:165",
+      "to": "Operating system package repositories",
+      "what": "pkg_add installs cmake and ninja in the OpenBSD VM"
+    },
+    {
+      "caller": ".github/workflows/cmake.yml:190",
+      "to": "Operating system package repositories",
+      "what": "pkgin installs cmake, gcc14 and ninja-build in the NetBSD VM"
+    },
+    {
+      "caller": "src/linux/btop_collect.cpp:1265",
+      "to": "GPU vendor libraries",
+      "what": "opens libnvidia-ml.so with dlopen and binds the NVML functions"
+    },
+    {
+      "caller": "src/linux/btop_collect.cpp:1578",
+      "to": "GPU vendor libraries",
+      "what": "opens librocm_smi64.so with dlopen and binds the ROCm SMI functions, unless they are linked statically"
     }
   ],
   "stores": {
@@ -468,7 +601,8 @@
         "src/btop.cpp:869",
         "src/btop_config.cpp:407",
         "src/btop_config.cpp:768",
-        "src/btop_config.cpp:840"
+        "src/btop_config.cpp:840",
+        "src/btop_config.cpp:844"
       ],
       "writes": [
         "src/btop_config.cpp::write"
@@ -479,13 +613,14 @@
     },
     "files/themes": {
       "node_type": "filesystem",
-      "kind": "color palette .theme files in bundled themes/ (49 files), system share/btop/themes, user $XDG_CONFIG_HOME/btop/themes, and --themes-dir",
+      "kind": "color palette .theme files in bundled themes/ (49 files), system share/btop/themes, user $XDG_CONFIG_HOME/btop/themes, and --themes-dir; btop creates the user folder at startup when it is missing and writes no theme",
       "declared_in": [
         "themes/dracula.theme",
         "src/btop.cpp:876",
         "src/btop.cpp:914",
         "src/btop_theme.cpp:389",
-        "src/btop_theme.cpp:429"
+        "src/btop_theme.cpp:429",
+        "src/btop.cpp:880"
       ],
       "writes": [],
       "reads": [
@@ -495,11 +630,12 @@
     },
     "files/btop-log": {
       "node_type": "filesystem",
-      "kind": "diagnostic log file ($XDG_STATE_HOME/btop.log or $HOME/.local/state/btop.log) with single-file rotation to btop.log.1 above 1 MiB",
+      "kind": "diagnostic log file ($XDG_STATE_HOME/btop.log or $HOME/.local/state/btop.log) with single-file rotation to btop.log.1 above 1 MiB; not opened when --config is given",
       "declared_in": [
         "src/btop_config.cpp:877",
         "src/btop_log.cpp:48",
-        "src/btop_log.cpp:150"
+        "src/btop_log.cpp:150",
+        "src/btop.cpp:873"
       ],
       "writes": [
         "src/btop_log.cpp::log_write",
@@ -518,7 +654,10 @@
         "src/btop_shared.cpp:340",
         "src/btop_tools.cpp:98",
         "src/linux/intel_gpu_top/intel_name_lookup_shim.c:34",
-        "src/linux/intel_gpu_top/igt_perf.c:118"
+        "src/linux/intel_gpu_top/igt_perf.c:118",
+        "src/linux/btop_collect.cpp:340",
+        "src/linux/btop_collect.cpp:1080",
+        "src/linux/btop_collect.cpp:2064"
       ],
       "writes": [],
       "reads": [
@@ -540,7 +679,12 @@
         "Makefile:337",
         "Makefile:343"
       ],
-      "writes": [],
+      "writes": [
+        "CMakeLists.txt:98",
+        "CMakeLists.txt:259",
+        "Makefile:340",
+        "Makefile:346"
+      ],
       "reads": [
         "src/btop_cli.cpp:23"
       ]
@@ -604,20 +748,19 @@
       "kind": "CMake CTest option",
       "value": true,
       "declared_in": [
-        "CMakeLists.txt:276"
+        "CMakeLists.txt:276",
+        ".github/workflows/cmake.yml:93"
       ],
       "reads": [
-        "CMakeLists.txt:277",
-        ".github/workflows/cmake.yml:93"
+        "CMakeLists.txt:277"
       ]
     },
     {
       "key": "STATIC",
       "kind": "Makefile build variable",
       "declared_in": [
-        "Makefile:97",
-        "Makefile:133",
         ".github/workflows/ci.yml:16",
+        ".github/workflows/ci.yml:112",
         "snap/snapcraft.yaml:52"
       ],
       "reads": [
@@ -638,20 +781,133 @@
         "CMakeLists.txt:206"
       ],
       "reads": [
+        "Makefile:105",
+        "Makefile:109",
+        "Makefile:254",
         "src/btop.cpp:144",
         "src/linux/btop_collect.cpp:59",
         "src/osx/btop_collect.cpp:74"
       ]
     },
     {
+      "key": "INTEL_GPU_SUPPORT",
+      "kind": "Makefile variable that adds the igt C objects on Linux x86_64 without STATIC",
+      "declared_in": [
+        "Makefile:99"
+      ],
+      "reads": [
+        "Makefile:254"
+      ]
+    },
+    {
+      "key": "PREFIX",
+      "kind": "Makefile variable (install prefix)",
+      "value": "/usr/local",
+      "declared_in": [
+        "Makefile:77",
+        "snap/snapcraft.yaml:51"
+      ],
+      "reads": [
+        "Makefile:366",
+        "Makefile:373",
+        "Makefile:393",
+        "Makefile:401",
+        "Makefile:406"
+      ]
+    },
+    {
+      "key": "DESTDIR",
+      "kind": "Makefile variable (staging folder of the install)",
+      "declared_in": [
+        "Makefile:366"
+      ],
+      "reads": [
+        "Makefile:366",
+        "Makefile:373",
+        "Makefile:393",
+        "Makefile:401",
+        "Makefile:406"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "Makefile variable (-O0 -g and BTOP_DEBUG)",
+      "declared_in": [
+        "README.md:519"
+      ],
+      "reads": [
+        "Makefile:123",
+        "Makefile:244",
+        "Makefile:425"
+      ]
+    },
+    {
+      "key": "STRIP",
+      "kind": "Makefile variable (strips the binary)",
+      "declared_in": [
+        ".github/workflows/ci.yml:17"
+      ],
+      "reads": [
+        "Makefile:149"
+      ]
+    },
+    {
+      "key": "ADDFLAGS",
+      "kind": "Makefile variable (extra compiler and linker flags)",
+      "declared_in": [
+        "README.md:523",
+        "snap/snapcraft.yaml:53"
+      ],
+      "reads": [
+        "Makefile:238"
+      ]
+    },
+    {
+      "key": "SU_USER",
+      "kind": "Makefile variable (owner of the SUID binary)",
+      "value": "root",
+      "declared_in": [
+        "Makefile:242"
+      ],
+      "reads": [
+        "Makefile:393"
+      ]
+    },
+    {
+      "key": "SU_GROUP",
+      "kind": "Makefile variable (group of the SUID binary; wheel on the BSD systems and macOS)",
+      "declared_in": [
+        "Makefile:163",
+        "Makefile:167",
+        "Makefile:180",
+        "Makefile:190",
+        "Makefile:196"
+      ],
+      "reads": [
+        "Makefile:393"
+      ]
+    },
+    {
+      "key": "ROCM_DIR",
+      "kind": "Makefile variable (source folder of ROCm SMI for the static link)",
+      "value": "lib/rocm_smi_lib",
+      "declared_in": [
+        "Makefile:423"
+      ],
+      "reads": [
+        "Makefile:424",
+        "Makefile:434"
+      ]
+    },
+    {
       "key": "RSMI_STATIC",
       "kind": "Makefile variable and preprocessor macro",
       "declared_in": [
-        "Makefile:422",
         "Makefile:446",
         "CMakeLists.txt:183"
       ],
       "reads": [
+        "Makefile:422",
         "src/linux/btop_collect.cpp:46",
         "src/linux/btop_collect.cpp:236",
         "src/linux/btop_collect.cpp:1565"
@@ -813,6 +1069,78 @@
         "src/openbsd/btop_collect.cpp:593",
         "src/osx/btop_collect.cpp:1247"
       ]
+    },
+    {
+      "key": "PLATFORM",
+      "kind": "Makefile variable (target system, which selects the collector sources)",
+      "declared_in": [
+        "Makefile:80"
+      ],
+      "reads": [
+        "Makefile:81",
+        "Makefile:93"
+      ]
+    },
+    {
+      "key": "ARCH",
+      "kind": "Makefile variable (target architecture, which decides the default of GPU_SUPPORT)",
+      "declared_in": [
+        "Makefile:88",
+        "Makefile:90"
+      ],
+      "reads": [
+        "Makefile:96",
+        "Makefile:102"
+      ]
+    },
+    {
+      "key": "CXX",
+      "kind": "C++ compiler of the Makefile and CMake builds",
+      "declared_in": [
+        ".github/workflows/ci.yml:77",
+        ".github/workflows/ci.yml:110",
+        "README.md:524"
+      ],
+      "reads": [
+        "Makefile:117",
+        "Makefile:120",
+        "Makefile:459",
+        "Makefile:470"
+      ]
+    },
+    {
+      "key": "OPTFLAGS",
+      "kind": "Makefile variable (optimization flags; -O0 -g with DEBUG)",
+      "declared_in": [
+        "Makefile:237",
+        "Makefile:245"
+      ],
+      "reads": [
+        "Makefile:239",
+        "Makefile:240"
+      ]
+    },
+    {
+      "key": "BUILD_TYPE",
+      "kind": "Makefile variable (link time optimization when it is Release)",
+      "declared_in": [
+        "Makefile:426",
+        "Makefile:428"
+      ],
+      "reads": [
+        "Makefile:208",
+        "Makefile:435"
+      ]
+    },
+    {
+      "key": "CMAKE_BUILD_TYPE",
+      "kind": "CMake build type, which decides the default of BTOP_LTO",
+      "declared_in": [
+        ".github/workflows/cmake.yml:16"
+      ],
+      "reads": [
+        "CMakeLists.txt:36"
+      ]
     }
   ],
   "gaps": [
@@ -843,6 +1171,14 @@
     {
       "what": "Extracting an accurate C++23 compile database and generating config.h from src/config.h.in requires running CMake configure or GNU Make inside Daodan's container.",
       "class": "needs_build"
+    },
+    {
+      "what": "The settings of btop.conf are not listed one by one in config: src/btop_config.cpp:75-274 declares 90 options, some only in builds with GPU support or on one platform. The file is described as the store files/btop-conf.",
+      "class": "user_settings_summarized"
+    },
+    {
+      "what": "On FreeBSD the ZFS pools and their counters come from two host programs started with popen, zpool (src/freebsd/btop_collect.cpp:516) and sysctl piped into grep (src/freebsd/btop_collect.cpp:558). Their output format depends on the host and is not declared in the repository.",
+      "class": "host_programs_started_at_runtime"
     }
   ]
 }

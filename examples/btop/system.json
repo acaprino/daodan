@@ -3,7 +3,7 @@
  "root": "btop-dff655f5-git",
  "scope": "sistema",
  "commit": "dff655f59e11bd0a571df43ca9128a96466c35bf",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "btop++",
@@ -209,7 +209,7 @@
     "src/btop_menu.cpp::optionsMenu",
     "src/btop_menu.hpp"
    ],
-   "what": "Categorized configuration editor overlay opened with F2 or o allowing users to browse themes, edit presets and intervals, toggle display options, change log level, and trigger immediate config writes.",
+   "what": "Categorized configuration editor overlay opened with F2 or o, or from the main menu, to browse themes, edit presets and intervals, toggle display options and change the log level. Changes apply at once; btop.conf is written at once only when save_config_on_exit is switched off.",
    "proof": [
     {
      "at": "src/btop_menu.cpp:1312",
@@ -399,7 +399,7 @@
     "src/openbsd",
     "src/netbsd"
    ],
-   "what": "FreeBSD, OpenBSD, and NetBSD telemetry backends querying sysctl, libkvm, libdevstat, NetBSD proplib envsys sensors, ZFS kstat, getmntinfo, and getifaddrs, including an OpenBSD sysctlbyname shim.",
+   "what": "FreeBSD, OpenBSD, and NetBSD telemetry backends querying sysctl, libkvm, libdevstat, NetBSD proplib envsys sensors, getmntinfo, and getifaddrs, including an OpenBSD sysctlbyname shim. On FreeBSD the ZFS pools are read through the zpool and sysctl programs.",
    "proof": [
     {
      "at": "src/freebsd/btop_collect.cpp:608",
@@ -412,6 +412,10 @@
     {
      "at": "src/netbsd/btop_collect.cpp:242",
      "has": "prop_dictionary_recv_ioctl"
+    },
+    {
+     "at": "src/freebsd/btop_collect.cpp:516",
+     "has": "zpool list -H -o name"
     }
    ]
   },
@@ -447,7 +451,7 @@
     "src/btop_theme.cpp::loadFile",
     "store:files/themes"
    ],
-   "what": "Color palette .theme files bundled under themes/ (installed to share/btop/themes) plus user themes in $XDG_CONFIG_HOME/btop/themes and optional --themes-dir overrides.",
+   "what": "Color palette .theme files bundled under themes/ (installed to share/btop/themes) plus user themes in $XDG_CONFIG_HOME/btop/themes, a folder btop creates at startup, and optional --themes-dir overrides.",
    "proof": [
     {
      "at": "src/btop.cpp:914",
@@ -468,7 +472,7 @@
     "src/btop_log.cpp::log_write",
     "store:files/btop-log"
    ],
-   "what": "Persistent diagnostic log ($XDG_STATE_HOME/btop.log or $HOME/.local/state/btop.log) and rotated backup btop.log.1 written by Logger.",
+   "what": "Persistent diagnostic log ($XDG_STATE_HOME/btop.log or $HOME/.local/state/btop.log) and rotated backup btop.log.1 written by Logger. No log is written when --config is given.",
    "proof": [
     {
      "at": "src/btop_config.cpp:878",
@@ -635,7 +639,7 @@
    "family": "provider",
    "role": "repository host and build-time dependency and toolchain download source",
    "mode": "Git fetch via CMake FetchContent and HTTPS release archive downloads",
-   "what": "Hosts the btop repository, supplies GoogleTest v1.17.0 for CMake FetchContent, and serves musl-cross toolchain tarballs during Linux CI builds.",
+   "what": "Hosts the btop repository, supplies GoogleTest v1.17.0 for CMake FetchContent, serves musl-cross toolchain tarballs during Linux CI builds and the upstream sources that the snap recipe clones, and receives the zizmor SARIF report.",
    "proof": [
     {
      "at": "tests/CMakeLists.txt:6",
@@ -644,6 +648,10 @@
     {
      "at": ".github/workflows/ci.yml:88",
      "has": "https://github.com/cross-tools/musl-cross/releases/download/"
+    },
+    {
+     "at": "snap/snapcraft.yaml:45",
+     "has": "source: https://github.com/aristocratos/btop"
     }
    ]
   },
@@ -658,11 +666,101 @@
    "family": "provider",
    "role": "automated dependency and GitHub Actions version updates",
    "mode": "repository configuration file (.github/renovate.json5)",
-   "what": "Monitors pinned GitHub Actions and dependency versions according to .github/renovate.json5.",
+   "what": "Service that updates pinned GitHub Actions and dependency versions according to .github/renovate.json5, which only takes the recommended preset.",
    "proof": [
     {
      "at": ".github/renovate.json5:2",
      "has": "https://docs.renovatebot.com/renovate-schema.json"
+    }
+   ]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "docker-hub",
+   "evidence": [
+    ".github/workflows/ci.yml:106"
+   ],
+   "family": "provider",
+   "role": "registry of the build container image",
+   "mode": "job container pulled by GitHub Actions",
+   "what": "Provides the Alpine image, pinned by digest, in which the Linux GPU job builds btop.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:106",
+     "has": "container: alpine:"
+    }
+   ]
+  },
+  {
+   "name": "Homebrew",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/ci.yml:145",
+    ".github/workflows/cmake.yml:112"
+   ],
+   "family": "provider",
+   "role": "package source of the macOS CI jobs",
+   "mode": "brew install during the job",
+   "what": "Provides gcc for the Make build and cmake, lld, llvm and ninja for the CMake build on macOS.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:145",
+     "has": "brew install"
+    },
+    {
+     "at": ".github/workflows/cmake.yml:112",
+     "has": "brew install"
+    }
+   ]
+  },
+  {
+   "name": "LLVM APT repository",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/cmake.yml:89"
+   ],
+   "family": "provider",
+   "role": "source of the clang versions of the CMake CI",
+   "mode": "installer script downloaded over HTTPS and run as root",
+   "what": "Provides the llvm.sh script and the clang 21 and 23 packages of the Linux CMake jobs. The script is not pinned.",
+   "proof": [
+    {
+     "at": ".github/workflows/cmake.yml:89",
+     "has": "https://apt.llvm.org/llvm.sh"
+    }
+   ]
+  },
+  {
+   "name": "Operating system package repositories",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/ci.yml:120",
+    ".github/workflows/ci.yml:187",
+    ".github/workflows/ci.yml:221",
+    ".github/workflows/ci.yml:249",
+    ".github/workflows/cmake.yml:83"
+   ],
+   "family": "provider",
+   "role": "package source of the Linux and BSD CI jobs",
+   "mode": "apk, apt-get, pkg, pkg_add and pkgin during the job",
+   "what": "Default repositories of Alpine, Ubuntu, FreeBSD, OpenBSD and NetBSD, from which the CI jobs install compilers and build tools.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:120",
+     "has": "apk add"
+    },
+    {
+     "at": ".github/workflows/ci.yml:187",
+     "has": "pkg install -y"
+    },
+    {
+     "at": ".github/workflows/cmake.yml:83",
+     "has": "apt-get install -y"
     }
    ]
   }
@@ -690,7 +788,7 @@
    "effects": [
     {
      "node": "Terminal",
-     "what": "Prints usage, version/build metadata, default btop.conf, or argument error to stdout"
+     "what": "Prints usage, version/build metadata or default btop.conf and exits with 0, or prints the argument error with the usage and exits with 1"
     }
    ],
    "arrows": [
@@ -723,8 +821,8 @@
      "to": "CLI parser",
      "data": "default btop.conf key-value buffer",
      "kind": "trasferisce",
-     "cite": "src/btop_config.cpp:881",
-     "has": "auto current_config() -> std::string"
+     "cite": "src/btop_config.cpp:903",
+     "has": "return buffer;"
     },
     {
      "from": "CLI parser",
@@ -733,6 +831,14 @@
      "kind": "scrive",
      "cite": "src/btop_cli.cpp:238",
      "has": "fmt::print(\"{}\", buffer);"
+    },
+    {
+     "from": "CLI parser",
+     "to": "Terminal",
+     "data": "error text for an unknown or incomplete option, followed by the usage and exit code 1",
+     "kind": "scrive",
+     "cite": "src/btop_cli.cpp:50",
+     "has": "fmt::println(\"{}error:{} {}\\n\""
     }
    ]
   },
@@ -768,7 +874,11 @@
     },
     {
      "node": "Diagnostic log file",
-     "what": "Startup diagnostics written to btop.log when logging is enabled"
+     "what": "Startup diagnostics appended to btop.log at the configured log level, unless --config is given"
+    },
+    {
+     "node": "Theme files",
+     "what": "The user themes folder exists beside btop.conf"
     }
    ],
    "arrows": [
@@ -781,12 +891,20 @@
      "has": "auto result = Cli::parse(args);"
     },
     {
-     "from": "Configuration file",
-     "to": "Configuration and theme engine",
-     "data": "saved key-value settings from btop.conf",
-     "kind": "legge",
-     "cite": "src/btop_config.cpp:780",
-     "has": "std::ifstream cread(conf_file);"
+     "from": "Monitoring dashboard",
+     "to": "Diagnostic logger",
+     "data": "path of btop.log; skipped when --config names the configuration file",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:873",
+     "has": "Logger::init(log_file.value());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Theme files",
+     "data": "creation of the user themes folder when it is missing; skipped when --config is given",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:880",
+     "has": "fs::create_directories(Theme::user_theme_dir, error)"
     },
     {
      "from": "Monitoring dashboard",
@@ -795,6 +913,46 @@
      "kind": "chiama",
      "cite": "src/btop.cpp:934",
      "has": "init_config(cli.low_color, cli.filter);"
+    },
+    {
+     "from": "Configuration file",
+     "to": "Configuration and theme engine",
+     "data": "saved key-value settings from btop.conf",
+     "kind": "legge",
+     "cite": "src/btop_config.cpp:780",
+     "has": "std::ifstream cread(conf_file);"
+    },
+    {
+     "from": "Diagnostic logger",
+     "to": "Diagnostic log file",
+     "data": "startup log header and diagnostics",
+     "kind": "scrive",
+     "cite": "src/btop_log.cpp:154",
+     "has": "file << buffer;"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "termios raw mode, alternate screen, hidden cursor and mouse mode",
+     "kind": "scrive",
+     "cite": "src/btop_tools.cpp:169",
+     "has": "cout << alt_screen << hide_cursor"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "System telemetry collectors",
+     "data": "platform probe and initial hardware snapshot",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:1031",
+     "has": "Shared::init();"
+    },
+    {
+     "from": "System telemetry collectors",
+     "to": "Monitoring dashboard",
+     "data": "detected CPU cores, sensors, GPUs, and initial memory stats",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:383",
+     "has": "Cpu::cpuName = Cpu::get_cpuName();"
     },
     {
      "from": "Theme files",
@@ -814,24 +972,60 @@
     },
     {
      "from": "Monitoring dashboard",
-     "to": "Diagnostic logger",
-     "data": "log file path and configured log level",
-     "kind": "chiama",
-     "cite": "src/btop.cpp:873",
-     "has": "Logger::init(log_file.value());"
+     "to": "Terminal",
+     "data": "outlines of the CPU, memory, network and process boxes",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:1097",
+     "has": "<< Cpu::box << Mem::box << Net::box << Proc::box"
+    }
+   ]
+  },
+  {
+   "name": "Stop with an error message when startup or data collection fails",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Monitoring dashboard",
+    "System telemetry collectors",
+    "Diagnostic logger",
+    "Diagnostic log file",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Monitoring dashboard",
+     "kind": "avvio di un processo",
+     "what": "A startup check fails: no UTF-8 locale without --force-utf, no terminal, or the platform probe throws"
     },
     {
-     "from": "Diagnostic logger",
-     "to": "Diagnostic log file",
-     "data": "startup log header and diagnostics",
-     "kind": "scrive",
-     "cite": "src/btop_log.cpp:154",
-     "has": "file << buffer;"
+     "node": "System telemetry collectors",
+     "kind": "orario",
+     "what": "A collector throws during a periodic collection"
     },
+    {
+     "node": "Monitoring dashboard",
+     "kind": "orario",
+     "what": "The runner thread does not finish a collection within 30 seconds"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Normal screen restored, ERROR text on standard error and exit code 1"
+    },
+    {
+     "node": "Diagnostic log file",
+     "what": "The same error is appended to btop.log"
+    }
+   ],
+   "arrows": [
     {
      "from": "Monitoring dashboard",
      "to": "System telemetry collectors",
-     "data": "platform probe and initial hardware snapshot",
+     "data": "platform probe at startup",
      "kind": "chiama",
      "cite": "src/btop.cpp:1031",
      "has": "Shared::init();"
@@ -839,18 +1033,42 @@
     {
      "from": "System telemetry collectors",
      "to": "Monitoring dashboard",
-     "data": "detected CPU cores, sensors, GPUs, and initial memory stats",
+     "data": "exception text of the failed collector, which marks the runner thread as failed",
      "kind": "trasferisce",
-     "cite": "src/linux/btop_collect.cpp:383",
-     "has": "Cpu::cpuName = Cpu::get_cpuName();"
+     "cite": "src/btop.cpp:648",
+     "has": "Exception in runner thread"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Diagnostic logger",
+     "data": "warning after 10 seconds without an answer from the runner thread; after 30 seconds btop quits",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:735",
+     "has": "Runner thread slow (>10s), waiting up to 30s..."
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Diagnostic logger",
+     "data": "fatal error text",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:249",
+     "has": "Logger::error(\"{}\", Global::exit_error_msg);"
+    },
+    {
+     "from": "Diagnostic logger",
+     "to": "Diagnostic log file",
+     "data": "ERROR line",
+     "kind": "scrive",
+     "cite": "src/btop_log.cpp:154",
+     "has": "file << buffer;"
     },
     {
      "from": "Monitoring dashboard",
      "to": "Terminal",
-     "data": "termios raw mode, alt screen, mouse mode, and initial box frames",
+     "data": "restored screen, then the error text on standard error",
      "kind": "scrive",
-     "cite": "src/btop_tools.cpp:169",
-     "has": "cout << alt_screen << hide_cursor"
+     "cite": "src/btop.cpp:250",
+     "has": "fmt::println(std::cerr"
     }
    ]
   },
@@ -896,31 +1114,31 @@
     {
      "from": "System telemetry collectors",
      "to": "Linux collector",
-     "data": "Linux build-time collector dispatch",
-     "kind": "chiama",
+     "data": "collector compiled into the Linux build; one binary holds one platform",
+     "kind": "usa",
      "cite": "CMakeLists.txt:78",
      "has": "target_sources(libbtop PRIVATE src/linux/btop_collect.cpp)"
     },
     {
      "from": "System telemetry collectors",
      "to": "macOS collector",
-     "data": "macOS build-time collector dispatch",
-     "kind": "chiama",
+     "data": "collector compiled into the macOS build; one binary holds one platform",
+     "kind": "usa",
      "cite": "CMakeLists.txt:70",
      "has": "target_sources(libbtop PRIVATE src/osx/btop_collect.cpp src/osx/sensors.cpp src/osx/smc.cpp)"
     },
     {
      "from": "System telemetry collectors",
      "to": "BSD collectors",
-     "data": "FreeBSD/OpenBSD/NetBSD build-time collector dispatch",
-     "kind": "chiama",
+     "data": "collector compiled into the FreeBSD, OpenBSD or NetBSD build; one binary holds one platform",
+     "kind": "usa",
      "cite": "CMakeLists.txt:72",
      "has": "target_sources(libbtop PRIVATE src/freebsd/btop_collect.cpp)"
     },
     {
      "from": "Host operating system and hardware",
      "to": "Linux collector",
-     "data": "CPU, sensors, battery, RAPL, drm/i915 PMU, meminfo, mounts, net, and /proc pid stats",
+     "data": "CPU, sensors, battery, RAPL, memory, mounts, network and /proc process statistics",
      "kind": "legge",
      "cite": "src/linux/btop_collect.cpp:1120",
      "has": "cread.open(Shared::procPath / \"stat\");"
@@ -928,10 +1146,10 @@
     {
      "from": "Host operating system and hardware",
      "to": "macOS collector",
-     "data": "sysctl, Mach VM, IOKit/SMC/HID sensors, Apple Silicon IOReport GPU, and process stats",
+     "data": "Mach host and VM statistics, sysctl, IOKit/SMC/HID sensors and process statistics",
      "kind": "legge",
-     "cite": "src/osx/btop_collect.cpp:294",
-     "has": "IOReportCopyChannelsInGroup"
+     "cite": "src/osx/btop_collect.cpp:1034",
+     "has": "host_processor_info(mach_host_self(), PROCESSOR_CPU_LOAD_INFO"
     },
     {
      "from": "Host operating system and hardware",
@@ -942,28 +1160,36 @@
      "has": "kvm_openfiles"
     },
     {
+     "from": "BSD collectors",
+     "to": "Host operating system and hardware",
+     "data": "on FreeBSD, zpool list at startup and a sysctl kstat.zfs pipe for each ZFS pool",
+     "kind": "chiama",
+     "cite": "src/freebsd/btop_collect.cpp:516",
+     "has": "zpool list -H -o name"
+    },
+    {
      "from": "Linux collector",
      "to": "Monitoring dashboard",
-     "data": "Linux cpu_info, gpu_info, mem_info, net_info, and proc_info snapshots",
+     "data": "Linux CPU, memory, network and process snapshots",
      "kind": "trasferisce",
-     "cite": "src/btop.cpp:538",
-     "has": "auto cpu = Cpu::collect(conf.no_update);"
+     "cite": "src/linux/btop_collect.cpp:1246",
+     "has": "return cpu;"
     },
     {
      "from": "macOS collector",
      "to": "Monitoring dashboard",
-     "data": "macOS resource and process metric snapshots",
+     "data": "macOS CPU, GPU, memory, network and process snapshots",
      "kind": "trasferisce",
-     "cite": "src/btop.cpp:592",
-     "has": "auto mem = Mem::collect(conf.no_update);"
+     "cite": "src/osx/btop_collect.cpp:1115",
+     "has": "return cpu;"
     },
     {
      "from": "BSD collectors",
      "to": "Monitoring dashboard",
-     "data": "BSD resource and process metric snapshots",
+     "data": "BSD CPU, memory, network and process snapshots",
      "kind": "trasferisce",
-     "cite": "src/btop.cpp:632",
-     "has": "auto proc = Proc::collect(conf.no_update);"
+     "cite": "src/openbsd/btop_collect.cpp:1322",
+     "has": "return current_procs;"
     },
     {
      "from": "Monitoring dashboard",
@@ -992,7 +1218,12 @@
     {
      "node": "Linux collector",
      "kind": "avvio di un processo",
-     "what": "Shared::init and Gpu::collect probe and poll NVIDIA NVML and AMD ROCm SMI libraries"
+     "what": "Shared::init looks for the NVIDIA and AMD libraries for the vendors listed in shown_gpus"
+    },
+    {
+     "node": "Monitoring dashboard",
+     "kind": "orario",
+     "what": "A collection cycle needs GPU values"
     }
    ],
    "effects": [
@@ -1003,28 +1234,52 @@
    ],
    "arrows": [
     {
+     "from": "Monitoring dashboard",
+     "to": "Linux collector",
+     "data": "GPU collection when a GPU box or a GPU value of the CPU box is shown",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:526",
+     "has": "gpus = Gpu::collect(conf.no_update);"
+    },
+    {
      "from": "Linux collector",
      "to": "GPU vendor libraries",
-     "data": "dlopen/dlsym symbol binding and NVML/ROCm SMI metric queries",
+     "data": "runtime loading of libnvidia-ml.so and NVML queries",
      "kind": "chiama",
      "cite": "src/linux/btop_collect.cpp:1265",
      "has": "nvml_dl_handle = dlopen(l, RTLD_LAZY);"
     },
     {
+     "from": "Linux collector",
+     "to": "GPU vendor libraries",
+     "data": "runtime loading of librocm_smi64.so and ROCm SMI queries",
+     "kind": "chiama",
+     "cite": "src/linux/btop_collect.cpp:1578",
+     "has": "rsmi_dl_handle = dlopen(l, RTLD_LAZY);"
+    },
+    {
      "from": "GPU vendor libraries",
      "to": "Linux collector",
-     "data": "NVIDIA and AMD GPU utilization, VRAM, temperature, power, and PCIe telemetry",
+     "data": "NVIDIA utilization, VRAM, temperature, clock, power and PCIe values",
      "kind": "trasferisce",
      "cite": "src/linux/btop_collect.cpp:1421",
      "has": "result = nvmlDeviceGetUtilizationRates(devices[i], &utilization);"
+    },
+    {
+     "from": "GPU vendor libraries",
+     "to": "Linux collector",
+     "data": "AMD utilization, VRAM, temperature, clock, power and PCIe values",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:1732",
+     "has": "rsmi_dev_busy_percent_get(i, &utilization);"
     },
     {
      "from": "Linux collector",
      "to": "Monitoring dashboard",
      "data": "collected Gpu::gpu_info vector",
      "kind": "trasferisce",
-     "cite": "src/btop.cpp:526",
-     "has": "gpus = Gpu::collect(conf.no_update);"
+     "cite": "src/linux/btop_collect.cpp:2269",
+     "has": "return gpus;"
     },
     {
      "from": "Monitoring dashboard",
@@ -1037,7 +1292,648 @@
    ]
   },
   {
-   "name": "Interactive dashboard filtering and layout control",
+   "name": "Linux GPU telemetry from amdgpu sysfs and the Intel PMU",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Monitoring dashboard",
+    "Linux collector",
+    "Host operating system and hardware",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Linux collector",
+     "kind": "avvio di un processo",
+     "what": "Shared::init looks for amdgpu cards when ROCm SMI found no device, and for an Intel GPU"
+    },
+    {
+     "node": "Monitoring dashboard",
+     "kind": "orario",
+     "what": "A collection cycle needs GPU values"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "AMD or Intel GPU utilization, clock and power drawn without a vendor library; AMD adds VRAM and temperature"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Monitoring dashboard",
+     "to": "Linux collector",
+     "data": "GPU collection when a GPU box or a GPU value of the CPU box is shown",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:526",
+     "has": "gpus = Gpu::collect(conf.no_update);"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "Linux collector",
+     "data": "amdgpu sysfs files under /sys/class/drm; used only when ROCm SMI enumerated no device",
+     "kind": "legge",
+     "cite": "src/linux/btop_collect.cpp:2177",
+     "has": "gpu_busy_percent"
+    },
+    {
+     "from": "Linux collector",
+     "to": "Host operating system and hardware",
+     "data": "perf_event_open for the i915 engine, frequency and energy counters, through the igt library",
+     "kind": "chiama",
+     "cite": "src/linux/intel_gpu_top/igt_perf.c:164",
+     "has": "perf_event_open(&attr, -1, cpu++, group, 0);"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "Linux collector",
+     "data": "sampled Intel PMU counters",
+     "kind": "legge",
+     "cite": "src/linux/btop_collect.cpp:2002",
+     "has": "pmu_sample(engines);"
+    },
+    {
+     "from": "Linux collector",
+     "to": "Monitoring dashboard",
+     "data": "collected Gpu::gpu_info vector",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:2269",
+     "has": "return gpus;"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "rendered GPU panel ANSI output",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:577",
+     "has": "output += Gpu::draw(gpus_ref[gpu_panels[i]]"
+    }
+   ]
+  },
+  {
+   "name": "Apple Silicon GPU telemetry on macOS",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Monitoring dashboard",
+    "macOS collector",
+    "Host operating system and hardware",
+    "Diagnostic logger",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "macOS collector",
+     "kind": "avvio di un processo",
+     "what": "Shared::init sets up the integrated GPU when shown_gpus holds apple, in builds with GPU support (arm64)"
+    },
+    {
+     "node": "Monitoring dashboard",
+     "kind": "orario",
+     "what": "A collection cycle needs GPU values"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "GPU utilization, clock, power, temperature and the unified memory in use are drawn; without IOReport channels no GPU is shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "macOS collector",
+     "to": "Host operating system and hardware",
+     "data": "IOReport subscription to the GPU Stats and Energy Model channels",
+     "kind": "chiama",
+     "cite": "src/osx/btop_collect.cpp:313",
+     "has": "IOReportCreateSubscription(nullptr, ior_chan"
+    },
+    {
+     "from": "macOS collector",
+     "to": "Diagnostic logger",
+     "data": "warning when the subscription is refused; the GPU is then left out",
+     "kind": "chiama",
+     "cite": "src/osx/btop_collect.cpp:315",
+     "has": "Failed to create IOReport subscription"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "macOS collector",
+     "data": "GPU collection when a GPU box or a GPU value of the CPU box is shown",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:526",
+     "has": "gpus = Gpu::collect(conf.no_update);"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "macOS collector",
+     "data": "IOReport sample; the difference from the previous one gives utilization, clock and power",
+     "kind": "legge",
+     "cite": "src/osx/btop_collect.cpp:444",
+     "has": "IOReportCreateSamples(ior_sub, ior_chan, nullptr)"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "macOS collector",
+     "data": "GPU temperature from the HID sensors",
+     "kind": "legge",
+     "cite": "src/osx/btop_collect.cpp:555",
+     "has": "get_gpu_temp_iohid()"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "macOS collector",
+     "data": "unified memory in use from the Mach VM statistics",
+     "kind": "legge",
+     "cite": "src/osx/btop_collect.cpp:568",
+     "has": "host_statistics64(mach_port, HOST_VM_INFO64"
+    },
+    {
+     "from": "macOS collector",
+     "to": "Monitoring dashboard",
+     "data": "collected Gpu::gpu_info vector",
+     "kind": "trasferisce",
+     "cite": "src/osx/btop_collect.cpp:638",
+     "has": "return gpus;"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "rendered GPU panel ANSI output",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:577",
+     "has": "output += Gpu::draw(gpus_ref[gpu_panels[i]]"
+    }
+   ]
+  },
+  {
+   "name": "Show or hide boxes and apply layout presets",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Configuration and theme engine",
+    "Process control dialogs"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User presses 0 to 9 for a box, or p and P for the next and previous preset"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Dashboard redrawn with the chosen boxes, or a box that says the terminal is too small"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "box number or preset key",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "parsed key name",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "box to show or hide",
+     "kind": "chiama",
+     "cite": "src/btop_input.cpp:252",
+     "has": "Config::toggle_box(boxes.at(intKey))"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "preset with its boxes, positions and graph symbols",
+     "kind": "chiama",
+     "cite": "src/btop_input.cpp:276",
+     "has": "Config::apply_preset("
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "Monitoring dashboard",
+     "data": "updated shown_boxes for the size calculation",
+     "kind": "trasferisce",
+     "cite": "src/btop_draw.cpp:2251",
+     "has": "Config::getS(\"shown_boxes\")"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Process control dialogs",
+     "data": "size error when the boxes do not fit the terminal",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:253",
+     "has": "Menu::show(Menu::Menus::SizeError);"
+    },
+    {
+     "from": "Process control dialogs",
+     "to": "Terminal",
+     "data": "terminal size error box",
+     "kind": "scrive",
+     "cite": "src/btop_menu.cpp:1139",
+     "has": "Global::overlay = messageBox();"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "redrawn dashboard",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:721",
+     "has": "cout << (term_sync ? Term::sync_start : \"\")"
+    }
+   ]
+  },
+  {
+   "name": "Filter, sort and group the process list",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Configuration and theme engine",
+    "System telemetry collectors"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User types a filter (f or /), changes the sort column with left or right, reverses it with r, switches the tree with e, opens or closes its branches (+, -, space, C, E) or pauses the list with u"
+    },
+    {
+     "node": "User",
+     "kind": "comando",
+     "what": "User starts btop with --filter"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Process box shows the filtered, sorted or nested processes"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "filter text, sort, reverse and tree keys",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "parsed key name",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "new proc_filter, proc_sorting, proc_reversed or proc_tree value",
+     "kind": "chiama",
+     "cite": "src/btop_input.cpp:320",
+     "has": "Config::set(\"proc_filter\", Proc::filter.text);"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "System telemetry collectors",
+     "data": "process update, without a new collection when only the filter or the order changes",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:535",
+     "has": "Runner::run(\"proc\", no_update, redraw);"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "System telemetry collectors",
+     "data": "current filter, sort column, direction and tree mode",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:3226",
+     "has": "Config::getS(\"proc_filter\")"
+    },
+    {
+     "from": "System telemetry collectors",
+     "to": "System telemetry collectors",
+     "data": "processes matched against the filter, sorted and nested",
+     "kind": "trasforma",
+     "cite": "src/linux/btop_collect.cpp:3549",
+     "has": "proc_sorter(current_procs, sorting, reverse, tree);"
+    },
+    {
+     "from": "System telemetry collectors",
+     "to": "Monitoring dashboard",
+     "data": "ordered process list",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:3640",
+     "has": "return current_procs;"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "redrawn process box",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:721",
+     "has": "cout << (term_sync ? Term::sync_start : \"\")"
+    }
+   ]
+  },
+  {
+   "name": "Inspect and follow one process",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Configuration and theme engine",
+    "System telemetry collectors",
+    "Host operating system and hardware"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User selects a process and presses Enter for its details, or F to follow it"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Detail box of the process with its CPU and memory graphs, and the selection kept on the followed process"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "selection, Enter or F",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "parsed key name or mouse click on a row",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "detailed_pid of the selected process",
+     "kind": "chiama",
+     "cite": "src/btop_input.cpp:466",
+     "has": "Config::set(\"detailed_pid\", Config::getI(\"selected_pid\"));"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "followed_pid of the process to follow",
+     "kind": "chiama",
+     "cite": "src/btop_input.cpp:362",
+     "has": "Config::set(\"followed_pid\", Config::getI(\"selected_pid\"));"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "System telemetry collectors",
+     "data": "process to collect details for",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:3232",
+     "has": "Config::getI(\"detailed_pid\")"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "System telemetry collectors",
+     "data": "state, memory and parent of the process from /proc/<pid> on Linux",
+     "kind": "legge",
+     "cite": "src/linux/btop_collect.cpp:3125",
+     "has": "Shared::procPath / std::to_string(pid);"
+    },
+    {
+     "from": "System telemetry collectors",
+     "to": "Monitoring dashboard",
+     "data": "process list with the details, or the state Dead when the process has ended",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:3522",
+     "has": "detailed.status = \"Dead\";"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "redrawn process box with the detail panel",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:721",
+     "has": "cout << (term_sync ? Term::sync_start : \"\")"
+    }
+   ]
+  },
+  {
+   "name": "Switch the network interface and reset its counters",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Configuration and theme engine",
+    "System telemetry collectors"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User presses b or n for the interface, z for the totals, a or y for the graph scale"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Network box shows the chosen interface, scale and totals"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "network box key",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "parsed key name",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Monitoring dashboard",
+     "data": "selected interface moved to the previous or next one",
+     "kind": "trasforma",
+     "cite": "src/btop_input.cpp:611",
+     "has": "Net::selected_iface = Net::interfaces.at(c_index);"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "automatic or synchronized graph scale",
+     "kind": "chiama",
+     "cite": "src/btop_input.cpp:620",
+     "has": "Config::flip(\"net_auto\");"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "System telemetry collectors",
+     "data": "network update with the new interface, scale or counter offset",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:639",
+     "has": "Runner::run(\"net\", no_update, redraw);"
+    },
+    {
+     "from": "System telemetry collectors",
+     "to": "Monitoring dashboard",
+     "data": "bandwidth and totals of the selected interface",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:3097",
+     "has": "return net.at(selected_iface);"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "redrawn network box",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:721",
+     "has": "cout << (term_sync ? Term::sync_start : \"\")"
+    }
+   ]
+  },
+  {
+   "name": "Switch the disk list and the disk I/O view",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Configuration and theme engine",
+    "System telemetry collectors"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User presses d to show or hide the disks, or i for the I/O graphs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Memory box shows or hides the disks, or draws their read and write activity"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "d or i",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "parsed key name",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "show_disks or io_mode switched",
+     "kind": "chiama",
+     "cite": "src/btop_input.cpp:583",
+     "has": "Config::flip(\"show_disks\");"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "System telemetry collectors",
+     "data": "memory and disk update",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:590",
+     "has": "Runner::run(\"mem\", no_update, redraw);"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "System telemetry collectors",
+     "data": "whether the disks are collected",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:2337",
+     "has": "Config::getB(\"show_disks\")"
+    },
+    {
+     "from": "System telemetry collectors",
+     "to": "Monitoring dashboard",
+     "data": "memory values and disk list",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:2759",
+     "has": "return mem;"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "redrawn memory and disk box",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:721",
+     "has": "cout << (term_sync ? Term::sync_start : \"\")"
+    }
+   ]
+  },
+  {
+   "name": "Change the refresh interval",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -1052,20 +1948,20 @@
     {
      "node": "User",
      "kind": "controllo dell'interfaccia",
-     "what": "User presses dashboard keys (1-9, 0, p, f, /, e, u, F, i, d, b, n, z, +, -) or clicks/scrolls with mouse"
+     "what": "User presses + or - while the CPU box is shown"
     }
    ],
    "effects": [
     {
-     "node": "Terminal",
-     "what": "Updated box layout, preset, sort order, process tree/filter, or network/disk view redrawn"
+     "node": "Monitoring dashboard",
+     "what": "The next collections start at the new interval"
     }
    ],
    "arrows": [
     {
      "from": "User",
      "to": "Terminal",
-     "data": "keyboard keystrokes and SGR mouse clicks or scroll wheel events",
+     "data": "+ or -",
      "kind": "attiva",
      "cite": "src/btop_input.cpp:113",
      "has": "read(STDIN_FILENO, buf, sizeof(buf))"
@@ -1073,7 +1969,7 @@
     {
      "from": "Terminal",
      "to": "Monitoring dashboard",
-     "data": "parsed key name or mouse hit-tested action",
+     "data": "parsed key name",
      "kind": "trasferisce",
      "cite": "src/btop.cpp:1174",
      "has": "else Input::process(Input::get());"
@@ -1081,31 +1977,31 @@
     {
      "from": "Monitoring dashboard",
      "to": "Configuration and theme engine",
-     "data": "runtime toggle of shown_boxes, presets, proc_filter, proc_sorting, io_mode, or update_ms",
+     "data": "update_ms raised or lowered by 100 ms, or by 1000 ms while the key repeats",
      "kind": "chiama",
-     "cite": "src/btop_input.cpp:252",
-     "has": "Config::toggle_box(boxes.at(intKey))"
+     "cite": "src/btop_input.cpp:553",
+     "has": "Config::set(\"update_ms\", Config::getI(\"update_ms\") + add);"
     },
     {
      "from": "Configuration and theme engine",
      "to": "Monitoring dashboard",
-     "data": "updated active box list, presets, filter, and sort state for layout calculation",
+     "data": "new interval read by the main loop",
      "kind": "trasferisce",
-     "cite": "src/btop_input.cpp:257",
-     "has": "Draw::calcSizes();"
+     "cite": "src/btop.cpp:1163",
+     "has": "update_ms = Config::getI(\"update_ms\");"
     },
     {
      "from": "Monitoring dashboard",
      "to": "Terminal",
-     "data": "recalculated geometry and redrawn dashboard frame",
+     "data": "interval shown in the CPU box",
      "kind": "scrive",
-     "cite": "src/btop_input.cpp:259",
-     "has": "Runner::run(\"all\", false, true);"
+     "cite": "src/btop_draw.cpp:632",
+     "has": "Config::getI(\"update_ms\")"
     }
    ]
   },
   {
-   "name": "Process signaling and priority adjustment",
+   "name": "Send a signal to a process",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -1121,64 +2017,276 @@
     {
      "node": "User",
      "kind": "controllo dell'interfaccia",
-     "what": "User selects a process and presses t (SIGTERM), k (SIGKILL), s (choose signal), or N (renice)"
+     "what": "User selects a process and presses t (SIGTERM), k (SIGKILL) or s (choose the signal)"
     }
    ],
    "effects": [
     {
      "node": "Host operating system and hardware",
-     "what": "Target PID receives the chosen POSIX signal via kill() or new scheduling priority via setpriority()"
+     "what": "The process receives the confirmed signal through kill()"
     },
     {
      "node": "Terminal",
-     "what": "Confirmation dialog, signal picker, renice prompt, or errno error box displayed"
+     "what": "Confirmation or signal picker, then an error box when kill() fails"
     }
    ],
    "arrows": [
     {
      "from": "User",
      "to": "Terminal",
-     "data": "process signal or renice shortcut and confirmation keystrokes",
+     "data": "signal key, then the choice or confirmation",
      "kind": "attiva",
-     "cite": "src/btop_input.cpp:504",
-     "has": "else if (is_in(key, \"t\", kill_key)"
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
     },
     {
      "from": "Terminal",
      "to": "Monitoring dashboard",
-     "data": "dispatched process action key",
+     "data": "signal key",
      "kind": "trasferisce",
-     "cite": "src/btop.cpp:1173",
-     "has": "if (Menu::active) Menu::process(Input::get());"
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
     },
     {
      "from": "Monitoring dashboard",
      "to": "Process control dialogs",
-     "data": "target PID and requested dialog (SignalSend, SignalChoose, or Renice)",
+     "data": "confirmation for SIGTERM or SIGKILL",
      "kind": "attiva",
      "cite": "src/btop_input.cpp:507",
      "has": "Menu::show(Menu::Menus::SignalSend"
     },
     {
+     "from": "Monitoring dashboard",
+     "to": "Process control dialogs",
+     "data": "signal picker",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:513",
+     "has": "Menu::show(Menu::Menus::SignalChoose);"
+    },
+    {
+     "from": "Process control dialogs",
+     "to": "Terminal",
+     "data": "process, signal and Yes/No buttons, or the signal grid",
+     "kind": "scrive",
+     "cite": "src/btop_menu.cpp:1171",
+     "has": "Global::overlay = messageBox();"
+    },
+    {
+     "from": "Terminal",
+     "to": "Process control dialogs",
+     "data": "confirmation or signal number",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1173",
+     "has": "if (Menu::active) Menu::process(Input::get());"
+    },
+    {
      "from": "Process control dialogs",
      "to": "Host operating system and hardware",
-     "data": "POSIX kill(pid, signal) or setpriority(PRIO_PROCESS, pid, nice)",
+     "data": "kill(pid, signal) after the confirmation",
      "kind": "chiama",
      "cite": "src/btop_menu.cpp:1176",
      "has": "if (kill(s_pid.value(), signalToSend) != 0)"
     },
     {
      "from": "Process control dialogs",
+     "to": "Host operating system and hardware",
+     "data": "kill(pid, signal) from the picker",
+     "kind": "chiama",
+     "cite": "src/btop_menu.cpp:1052",
+     "has": "kill(s_pid.value(), selected_signal) != 0"
+    },
+    {
+     "from": "Process control dialogs",
      "to": "Terminal",
-     "data": "signal confirmation, signal grid, renice input, or failure overlay",
+     "data": "failure box: unsupported signal, missing permission or process not found",
      "kind": "scrive",
-     "cite": "src/btop_menu.cpp:1171",
+     "cite": "src/btop_menu.cpp:1219",
      "has": "Global::overlay = messageBox();"
     }
    ]
   },
   {
-   "name": "Menu navigation and interactive option persistence",
+   "name": "Change the nice value of a process",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Process control dialogs",
+    "Host operating system and hardware"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User selects a process and presses N"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host operating system and hardware",
+     "what": "The process gets the chosen nice value through setpriority(); a refusal is not shown to the user"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "N, then the nice value and Enter",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "renice key",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Process control dialogs",
+     "data": "renice dialog",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:519",
+     "has": "Menu::show(Menu::Menus::Renice);"
+    },
+    {
+     "from": "Process control dialogs",
+     "to": "Terminal",
+     "data": "process name and nice value being edited",
+     "kind": "scrive",
+     "cite": "src/btop_menu.cpp:1887",
+     "has": "Enter nice value: "
+    },
+    {
+     "from": "Terminal",
+     "to": "Process control dialogs",
+     "data": "typed value and confirmation",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1173",
+     "has": "if (Menu::active) Menu::process(Input::get());"
+    },
+    {
+     "from": "Process control dialogs",
+     "to": "Monitoring dashboard",
+     "data": "set_priority call with the PID and the value",
+     "kind": "chiama",
+     "cite": "src/btop_menu.cpp:1846",
+     "has": "Proc::set_priority(s_pid.value(), selected_nice)"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Host operating system and hardware",
+     "data": "setpriority(PRIO_PROCESS, pid, nice)",
+     "kind": "chiama",
+     "cite": "src/btop_shared.cpp:98",
+     "has": "setpriority(PRIO_PROCESS, pid, priority)"
+    }
+   ]
+  },
+  {
+   "name": "Open the main menu and read the help",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Main menu",
+    "Help menu",
+    "Options menu"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User presses Esc or m for the main menu, or F1, ? or h for the help"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Main menu, or the paged list of keys, drawn over the dashboard"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "menu key",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "menu key",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Main menu",
+     "data": "main menu opened",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:228",
+     "has": "Menu::show(Menu::Menus::Main);"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Help menu",
+     "data": "help opened directly",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:232",
+     "has": "Menu::show(Menu::Menus::Help);"
+    },
+    {
+     "from": "Main menu",
+     "to": "Options menu",
+     "data": "Options chosen",
+     "kind": "attiva",
+     "cite": "src/btop_menu.cpp:1273",
+     "has": "currentMenu = Menus::Options;"
+    },
+    {
+     "from": "Main menu",
+     "to": "Help menu",
+     "data": "Help chosen",
+     "kind": "attiva",
+     "cite": "src/btop_menu.cpp:1277",
+     "has": "currentMenu = Menus::Help;"
+    },
+    {
+     "from": "Main menu",
+     "to": "Monitoring dashboard",
+     "data": "Quit chosen",
+     "kind": "chiama",
+     "cite": "src/btop_menu.cpp:1280",
+     "has": "clean_quit(0);"
+    },
+    {
+     "from": "Help menu",
+     "to": "Terminal",
+     "data": "keys and their descriptions",
+     "kind": "scrive",
+     "cite": "src/btop_menu.cpp:1798",
+     "has": "cjust(\"Key:\", 20)"
+    }
+   ]
+  },
+  {
+   "name": "Change a setting in the Options menu",
    "area": "dati dell'utente",
    "types": [
     "funzionale",
@@ -1188,9 +2296,7 @@
     "User",
     "Terminal",
     "Monitoring dashboard",
-    "Main menu",
     "Options menu",
-    "Help menu",
     "Configuration and theme engine",
     "Theme files",
     "Configuration file",
@@ -1201,92 +2307,100 @@
     {
      "node": "User",
      "kind": "controllo dell'interfaccia",
-     "what": "User opens Main menu (Esc/m), Options menu (F2/o), or Help menu (F1/?/h)"
+     "what": "User presses F2 or o, or opens Options from the main menu"
     }
    ],
    "effects": [
     {
+     "node": "Terminal",
+     "what": "The new value or theme applies at once; an invalid value shows a warning"
+    },
+    {
      "node": "Configuration file",
-     "what": "Updated preferences saved to btop.conf immediately on save_config_on_exit toggle or on exit"
+     "what": "btop.conf is written at once only when save_config_on_exit is switched off; the other changes wait for the exit"
     },
     {
      "node": "Diagnostic log file",
-     "what": "Records log_level change notice in btop.log"
-    },
-    {
-     "node": "Terminal",
-     "what": "Active menu overlay and newly selected theme rendered"
+     "what": "A line records a new log level"
     }
    ],
    "arrows": [
     {
      "from": "User",
      "to": "Terminal",
-     "data": "menu open, category navigation, option edits, and selection keys",
+     "data": "category, option and value keys",
      "kind": "attiva",
-     "cite": "src/btop_input.cpp:227",
-     "has": "else if (is_in(key, \"escape\", \"m\"))"
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
     },
     {
      "from": "Terminal",
      "to": "Monitoring dashboard",
-     "data": "menu shortcut event",
+     "data": "options key",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Options menu",
+     "data": "options opened directly",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:236",
+     "has": "Menu::show(Menu::Menus::Options);"
+    },
+    {
+     "from": "Terminal",
+     "to": "Options menu",
+     "data": "keys while the menu is open",
      "kind": "trasferisce",
      "cite": "src/btop.cpp:1173",
      "has": "if (Menu::active) Menu::process(Input::get());"
     },
     {
-     "from": "Monitoring dashboard",
-     "to": "Main menu",
-     "data": "Main menu activation",
-     "kind": "attiva",
-     "cite": "src/btop_input.cpp:228",
-     "has": "Menu::show(Menu::Menus::Main);"
-    },
-    {
-     "from": "Main menu",
-     "to": "Options menu",
-     "data": "switch to Options menu",
-     "kind": "attiva",
-     "cite": "src/btop_menu.cpp:1273",
-     "has": "currentMenu = Menus::Options;"
-    },
-    {
-     "from": "Main menu",
-     "to": "Help menu",
-     "data": "switch to Help menu",
-     "kind": "attiva",
-     "cite": "src/btop_menu.cpp:1277",
-     "has": "currentMenu = Menus::Help;"
-    },
-    {
      "from": "Options menu",
      "to": "Configuration and theme engine",
-     "data": "validated option changes, theme switch, and manual save trigger",
+     "data": "validated option value",
      "kind": "chiama",
      "cite": "src/btop_menu.cpp:1402",
      "has": "Config::set(option, editor.text);"
     },
     {
-     "from": "Theme files",
+     "from": "Options menu",
      "to": "Configuration and theme engine",
-     "data": "reloaded .theme color values",
-     "kind": "legge",
+     "data": "palette rebuilt after a theme or colour option",
+     "kind": "chiama",
      "cite": "src/btop_menu.cpp:1735",
      "has": "Theme::setTheme();"
     },
     {
-     "from": "Configuration and theme engine",
-     "to": "Configuration file",
-     "data": "serialized btop.conf key-value settings",
-     "kind": "scrive",
+     "from": "Theme files",
+     "to": "Configuration and theme engine",
+     "data": "colours of the chosen .theme file",
+     "kind": "legge",
+     "cite": "src/btop_theme.cpp:394",
+     "has": "std::ifstream themefile(filepath);"
+    },
+    {
+     "from": "Options menu",
+     "to": "Configuration and theme engine",
+     "data": "write requested when save_config_on_exit is switched off",
+     "kind": "chiama",
      "cite": "src/btop_menu.cpp:1538",
      "has": "Config::write();"
     },
     {
+     "from": "Configuration and theme engine",
+     "to": "Configuration file",
+     "data": "all settings with their descriptions",
+     "kind": "scrive",
+     "cite": "src/btop_config.cpp:847",
+     "has": "cwrite << current_config();"
+    },
+    {
      "from": "Options menu",
      "to": "Diagnostic logger",
-     "data": "updated runtime log_level threshold",
+     "data": "new log level and its notice",
      "kind": "chiama",
      "cite": "src/btop_menu.cpp:1584",
      "has": "Logger::set_log_level(optList.at(i));"
@@ -1294,26 +2408,18 @@
     {
      "from": "Diagnostic logger",
      "to": "Diagnostic log file",
-     "data": "INFO record of updated log level",
+     "data": "INFO line with the new level",
      "kind": "scrive",
-     "cite": "src/btop_menu.cpp:1585",
-     "has": "Logger::info(\"Logger set to {}\", optList.at(i));"
+     "cite": "src/btop_log.cpp:154",
+     "has": "file << buffer;"
     },
     {
      "from": "Options menu",
      "to": "Terminal",
-     "data": "rendered categorized options overlay and warnings",
+     "data": "options overlay and warnings",
      "kind": "scrive",
-     "cite": "src/btop_menu.cpp:1962",
-     "has": "Runner::run(\"overlay\");"
-    },
-    {
-     "from": "Help menu",
-     "to": "Terminal",
-     "data": "rendered paginated keybindings help overlay",
-     "kind": "scrive",
-     "cite": "src/btop_menu.cpp:1798",
-     "has": "cjust(\"Key:\", 20)"
+     "cite": "src/btop_menu.cpp:1728",
+     "has": "out += messageBox();"
     }
    ]
   },
@@ -1328,68 +2434,98 @@
     "User",
     "Terminal",
     "Monitoring dashboard",
+    "Host operating system and hardware",
+    "Configuration and theme engine",
     "Configuration file",
-    "Theme files",
-    "Configuration and theme engine"
+    "Theme files"
    ],
    "entries": [
     {
      "node": "User",
      "kind": "controllo dell'interfaccia",
-     "what": "User presses Ctrl+R or sends SIGUSR2 to reload btop.conf and themes without restarting"
+     "what": "User presses Ctrl+R"
+    },
+    {
+     "node": "Host operating system and hardware",
+     "kind": "evento del sistema operativo",
+     "what": "Another process sends SIGUSR2 to btop"
     }
    ],
    "effects": [
     {
      "node": "Terminal",
-     "what": "Dashboard redrawn with reloaded configuration and theme palette"
+     "what": "Dashboard redrawn with the reloaded configuration and theme"
     }
    ],
    "arrows": [
     {
      "from": "User",
      "to": "Terminal",
-     "data": "Ctrl+R keystroke or external SIGUSR2 signal",
+     "data": "Ctrl+R",
      "kind": "attiva",
-     "cite": "src/btop_input.cpp:285",
-     "has": "else if (is_in(key, \"ctrl_r\"))"
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
     },
     {
      "from": "Terminal",
      "to": "Monitoring dashboard",
-     "data": "SIGUSR2 sets Global::reload_conf flag",
+     "data": "ctrl_r key",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Host operating system and hardware",
+     "data": "SIGUSR2 sent to its own process",
+     "kind": "chiama",
+     "cite": "src/btop_input.cpp:286",
+     "has": "kill(getpid(), SIGUSR2);"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "Monitoring dashboard",
+     "data": "SIGUSR2, which sets the reload flag",
      "kind": "attiva",
      "cite": "src/btop.cpp:318",
      "has": "Global::reload_conf = true;"
     },
     {
-     "from": "Configuration file",
+     "from": "Monitoring dashboard",
      "to": "Configuration and theme engine",
-     "data": "updated btop.conf contents from disk",
-     "kind": "legge",
+     "data": "configuration and theme reload",
+     "kind": "chiama",
      "cite": "src/btop.cpp:1126",
      "has": "init_config(cli.low_color, cli.filter);"
     },
     {
-     "from": "Theme files",
+     "from": "Configuration file",
      "to": "Configuration and theme engine",
-     "data": "re-scanned and reloaded .theme files",
+     "data": "btop.conf read again from disk",
      "kind": "legge",
-     "cite": "src/btop.cpp:1127",
-     "has": "Theme::updateThemes();"
+     "cite": "src/btop_config.cpp:780",
+     "has": "std::ifstream cread(conf_file);"
     },
     {
-     "from": "Monitoring dashboard",
+     "from": "Theme files",
      "to": "Configuration and theme engine",
-     "data": "unlock and re-initialize config and theme caches",
-     "kind": "chiama",
-     "cite": "src/btop.cpp:1128",
-     "has": "Theme::setTheme();"
+     "data": "list of .theme files scanned again",
+     "kind": "legge",
+     "cite": "src/btop_theme.cpp:437",
+     "has": "fs::directory_iterator(path)"
+    },
+    {
+     "from": "Theme files",
+     "to": "Configuration and theme engine",
+     "data": "colours of the selected theme",
+     "kind": "legge",
+     "cite": "src/btop_theme.cpp:394",
+     "has": "std::ifstream themefile(filepath);"
     },
     {
      "from": "Configuration and theme engine",
      "to": "Monitoring dashboard",
-     "data": "refreshed settings and regenerated ANSI theme palette",
+     "data": "refreshed settings and palette",
      "kind": "trasferisce",
      "cite": "src/btop_theme.cpp:468",
      "has": "Term::fg = colors.at(\"main_fg\");"
@@ -1397,7 +2533,7 @@
     {
      "from": "Monitoring dashboard",
      "to": "Terminal",
-     "data": "forced full resize and redraw output",
+     "data": "full redraw",
      "kind": "scrive",
      "cite": "src/btop.cpp:1142",
      "has": "else Runner::run(\"all\", true, true);"
@@ -1405,7 +2541,66 @@
    ]
   },
   {
-   "name": "Terminal resize, suspend, clean shutdown, and log rotation",
+   "name": "Fit the dashboard to a resized terminal",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal",
+    "Monitoring dashboard"
+   ],
+   "entries": [
+    {
+     "node": "Terminal",
+     "kind": "evento del sistema operativo",
+     "what": "The terminal changes size and the system delivers SIGWINCH"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Dashboard redrawn for the new size, or a message with the size that is needed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "SIGWINCH, which sets the resize flag",
+     "kind": "attiva",
+     "cite": "src/btop.cpp:311",
+     "has": "Global::resized = true;"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "new width and height from the terminal",
+     "kind": "trasferisce",
+     "cite": "src/btop_tools.cpp:96",
+     "has": "ioctl(STDOUT_FILENO, TIOCGWINSZ, &wsize)"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "message with the current and the needed size while the terminal is too small",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:163",
+     "has": "Terminal size too small:"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "boxes recalculated and redrawn",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:1142",
+     "has": "else Runner::run(\"all\", true, true);"
+    }
+   ]
+  },
+  {
+   "name": "Suspend btop and resume it",
    "area": "esercizio",
    "types": [
     "operativo",
@@ -1414,50 +2609,136 @@
    "nodes": [
     "Terminal",
     "Monitoring dashboard",
-    "Configuration and theme engine",
-    "Configuration file",
-    "GPU vendor libraries",
-    "Diagnostic logger",
-    "Diagnostic log file"
+    "Host operating system and hardware"
    ],
    "entries": [
     {
      "node": "Terminal",
      "kind": "evento del sistema operativo",
-     "what": "OS delivers SIGWINCH, SIGTSTP, SIGCONT, SIGINT, or crash signal, or user quits with q"
+     "what": "User presses Ctrl+Z (SIGTSTP); the shell later continues the job (SIGCONT)"
     }
    ],
    "effects": [
     {
      "node": "Terminal",
-     "what": "Resized layout or restored normal screen, cursor, and original termios settings"
-    },
-    {
-     "node": "Configuration file",
-     "what": "Pending setting changes flushed to btop.conf on clean exit"
-    },
-    {
-     "node": "GPU vendor libraries",
-     "what": "NVML and ROCm SMI handles shut down cleanly on exit"
-    },
-    {
-     "node": "Diagnostic log file",
-     "what": "Rotated (>1 MiB -> .1) and appended runtime/exit log entries"
+     "what": "Normal screen while btop is stopped, then the dashboard again"
     }
    ],
    "arrows": [
     {
      "from": "Terminal",
      "to": "Monitoring dashboard",
-     "data": "POSIX SIGWINCH, SIGTSTP, SIGCONT, SIGINT, or crash signal",
+     "data": "SIGTSTP",
      "kind": "attiva",
-     "cite": "src/btop.cpp:290",
-     "has": "static void _signal_handler(const int sig)"
+     "cite": "src/btop.cpp:299",
+     "has": "Global::should_sleep = true;"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "restored screen, cursor and terminal settings",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:266",
+     "has": "Term::restore();"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Host operating system and hardware",
+     "data": "SIGSTOP raised on its own process",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:267",
+     "has": "std::raise(SIGSTOP);"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "Monitoring dashboard",
+     "data": "SIGCONT",
+     "kind": "attiva",
+     "cite": "src/btop.cpp:308",
+     "has": "_resume();"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "raw mode and alternate screen set again, then a forced resize",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:272",
+     "has": "Term::init();"
+    }
+   ]
+  },
+  {
+   "name": "Quit, save the configuration and restore the terminal",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "GPU vendor libraries",
+    "Configuration and theme engine",
+    "Configuration file",
+    "Diagnostic logger",
+    "Diagnostic log file"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User presses q or chooses Quit in the main menu"
+    },
+    {
+     "node": "Terminal",
+     "kind": "evento del sistema operativo",
+     "what": "Ctrl+C delivers SIGINT"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration file",
+     "what": "btop.conf written when save_config_on_exit is on and a value changed or the file was new or outdated"
+    },
+    {
+     "node": "Terminal",
+     "what": "Normal screen, cursor and terminal settings restored"
+    },
+    {
+     "node": "Diagnostic log file",
+     "what": "Running time appended"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "q",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "q key",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "SIGINT, which sets the quit flag",
+     "kind": "attiva",
+     "cite": "src/btop.cpp:293",
+     "has": "Global::should_quit = true;"
     },
     {
      "from": "Monitoring dashboard",
      "to": "GPU vendor libraries",
-     "data": "NVML and ROCm SMI shutdown calls on exit",
+     "data": "NVML shutdown, then ROCm SMI shutdown, in builds with GPU support on Linux",
      "kind": "chiama",
      "cite": "src/btop.cpp:229",
      "has": "Gpu::Nvml::shutdown();"
@@ -1465,7 +2746,7 @@
     {
      "from": "Monitoring dashboard",
      "to": "Configuration and theme engine",
-     "data": "save_config_on_exit flush request",
+     "data": "save request when save_config_on_exit is on",
      "kind": "chiama",
      "cite": "src/btop.cpp:239",
      "has": "Config::write();"
@@ -1473,15 +2754,23 @@
     {
      "from": "Configuration and theme engine",
      "to": "Configuration file",
-     "data": "updated btop.conf written under dropped privileges",
+     "data": "all settings, written without the SUID privileges",
      "kind": "scrive",
      "cite": "src/btop_config.cpp:847",
      "has": "cwrite << current_config();"
     },
     {
      "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "normal screen, cursor and original termios settings",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:244",
+     "has": "Term::restore();"
+    },
+    {
+     "from": "Monitoring dashboard",
      "to": "Diagnostic logger",
-     "data": "runtime summary and error/warning diagnostic messages",
+     "data": "running time",
      "kind": "chiama",
      "cite": "src/btop.cpp:252",
      "has": "Logger::info(\"Quitting! Runtime: {}\""
@@ -1489,18 +2778,191 @@
     {
      "from": "Diagnostic logger",
      "to": "Diagnostic log file",
-     "data": "size-checked rotation (.1) and appended UTC log entries",
+     "data": "INFO line",
+     "kind": "scrive",
+     "cite": "src/btop_log.cpp:154",
+     "has": "file << buffer;"
+    }
+   ]
+  },
+  {
+   "name": "Restore the terminal after a crash signal",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Host operating system and hardware",
+    "Monitoring dashboard",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Host operating system and hardware",
+     "kind": "evento del sistema operativo",
+     "what": "The system delivers SIGSEGV, SIGABRT, SIGTRAP, SIGBUS or SIGILL"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Usable terminal after the crash"
+    },
+    {
+     "node": "Host operating system and hardware",
+     "what": "Default handling of the signal, for instance a core dump"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Host operating system and hardware",
+     "to": "Monitoring dashboard",
+     "data": "crash signal",
+     "kind": "attiva",
+     "cite": "src/btop.cpp:280",
+     "has": "static void _crash_handler(const int sig)"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "normal screen and original termios settings",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:283",
+     "has": "Term::restore();"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Host operating system and hardware",
+     "data": "same signal raised again with the default action",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:287",
+     "has": "std::raise(sig);"
+    }
+   ]
+  },
+  {
+   "name": "Raise the SUID privileges only while collecting",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Monitoring dashboard",
+    "Linux collector",
+    "Host operating system and hardware"
+   ],
+   "entries": [
+    {
+     "node": "Monitoring dashboard",
+     "kind": "avvio di un processo",
+     "what": "btop starts from a program with the SUID bit, so its real and effective users differ"
+    },
+    {
+     "node": "Monitoring dashboard",
+     "kind": "orario",
+     "what": "Each cycle of the runner thread"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host operating system and hardware",
+     "what": "The process runs as the real user, and as the owner of the program only during a cycle of collection and drawing; when the first drop fails btop quits with an error"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Monitoring dashboard",
+     "to": "Host operating system and hardware",
+     "data": "effective user set to the real one at startup",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:837",
+     "has": "seteuid(Global::real_uid) != 0"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Host operating system and hardware",
+     "data": "effective user set to the owner of the program at the start of a cycle",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:377",
+     "has": "seteuid(Global::set_uid)"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Linux collector",
+     "data": "CPU collection with the raised privileges",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:538",
+     "has": "Cpu::collect(conf.no_update)"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "Linux collector",
+     "data": "RAPL energy counter for the CPU wattage, which README.md:385 says needs these privileges",
+     "kind": "legge",
+     "cite": "src/linux/btop_collect.cpp:1036",
+     "has": "std::ifstream file(rapl_power_usage_path);"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Host operating system and hardware",
+     "data": "effective user set back to the real one at the end of the cycle",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:381",
+     "has": "seteuid(Global::real_uid)"
+    }
+   ]
+  },
+  {
+   "name": "Append to the diagnostic log and rotate it",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Monitoring dashboard",
+    "Diagnostic logger",
+    "Diagnostic log file"
+   ],
+   "entries": [
+    {
+     "node": "Monitoring dashboard",
+     "kind": "cambio di un dato",
+     "what": "A message at or above the configured log level is logged, for example an invalid value found in btop.conf"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Diagnostic log file",
+     "what": "UTC line appended; above 1 MiB the file first becomes btop.log.1 and replaces the previous one"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Monitoring dashboard",
+     "to": "Diagnostic logger",
+     "data": "message and its level",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:349",
+     "has": "Logger::warning(\"{}\", err_str);"
+    },
+    {
+     "from": "Diagnostic logger",
+     "to": "Diagnostic log file",
+     "data": "rename of a file above 1 MiB to btop.log.1",
      "kind": "scrive",
      "cite": "src/btop_log.cpp:57",
      "has": "fs::rename(path, old_path, errc);"
     },
     {
-     "from": "Monitoring dashboard",
-     "to": "Terminal",
-     "data": "resize warning/redraw or Term::restore() normal-screen reset",
+     "from": "Diagnostic logger",
+     "to": "Diagnostic log file",
+     "data": "UTC line appended with the privileges of the real user",
      "kind": "scrive",
-     "cite": "src/btop.cpp:244",
-     "has": "Term::restore();"
+     "cite": "src/btop_log.cpp:154",
+     "has": "file << buffer;"
     }
    ]
   },
@@ -1599,7 +3061,98 @@
    ]
   },
   {
-   "name": "Multi-OS CI compilation, Snap verification, and security audit",
+   "name": "Build and install btop from source with Make",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Build and packaging",
+    "Host operating system and hardware"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Developer runs make, then make install and optionally make setcap or make setuid"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host operating system and hardware",
+     "what": "btop, its themes, desktop entry, icons and manual page installed under PREFIX, with extended capabilities or the SUID bit when asked"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Build and packaging",
+     "data": "make",
+     "kind": "attiva",
+     "cite": "README.md:508",
+     "has": "make"
+    },
+    {
+     "from": "Build and packaging",
+     "to": "Build and packaging",
+     "data": "config.h written from src/config.h.in with the commit, compiler and build command",
+     "kind": "trasforma",
+     "cite": "Makefile:340",
+     "has": "@sed -e \"s|@GIT_COMMIT@|$(GIT_COMMIT)|\""
+    },
+    {
+     "from": "Build and packaging",
+     "to": "Build and packaging",
+     "data": "objects linked into bin/btop",
+     "kind": "trasforma",
+     "cite": "Makefile:459",
+     "has": "@$(CXX) -o $(TARGETDIR)/btop $^ $(LDFLAGS)"
+    },
+    {
+     "from": "Developer",
+     "to": "Build and packaging",
+     "data": "make install",
+     "kind": "attiva",
+     "cite": "README.md:533",
+     "has": "sudo make install"
+    },
+    {
+     "from": "Build and packaging",
+     "to": "Host operating system and hardware",
+     "data": "binary copied to PREFIX/bin",
+     "kind": "scrive",
+     "cite": "Makefile:366",
+     "has": "@cp -p $(TARGETDIR)/btop $(DESTDIR)$(PREFIX)/bin/btop"
+    },
+    {
+     "from": "Build and packaging",
+     "to": "Host operating system and hardware",
+     "data": "themes copied to PREFIX/share/btop",
+     "kind": "scrive",
+     "cite": "Makefile:373",
+     "has": "@cp -pr themes $(DESTDIR)$(PREFIX)/share/btop"
+    },
+    {
+     "from": "Build and packaging",
+     "to": "Host operating system and hardware",
+     "data": "cap_perfmon and cap_dac_read_search set on the installed binary",
+     "kind": "scrive",
+     "cite": "Makefile:401",
+     "has": "@setcap \"cap_perfmon=+ep cap_dac_read_search=+ep\""
+    },
+    {
+     "from": "Build and packaging",
+     "to": "Host operating system and hardware",
+     "data": "SUID bit set on the installed binary, as the alternative to the capabilities",
+     "kind": "scrive",
+     "cite": "Makefile:395",
+     "has": "@chmod u+s $(DESTDIR)$(PREFIX)/bin/btop"
+    }
+   ]
+  },
+  {
+   "name": "Build with Make on five operating systems in CI",
    "area": "esercizio",
    "types": [
     "devops"
@@ -1609,36 +3162,29 @@
     "GitHub",
     "Github Actions",
     "Repository automation",
-    "Build and packaging",
-    "Renovate"
+    "Docker Hub",
+    "Homebrew",
+    "Operating system package repositories",
+    "Build and packaging"
    ],
    "entries": [
     {
      "node": "Developer",
      "kind": "evento del repository",
-     "what": "Push to main, pull request, or workflow_dispatch event on GitHub"
-    },
-    {
-     "node": "Renovate",
-     "kind": "orario",
-     "what": "Scheduled Renovate check against .github/renovate.json5"
+     "what": "Push to main or pull request that touches the shared, Make or platform paths"
     }
    ],
    "effects": [
     {
      "node": "Github Actions",
-     "what": "Uploads compiled btop artifacts, validates Snap build/review, and uploads zizmor SARIF security findings"
-    },
-    {
-     "node": "Repository automation",
-     "what": "Path-filtered CI matrix and automated dependency update PRs maintained"
+     "what": "Compiled bin/btop kept as a workflow artifact; nothing is published"
     }
    ],
    "arrows": [
     {
      "from": "Developer",
      "to": "GitHub",
-     "data": "Git push or pull request",
+     "data": "push to main or pull request",
      "kind": "attiva",
      "cite": ".github/workflows/ci.yml:6",
      "has": "push:"
@@ -1646,47 +3192,321 @@
     {
      "from": "GitHub",
      "to": "Github Actions",
-     "data": "workflow trigger for ci.yml, cmake.yml, test-snap-can-build.yml, and zizmor.yml",
+     "data": "event that starts the CI workflow",
      "kind": "attiva",
-     "cite": ".github/workflows/cmake.yml:5",
-     "has": "on:"
+     "cite": ".github/workflows/ci.yml:9",
+     "has": "pull_request: {}"
     },
     {
-     "from": "Github Actions",
-     "to": "Repository automation",
-     "data": "path-filter evaluation and zizmor workflow audit",
-     "kind": "chiama",
+     "from": "Repository automation",
+     "to": "Github Actions",
+     "data": "path filters that choose the platforms to build",
+     "kind": "legge",
      "cite": ".github/workflows/ci.yml:41",
      "has": "filters: .github/filters.yml"
     },
     {
-     "from": "Github Actions",
-     "to": "GitHub",
-     "data": "HTTPS download of musl-cross toolchain release archives and SHA-256 checksums",
-     "kind": "chiama",
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "musl-cross toolchain and its SHA-256 for the 22 Linux targets",
+     "kind": "trasferisce",
      "cite": ".github/workflows/ci.yml:88",
      "has": "https://github.com/cross-tools/musl-cross/releases/download/"
     },
     {
-     "from": "Repository automation",
+     "from": "Docker Hub",
+     "to": "Github Actions",
+     "data": "pinned Alpine image for the Linux GPU build",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:106",
+     "has": "container: alpine:"
+    },
+    {
+     "from": "Homebrew",
+     "to": "Github Actions",
+     "data": "gcc for macOS",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:145",
+     "has": "brew install --force --overwrite --quiet gcc@16"
+    },
+    {
+     "from": "Operating system package repositories",
+     "to": "Github Actions",
+     "data": "compiler and gmake for Alpine, FreeBSD, OpenBSD and NetBSD",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:187",
+     "has": "pkg install -y coreutils gmake"
+    },
+    {
+     "from": "Github Actions",
      "to": "Build and packaging",
-     "data": "invokes make, gmake, cmake/ninja, and snapcraft builds across Linux, macOS, and BSD targets",
-     "kind": "attiva",
-     "cite": ".github/workflows/cmake.yml:96",
-     "has": "run: cmake --build build --verbose"
+     "data": "make, or gmake inside the BSD virtual machines",
+     "kind": "chiama",
+     "cite": ".github/workflows/ci.yml:95",
+     "has": "run: make"
     },
     {
      "from": "Build and packaging",
      "to": "Github Actions",
-     "data": "compiled bin/btop artifacts uploaded via actions/upload-artifact",
+     "data": "bin/btop uploaded as an artifact",
      "kind": "trasferisce",
      "cite": ".github/workflows/ci.yml:97",
      "has": "actions/upload-artifact"
+    }
+   ]
+  },
+  {
+   "name": "Build with CMake on five operating systems in CI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "GitHub",
+    "Github Actions",
+    "Repository automation",
+    "LLVM APT repository",
+    "Homebrew",
+    "Operating system package repositories",
+    "Build and packaging"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento del repository",
+     "what": "Push to main or pull request that touches the shared, CMake or platform paths"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "The CMake build passes or fails for each platform; the unit tests are switched off and nothing is uploaded"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "GitHub",
+     "data": "push to main or pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/cmake.yml:6",
+     "has": "push:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "event that starts the CI (CMake) workflow",
+     "kind": "attiva",
+     "cite": ".github/workflows/cmake.yml:9",
+     "has": "pull_request: {}"
     },
     {
      "from": "Repository automation",
+     "to": "Github Actions",
+     "data": "path filters that choose the platforms to build",
+     "kind": "legge",
+     "cite": ".github/workflows/cmake.yml:41",
+     "has": "filters: .github/filters.yml"
+    },
+    {
+     "from": "LLVM APT repository",
+     "to": "Github Actions",
+     "data": "llvm.sh, run as root to install clang 21 or 23",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/cmake.yml:89",
+     "has": "https://apt.llvm.org/llvm.sh"
+    },
+    {
+     "from": "Homebrew",
+     "to": "Github Actions",
+     "data": "cmake, lld, llvm and ninja for macOS",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/cmake.yml:112",
+     "has": "brew install --force --overwrite --quiet cmake lld llvm ninja"
+    },
+    {
+     "from": "Operating system package repositories",
+     "to": "Github Actions",
+     "data": "compiler, cmake and ninja for Ubuntu and the BSD systems",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/cmake.yml:142",
+     "has": "pkg install -y cmake git ninja"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and packaging",
+     "data": "configuration with the tests off",
+     "kind": "chiama",
+     "cite": ".github/workflows/cmake.yml:93",
+     "has": "cmake -B build -DBUILD_TESTING=OFF"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and packaging",
+     "data": "build",
+     "kind": "chiama",
+     "cite": ".github/workflows/cmake.yml:96",
+     "has": "run: cmake --build build --verbose"
+    }
+   ]
+  },
+  {
+   "name": "Check that the snap package builds",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "GitHub",
+    "Github Actions",
+    "Build and packaging"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento del repository",
+     "what": "Push to main or pull request that touches the Linux sources, the Makefile or the snap recipe, or a manual start"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "The snap built from the recipe passes or fails the review; it is not published"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "GitHub",
+     "data": "push to main or pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/test-snap-can-build.yml:7",
+     "has": "push:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "event that starts the snap workflow",
+     "kind": "attiva",
+     "cite": ".github/workflows/test-snap-can-build.yml:21",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and packaging",
+     "data": "snap build with the recipe of the checkout",
+     "kind": "chiama",
+     "cite": ".github/workflows/test-snap-can-build.yml:50",
+     "has": "snapcore/action-build"
+    },
+    {
+     "from": "GitHub",
+     "to": "Build and packaging",
+     "data": "btop sources cloned from the default branch of the upstream repository, not from the checked out commit",
+     "kind": "trasferisce",
+     "cite": "snap/snapcraft.yaml:45",
+     "has": "source: https://github.com/aristocratos/btop"
+    },
+    {
+     "from": "Build and packaging",
+     "to": "Github Actions",
+     "data": "built snap handed to the review action",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/test-snap-can-build.yml:55",
+     "has": "snap: ${{ steps.build.outputs.snap }}"
+    }
+   ]
+  },
+  {
+   "name": "Audit the GitHub Actions workflows with zizmor",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "GitHub",
+    "Github Actions",
+    "Repository automation"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento del repository",
+     "what": "Push to main or pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Findings uploaded to code scanning as SARIF"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "GitHub",
+     "data": "push to main or pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/zizmor.yml:6",
+     "has": "push:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "event that starts the audit",
+     "kind": "attiva",
+     "cite": ".github/workflows/zizmor.yml:9",
+     "has": "pull_request: {}"
+    },
+    {
+     "from": "Repository automation",
+     "to": "Github Actions",
+     "data": "workflow files of the checkout",
+     "kind": "legge",
+     "cite": ".github/workflows/zizmor.yml:28",
+     "has": "zizmorcore/zizmor-action"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "SARIF report, allowed by the security-events permission",
+     "kind": "invia",
+     "cite": ".github/workflows/zizmor.yml:20",
+     "has": "security-events: write"
+    }
+   ]
+  },
+  {
+   "name": "Configure the Renovate dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository automation",
+    "Renovate"
+   ],
+   "entries": [
+    {
+     "node": "Renovate",
+     "kind": "orario",
+     "what": "A run of Renovate in its own service; neither its installation nor its schedule is declared in the repository"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Renovate",
+     "what": "The recommended preset applies to the repository"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository automation",
      "to": "Renovate",
-     "data": "Renovate preset configuration (.github/renovate.json5)",
+     "data": "recommended preset, with no rule of its own",
      "kind": "legge",
      "cite": ".github/renovate.json5:3",
      "has": "extends: [\"config:recommended\"]"
@@ -1775,6 +3595,10 @@
   {
    "what": "Host OS pseudo-filesystems and kernel APIs across five platforms (/proc, /sys, /etc/fstab, /etc/mtab, /etc/passwd, sysctl, libkvm, libdevstat, proplib, IOKit/SMC/IOReport, perf_event_open)",
    "why": "compile-time platform selection chooses a single OS collector per binary, and exact accessible files/sensors depend on host OS, kernel privileges (setcap/setuid/root), and hardware"
+  },
+  {
+   "what": "Updates that Renovate proposes and their schedule",
+   "why": ".github/renovate.json5 holds only the schema and the config:recommended preset, no workflow starts Renovate, and whether the app is installed on the repository is a setting of GitHub"
   }
  ]
 }
