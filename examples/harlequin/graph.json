@@ -149,6 +149,14 @@
       "declared_in": "packaging/hsql/pyproject.toml:42",
       "what": "Exact version pin `harlequin==2.18.0` and shared console script entry point `harlequin.hsql:main`.",
       "via": "metapackage_dependency"
+    },
+    {
+      "from": "harlequin",
+      "to": "hsql",
+      "kind": "tests",
+      "declared_in": "tests/unit_tests/test_packaging.py:44",
+      "what": "The packaging tests read packaging/hsql/pyproject.toml and check that its version, its pin of harlequin and its console script match the main package.",
+      "via": "manifest read by the test suite"
     }
   ],
   "externals": [
@@ -277,10 +285,17 @@
         ".github/workflows/publish.yml:17",
         ".github/workflows/publish-artifacts.yml:30"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/test.yml",
+        ".github/workflows/static.yml",
+        ".github/workflows/test-build.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/publish.yml",
+        ".github/workflows/publish-artifacts.yml"
+      ]
     },
     {
-      "name": "PyPI",
+      "registry": "pypi",
       "type": "servizio o API",
       "url": "https://pypi.org/simple",
       "declared_in": [
@@ -288,7 +303,12 @@
         "uv.lock:1"
       ],
       "used_by": [
-        ".github/workflows/publish.yml"
+        ".github/workflows/publish.yml",
+        ".github/workflows/test.yml",
+        ".github/workflows/static.yml",
+        ".github/workflows/test-build.yml",
+        ".github/workflows/publish-artifacts.yml",
+        ".github/workflows/release.yml"
       ]
     },
     {
@@ -297,7 +317,9 @@
       "declared_in": [
         ".github/renovate.json:2"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/renovate.json"
+      ]
     },
     {
       "registry": "npm",
@@ -393,6 +415,48 @@
         "kind": "script",
         "at": "scripts/bump_versions.py:70",
         "handler": "scripts/bump_versions.py::main"
+      },
+      {
+        "module": "harlequin",
+        "name": "scripts/catalog_lag.py",
+        "kind": "script",
+        "at": "scripts/catalog_lag.py:57",
+        "handler": "scripts/catalog_lag.py::main"
+      },
+      {
+        "module": "harlequin",
+        "name": "scripts/cold_start.py",
+        "kind": "script",
+        "at": "scripts/cold_start.py:90",
+        "handler": "scripts/cold_start.py::main"
+      },
+      {
+        "module": "harlequin",
+        "name": "scripts/export_screenshots.py",
+        "kind": "script",
+        "at": "scripts/export_screenshots.py:69",
+        "handler": "scripts/export_screenshots.py::main"
+      },
+      {
+        "module": "harlequin",
+        "name": "scripts/profile_buffers.py",
+        "kind": "script",
+        "at": "scripts/profile_buffers.py:43",
+        "handler": "scripts/profile_buffers.py::main"
+      },
+      {
+        "module": "harlequin",
+        "name": "scripts/profile_fast_query.py",
+        "kind": "script",
+        "at": "scripts/profile_fast_query.py:40",
+        "handler": "scripts/profile_fast_query.py::main"
+      },
+      {
+        "module": "harlequin",
+        "name": "scripts/write_legacy_cache.py",
+        "kind": "script",
+        "at": "scripts/write_legacy_cache.py:37",
+        "handler": "scripts/write_legacy_cache.py::main"
       }
     ],
     "plugin": [
@@ -555,7 +619,7 @@
       },
       {
         "module": "harlequin",
-        "name": "hsql --config show|validate|schema",
+        "name": "hsql --config show|list-profiles|validate|schema",
         "at": "src/harlequin/hsql/cli.py:479",
         "handler": "src/harlequin/hsql/modes/config.py::report"
       },
@@ -608,10 +672,24 @@
       },
       {
         "module": "harlequin",
-        "label": "Transaction Mode / Commit / Rollback buttons",
+        "label": "Transaction Mode button",
         "in": "src/harlequin/app.py",
         "at": "src/harlequin/app.py:550",
         "handler": "src/harlequin/app.py::Harlequin.handle_transaction_button_press"
+      },
+      {
+        "module": "harlequin",
+        "label": "Commit button",
+        "in": "src/harlequin/app.py",
+        "at": "src/harlequin/app.py:557",
+        "handler": "src/harlequin/app.py::Harlequin.handle_commit_button_press"
+      },
+      {
+        "module": "harlequin",
+        "label": "Rollback button",
+        "in": "src/harlequin/app.py",
+        "at": "src/harlequin/app.py:564",
+        "handler": "src/harlequin/app.py::Harlequin.handle_rollback_button_press"
       },
       {
         "module": "harlequin",
@@ -631,7 +709,7 @@
         "module": "harlequin",
         "label": "Show Help Screen",
         "in": "src/harlequin/actions.py",
-        "at": "src/harlequin/actions.py:45",
+        "at": "src/harlequin/actions.py:43",
         "handler": "src/harlequin/app.py::Harlequin.action_show_help_screen"
       },
       {
@@ -675,6 +753,146 @@
         "in": "src/harlequin/actions.py",
         "at": "src/harlequin/actions.py:37",
         "handler": "src/harlequin/app.py::Harlequin.action_quit"
+      },
+      {
+        "module": "harlequin",
+        "label": "Command Palette",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:49",
+        "note": "handled by the Textual base class App"
+      },
+      {
+        "module": "harlequin",
+        "label": "Toggle Keys Panel",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:56",
+        "handler": "src/harlequin/app.py::Harlequin.action_toggle_keys_panel"
+      },
+      {
+        "module": "harlequin",
+        "label": "Focus Query Editor",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:63",
+        "handler": "src/harlequin/app.py::Harlequin.action_focus_query_editor"
+      },
+      {
+        "module": "harlequin",
+        "label": "Focus Results Viewer",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:67",
+        "handler": "src/harlequin/app.py::Harlequin.action_focus_results_viewer"
+      },
+      {
+        "module": "harlequin",
+        "label": "Focus Data Catalog",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:71",
+        "handler": "src/harlequin/app.py::Harlequin.action_focus_data_catalog"
+      },
+      {
+        "module": "harlequin",
+        "label": "Toggle Sidebar",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:75",
+        "handler": "src/harlequin/app.py::Harlequin.action_toggle_sidebar"
+      },
+      {
+        "module": "harlequin",
+        "label": "Toggle Full Screen",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:79",
+        "handler": "src/harlequin/app.py::Harlequin.action_toggle_full_screen"
+      },
+      {
+        "module": "harlequin",
+        "label": "Refresh Data Catalog",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:97",
+        "handler": "src/harlequin/app.py::Harlequin.action_refresh_catalog"
+      },
+      {
+        "module": "harlequin",
+        "label": "Cancel Query",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:103",
+        "handler": "src/harlequin/app.py::Harlequin.action_cancel_query"
+      },
+      {
+        "module": "harlequin",
+        "label": "Change Theme",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:106",
+        "note": "handled by the Textual base class App"
+      },
+      {
+        "module": "harlequin",
+        "label": "Toggle Transaction Mode",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:109",
+        "handler": "src/harlequin/app.py::Harlequin.action_toggle_transaction_mode"
+      },
+      {
+        "module": "harlequin",
+        "label": "Commit Transaction",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:114",
+        "handler": "src/harlequin/app.py::Harlequin.action_commit_transaction"
+      },
+      {
+        "module": "harlequin",
+        "label": "Rollback Transaction",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:117",
+        "handler": "src/harlequin/app.py::Harlequin.action_rollback_transaction"
+      },
+      {
+        "module": "harlequin",
+        "label": "New Buffer",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:125",
+        "handler": "src/harlequin/components/code_editor.py::EditorCollection.action_new_buffer"
+      },
+      {
+        "module": "harlequin",
+        "label": "Close Buffer",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:126",
+        "handler": "src/harlequin/components/code_editor.py::EditorCollection.action_close_buffer"
+      },
+      {
+        "module": "harlequin",
+        "label": "Close All Buffers",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:127",
+        "handler": "src/harlequin/components/code_editor.py::EditorCollection.action_close_all_buffers"
+      },
+      {
+        "module": "harlequin",
+        "label": "Next Buffer",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:130",
+        "handler": "src/harlequin/components/code_editor.py::EditorCollection.action_next_buffer"
+      },
+      {
+        "module": "harlequin",
+        "label": "Run Query (editor)",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:131",
+        "handler": "src/harlequin/components/code_editor.py::CodeEditor.action_submit"
+      },
+      {
+        "module": "harlequin",
+        "label": "Save Query",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:137",
+        "note": "handled by TextEditor of textual-textarea"
+      },
+      {
+        "module": "harlequin",
+        "label": "Open Query",
+        "in": "src/harlequin/actions.py",
+        "at": "src/harlequin/actions.py:140",
+        "note": "handled by TextEditor of textual-textarea"
       }
     ],
     "event": [
@@ -733,6 +951,286 @@
         "kind": "signal_handler",
         "at": "src/harlequin/hsql/server.py:747",
         "handler": "src/harlequin/hsql/server.py::Server._stopping_on_signal"
+      },
+      {
+        "module": "harlequin",
+        "name": "CatalogCacheLoaded",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:571",
+        "handler": "src/harlequin/app.py::Harlequin.build_trees"
+      },
+      {
+        "module": "harlequin",
+        "name": "S3CacheLoaded",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:580",
+        "handler": "src/harlequin/app.py::Harlequin.build_s3_tree_from_cache"
+      },
+      {
+        "module": "harlequin",
+        "name": "CodeEditor.Submitted",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:584",
+        "handler": "src/harlequin/app.py::Harlequin.submit_query_from_editor"
+      },
+      {
+        "module": "harlequin",
+        "name": "HarlequinTree.NodeSubmitted",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:610",
+        "handler": "src/harlequin/app.py::Harlequin.insert_node_into_editor"
+      },
+      {
+        "module": "harlequin",
+        "name": "HarlequinTree.NodeCopied",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:637",
+        "handler": "src/harlequin/app.py::Harlequin.copy_node_name"
+      },
+      {
+        "module": "harlequin",
+        "name": "HarlequinDriver.InsertTextAtSelection",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:647",
+        "handler": "src/harlequin/app.py::Harlequin.driver_insert_text_into_editor"
+      },
+      {
+        "module": "harlequin",
+        "name": "HarlequinDriver.InsertTextInNewBuffer",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:660",
+        "handler": "src/harlequin/app.py::Harlequin.driver_insert_text_in_new_buffer"
+      },
+      {
+        "module": "harlequin",
+        "name": "HarlequinDriver.ConfirmAndExecute",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:672",
+        "handler": "src/harlequin/app.py::Harlequin.driver_confirm_and_execute"
+      },
+      {
+        "module": "harlequin",
+        "name": "TzDataDownloadStarted",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:686",
+        "handler": "src/harlequin/app.py::Harlequin.notify_tzdata_download"
+      },
+      {
+        "module": "harlequin",
+        "name": "HarlequinDriver.Notify",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:697",
+        "handler": "src/harlequin/app.py::Harlequin.driver_notify"
+      },
+      {
+        "module": "harlequin",
+        "name": "HarlequinDriver.Refreshcatalog",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:702",
+        "handler": "src/harlequin/app.py::Harlequin.driver_refresh_catalog"
+      },
+      {
+        "module": "harlequin",
+        "name": "EditorCollection.EditorSwitched",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:707",
+        "handler": "src/harlequin/app.py::Harlequin.update_internal_editor_state"
+      },
+      {
+        "module": "harlequin",
+        "name": "Input.Changed #limit_input",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:722",
+        "handler": "src/harlequin/app.py::Harlequin.update_limit_tooltip"
+      },
+      {
+        "module": "harlequin",
+        "name": "Input.Submitted #limit_input",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:735",
+        "handler": "src/harlequin/app.py::Harlequin.submit_query_if_limit_valid"
+      },
+      {
+        "module": "harlequin",
+        "name": "DataTable.SelectionCopied",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:752",
+        "handler": "src/harlequin/app.py::Harlequin.copy_data_to_clipboard"
+      },
+      {
+        "module": "harlequin",
+        "name": "Worker.StateChanged",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:762",
+        "handler": "src/harlequin/app.py::Harlequin.handle_worker_error"
+      },
+      {
+        "module": "harlequin",
+        "name": "HarlequinTree.CatalogError",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:832",
+        "handler": "src/harlequin/app.py::Harlequin.handle_catalog_error"
+      },
+      {
+        "module": "harlequin",
+        "name": "QueryError",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:840",
+        "handler": "src/harlequin/app.py::Harlequin.handle_query_error"
+      },
+      {
+        "module": "harlequin",
+        "name": "DataTable.DataLoadError",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:851",
+        "handler": "src/harlequin/app.py::Harlequin.handle_data_load_error"
+      },
+      {
+        "module": "harlequin",
+        "name": "ContextMenu.ExecuteInteraction",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:860",
+        "handler": "src/harlequin/app.py::Harlequin.execute_interaction_in_thread"
+      },
+      {
+        "module": "harlequin",
+        "name": "NewCatalog",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:870",
+        "handler": "src/harlequin/app.py::Harlequin.handle_new_catalog"
+      },
+      {
+        "module": "harlequin",
+        "name": "CatalogRefreshAborted",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:875",
+        "handler": "src/harlequin/app.py::Harlequin.stop_catalog_loading"
+      },
+      {
+        "module": "harlequin",
+        "name": "NewCatalogItems",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:879",
+        "handler": "src/harlequin/app.py::Harlequin.handle_new_catalog_item"
+      },
+      {
+        "module": "harlequin",
+        "name": "CodeEditor.SymbolsFound",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:891",
+        "handler": "src/harlequin/app.py::Harlequin.load_catalog_items_named_by_buffer"
+      },
+      {
+        "module": "harlequin",
+        "name": "QueriesCanceled",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:917",
+        "handler": "src/harlequin/app.py::Harlequin.reset_after_cancel"
+      },
+      {
+        "module": "harlequin",
+        "name": "WidgetMounted",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:953",
+        "handler": "src/harlequin/app.py::Harlequin.bind_keys"
+      },
+      {
+        "module": "harlequin",
+        "name": "QuerySubmitted",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:1011",
+        "handler": "src/harlequin/app.py::Harlequin.execute_query"
+      },
+      {
+        "module": "harlequin",
+        "name": "TunnelClosed",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:1036",
+        "handler": "src/harlequin/app.py::Harlequin.notify_tunnel_closed"
+      },
+      {
+        "module": "harlequin",
+        "name": "TunnelReconnected",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:1043",
+        "handler": "src/harlequin/app.py::Harlequin.report_tunnel_reconnected"
+      },
+      {
+        "module": "harlequin",
+        "name": "TunnelUnrecoverable",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:1069",
+        "handler": "src/harlequin/app.py::Harlequin.report_tunnel_unrecoverable"
+      },
+      {
+        "module": "harlequin",
+        "name": "TransactionModeChanged",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:1078",
+        "handler": "src/harlequin/app.py::Harlequin.update_transaction_button_label"
+      },
+      {
+        "module": "harlequin",
+        "name": "CompletersReady",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:1100",
+        "handler": "src/harlequin/app.py::Harlequin.update_editor_completers"
+      },
+      {
+        "module": "harlequin",
+        "name": "QueryHistoryLoaded",
+        "kind": "textual_message",
+        "at": "src/harlequin/app.py:1255",
+        "handler": "src/harlequin/app.py::Harlequin.show_query_history"
+      },
+      {
+        "module": "harlequin",
+        "name": "editor symbol scan timer",
+        "kind": "debounce_timer",
+        "at": "src/harlequin/components/code_editor.py:86",
+        "handler": "src/harlequin/components/code_editor.py::CodeEditor._scan_for_symbols"
+      },
+      {
+        "module": "harlequin",
+        "name": "catalog prefetch scan timer",
+        "kind": "debounce_timer",
+        "at": "src/harlequin/components/data_catalog/database_tree.py:207",
+        "handler": "src/harlequin/components/data_catalog/database_tree.py::DatabaseTree._queue_nodes_in_view"
+      },
+      {
+        "module": "harlequin",
+        "name": "history filter timer",
+        "kind": "debounce_timer",
+        "at": "src/harlequin/components/history_screen.py:231",
+        "handler": "src/harlequin/components/history_screen.py::HistoryScreen._read_filtered"
+      },
+      {
+        "module": "harlequin",
+        "name": "completer merge timer",
+        "kind": "debounce_timer",
+        "at": "src/harlequin/app.py:1881",
+        "handler": "src/harlequin/app.py::Harlequin._merge_completers"
+      },
+      {
+        "module": "harlequin",
+        "name": "warm session idle and lifetime clock",
+        "kind": "deadline_poll",
+        "at": "src/harlequin/hsql/server.py:711",
+        "handler": "src/harlequin/hsql/server.py::Server._expired"
+      },
+      {
+        "module": "harlequin",
+        "name": "hsql --timeout deadline",
+        "kind": "deadline",
+        "at": "src/harlequin/hsql/timeout.py:100",
+        "handler": "src/harlequin/hsql/timeout.py::Deadline.run"
+      },
+      {
+        "module": "harlequin",
+        "name": "SSH tunnel child exit",
+        "kind": "process_exit_callback",
+        "at": "src/harlequin/app.py:522",
+        "handler": "src/harlequin/app.py::Harlequin._post_tunnel_closed"
       }
     ],
     "ipc": [
@@ -773,8 +1271,13 @@
       },
       {
         "module": "harlequin",
-        "name": "Static Analysis & Validate Plugin",
+        "name": "Static Analysis",
         "at": ".github/workflows/static.yml:13"
+      },
+      {
+        "module": "harlequin",
+        "name": "Validate Plugin",
+        "at": ".github/workflows/static.yml:54"
       },
       {
         "module": "harlequin",
@@ -795,6 +1298,26 @@
         "module": "harlequin",
         "name": "Publish Artifacts to harlequin.sh",
         "at": ".github/workflows/publish-artifacts.yml:30"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "harlequin",
+        "name": "Test Build",
+        "schedule": "0 7 * * *",
+        "at": ".github/workflows/test-build.yml:5"
+      },
+      {
+        "module": "harlequin",
+        "name": "Renovate dependency updates",
+        "schedule": "before 6am on monday",
+        "at": ".github/renovate.json:8"
+      },
+      {
+        "module": "harlequin",
+        "name": "Renovate lockfile maintenance",
+        "schedule": "before 6am on the first day of the month",
+        "at": ".github/renovate.json:14"
       }
     ]
   },
@@ -836,9 +1359,9 @@
       "what": "lists S3 buckets and object keys via boto3.resource('s3')"
     },
     {
-      "caller": "src/harlequin/components/data_catalog/s3_tree.py:143",
+      "caller": "src/harlequin/components/data_catalog/s3_tree.py:163",
       "to": "gcp.gcs",
-      "what": "lists GCS buckets over S3-compatible endpoint https://storage.googleapis.com"
+      "what": "lists GCS buckets over the S3-compatible endpoint https://storage.googleapis.com chosen at s3_tree.py:143"
     },
     {
       "caller": "src/harlequin/ssh.py:353",
@@ -872,7 +1395,7 @@
     },
     {
       "caller": ".github/workflows/publish.yml:60",
-      "to": "PyPI",
+      "to": "pypi",
       "what": "publishes harlequin and hsql distributions via OIDC trusted publishing"
     },
     {
@@ -889,6 +1412,71 @@
       "caller": ".github/workflows/static.yml:79",
       "to": "npm",
       "what": "installs @anthropic-ai/claude-code globally in CI for plugin manifest validation"
+    },
+    {
+      "caller": ".github/workflows/release.yml:36",
+      "to": "github",
+      "what": "pushes the release/v* branch"
+    },
+    {
+      "caller": ".github/workflows/release.yml:70",
+      "to": "github",
+      "what": "opens the release pull request into main"
+    },
+    {
+      "caller": ".github/workflows/publish-artifacts.yml:108",
+      "to": "github",
+      "what": "commits and pushes the vendored artifacts to a branch of tconbeer/harlequin-web"
+    },
+    {
+      "caller": ".github/workflows/publish-artifacts.yml:127",
+      "to": "github",
+      "what": "looks for an open pull request of the same branch in tconbeer/harlequin-web"
+    },
+    {
+      "caller": ".github/workflows/test.yml:58",
+      "to": "pypi",
+      "what": "installs the locked test dependencies"
+    },
+    {
+      "caller": ".github/workflows/static.yml:32",
+      "to": "pypi",
+      "what": "installs the locked static analysis and test dependencies"
+    },
+    {
+      "caller": ".github/workflows/static.yml:73",
+      "to": "pypi",
+      "what": "installs the locked test dependencies for the plugin validation job"
+    },
+    {
+      "caller": ".github/workflows/test-build.yml:61",
+      "to": "pypi",
+      "what": "resolves the dependencies while installing the built wheel"
+    },
+    {
+      "caller": ".github/workflows/test-build.yml:70",
+      "to": "pypi",
+      "what": "resolves the dependencies while installing the built sdist"
+    },
+    {
+      "caller": ".github/workflows/publish-artifacts.yml:81",
+      "to": "pypi",
+      "what": "installs the locked dependencies before the generator scripts run"
+    },
+    {
+      "caller": ".github/workflows/release.yml:56",
+      "to": "pypi",
+      "what": "downloads the hatchling build backend for the test build of the release"
+    },
+    {
+      "caller": ".github/workflows/publish.yml:45",
+      "to": "pypi",
+      "what": "downloads the hatchling build backend for the published build"
+    },
+    {
+      "caller": "src/harlequin/plugins.py:70",
+      "to": "Third-Party Database Adapters",
+      "what": "imports the entry point of an installed adapter plugin, bundled or third-party"
     }
   ],
   "stores": {
@@ -1415,23 +2003,15 @@
       "class": "dynamic_cli_construction"
     },
     {
-      "what": "Core modules rely heavily on deferred function-scope imports and PEP 562 `__getattr__` in `src/harlequin/__init__.py` to keep `hsql` and warm-session startup free of Textual, Click, and questionary",
-      "class": "deferred_imports"
-    },
-    {
-      "what": "Textual UI interactions decouple background `@work(thread=True)` methods from `@on(...)` state handlers through an asynchronous message bus (`QuerySubmitted -> _execute_query -> QueriesExecuted -> _fetch_data -> ResultsFetched`)",
-      "class": "framework_callback"
-    },
-    {
       "what": "User TOML profiles support arbitrary `${VAR}` / `${VAR:-default}` environment variable interpolation at `src/harlequin/config.py:920`, so credential variable names are user-defined at runtime",
       "class": "dynamic_env_lookup"
     },
     {
-      "what": "`HARLEQUIN_ACTIONS` (`src/harlequin/actions.py:33`) holds dozens of widget-level editor/navigation/catalog actions bound dynamically via keymap plugins; only major workflow-triggering actions are enumerated under `entry_points.action`",
+      "what": "`HARLEQUIN_ACTIONS` (`src/harlequin/actions.py:33`) declares 127 actions; `entry_points.action` lists the 30 that act on the app, on buffers, or on files, and leaves out the 97 that move focus or the cursor, select, scroll, edit text, or act inside one widget. Of the `@on` message handlers only those of `src/harlequin/app.py` are listed under `entry_points.event`; the 38 `@on` decorators of the other nine files are left out because they act inside one widget or screen",
       "class": "not_fully_enumerated"
     },
     {
-      "what": "`pyarrow` is imported directly in `src/harlequin/query.py`, `export.py`, and `windows_timezone.py` as a guaranteed transitive dependency of `textual-fastdatatable` rather than being listed in `pyproject.toml`",
+      "what": "`pyarrow` is imported directly in `src/harlequin/query.py`, `export.py`, `windows_timezone.py`, and `src/harlequin_sqlite/adapter.py` as a guaranteed transitive dependency of `textual-fastdatatable` rather than being listed in `pyproject.toml`",
       "class": "transitive_import"
     }
   ]

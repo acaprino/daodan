@@ -3,7 +3,7 @@
   "root": "harlequin-96c2b011-git",
   "scope": "sistema",
   "commit": "96c2b011247b1a9a011b21c3cb7afe9e358353e5",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Harlequin",
@@ -188,7 +188,7 @@
       "what": "Automated pytest suite covering unit tests, DuckDB/SQLite adapter tests, and Textual pilot functional and SVG snapshot tests.",
       "proof": [
         {"at": "pyproject.toml:225", "has": "[tool.pytest.ini_options]"},
-        {"at": "tests/functional_tests/test_app.py:1", "has": "from"}
+        {"at": "tests/functional_tests/test_app.py:31", "has": "async def test_select_1("}
       ]
     },
     {
@@ -796,6 +796,7 @@
       "name": "PyPI",
       "type": "servizio o API",
       "position": "external",
+      "registry": "pypi",
       "family": "provider",
       "role": "Python package registry publishing harlequin and hsql distributions",
       "mode": "OIDC trusted publishing via pypa/gh-action-pypi-publish",
@@ -884,14 +885,38 @@
         {"from": "User Files and Export Destinations", "to": "SQLite Adapter", "data": "local SQLite file and ~/.sqliterc init script", "kind": "legge", "cite": "src/harlequin_sqlite/adapter.py:578", "has": "init_script = self._read_init_script(self.init_path)"},
         {"from": "DuckDB Adapter", "to": "DuckDB", "data": "database connection, attach, and catalog queries", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:538", "has": "connection = duckdb.connect("},
         {"from": "SQLite Adapter", "to": "SQLite", "data": "database connection, attach, and pragma catalog queries", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:518", "has": "conn = sqlite3.connect("},
-        {"from": "IDE Workspace", "to": "SQL Autocomplete Engine", "data": "adapter completions and catalog metadata", "kind": "chiama", "cite": "src/harlequin/app.py:1933", "has": "def _build_completers"},
-        {"from": "IDE Workspace", "to": "SQL User", "data": "connected workspace with Data Catalog, SQL editor, and completers", "kind": "trasferisce", "cite": "src/harlequin/app.py:596", "has": "def initialize_app"}
+        {"from": "IDE Workspace", "to": "SQL Autocomplete Engine", "data": "adapter completions and catalog metadata", "kind": "chiama", "cite": "src/harlequin/app.py:1944", "has": "word_completer, member_completer = completer_factory("},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "connected workspace with Data Catalog, SQL editor, and completers", "kind": "trasferisce", "cite": "src/harlequin/app.py:871", "has": "self.data_catalog.update_database_tree(message.catalog)"}
       ],
       "entries": [
         {"node": "Terminal IDE", "kind": "comando", "what": "`harlequin [OPTIONS] [CONN_STR]` invoked in the terminal"}
       ],
       "effects": [
         {"node": "IDE Workspace", "kind": "shown value", "what": "connected TUI workspace with catalog tree, restored editor buffers, and SQL completers"}
+      ]
+    },
+    {
+      "name": "Close the IDE with an error when the connection fails",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": [
+        "IDE Workspace",
+        "DuckDB Adapter",
+        "SQLite Adapter",
+        "SQL User"
+      ],
+      "arrows": [
+        {"from": "IDE Workspace", "to": "DuckDB Adapter", "data": "connection attempt in a background worker", "kind": "chiama", "cite": "src/harlequin/app.py:1582", "has": "connection = self.adapter.connect()"},
+        {"from": "IDE Workspace", "to": "SQLite Adapter", "data": "connection attempt in a background worker", "kind": "chiama", "cite": "src/harlequin/app.py:1582", "has": "connection = self.adapter.connect()"},
+        {"from": "DuckDB Adapter", "to": "IDE Workspace", "data": "connection error of the adapter", "kind": "trasferisce", "cite": "src/harlequin_duckdb/adapter.py:555", "has": "raise HarlequinConnectionError("},
+        {"from": "SQLite Adapter", "to": "IDE Workspace", "data": "connection error of the adapter", "kind": "trasferisce", "cite": "src/harlequin_sqlite/adapter.py:539", "has": "raise HarlequinConnectionError("},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "error message printed after the IDE closes, with exit code 2", "kind": "trasferisce", "cite": "src/harlequin/app.py:790", "has": "self.exit(return_code=2, message=pretty_error_message(error))"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "avvio di un processo", "what": "background connection started when the IDE is mounted"}
+      ],
+      "effects": [
+        {"node": "IDE Workspace", "kind": "returned value", "what": "exit code 2 and the reason the database could not be opened"}
       ]
     },
     {
@@ -910,16 +935,17 @@
         "Cell and Error Modals"
       ],
       "arrows": [
-        {"from": "SQL User", "to": "IDE Workspace", "data": "Run Query button press or run-query key binding", "kind": "attiva", "cite": "src/harlequin/app.py:533", "has": "def submit_query_from_run_query_bar"},
+        {"from": "SQL User", "to": "IDE Workspace", "data": "Run Query button press or run-query key binding", "kind": "attiva", "cite": "src/harlequin/app.py:537", "has": "self.post_message("},
         {"from": "IDE Workspace", "to": "SQL Execution Pipeline", "data": "selected SQL statements and hard row limit", "kind": "chiama", "cite": "src/harlequin/app.py:1659", "has": "for executed in execute("},
-        {"from": "SQL Execution Pipeline", "to": "DuckDB Adapter", "data": "split SQL statement and cursor limit", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:256", "has": "def execute(self, query: str)"},
-        {"from": "SQL Execution Pipeline", "to": "SQLite Adapter", "data": "split SQL statement and cursor limit", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:197", "has": "def execute(self, query: str)"},
+        {"from": "SQL Execution Pipeline", "to": "DuckDB Adapter", "data": "one split SQL statement at a time", "kind": "chiama", "cite": "src/harlequin/query.py:250", "has": "cursor = connection.execute(statement.sql)"},
+        {"from": "SQL Execution Pipeline", "to": "SQLite Adapter", "data": "one split SQL statement at a time", "kind": "chiama", "cite": "src/harlequin/query.py:250", "has": "cursor = connection.execute(statement.sql)"},
         {"from": "DuckDB Adapter", "to": "DuckDB", "data": "SQL execution and Arrow table fetch", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:288", "has": "return self.conn.sql(query)"},
         {"from": "SQLite Adapter", "to": "SQLite", "data": "SQL execution and row fetch", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:210", "has": "cur = self.conn.execute(query)"},
-        {"from": "IDE Workspace", "to": "Query Record", "data": "executed statement, status, row count, truncation, and elapsed time", "kind": "scrive", "cite": "src/harlequin/app.py:1677", "has": "self.query_log.write(executed.statement.sql)"},
+        {"from": "IDE Workspace", "to": "Query Record", "data": "executed statement text and its status as it runs", "kind": "scrive", "cite": "src/harlequin/app.py:1677", "has": "logged[id_] = self.query_log.write(executed.statement.sql)"},
         {"from": "IDE Workspace", "to": "SQL Execution Pipeline", "data": "cursors for Arrow normalization and soft viewer cap", "kind": "chiama", "cite": "src/harlequin/app.py:1846", "has": "result = results[id_] = fetch("},
+        {"from": "IDE Workspace", "to": "Query Record", "data": "fetched row count, truncation, and elapsed time completing the logged row", "kind": "scrive", "cite": "src/harlequin/app.py:1858", "has": "self.query_log.update("},
         {"from": "IDE Workspace", "to": "Cell and Error Modals", "data": "query error modal or expanded cell value modal", "kind": "chiama", "cite": "src/harlequin/app.py:1789", "has": "self.push_screen("},
-        {"from": "IDE Workspace", "to": "SQL User", "data": "rendered results table tabs or error modal", "kind": "trasferisce", "cite": "src/harlequin/app.py:923", "has": "async def load_tables"}
+        {"from": "IDE Workspace", "to": "SQL User", "data": "rendered results table tabs or error modal", "kind": "trasferisce", "cite": "src/harlequin/app.py:926", "has": "await self.results_viewer.push_table(table_id=id_, result=result)"}
       ],
       "entries": [
         {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Run Query button or run-query shortcut in the Query Editor"}
@@ -928,6 +954,38 @@
         {"node": "Query Record", "kind": "state change", "what": "statement execution row inserted and updated in history.db"},
         {"node": "IDE Workspace", "kind": "shown value", "what": "Results Viewer tabs populated with fetched rows and column types"},
         {"node": "Cell and Error Modals", "kind": "shown value", "what": "ErrorModal on query failure or CellViewModal on cell inspection"}
+      ]
+    },
+    {
+      "name": "Cancel a running query in the IDE",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "Query Record",
+        "DuckDB Adapter",
+        "SQLite Adapter",
+        "DuckDB",
+        "SQLite",
+        "Cell and Error Modals"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "Cancel Query button press or cancel-query action", "kind": "attiva", "cite": "src/harlequin/app.py:547", "has": "self.action_cancel_query()"},
+        {"from": "IDE Workspace", "to": "Query Record", "data": "canceled status on the rows still pending", "kind": "scrive", "cite": "src/harlequin/app.py:1709", "has": "self.query_log.update(row, status=\"canceled\")"},
+        {"from": "IDE Workspace", "to": "DuckDB Adapter", "data": "connection-wide cancel", "kind": "chiama", "cite": "src/harlequin/app.py:1711", "has": "self.connection.cancel()"},
+        {"from": "IDE Workspace", "to": "SQLite Adapter", "data": "connection-wide cancel", "kind": "chiama", "cite": "src/harlequin/app.py:1711", "has": "self.connection.cancel()"},
+        {"from": "DuckDB Adapter", "to": "DuckDB", "data": "interrupt of the running query", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:277", "has": "self.conn.interrupt()"},
+        {"from": "SQLite Adapter", "to": "SQLite", "data": "interrupt of the running query", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:229", "has": "self.conn.interrupt()"},
+        {"from": "IDE Workspace", "to": "Cell and Error Modals", "data": "error modal when the adapter fails to cancel", "kind": "chiama", "cite": "src/harlequin/app.py:1714", "has": "self._push_error_modal,"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "canceled queries notice", "kind": "trasferisce", "cite": "src/harlequin/app.py:920", "has": "self.notify(\"Queries canceled.\", severity=\"error\")"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Cancel Query button or command, offered when the adapter declares IMPLEMENTS_CANCEL"}
+      ],
+      "effects": [
+        {"node": "Query Record", "kind": "state change", "what": "pending rows marked canceled in history.db"},
+        {"node": "IDE Workspace", "kind": "shown value", "what": "Queries canceled notice and responsive run bar"}
       ]
     },
     {
@@ -940,10 +998,10 @@
         "External Text Editor"
       ],
       "arrows": [
-        {"from": "SQL User", "to": "IDE Workspace", "data": "launch external editor action", "kind": "attiva", "cite": "src/harlequin/components/code_editor.py:259", "has": "def action_launch_external_editor"},
+        {"from": "SQL User", "to": "IDE Workspace", "data": "launch external editor action", "kind": "attiva", "cite": "src/harlequin/actions.py:143", "has": "\"code_editor.launch_external_editor\": Action("},
         {"from": "IDE Workspace", "to": "External Text Editor", "data": "temporary .sql file with current buffer while TUI suspends", "kind": "chiama", "cite": "src/harlequin/external.py:140", "has": "returncode = run_in_terminal(app, [*argv, str(path)])"},
         {"from": "External Text Editor", "to": "IDE Workspace", "data": "edited SQL text read back from temp file on zero exit", "kind": "legge", "cite": "src/harlequin/external.py:145", "has": "edited_text = path.read_text(encoding=\"utf-8\")"},
-        {"from": "IDE Workspace", "to": "SQL User", "data": "updated SQL buffer after TUI resumes", "kind": "trasferisce", "cite": "src/harlequin/components/code_editor.py:270", "has": "edit = launch_external_editor(self.app, self.text)"}
+        {"from": "IDE Workspace", "to": "SQL User", "data": "updated SQL buffer after TUI resumes", "kind": "trasferisce", "cite": "src/harlequin/components/code_editor.py:287", "has": "self.text = edit.text"}
       ],
       "entries": [
         {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Edit in $EDITOR command palette action or binding"}
@@ -973,10 +1031,10 @@
         {"from": "Script or AI Agent", "to": "hsql Command", "data": "hsql flags, -c SQL or -f script path, and connection strings", "kind": "attiva", "cite": "src/harlequin/hsql/__init__.py:63", "has": "code = run(argv)"},
         {"from": "Configuration Store", "to": "hsql Command", "data": "resolved profile options for the selected adapter", "kind": "legge", "cite": "src/harlequin/hsql/cli.py:161", "has": "found = first_pass("},
         {"from": "hsql Command", "to": "Plugin Loader", "data": "single selected adapter lookup", "kind": "chiama", "cite": "src/harlequin/hsql/cli.py:208", "has": "adapter_cls = load_adapter(found.adapter)"},
-        {"from": "User Files and Export Destinations", "to": "hsql Command", "data": "SQL script file passed via -f/--file", "kind": "legge", "cite": "src/harlequin/hsql/cli.py:2449", "has": "def _read_source_text(value: str) -> str:"},
+        {"from": "User Files and Export Destinations", "to": "hsql Command", "data": "SQL script file passed via -f/--file", "kind": "legge", "cite": "src/harlequin/hsql/cli.py:2466", "has": "source, read = str(path), partial(path.read_text, encoding=\"utf-8\")"},
         {"from": "hsql Command", "to": "SQL Execution Pipeline", "data": "statements to split, execute, fetch, and serialize", "kind": "chiama", "cite": "src/harlequin/hsql/cli.py:2261", "has": "for item in execute(connection, recorded()"},
-        {"from": "SQL Execution Pipeline", "to": "DuckDB Adapter", "data": "SQL statements on DuckDB connection", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:256", "has": "def execute(self, query: str)"},
-        {"from": "SQL Execution Pipeline", "to": "SQLite Adapter", "data": "SQL statements on SQLite connection", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:197", "has": "def execute(self, query: str)"},
+        {"from": "SQL Execution Pipeline", "to": "DuckDB Adapter", "data": "SQL statements on DuckDB connection", "kind": "chiama", "cite": "src/harlequin/query.py:250", "has": "cursor = connection.execute(statement.sql)"},
+        {"from": "SQL Execution Pipeline", "to": "SQLite Adapter", "data": "SQL statements on SQLite connection", "kind": "chiama", "cite": "src/harlequin/query.py:250", "has": "cursor = connection.execute(statement.sql)"},
         {"from": "DuckDB Adapter", "to": "DuckDB", "data": "query execution and Arrow fetch", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:288", "has": "return self.conn.sql(query)"},
         {"from": "SQLite Adapter", "to": "SQLite", "data": "query execution and row fetch", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:210", "has": "cur = self.conn.execute(query)"},
         {"from": "hsql Command", "to": "Query Record", "data": "executed statement metadata and outcome", "kind": "scrive", "cite": "src/harlequin/hsql/cli.py:2258", "has": "run.record(statement)"},
@@ -993,6 +1051,36 @@
       ]
     },
     {
+      "name": "Stop a headless query at its timeout",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": [
+        "Script or AI Agent",
+        "hsql Command",
+        "DuckDB Adapter",
+        "SQLite Adapter",
+        "DuckDB",
+        "SQLite",
+        "Query Record"
+      ],
+      "arrows": [
+        {"from": "Script or AI Agent", "to": "hsql Command", "data": "--timeout value or timeout key of the profile", "kind": "attiva", "cite": "src/harlequin/hsql/cli.py:623", "has": "deadline = _deadline("},
+        {"from": "hsql Command", "to": "DuckDB Adapter", "data": "connection cancel when the deadline passes", "kind": "chiama", "cite": "src/harlequin/hsql/timeout.py:143", "has": "connection.cancel()"},
+        {"from": "hsql Command", "to": "SQLite Adapter", "data": "connection cancel when the deadline passes", "kind": "chiama", "cite": "src/harlequin/hsql/timeout.py:143", "has": "connection.cancel()"},
+        {"from": "DuckDB Adapter", "to": "DuckDB", "data": "interrupt of the running query", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:277", "has": "self.conn.interrupt()"},
+        {"from": "SQLite Adapter", "to": "SQLite", "data": "interrupt of the running query", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:229", "has": "self.conn.interrupt()"},
+        {"from": "hsql Command", "to": "Query Record", "data": "canceled status of the statement", "kind": "scrive", "cite": "src/harlequin/hsql/cli.py:2266", "has": "run.record_result(item.statement, status=\"canceled\")"},
+        {"from": "hsql Command", "to": "Script or AI Agent", "data": "timeout diagnostic on stderr and timeout exit code", "kind": "trasferisce", "cite": "src/harlequin/hsql/cli.py:903", "has": "diagnostics.report_timeout(deadline.seconds)"}
+      ],
+      "entries": [
+        {"node": "hsql Command", "kind": "comando", "what": "`hsql --timeout DURATION -c SQL`"}
+      ],
+      "effects": [
+        {"node": "Query Record", "kind": "state change", "what": "interrupted statement recorded as canceled"},
+        {"node": "hsql Command", "kind": "returned value", "what": "timeout exit code"}
+      ]
+    },
+    {
       "name": "Warm session serving and forwarding",
       "area": "funzioni principali",
       "types": ["funzionale", "operativo"],
@@ -1003,18 +1091,22 @@
         "Warm Session Socket",
         "hsql Command",
         "DuckDB Adapter",
-        "DuckDB"
+        "DuckDB",
+        "SQLite Adapter",
+        "SQLite"
       ],
       "arrows": [
         {"from": "Script or AI Agent", "to": "Warm Session Server", "data": "hsql --serve NAME with connection options and lifetime limits", "kind": "attiva", "cite": "src/harlequin/hsql/cli.py:1177", "has": "return Server("},
         {"from": "Warm Session Server", "to": "DuckDB Adapter", "data": "persistent database connection opened once at serve startup", "kind": "chiama", "cite": "src/harlequin/hsql/cli.py:1176", "has": "connection = _connected(ctx, adapter_instance)"},
         {"from": "DuckDB Adapter", "to": "DuckDB", "data": "held database connection across requests", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:538", "has": "connection = duckdb.connect("},
-        {"from": "Warm Session Server", "to": "Warm Session Socket", "data": "bound 0700 AF_UNIX listener socket", "kind": "scrive", "cite": "src/harlequin/hsql/server.py:653", "has": "listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)"},
+        {"from": "Warm Session Server", "to": "SQLite Adapter", "data": "persistent database connection opened once at serve startup", "kind": "chiama", "cite": "src/harlequin/hsql/cli.py:1176", "has": "connection = _connected(ctx, adapter_instance)"},
+        {"from": "SQLite Adapter", "to": "SQLite", "data": "held database connection across requests", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:518", "has": "conn = sqlite3.connect("},
+        {"from": "Warm Session Server", "to": "Warm Session Socket", "data": "bound 0700 AF_UNIX listener socket", "kind": "scrive", "cite": "src/harlequin/hsql/server.py:655", "has": "listener.bind(path)"},
         {"from": "Script or AI Agent", "to": "Warm Session Client", "data": "hsql --session NAME or HSQL_SESSION invocation", "kind": "attiva", "cite": "src/harlequin/hsql/__init__.py:46", "has": "session = requested_session(argv, os.environ)"},
-        {"from": "Warm Session Client", "to": "Warm Session Socket", "data": "framed REQUEST, STATUS, or CANCEL message over AF_UNIX", "kind": "chiama", "cite": "src/harlequin/hsql/client.py:247", "has": "protocol.send_frame("},
-        {"from": "Warm Session Socket", "to": "Warm Session Server", "data": "client invocation argv, cwd, forwarded env, and piped stdin", "kind": "legge", "cite": "src/harlequin/hsql/server.py:792", "has": "def _attend_client"},
-        {"from": "Warm Session Server", "to": "hsql Command", "data": "request execution against the held session connection", "kind": "chiama", "cite": "src/harlequin/hsql/server.py:926", "has": "def _run("},
-        {"from": "Warm Session Server", "to": "Warm Session Client", "data": "STDOUT, STDERR, and EXIT frames over the socket", "kind": "trasferisce", "cite": "src/harlequin/hsql/client.py:315", "has": "frame = protocol.recv_frame(connection)"},
+        {"from": "Warm Session Client", "to": "Warm Session Socket", "data": "framed REQUEST message with argv, cwd, forwarded environment, and piped stdin", "kind": "chiama", "cite": "src/harlequin/hsql/client.py:247", "has": "protocol.send_frame("},
+        {"from": "Warm Session Socket", "to": "Warm Session Server", "data": "client invocation argv, cwd, forwarded env, and piped stdin", "kind": "legge", "cite": "src/harlequin/hsql/server.py:801", "has": "frame = protocol.recv_frame(connection)"},
+        {"from": "Warm Session Server", "to": "hsql Command", "data": "request execution against the held session connection", "kind": "chiama", "cite": "src/harlequin/hsql/server.py:937", "has": "code = cli.run(request.argv, served=Served(self, request, in_flight))"},
+        {"from": "Warm Session Server", "to": "Warm Session Client", "data": "STDOUT, STDERR, and EXIT frames over the socket", "kind": "trasferisce", "cite": "src/harlequin/hsql/server.py:848", "has": "self._answer(connection, segments, code)"},
         {"from": "Warm Session Client", "to": "Script or AI Agent", "data": "relayed stdout/stderr bytes and exit code", "kind": "trasferisce", "cite": "src/harlequin/hsql/client.py:320", "has": "sys.stdout.buffer.write(payload)"}
       ],
       "entries": [
@@ -1023,7 +1115,149 @@
       ],
       "effects": [
         {"node": "Warm Session Socket", "kind": "state change", "what": "AF_UNIX socket created while server is active and removed on shutdown"},
-        {"node": "Warm Session Client", "kind": "returned value", "what": "low-latency query/status output and exit code from the warm connection"}
+        {"node": "Warm Session Client", "kind": "returned value", "what": "low-latency query output and exit code from the warm connection"}
+      ]
+    },
+    {
+      "name": "Cancel a warm session request",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": [
+        "Script or AI Agent",
+        "Warm Session Client",
+        "Warm Session Socket",
+        "Warm Session Server",
+        "DuckDB Adapter",
+        "SQLite Adapter",
+        "DuckDB",
+        "SQLite"
+      ],
+      "arrows": [
+        {"from": "Script or AI Agent", "to": "Warm Session Client", "data": "interrupt of the waiting client", "kind": "attiva", "cite": "src/harlequin/hsql/client.py:262", "has": "return _cancel(path, request_id)"},
+        {"from": "Warm Session Client", "to": "Warm Session Socket", "data": "framed CANCEL message with the request id on a second connection", "kind": "chiama", "cite": "src/harlequin/hsql/client.py:289", "has": "protocol.send_frame(connection, protocol.CANCEL, request_id)"},
+        {"from": "Warm Session Socket", "to": "Warm Session Server", "data": "request id to stop", "kind": "legge", "cite": "src/harlequin/hsql/server.py:809", "has": "self._send_cancel(connection, frame[1])"},
+        {"from": "Warm Session Server", "to": "DuckDB Adapter", "data": "cancel on the held connection", "kind": "chiama", "cite": "src/harlequin/hsql/server.py:587", "has": "connection.cancel()"},
+        {"from": "Warm Session Server", "to": "SQLite Adapter", "data": "cancel on the held connection", "kind": "chiama", "cite": "src/harlequin/hsql/server.py:587", "has": "connection.cancel()"},
+        {"from": "DuckDB Adapter", "to": "DuckDB", "data": "interrupt of the running query", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:277", "has": "self.conn.interrupt()"},
+        {"from": "SQLite Adapter", "to": "SQLite", "data": "interrupt of the running query", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:229", "has": "self.conn.interrupt()"},
+        {"from": "Warm Session Server", "to": "Warm Session Client", "data": "answer with the interrupt exit code", "kind": "trasferisce", "cite": "src/harlequin/hsql/server.py:899", "has": "self._answer(connection, recorder.segments, ExitCode.INTERRUPT)"},
+        {"from": "Warm Session Client", "to": "Script or AI Agent", "data": "exit code 130", "kind": "trasferisce", "cite": "src/harlequin/hsql/client.py:297", "has": "return INTERRUPT"}
+      ],
+      "entries": [
+        {"node": "Warm Session Client", "kind": "evento del sistema operativo", "what": "Ctrl-C (SIGINT) while `hsql --session NAME` waits for the answer"}
+      ],
+      "effects": [
+        {"node": "Warm Session Client", "kind": "returned value", "what": "exit code 130"},
+        {"node": "Warm Session Server", "kind": "state change", "what": "request marked as cancelled and removed from the turn"}
+      ]
+    },
+    {
+      "name": "Run hsql cold when the session of HSQL_SESSION is not running",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": [
+        "Script or AI Agent",
+        "Warm Session Client",
+        "Warm Session Socket",
+        "hsql Command"
+      ],
+      "arrows": [
+        {"from": "Script or AI Agent", "to": "Warm Session Client", "data": "hsql invocation with the session named by HSQL_SESSION", "kind": "attiva", "cite": "src/harlequin/hsql/__init__.py:46", "has": "session = requested_session(argv, os.environ)"},
+        {"from": "Warm Session Client", "to": "Warm Session Socket", "data": "connection attempt that finds no socket or is refused", "kind": "chiama", "cite": "src/harlequin/hsql/client.py:193", "has": "sock.connect(path)"},
+        {"from": "Warm Session Client", "to": "Script or AI Agent", "data": "note on stderr that this invocation runs cold", "kind": "trasferisce", "cite": "src/harlequin/hsql/client.py:388", "has": "_note(f\"{reason}, so this invocation is running cold.{remedy}\")"},
+        {"from": "Warm Session Client", "to": "Script or AI Agent", "data": "error on stderr and exit code when the session was typed with --session", "kind": "trasferisce", "cite": "src/harlequin/hsql/client.py:386", "has": "_error(f\"{reason}.{remedy}\")"},
+        {"from": "Warm Session Client", "to": "hsql Command", "data": "same arguments run in the current process with a new connection", "kind": "attiva", "cite": "src/harlequin/hsql/__init__.py:34", "has": "_run_cold(argv)"}
+      ],
+      "entries": [
+        {"node": "Warm Session Client", "kind": "comando", "what": "`HSQL_SESSION=NAME hsql ...` with no server of that name"}
+      ],
+      "effects": [
+        {"node": "hsql Command", "kind": "returned value", "what": "result of the cold run"},
+        {"node": "Warm Session Client", "kind": "returned value", "what": "warning, or an error exit for a typed --session"}
+      ]
+    },
+    {
+      "name": "Reconnect a warm session",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Script or AI Agent",
+        "Warm Session Client",
+        "Warm Session Socket",
+        "Warm Session Server",
+        "hsql Command",
+        "DuckDB Adapter",
+        "SQLite Adapter"
+      ],
+      "arrows": [
+        {"from": "Script or AI Agent", "to": "Warm Session Client", "data": "hsql --session NAME --session-reset invocation", "kind": "attiva", "cite": "src/harlequin/hsql/__init__.py:53", "has": "return run(session, argv, os.environ)"},
+        {"from": "Warm Session Client", "to": "Warm Session Socket", "data": "framed REQUEST message", "kind": "chiama", "cite": "src/harlequin/hsql/client.py:247", "has": "protocol.send_frame("},
+        {"from": "Warm Session Socket", "to": "Warm Session Server", "data": "request with the reset option", "kind": "legge", "cite": "src/harlequin/hsql/server.py:813", "has": "request = protocol.unpack_request(frame[1])"},
+        {"from": "Warm Session Server", "to": "hsql Command", "data": "request execution inside the server", "kind": "chiama", "cite": "src/harlequin/hsql/server.py:937", "has": "code = cli.run(request.argv, served=Served(self, request, in_flight))"},
+        {"from": "hsql Command", "to": "Warm Session Server", "data": "reset of the held connection", "kind": "chiama", "cite": "src/harlequin/hsql/cli.py:1200", "has": "served.reset()"},
+        {"from": "Warm Session Server", "to": "DuckDB Adapter", "data": "new database connection", "kind": "chiama", "cite": "src/harlequin/hsql/server.py:541", "has": "self._connection = self._reconnect()"},
+        {"from": "Warm Session Server", "to": "SQLite Adapter", "data": "new database connection", "kind": "chiama", "cite": "src/harlequin/hsql/server.py:541", "has": "self._connection = self._reconnect()"},
+        {"from": "Warm Session Server", "to": "Warm Session Client", "data": "diagnostic and exit code", "kind": "trasferisce", "cite": "src/harlequin/hsql/server.py:848", "has": "self._answer(connection, segments, code)"},
+        {"from": "Warm Session Client", "to": "Script or AI Agent", "data": "reconnection notice on stderr", "kind": "trasferisce", "cite": "src/harlequin/hsql/client.py:324", "has": "sys.stderr.buffer.write(payload)"}
+      ],
+      "entries": [
+        {"node": "Warm Session Client", "kind": "comando", "what": "`hsql --session NAME --session-reset`"}
+      ],
+      "effects": [
+        {"node": "Warm Session Server", "kind": "state change", "what": "held connection closed and replaced by a new one"}
+      ]
+    },
+    {
+      "name": "Check the status of a warm session",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Script or AI Agent",
+        "Warm Session Client",
+        "Warm Session Socket",
+        "Warm Session Server"
+      ],
+      "arrows": [
+        {"from": "Script or AI Agent", "to": "Warm Session Client", "data": "hsql --session NAME --session-status invocation", "kind": "attiva", "cite": "src/harlequin/hsql/client.py:224", "has": "if requests_status(argv):"},
+        {"from": "Warm Session Client", "to": "Warm Session Socket", "data": "framed STATUS message", "kind": "chiama", "cite": "src/harlequin/hsql/client.py:226", "has": "protocol.send_frame("},
+        {"from": "Warm Session Socket", "to": "Warm Session Server", "data": "STATUS frame answered without waiting for the connection", "kind": "legge", "cite": "src/harlequin/hsql/server.py:805", "has": "if frame[0] == protocol.STATUS:"},
+        {"from": "Warm Session Server", "to": "Warm Session Client", "data": "status document and exit code", "kind": "trasferisce", "cite": "src/harlequin/hsql/server.py:873", "has": "self._answer(connection, recorder.segments, code)"},
+        {"from": "Warm Session Client", "to": "Script or AI Agent", "data": "status document on stdout", "kind": "trasferisce", "cite": "src/harlequin/hsql/client.py:320", "has": "sys.stdout.buffer.write(payload)"}
+      ],
+      "entries": [
+        {"node": "Warm Session Client", "kind": "comando", "what": "`hsql --session NAME --session-status`"}
+      ],
+      "effects": [
+        {"node": "Warm Session Client", "kind": "returned value", "what": "JSON status of the session"}
+      ]
+    },
+    {
+      "name": "Stop or expire a warm session",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Script or AI Agent",
+        "Warm Session Server",
+        "Warm Session Socket",
+        "DuckDB Adapter",
+        "SQLite Adapter"
+      ],
+      "arrows": [
+        {"from": "Script or AI Agent", "to": "Warm Session Server", "data": "SIGINT or SIGTERM sent to the server", "kind": "attiva", "cite": "src/harlequin/hsql/server.py:767", "has": "self._stopping.set()"},
+        {"from": "Warm Session Server", "to": "Warm Session Server", "data": "age and idle time compared with --max-lifetime and --idle-timeout", "kind": "trasforma", "cite": "src/harlequin/hsql/server.py:711", "has": "expired = self._expired()"},
+        {"from": "Warm Session Server", "to": "Script or AI Agent", "data": "expiry notice with the option that ran out", "kind": "trasferisce", "cite": "src/harlequin/hsql/server.py:714", "has": "diagnostics.report_session_expired("},
+        {"from": "Warm Session Server", "to": "Warm Session Socket", "data": "socket file removed", "kind": "scrive", "cite": "src/harlequin/hsql/server.py:500", "has": "os.unlink(path)"},
+        {"from": "Warm Session Server", "to": "DuckDB Adapter", "data": "close of the held connection", "kind": "chiama", "cite": "src/harlequin/hsql/server.py:504", "has": "self._close_connection()"},
+        {"from": "Warm Session Server", "to": "SQLite Adapter", "data": "close of the held connection", "kind": "chiama", "cite": "src/harlequin/hsql/server.py:504", "has": "self._close_connection()"},
+        {"from": "Warm Session Server", "to": "Script or AI Agent", "data": "stop notice with the number of served requests", "kind": "trasferisce", "cite": "src/harlequin/hsql/server.py:506", "has": "diagnostics.report_session_stopped("}
+      ],
+      "entries": [
+        {"node": "Warm Session Server", "kind": "orario", "what": "idle and lifetime limits read between accepts"},
+        {"node": "Warm Session Server", "kind": "evento del sistema operativo", "what": "SIGINT or SIGTERM"}
+      ],
+      "effects": [
+        {"node": "Warm Session Socket", "kind": "state change", "what": "socket removed, so that new clients find no session"},
+        {"node": "Warm Session Server", "kind": "state change", "what": "held connection closed and process ended"}
       ]
     },
     {
@@ -1046,13 +1280,305 @@
         {"from": "Plugin Loader", "to": "SQLite Adapter", "data": "get_catalog or search_catalog query", "kind": "chiama", "cite": "src/harlequin/navigate.py:100", "has": "connection.get_catalog().items"},
         {"from": "DuckDB Adapter", "to": "DuckDB", "data": "information_schema and pragma show_databases queries", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:312", "has": "found = cur.execute(_SEARCH_SQL[kind], parameters).fetchall()"},
         {"from": "SQLite Adapter", "to": "SQLite", "data": "sqlite_schema and pragma_table_info queries", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:254", "has": "found = self.conn.execute("},
-        {"from": "hsql Command", "to": "Script or AI Agent", "data": "formatted catalog listing or search matches", "kind": "trasferisce", "cite": "src/harlequin/hsql/cli.py:1772", "has": "result = catalog_search_mode.report("}
+        {"from": "hsql Command", "to": "Script or AI Agent", "data": "catalog level listing written in the chosen format", "kind": "trasferisce", "cite": "src/harlequin/hsql/modes/catalog.py:66", "has": "output.write("},
+        {"from": "hsql Command", "to": "Script or AI Agent", "data": "catalog search matches written in the chosen format", "kind": "trasferisce", "cite": "src/harlequin/hsql/modes/catalog_search.py:53", "has": "output.write("}
       ],
       "entries": [
         {"node": "hsql Command", "kind": "comando", "what": "`hsql --catalog [--path ...]` or `hsql --catalog-search TERM`"}
       ],
       "effects": [
         {"node": "hsql Command", "kind": "returned value", "what": "database/schema/relation/column listing written to stdout or -o"}
+      ]
+    },
+    {
+      "name": "Browse and refresh the Data Catalog with lazy loading",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "DuckDB Adapter",
+        "SQLite Adapter",
+        "DuckDB",
+        "SQLite",
+        "SQL Autocomplete Engine"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "expanded catalog node queued ahead of the background prefetch", "kind": "attiva", "cite": "src/harlequin/components/data_catalog/database_tree.py:609", "has": "self._add_to_load_queue(node.data, priority=DEMAND_PRIORITY)"},
+        {"from": "SQL User", "to": "IDE Workspace", "data": "Refresh Data Catalog action", "kind": "attiva", "cite": "src/harlequin/actions.py:98", "has": "target=None, action=\"refresh_catalog\", description=\"Refresh Data Catalog\""},
+        {"from": "IDE Workspace", "to": "DuckDB Adapter", "data": "children of the expanded or prefetched item", "kind": "chiama", "cite": "src/harlequin/components/data_catalog/database_tree.py:494", "has": "children = list(item.fetch_children())"},
+        {"from": "IDE Workspace", "to": "SQLite Adapter", "data": "children of the expanded or prefetched item", "kind": "chiama", "cite": "src/harlequin/components/data_catalog/database_tree.py:494", "has": "children = list(item.fetch_children())"},
+        {"from": "DuckDB Adapter", "to": "DuckDB", "data": "information_schema.columns query", "kind": "chiama", "cite": "src/harlequin_duckdb/adapter.py:424", "has": "columns = cur.execute("},
+        {"from": "SQLite Adapter", "to": "SQLite", "data": "pragma table_info query", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:347", "has": "return self.conn.execute("},
+        {"from": "IDE Workspace", "to": "SQL Autocomplete Engine", "data": "new catalog items merged into the completers", "kind": "chiama", "cite": "src/harlequin/app.py:1905", "has": "word_completer.extend_catalog(parent=parent, items=items, defer_merge=True)"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "expanded node filled with its children", "kind": "trasferisce", "cite": "src/harlequin/components/data_catalog/database_tree.py:583", "has": "await self._populate_node(node, content)"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "catalog node expansion in the Databases tab"},
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Refresh Data Catalog key binding"}
+      ],
+      "effects": [
+        {"node": "IDE Workspace", "kind": "shown value", "what": "schemas, relations, and columns shown under the expanded node"}
+      ]
+    },
+    {
+      "name": "Report a failed background task in the IDE",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": [
+        "IDE Workspace",
+        "Cell and Error Modals",
+        "SQL User"
+      ],
+      "arrows": [
+        {"from": "IDE Workspace", "to": "IDE Workspace", "data": "worker error sorted by the name of the worker", "kind": "trasforma", "cite": "src/harlequin/app.py:764", "has": "await self._handle_worker_error(message)"},
+        {"from": "IDE Workspace", "to": "Cell and Error Modals", "data": "title, header, and error of a failed catalog, query, or unexpected task", "kind": "chiama", "cite": "src/harlequin/app.py:1790", "has": "ErrorModal("},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "warning for a cache, history, or completion task that failed", "kind": "trasferisce", "cite": "src/harlequin/app.py:819", "has": "_PARTIAL_FAILURE_WORKER_NOTIFICATIONS[worker_name]"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "cambio di un dato", "what": "a Textual worker changes its state to error"}
+      ],
+      "effects": [
+        {"node": "Cell and Error Modals", "kind": "shown value", "what": "error modal while the IDE keeps running"},
+        {"node": "IDE Workspace", "kind": "shown value", "what": "warning notice for a partial failure"}
+      ]
+    },
+    {
+      "name": "Insert catalog names and generated SQL into the editor",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "DuckDB Adapter",
+        "SQLite Adapter"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "interaction chosen in the context menu of a catalog item", "kind": "attiva", "cite": "src/harlequin/app.py:863", "has": "self._execute_interaction("},
+        {"from": "IDE Workspace", "to": "DuckDB Adapter", "data": "selected interaction with the catalog item and the driver", "kind": "chiama", "cite": "src/harlequin/app.py:2060", "has": "interaction(item=item, driver=driver)"},
+        {"from": "IDE Workspace", "to": "SQLite Adapter", "data": "selected interaction with the catalog item and the driver", "kind": "chiama", "cite": "src/harlequin/app.py:2060", "has": "interaction(item=item, driver=driver)"},
+        {"from": "DuckDB Adapter", "to": "IDE Workspace", "data": "generated describe, summarize, preview, or DDL statement", "kind": "trasferisce", "cite": "src/harlequin_duckdb/interactions.py:108", "has": "driver.insert_text_in_new_buffer(text=f\"describe {item.qualified_identifier}\")"},
+        {"from": "SQLite Adapter", "to": "IDE Workspace", "data": "stored DDL of the relation", "kind": "trasferisce", "cite": "src/harlequin_sqlite/interactions.py:89", "has": "driver.insert_text_in_new_buffer(text=result[0])"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "generated SQL opened in a new buffer", "kind": "trasferisce", "cite": "src/harlequin/app.py:669", "has": "await self.editor_collection.insert_buffer_with_text(query_text=message.text)"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "qualified name of the submitted node inserted at the cursor", "kind": "trasferisce", "cite": "src/harlequin/app.py:617", "has": "self.editor.insert_text_at_selection(text=message.insert_name)"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "context menu of the Data Catalog or Insert Name on a node"}
+      ],
+      "effects": [
+        {"node": "IDE Workspace", "kind": "state change", "what": "editor buffer holding the inserted name or the generated SQL"}
+      ]
+    },
+    {
+      "name": "Switch the DuckDB context from the Data Catalog",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "DuckDB Adapter",
+        "DuckDB"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "switch interaction chosen on a database or a schema", "kind": "attiva", "cite": "src/harlequin/app.py:863", "has": "self._execute_interaction("},
+        {"from": "IDE Workspace", "to": "DuckDB Adapter", "data": "switch interaction with the catalog item", "kind": "chiama", "cite": "src/harlequin/app.py:2060", "has": "interaction(item=item, driver=driver)"},
+        {"from": "DuckDB Adapter", "to": "DuckDB", "data": "use statement", "kind": "chiama", "cite": "src/harlequin_duckdb/interactions.py:26", "has": "item.connection.execute(f\"use {item.qualified_identifier}\")"},
+        {"from": "DuckDB Adapter", "to": "IDE Workspace", "data": "notice with the new context", "kind": "trasferisce", "cite": "src/harlequin_duckdb/interactions.py:31", "has": "driver.notify(f\"Editor context switched to {item.label}\")"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "notice shown in the IDE", "kind": "trasferisce", "cite": "src/harlequin/app.py:699", "has": "self.notify(message=message.notify_message, severity=message.severity)"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "context menu of a DuckDB database or schema"}
+      ],
+      "effects": [
+        {"node": "DuckDB", "kind": "state change", "what": "current database or schema of the open connection"}
+      ]
+    },
+    {
+      "name": "Drop a relation or a DuckDB schema from the Data Catalog",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "DuckDB Adapter",
+        "SQLite Adapter",
+        "Cell and Error Modals",
+        "DuckDB",
+        "SQLite"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "drop interaction chosen in the context menu", "kind": "attiva", "cite": "src/harlequin/app.py:863", "has": "self._execute_interaction("},
+        {"from": "IDE Workspace", "to": "DuckDB Adapter", "data": "drop interaction with the catalog item", "kind": "chiama", "cite": "src/harlequin/app.py:2060", "has": "interaction(item=item, driver=driver)"},
+        {"from": "IDE Workspace", "to": "SQLite Adapter", "data": "drop interaction with the catalog item", "kind": "chiama", "cite": "src/harlequin/app.py:2060", "has": "interaction(item=item, driver=driver)"},
+        {"from": "DuckDB Adapter", "to": "IDE Workspace", "data": "request to confirm before running the callback", "kind": "attiva", "cite": "src/harlequin_duckdb/interactions.py:75", "has": "driver.confirm_and_execute(callback=_drop_relation)"},
+        {"from": "SQLite Adapter", "to": "IDE Workspace", "data": "request to confirm before running the callback", "kind": "attiva", "cite": "src/harlequin_sqlite/interactions.py:37", "has": "driver.confirm_and_execute(callback=_drop_relation)"},
+        {"from": "IDE Workspace", "to": "Cell and Error Modals", "data": "confirmation prompt", "kind": "chiama", "cite": "src/harlequin/app.py:682", "has": "ConfirmModal(prompt=message.instructions), callback=screen_callback"},
+        {"from": "SQL User", "to": "Cell and Error Modals", "data": "confirmation of the drop", "kind": "attiva", "cite": "src/harlequin/components/confirm_modal.py:29", "has": "self.action_continue()"},
+        {"from": "DuckDB Adapter", "to": "DuckDB", "data": "drop table or drop view statement", "kind": "chiama", "cite": "src/harlequin_duckdb/interactions.py:65", "has": "item.connection.execute(f\"drop {relation_type} {item.qualified_identifier}\")"},
+        {"from": "DuckDB Adapter", "to": "DuckDB", "data": "drop schema cascade statement, run without confirmation when the schema is empty", "kind": "chiama", "cite": "src/harlequin_duckdb/interactions.py:42", "has": "item.connection.execute(f\"drop schema {item.qualified_identifier} cascade\")"},
+        {"from": "SQLite Adapter", "to": "SQLite", "data": "drop table or drop view statement", "kind": "chiama", "cite": "src/harlequin_sqlite/interactions.py:27", "has": "item.connection.execute(f\"drop {relation_type} {item.qualified_identifier}\")"},
+        {"from": "DuckDB Adapter", "to": "IDE Workspace", "data": "catalog refresh request after the drop", "kind": "attiva", "cite": "src/harlequin_duckdb/interactions.py:73", "has": "driver.refresh_catalog()"},
+        {"from": "SQLite Adapter", "to": "IDE Workspace", "data": "catalog refresh request after the drop", "kind": "attiva", "cite": "src/harlequin_sqlite/interactions.py:35", "has": "driver.refresh_catalog()"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "result notice of the interaction", "kind": "trasferisce", "cite": "src/harlequin/app.py:699", "has": "self.notify(message=message.notify_message, severity=message.severity)"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Drop Table or Drop View in the context menu of a relation, or Drop Schema on a DuckDB schema"}
+      ],
+      "effects": [
+        {"node": "DuckDB", "kind": "state change", "what": "relation or schema dropped in the DuckDB database"},
+        {"node": "SQLite", "kind": "state change", "what": "relation dropped in the SQLite database"},
+        {"node": "IDE Workspace", "kind": "shown value", "what": "result notice and refreshed Data Catalog"}
+      ]
+    },
+    {
+      "name": "Browse local files in the Files tab",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "Catalog Source Dialogs",
+        "User Files and Export Destinations"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "Show Files action", "kind": "attiva", "cite": "src/harlequin/actions.py:100", "has": "\"show_files\": Action(target=None, action=\"show_files\", description=\"Show Files\"),"},
+        {"from": "IDE Workspace", "to": "Catalog Source Dialogs", "data": "current directory shown in FilesSourceScreen", "kind": "chiama", "cite": "src/harlequin/app.py:1530", "has": "FilesSourceScreen("},
+        {"from": "Catalog Source Dialogs", "to": "IDE Workspace", "data": "chosen directory", "kind": "trasferisce", "cite": "src/harlequin/app.py:1526", "has": "await self.data_catalog.show_file_tree(self.show_files)"},
+        {"from": "User Files and Export Destinations", "to": "IDE Workspace", "data": "directory tree of the chosen path", "kind": "legge", "cite": "src/harlequin/components/data_catalog/__init__.py:202", "has": "self.file_tree = FileTree(path=path)"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "path of the submitted file inserted at the cursor", "kind": "trasferisce", "cite": "src/harlequin/app.py:617", "has": "self.editor.insert_text_at_selection(text=message.insert_name)"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Show Files action or `--show-files` CLI/profile option"}
+      ],
+      "effects": [
+        {"node": "IDE Workspace", "kind": "shown value", "what": "Files tab with the directory tree"}
+      ]
+    },
+    {
+      "name": "Update SQL completions from the editor buffer",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "SQL Autocomplete Engine",
+        "DuckDB Adapter",
+        "SQLite Adapter"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "text change that schedules a symbol scan", "kind": "attiva", "cite": "src/harlequin/components/code_editor.py:86", "has": "self._symbol_scan_timer = self.set_timer("},
+        {"from": "IDE Workspace", "to": "SQL Autocomplete Engine", "data": "identifiers found in the buffer", "kind": "chiama", "cite": "src/harlequin/components/code_editor.py:411", "has": "completer.update_buffer_symbols(message.symbols)"},
+        {"from": "IDE Workspace", "to": "DuckDB Adapter", "data": "catalog items named by the buffer loaded ahead of the others", "kind": "chiama", "cite": "src/harlequin/components/data_catalog/database_tree.py:494", "has": "children = list(item.fetch_children())"},
+        {"from": "IDE Workspace", "to": "SQLite Adapter", "data": "catalog items named by the buffer loaded ahead of the others", "kind": "chiama", "cite": "src/harlequin/components/data_catalog/database_tree.py:494", "has": "children = list(item.fetch_children())"},
+        {"from": "SQL Autocomplete Engine", "to": "IDE Workspace", "data": "word completer that the text area calls for each prefix", "kind": "trasferisce", "cite": "src/harlequin/components/code_editor.py:398", "has": "self.editor.word_completer = new_completer"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "typing in the Query Editor"}
+      ],
+      "effects": [
+        {"node": "IDE Workspace", "kind": "shown value", "what": "completions that include the identifiers of the buffer and the columns of the relations it names"}
+      ]
+    },
+    {
+      "name": "Switch the transaction mode and commit or roll back",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "SQLite Adapter",
+        "SQLite",
+        "Cell and Error Modals"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "transaction mode button press", "kind": "attiva", "cite": "src/harlequin/app.py:552", "has": "self.toggle_transaction_mode()"},
+        {"from": "SQL User", "to": "IDE Workspace", "data": "commit button press", "kind": "attiva", "cite": "src/harlequin/app.py:559", "has": "self.commit()"},
+        {"from": "SQL User", "to": "IDE Workspace", "data": "rollback button press", "kind": "attiva", "cite": "src/harlequin/app.py:566", "has": "self.rollback()"},
+        {"from": "IDE Workspace", "to": "SQLite Adapter", "data": "next transaction mode of the connection", "kind": "chiama", "cite": "src/harlequin/app.py:1991", "has": "new_mode = self.connection.toggle_transaction_mode()"},
+        {"from": "SQLite Adapter", "to": "SQLite", "data": "autocommit switched off for the Manual mode", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:331", "has": "self.conn.autocommit = False"},
+        {"from": "IDE Workspace", "to": "SQLite Adapter", "data": "commit of the open transaction", "kind": "chiama", "cite": "src/harlequin/app.py:2008", "has": "self.connection.transaction_mode.commit()"},
+        {"from": "IDE Workspace", "to": "SQLite Adapter", "data": "rollback of the open transaction", "kind": "chiama", "cite": "src/harlequin/app.py:2034", "has": "self.connection.transaction_mode.rollback()"},
+        {"from": "SQLite Adapter", "to": "SQLite", "data": "commit and rollback of the sqlite3 connection", "kind": "chiama", "cite": "src/harlequin_sqlite/adapter.py:187", "has": "label=\"Manual\", commit=self.conn.commit, rollback=self.conn.rollback"},
+        {"from": "IDE Workspace", "to": "Cell and Error Modals", "data": "error modal when the commit or the rollback fails", "kind": "chiama", "cite": "src/harlequin/app.py:2010", "has": "self._push_error_modal("},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "mode label on the run bar", "kind": "trasferisce", "cite": "src/harlequin/app.py:1083", "has": "self.run_query_bar.transaction_button.label = ("},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "commit notice with elapsed time", "kind": "trasferisce", "cite": "src/harlequin/app.py:2017", "has": "self.notify(f\"Transaction committed in {elapsed:.2f} seconds.\")"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "rollback notice with elapsed time", "kind": "trasferisce", "cite": "src/harlequin/app.py:2043", "has": "self.notify(f\"Transaction rolled back in {elapsed:.2f} seconds.\")"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "transaction mode, commit, and rollback buttons or commands, shown when the adapter has transaction modes"}
+      ],
+      "effects": [
+        {"node": "SQLite", "kind": "state change", "what": "open transaction committed or rolled back"},
+        {"node": "IDE Workspace", "kind": "shown value", "what": "Tx label and result notice"}
+      ]
+    },
+    {
+      "name": "Format the SQL buffer with sqlfmt",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "Cell and Error Modals"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "format buffer action", "kind": "attiva", "cite": "src/harlequin/actions.py:134", "has": "\"code_editor.format_buffer\": Action("},
+        {"from": "IDE Workspace", "to": "IDE Workspace", "data": "buffer text reformatted by sqlfmt", "kind": "trasforma", "cite": "src/harlequin/components/code_editor.py:242", "has": "formatted_text = format_string(old_text, Mode())"},
+        {"from": "IDE Workspace", "to": "Cell and Error Modals", "data": "formatting error modal", "kind": "chiama", "cite": "src/harlequin/components/code_editor.py:245", "has": "ErrorModal("},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "formatted buffer and notice", "kind": "trasferisce", "cite": "src/harlequin/components/code_editor.py:255", "has": "self.app.notify(\"Formatted query.\")"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Format Query key binding or command"}
+      ],
+      "effects": [
+        {"node": "IDE Workspace", "kind": "state change", "what": "active buffer replaced with the formatted SQL"},
+        {"node": "Cell and Error Modals", "kind": "shown value", "what": "ErrorModal when sqlfmt cannot parse the buffer"}
+      ]
+    },
+    {
+      "name": "Show the help screen",
+      "area": "funzioni principali",
+      "types": ["ui_ux"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "Harlequin Help"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "help action", "kind": "attiva", "cite": "src/harlequin/actions.py:43", "has": "\"help\": Action("},
+        {"from": "IDE Workspace", "to": "Harlequin Help", "data": "current keys of the keys panel and the command palette", "kind": "chiama", "cite": "src/harlequin/app.py:1423", "has": "HelpScreen("},
+        {"from": "Harlequin Help", "to": "SQL User", "data": "packaged help text", "kind": "trasferisce", "cite": "src/harlequin/components/help_screen.py:41", "has": "yield Markdown(markdown=markdown)"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Help key binding or command"}
+      ],
+      "effects": [
+        {"node": "Harlequin Help", "kind": "shown value", "what": "help text with the active key bindings"}
+      ]
+    },
+    {
+      "name": "Inspect the session debug information",
+      "area": "funzioni principali",
+      "types": ["ui_ux"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "Configuration Store",
+        "SSH Tunnel Manager",
+        "Debug Information"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "debug info action", "kind": "attiva", "cite": "src/harlequin/actions.py:83", "has": "\"show_debug_info\": Action("},
+        {"from": "Configuration Store", "to": "IDE Workspace", "data": "highest-priority config file and active profile", "kind": "legge", "cite": "src/harlequin/app.py:1452", "has": "config = load_config(config_path)"},
+        {"from": "IDE Workspace", "to": "SSH Tunnel Manager", "data": "description of the open tunnel", "kind": "chiama", "cite": "src/harlequin/app.py:1469", "has": "self.ssh_tunnel.describe() if self.ssh_tunnel is not None else None"},
+        {"from": "IDE Workspace", "to": "Debug Information", "data": "session, configuration, and adapter details", "kind": "chiama", "cite": "src/harlequin/app.py:1483", "has": "DebugInfoScreen("},
+        {"from": "Debug Information", "to": "SQL User", "data": "collapsible sections with the details", "kind": "trasferisce", "cite": "src/harlequin/components/debug_info.py:294", "has": "yield from render_widget(info)"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Debug Info command"}
+      ],
+      "effects": [
+        {"node": "Debug Information", "kind": "shown value", "what": "active profile, keymaps, theme, SSH tunnel, and adapter details"}
       ]
     },
     {
@@ -1068,7 +1594,7 @@
         "VS Code Keymap Plugin"
       ],
       "arrows": [
-        {"from": "SQL User", "to": "Terminal IDE", "data": "harlequin --keys invocation", "kind": "attiva", "cite": "src/harlequin/cli.py:262", "has": "def _keys_app_callback"},
+        {"from": "SQL User", "to": "Terminal IDE", "data": "harlequin --keys invocation", "kind": "attiva", "cite": "src/harlequin/cli.py:547", "has": "\"keys_app\": _keys_app_callback,"},
         {"from": "Terminal IDE", "to": "Keymap Editor", "data": "launch of HarlequinKeys Textual app", "kind": "chiama", "cite": "src/harlequin/cli.py:274", "has": "app.run()"},
         {"from": "Configuration Store", "to": "Keymap Editor", "data": "existing profiles and user-defined keymaps", "kind": "legge", "cite": "src/harlequin/keys_app.py:474", "has": "profile, user_keymaps = load_profile_and_keymaps("},
         {"from": "Keymap Editor", "to": "Plugin Loader", "data": "installed keymap plugin lookup", "kind": "chiama", "cite": "src/harlequin/keys_app.py:479", "has": "all_keymaps = load_keymap_plugins("},
@@ -1084,36 +1610,54 @@
       ]
     },
     {
-      "name": "Profile configuration via wizard and hsql",
+      "name": "Create or update a profile with the Config Wizard",
       "area": "funzioni principali",
       "types": ["funzionale"],
       "nodes": [
         "SQL User",
-        "Script or AI Agent",
         "Terminal IDE",
         "Config Wizard",
-        "hsql Command",
         "Plugin Loader",
         "Configuration Store"
       ],
       "arrows": [
-        {"from": "SQL User", "to": "Terminal IDE", "data": "harlequin --config invocation", "kind": "attiva", "cite": "src/harlequin/cli.py:255", "has": "def _config_wizard_callback"},
+        {"from": "SQL User", "to": "Terminal IDE", "data": "harlequin --config invocation", "kind": "attiva", "cite": "src/harlequin/cli.py:546", "has": "\"config_wizard\": _config_wizard_callback,"},
         {"from": "Terminal IDE", "to": "Config Wizard", "data": "interactive profile creation wizard", "kind": "chiama", "cite": "src/harlequin/cli.py:258", "has": "wizard(ctx.params.get(\"config_path\", None))"},
         {"from": "Configuration Store", "to": "Config Wizard", "data": "existing TOML config section", "kind": "legge", "cite": "src/harlequin/config_wizard.py:41", "has": "config_file = ConfigFile(path)"},
         {"from": "Config Wizard", "to": "Plugin Loader", "data": "installed adapter options for Questionary prompts", "kind": "chiama", "cite": "src/harlequin/config_wizard.py:52", "has": "adapters = load_adapter_plugins()"},
-        {"from": "Config Wizard", "to": "Configuration Store", "data": "confirmed profile written via tomlkit", "kind": "scrive", "cite": "src/harlequin/config_wizard.py:216", "has": "config_file.write()"},
-        {"from": "Script or AI Agent", "to": "hsql Command", "data": "hsql --config show|validate|init|schema invocation", "kind": "attiva", "cite": "src/harlequin/hsql/cli.py:479", "has": "if config_mode is not None:"},
-        {"from": "Configuration Store", "to": "hsql Command", "data": "discovered TOML files for show or validate", "kind": "legge", "cite": "src/harlequin/hsql/modes/config.py:134", "has": "config = load_config(config_path, provenance=provenance)"},
-        {"from": "hsql Command", "to": "Configuration Store", "data": "non-interactive profile written by --config init", "kind": "scrive", "cite": "src/harlequin/hsql/modes/config.py:218", "has": "config_file.write()"},
-        {"from": "hsql Command", "to": "Script or AI Agent", "data": "redacted config report, validation diagnostics, or generated JSON Schema", "kind": "trasferisce", "cite": "src/harlequin/hsql/modes/config.py:334", "has": "document = build_schema("}
+        {"from": "Config Wizard", "to": "Configuration Store", "data": "confirmed profile written via tomlkit", "kind": "scrive", "cite": "src/harlequin/config_wizard.py:216", "has": "config_file.write()"}
       ],
       "entries": [
-        {"node": "Config Wizard", "kind": "comando", "what": "`harlequin --config`"},
-        {"node": "hsql Command", "kind": "comando", "what": "`hsql --config show|validate|init|schema`"}
+        {"node": "Config Wizard", "kind": "comando", "what": "`harlequin --config`"}
       ],
       "effects": [
-        {"node": "Configuration Store", "kind": "state change", "what": "TOML profile created or updated without losing comments"},
-        {"node": "hsql Command", "kind": "returned value", "what": "redacted config view, validation report, or JSON Schema"}
+        {"node": "Configuration Store", "kind": "state change", "what": "TOML profile created or updated without losing comments"}
+      ]
+    },
+    {
+      "name": "Inspect, validate and initialize configuration with hsql --config",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "Script or AI Agent",
+        "hsql Command",
+        "Configuration Store",
+        "Plugin Loader"
+      ],
+      "arrows": [
+        {"from": "Script or AI Agent", "to": "hsql Command", "data": "--config show, list-profiles, validate, schema, or init invocation", "kind": "attiva", "cite": "src/harlequin/hsql/cli.py:484", "has": "if _reports_config(config_mode):"},
+        {"from": "Configuration Store", "to": "hsql Command", "data": "discovered TOML files with the origin of each value", "kind": "legge", "cite": "src/harlequin/hsql/modes/config.py:134", "has": "config = load_config(config_path, provenance=provenance)"},
+        {"from": "hsql Command", "to": "Plugin Loader", "data": "declared options of every installed adapter for the generated schema", "kind": "chiama", "cite": "src/harlequin/hsql/modes/config.py:349", "has": "options = load_adapter(name).ADAPTER_OPTIONS"},
+        {"from": "hsql Command", "to": "Configuration Store", "data": "non-interactive profile written by --config init", "kind": "scrive", "cite": "src/harlequin/hsql/modes/config.py:218", "has": "config_file.write()"},
+        {"from": "hsql Command", "to": "Script or AI Agent", "data": "redacted configuration report with provenance", "kind": "trasferisce", "cite": "src/harlequin/hsql/modes/config.py:137", "has": "_write_document("},
+        {"from": "hsql Command", "to": "Script or AI Agent", "data": "generated JSON Schema of the configuration", "kind": "trasferisce", "cite": "src/harlequin/hsql/modes/config.py:335", "has": "out.write((json.dumps(document, indent=2) + \"\\n\").encode(\"utf-8\"))"}
+      ],
+      "entries": [
+        {"node": "hsql Command", "kind": "comando", "what": "`hsql --config show|list-profiles|validate|schema|init`"}
+      ],
+      "effects": [
+        {"node": "Configuration Store", "kind": "state change", "what": "profile added to the TOML config file by `--config init`"},
+        {"node": "hsql Command", "kind": "returned value", "what": "redacted config view, profile list, validation report, or JSON Schema"}
       ]
     },
     {
@@ -1129,12 +1673,12 @@
         "User Files and Export Destinations"
       ],
       "arrows": [
-        {"from": "SQL User", "to": "IDE Workspace", "data": "export shortcut or command palette action", "kind": "attiva", "cite": "src/harlequin/app.py:1216", "has": "def action_export(self) -> None:"},
+        {"from": "SQL User", "to": "IDE Workspace", "data": "export shortcut or command palette action", "kind": "attiva", "cite": "src/harlequin/actions.py:95", "has": "target=None, action=\"export\", description=\"Export Data\""},
         {"from": "IDE Workspace", "to": "Data Exporter", "data": "available copy formats and default export path", "kind": "chiama", "cite": "src/harlequin/app.py:1238", "has": "ExportScreen("},
         {"from": "Data Exporter", "to": "SQL Execution Pipeline", "data": "Arrow result table, destination path, format, and writer options", "kind": "chiama", "cite": "src/harlequin/components/export_screen.py:58", "has": "write_file("},
         {"from": "SQL Execution Pipeline", "to": "DuckDB", "data": "Arrow table serialized as CSV, JSON, or Parquet", "kind": "usa", "cite": "src/harlequin/export.py:173", "has": "relation = duckdb.from_arrow(data)"},
         {"from": "SQL Execution Pipeline", "to": "User Files and Export Destinations", "data": "exported CSV, Parquet, JSON, ORC, or Feather file", "kind": "scrive", "cite": "src/harlequin/export.py:75", "has": "fmt.exporter("},
-        {"from": "IDE Workspace", "to": "SQL User", "data": "export completion toast or error modal", "kind": "trasferisce", "cite": "src/harlequin/components/export_screen.py:26", "has": "def export_callback("}
+        {"from": "IDE Workspace", "to": "SQL User", "data": "export completion notice", "kind": "trasferisce", "cite": "src/harlequin/app.py:1228", "has": "self.notify(\"Data exported successfully.\")"}
       ],
       "entries": [
         {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Export data action opening Data Exporter modal"}
@@ -1144,39 +1688,54 @@
       ]
     },
     {
-      "name": "Query history browsing and legacy migration",
+      "name": "Browse the query history and reopen a past query",
       "area": "dati dell'utente",
       "types": ["funzionale", "dati"],
       "nodes": [
         "SQL User",
-        "Script or AI Agent",
         "IDE Workspace",
         "Query History",
-        "hsql Command",
         "Catalog Cache",
         "Query Record",
         "Migrated Connection"
       ],
       "arrows": [
-        {"from": "SQL User", "to": "IDE Workspace", "data": "open query history action", "kind": "attiva", "cite": "src/harlequin/app.py:1250", "has": "def action_show_query_history"},
+        {"from": "SQL User", "to": "IDE Workspace", "data": "open query history action", "kind": "attiva", "cite": "src/harlequin/actions.py:88", "has": "\"show_query_history\": Action("},
         {"from": "Catalog Cache", "to": "IDE Workspace", "data": "legacy v2 pickled history records for the current connection", "kind": "legge", "cite": "src/harlequin/history.py:187", "has": "records = load_legacy_history(connection)"},
         {"from": "IDE Workspace", "to": "Query Record", "data": "migrated legacy query rows inserted into history.db", "kind": "scrive", "cite": "src/harlequin/history.py:189", "has": "adopted = adopt("},
-        {"from": "IDE Workspace", "to": "Migrated Connection", "data": "one-time migration completion marker", "kind": "scrive", "cite": "src/harlequin/query_log.py:394", "has": "def adopt("},
+        {"from": "IDE Workspace", "to": "Migrated Connection", "data": "one-time migration completion marker", "kind": "scrive", "cite": "src/harlequin/query_log.py:436", "has": "\"insert into migrated_connections \""},
         {"from": "Query Record", "to": "Query History", "data": "newest logged queries filtered by connection, text, program, and outcome", "kind": "legge", "cite": "src/harlequin/components/history_screen.py:252", "has": "history: History | None = History.recent("},
         {"from": "IDE Workspace", "to": "Query History", "data": "loaded History records shown in modal", "kind": "chiama", "cite": "src/harlequin/app.py:1271", "has": "HistoryScreen("},
         {"from": "Query History", "to": "SQL User", "data": "filtered query list and syntax-highlighted SQL preview", "kind": "trasferisce", "cite": "src/harlequin/components/history_screen.py:156", "has": "Highlighted Query Preview"},
-        {"from": "Script or AI Agent", "to": "hsql Command", "data": "hsql --history or --history-search TERM invocation", "kind": "attiva", "cite": "src/harlequin/hsql/cli.py:530", "has": "if history or history_search is not None:"},
-        {"from": "Query Record", "to": "hsql Command", "data": "logged SQL rows matching filters", "kind": "legge", "cite": "src/harlequin/hsql/modes/history.py:60", "has": "rows = recent("},
-        {"from": "hsql Command", "to": "Script or AI Agent", "data": "formatted query history table or file output", "kind": "trasferisce", "cite": "src/harlequin/hsql/cli.py:1675", "has": "result = history_mode.report("}
+        {"from": "Query History", "to": "IDE Workspace", "data": "SQL of the selected query opened in a new buffer", "kind": "trasferisce", "cite": "src/harlequin/app.py:1265", "has": "await self.editor_collection.insert_buffer_with_text(query_text=screen_data)"}
       ],
       "entries": [
-        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Show Query History shortcut"},
-        {"node": "hsql Command", "kind": "comando", "what": "`hsql --history` or `hsql --history-search TERM`"}
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Show Query History shortcut"}
       ],
       "effects": [
         {"node": "Migrated Connection", "kind": "state change", "what": "legacy v2 history adopted once into history.db"},
-        {"node": "Query History", "kind": "shown value", "what": "interactive history modal allowing insertion of a past query into the editor"},
-        {"node": "hsql Command", "kind": "returned value", "what": "recent or matching logged queries printed to stdout"}
+        {"node": "Query History", "kind": "shown value", "what": "interactive history modal allowing insertion of a past query into the editor"}
+      ]
+    },
+    {
+      "name": "Look up the shared query history with hsql",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Script or AI Agent",
+        "hsql Command",
+        "Query Record"
+      ],
+      "arrows": [
+        {"from": "Script or AI Agent", "to": "hsql Command", "data": "hsql --history or --history-search TERM invocation", "kind": "attiva", "cite": "src/harlequin/hsql/cli.py:530", "has": "if history or history_search is not None:"},
+        {"from": "Query Record", "to": "hsql Command", "data": "logged SQL rows matching the connection and the search term", "kind": "legge", "cite": "src/harlequin/hsql/modes/history.py:60", "has": "rows = recent("},
+        {"from": "hsql Command", "to": "Script or AI Agent", "data": "query history table in the chosen format", "kind": "trasferisce", "cite": "src/harlequin/hsql/modes/history.py:68", "has": "output.write("}
+      ],
+      "entries": [
+        {"node": "hsql Command", "kind": "comando", "what": "`hsql --history` or `hsql --history-search TERM`"}
+      ],
+      "effects": [
+        {"node": "hsql Command", "kind": "returned value", "what": "recent or matching logged queries printed to stdout or -o"}
       ]
     },
     {
@@ -1191,7 +1750,7 @@
       ],
       "arrows": [
         {"from": "IDE Workspace", "to": "Editor Buffer Cache", "data": "periodic 60s recovery checkpoint written atomically to recovery-<pid>.pickle", "kind": "scrive", "cite": "src/harlequin/app.py:1324", "has": "if write_recovery(cache):"},
-        {"from": "SQL User", "to": "IDE Workspace", "data": "quit action", "kind": "attiva", "cite": "src/harlequin/app.py:1390", "has": "async def action_quit(self) -> None:"},
+        {"from": "SQL User", "to": "IDE Workspace", "data": "quit action", "kind": "attiva", "cite": "src/harlequin/actions.py:37", "has": "\"quit\": Action("},
         {"from": "IDE Workspace", "to": "Editor Buffer Cache", "data": "final open tabs written to cache-1.pickle and recovery file removed", "kind": "scrive", "cite": "src/harlequin/app.py:1394", "has": "write_editor_cache("},
         {"from": "IDE Workspace", "to": "Catalog Cache", "data": "loaded S3 tree persisted to catalog-cache-3.pickle", "kind": "scrive", "cite": "src/harlequin/app.py:1401", "has": "update_catalog_cache("}
       ],
@@ -1202,6 +1761,93 @@
       "effects": [
         {"node": "Editor Buffer Cache", "kind": "state change", "what": "buffers checkpointed during session and saved cleanly on exit"},
         {"node": "Catalog Cache", "kind": "state change", "what": "S3 catalog tree cached on disk"}
+      ]
+    },
+    {
+      "name": "Recover SQL buffers of an interrupted session",
+      "area": "dati dell'utente",
+      "types": ["tecnico", "dati"],
+      "nodes": [
+        "IDE Workspace",
+        "Editor Buffer Cache",
+        "SQL User"
+      ],
+      "arrows": [
+        {"from": "IDE Workspace", "to": "Editor Buffer Cache", "data": "recovery file renamed to .replayed before it is read", "kind": "scrive", "cite": "src/harlequin/editor_cache.py:148", "has": "os.replace(candidate, replayed)"},
+        {"from": "Editor Buffer Cache", "to": "IDE Workspace", "data": "buffers of the session that ended unexpectedly", "kind": "legge", "cite": "src/harlequin/editor_cache.py:153", "has": "cache = pickle.load(f)"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "recovered tabs and notice", "kind": "trasferisce", "cite": "src/harlequin/components/code_editor.py:423", "has": "self.notify("}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "avvio di un processo", "what": "EditorCollection construction when a recovery file is present"}
+      ],
+      "effects": [
+        {"node": "IDE Workspace", "kind": "shown value", "what": "tabs of the interrupted session reopened"},
+        {"node": "Editor Buffer Cache", "kind": "state change", "what": "recovery file renamed so that it is adopted once"}
+      ]
+    },
+    {
+      "name": "Save the SQL buffer to a file or open one",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "User Files and Export Destinations"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "Save Query action", "kind": "attiva", "cite": "src/harlequin/actions.py:137", "has": "\"code_editor.save_buffer\": Action("},
+        {"from": "SQL User", "to": "IDE Workspace", "data": "Open Query action", "kind": "attiva", "cite": "src/harlequin/actions.py:140", "has": "\"code_editor.load_buffer\": Action("},
+        {"from": "IDE Workspace", "to": "User Files and Export Destinations", "data": "buffer text written to the chosen path", "kind": "scrive", "cite": "src/harlequin/components/code_editor.py:218", "has": "self.app.notify(f\"Editor contents saved to {message.path}\")"},
+        {"from": "User Files and Export Destinations", "to": "IDE Workspace", "data": "text of the chosen file loaded in the buffer", "kind": "legge", "cite": "src/harlequin/actions.py:141", "has": "target=CodeEditor, action=\"load\", description=\"Open Query\", show=True"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "notice with the saved path", "kind": "trasferisce", "cite": "src/harlequin/components/code_editor.py:218", "has": "self.app.notify(f\"Editor contents saved to {message.path}\")"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Save Query or Open Query key binding or command"}
+      ],
+      "effects": [
+        {"node": "User Files and Export Destinations", "kind": "state change", "what": "SQL file written at the chosen path"},
+        {"node": "IDE Workspace", "kind": "state change", "what": "buffer replaced with the opened file"}
+      ]
+    },
+    {
+      "name": "Copy results or catalog names to the clipboard",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "copied results selection or catalog name", "kind": "attiva", "cite": "src/harlequin/app.py:759", "has": "self._copy_to_clipboard(text, \"Selected data copied to clipboard.\")"},
+        {"from": "IDE Workspace", "to": "Terminal", "data": "text sent to the clipboard, also as an OSC 52 sequence", "kind": "trasferisce", "cite": "src/harlequin/app.py:633", "has": "self.editor.copy_to_clipboard(text)"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "copy confirmation notice", "kind": "trasferisce", "cite": "src/harlequin/app.py:634", "has": "self.notify(success_message)"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "copy binding in the Results Viewer or Copy Name in the Data Catalog"}
+      ],
+      "effects": [
+        {"node": "Terminal", "kind": "state change", "what": "system clipboard holding the tab-separated selection or the name"}
+      ]
+    },
+    {
+      "name": "Save a screenshot of the IDE from the command palette",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "SQL User",
+        "IDE Workspace",
+        "User Files and Export Destinations"
+      ],
+      "arrows": [
+        {"from": "SQL User", "to": "IDE Workspace", "data": "Screenshot command of the command palette", "kind": "attiva", "cite": "src/harlequin/app.py:1211", "has": "\"Screenshot\""},
+        {"from": "IDE Workspace", "to": "User Files and Export Destinations", "data": "SVG picture of the current screen, written by Textual", "kind": "scrive", "cite": "src/harlequin/app.py:1213", "has": "self.set_timer(0.1, self.deliver_screenshot)"}
+      ],
+      "entries": [
+        {"node": "IDE Workspace", "kind": "controllo dell'interfaccia", "what": "Screenshot in the command palette"}
+      ],
+      "effects": [
+        {"node": "User Files and Export Destinations", "kind": "state change", "what": "SVG file saved in the folder Textual chooses"}
       ]
     },
     {
@@ -1217,11 +1863,11 @@
         "Catalog Cache"
       ],
       "arrows": [
-        {"from": "SQL User", "to": "IDE Workspace", "data": "open Show S3 dialog or --show-s3 startup option", "kind": "attiva", "cite": "src/harlequin/app.py:1539", "has": "def action_show_s3(self) -> None:"},
+        {"from": "SQL User", "to": "IDE Workspace", "data": "open Show S3 dialog or --show-s3 startup option", "kind": "attiva", "cite": "src/harlequin/actions.py:101", "has": "\"show_s3\": Action(target=None, action=\"show_s3\", description=\"Show S3\"),"},
         {"from": "IDE Workspace", "to": "Catalog Source Dialogs", "data": "current S3 location shown in S3SourceScreen", "kind": "chiama", "cite": "src/harlequin/app.py:1555", "has": "S3SourceScreen("},
         {"from": "Catalog Source Dialogs", "to": "IDE Workspace", "data": "submitted bucket name, s3:// URI, or GCS/custom endpoint URI", "kind": "trasferisce", "cite": "src/harlequin/components/data_catalog/__init__.py:219", "has": "self.s3_tree = S3Tree(uri=uri)"},
         {"from": "IDE Workspace", "to": "AWS S3", "data": "boto3 bucket and object prefix listing", "kind": "chiama", "cite": "src/harlequin/components/data_catalog/s3_tree.py:163", "has": "s3 = boto3.resource(\"s3\", endpoint_url=self.endpoint_url)"},
-        {"from": "IDE Workspace", "to": "Cloud Storage (GCS)", "data": "boto3 S3-compatible object listing at storage.googleapis.com", "kind": "chiama", "cite": "src/harlequin/components/data_catalog/s3_tree.py:143", "has": "endpoint_url = \"https://storage.googleapis.com\""},
+        {"from": "IDE Workspace", "to": "Cloud Storage (GCS)", "data": "boto3 S3-compatible object listing with the endpoint set to storage.googleapis.com", "kind": "chiama", "cite": "src/harlequin/components/data_catalog/s3_tree.py:163", "has": "s3 = boto3.resource(\"s3\", endpoint_url=self.endpoint_url)"},
         {"from": "IDE Workspace", "to": "Catalog Cache", "data": "previous S3 tree persisted when switching locations", "kind": "scrive", "cite": "src/harlequin/app.py:1606", "has": "update_catalog_cache(connection_hash=None, catalog=None, s3_tree=replaced_tree)"},
         {"from": "IDE Workspace", "to": "SQL User", "data": "interactive S3 tree in Data Catalog", "kind": "trasferisce", "cite": "src/harlequin/components/data_catalog/s3_tree.py:181", "has": "self.post_message(S3Tree.DataReady(data=data))"}
       ],
@@ -1254,8 +1900,12 @@
         {"from": "hsql Command", "to": "SSH Tunnel Manager", "data": "SSH host, forwards, batch mode, and timeout", "kind": "chiama", "cite": "src/harlequin/hsql/cli.py:1028", "has": "return open_tunnel(ssh_config)"},
         {"from": "SSH Tunnel Manager", "to": "OpenSSH Client", "data": "ssh -G config probe and ssh -N -L port-forward subprocess", "kind": "chiama", "cite": "src/harlequin/ssh.py:589", "has": "process = subprocess.Popen("},
         {"from": "Terminal IDE", "to": "IDE Workspace", "data": "opened SshTunnel handle passed to Harlequin app", "kind": "chiama", "cite": "src/harlequin/cli.py:522", "has": "ssh_tunnel=tunnel,"},
+        {"from": "SSH Tunnel Manager", "to": "IDE Workspace", "data": "notice that the ssh child exited on its own", "kind": "attiva", "cite": "src/harlequin/app.py:1033", "has": "self.post_message(TunnelClosed(notice))"},
+        {"from": "IDE Workspace", "to": "SQL User", "data": "notice that the tunnel closed", "kind": "trasferisce", "cite": "src/harlequin/app.py:1040", "has": "self.notify(message.notice, title=\"SSH tunnel\", severity=\"error\", markup=False)"},
         {"from": "IDE Workspace", "to": "SSH Tunnel Manager", "data": "batch-mode tunnel restart when a dropped forward is detected", "kind": "chiama", "cite": "src/harlequin/app.py:1755", "has": "tunnel.restart()"},
-        {"from": "IDE Workspace", "to": "Third-Party Database Adapters", "data": "database reconnect through restarted local forward", "kind": "chiama", "cite": "src/harlequin/app.py:1756", "has": "connection = self.adapter.connect()"}
+        {"from": "IDE Workspace", "to": "Third-Party Database Adapters", "data": "database reconnect through restarted local forward", "kind": "chiama", "cite": "src/harlequin/app.py:1756", "has": "connection = self.adapter.connect()"},
+        {"from": "Terminal IDE", "to": "SSH Tunnel Manager", "data": "tunnel stop registered for the end of the run", "kind": "chiama", "cite": "src/harlequin/cli.py:499", "has": "stack.callback(tunnel.stop)"},
+        {"from": "hsql Command", "to": "SSH Tunnel Manager", "data": "tunnel stop registered for the end of the run", "kind": "chiama", "cite": "src/harlequin/hsql/cli.py:641", "has": "ctx.call_on_close(tunnel.stop)"}
       ],
       "entries": [
         {"node": "Terminal IDE", "kind": "comando", "what": "`harlequin --ssh-host ...`"},
@@ -1298,12 +1948,15 @@
         "IDE Workspace",
         "IANA Time Zone Database",
         "GitHub",
-        "Windows Timezone Store"
+        "Windows Timezone Store",
+        "SQL User"
       ],
       "arrows": [
+        {"from": "IDE Workspace", "to": "SQL User", "data": "warning that a timezone database is being downloaded", "kind": "trasferisce", "cite": "src/harlequin/app.py:687", "has": "self.notify("},
         {"from": "IDE Workspace", "to": "IANA Time Zone Database", "data": "HTTPS GET for tzdata-latest.tar.gz on Windows when Arrow lacks tzdata", "kind": "chiama", "cite": "src/harlequin/windows_timezone.py:112", "has": "response = urlopen("},
         {"from": "IDE Workspace", "to": "GitHub", "data": "HTTPS GET for Unicode CLDR windowsZones.xml", "kind": "chiama", "cite": "src/harlequin/windows_timezone.py:122", "has": "zone_response = urlopen("},
-        {"from": "IDE Workspace", "to": "Windows Timezone Store", "data": "extracted tzdata files and windowsZones.xml registered with PyArrow", "kind": "scrive", "cite": "src/harlequin/windows_timezone.py:130", "has": "pa.set_timezone_db_path(str(HARLEQUIN_TZ_DATA_PATH))"},
+        {"from": "IDE Workspace", "to": "Windows Timezone Store", "data": "tzdata archive extracted into the Harlequin user data directory", "kind": "scrive", "cite": "src/harlequin/windows_timezone.py:121", "has": "_extract(tar_path)"},
+        {"from": "IDE Workspace", "to": "Windows Timezone Store", "data": "windowsZones.xml mapping file", "kind": "scrive", "cite": "src/harlequin/windows_timezone.py:129", "has": "f.write(_read_bounded(zone_response, deadline, stop))"},
         {"from": "Windows Timezone Store", "to": "IDE Workspace", "data": "PyArrow timezone database path checked on startup", "kind": "legge", "cite": "src/harlequin/windows_timezone.py:55", "has": "pa.set_timezone_db_path(str(HARLEQUIN_TZ_DATA_PATH))"}
       ],
       "entries": [
@@ -1314,7 +1967,7 @@
       ]
     },
     {
-      "name": "Agent Skill export and diagnostics",
+      "name": "Export the Agent Skill with hsql --skill",
       "area": "integrazioni esterne",
       "types": ["funzionale"],
       "nodes": [
@@ -1324,17 +1977,63 @@
         "User Files and Export Destinations"
       ],
       "arrows": [
-        {"from": "Script or AI Agent", "to": "hsql Command", "data": "hsql --skill [-o DIR], --info, or --spec invocation", "kind": "attiva", "cite": "src/harlequin/hsql/cli.py:438", "has": "if skill:"},
+        {"from": "Script or AI Agent", "to": "hsql Command", "data": "hsql --skill [-o DIR] invocation", "kind": "attiva", "cite": "src/harlequin/hsql/cli.py:438", "has": "if skill:"},
         {"from": "Agent Skill Bundle", "to": "hsql Command", "data": "packaged SKILL.md and references/*.md bytes", "kind": "legge", "cite": "src/harlequin/hsql/modes/skill.py:51", "has": "return (SKILL_DIR / FILENAME).read_bytes()"},
         {"from": "hsql Command", "to": "User Files and Export Destinations", "data": "installed SKILL.md and references/ directory when -o is given", "kind": "scrive", "cite": "src/harlequin/hsql/modes/skill.py:87", "has": "destination.write_bytes(source.read_bytes())"},
-        {"from": "hsql Command", "to": "Script or AI Agent", "data": "SKILL.md markdown, installation info, or machine-readable CLI spec on stdout", "kind": "trasferisce", "cite": "src/harlequin/hsql/modes/skill.py:71", "has": "out.write(text())"}
+        {"from": "hsql Command", "to": "Script or AI Agent", "data": "SKILL.md markdown on stdout or in the file named by -o", "kind": "trasferisce", "cite": "src/harlequin/hsql/modes/skill.py:71", "has": "out.write(text())"}
       ],
       "entries": [
-        {"node": "hsql Command", "kind": "comando", "what": "`hsql --skill [-o DIR]`, `hsql --info`, or `hsql --spec`"}
+        {"node": "hsql Command", "kind": "comando", "what": "`hsql --skill [-o DIR]`"}
       ],
       "effects": [
         {"node": "User Files and Export Destinations", "kind": "state change", "what": "Agent Skill tree copied into target directory when `-o` is supplied"},
-        {"node": "hsql Command", "kind": "returned value", "what": "skill markdown or JSON/table CLI metadata written to stdout"}
+        {"node": "hsql Command", "kind": "returned value", "what": "skill markdown written to stdout"}
+      ]
+    },
+    {
+      "name": "Describe the hsql command line with hsql --spec",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Script or AI Agent",
+        "hsql Command",
+        "Plugin Loader"
+      ],
+      "arrows": [
+        {"from": "Script or AI Agent", "to": "hsql Command", "data": "hsql --spec invocation, optionally narrowed by -a", "kind": "attiva", "cite": "src/harlequin/hsql/cli.py:467", "has": "_report_spec("},
+        {"from": "hsql Command", "to": "Plugin Loader", "data": "options declared by each installed adapter", "kind": "chiama", "cite": "src/harlequin/hsql/modes/spec.py:193", "has": "declared = load_adapter(name).ADAPTER_OPTIONS"},
+        {"from": "hsql Command", "to": "Script or AI Agent", "data": "machine-readable CLI specification in JSON", "kind": "trasferisce", "cite": "src/harlequin/hsql/modes/spec.py:118", "has": "out.write((json.dumps(document, indent=2, default=str) + \"\\n\").encode(\"utf-8\"))"}
+      ],
+      "entries": [
+        {"node": "hsql Command", "kind": "comando", "what": "`hsql --spec`"}
+      ],
+      "effects": [
+        {"node": "hsql Command", "kind": "returned value", "what": "JSON document of the hsql options and adapter options"}
+      ]
+    },
+    {
+      "name": "Report installation facts with hsql --info",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Script or AI Agent",
+        "hsql Command",
+        "Configuration Store",
+        "Plugin Loader",
+        "OpenSSH Client"
+      ],
+      "arrows": [
+        {"from": "Script or AI Agent", "to": "hsql Command", "data": "hsql --info invocation, optionally narrowed by -a or -P", "kind": "attiva", "cite": "src/harlequin/hsql/cli.py:451", "has": "_report_info("},
+        {"from": "Configuration Store", "to": "hsql Command", "data": "profile an invocation would run under", "kind": "legge", "cite": "src/harlequin/hsql/modes/info.py:162", "has": "name, options = resolve_profile(config_path, profile_name)"},
+        {"from": "hsql Command", "to": "Plugin Loader", "data": "options declared by the adapter in use, which say which values to redact", "kind": "chiama", "cite": "src/harlequin/hsql/modes/info.py:201", "has": "declared = load_adapter(adapter).ADAPTER_OPTIONS"},
+        {"from": "hsql Command", "to": "OpenSSH Client", "data": "ssh -V version probe", "kind": "chiama", "cite": "src/harlequin/hsql/modes/info.py:113", "has": "completed = subprocess.run("},
+        {"from": "hsql Command", "to": "Script or AI Agent", "data": "JSON document with version, platform, ssh, config, profile, and adapters", "kind": "trasferisce", "cite": "src/harlequin/hsql/modes/info.py:96", "has": "out.write((json.dumps(document, indent=2, default=str) + \"\\n\").encode(\"utf-8\"))"}
+      ],
+      "entries": [
+        {"node": "hsql Command", "kind": "comando", "what": "`hsql --info`"}
+      ],
+      "effects": [
+        {"node": "hsql Command", "kind": "returned value", "what": "installation document with redacted profile values on stdout or -o"}
       ]
     },
     {
@@ -1382,19 +2081,70 @@
         "PyPI"
       ],
       "arrows": [
-        {"from": "Developer", "to": "Github Actions", "data": "push to main or pull request triggering test, static, and test-build workflows", "kind": "attiva", "cite": ".github/workflows/test.yml:4", "has": "push:"},
+        {"from": "Developer", "to": "Github Actions", "data": "push to main (test and test-build workflows only) or pull request triggering test, static, and test-build workflows", "kind": "attiva", "cite": ".github/workflows/test.yml:4", "has": "push:"},
         {"from": "Github Actions", "to": "CI Test and Static Workflows", "data": "matrix OS and Python 3.10-3.14 workflow jobs", "kind": "chiama", "cite": ".github/workflows/test.yml:19", "has": "test:"},
         {"from": "CI Test and Static Workflows", "to": "PyPI", "data": "locked dependency sync via uv", "kind": "usa", "cite": ".github/workflows/test.yml:58", "has": "uv sync --locked --group test"},
-        {"from": "CI Test and Static Workflows", "to": "Test Suite", "data": "pytest run excluding online tests plus build/install checks", "kind": "chiama", "cite": ".github/workflows/test.yml:70", "has": "pytest -m \"not online\""},
+        {"from": "CI Test and Static Workflows", "to": "Test Suite", "data": "pytest run excluding online tests", "kind": "chiama", "cite": ".github/workflows/test.yml:70", "has": "pytest -m \"not online\""},
         {"from": "CI Test and Static Workflows", "to": "Development and Release Scripts", "data": "cold-start import benchmark report", "kind": "chiama", "cite": ".github/workflows/static.yml:50", "has": "scripts/cold_start.py"},
         {"from": "CI Test and Static Workflows", "to": "npm", "data": "global install of @anthropic-ai/claude-code CLI", "kind": "usa", "cite": ".github/workflows/static.yml:79", "has": "npm install -g @anthropic-ai/claude-code@2.1.251"},
         {"from": "CI Test and Static Workflows", "to": "Agent Skill Bundle", "data": "claude plugin validate --strict via test_plugin.py", "kind": "chiama", "cite": ".github/workflows/static.yml:82", "has": "pytest tests/unit_tests/test_plugin.py -n0"}
       ],
       "entries": [
-        {"node": "CI Test and Static Workflows", "kind": "evento del repository", "what": "push to main, pull request, or workflow_dispatch"}
+        {"node": "CI Test and Static Workflows", "kind": "evento del repository", "what": "pull request or workflow_dispatch on test.yml and static.yml, and push to main on test.yml only"}
       ],
       "effects": [
         {"node": "CI Test and Static Workflows", "kind": "returned value", "what": "pass/fail CI status, cold-start summary, and optional snapshot failure artifact"}
+      ]
+    },
+    {
+      "name": "Check that the packages build and install",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "CI Test and Static Workflows",
+        "PyPI"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "push to main or pull request", "kind": "attiva", "cite": ".github/workflows/test-build.yml:6", "has": "push:"},
+        {"from": "Github Actions", "to": "CI Test and Static Workflows", "data": "test-build matrix jobs, also started every day at 07:00 UTC", "kind": "attiva", "cite": ".github/workflows/test-build.yml:5", "has": "- cron: 0 7 * * *"},
+        {"from": "CI Test and Static Workflows", "to": "CI Test and Static Workflows", "data": "workspace sources built into wheels and sdists", "kind": "trasforma", "cite": ".github/workflows/test-build.yml:53", "has": "run: uv build --all-packages"},
+        {"from": "CI Test and Static Workflows", "to": "PyPI", "data": "dependencies resolved while installing the built wheel and sdist", "kind": "usa", "cite": ".github/workflows/test-build.yml:61", "has": "uv pip install dist/$(ls dist/ | grep \".whl\")"}
+      ],
+      "entries": [
+        {"node": "CI Test and Static Workflows", "kind": "orario", "what": "daily cron `0 7 * * *` of test-build.yml"},
+        {"node": "CI Test and Static Workflows", "kind": "evento del repository", "what": "push to main, pull request, or workflow_dispatch"}
+      ],
+      "effects": [
+        {"node": "CI Test and Static Workflows", "kind": "returned value", "what": "pass/fail status of the build and of the installs from wheel and sdist on each OS and Python version"}
+      ]
+    },
+    {
+      "name": "Prepare a release branch and pull request",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "Release and Publish Workflows",
+        "GitHub",
+        "hsql Metapackage",
+        "Development and Release Scripts"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "manual workflow_dispatch with newVersion", "kind": "attiva", "cite": ".github/workflows/release.yml:4", "has": "workflow_dispatch:"},
+        {"from": "Github Actions", "to": "Release and Publish Workflows", "data": "prepare-release job", "kind": "chiama", "cite": ".github/workflows/release.yml:11", "has": "prepare-release:"},
+        {"from": "Release and Publish Workflows", "to": "GitHub", "data": "release/v* branch pushed", "kind": "scrive", "cite": ".github/workflows/release.yml:36", "has": "git push --set-upstream origin release/v${{ github.event.inputs.newVersion }}"},
+        {"from": "Release and Publish Workflows", "to": "hsql Metapackage", "data": "hsql pin set to the new harlequin version", "kind": "scrive", "cite": ".github/workflows/release.yml:46", "has": "uv add --project packaging/hsql --frozen \"harlequin==${{ github.event.inputs.newVersion }}\""},
+        {"from": "Release and Publish Workflows", "to": "Development and Release Scripts", "data": "plugin manifest and session protocol version bump", "kind": "chiama", "cite": ".github/workflows/release.yml:52", "has": "run: python scripts/bump_versions.py ${{ github.event.inputs.newVersion }}"},
+        {"from": "Release and Publish Workflows", "to": "GitHub", "data": "pull request from the release branch into main", "kind": "scrive", "cite": ".github/workflows/release.yml:70", "has": "uses: thomaseizinger/create-pull-request@1.4.0"}
+      ],
+      "entries": [
+        {"node": "Release and Publish Workflows", "kind": "evento del repository", "what": "workflow_dispatch on release.yml"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "release/v* branch with version bumps and changelog, and a pull request into main"}
       ]
     },
     {
@@ -1405,28 +2155,31 @@
         "Developer",
         "Github Actions",
         "Release and Publish Workflows",
-        "Development and Release Scripts",
         "hsql Metapackage",
         "PyPI",
         "GitHub",
+        "Development and Release Scripts",
         "Harlequin Documentation Site"
       ],
       "arrows": [
-        {"from": "Developer", "to": "Github Actions", "data": "manual workflow_dispatch with newVersion or merge of release/v* PR", "kind": "attiva", "cite": ".github/workflows/release.yml:4", "has": "workflow_dispatch:"},
-        {"from": "Github Actions", "to": "Release and Publish Workflows", "data": "release branch preparation, PyPI publish, and artifact sync jobs", "kind": "chiama", "cite": ".github/workflows/publish.yml:17", "has": "publish-package:"},
-        {"from": "Release and Publish Workflows", "to": "Development and Release Scripts", "data": "version bump script and artifact staging script", "kind": "chiama", "cite": ".github/workflows/release.yml:52", "has": "python scripts/bump_versions.py"},
-        {"from": "Release and Publish Workflows", "to": "hsql Metapackage", "data": "version pin update and wheel/sdist build of packaging/hsql", "kind": "chiama", "cite": ".github/workflows/publish.yml:48", "has": "uv build packaging/hsql --out-dir dist"},
-        {"from": "Release and Publish Workflows", "to": "PyPI", "data": "harlequin and hsql wheels and sdists via trusted publishing", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:60", "has": "pypa/gh-action-pypi-publish"},
-        {"from": "Release and Publish Workflows", "to": "GitHub", "data": "tagged GitHub Release with changelog and built distributions", "kind": "scrive", "cite": ".github/workflows/publish.yml:63", "has": "softprops/action-gh-release"},
-        {"from": "Release and Publish Workflows", "to": "Harlequin Documentation Site", "data": "automated pull request vendoring config schema, CLI reference, and Agent Skill", "kind": "trasferisce", "cite": ".github/workflows/publish-artifacts.yml:132", "has": "thomaseizinger/create-pull-request"}
+        {"from": "Developer", "to": "Github Actions", "data": "merge of a release/v* pull request into main", "kind": "attiva", "cite": ".github/workflows/publish.yml:18", "has": "if: ${{ github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release/v') }}"},
+        {"from": "Github Actions", "to": "Release and Publish Workflows", "data": "publish-package job in the publish environment", "kind": "chiama", "cite": ".github/workflows/publish.yml:20", "has": "environment: publish"},
+        {"from": "Release and Publish Workflows", "to": "hsql Metapackage", "data": "wheel and sdist build of packaging/hsql", "kind": "chiama", "cite": ".github/workflows/publish.yml:48", "has": "run: uv build packaging/hsql --out-dir dist"},
+        {"from": "Release and Publish Workflows", "to": "PyPI", "data": "harlequin and hsql wheels and sdists via trusted publishing", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:60", "has": "uses: pypa/gh-action-pypi-publish@release/v1"},
+        {"from": "Release and Publish Workflows", "to": "GitHub", "data": "tagged GitHub Release with changelog and built distributions", "kind": "scrive", "cite": ".github/workflows/publish.yml:63", "has": "uses: softprops/action-gh-release@v3"},
+        {"from": "Github Actions", "to": "Release and Publish Workflows", "data": "reusable publish-artifacts workflow called after the publication", "kind": "chiama", "cite": ".github/workflows/publish.yml:81", "has": "uses: ./.github/workflows/publish-artifacts.yml"},
+        {"from": "Release and Publish Workflows", "to": "Development and Release Scripts", "data": "regeneration check of the config schema and the CLI reference", "kind": "chiama", "cite": ".github/workflows/publish-artifacts.yml:81", "has": "uv run python scripts/write_config_schema.py"},
+        {"from": "Release and Publish Workflows", "to": "Development and Release Scripts", "data": "staging of the schema, the CLI reference, and the Agent Skill", "kind": "chiama", "cite": ".github/workflows/publish-artifacts.yml:89", "has": "run: uv run python scripts/publish_artifacts.py --output \"$STAGED_DIR\""},
+        {"from": "Release and Publish Workflows", "to": "Harlequin Documentation Site", "data": "artifacts committed and pushed to a branch of the site repository", "kind": "scrive", "cite": ".github/workflows/publish-artifacts.yml:108", "has": "uses: stefanzweifel/git-auto-commit-action@v7"},
+        {"from": "Release and Publish Workflows", "to": "Harlequin Documentation Site", "data": "pull request vendoring config schema, CLI reference, and Agent Skill", "kind": "trasferisce", "cite": ".github/workflows/publish-artifacts.yml:132", "has": "uses: thomaseizinger/create-pull-request@1.4.0"}
       ],
       "entries": [
-        {"node": "Release and Publish Workflows", "kind": "evento del repository", "what": "workflow_dispatch on release.yml and closed/merged release/v* PR on publish.yml"}
+        {"node": "Release and Publish Workflows", "kind": "evento del repository", "what": "closed and merged release/v* pull request on publish.yml, or workflow_dispatch on publish-artifacts.yml for the site artifacts alone"}
       ],
       "effects": [
         {"node": "PyPI", "kind": "state change", "what": "harlequin and hsql distributions published"},
         {"node": "GitHub", "kind": "state change", "what": "GitHub Release created with attached wheels and sdists"},
-        {"node": "Harlequin Documentation Site", "kind": "state change", "what": "PR opened against tconbeer/harlequin-web static/artifacts/"}
+        {"node": "Harlequin Documentation Site", "kind": "state change", "what": "branch pushed and PR opened against tconbeer/harlequin-web static/artifacts/"}
       ]
     },
     {
@@ -1469,7 +2222,6 @@
     {"what": "static/themes/*.svg and harlequin.svg", "why": "generated Rich terminal screenshots (README hero and theme previews), not runtime code"},
     {"what": "stubs/ folder (pyarrow and pyperclip .pyi files)", "why": "development-time mypy type stubs (mypy_path = 'stubs,src'), not shipped in the runtime wheel"},
     {"what": ".claude/rules/changelog.md, AGENTS.md, CLAUDE.md, CONTRIBUTING.md, CHANGELOG.md, README.md", "why": "repository contributor guidelines and documentation"},
-    {"what": "Harlequin Help and Debug Information modal screens have no dedicated flows", "why": "both are read-only in-app modals reading local bindings/config/environment without cross-boundary side effects; their components and proofs are modeled as nodes under Terminal IDE"},
     {"what": "Out-of-tree adapter plugins (postgres, mysql, bigquery, trino, databricks, odbc, adbc, cassandra, nebulagraph, chdb)", "why": "live in separate repositories and are optional extras discovered dynamically at runtime via harlequin.adapter entry points"}
   ]
 }
