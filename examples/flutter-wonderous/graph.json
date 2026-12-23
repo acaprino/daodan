@@ -54,7 +54,6 @@
         "desktop_window",
         "package_info_plus",
         "path_provider",
-        "internet_connection_checker",
         "intl",
         "flutter_localizations",
         "unsplash_client",
@@ -76,14 +75,18 @@
       "category": "module",
       "kind": "app",
       "surfaces": [
-        "android"
+        "web",
+        "android",
+        "ios",
+        "desktop",
+        "windows"
       ]
     },
     {
       "name": null,
       "root": "android",
       "tool": "gradle",
-      "manifest": "android/settings.gradle.kts",
+      "manifest": "android/build.gradle.kts",
       "lockfile": null,
       "aggregates": [
         ":app"
@@ -96,6 +99,16 @@
           "tool": "gradle",
           "version": "8.14.4",
           "declared_in": "android/gradle/wrapper/gradle-wrapper.properties"
+        },
+        {
+          "tool": "agp",
+          "version": "8.11.1",
+          "declared_in": "android/settings.gradle.kts"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.4.0",
+          "declared_in": "android/settings.gradle.kts"
         }
       ],
       "technologies": [
@@ -136,6 +149,16 @@
           "tool": "android-ndk",
           "version": "28.2.13676358",
           "declared_in": "android/app/build.gradle.kts"
+        },
+        {
+          "tool": "agp",
+          "version": "8.11.1",
+          "declared_in": "android/settings.gradle.kts"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.4.0",
+          "declared_in": "android/settings.gradle.kts"
         }
       ],
       "technologies": [
@@ -286,44 +309,58 @@
     {
       "from": "android",
       "to": ":app",
-      "kind": "dependency",
+      "kind": "workspace-member",
       "at": "android/settings.gradle.kts:25",
       "via": "gradle include"
     },
     {
       "from": ":app",
       "to": "wonders",
-      "kind": "dependency",
+      "kind": "embeds",
       "at": "android/app/build.gradle.kts:52",
       "via": "flutter source"
     },
     {
       "from": "ios",
       "to": "wonders",
-      "kind": "assets",
-      "at": "ios/Podfile:34",
-      "via": "flutter plugin and asset host"
-    },
-    {
-      "from": "wonders",
-      "to": "ios",
-      "kind": "dependency",
-      "at": "lib/logic/native_widget_service.dart:13",
-      "via": "App Group UserDefaults sync via home_widget"
+      "kind": "embeds",
+      "at": "ios/Runner.xcodeproj/project.pbxproj:421",
+      "via": "Run Script build phase of the Runner target (xcode_backend.sh build)"
     },
     {
       "from": "ios",
       "to": "wonders",
-      "kind": "dependency",
+      "kind": "assets",
+      "at": "ios/WonderousWidget/FlutterAssets.swift:4",
+      "via": "the widget extension reads images from the flutter_assets folder of the app bundle"
+    },
+    {
+      "from": "wonders",
+      "to": "ios",
+      "kind": "shared-storage",
+      "at": "lib/logic/native_widget_service.dart:18",
+      "via": "App Group UserDefaults written via home_widget and read by the widget extension"
+    },
+    {
+      "from": "wonders",
+      "to": "ios",
+      "kind": "ipc",
+      "at": "lib/logic/native_widget_service.dart:26",
+      "via": "WidgetKit reload request via home_widget"
+    },
+    {
+      "from": "ios",
+      "to": "wonders",
+      "kind": "launches",
       "at": "ios/WonderousWidget/WonderousWidgetView.swift:72",
       "via": "WidgetKit deep link to /home/collection"
     },
     {
       "from": "macos",
       "to": "wonders",
-      "kind": "build-dependency",
-      "at": "macos/Podfile:33",
-      "via": "flutter plugin host"
+      "kind": "embeds",
+      "at": "macos/Runner.xcodeproj/project.pbxproj:330",
+      "via": "Flutter assemble build phase (macos_assemble.sh)"
     },
     {
       "from": "flutter_wonders_app",
@@ -348,6 +385,7 @@
         "lib/logic/artifact_api_service.dart::ArtifactAPIService.getSelfHostedObjectByID",
         "lib/ui/common/unsplash_photo.dart::UnsplashPhoto",
         "lib/ui/screens/photo_gallery/photo_gallery.dart::_PhotoGalleryState._handleImageTapped",
+        "lib/ui/common/modals/fullscreen_url_img_viewer.dart::_Viewer",
         "lib/ui/screens/editorial/widgets/_scrolling_content.dart::_YouTubeThumbnail",
         "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart::ArtifactCarouselScreen",
         "lib/ui/screens/artifact/artifact_carousel/widgets/_collapsing_carousel_item.dart::_DoubleBorderImage",
@@ -437,7 +475,11 @@
         ".github/workflows/build_and_deploy_web_staging.yml:1",
         ".github/workflows/build_and_deploy_web_production.yml:1"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build_web.yml:21",
+        ".github/workflows/build_and_deploy_web_staging.yml:17",
+        ".github/workflows/build_and_deploy_web_production.yml:11"
+      ]
     },
     {
       "name": "SFTP web host",
@@ -446,7 +488,10 @@
         ".github/workflows/build_and_deploy_web_staging.yml:36",
         ".github/workflows/build_and_deploy_web_production.yml:28"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build_and_deploy_web_staging.yml:36",
+        ".github/workflows/build_and_deploy_web_production.yml:28"
+      ]
     },
     {
       "name": "pub.dev",
@@ -456,7 +501,71 @@
         ".github/workflows/build_web.yml:34",
         "pubspec.lock:1"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build_web.yml:34",
+        "py/icon-builder.py:3"
+      ]
+    },
+    {
+      "name": "Google Maven",
+      "type": "servizio o API",
+      "url": "https://maven.google.com",
+      "declared_in": [
+        "android/build.gradle.kts:3",
+        "android/settings.gradle.kts:13"
+      ],
+      "used_by": [
+        "android/build.gradle.kts",
+        "android/settings.gradle.kts"
+      ]
+    },
+    {
+      "registry": "maven-central",
+      "name": "Maven Central",
+      "type": "servizio o API",
+      "declared_in": [
+        "android/build.gradle.kts:4",
+        "android/settings.gradle.kts:14"
+      ],
+      "used_by": [
+        "android/build.gradle.kts",
+        "android/settings.gradle.kts"
+      ]
+    },
+    {
+      "name": "Gradle plugin portal and distributions",
+      "type": "servizio o API",
+      "url": "https://services.gradle.org/distributions/",
+      "declared_in": [
+        "android/gradle/wrapper/gradle-wrapper.properties:5",
+        "android/settings.gradle.kts:15"
+      ],
+      "used_by": [
+        "android/gradle/wrapper/gradle-wrapper.properties",
+        "android/settings.gradle.kts"
+      ]
+    },
+    {
+      "name": "CocoaPods trunk",
+      "type": "servizio o API",
+      "declared_in": [
+        "ios/Podfile.lock:20"
+      ],
+      "used_by": [
+        "ios/Podfile"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/parlough/drop_cap_text",
+      "declared_in": [
+        "pubspec.yaml:21"
+      ],
+      "used_by": [
+        ".github/workflows/build_web.yml:34",
+        "py/icon-builder.py:3"
+      ]
     }
   ],
   "entry_points": {
@@ -497,19 +606,29 @@
         "at": "windows/runner/main.cpp:8"
       },
       {
-        "module": null,
+        "module": "wonders",
         "at": "py/builder.py:3",
         "what": "build_runner wrapper script"
       },
       {
-        "module": null,
+        "module": "wonders",
         "at": "py/icon-builder.py:3",
         "what": "icons_launcher wrapper script"
       },
       {
-        "module": null,
+        "module": "wonders",
         "at": "py/splash-builder.py:3",
         "what": "flutter_native_splash wrapper script"
+      },
+      {
+        "module": "wonders",
+        "at": "tools/CollectibleData_helper.html:11",
+        "what": "standalone browser page that generates CollectibleData entries"
+      },
+      {
+        "module": "wonders",
+        "at": "tools/HighlightsData_helper.html:11",
+        "what": "standalone browser page that generates HighlightsData entries"
       }
     ],
     "route": [
@@ -730,7 +849,7 @@
       {
         "module": "wonders",
         "symbol": "lib/ui/screens/collectible_found/collectible_found_screen.dart::CollectibleFoundScreen",
-        "at": "lib/ui/screens/collectible_found/collectible_found_screen.dart:16",
+        "at": "lib/ui/screens/collectible_found/collectible_found_screen.dart:14",
         "route": null,
         "kind": "fullscreen dialog"
       },
@@ -869,10 +988,10 @@
       },
       {
         "module": "wonders",
-        "label": "Filter artifacts by query and era",
+        "label": "Search artifacts by keyword",
         "in": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart",
         "at": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:57",
-        "does": "filters bundled SearchData by keyword and year range"
+        "does": "filters bundled SearchData by whole word on title and keywords"
       },
       {
         "module": "wonders",
@@ -929,6 +1048,62 @@
         "in": "ios/WonderousWidget/WonderousWidgetView.swift",
         "at": "ios/WonderousWidget/WonderousWidgetView.swift:72",
         "does": "opens deep link wonderous:///home/collection"
+      },
+      {
+        "module": "wonders",
+        "label": "Swipe or step to another wonder",
+        "in": "lib/ui/screens/home/wonders_home_screen.dart",
+        "at": "lib/ui/screens/home/wonders_home_screen.dart:73",
+        "does": "changes the current wonder and saves lastWonderIndex"
+      },
+      {
+        "module": "wonders",
+        "label": "Pick a wonder in the menu",
+        "in": "lib/ui/screens/home_menu/home_menu.dart",
+        "at": "lib/ui/screens/home_menu/home_menu.dart:179",
+        "does": "closes HomeMenu and moves the Home carousel to the picked wonder"
+      },
+      {
+        "module": "wonders",
+        "label": "Open a credit link",
+        "in": "lib/ui/screens/home_menu/about_dialog_content.dart",
+        "at": "lib/ui/screens/home_menu/about_dialog_content.dart:13",
+        "does": "opens the URL in the browser on web and desktop, in FullscreenWebView on mobile"
+      },
+      {
+        "module": "wonders",
+        "label": "Return home from Wonder Details",
+        "in": "lib/ui/screens/wonder_details/wonder_details_tab_menu.dart",
+        "at": "lib/ui/screens/wonder_details/wonder_details_tab_menu.dart:165",
+        "does": "navigates to /home"
+      },
+      {
+        "module": "wonders",
+        "label": "Open Global Timeline (events list button)",
+        "in": "lib/ui/screens/wonder_events/widgets/_timeline_btn.dart",
+        "at": "lib/ui/screens/wonder_events/widgets/_timeline_btn.dart:10",
+        "does": "navigates to /timeline?type="
+      },
+      {
+        "module": "wonders",
+        "label": "Open fullscreen artifact image",
+        "in": "lib/ui/screens/artifact/artifact_details/widgets/_artifact_image_btn.dart",
+        "at": "lib/ui/screens/artifact/artifact_details/widgets/_artifact_image_btn.dart:46",
+        "does": "opens FullscreenUrlImgViewer modal"
+      },
+      {
+        "module": "wonders",
+        "label": "Filter artifacts by year range",
+        "in": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart",
+        "at": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:62",
+        "does": "filters the current results by start and end year"
+      },
+      {
+        "module": "wonders",
+        "label": "Dismiss the English-only results message",
+        "in": "lib/ui/screens/artifact/artifact_search/widgets/_results_grid.dart",
+        "at": "lib/ui/screens/artifact/artifact_search/widgets/_results_grid.dart:65",
+        "does": "saves hasDismissedSearchMessage=true"
       }
     ],
     "event": [
@@ -967,6 +1142,12 @@
         "what": "WidgetKit timeline refresh callback",
         "symbol": "ios/WonderousWidget/WonderousWidget.swift::WonderousTimelineProvider.getTimeline",
         "at": "ios/WonderousWidget/WonderousWidget.swift:61"
+      },
+      {
+        "module": "ios",
+        "what": "WidgetKit snapshot callback, also called by getTimeline",
+        "symbol": "ios/WonderousWidget/WonderousWidget.swift::WonderousTimelineProvider.getSnapshot",
+        "at": "ios/WonderousWidget/WonderousWidget.swift:43"
       }
     ],
     "workflow": [
@@ -1244,11 +1425,14 @@
       "what": "loads mirrored Unsplash photo in Photo Gallery grid"
     },
     {
-      "caller": "lib/ui/screens/photo_gallery/photo_gallery.dart:153",
+      "caller": "lib/ui/common/modals/fullscreen_url_img_viewer.dart:162",
       "to": "www.wonderous.info",
       "method": "GET",
       "path": "/unsplash/{id}-{size}.jpg",
-      "what": "loads XL mirrored Unsplash photo in FullscreenUrlImgViewer"
+      "what": "loads XL mirrored Unsplash photo in FullscreenUrlImgViewer",
+      "used_by": [
+        "lib/ui/screens/photo_gallery/photo_gallery.dart:157"
+      ]
     },
     {
       "caller": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:191",
@@ -1293,6 +1477,12 @@
       "method": "GET",
       "path": "/public/collection/v1/objects/{id}",
       "what": "offline helper hydrating Met search catalog records"
+    },
+    {
+      "caller": "lib/_tools/artifact_search_helper.dart:195",
+      "to": "The Metropolitan Museum of Art Collection API",
+      "method": "GET",
+      "what": "offline helper loading the image of a record to measure its aspect ratio"
     },
     {
       "caller": "tools/CollectibleData_helper.html:98",
@@ -1378,6 +1568,11 @@
       "what": "resolves Dart and Flutter dependencies in CI"
     },
     {
+      "caller": ".github/workflows/build_web.yml:34",
+      "to": "github",
+      "what": "clones the drop_cap_text git dependency (pubspec.yaml:19) in CI"
+    },
+    {
       "caller": ".github/workflows/build_and_deploy_web_staging.yml:36",
       "to": "SFTP web host",
       "what": "deploys compiled Flutter Web bundle to staging.wonderous.app/web"
@@ -1386,6 +1581,26 @@
       "caller": ".github/workflows/build_and_deploy_web_production.yml:28",
       "to": "SFTP web host",
       "what": "deploys compiled Flutter Web bundle to wonderous.app/web"
+    },
+    {
+      "caller": "android/build.gradle.kts:3",
+      "to": "Google Maven",
+      "what": "the Android Gradle build takes the Android Gradle plugin and Android libraries"
+    },
+    {
+      "caller": "android/build.gradle.kts:4",
+      "to": "maven-central",
+      "what": "the Android Gradle build takes the Kotlin and other JVM libraries"
+    },
+    {
+      "caller": "android/gradle/wrapper/gradle-wrapper.properties:5",
+      "to": "Gradle plugin portal and distributions",
+      "what": "the Android Gradle build takes the Gradle 8.14.4 distribution"
+    },
+    {
+      "caller": "ios/Podfile.lock:20",
+      "to": "CocoaPods trunk",
+      "what": "pod install takes the GoogleMaps and Google-Maps-iOS-Utils pods"
     }
   ],
   "stores": {
@@ -1520,6 +1735,18 @@
       ]
     },
     {
+      "key": "inputs.wasm",
+      "kind": "GitHub Actions workflow input (default true)",
+      "declared_in": [
+        ".github/workflows/build_web.yml:6",
+        ".github/workflows/build_web.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/build_web.yml:40",
+        ".github/workflows/build_web.yml:44"
+      ]
+    },
+    {
       "key": "FLUTTER_BASE_HREF",
       "kind": "Flutter web base href placeholder",
       "declared_in": [
@@ -1615,7 +1842,10 @@
         ".github/workflows/build_and_deploy_web_staging.yml:38",
         ".github/workflows/build_and_deploy_web_production.yml:30"
       ],
-      "reads": []
+      "reads": [
+        ".github/workflows/build_and_deploy_web_staging.yml:38",
+        ".github/workflows/build_and_deploy_web_production.yml:30"
+      ]
     },
     {
       "key": "FTP_USERNAME",
@@ -1624,7 +1854,10 @@
         ".github/workflows/build_and_deploy_web_staging.yml:39",
         ".github/workflows/build_and_deploy_web_production.yml:31"
       ],
-      "reads": []
+      "reads": [
+        ".github/workflows/build_and_deploy_web_staging.yml:39",
+        ".github/workflows/build_and_deploy_web_production.yml:31"
+      ]
     },
     {
       "key": "FTP_PASSWORD",
@@ -1633,7 +1866,29 @@
         ".github/workflows/build_and_deploy_web_staging.yml:40",
         ".github/workflows/build_and_deploy_web_production.yml:32"
       ],
+      "reads": [
+        ".github/workflows/build_and_deploy_web_staging.yml:40",
+        ".github/workflows/build_and_deploy_web_production.yml:32"
+      ]
+    },
+    {
+      "key": "org.gradle.jvmargs",
+      "kind": "Gradle property, memory of the Gradle process",
+      "value": "-Xmx8G -XX:MaxMetaspaceSize=4G -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError",
+      "declared_in": [
+        "android/gradle.properties:1"
+      ],
       "reads": []
+    },
+    {
+      "key": "flutter.sdk",
+      "kind": "key of the untracked android/local.properties, folder of the Flutter SDK",
+      "declared_in": [
+        "android/settings.gradle.kts:5"
+      ],
+      "reads": [
+        "android/settings.gradle.kts:5"
+      ]
     }
   ],
   "gaps": [
@@ -1666,12 +1921,24 @@
       "class": "generated_files"
     },
     {
-      "what": "Hardcoded Google Maps API keys (AndroidManifest.xml:11, AppDelegate.swift:11, web/index.html:23) and Unsplash dev-tool keys (lib/logic/unsplash_service.dart:5-6) were masked and their literal values were not read",
+      "what": "Hardcoded Google Maps API keys (AndroidManifest.xml:11, AppDelegate.swift:11, web/index.html:23) and Unsplash dev-tool keys (lib/logic/unsplash_service.dart:5-6): only their places are listed here, never their values; whether they are still valid or restricted cannot be known from the source",
       "class": "secret_in_source"
     },
     {
       "what": "FullscreenMapsViewer, inline editorial GoogleMap, and FullscreenVideoViewer depend on external Google Maps / YouTube services and API keys at runtime; desktop skips inline maps and shows a video Placeholder",
       "class": "needs_live_service"
+    },
+    {
+      "what": "PlatformInfo.isConnected and isDisconnected (lib/logic/common/platform_info.dart:27-28) have no caller in the repository, so internet_connection_checker (declared in pubspec.yaml) never runs",
+      "class": "unused_dependency"
+    },
+    {
+      "what": "ArtifactDownloadHelper, ArtifactSearchHelper and UnsplashDownloadService (lib/_tools/) are never mounted or called outside lib/_tools: a developer has to wire them into the app by hand, so how they are launched is not declared. lib/logic/data/unsplash_photo_data.dart:1 imports the last one only for the link of a comment (line 28)",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "windows/flutter/CMakeLists.txt and windows/runner/CMakeLists.txt are sub-directories of the CMake project of windows/CMakeLists.txt and are represented by the one module flutter_wonders_app",
+      "class": "note"
     }
   ]
 }

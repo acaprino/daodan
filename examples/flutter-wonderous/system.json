@@ -3,7 +3,7 @@
  "root": "flutter-wonderous",
  "scope": "sistema",
  "commit": "30ccc36a276223ebbb85dbb290d6ff2facf001ed",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Wonderous",
@@ -131,7 +131,7 @@
     "tools",
     "py"
    ],
-   "what": "Offline Dart helper screens, standalone HTML Met API generators, Unsplash download client, and Python wrapper scripts for generating icons, splash assets, and static content mirrors.",
+   "what": "Dart helpers that no code mounts, standalone HTML generators for the Met API, the Unsplash download client, and Python wrapper scripts for icons, splash assets and build_runner.",
    "proof": [
     {
      "at": "tools/README.md:1",
@@ -140,6 +140,21 @@
     {
      "at": "py/icon-builder.py:3",
      "has": "icons_launcher:create"
+    }
+   ]
+  },
+  {
+   "name": "Developer Download Folder",
+   "type": "filesystem",
+   "inside": "Developer content tools",
+   "members": [
+    "store:filesystem/dev_downloads"
+   ],
+   "what": "Application documents folder where the Dart helpers write downloaded and resized pictures, Met JSON files and generated search data.",
+   "proof": [
+    {
+     "at": "lib/_tools/unsplash_download_service.dart:20",
+     "has": "getApplicationDocumentsDirectory()"
     }
    ]
   },
@@ -307,7 +322,7 @@
     "lib/logic/common/http_client.dart",
     "lib/logic/data/artifact_data.dart"
    ],
-   "what": "Fetches and caches artifact JSON records in memory from either the self-hosted www.wonderous.info mirror or the Met Museum Collection API.",
+   "what": "Fetches and caches artifact JSON records in memory from either the self-hosted www.wonderous.info mirror or the Met Museum Collection API. A failed request becomes a not-found error.",
    "proof": [
     {
      "at": "lib/logic/artifact_api_logic.dart:14",
@@ -336,6 +351,26 @@
     {
      "at": "lib/logic/native_widget_service.dart:24",
      "has": "Future<bool?> markDirty()"
+    }
+   ]
+  },
+  {
+   "name": "Remote Image Loader",
+   "type": "funzionalità",
+   "inside": "Wonderous App",
+   "members": [
+    "lib/ui/common/controls/app_image.dart",
+    "lib/logic/common/retry_image.dart"
+   ],
+   "what": "Shared image widget that loads remote pictures with up to four retries at growing intervals and shows a placeholder icon when they all fail.",
+   "proof": [
+    {
+     "at": "lib/ui/common/controls/app_image.dart:90",
+     "has": "RetryImage(image)"
+    },
+    {
+     "at": "lib/logic/common/retry_image.dart:67",
+     "has": "count > maxRetries"
     }
    ]
   },
@@ -817,9 +852,10 @@
    "position": "external",
    "evidence": [
     ".github/workflows/build_and_deploy_web_production.yml:4",
-    "py/icon-builder.py:3"
+    "py/icon-builder.py:3",
+    "README.md:33"
    ],
-   "what": "A developer or maintainer triggering web build/deploy workflows or running offline content and asset helpers.",
+   "what": "A developer or maintainer who builds and starts the app from source, triggers the web build and deploy workflows or runs the offline content and asset helpers.",
    "proof": [
     {
      "at": ".github/workflows/build_and_deploy_web_production.yml:4",
@@ -1103,6 +1139,101 @@
      "has": "flutter pub get"
     }
    ]
+  },
+  {
+   "name": "Google Maven",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Android Gradle plugin and Android library repository",
+   "mode": "Gradle dependency resolution",
+   "evidence": [
+    "android/build.gradle.kts:3",
+    "android/settings.gradle.kts:13"
+   ],
+   "what": "Repository from which the Android build takes the Android Gradle plugin and the Android libraries.",
+   "proof": [
+    {
+     "at": "android/build.gradle.kts:3",
+     "has": "google()"
+    }
+   ]
+  },
+  {
+   "name": "Maven Central",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "maven-central",
+   "family": "provider",
+   "role": "JVM artifact repository",
+   "mode": "Gradle dependency resolution",
+   "evidence": [
+    "android/build.gradle.kts:4",
+    "android/settings.gradle.kts:14"
+   ],
+   "what": "Repository from which the Android build takes the Kotlin and other JVM libraries.",
+   "proof": [
+    {
+     "at": "android/build.gradle.kts:4",
+     "has": "mavenCentral()"
+    }
+   ]
+  },
+  {
+   "name": "Gradle plugin portal and distributions",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Gradle distribution and plugin repository",
+   "mode": "HTTPS download by the Gradle wrapper",
+   "evidence": [
+    "android/gradle/wrapper/gradle-wrapper.properties:5",
+    "android/settings.gradle.kts:15"
+   ],
+   "what": "Site from which the wrapper takes Gradle 8.14.4, with the portal that the build asks for plugins.",
+   "proof": [
+    {
+     "at": "android/gradle/wrapper/gradle-wrapper.properties:5",
+     "has": "services.gradle.org/distributions"
+    }
+   ]
+  },
+  {
+   "name": "CocoaPods trunk",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "pod repository of the iOS build",
+   "mode": "pod install",
+   "evidence": [
+    "ios/Podfile.lock:20"
+   ],
+   "what": "Specification repository from which pod install takes GoogleMaps and Google-Maps-iOS-Utils for the iOS app.",
+   "proof": [
+    {
+     "at": "ios/Podfile.lock:20",
+     "has": "trunk:"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "host of the drop_cap_text git dependency",
+   "mode": "git clone run by flutter pub get",
+   "evidence": [
+    "pubspec.yaml:21"
+   ],
+   "what": "Serves the branch of drop_cap_text that pubspec.yaml takes from git instead of pub.dev.",
+   "proof": [
+    {
+     "at": "pubspec.yaml:21",
+     "has": "https://github.com/parlough/drop_cap_text"
+    }
+   ]
   }
  ],
  "flows": [
@@ -1121,7 +1252,12 @@
     "Collectibles and Widget Sync",
     "Collectible Progress",
     "Welcome",
-    "Wonders Home"
+    "Wonders Home",
+    "Mac",
+    "Windows PC",
+    "Android phone or tablet",
+    "Home Widget Snapshot",
+    "Wonderous Home Screen Widget"
    ],
    "arrows": [
     {
@@ -1131,6 +1267,38 @@
      "kind": "attiva",
      "cite": "lib/main.dart:16",
      "has": "void main() async"
+    },
+    {
+     "from": "App Bootstrap and Router",
+     "to": "App Bootstrap and Router",
+     "data": "deep link kept while bootstrap runs, then used as the first route",
+     "kind": "trasforma",
+     "cite": "lib/router.dart:171",
+     "has": "_initialDeeplink ??= state.uri.toString()"
+    },
+    {
+     "from": "App Bootstrap and Router",
+     "to": "Mac",
+     "data": "minimum window size",
+     "kind": "chiama",
+     "cite": "lib/logic/app_logic.dart:42",
+     "has": "DesktopWindow.setMinWindowSize"
+    },
+    {
+     "from": "App Bootstrap and Router",
+     "to": "Windows PC",
+     "data": "minimum window size",
+     "kind": "chiama",
+     "cite": "lib/logic/app_logic.dart:42",
+     "has": "DesktopWindow.setMinWindowSize"
+    },
+    {
+     "from": "App Bootstrap and Router",
+     "to": "Android phone or tablet",
+     "data": "request for the highest refresh rate",
+     "kind": "chiama",
+     "cite": "lib/logic/app_logic.dart:65",
+     "has": "FlutterDisplayMode.setHighRefreshRate()"
     },
     {
      "from": "App Bootstrap and Router",
@@ -1145,8 +1313,8 @@
      "to": "Settings Controller",
      "data": "serialized settings JSON",
      "kind": "legge",
-     "cite": "lib/logic/common/save_load_mixin.dart:10",
-     "has": "await _file.load()"
+     "cite": "lib/logic/common/json_prefs_file.dart:10",
+     "has": "getString(name)"
     },
     {
      "from": "App Bootstrap and Router",
@@ -1155,6 +1323,22 @@
      "kind": "chiama",
      "cite": "lib/logic/app_logic.dart:72",
      "has": "await localeLogic.load()"
+    },
+    {
+     "from": "Catalog and Localization Logic",
+     "to": "Settings Controller",
+     "data": "resolved language code (saved, system, or English)",
+     "kind": "chiama",
+     "cite": "lib/logic/locale_logic.dart:25",
+     "has": "settingsLogic.currentLocale.value = locale.languageCode"
+    },
+    {
+     "from": "Settings Controller",
+     "to": "App Settings",
+     "data": "language code found at the first launch",
+     "kind": "scrive",
+     "cite": "lib/logic/common/json_prefs_file.dart:17",
+     "has": "setString(name, jsonEncode(data))"
     },
     {
      "from": "App Bootstrap and Router",
@@ -1169,8 +1353,24 @@
      "to": "Collectibles and Widget Sync",
      "data": "serialized collectible states map",
      "kind": "legge",
-     "cite": "lib/logic/app_logic.dart:82",
-     "has": "await collectiblesLogic.load()"
+     "cite": "lib/logic/common/json_prefs_file.dart:10",
+     "has": "getString(name)"
+    },
+    {
+     "from": "Collectibles and Widget Sync",
+     "to": "Home Widget Snapshot",
+     "data": "discovered count recomputed after the load (iOS)",
+     "kind": "scrive",
+     "cite": "lib/logic/native_widget_service.dart:18",
+     "has": "HomeWidget.saveWidgetData<T>(s, value)"
+    },
+    {
+     "from": "Collectibles and Widget Sync",
+     "to": "Wonderous Home Screen Widget",
+     "data": "widget reload request after the count is written (iOS)",
+     "kind": "attiva",
+     "cite": "lib/logic/native_widget_service.dart:26",
+     "has": "HomeWidget.updateWidget(iOSName: _iosAppName)"
     },
     {
      "from": "App Bootstrap and Router",
@@ -1206,6 +1406,63 @@
      "node": "Wonders Home",
      "kind": "shown value",
      "what": "home showcase or initial deep-link route opened on subsequent runs"
+    },
+    {
+     "node": "App Settings",
+     "kind": "state change",
+     "what": "currentLocale saved in settings.dat"
+    }
+   ]
+  },
+  {
+   "name": "Choose the web renderer from the page URL",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "App Bootstrap and Router",
+    "Browser"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "App Bootstrap and Router",
+     "data": "page URL with the optional wasm and mode parameters",
+     "kind": "attiva",
+     "cite": "web/index.html:103",
+     "has": "new URLSearchParams(window.location.search)"
+    },
+    {
+     "from": "App Bootstrap and Router",
+     "to": "App Bootstrap and Router",
+     "data": "renderer settings from the parameters, or the browser default (WASM is not requested on Firefox and Safari)",
+     "kind": "trasforma",
+     "cite": "web/index.html:117",
+     "has": "hasWasmParam ? explicitWasmSetting : defaultWasmSetting"
+    },
+    {
+     "from": "App Bootstrap and Router",
+     "to": "Browser",
+     "data": "Flutter loader started with the chosen configuration",
+     "kind": "chiama",
+     "cite": "web/index.html:130",
+     "has": "_flutter.loader.load({config: userConfig})"
+    }
+   ],
+   "entries": [
+    {
+     "node": "App Bootstrap and Router",
+     "kind": "rotta",
+     "what": "web page opened, with or without ?wasm= and ?mode="
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "app running with the WASM or CanvasKit renderer"
     }
    ]
   },
@@ -1244,8 +1501,8 @@
      "to": "App Settings",
      "data": "updated settings JSON",
      "kind": "scrive",
-     "cite": "lib/logic/settings_logic.dart:9",
-     "has": "addListener(scheduleSave)"
+     "cite": "lib/logic/common/json_prefs_file.dart:17",
+     "has": "setString(name, jsonEncode(data))"
     },
     {
      "from": "Welcome",
@@ -1277,38 +1534,66 @@
    ]
   },
   {
-   "name": "Wonder browsing and editorial reading",
+   "name": "Choose a wonder on Home",
    "area": "funzioni principali",
    "types": [
     "funzionale"
    ],
    "nodes": [
-    "User",
-    "Wonders Home",
-    "Settings Controller",
     "App Settings",
-    "Wonder Details",
-    "Wonder Editorial",
-    "Catalog and Localization Logic",
-    "www.wonderous.info",
-    "Google Maps"
+    "Wonders Home",
+    "User",
+    "Home Menu",
+    "Settings Controller"
    ],
    "arrows": [
     {
-     "from": "User",
-     "to": "Wonders Home",
-     "data": "horizontal swipe or selector interaction",
-     "kind": "attiva",
-     "cite": "lib/ui/screens/home/wonders_home_screen.dart:73",
-     "has": "void _handlePageChanged"
-    },
-    {
-     "from": "App Settings",
+     "from": "Settings Controller",
      "to": "Wonders Home",
      "data": "previously viewed wonder index",
      "kind": "legge",
      "cite": "lib/ui/screens/home/wonders_home_screen.dart:66",
      "has": "settingsLogic.prevWonderIndex.value"
+    },
+    {
+     "from": "User",
+     "to": "Wonders Home",
+     "data": "horizontal swipe to another wonder",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/home/wonders_home_screen.dart:206",
+     "has": "onPageChanged: _handlePageChanged"
+    },
+    {
+     "from": "User",
+     "to": "Wonders Home",
+     "data": "tap on top-left menu icon",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/home/wonders_home_screen.dart:412",
+     "has": "onBack: _handleOpenMenuPressed"
+    },
+    {
+     "from": "Wonders Home",
+     "to": "Home Menu",
+     "data": "fullscreen modal dialog for active wonder",
+     "kind": "chiama",
+     "cite": "lib/ui/screens/home/wonders_home_screen.dart:89",
+     "has": "HomeMenu(data: currentWonder)"
+    },
+    {
+     "from": "User",
+     "to": "Home Menu",
+     "data": "tap on a wonder of the menu grid",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/home_menu/home_menu.dart:209",
+     "has": "_handleWonderPressed(context, btnData)"
+    },
+    {
+     "from": "Home Menu",
+     "to": "Wonders Home",
+     "data": "picked wonder type",
+     "kind": "trasferisce",
+     "cite": "lib/ui/screens/home_menu/home_menu.dart:179",
+     "has": "Navigator.pop(context, data.type)"
     },
     {
      "from": "Wonders Home",
@@ -1323,8 +1608,58 @@
      "to": "App Settings",
      "data": "persisted lastWonderIndex",
      "kind": "scrive",
-     "cite": "lib/logic/settings_logic.dart:41",
-     "has": "'lastWonderIndex': prevWonderIndex.value"
+     "cite": "lib/logic/common/json_prefs_file.dart:17",
+     "has": "setString(name, jsonEncode(data))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Wonders Home",
+     "kind": "controllo dell'interfaccia",
+     "what": "horizontal swipe, arrows or page dots"
+    },
+    {
+     "node": "Home Menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "wonder button of the menu grid"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Settings",
+     "kind": "state change",
+     "what": "lastWonderIndex updated in settings.dat"
+    },
+    {
+     "node": "Wonders Home",
+     "kind": "shown value",
+     "what": "illustration and title of the chosen wonder"
+    }
+   ]
+  },
+  {
+   "name": "Read the editorial of a wonder",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Wonders Home",
+    "Wonder Details",
+    "Wonder Editorial",
+    "Catalog and Localization Logic",
+    "www.wonderous.info",
+    "Google Maps"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Wonders Home",
+     "data": "swipe up or tap to open the current wonder",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/home/wonders_home_screen.dart:390",
+     "has": "onTap: _showDetailsPage"
     },
     {
      "from": "Wonders Home",
@@ -1355,8 +1690,8 @@
      "to": "www.wonderous.info",
      "data": "YouTube preview thumbnail request",
      "kind": "chiama",
-     "cite": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:174",
-     "has": "https://www.wonderous.info/youtube/$id.jpg"
+     "cite": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:191",
+     "has": "NetworkImage(imageUrl)"
     },
     {
      "from": "Wonder Editorial",
@@ -1379,15 +1714,15 @@
     {
      "node": "Wonders Home",
      "kind": "controllo dell'interfaccia",
-     "what": "swipe/arrow navigation to open Wonder Details"
+     "what": "swipe up or arrow that opens Wonder Details"
+    },
+    {
+     "node": "Wonder Details",
+     "kind": "rotta",
+     "what": "GET /home/wonder/:detailsType"
     }
    ],
    "effects": [
-    {
-     "node": "App Settings",
-     "kind": "state change",
-     "what": "lastWonderIndex updated in settings.dat"
-    },
     {
      "node": "Wonder Editorial",
      "kind": "shown value",
@@ -1414,8 +1749,8 @@
      "to": "Wonder Details",
      "data": "tap on Photos tab",
      "kind": "attiva",
-     "cite": "lib/ui/screens/wonder_details/wonders_details_screen.dart:52",
-     "has": "void _handleTabTapped(int index)"
+     "cite": "lib/ui/screens/wonder_details/wonders_details_screen.dart:94",
+     "has": "onTap: _handleTabTapped"
     },
     {
      "from": "Wonder Details",
@@ -1436,10 +1771,26 @@
     {
      "from": "Photo Gallery",
      "to": "www.wonderous.info",
-     "data": "sized JPEG requests for grid and fullscreen zoom viewer",
+     "data": "photo requests for the grid",
      "kind": "chiama",
      "cite": "lib/ui/common/unsplash_photo.dart:23",
      "has": "UnsplashPhotoData.getSelfHostedUrl(id, size)"
+    },
+    {
+     "from": "User",
+     "to": "Photo Gallery",
+     "data": "tap on the selected photo",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/photo_gallery/photo_gallery.dart:296",
+     "has": "_handleImageTapped(index, isSelected)"
+    },
+    {
+     "from": "Photo Gallery",
+     "to": "www.wonderous.info",
+     "data": "larger photo requests of the fullscreen viewer",
+     "kind": "chiama",
+     "cite": "lib/ui/common/modals/fullscreen_url_img_viewer.dart:162",
+     "has": "NetworkImage("
     },
     {
      "from": "Photo Gallery",
@@ -1466,7 +1817,7 @@
    ]
   },
   {
-   "name": "Artifact browsing and local search",
+   "name": "Browse the artifact highlights of a wonder",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -1475,10 +1826,7 @@
     "User",
     "Wonder Details",
     "Artifact Carousel",
-    "Artifact Search",
     "Catalog and Localization Logic",
-    "Settings Controller",
-    "App Settings",
     "www.wonderous.info",
     "Artifact Details"
    ],
@@ -1488,8 +1836,8 @@
      "to": "Wonder Details",
      "data": "tap on Artifacts tab",
      "kind": "attiva",
-     "cite": "lib/ui/screens/wonder_details/wonders_details_screen.dart:82",
-     "has": "ArtifactCarouselScreen(type: wonder.type"
+     "cite": "lib/ui/screens/wonder_details/wonders_details_screen.dart:94",
+     "has": "onTap: _handleTabTapped"
     },
     {
      "from": "Wonder Details",
@@ -1516,6 +1864,68 @@
      "has": "_artifacts[value].imageUrl"
     },
     {
+     "from": "User",
+     "to": "Artifact Carousel",
+     "data": "tap on the highlighted artifact",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:114",
+     "has": "_handleArtifactTap(index)"
+    },
+    {
+     "from": "Artifact Carousel",
+     "to": "Artifact Details",
+     "data": "selected highlight artifact ID",
+     "kind": "chiama",
+     "cite": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:49",
+     "has": "ScreenPaths.artifact(data.artifactId)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Wonder Details",
+     "kind": "controllo dell'interfaccia",
+     "what": "Artifacts tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Artifact Carousel",
+     "kind": "shown value",
+     "what": "highlighted artifacts of the wonder"
+    },
+    {
+     "node": "Artifact Details",
+     "kind": "shown value",
+     "what": "details of the tapped artifact"
+    }
+   ]
+  },
+  {
+   "name": "Search the bundled artifact catalog",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Artifact Carousel",
+    "Artifact Search",
+    "Catalog and Localization Logic",
+    "App Settings",
+    "Settings Controller",
+    "www.wonderous.info",
+    "Artifact Details"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Artifact Carousel",
+     "data": "tap on the search button",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:144",
+     "has": "onPressed: _handleSearchTap"
+    },
+    {
      "from": "Artifact Carousel",
      "to": "Artifact Search",
      "data": "navigation to /search/:searchType",
@@ -1532,28 +1942,52 @@
      "has": "wonder.searchData"
     },
     {
-     "from": "App Settings",
+     "from": "Settings Controller",
      "to": "Artifact Search",
-     "data": "saved search panel open state and dismissed banner flag",
+     "data": "saved open state of the search panel",
      "kind": "legge",
      "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:32",
      "has": "settingsLogic.isSearchPanelOpen.value"
     },
     {
+     "from": "User",
+     "to": "Artifact Search",
+     "data": "keyword and range of years",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:110",
+     "has": "onSubmit: _handleSearchSubmitted"
+    },
+    {
+     "from": "Artifact Search",
+     "to": "Artifact Search",
+     "data": "whole-word match on title and keywords, then filter by year",
+     "kind": "trasforma",
+     "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:81",
+     "has": "o.title.contains(q) || o.keywords.contains(q)"
+    },
+    {
      "from": "Artifact Search",
      "to": "Settings Controller",
-     "data": "updated search panel toggle or banner dismissal",
+     "data": "search panel opened or closed",
      "kind": "chiama",
      "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:71",
      "has": "settingsLogic.isSearchPanelOpen.value = panelController.value"
+    },
+    {
+     "from": "Artifact Search",
+     "to": "Settings Controller",
+     "data": "message on English-only results dismissed",
+     "kind": "chiama",
+     "cite": "lib/ui/screens/artifact/artifact_search/widgets/_results_grid.dart:65",
+     "has": "settingsLogic.hasDismissedSearchMessage.value = true"
     },
     {
      "from": "Settings Controller",
      "to": "App Settings",
      "data": "persisted search UI preferences",
      "kind": "scrive",
-     "cite": "lib/logic/settings_logic.dart:40",
-     "has": "'isSearchPanelOpen': isSearchPanelOpen.value"
+     "cite": "lib/logic/common/json_prefs_file.dart:17",
+     "has": "setString(name, jsonEncode(data))"
     },
     {
      "from": "Artifact Search",
@@ -1564,12 +1998,12 @@
      "has": "NetworkImage(data.imageUrlSmall)"
     },
     {
-     "from": "Artifact Carousel",
-     "to": "Artifact Details",
-     "data": "selected highlight artifact ID",
-     "kind": "chiama",
-     "cite": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:49",
-     "has": "ScreenPaths.artifact(data.artifactId)"
+     "from": "Artifact Search",
+     "to": "User",
+     "data": "number of results and grid of thumbnails, or a no-results view",
+     "kind": "trasferisce",
+     "cite": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:119",
+     "has": "_filteredResults.isEmpty"
     },
     {
      "from": "Artifact Search",
@@ -1582,9 +2016,9 @@
    ],
    "entries": [
     {
-     "node": "Wonder Details",
+     "node": "Artifact Carousel",
      "kind": "controllo dell'interfaccia",
-     "what": "Artifacts tab"
+     "what": "search button"
     },
     {
      "node": "Artifact Search",
@@ -1594,6 +2028,11 @@
    ],
    "effects": [
     {
+     "node": "Artifact Search",
+     "kind": "shown value",
+     "what": "matching artifacts of the wonder"
+    },
+    {
      "node": "App Settings",
      "kind": "state change",
      "what": "isSearchPanelOpen and hasDismissedSearchMessage persisted"
@@ -1601,7 +2040,7 @@
     {
      "node": "Artifact Details",
      "kind": "shown value",
-     "what": "artifact detail route opened for tapped item"
+     "what": "details of the tapped result"
     }
    ]
   },
@@ -1643,6 +2082,14 @@
      "has": "HttpClient.send('$_baseSelfHostedUrl/$id.json')"
     },
     {
+     "from": "Artifact Data Service",
+     "to": "Artifact Data Service",
+     "data": "JSON parsed and kept in the in-memory cache by ID",
+     "kind": "trasforma",
+     "cite": "lib/logic/artifact_api_logic.dart:21",
+     "has": "_artifactCache[id] = artifact"
+    },
+    {
      "from": "Artifact Details",
      "to": "www.wonderous.info",
      "data": "HTTPS GET /met/{id}.jpg for primary and fullscreen zoom images",
@@ -1670,7 +2117,143 @@
     {
      "node": "Artifact Details",
      "kind": "shown value",
-     "what": "cached artifact metadata and image displayed, or not-found error state"
+     "what": "artifact metadata and image displayed"
+    }
+   ]
+  },
+  {
+   "name": "Report an artifact that cannot be loaded",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Artifact Details",
+    "Artifact Data Service",
+    "www.wonderous.info",
+    "User"
+   ],
+   "arrows": [
+    {
+     "from": "Artifact Details",
+     "to": "Artifact Data Service",
+     "data": "artifact ID lookup with selfHosted=true",
+     "kind": "chiama",
+     "cite": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart:23",
+     "has": "artifactLogic.getArtifactByID(widget.artifactId, selfHosted: true)"
+    },
+    {
+     "from": "Artifact Data Service",
+     "to": "www.wonderous.info",
+     "data": "HTTPS GET /met/{id}.json",
+     "kind": "chiama",
+     "cite": "lib/logic/artifact_api_service.dart:14",
+     "has": "HttpClient.send('$_baseSelfHostedUrl/$id.json')"
+    },
+    {
+     "from": "Artifact Data Service",
+     "to": "Artifact Details",
+     "data": "not-found error; a network exception is also turned into a 404",
+     "kind": "trasferisce",
+     "cite": "lib/logic/artifact_api_logic.dart:19",
+     "has": "if (!result.success) throw"
+    },
+    {
+     "from": "Artifact Details",
+     "to": "User",
+     "data": "warning icon and not-found message with the artifact ID",
+     "kind": "trasferisce",
+     "cite": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart:93",
+     "has": "artifactDetailsErrorNotFound(widget.artifactId)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Artifact Details",
+     "kind": "rotta",
+     "what": "artifact/:artifactId"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Artifact Details",
+     "kind": "shown value",
+     "what": "not-found message instead of the artifact"
+    }
+   ]
+  },
+  {
+   "name": "Retry a failed picture download",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Artifact Details",
+    "Remote Image Loader",
+    "Photo Gallery",
+    "www.wonderous.info",
+    "User"
+   ],
+   "arrows": [
+    {
+     "from": "Artifact Details",
+     "to": "Remote Image Loader",
+     "data": "URL of the artifact picture",
+     "kind": "chiama",
+     "cite": "lib/ui/screens/artifact/artifact_details/widgets/_artifact_image_btn.dart:32",
+     "has": "AppImage("
+    },
+    {
+     "from": "Photo Gallery",
+     "to": "Remote Image Loader",
+     "data": "URL of the mirrored photo",
+     "kind": "chiama",
+     "cite": "lib/ui/common/unsplash_photo.dart:22",
+     "has": "AppImage("
+    },
+    {
+     "from": "Remote Image Loader",
+     "to": "www.wonderous.info",
+     "data": "first picture request",
+     "kind": "chiama",
+     "cite": "lib/logic/common/retry_image.dart:55",
+     "has": "imageProvider.loadImage(key, decode)"
+    },
+    {
+     "from": "Remote Image Loader",
+     "to": "www.wonderous.info",
+     "data": "up to four new requests, after 250 ms and then twice the previous wait",
+     "kind": "chiama",
+     "cite": "lib/logic/common/retry_image.dart:73",
+     "has": "imageProvider.loadImage(key, decode)"
+    },
+    {
+     "from": "Remote Image Loader",
+     "to": "User",
+     "data": "placeholder icon when every attempt fails",
+     "kind": "trasferisce",
+     "cite": "lib/ui/common/controls/app_image.dart:79",
+     "has": "Icons.image_not_supported_outlined"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Artifact Details",
+     "kind": "rotta",
+     "what": "artifact/:artifactId"
+    },
+    {
+     "node": "Photo Gallery",
+     "kind": "controllo dell'interfaccia",
+     "what": "Photos tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Remote Image Loader",
+     "kind": "shown value",
+     "what": "picture shown after a retry, or placeholder icon"
     }
    ]
   },
@@ -1816,6 +2399,67 @@
    ]
   },
   {
+   "name": "Read the events of a wonder",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Wonder Details",
+    "Wonder Events",
+    "Catalog and Localization Logic"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Wonder Details",
+     "data": "tap on Events tab",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/wonder_details/wonders_details_screen.dart:94",
+     "has": "onTap: _handleTabTapped"
+    },
+    {
+     "from": "Wonder Details",
+     "to": "Wonder Events",
+     "data": "wonder type",
+     "kind": "chiama",
+     "cite": "lib/ui/screens/wonder_details/wonders_details_screen.dart:83",
+     "has": "WonderEvents(type: widget.type"
+    },
+    {
+     "from": "Catalog and Localization Logic",
+     "to": "Wonder Events",
+     "data": "localized data of the wonder with its dated events",
+     "kind": "legge",
+     "cite": "lib/ui/screens/wonder_events/wonder_events.dart:32",
+     "has": "wondersLogic.getData(widget.type)"
+    },
+    {
+     "from": "Wonder Events",
+     "to": "User",
+     "data": "one card for each event with its year",
+     "kind": "trasferisce",
+     "cite": "lib/ui/screens/wonder_events/widgets/_events_list.dart:60",
+     "has": "TimelineEventCard(year: e.key"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Wonder Details",
+     "kind": "controllo dell'interfaccia",
+     "what": "Events tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wonder Events",
+     "kind": "shown value",
+     "what": "chronological events of the wonder"
+    }
+   ]
+  },
+  {
    "name": "Global timeline exploration",
    "area": "funzioni principali",
    "types": [
@@ -1866,8 +2510,8 @@
      "to": "Global Timeline",
      "data": "merged global history events and wonder construction dates",
      "kind": "legge",
-     "cite": "lib/logic/timeline_logic.dart:10",
-     "has": "GlobalEventsData().globalEvents"
+     "cite": "lib/ui/screens/timeline/widgets/_event_markers.dart:68",
+     "has": "timelineLogic.events.map("
     },
     {
      "from": "Global Timeline",
@@ -1930,24 +2574,24 @@
      "to": "Wonder Editorial",
      "data": "tap on hidden collectible in article",
      "kind": "attiva",
-     "cite": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:78",
-     "has": "HiddenCollectible("
+     "cite": "lib/ui/common/collectible_item.dart:47",
+     "has": "onPressed: () => _handleTap(context)"
     },
     {
      "from": "User",
      "to": "Photo Gallery",
      "data": "tap on hidden collectible in photo grid",
      "kind": "attiva",
-     "cite": "lib/ui/screens/photo_gallery/photo_gallery.dart:285",
-     "has": "HiddenCollectible("
+     "cite": "lib/ui/common/collectible_item.dart:47",
+     "has": "onPressed: () => _handleTap(context)"
     },
     {
      "from": "User",
      "to": "Wonder Events",
      "data": "tap on hidden collectible below events list",
      "kind": "attiva",
-     "cite": "lib/ui/screens/wonder_events/widgets/_events_list.dart:87",
-     "has": "HiddenCollectible(widget.data.type"
+     "cite": "lib/ui/common/collectible_item.dart:47",
+     "has": "onPressed: () => _handleTap(context)"
     },
     {
      "from": "Wonder Editorial",
@@ -1994,8 +2638,8 @@
      "to": "Collectible Progress",
      "data": "updated statesById JSON saved to collectibles.dat",
      "kind": "scrive",
-     "cite": "lib/logic/collectibles_logic.dart:49",
-     "has": "scheduleSave()"
+     "cite": "lib/logic/common/json_prefs_file.dart:17",
+     "has": "setString(name, jsonEncode(data))"
     },
     {
      "from": "Collectibles and Widget Sync",
@@ -2026,8 +2670,8 @@
      "to": "Home Widget Snapshot",
      "data": "discoveredCount, lastDiscoveredTitle, lastDiscoveredSubTitle, and base64 image",
      "kind": "scrive",
-     "cite": "lib/logic/collectibles_logic.dart:123",
-     "has": "save<String>('lastDiscoveredImageData'"
+     "cite": "lib/logic/native_widget_service.dart:18",
+     "has": "HomeWidget.saveWidgetData<T>(s, value)"
     },
     {
      "from": "Collectibles and Widget Sync",
@@ -2074,7 +2718,7 @@
    ]
   },
   {
-   "name": "Collection inspection and debug reset",
+   "name": "Inspect a collected artifact",
    "area": "dati dell'utente",
    "types": [
     "funzionale",
@@ -2083,13 +2727,14 @@
    "nodes": [
     "User",
     "Home Menu",
-    "Collectible Found",
     "Collection",
-    "Collectibles and Widget Sync",
+    "Collectible Found",
     "Collectible Progress",
-    "Home Widget Snapshot",
     "www.wonderous.info",
-    "Artifact Details"
+    "Artifact Details",
+    "Collectibles and Widget Sync",
+    "Home Widget Snapshot",
+    "Wonderous Home Screen Widget"
    ],
    "arrows": [
     {
@@ -2117,7 +2762,7 @@
      "has": "ScreenPaths.collection(collectible.id)"
     },
     {
-     "from": "Collectible Progress",
+     "from": "Collectibles and Widget Sync",
      "to": "Collection",
      "data": "lost, discovered, and explored states for 24 collectibles",
      "kind": "legge",
@@ -2133,6 +2778,14 @@
      "has": "NetworkImage(collectible.imageUrlSmall)"
     },
     {
+     "from": "User",
+     "to": "Collection",
+     "data": "tap on a found collectible",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/collection/widgets/_collection_list_card.dart:55",
+     "has": "_showDetails(context, c)"
+    },
+    {
      "from": "Collection",
      "to": "Artifact Details",
      "data": "selected collectible artifact ID",
@@ -2143,7 +2796,7 @@
     {
      "from": "Collection",
      "to": "Collectibles and Widget Sync",
-     "data": "mark opened collectible as explored, or reset all states in debug mode",
+     "data": "opened collectible marked as explored",
      "kind": "chiama",
      "cite": "lib/ui/screens/collection/widgets/_collection_list_card.dart:21",
      "has": "collectiblesLogic.setState(collectible.id, CollectibleState.explored)"
@@ -2151,18 +2804,26 @@
     {
      "from": "Collectibles and Widget Sync",
      "to": "Collectible Progress",
-     "data": "updated explored status or reset map persisted to collectibles.dat",
+     "data": "updated collectible states",
      "kind": "scrive",
-     "cite": "lib/logic/collectibles_logic.dart:97",
-     "has": "scheduleSave()"
+     "cite": "lib/logic/common/json_prefs_file.dart:17",
+     "has": "setString(name, jsonEncode(data))"
     },
     {
      "from": "Collectibles and Widget Sync",
      "to": "Home Widget Snapshot",
-     "data": "cleared widget snapshot on reset",
+     "data": "number of found collectibles written again after the state change (iOS)",
      "kind": "scrive",
-     "cite": "lib/logic/collectibles_logic.dart:94",
-     "has": "_updateNativeHomeWidgetData()"
+     "cite": "lib/logic/native_widget_service.dart:18",
+     "has": "HomeWidget.saveWidgetData<T>(s, value)"
+    },
+    {
+     "from": "Collectibles and Widget Sync",
+     "to": "Wonderous Home Screen Widget",
+     "data": "widget reload request (iOS)",
+     "kind": "attiva",
+     "cite": "lib/logic/native_widget_service.dart:26",
+     "has": "HomeWidget.updateWidget(iOSName: _iosAppName)"
     }
    ],
    "entries": [
@@ -2186,17 +2847,102 @@
     {
      "node": "Collectible Progress",
      "kind": "state change",
-     "what": "opened item marked explored or all collectibles reset to lost in debug mode"
-    },
-    {
-     "node": "Home Widget Snapshot",
-     "kind": "state change",
-     "what": "iOS App Group snapshot cleared when reset"
+     "what": "opened item marked explored"
     },
     {
      "node": "Artifact Details",
      "kind": "shown value",
      "what": "artifact details opened for tapped collectible"
+    }
+   ]
+  },
+  {
+   "name": "Reset the collection in a debug build",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Collection",
+    "Collectibles and Widget Sync",
+    "Collectible Progress",
+    "Home Widget Snapshot",
+    "Wonderous Home Screen Widget"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Collection",
+     "data": "tap on the reset button, built only in debug mode",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/collection/widgets/_collection_list.dart:99",
+     "has": "onPressed: widget.onReset"
+    },
+    {
+     "from": "Collection",
+     "to": "User",
+     "data": "confirmation dialog",
+     "kind": "trasferisce",
+     "cite": "lib/ui/screens/collection/collection_screen.dart:54",
+     "has": "OkCancelModal(msg: msg)"
+    },
+    {
+     "from": "Collection",
+     "to": "Collectibles and Widget Sync",
+     "data": "confirmed reset",
+     "kind": "chiama",
+     "cite": "lib/ui/screens/collection/collection_screen.dart:56",
+     "has": "collectiblesLogic.reset()"
+    },
+    {
+     "from": "Collectibles and Widget Sync",
+     "to": "Collectible Progress",
+     "data": "all 24 collectibles set to lost",
+     "kind": "scrive",
+     "cite": "lib/logic/common/json_prefs_file.dart:17",
+     "has": "setString(name, jsonEncode(data))"
+    },
+    {
+     "from": "Collectibles and Widget Sync",
+     "to": "Home Widget Snapshot",
+     "data": "cleared widget snapshot on reset",
+     "kind": "scrive",
+     "cite": "lib/logic/native_widget_service.dart:18",
+     "has": "HomeWidget.saveWidgetData<T>(s, value)"
+    },
+    {
+     "from": "Collectibles and Widget Sync",
+     "to": "Wonderous Home Screen Widget",
+     "data": "widget reload request after the reset (iOS)",
+     "kind": "attiva",
+     "cite": "lib/logic/native_widget_service.dart:26",
+     "has": "HomeWidget.updateWidget(iOSName: _iosAppName)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Collection",
+     "kind": "controllo dell'interfaccia",
+     "what": "reset button of a debug build"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Collectible Progress",
+     "kind": "state change",
+     "what": "all collectibles back to lost"
+    },
+    {
+     "node": "Home Widget Snapshot",
+     "kind": "state change",
+     "what": "latest artifact cleared on iOS"
+    },
+    {
+     "node": "Wonderous Home Screen Widget",
+     "kind": "state change",
+     "what": "iOS WidgetKit timeline marked dirty for refresh"
     }
    ]
   },
@@ -2291,7 +3037,7 @@
    ]
   },
   {
-   "name": "Language switching and About links",
+   "name": "Switch the app language",
    "area": "dati dell'utente",
    "types": [
     "funzionale"
@@ -2302,8 +3048,7 @@
     "Home Menu",
     "Settings Controller",
     "App Settings",
-    "Catalog and Localization Logic",
-    "External documentation and credit sites"
+    "Catalog and Localization Logic"
    ],
    "arrows": [
     {
@@ -2323,6 +3068,14 @@
      "has": "HomeMenu(data: currentWonder)"
     },
     {
+     "from": "User",
+     "to": "Home Menu",
+     "data": "tap on the language button",
+     "kind": "attiva",
+     "cite": "lib/ui/common/controls/locale_switcher.dart:16",
+     "has": "onPressed: handleSwapLocale"
+    },
+    {
      "from": "Home Menu",
      "to": "Settings Controller",
      "data": "toggled locale (en or zh)",
@@ -2335,8 +3088,8 @@
      "to": "App Settings",
      "data": "persisted currentLocale language code",
      "kind": "scrive",
-     "cite": "lib/logic/settings_logic.dart:18",
-     "has": "currentLocale.value = value.languageCode"
+     "cite": "lib/logic/common/json_prefs_file.dart:17",
+     "has": "setString(name, jsonEncode(data))"
     },
     {
      "from": "Settings Controller",
@@ -2345,21 +3098,13 @@
      "kind": "chiama",
      "cite": "lib/logic/settings_logic.dart:19",
      "has": "await localeLogic.loadIfChanged(value)"
-    },
-    {
-     "from": "Home Menu",
-     "to": "External documentation and credit sites",
-     "data": "external credit URL opened via url_launcher (web/desktop) or FullscreenWebView (mobile)",
-     "kind": "chiama",
-     "cite": "lib/ui/screens/home_menu/about_dialog_content.dart:15",
-     "has": "launchUrl(Uri.parse(url))"
     }
    ],
    "entries": [
     {
      "node": "Home Menu",
      "kind": "controllo dell'interfaccia",
-     "what": "LocaleSwitcher button and About dialog links"
+     "what": "LocaleSwitcher button"
     }
    ],
    "effects": [
@@ -2369,9 +3114,163 @@
      "what": "currentLocale saved in settings.dat"
     },
     {
+     "node": "Catalog and Localization Logic",
+     "kind": "state change",
+     "what": "texts, wonders and timeline reloaded in the new language"
+    }
+   ]
+  },
+  {
+   "name": "Open a credit link from About",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Home Menu",
+    "External documentation and credit sites"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Home Menu",
+     "data": "tap on About, then on a link of the dialog",
+     "kind": "attiva",
+     "cite": "lib/ui/screens/home_menu/about_dialog_content.dart:41",
+     "has": "onTap = () => handleTap(link)"
+    },
+    {
+     "from": "Home Menu",
+     "to": "External documentation and credit sites",
+     "data": "credit URL opened in the browser (web and desktop)",
+     "kind": "chiama",
+     "cite": "lib/ui/screens/home_menu/about_dialog_content.dart:15",
+     "has": "launchUrl(Uri.parse(url))"
+    },
+    {
+     "from": "Home Menu",
+     "to": "External documentation and credit sites",
+     "data": "credit URL loaded in the in-app web view (Android and iOS)",
+     "kind": "chiama",
+     "cite": "lib/ui/common/modals/fullscreen_web_view.dart:11",
+     "has": "loadRequest(Uri.parse(url))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Home Menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "link of the About dialog"
+    }
+   ],
+   "effects": [
+    {
      "node": "External documentation and credit sites",
      "kind": "shown value",
      "what": "external page opened in browser or in-app WebView"
+    }
+   ]
+  },
+  {
+   "name": "Build and start the mobile app from source",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Wonderous App",
+    "Google Maven",
+    "Maven Central",
+    "Gradle plugin portal and distributions",
+    "CocoaPods trunk",
+    "Android phone or tablet",
+    "iPhone or iPad"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Wonderous App",
+     "data": "start on an Android device or emulator",
+     "kind": "attiva",
+     "cite": "README.md:34",
+     "has": "flutter run -d android"
+    },
+    {
+     "from": "Maintainer",
+     "to": "Wonderous App",
+     "data": "start on an iPhone, iPad or simulator",
+     "kind": "attiva",
+     "cite": "README.md:33",
+     "has": "flutter run -d ios"
+    },
+    {
+     "from": "Wonderous App",
+     "to": "Google Maven",
+     "data": "Android Gradle plugin and Android libraries",
+     "kind": "chiama",
+     "cite": "android/build.gradle.kts:3",
+     "has": "google()"
+    },
+    {
+     "from": "Wonderous App",
+     "to": "Maven Central",
+     "data": "Kotlin and other JVM libraries",
+     "kind": "chiama",
+     "cite": "android/build.gradle.kts:4",
+     "has": "mavenCentral()"
+    },
+    {
+     "from": "Wonderous App",
+     "to": "Gradle plugin portal and distributions",
+     "data": "Gradle 8.14.4 distribution",
+     "kind": "chiama",
+     "cite": "android/gradle/wrapper/gradle-wrapper.properties:5",
+     "has": "services.gradle.org/distributions"
+    },
+    {
+     "from": "Wonderous App",
+     "to": "CocoaPods trunk",
+     "data": "GoogleMaps and Google-Maps-iOS-Utils pods",
+     "kind": "chiama",
+     "cite": "ios/Podfile.lock:20",
+     "has": "trunk:"
+    },
+    {
+     "from": "Wonderous App",
+     "to": "Android phone or tablet",
+     "data": "app installed and started on the device",
+     "kind": "trasferisce",
+     "cite": "README.md:34",
+     "has": "flutter run -d android"
+    },
+    {
+     "from": "Wonderous App",
+     "to": "iPhone or iPad",
+     "data": "app with its widget extension installed and started on the device",
+     "kind": "trasferisce",
+     "cite": "README.md:33",
+     "has": "flutter run -d ios"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Wonderous App",
+     "kind": "comando",
+     "what": "flutter run -d android or flutter run -d ios"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Android phone or tablet",
+     "kind": "state change",
+     "what": "development build installed and running"
+    },
+    {
+     "node": "iPhone or iPad",
+     "kind": "state change",
+     "what": "development build installed and running"
     }
    ]
   },
@@ -2386,6 +3285,7 @@
     "Github Actions",
     "Web deployment workflows",
     "pub.dev",
+    "GitHub",
     "SFTP web host"
    ],
    "arrows": [
@@ -2415,6 +3315,38 @@
     },
     {
      "from": "Web deployment workflows",
+     "to": "GitHub",
+     "data": "git clone of drop_cap_text during flutter pub get",
+     "kind": "chiama",
+     "cite": "pubspec.yaml:21",
+     "has": "https://github.com/parlough/drop_cap_text"
+    },
+    {
+     "from": "Web deployment workflows",
+     "to": "Web deployment workflows",
+     "data": "Flutter sources compiled to build/web, with or without WASM",
+     "kind": "trasforma",
+     "cite": ".github/workflows/build_web.yml:41",
+     "has": "flutter build web --wasm"
+    },
+    {
+     "from": "Web deployment workflows",
+     "to": "Github Actions",
+     "data": "web-build artifact kept for one day",
+     "kind": "scrive",
+     "cite": ".github/workflows/build_web.yml:48",
+     "has": "actions/upload-artifact@v4"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Web deployment workflows",
+     "data": "web-build artifact taken by the deploy job",
+     "kind": "legge",
+     "cite": ".github/workflows/build_and_deploy_web_production.yml:19",
+     "has": "actions/download-artifact@v4"
+    },
+    {
+     "from": "Web deployment workflows",
      "to": "SFTP web host",
      "data": "compiled build/web bundle with rewritten /web/ base href uploaded over SFTP",
      "kind": "scrive",
@@ -2438,7 +3370,7 @@
    ]
   },
   {
-   "name": "Offline content catalog and asset generation",
+   "name": "Generate artifact catalog code from the Met API",
    "area": "esercizio",
    "types": [
     "devops"
@@ -2446,47 +3378,286 @@
    "nodes": [
     "Maintainer",
     "Developer content tools",
-    "The Metropolitan Museum of Art Collection API",
-    "Unsplash"
+    "The Metropolitan Museum of Art Collection API"
    ],
    "arrows": [
     {
      "from": "Maintainer",
      "to": "Developer content tools",
-     "data": "manual invocation of HTML helpers, Dart download helpers, or Python asset builders",
+     "data": "artifact IDs typed in a helper page",
      "kind": "attiva",
-     "cite": "tools/CollectibleData_helper.html:11",
-     "has": "builds the CollectibleData list"
+     "cite": "tools/CollectibleData_helper.html:13",
+     "has": "<textarea id=\"input\""
     },
     {
      "from": "Developer content tools",
      "to": "The Metropolitan Museum of Art Collection API",
-     "data": "artifact search and object JSON queries to generate Dart catalogs and self-hosted mirror files",
+     "data": "one object request per ID",
      "kind": "chiama",
-     "cite": "lib/_tools/artifact_download_helper.dart:106",
-     "has": "https://collectionapi.metmuseum.org/public/collection/v1/objects/$id"
+     "cite": "tools/CollectibleData_helper.html:98",
+     "has": "collectionapi.metmuseum.org/public/collection/v1/objects/${id}"
     },
     {
      "from": "Developer content tools",
-     "to": "Unsplash",
-     "data": "collection photo ID and raw image downloads via UnsplashService",
-     "kind": "chiama",
-     "cite": "lib/_tools/unsplash_download_service.dart:39",
-     "has": "_unsplash.loadCollectionPhotos(data.unsplashCollectionId)"
+     "to": "Maintainer",
+     "data": "Dart entries to copy into the catalog",
+     "kind": "trasferisce",
+     "cite": "tools/CollectibleData_helper.html:135",
+     "has": "output.value = str"
     }
    ],
    "entries": [
     {
      "node": "Developer content tools",
      "kind": "comando",
-     "what": "manual execution of lib/_tools helpers, tools/*.html, or py/*.py"
+     "what": "tools/CollectibleData_helper.html or tools/HighlightsData_helper.html opened in a browser"
     }
    ],
    "effects": [
     {
      "node": "Developer content tools",
+     "kind": "shown value",
+     "what": "generated CollectibleData or HighlightsData code"
+    }
+   ]
+  },
+  {
+   "name": "Download Met artifact records and pictures",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer content tools",
+    "The Metropolitan Museum of Art Collection API",
+    "Developer Download Folder"
+   ],
+   "arrows": [
+    {
+     "from": "Developer content tools",
+     "to": "The Metropolitan Museum of Art Collection API",
+     "data": "object JSON by ID",
+     "kind": "chiama",
+     "cite": "lib/_tools/artifact_download_helper.dart:107",
+     "has": "http.get(uri)"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "The Metropolitan Museum of Art Collection API",
+     "data": "original picture named by the record",
+     "kind": "chiama",
+     "cite": "lib/_tools/artifact_download_helper.dart:141",
+     "has": "get(Uri.parse(url))"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "Developer Download Folder",
+     "data": "original picture",
+     "kind": "scrive",
+     "cite": "lib/_tools/artifact_download_helper.dart:147",
+     "has": "writeAsBytesSync(imgResponse.bodyBytes)"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "Developer Download Folder",
+     "data": "pictures resized to 600 and 2000 pixels",
+     "kind": "scrive",
+     "cite": "lib/_tools/artifact_download_helper.dart:163",
+     "has": "encodeJpg(resizedImg, quality: 90)"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "Developer Download Folder",
+     "data": "object JSON",
+     "kind": "scrive",
+     "cite": "lib/_tools/artifact_download_helper.dart:132",
+     "has": "writeAsStringSync(jsonEncode(json))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer content tools",
+     "kind": "comando",
+     "what": "ArtifactDownloadHelper wired in by hand, nothing in the repository starts it"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer Download Folder",
      "kind": "state change",
-     "what": "generated Dart data snippets, resized offline images, or regenerated icons/splash assets"
+     "what": "JSON record and pictures of each artifact written"
+    }
+   ]
+  },
+  {
+   "name": "Generate the artifact search data",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer content tools",
+    "The Metropolitan Museum of Art Collection API",
+    "Developer Download Folder"
+   ],
+   "arrows": [
+    {
+     "from": "Developer content tools",
+     "to": "The Metropolitan Museum of Art Collection API",
+     "data": "search queries of each wonder",
+     "kind": "chiama",
+     "cite": "lib/_tools/artifact_search_helper.dart:108",
+     "has": "_http.get(uri)"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "The Metropolitan Museum of Art Collection API",
+     "data": "object JSON for each ID found",
+     "kind": "chiama",
+     "cite": "lib/_tools/artifact_search_helper.dart:143",
+     "has": "_http.get(uri)"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "The Metropolitan Museum of Art Collection API",
+     "data": "picture of each record, to measure its aspect ratio",
+     "kind": "chiama",
+     "cite": "lib/_tools/artifact_search_helper.dart:195",
+     "has": "NetworkImage(imagePath)"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "Developer Download Folder",
+     "data": "Dart file with the search data of a wonder",
+     "kind": "scrive",
+     "cite": "lib/_tools/artifact_search_helper.dart:251",
+     "has": "file.writeAsString("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer content tools",
+     "kind": "comando",
+     "what": "ArtifactSearchHelper wired in by hand, nothing in the repository starts it"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer Download Folder",
+     "kind": "state change",
+     "what": "one Dart file of search data written for each wonder"
+    }
+   ]
+  },
+  {
+   "name": "Download the Unsplash photos of the wonders",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer content tools",
+    "Unsplash",
+    "Developer Download Folder"
+   ],
+   "arrows": [
+    {
+     "from": "Developer content tools",
+     "to": "Unsplash",
+     "data": "photo IDs of a collection",
+     "kind": "chiama",
+     "cite": "lib/_tools/unsplash_download_service.dart:39",
+     "has": "_unsplash.loadCollectionPhotos(data.unsplashCollectionId)"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "Unsplash",
+     "data": "data of each photo",
+     "kind": "chiama",
+     "cite": "lib/_tools/unsplash_download_service.dart:17",
+     "has": "_unsplash.loadInfo(id)"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "Unsplash",
+     "data": "photo in six sizes",
+     "kind": "chiama",
+     "cite": "lib/_tools/unsplash_download_service.dart:27",
+     "has": "await get(Uri.parse(url))"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "Developer Download Folder",
+     "data": "one JPEG file for each size",
+     "kind": "scrive",
+     "cite": "lib/_tools/unsplash_download_service.dart:29",
+     "has": "writeAsBytesSync(imgResponse.bodyBytes)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer content tools",
+     "kind": "comando",
+     "what": "UnsplashDownloadService wired in by hand, nothing in the repository starts it"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer Download Folder",
+     "kind": "state change",
+     "what": "six JPEG sizes of each photo written"
+    }
+   ]
+  },
+  {
+   "name": "Regenerate app icons and splash screens",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Developer content tools",
+    "Wonderous App"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Developer content tools",
+     "data": "icon-builder.py or splash-builder.py started by hand",
+     "kind": "attiva",
+     "cite": "py/icon-builder.py:4",
+     "has": "os.system(cmd)"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "Wonderous App",
+     "data": "launcher icons for web, Android, iOS and macOS",
+     "kind": "scrive",
+     "cite": "py/icon-builder.py:3",
+     "has": "icons_launcher:create"
+    },
+    {
+     "from": "Developer content tools",
+     "to": "Wonderous App",
+     "data": "native splash screens",
+     "kind": "scrive",
+     "cite": "py/splash-builder.py:3",
+     "has": "flutter_native_splash:create"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer content tools",
+     "kind": "comando",
+     "what": "py/icon-builder.py or py/splash-builder.py"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wonderous App",
+     "kind": "state change",
+     "what": "icon and splash files rewritten in the platform folders"
     }
    ]
   },
@@ -2660,6 +3831,18 @@
   {
    "what": "Desktop limitations for Maps and Video",
    "why": "Google Maps inline preview returns SizedBox.shrink() on desktop (lib/ui/screens/editorial/widgets/_scrolling_content.dart:252) and FullscreenVideoViewer renders Placeholder() on desktop (lib/ui/common/modals/fullscreen_video_viewer.dart:94)"
+  },
+  {
+   "what": "How the Dart helpers of lib/_tools are launched",
+   "why": "No screen, route, entry point or script of the repository mounts or calls ArtifactDownloadHelper, ArtifactSearchHelper and UnsplashDownloadService, so their flows have no actor and their trigger is not declared. lib/logic/data/unsplash_photo_data.dart:1 imports the last one only for the link of a comment (line 28)."
+  },
+  {
+   "what": "Wonderous, Wonderous App (runtime flows), iOS Home Widget, Device Preferences Store and iOS App Group Store in the flows",
+   "why": "They are containers: the flows use the screens, features and entities inside them. Wonderous App itself appears only where the whole app is built, started or given new icons"
+  },
+  {
+   "what": "Offline check with internet_connection_checker",
+   "why": "PlatformInfo.isConnected and isDisconnected (lib/logic/common/platform_info.dart:27-28) have no caller, so no flow uses them"
   }
  ]
 }

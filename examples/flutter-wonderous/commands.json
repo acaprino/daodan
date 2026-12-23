@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "flutter-wonderous",
   "commit": "30ccc36a276223ebbb85dbb290d6ff2facf001ed",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -32,6 +32,7 @@
         ]
       },
       "what": "Installs Dart and Flutter package dependencies and triggers Flutter localization code generation.",
+      "note": "pubspec.yaml:85 (generate: true) and l10n.yaml:1 are what makes Flutter write lib/l10n again; the generated files are tracked.",
       "in_daodan": "not measured"
     },
     {
@@ -56,6 +57,298 @@
         ]
       },
       "what": "Enables the Flutter Web build target in the local Flutter SDK configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wonders",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "channel",
+        "stable"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:29",
+      "has": "flutter channel stable",
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter SDK",
+            "at": "README.md:28"
+          }
+        ]
+      },
+      "what": "Moves the installed Flutter SDK to the stable channel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wonders",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "upgrade"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:30",
+      "has": "flutter upgrade",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "channel",
+            "stable"
+          ],
+          "declared_in": "README.md:29"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter SDK",
+            "at": "README.md:28"
+          }
+        ]
+      },
+      "what": "Updates the Flutter SDK to the latest version of its channel; the app asks for ^3.44.0 (pubspec.yaml:8).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wonders",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "pub",
+        "run",
+        "icons_launcher:create"
+      ],
+      "inside": "py/icon-builder.py",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "py/icon-builder.py:3",
+      "has": "flutter pub run icons_launcher:create",
+      "configured_in": "pubspec.yaml:64",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "py/icon-builder.py:3"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "py/icon-builder.py:1"
+          },
+          {
+            "name": "icons_launcher ^3.0.0",
+            "at": "pubspec.yaml:60"
+          }
+        ],
+        "files": [
+          {
+            "name": "assets/marketing/app-icon-1024.png",
+            "at": "pubspec.yaml:65"
+          }
+        ]
+      },
+      "what": "Writes the launcher icons of the web, Android, iOS and macOS apps from the marketing picture.",
+      "note": "The section flutter_icons of pubspec.yaml:78 belongs to another package that is not a dependency; this command does not read it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wonders",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "pub",
+        "run",
+        "flutter_native_splash:create"
+      ],
+      "inside": "py/splash-builder.py",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "py/splash-builder.py:3",
+      "has": "flutter pub run flutter_native_splash:create",
+      "configured_in": "flutter_native_splash.yaml:1",
+      "also_in": [
+        "flutter_native_splash.yaml:5"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/build_web.yml:34"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "py/splash-builder.py:1"
+          },
+          {
+            "name": "flutter_native_splash ^2.3.3",
+            "at": "pubspec.yaml:29"
+          }
+        ],
+        "files": [
+          {
+            "name": "assets/images/_common/app-logo.png",
+            "at": "flutter_native_splash.yaml:21"
+          }
+        ]
+      },
+      "what": "Writes the native splash screens of the platforms from the colour and pictures of flutter_native_splash.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wonders",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "pub",
+        "run",
+        "build_runner",
+        "build",
+        "--delete-conflicting-outputs"
+      ],
+      "inside": "py/builder.py",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "py/builder.py:3",
+      "has": "flutter pub run build_runner build --delete-conflicting-outputs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/build_web.yml:34"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "py/builder.py:1"
+          }
+        ]
+      },
+      "what": "Meant to run the Dart code generators of the project.",
+      "note": "Left behind: build_runner is in neither pubspec.yaml nor pubspec.lock, so the command cannot find its tool at this commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ios",
+      "root": "ios",
+      "argv": [
+        "pod",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ios/Podfile:16",
+      "has": "running pod install manually",
+      "also_in": [
+        "ios/Runner.xcodeproj/project.pbxproj:389"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/build_web.yml:34"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "CocoaPods 1.16.2",
+            "at": "ios/Podfile.lock:38"
+          },
+          {
+            "name": "Ruby 2.7.5",
+            "at": "ios/.ruby-version:1"
+          }
+        ],
+        "files": [
+          {
+            "name": "ios/Flutter/Generated.xcconfig",
+            "at": "ios/Podfile:14"
+          }
+        ]
+      },
+      "what": "Installs the pods of the iOS host and of its Flutter plugins.",
+      "note": "Only on macOS. The Podfile stops when flutter pub get has not written Generated.xcconfig.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "macos",
+      "root": "macos",
+      "argv": [
+        "pod",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "macos/Podfile:15",
+      "has": "running pod install manually",
+      "also_in": [
+        "macos/Runner.xcodeproj/project.pbxproj:274"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/build_web.yml:34"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "CocoaPods 1.15.0",
+            "at": "macos/Podfile.lock:48"
+          }
+        ],
+        "files": [
+          {
+            "name": "macos/Flutter/ephemeral/Flutter-Generated.xcconfig",
+            "at": "macos/Podfile:13"
+          }
+        ]
+      },
+      "what": "Installs the pods of the macOS host and of its Flutter plugins.",
+      "note": "Only on macOS. The Podfile stops when flutter pub get has not written Flutter-Generated.xcconfig.",
       "in_daodan": "not measured"
     },
     {
@@ -101,7 +394,8 @@
           }
         ]
       },
-      "what": "Compiles the Flutter Web application with WebAssembly (SKWASM) enabled into build/web.",
+      "what": "Compiles the web app with WebAssembly into build/web; the workflow keeps it as the CI artifact web-build for one day.",
+      "note": "The step runs when the input wasm is true (.github/workflows/build_web.yml:40), its default (lines 9 and 16). The production workflow passes no input, so it always takes this build.",
       "in_daodan": "not measured"
     },
     {
@@ -147,7 +441,118 @@
           }
         ]
       },
-      "what": "Compiles the Flutter Web application without WebAssembly (JavaScript/CanvasKit fallback) into build/web.",
+      "what": "Compiles the web app to JavaScript only into build/web, without the trial WebAssembly compilation of a default build; the workflow keeps it as the CI artifact web-build for one day.",
+      "note": "The step runs when the input wasm is false (.github/workflows/build_web.yml:44). Of the two deployments only staging can choose it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ios",
+      "interface": "Wonderous App",
+      "root": "ios",
+      "argv": [
+        "xcodebuild",
+        "archive",
+        "-workspace",
+        "Runner.xcworkspace",
+        "-scheme",
+        "Runner"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:114",
+      "has": "<ArchiveAction",
+      "surface": "ios",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/build_web.yml:34"
+        },
+        {
+          "root": "ios",
+          "argv": [
+            "pod",
+            "install"
+          ],
+          "declared_in": "ios/Podfile:16"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode",
+            "at": "ios/Runner.xcodeproj/project.pbxproj:421"
+          }
+        ],
+        "env": [
+          {
+            "name": "FLUTTER_ROOT",
+            "at": "ios/Runner.xcodeproj/project.pbxproj:421"
+          }
+        ]
+      },
+      "what": "Archives the Release configuration of the iOS app with its widget extension.",
+      "note": "A build only: nothing in the repository sends the archive to a store. Signing is automatic with the team of the project (ios/Runner.xcodeproj/project.pbxproj:570).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "macos",
+      "interface": "Wonderous App",
+      "root": "macos",
+      "argv": [
+        "xcodebuild",
+        "archive",
+        "-workspace",
+        "Runner.xcworkspace",
+        "-scheme",
+        "Runner"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:83",
+      "has": "<ArchiveAction",
+      "surface": "desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/build_web.yml:34"
+        },
+        {
+          "root": "macos",
+          "argv": [
+            "pod",
+            "install"
+          ],
+          "declared_in": "macos/Podfile:15"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode",
+            "at": "macos/Runner.xcodeproj/project.pbxproj:330"
+          }
+        ],
+        "env": [
+          {
+            "name": "FLUTTER_ROOT",
+            "at": "macos/Runner.xcodeproj/project.pbxproj:330"
+          }
+        ]
+      },
+      "what": "Archives the Release configuration of the macOS app.",
+      "note": "A build only: nothing in the repository distributes the archive.",
       "in_daodan": "not measured"
     },
     {
@@ -196,6 +601,51 @@
       "targets": [
         ":app"
       ]
+    },
+    {
+      "kind": "starts",
+      "unit": "wonders",
+      "interface": "Wonderous App",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "run",
+        "--release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "android/app/build.gradle.kts:35",
+      "has": "flutter run --release",
+      "port": null,
+      "surface": "android",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/build_web.yml:34"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter ^3.44.0",
+            "at": "pubspec.yaml:8"
+          },
+          {
+            "name": "Android SDK and emulator or device",
+            "at": "android/app/build.gradle.kts:13"
+          }
+        ]
+      },
+      "what": "Builds the release variant of the Android app, signed with the debug key, and runs it on a device.",
+      "targets": [
+        ":app"
+      ],
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
@@ -309,8 +759,10 @@
         "-d",
         "macos"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": ".metadata:27",
+      "has": "- platform: macos",
       "port": null,
       "surface": "desktop",
       "before": [
@@ -336,17 +788,12 @@
           }
         ]
       },
-      "rests_on": [
-        "pubspec.yaml:1",
-        "macos/Podfile:1",
-        "macos/Runner/MainFlutterWindow.swift:4"
-      ],
-      "why": "The repository configures a macOS Flutter host target (macos/Runner.xcodeproj and macos/Podfile), so flutter run -d macos is the standard desktop start.",
       "what": "Builds and launches Wonderous as a native macOS desktop window.",
-      "in_daodan": "not measured",
       "targets": [
         "macos"
-      ]
+      ],
+      "note": "No document writes this start. The project was made for macOS, as .metadata says, and macos/ holds the host that Flutter runs. An app start needs a Mac.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
@@ -359,8 +806,10 @@
         "-d",
         "windows"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "windows/runner/CMakeLists.txt:5",
+      "has": "`flutter run`",
       "port": null,
       "surface": "windows",
       "before": [
@@ -386,17 +835,12 @@
           }
         ]
       },
-      "rests_on": [
-        "pubspec.yaml:1",
-        "windows/CMakeLists.txt:7",
-        "windows/runner/main.cpp:8"
-      ],
-      "why": "The repository includes a Win32 CMake Flutter runner target (windows/CMakeLists.txt), so flutter run -d windows is the standard Windows desktop start.",
       "what": "Builds and launches Wonderous as a native Windows desktop window.",
-      "in_daodan": "not measured",
       "targets": [
         "flutter_wonders_app"
-      ]
+      ],
+      "note": "The comment of the runner names flutter run as what starts this target; the option -d windows only chooses the device. An app start needs Windows.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "debug",
@@ -465,14 +909,62 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "wlixcc/SFTP-Deploy-Action@v1.2.4"
+        "type": "wlixcc/SFTP-Deploy-Action@v1.2.4",
+        "job": "deploy",
+        "step": 3
       },
       "declared_in": ".github/workflows/build_and_deploy_web_staging.yml:36",
       "has": "wlixcc/SFTP-Deploy-Action@v1.2.4",
       "source": "ci",
       "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "what": "Upload build/web by SFTP to staging after rewriting the base href."
+      "what": "Uploads build/web by SFTP to the folder staging.wonderous.app/web of the web host, after the base address of the page became /web/. Started by hand only; the input wasm chooses the build and is true by default.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "build",
+            "web",
+            "--wasm"
+          ],
+          "declared_in": ".github/workflows/build_web.yml:41"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "s|<base href=\"/\">|<base href=\"/${{ env.BASE_HREF }}/\">|g",
+            "build/web/index.html"
+          ],
+          "declared_in": ".github/workflows/build_and_deploy_web_staging.yml:33"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "FTP_SERVER",
+            "at": ".github/workflows/build_and_deploy_web_staging.yml:38"
+          },
+          {
+            "name": "FTP_USERNAME",
+            "at": ".github/workflows/build_and_deploy_web_staging.yml:39"
+          },
+          {
+            "name": "FTP_PASSWORD",
+            "at": ".github/workflows/build_and_deploy_web_staging.yml:40"
+          },
+          {
+            "name": "BASE_HREF",
+            "at": ".github/workflows/build_and_deploy_web_staging.yml:33"
+          },
+          {
+            "name": "REMOTE_DIR",
+            "at": ".github/workflows/build_and_deploy_web_staging.yml:42"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
     },
     {
       "unit": "wonders",
@@ -481,14 +973,62 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "wlixcc/SFTP-Deploy-Action@v1.2.4"
+        "type": "wlixcc/SFTP-Deploy-Action@v1.2.4",
+        "job": "deploy",
+        "step": 3
       },
       "declared_in": ".github/workflows/build_and_deploy_web_production.yml:28",
       "has": "wlixcc/SFTP-Deploy-Action@v1.2.4",
       "source": "ci",
       "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "what": "Upload build/web by SFTP to production after rewriting the base href."
+      "what": "Uploads build/web by SFTP to the folder wonderous.app/web of the web host, after the base address of the page became /web/. Started by hand only, always with the WebAssembly build.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "build",
+            "web",
+            "--wasm"
+          ],
+          "declared_in": ".github/workflows/build_web.yml:41"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "s|<base href=\"/\">|<base href=\"/${{ env.BASE_HREF }}/\">|g",
+            "build/web/index.html"
+          ],
+          "declared_in": ".github/workflows/build_and_deploy_web_production.yml:25"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "FTP_SERVER",
+            "at": ".github/workflows/build_and_deploy_web_production.yml:30"
+          },
+          {
+            "name": "FTP_USERNAME",
+            "at": ".github/workflows/build_and_deploy_web_production.yml:31"
+          },
+          {
+            "name": "FTP_PASSWORD",
+            "at": ".github/workflows/build_and_deploy_web_production.yml:32"
+          },
+          {
+            "name": "BASE_HREF",
+            "at": ".github/workflows/build_and_deploy_web_production.yml:25"
+          },
+          {
+            "name": "REMOTE_DIR",
+            "at": ".github/workflows/build_and_deploy_web_production.yml:34"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
     },
     {
       "kind": "debug",
@@ -705,28 +1245,217 @@
       "what": "Disables synchronous CocoaPods analytics during iOS and macOS builds."
     },
     {
-      "name": "FLUTTER_BASE_HREF",
+      "name": "FLUTTER_ROOT",
       "secret": false,
       "units": [
-        "wonders"
+        "ios",
+        "macos"
       ],
       "used_for": [
         "builds"
       ],
-      "read_in": "web/index.html:19",
-      "required": false,
+      "read_in": [
+        "ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:13",
+        "ios/Runner.xcodeproj/project.pbxproj:406",
+        "ios/Runner.xcodeproj/project.pbxproj:421",
+        "macos/Runner.xcodeproj/project.pbxproj:293",
+        "macos/Runner.xcodeproj/project.pbxproj:330"
+      ],
+      "required": true,
       "default_in": null,
       "set_in": [],
-      "what": "Base href placeholder substituted by flutter build web (defaulting to / unless --base-href is passed)."
+      "what": "Folder of the Flutter SDK, read by the Xcode phases that build and embed the app. flutter pub get writes it in Generated.xcconfig and Flutter-Generated.xcconfig, which are not tracked."
+    },
+    {
+      "name": "PODS_ROOT",
+      "secret": false,
+      "units": [
+        "ios",
+        "macos"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "ios/Runner.xcodeproj/project.pbxproj:389",
+        "ios/Runner.xcodeproj/project.pbxproj:437",
+        "macos/Runner.xcodeproj/project.pbxproj:274",
+        "macos/Runner.xcodeproj/project.pbxproj:309"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the installed pods; the settings of CocoaPods give it to the Xcode phases."
+    },
+    {
+      "name": "PODS_PODFILE_DIR_PATH",
+      "secret": false,
+      "units": [
+        "ios",
+        "macos"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "ios/Runner.xcodeproj/project.pbxproj:389",
+        "macos/Runner.xcodeproj/project.pbxproj:274"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the Podfile; the settings of CocoaPods give it to the phase that compares the lock files."
+    },
+    {
+      "name": "SCRIPT_OUTPUT_FILE_0",
+      "secret": false,
+      "units": [
+        "ios",
+        "macos"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "ios/Runner.xcodeproj/project.pbxproj:389",
+        "macos/Runner.xcodeproj/project.pbxproj:274"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File that marks the check of the pods as done; Xcode sets it."
+    },
+    {
+      "name": "PROJECT_DIR",
+      "secret": false,
+      "units": [
+        "macos"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "macos/Runner.xcodeproj/project.pbxproj:293"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the Xcode project; Xcode sets it."
+    },
+    {
+      "name": "PRODUCT_NAME",
+      "secret": false,
+      "units": [
+        "macos"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "macos/Runner.xcodeproj/project.pbxproj:293"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the built app; Xcode sets it from macos/Runner/Configs/AppInfo.xcconfig."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Wonderous App",
+      "unit": ":app",
+      "external": "Google Maps",
+      "method": "api key",
+      "at": "android/app/src/main/AndroidManifest.xml:10",
+      "has": "com.google.android.geo.API_KEY",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "android/app/src/main/AndroidManifest.xml:11"
+      },
+      "needed_for": [
+        "Interactive wonder map exploration"
+      ],
+      "what": "The Android app gives the Maps SDK the key written in its manifest."
+    },
+    {
+      "interface": "Wonderous App",
+      "unit": "ios",
+      "external": "Google Maps",
+      "method": "api key",
+      "at": "ios/Runner/AppDelegate.swift:11",
+      "has": "GMSServices.provideAPIKey",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "ios/Runner/AppDelegate.swift:11"
+      },
+      "needed_for": [
+        "Interactive wonder map exploration"
+      ],
+      "what": "The iOS app gives the Maps SDK the key written in its code, at launch."
+    },
+    {
+      "interface": "Wonderous App",
+      "unit": "wonders",
+      "external": "Google Maps",
+      "method": "api key",
+      "at": "web/index.html:23",
+      "has": "maps.googleapis.com/maps/api/js",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "web/index.html:23"
+      },
+      "needed_for": [
+        "Interactive wonder map exploration"
+      ],
+      "what": "The web page loads the Maps JavaScript API with the key written in the address of the script."
+    },
+    {
+      "interface": null,
+      "unit": "wonders",
+      "external": "Unsplash",
+      "method": "api key",
+      "at": "lib/logic/unsplash_service.dart:11",
+      "has": "credentials: AppCredentials(",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "lib/logic/unsplash_service.dart:5"
+      },
+      "needed_for": [
+        "Download the Unsplash photos of the wonders"
+      ],
+      "what": "The download helper of the developers signs in to the Unsplash API with the key pair written in the code. The running app does not use it."
+    },
+    {
+      "interface": null,
+      "unit": "wonders",
+      "external": "SFTP web host",
+      "method": "basic",
+      "at": ".github/workflows/build_and_deploy_web_production.yml:28",
+      "has": "wlixcc/SFTP-Deploy-Action@v1.2.4",
+      "account": {
+        "from": "external",
+        "env": [
+          "FTP_USERNAME",
+          "FTP_PASSWORD"
+        ],
+        "at": ".github/workflows/build_and_deploy_web_production.yml:31"
+      },
+      "needed_for": [
+        "Web build and SFTP deployment"
+      ],
+      "what": "Both deployments open the SFTP session with the user name and password of the repository secrets; staging does it at .github/workflows/build_and_deploy_web_staging.yml:36."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": null,
-      "what": "Wonderous has no user accounts or authentication flow",
-      "why": "All app screens, local preferences, and public content mirrors operate anonymously without sign-in."
+      "what": "No person signs in: Wonderous has no user accounts",
+      "why": "No route of lib/router.dart asks for an account and a search of lib/ for password, token and sign-in finds only the Unsplash key pair. The logins listed are those of the app and of the deployment towards other services."
     },
     {
       "class": "no_tests",
@@ -750,31 +1479,31 @@
       "class": "no_tests",
       "unit": "ios",
       "what": "No runnable XCTest/XCUITest source files exist in ios",
-      "why": "ios/Runner.xcodeproj/project.pbxproj defines a wondersUITests target, but no test source files are tracked in ios/."
+      "why": "The scheme lists the target wondersUITests (ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:64), but its Sources phase holds no file (ios/Runner.xcodeproj/project.pbxproj:470) and ios/wondersUITests does not exist."
     },
     {
       "class": "no_tests",
       "unit": "macos",
       "what": "No macOS native tests exist in macos",
-      "why": "macos/ holds only the Flutter macOS host Runner."
+      "why": "The Testables of the scheme are empty (macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:39) and macos/Runner.xcodeproj/project.pbxproj declares no test bundle."
     },
     {
       "class": "no_tests",
       "unit": "flutter_wonders_app",
       "what": "No Windows C++ tests exist in windows",
-      "why": "windows/ holds only the Flutter Win32 host runner."
+      "why": "windows/CMakeLists.txt and windows/runner/CMakeLists.txt call neither enable_testing nor add_test, and no test source is tracked under windows/."
     },
     {
       "class": "no_debug",
       "unit": ":app",
       "what": "No standalone debug command for :app",
-      "why": "Debugging attaches through Flutter/VS Code launch configurations on wonders."
+      "why": "The three profiles of .vscode/launch.json are of type dart, so they attach the Dart debugger on any device; no Android Studio profile or other Kotlin debugger setting is tracked."
     },
     {
       "class": "no_debug",
       "unit": "flutter_wonders_app",
-      "what": "No standalone CLI debug command for Windows C++ runner",
-      "why": "Debugging attaches through Flutter/VS Code launch configurations on wonders."
+      "what": "No debug profile for the C++ code of the Windows runner",
+      "why": "The three profiles of .vscode/launch.json are of type dart. windows/CMakeLists.txt:63 says the program can run from Visual Studio, but no launch settings of it are tracked."
     },
     {
       "class": "port_not_declared",
@@ -809,8 +1538,32 @@
     {
       "class": "other_kind",
       "unit": "wonders",
-      "what": "SDK setup commands in README.md:29-30 (flutter channel stable, flutter upgrade), splash removal comment in flutter_native_splash.yaml:7 (flutter pub run flutter_native_splash:remove)",
-      "why": "SDK management and asset teardown."
+      "what": "flutter analyze (analysis_options.yaml:6), the linters flutter_lints and dependency_validator (pubspec.yaml:61-62), the removal of the splash screen (flutter_native_splash.yaml:7) and the Gradle task clean (android/build.gradle.kts:19)",
+      "why": "Lint, removal of generated files and cleaning have no kind among the commands."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "wonders",
+      "what": "How the app reaches Google Play and the App Store, and how the release Android app is signed for it",
+      "why": "README.md:19-20 links the published apps, but a search of the workflows, scripts, manifests and documents finds no store upload, fastlane file or export options. android/app/build.gradle.kts:36 signs the release with the debug key, and no release signing is tracked."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "wonders",
+      "what": "How the JSON files and pictures of www.wonderous.info are uploaded",
+      "why": "The app reads them there (lib/logic/artifact_api_service.dart:6, lib/logic/data/unsplash_photo_data.dart:25). The helpers of lib/_tools only write to the documents folder of the device (lib/_tools/artifact_download_helper.dart:42), and the two deployments send only build/web to other folders."
+    },
+    {
+      "class": "outside_repository",
+      "unit": ":app",
+      "what": "android/local.properties, which holds flutter.sdk",
+      "why": "android/settings.gradle.kts:4-6 stops the Gradle build without it; android/.gitignore:6 keeps it out of the repository, and the Flutter tool writes it."
+    },
+    {
+      "class": "not_established",
+      "unit": "wonders",
+      "what": "How a developer starts the content helpers of lib/_tools and tools",
+      "why": "No file builds ArtifactDownloadHelper or ArtifactSearchHelper or calls UnsplashDownloadService, so a person must wire them into the app by hand. tools/README.md:1 gives no command for the two HTML pages, which work when opened in a browser."
     }
   ]
 }
