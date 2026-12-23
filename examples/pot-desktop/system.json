@@ -1838,7 +1838,7 @@
           "to": "Native windows",
           "kind": "chiama",
           "data": "Open an empty translation window",
-          "cite": "src-tauri/src/server.rs:71",
+          "cite": "src-tauri/src/server.rs:70",
           "has": "input_translate()"
         },
         {

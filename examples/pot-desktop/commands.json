@@ -2698,9 +2698,7 @@
         "pot@src-tauri"
       ],
       "read_in": [
-        ".github/actions/build-for-linux/entrypoint.sh:18",
-        ".github/actions/build-for-linux/entrypoint.sh:28",
-        ".github/actions/build-for-linux/entrypoint.sh:38"
+        ".github/actions/build-for-linux/entrypoint.sh:18"
       ],
       "default_in": null,
       "used_for": [
@@ -3108,7 +3106,8 @@
         "Back up the application to Aliyun Drive",
         "List available Aliyun backups",
         "Restore a backup from Aliyun Drive",
-        "Delete a remote backup"
+        "Delete a remote backup",
+        "Sign in to Aliyun Drive with a QR code"
       ],
       "what": "The person scans a QR code with an Aliyun Drive account. The page asks for the state every two seconds, exchanges the code for an access token at pot-app.com and keeps the token in config.json."
     },
