@@ -1866,8 +1866,8 @@
           "to": "Collection filesystem store",
           "data": "collection directories and .Radicale.props metadata",
           "kind": "legge",
-          "cite": "radicale/storage/multifilesystem/discover.py:41",
-          "has": "def discover("
+          "cite": "radicale/storage/multifilesystem/discover.py:112",
+          "has": "os.scandir"
         },
         {
           "from": "Collection filesystem store",
@@ -1882,16 +1882,16 @@
           "to": "Sharing database store",
           "data": "incoming and outgoing share rows",
           "kind": "legge",
-          "cite": "radicale/sharing/csv.py:94",
-          "has": "def database_get_sharing("
+          "cite": "radicale/sharing/csv.py:104",
+          "has": "self.database_list_sharing"
         },
         {
           "from": "Sharing database store",
           "to": "Sharing API endpoints",
           "data": "filtered share definitions and overlay properties",
           "kind": "legge",
-          "cite": "radicale/sharing/__init__.py:482",
-          "has": "def sharing_collection_list("
+          "cite": "radicale/sharing/__init__.py:501",
+          "has": "self.database_list_sharing"
         },
         {
           "from": "Sharing API endpoints",
@@ -2085,8 +2085,8 @@
           "to": "Collection",
           "data": "atomically written .Radicale.props JSON",
           "kind": "scrive",
-          "cite": "radicale/storage/multifilesystem/meta.py:64",
-          "has": "def set_meta(self, props: Mapping[str, str]) -> None:"
+          "cite": "radicale/storage/multifilesystem/meta.py:69",
+          "has": "json.dump"
         },
         {
           "from": "Collection and item write endpoints",
@@ -2188,8 +2188,8 @@
           "to": "Calendar or contact item",
           "data": "atomically written .ics or .vcf file",
           "kind": "scrive",
-          "cite": "radicale/storage/multifilesystem/upload.py:38",
-          "has": "def upload(self, href: str, item: radicale_item.Item"
+          "cite": "radicale/storage/multifilesystem/upload.py:47",
+          "has": "f.write"
         },
         {
           "from": "Collection and item write endpoints",
@@ -2281,8 +2281,8 @@
           "to": "Calendar or contact item",
           "data": "individual split .ics or .vcf item files",
           "kind": "scrive",
-          "cite": "radicale/storage/multifilesystem/upload.py:38",
-          "has": "def upload(self, href: str, item: radicale_item.Item"
+          "cite": "radicale/storage/multifilesystem/upload.py:47",
+          "has": "f.write"
         }
       ],
       "entries": [
@@ -2383,18 +2383,18 @@
         {
           "from": "Collection filesystem store",
           "to": "Collection",
-          "data": "removal of collection directory and metadata",
+          "data": "Remove the collection directory. If this fails, rename it into a temporary directory for cleanup.",
           "kind": "scrive",
-          "cite": "radicale/storage/multifilesystem/delete.py:31",
-          "has": "def delete(self, href: Optional[str] = None) -> None:"
+          "cite": "radicale/storage/multifilesystem/delete.py:36",
+          "has": "os.rmdir"
         },
         {
           "from": "Collection filesystem store",
           "to": "Calendar or contact item",
           "data": "removal of .ics or .vcf item file",
           "kind": "scrive",
-          "cite": "radicale/storage/multifilesystem/delete.py:31",
-          "has": "def delete(self, href: Optional[str] = None) -> None:"
+          "cite": "radicale/storage/multifilesystem/delete.py:52",
+          "has": "os.remove(path)"
         },
         {
           "from": "Collection and item write endpoints",
@@ -2496,8 +2496,8 @@
           "to": "Calendar or contact item",
           "data": "relocated .ics or .vcf file and moved cache entry",
           "kind": "scrive",
-          "cite": "radicale/storage/multifilesystem/move.py:31",
-          "has": "def move(self, item: radicale_item.Item,"
+          "cite": "radicale/storage/multifilesystem/move.py:41",
+          "has": "os.replace"
         }
       ],
       "entries": [
@@ -2562,8 +2562,8 @@
           "to": "Collection cache and sync history store",
           "data": "prior sync token snapshot and history ETags",
           "kind": "legge",
-          "cite": "radicale/storage/multifilesystem/sync.py:37",
-          "has": "def sync(self, old_token: str = \"\") -> Tuple[str, Iterable[str]]:"
+          "cite": "radicale/storage/multifilesystem/sync.py:82",
+          "has": "pickle.load"
         },
         {
           "from": "Collection cache and sync history store",
@@ -2578,8 +2578,8 @@
           "to": "Collection filesystem store",
           "data": "stored .ics or .vcf item content",
           "kind": "legge",
-          "cite": "radicale/storage/multifilesystem/get.py:57",
-          "has": "def _get(self, href: str, verify_href: bool = True"
+          "cite": "radicale/storage/multifilesystem/get.py:101",
+          "has": "f.read"
         },
         {
           "from": "Collection filesystem store",
@@ -2816,24 +2816,24 @@
           "to": "Sharing database store",
           "data": "matching enabled token or map share row",
           "kind": "legge",
-          "cite": "radicale/sharing/files.py:92",
-          "has": "def database_get_sharing("
+          "cite": "radicale/sharing/files.py:136",
+          "has": "pickle.load"
         },
         {
           "from": "Sharing database store",
           "to": "Sharing API endpoints",
           "data": "resolved PathMapped, Owner, Permissions, Conversion, and Actions",
           "kind": "legge",
-          "cite": "radicale/sharing/__init__.py:515",
-          "has": "def sharing_collection_resolver(self, path: str, user: str, user_groups: set) -> Union[dict, None]:"
+          "cite": "radicale/sharing/__init__.py:542",
+          "has": "self.sharing_collection_by_map_resolver"
         },
         {
           "from": "Collection",
           "to": "Collection filesystem store",
           "data": "owner collection items for resolved PathMapped",
           "kind": "legge",
-          "cite": "radicale/storage/multifilesystem/discover.py:41",
-          "has": "def discover("
+          "cite": "radicale/storage/multifilesystem/discover.py:112",
+          "has": "os.scandir"
         },
         {
           "from": "Collection filesystem store",
@@ -2905,8 +2905,8 @@
           "to": "Collection filesystem store",
           "data": "calendar VEVENTs or contact VCARD BDAY entries",
           "kind": "legge",
-          "cite": "radicale/storage/multifilesystem/get.py:57",
-          "has": "def _get(self, href: str, verify_href: bool = True"
+          "cite": "radicale/storage/multifilesystem/get.py:101",
+          "has": "f.read"
         },
         {
           "from": "Collection filesystem store",
@@ -3001,16 +3001,16 @@
           "to": "Collection filesystem store",
           "data": "collection metadata and displayname",
           "kind": "legge",
-          "cite": "radicale/storage/multifilesystem/meta.py:47",
-          "has": "def get_meta(self, key: Optional[str] = None)"
+          "cite": "radicale/storage/multifilesystem/meta.py:54",
+          "has": "json.load"
         },
         {
           "from": "Calendar or contact item",
           "to": "Collection filesystem store",
           "data": "all .ics or .vcf items in the collection",
           "kind": "legge",
-          "cite": "radicale/storage/multifilesystem/get.py:57",
-          "has": "def _get(self, href: str, verify_href: bool = True"
+          "cite": "radicale/storage/multifilesystem/get.py:101",
+          "has": "f.read"
         },
         {
           "from": "Collection filesystem store",
@@ -3349,8 +3349,8 @@
           "to": "Collection filesystem store",
           "data": "item file bytes, mtime, and size hash",
           "kind": "legge",
-          "cite": "radicale/storage/multifilesystem/get.py:57",
-          "has": "def _get(self, href: str, verify_href: bool = True"
+          "cite": "radicale/storage/multifilesystem/get.py:101",
+          "has": "f.read"
         },
         {
           "from": "Collection filesystem store",
@@ -3365,16 +3365,16 @@
           "to": "Sync token and item cache",
           "data": "pickled item metadata, history ETag, and sync-token snapshot",
           "kind": "scrive",
-          "cite": "radicale/storage/multifilesystem/history.py:42",
-          "has": "def _update_history_etag(self, href, item):"
+          "cite": "radicale/storage/multifilesystem/history.py:73",
+          "has": "pickle.dump"
         },
         {
           "from": "Sync token and item cache",
           "to": "Collection cache and sync history store",
           "data": "cached item metadata avoiding full vobject re-parsing",
           "kind": "legge",
-          "cite": "radicale/storage/multifilesystem/cache.py:103",
-          "has": "def _load_item_cache(self, href: str, cache_hash: str"
+          "cite": "radicale/storage/multifilesystem/cache.py:109",
+          "has": "pickle.load"
         }
       ],
       "entries": [
