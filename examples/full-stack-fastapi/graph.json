@@ -451,9 +451,9 @@
     {
       "from": "app",
       "to": "frontend",
-      "kind": "dependency",
+      "kind": "http",
       "at": "backend/app/utils.py:73",
-      "via": "FRONTEND_HOST + /reset-password?token=, a page of the front end",
+      "via": "The reset email links to the frontend host. The recipient follows that HTTP link in a browser.",
       "declared_in": [
         "backend/app/core/config.py:26",
         "compose.deploy.yml:50"
@@ -558,7 +558,9 @@
       "declared_in": [
         "compose.deploy.yml:28"
       ],
-      "used_by": []
+      "used_by": [
+        "compose.deploy.yml:28"
+      ]
     },
     {
       "registry": "docker",
@@ -579,7 +581,9 @@
         ".github/workflows/deploy.yml:51",
         ".fastapicloudignore"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/deploy.yml:51"
+      ]
     },
     {
       "registry": "github.actions",
@@ -596,7 +600,9 @@
         ".github/workflows/smokeshow.yml:40",
         "pyproject.toml:9"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/smokeshow.yml:40"
+      ]
     },
     {
       "name": "Dependabot",
@@ -612,7 +618,9 @@
       "declared_in": [
         "frontend/Dockerfile.playwright:8"
       ],
-      "used_by": [],
+      "used_by": [
+        "frontend/Dockerfile.playwright:8"
+      ],
       "note": "the install script of Bun, downloaded while the Playwright image is built"
     },
     {
@@ -2732,6 +2740,85 @@
         "backend/alembic.ini:5"
       ],
       "reads": []
+    },
+    {
+      "key": "PLAYWRIGHT_HTML_HOST",
+      "declared_in": [
+        "compose.override.yml:94"
+      ],
+      "reads": [
+        "compose.override.yml:94"
+      ]
+    },
+    {
+      "key": "FASTAPI_CLOUD_TOKEN",
+      "declared_in": [
+        ".github/workflows/deploy.yml:53"
+      ],
+      "reads": [
+        ".github/workflows/deploy.yml:53"
+      ]
+    },
+    {
+      "key": "FASTAPI_CLOUD_APP_ID",
+      "declared_in": [
+        ".github/workflows/deploy.yml:54"
+      ],
+      "reads": [
+        ".github/workflows/deploy.yml:54"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/create-draft-release.yml:41",
+        ".github/workflows/pre-commit.yml:68",
+        ".github/workflows/pre-commit.yml:70",
+        ".github/workflows/prepare-release.yml:54"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/prepare-release.yml:65"
+      ]
+    },
+    {
+      "key": "GITHUB_CONTEXT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/bump-pre-commit-hooks.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/bump-pre-commit-hooks.yml:22",
+        ".github/workflows/create-draft-release.yml:22",
+        ".github/workflows/issue-manager.yml:31",
+        ".github/workflows/pre-commit.yml:21",
+        ".github/workflows/pre-commit.yml:110",
+        ".github/workflows/prepare-release.yml:32"
+      ]
+    },
+    {
+      "key": "GITHUB_BASE_REF",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pre-commit.yml:62"
+      ],
+      "reads": [
+        ".github/workflows/pre-commit.yml:62"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ATTEMPT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/prepare-release.yml:65"
+      ]
     }
   ],
   "gaps": [
