@@ -1359,6 +1359,13 @@
         "test/retry.ts:2578"
       ],
       "note": "Set and restored by a retry test that checks Retry-After dates across time zones."
+    },
+    {
+      "key": "API_KEY",
+      "declared_in": [],
+      "reads": [
+        "documentation/2-options.md:232"
+      ]
     }
   ],
   "gaps": [
