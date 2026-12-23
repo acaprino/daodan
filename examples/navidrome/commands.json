@@ -5383,9 +5383,15 @@
         "tests"
       ],
       "read_in": [
-        ".github/workflows/pipeline.yml:148",
         ".github/workflows/check-new-nolint.sh:7",
-        ".github/workflows/validate-migrations.sh:24"
+        ".github/workflows/validate-migrations.sh:24",
+        ".github/workflows/check-new-nolint.sh:10",
+        ".github/workflows/check-new-nolint.sh:53",
+        ".github/workflows/validate-migrations.sh:69",
+        ".github/workflows/validate-migrations.sh:70",
+        ".github/workflows/validate-migrations.sh:86",
+        ".github/workflows/validate-migrations.sh:113",
+        ".github/workflows/validate-migrations.sh:123"
       ],
       "required": false,
       "default_in": ".github/workflows/check-new-nolint.sh:7",
