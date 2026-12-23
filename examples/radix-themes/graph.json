@@ -149,6 +149,35 @@
       "writes": [
         "apps/playground/package.json:13"
       ]
+    },
+    "memory/theme/accent": {
+      "node_type": "entità",
+      "kind": "Accent color held by the theme provider.",
+      "declared_in": [
+        "packages/radix-ui-themes/src/components/theme.tsx:82"
+      ],
+      "writes": [
+        "packages/radix-ui-themes/src/components/theme.tsx:83",
+        "packages/radix-ui-themes/src/components/theme.tsx:112"
+      ],
+      "reads": [
+        "packages/radix-ui-themes/src/components/theme.tsx:197"
+      ]
+    },
+    "memory/panel/copy-state": {
+      "node_type": "entità",
+      "kind": "Idle, copying or copied status of the theme panel.",
+      "declared_in": [
+        "packages/radix-ui-themes/src/components/theme-panel.tsx:228"
+      ],
+      "writes": [
+        "packages/radix-ui-themes/src/components/theme-panel.tsx:247",
+        "packages/radix-ui-themes/src/components/theme-panel.tsx:249",
+        "packages/radix-ui-themes/src/components/theme-panel.tsx:250"
+      ],
+      "reads": [
+        "packages/radix-ui-themes/src/components/theme-panel.tsx:681"
+      ]
     }
   },
   "config": [
@@ -172,6 +201,20 @@
       ],
       "reads": [
         ".github/workflows/publish.yml:8"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/playground/playwright.config.ts:9"
+      ],
+      "reads": [
+        "apps/playground/playwright.config.ts:9",
+        "apps/playground/playwright.config.ts:10",
+        "apps/playground/playwright.config.ts:11",
+        "apps/playground/playwright.config.ts:31",
+        "apps/playground/playwright.config.ts:51"
       ]
     }
   ],

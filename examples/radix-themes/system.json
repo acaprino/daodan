@@ -57,7 +57,8 @@
     }
    ],
    "members": [
-    "packages/radix-ui-themes/src/components/theme.tsx"
+    "packages/radix-ui-themes/src/components/theme.tsx",
+    "packages/radix-ui-themes/src/components/theme-panel.tsx"
    ],
    "inside": "Radix Themes"
   },
@@ -316,6 +317,106 @@
      "data": "Publish the public package with provenance.",
      "cite": ".github/workflows/publish.yml:41",
      "has": "publish --access public"
+    }
+   ]
+  },
+  {
+   "name": "Change the accent color through the theme panel",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Contributor",
+    "Theme provider"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Select an accent color."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Theme provider",
+     "kind": "attiva",
+     "data": "Pass the selected accent to the theme context.",
+     "cite": "packages/radix-ui-themes/src/components/theme-panel.tsx:320",
+     "has": "onAccentColorChange(event.target.value"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Theme provider",
+     "kind": "trasforma",
+     "data": "The context uses the state setter for the selected accent.",
+     "cite": "packages/radix-ui-themes/src/components/theme.tsx:112",
+     "has": "onAccentColorChange={setAccentColor}"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Theme provider",
+     "kind": "trasforma",
+     "data": "Render the updated color as a theme data attribute.",
+     "cite": "packages/radix-ui-themes/src/components/theme.tsx:197",
+     "has": "data-accent-color={accentColor}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme provider",
+     "what": "The theme element exposes the new accent to CSS."
+    }
+   ]
+  },
+  {
+   "name": "Copy the theme configuration",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Contributor",
+    "Theme provider"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Click Copy Theme in the theme panel."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Theme provider",
+     "kind": "attiva",
+     "data": "Request the theme configuration.",
+     "cite": "packages/radix-ui-themes/src/components/theme-panel.tsx:680",
+     "has": "onClick={handleCopyThemeConfig}"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Theme provider",
+     "kind": "trasforma",
+     "data": "Wait for the browser clipboard operation.",
+     "cite": "packages/radix-ui-themes/src/components/theme-panel.tsx:248",
+     "has": "navigator.clipboard.writeText(textToCopy)"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Theme provider",
+     "kind": "trasforma",
+     "data": "After success, reset copy feedback after two seconds.",
+     "cite": "packages/radix-ui-themes/src/components/theme-panel.tsx:250",
+     "has": "setTimeout("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme provider",
+     "what": "The serialized settings are on the clipboard. The success state is temporary."
     }
    ]
   }

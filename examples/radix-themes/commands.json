@@ -796,6 +796,44 @@
           }
         ]
       }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "publish",
+        "-r",
+        "--tag",
+        "<tag>"
+      ],
+      "declared_in": "release-process.md:27",
+      "has": "pnpm publish -r --tag <tag>",
+      "what": "Manually publish a pre-release after building the workspace. Supply the pre-release tag.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "release-process.md:27"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm registry",
+            "at": "release-process.md:27"
+          }
+        ]
+      },
+      "also_in": [
+        "AGENTS.md:188",
+        "CLAUDE.md:188"
+      ],
+      "whole_system": true
     }
   ],
   "environment": [
