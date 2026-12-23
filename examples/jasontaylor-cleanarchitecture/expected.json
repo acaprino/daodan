@@ -204,7 +204,10 @@
    "source_roots": [
     "src/AppHost"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Shared",
+    "Web"
+   ]
   },
   {
    "name": "ServiceDefaults",
@@ -224,7 +227,9 @@
    "source_roots": [
     "src/Application"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Domain"
+   ]
   },
   {
    "name": "Domain",
@@ -244,7 +249,10 @@
    "source_roots": [
     "src/Infrastructure"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Application",
+    "Shared"
+   ]
   },
   {
    "name": "Shared",
@@ -264,7 +272,11 @@
    "source_roots": [
     "src/Web"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Application",
+    "Infrastructure",
+    "ServiceDefaults"
+   ]
   },
   {
    "name": "src/Web/ClientApp",
@@ -294,7 +306,11 @@
    "source_roots": [
     "tests/Application.FunctionalTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Shared",
+    "Web",
+    "TestAppHost"
+   ]
   },
   {
    "name": "TestAppHost",
@@ -304,7 +320,9 @@
    "source_roots": [
     "tests/TestAppHost"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Shared"
+   ]
   },
   {
    "name": "Application.UnitTests",
@@ -314,7 +332,10 @@
    "source_roots": [
     "tests/Application.UnitTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Application",
+    "Infrastructure"
+   ]
   },
   {
    "name": "Domain.UnitTests",
@@ -324,7 +345,9 @@
    "source_roots": [
     "tests/Domain.UnitTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Domain"
+   ]
   },
   {
    "name": "Infrastructure.IntegrationTests",
@@ -344,7 +367,10 @@
    "source_roots": [
     "tests/Web.AcceptanceTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "AppHost",
+    "Shared"
+   ]
   }
  ]
 }

@@ -97,7 +97,7 @@
       ],
       "assembly": "CleanArchitecture.AppHost",
       "runnable": true,
-      "description": "Aspire app host that starts the database, the Web API and the client, and describes their Azure deployment.",
+      "description": "Aspire host for the database and Web API. Adds a JavaScript client in run mode unless API-only, and describes resources for Azure Container Apps.",
       "category": "module",
       "kind": "service",
       "surfaces": []
@@ -951,6 +951,13 @@
       "at": "tests/Web.AcceptanceTests/Pages/BasePage.cs:5",
       "via": "Chromium opens the pages of the Aspire resource webfrontend",
       "when": "UseReact, where the React folder is renamed ClientApp"
+    },
+    {
+      "from": "Application.FunctionalTests",
+      "to": "Infrastructure",
+      "kind": "tests",
+      "at": "tests/Application.FunctionalTests/Infrastructure/TestApp.cs:98",
+      "via": "EF Core application context resolved in the test process."
     }
   ],
   "externals": [
@@ -3601,6 +3608,88 @@
         "tests/Web.AcceptanceTests/AspireSetup.cs:52",
         "tests/Web.AcceptanceTests/Pages/BasePage.cs:5"
       ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:33"
+      ]
+    },
+    {
+      "key": "kestrelHttpPort",
+      "declared_in": [
+        ".template.config/template.json:28"
+      ],
+      "reads": [
+        ".template.config/template.json:45"
+      ]
+    },
+    {
+      "key": "kestrelHttpsPort",
+      "declared_in": [
+        ".template.config/template.json:50"
+      ],
+      "reads": [
+        ".template.config/template.json:67"
+      ]
+    },
+    {
+      "key": "appHostHttpPort",
+      "declared_in": [
+        ".template.config/template.json:72"
+      ],
+      "reads": [
+        ".template.config/template.json:89"
+      ]
+    },
+    {
+      "key": "appHostHttpsPort",
+      "declared_in": [
+        ".template.config/template.json:94"
+      ],
+      "reads": [
+        ".template.config/template.json:111"
+      ]
+    },
+    {
+      "key": "appHostOtlpHttpPort",
+      "declared_in": [
+        ".template.config/template.json:116"
+      ],
+      "reads": [
+        ".template.config/template.json:133"
+      ]
+    },
+    {
+      "key": "appHostOtlpHttpsPort",
+      "declared_in": [
+        ".template.config/template.json:138"
+      ],
+      "reads": [
+        ".template.config/template.json:155"
+      ]
+    },
+    {
+      "key": "appHostResourceHttpPort",
+      "declared_in": [
+        ".template.config/template.json:160"
+      ],
+      "reads": [
+        ".template.config/template.json:177"
+      ]
+    },
+    {
+      "key": "appHostResourceHttpsPort",
+      "declared_in": [
+        ".template.config/template.json:182"
+      ],
+      "reads": [
+        ".template.config/template.json:199"
+      ]
     }
   ],
   "gaps": [
@@ -3633,7 +3722,7 @@
       "class": "generated_file"
     },
     {
-      "what": "seven requests of Web.http and Web-webapi.http join no route: GET and POST /Identity/Account/Login, GET /api/TodoLists/1, GET /api/TodoItems with paging (twice), PUT /api/TodoItems/UpdateItemDetails (twice); the proxied prefixes /weatherforecast and /WeatherForecast of both dev servers join none either",
+      "what": "five requests of Web.http and Web-webapi.http join no route: GET and POST /Identity/Account/Login, GET /api/TodoLists/1, GET /api/TodoItems with paging (twice); the proxied prefixes /weatherforecast and /WeatherForecast of both dev servers join none either. The two PUT /api/TodoItems/UpdateItemDetails requests match the {id} segment but fail integer binding. The detail route uses PATCH /api/TodoItems/UpdateDetail/{id}.",
       "class": "stale_request"
     },
     {
@@ -3641,7 +3730,7 @@
       "class": "address_from_environment"
     },
     {
-      "what": "the 17 handlers that only copy a field's value or its touched state are not listed as actions: login.component.html:9 and :15, register.component.html:12 and :21 (4, Angular), LoginPage.jsx (2), RegisterPage.jsx (4) and Todo.jsx (7, the change of an input, a select or the textarea); nor are the two-way ngModel bindings",
+      "what": "the 17 handlers that only copy a field's value, set its touched state or clear the login error are not listed as actions: login.component.html:9 and :15, register.component.html:12 and :21 (4, Angular), LoginPage.jsx (2), RegisterPage.jsx (4) and Todo.jsx (7, the change of an input, a select or the textarea); nor are the two-way ngModel bindings",
       "class": "not_enumerated"
     },
     {

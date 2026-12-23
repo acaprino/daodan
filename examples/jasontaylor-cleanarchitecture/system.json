@@ -1850,8 +1850,8 @@
      "to": "Todo lists endpoints",
      "data": "the items of each list, projected with it",
      "kind": "legge",
-     "cite": "src/Application/TodoLists/Queries/GetTodos/TodoListDto.cs:18",
-     "has": "IReadOnlyCollection<TodoItemDto> Items"
+     "cite": "src/Application/TodoLists/Queries/GetTodos/GetTodos.cs:45",
+     "has": ".ProjectTo<TodoListDto>"
     }
    ]
   },
@@ -2058,7 +2058,8 @@
     "Tasks (Angular)",
     "Tasks (React)",
     "Todo lists endpoints",
-    "Todo list"
+    "Todo list",
+    "Todo item"
    ],
    "entries": [
     {
@@ -2077,6 +2078,11 @@
      "node": "Todo list",
      "kind": "state change",
      "what": "the list is deleted"
+    },
+    {
+     "node": "Todo item",
+     "kind": "state change",
+     "what": "The UI indicates that deleting the list also deletes its items. The cascade depends on EF Core conventions."
     }
    ],
    "arrows": [
@@ -2128,6 +2134,14 @@
      "from": "Todo lists endpoints",
      "to": "Todo list",
      "data": "the list removed",
+     "kind": "scrive",
+     "cite": "src/Application/TodoLists/Commands/DeleteTodoList/DeleteTodoList.cs:24",
+     "has": "_context.TodoLists.Remove(entity)"
+    },
+    {
+     "from": "Todo lists endpoints",
+     "to": "Todo item",
+     "data": "Removal of the parent list implies deletion of dependent items by convention, without an explicit child delete.",
      "kind": "scrive",
      "cite": "src/Application/TodoLists/Commands/DeleteTodoList/DeleteTodoList.cs:24",
      "has": "_context.TodoLists.Remove(entity)"
@@ -3806,7 +3820,7 @@
     {
      "from": "Renovate",
      "to": "Build and CI scripts",
-     "data": "pull requests that raise the NuGet, npm and GitHub Actions versions, grouped as renovate.json says; minor and patch ones merge by themselves",
+     "data": "pull requests that raise the NuGet, npm and GitHub Actions versions, grouped as renovate.json says; automerge is enabled for minor, patch and digest updates and the GitHub Actions group",
      "kind": "scrive",
      "cite": "renovate.json:12",
      "has": "\"schedule\": [\"on monday\"]"
@@ -4891,7 +4905,7 @@
    "why": "The app host builds those environment variables at run time; none of their values is in a file."
   },
   {
-   "what": "What is deployed to Azure, and how, is not established beyond the container app environment the app host names: no azure.yaml, no infrastructure files, no deployment workflow.",
+   "what": "The app host describes an Azure Container Apps environment, a Web project and database options including Azure SQL and PostgreSQL. The actual Azure provisioning and deployment steps are not established.",
    "why": "Aspire generates the deployment from the app host when it is published; .template.config/template.json:298 even excludes a local `.azure` folder from the template."
   },
   {
