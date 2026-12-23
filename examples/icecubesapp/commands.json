@@ -2199,13 +2199,14 @@
         "release"
       ],
       "read_in": [
-        "ci_scripts/ci_post_xcodebuild.sh:50"
+        "ci_scripts/ci_post_xcodebuild.sh:50",
+        "ci_scripts/ci_post_xcodebuild.sh:41"
       ],
       "required": false,
       "feature": "comparison of the size of a pull request",
       "default_in": null,
       "set_in": [],
-      "what": "Base commit of the pull request sent to Emerge Tools. The hook stops when it is empty in a build of a pull request (lines 40-45). Xcode Cloud sets it."
+      "what": "Base commit of the pull request sent to Emerge Tools. The hook stops when it is empty in a build of a pull request (lines 40-45). Xcode Cloud sets it. Line 37 lists this variable and line 41 reads it indirectly in the pull request branch."
     },
     {
       "name": "DEVELOPMENT_TEAM",

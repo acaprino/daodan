@@ -1787,6 +1787,18 @@
         "event": "app intent handed to the open app",
         "handler": "IceCubesApp/App/Main/IceCubesApp+Scene.swift::handleIntent",
         "at": "IceCubesApp/App/Main/IceCubesApp+Scene.swift:63"
+      },
+      {
+        "module": "IceCubesApp",
+        "event": "Background remote notification with no new data",
+        "handler": "IceCubesApp/App/Main/IceCubesApp.swift::application",
+        "at": "IceCubesApp/App/Main/IceCubesApp.swift:118"
+      },
+      {
+        "module": "StatusKit",
+        "event": "Image picked by the camera controller",
+        "handler": "Packages/StatusKit/Sources/StatusKit/Editor/Components/CameraPickerView.swift::imagePickerController",
+        "at": "Packages/StatusKit/Sources/StatusKit/Editor/Components/CameraPickerView.swift:16"
       }
     ],
     "scheduled": [
@@ -2776,8 +2788,9 @@
       "method": "POST",
       "url": "/api/v1/statuses/{id}/unbookmark",
       "caller": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift::toggleBookmark",
-      "at": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:116",
-      "to": "Mastodon server"
+      "at": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:121",
+      "to": "Mastodon server",
+      "what": "For an already bookmarked last message use the unbookmark endpoint selected at lines 115-116."
     },
     {
       "kind": "http",
@@ -2952,8 +2965,9 @@
       "method": "POST",
       "url": "/api/v1/statuses/{id}/unreblog",
       "caller": "Packages/Env/Sources/Env/StatusDataController.swift::toggleReblog",
-      "at": "Packages/Env/Sources/Env/StatusDataController.swift:117",
-      "to": "Mastodon server"
+      "at": "Packages/Env/Sources/Env/StatusDataController.swift:122",
+      "to": "Mastodon server",
+      "what": "Use the unreblog endpoint when isReblogged is false after the toggle at line 115."
     },
     {
       "kind": "http",
@@ -3657,7 +3671,13 @@
         "IceCubesApp/App/Tabs/Settings/RemoteTimelinesSettingView.swift:21",
         "IceCubesApp/App/Tabs/Settings/TagsGroupSettingView.swift:25",
         "IceCubesApp/App/Tabs/Settings/RecenTagsSettingView.swift:28",
-        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:74"
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:74",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:34",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:35",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:36",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:37",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:38",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:39"
       ],
       "reads": [
         "Packages/StatusKit/Sources/StatusKit/Editor/Drafts/DraftsListView.swift:13",
@@ -3677,7 +3697,10 @@
         "IceCubesApp/App/Tabs/Settings/RecenTagsSettingView.swift:13",
         "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:33",
         "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:73",
-        "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift:150"
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift:150",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:89",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:104",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:119"
       ]
     },
     "timeline-cache": {
@@ -3809,6 +3832,47 @@
         "Packages/Timeline/Sources/Timeline/TimelineContentFilter.swift:32"
       ],
       "note": "every @AppStorage property is both read and written where the views use it, so the properties are listed once under declared_in; reads and writes hold one place for each type and every direct UserDefaults call"
+    },
+    "memory/conversation/messages": {
+      "node_type": "entità",
+      "kind": "Local message sequence updated by fetch, stream, deletion and reply handling.",
+      "declared_in": [
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:15"
+      ],
+      "writes": [
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:15",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:47",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:93",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:98",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:122"
+      ],
+      "reads": [
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:25",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:26",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:38",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:49",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:69",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:76",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:91",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:96",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:113",
+        "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:121"
+      ]
+    },
+    "memory/account/filters": {
+      "node_type": "entità",
+      "kind": "Filters fetched from the server and removed locally after a successful deletion.",
+      "declared_in": [
+        "Packages/Account/Sources/Account/Filters/FiltersListView.swift:83"
+      ],
+      "writes": [
+        "Packages/Account/Sources/Account/Filters/FiltersListView.swift:83",
+        "Packages/Account/Sources/Account/Filters/FiltersListView.swift:100"
+      ],
+      "reads": [
+        "Packages/Account/Sources/Account/Filters/FiltersListView.swift:23",
+        "Packages/Account/Sources/Account/Filters/FiltersListView.swift:27"
+      ]
     }
   },
   "config": [
@@ -3962,10 +4026,6 @@
     }
   ],
   "gaps": [
-    {
-      "what": "no route is offered: the project is a client app with no server",
-      "why": "all HTTP traffic goes out to the user's Mastodon server and to external services, listed under external_calls; entry points are the app, its scenes, App Intents, widgets and extensions"
-    },
     {
       "what": "the relay's own routes (/push/<token>/<account>, /openai)",
       "why": "the relay's code is outside the repository; only the URLs the client builds are known"

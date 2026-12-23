@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63423 voci aggiunte, 16814 corrette e 4233 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63427 voci aggiunte, 16819 corrette e 4235 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [icecubesapp](../../examples/icecubesapp/) | 326 | 73 | 22 | 22 → 66 | 34 → 50 | 0 → 0 | 25 → 21 | 23/12 12:29 |
 | [cjson](../../examples/cjson/) | 187 | 65 | 45 | 20 → 32 | 29 → 41 | 0 → 0 | 18 → 19 | 23/12 12:29 |
 | [antennapod](../../examples/antennapod/) | 301 | 93 | 18 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 19 | 23/12 12:28 |
 | [yaak](../../examples/yaak/) | 1088 | 239 | 34 | 24 → 96 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 12:26 |
@@ -236,7 +237,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [monitorcontrol](../../examples/monitorcontrol/) | 85 | 44 | 6 | 16 → 27 | 5 → 7 | 0 → 0 | 19 → 20 | 23/12 11:50 |
 | [microblog](../../examples/microblog/) | 18 | 59 | 13 | 46 → 47 | 18 → 18 | 0 → 0 | 48 → 43 | 23/12 11:50 |
 | [ladle](../../examples/ladle/) | 262 | 126 | 12 | 8 → 29 | 102 → 114 | 4 → 6 | 5 → 22 | 23/12 11:50 |
-| [icecubesapp](../../examples/icecubesapp/) | 322 | 68 | 20 | 22 → 66 | 34 → 50 | 0 → 0 | 25 → 23 | 23/12 11:50 |
 | [ice-macos](../../examples/ice-macos/) | 81 | 24 | 9 | 15 → 24 | 5 → 6 | 0 → 0 | 18 → 26 | 23/12 11:50 |
 | [harlequin](../../examples/harlequin/) | 295 | 52 | 18 | 20 → 49 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 11:50 |
 | [czkawka](../../examples/czkawka/) | 394 | 62 | 24 | 22 → 75 | 63 → 169 | 8 → 8 | 22 → 34 | 23/12 11:50 |
