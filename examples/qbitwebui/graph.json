@@ -2464,6 +2464,159 @@
         "src/utils/dateSettings.ts:2",
         "src/utils/ratioThresholds.ts:4"
       ]
+    },
+    "localStorage/autoSelectSingleInstance": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/components/InstanceManager.tsx:358"
+      ],
+      "writes": [
+        "src/components/InstanceManager.tsx:358"
+      ],
+      "reads": [
+        "src/App.tsx:80",
+        "src/components/InstanceManager.tsx:133"
+      ]
+    },
+    "localStorage/showQuickSettings": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/components/InstanceManager.tsx:364"
+      ],
+      "writes": [
+        "src/components/InstanceManager.tsx:364"
+      ],
+      "reads": [
+        "src/components/InstanceManager.tsx:136"
+      ]
+    },
+    "localStorage/detailsPanelHeight": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/components/TorrentDetailsPanel.tsx:900"
+      ],
+      "writes": [
+        "src/components/TorrentDetailsPanel.tsx:900"
+      ],
+      "reads": [
+        "src/components/TorrentList.tsx:111"
+      ]
+    },
+    "localStorage/sortAsc": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/components/TorrentList.tsx:224"
+      ],
+      "writes": [
+        "src/components/TorrentList.tsx:224",
+        "src/components/TorrentList.tsx:454",
+        "src/components/TorrentList.tsx:459"
+      ],
+      "reads": [
+        "src/components/TorrentList.tsx:104"
+      ]
+    },
+    "localStorage/visibleColumns": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/components/TorrentList.tsx:156"
+      ],
+      "writes": [
+        "src/components/TorrentList.tsx:156",
+        "src/components/TorrentList.tsx:167",
+        "src/components/TorrentList.tsx:225"
+      ],
+      "reads": [
+        "src/components/TorrentList.tsx:123"
+      ]
+    },
+    "localStorage/columnOrder": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/components/TorrentList.tsx:138"
+      ],
+      "writes": [
+        "src/components/TorrentList.tsx:138",
+        "src/components/TorrentList.tsx:161",
+        "src/components/TorrentList.tsx:168",
+        "src/components/TorrentList.tsx:226"
+      ],
+      "reads": [
+        "src/components/TorrentList.tsx:129"
+      ]
+    },
+    "localStorage/columnWidths": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/components/TorrentList.tsx:173"
+      ],
+      "writes": [
+        "src/components/TorrentList.tsx:173",
+        "src/components/TorrentList.tsx:227",
+        "src/components/TorrentList.tsx:311"
+      ],
+      "reads": [
+        "src/components/TorrentList.tsx:147"
+      ]
+    },
+    "localStorage/torrentsPerPage": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/contexts/PaginationProvider.tsx:17"
+      ],
+      "writes": [
+        "src/contexts/PaginationProvider.tsx:17"
+      ],
+      "reads": [
+        "src/contexts/PaginationProvider.tsx:7"
+      ]
+    },
+    "localStorage/mobileCompactMode": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/mobile/MobileApp.tsx:160"
+      ],
+      "writes": [
+        "src/mobile/MobileApp.tsx:160"
+      ],
+      "reads": [
+        "src/mobile/MobileApp.tsx:123"
+      ]
+    },
+    "localStorage/hideAddedTime": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/utils/dateSettings.ts:6"
+      ],
+      "writes": [
+        "src/utils/dateSettings.ts:6"
+      ],
+      "reads": [
+        "src/utils/dateSettings.ts:2"
+      ]
+    },
+    "localStorage/ratioThreshold": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/utils/ratioThresholds.ts:13"
+      ],
+      "writes": [
+        "src/utils/ratioThresholds.ts:13"
+      ],
+      "reads": [
+        "src/utils/ratioThresholds.ts:4"
+      ]
     }
   },
   "config": [
@@ -2592,6 +2745,42 @@
       ],
       "reads": [
         "vitest.config.ts:7"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:25",
+        ".github/workflows/docker.yml:62"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:25",
+        ".github/workflows/docker.yml:62"
+      ]
+    },
+    {
+      "key": "REGISTRY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:9"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:23",
+        ".github/workflows/docker.yml:30",
+        ".github/workflows/docker.yml:60",
+        ".github/workflows/docker.yml:67"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:10"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:30",
+        ".github/workflows/docker.yml:67"
       ]
     }
   ],

@@ -2040,6 +2040,12 @@
       "unit": null,
       "what": "the variables that the example compose files give to images of others: PUID, PGID, TZ and WEBUI_PORT for qBittorrent (docs/guide/docker.md:69-72), VPN_SERVICE_PROVIDER, VPN_TYPE, WIREGUARD_PRIVATE_KEY, WIREGUARD_ADDRESSES and SERVER_COUNTRIES for Gluetun (docs/guide/docker.md:123-127), WATCHTOWER_CLEANUP and WATCHTOWER_SCHEDULE for Watchtower (docs/guide/docker.md:314-315)",
       "why": "No file of the repository reads them: they are read inside those images, so the register of variables does not list them."
+    },
+    {
+      "unit": null,
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included net-agent/go.mod, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }
