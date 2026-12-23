@@ -60,15 +60,23 @@ def catalogue(root: Path) -> dict[str, Path]:
 
 
 def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dict]]:
-    entries = {name: json.loads((folder / "source.json").read_text(encoding="utf-8"))
-               for name, folder in catalogue(root).items()}
-    names = set(only.split(",")) if only else entries.keys()
-    if unknown := set(names) - entries.keys():
+    folders = catalogue(root)
+    names = set(only.split(",")) if only else folders.keys()
+    if unknown := names - folders.keys():
         raise ValueError(f"unknown cases: {', '.join(sorted(unknown))}")
     if not 0 <= shard < shards:
         raise ValueError("shard must be between zero and shards - 1")
-    selected = [(name, source) for name, source in entries.items() if name in names]
-    return selected[shard::shards]
+    selected = [name for name in folders if name in names][shard::shards]
+    entries = [(name, json.loads((folders[name] / "source.json").read_bytes())) for name in selected]
+    if os.environ.get("KIRI_PILOT_REPEAT"):
+        # Check the selected cases before paying for VMs. The plans never see the answers.
+        import pilot_targets
+
+        for name, source in entries:
+            if name in pilot_targets.PROJECTS:
+                records = json.loads((folders[name] / "commands.json").read_bytes())
+                pilot_targets.resolve(name, source["commit"], records)
+    return entries
 
 
 def _logs(folder: Path) -> dict:

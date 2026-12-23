@@ -1122,11 +1122,15 @@ uv run --no-project --with 'modal[api-proxy-support]' python -m modal run tests/
 
 ## D07.1 · Base pilot targets before execution
 
-Freeze the five [W1 revisions](../minimum-product/cases.tsv) and the [module targets](pilot-targets.tsv)
-before D07.3. Reproduce the table with `python -I -B benchmarks/module-runtime/pilot_targets.py`.
-The identifiers below are one-based positions in each pinned `examples/<case>/commands.json`.
+**Example.** Cedar adds a build above the cart server in its catalogue. Pilot label 7 still selects
+the server even if it is now at position 8. If two declarations match or the arguments have changed,
+the pilot stops before launching a VM.
+
+The five [W1 revisions](../minimum-product/cases.tsv) and [module targets](pilot-targets.tsv)
+were frozen at `b41d99013` before D07.3. The numbers below are permanent labels from that edition.
 The table links every suite and launch to its declaration. It also names each graph module without its own
 test or start label. There are 100 declared commands, one proposal and 29 unlabelled module/kind pairs.
+The three build rows support separate explicit selections and earn no pilot credit.
 Do not count alternate invocations, documentation recipes or CI wrappers as additional successful starts.
 
 | Project and revision prefix | Required suite evidence | Required launch evidence |
@@ -1179,12 +1183,38 @@ Alacritty launch still requires a Kiri observation.
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_rust.py tests/test_codebase_map_indexers_go.py tests/test_codebase_map_css_graph.py -q --tb=short -rs -k 'not real_kiri'"
 ```
 
+### Resolving pilot labels after a catalogue review
+
+Use `python -I -B benchmarks/module-runtime/pilot_targets.py --resolve` for the label and current
+one-based position. Without the flag the script lists today's inventory, including new declarations.
+Keep the frozen table when refreshing the inventory. The original columns were retained and the
+arguments, surface, port and interface were taken from the same `b41d99013` reference files.
+
+**Example.** Cedar's cart and admin views share a command, folder and source line.
+The interface names distinguish them. A second identical cart row leaves two possible matches,
+so Daodan reports the ambiguity even if one row still occupies the original position.
+
+For each pinned case, match the module, root, kind, grade, declaration and full argument vector.
+Preserve any recorded surface, port and interface. A later review may fill an unknown field.
+Reject missing, ambiguous or reused matches. The pilot checks the selected cases before creating
+VMs. Its automatic planner receives no selections from the table.
+
+On 23 December 2026 the [old position check](https://modal.com/apps/alfio-caprino/main/ap-TQfkdYYjYUmPEBHaCGzS3f)
+failed after [PR #199](https://github.com/acaprino/daodan/pull/199). At `3784ed87b` all 101 test
+and start labels resolve uniquely. All 39 Paperless positions changed, including the backend
+(40 to 50) and UI (21 to 25). The other 62 stayed in place. All three linked builds also resolve.
+The [174 checks](https://modal.com/apps/alfio-caprino/main/ap-KevV3rEjzNiMzciwfhomNd) include
+the [full mapping and negative cases](../minimum-product/test_pilot_comparison.py),
+[preflight and explicit selections](../../tests/test_module_runtime_report.py).
+This checks the measuring tool. The five projects still need their own execution evidence.
+
 ### Checking an explicit suite selection
 
 **Example.** The Cedar workspace suite passes. A second command tests the cart crate with a feature disabled.
 A reviewer selects that exact command. Only the result from the cart folder can verify that choice.
 
-Use [selected_command.py](selected_command.py) for an independent check of a numbered test from a pinned
+Use [selected_command.py](selected_command.py) with `--pilot` to replay the frozen labels, including
+`--build` and `--check`. The receipt records the mode. Without `--pilot` every number refers to the current
 `examples/<case>/commands.json`. The checkout and labels must agree on case and commit. The benchmark gives
 the proposed command to the ordinary observer and records its defaults and the outcome of an explicit choice.
 With `--execute`, Kiri runs only a single match on folder, runner, declaration and arguments for each number.
@@ -1196,7 +1226,7 @@ that analysis. Keep `receipt.json` private because it contains those decisions, 
 
 ```sh
 modal run tests/modal_engine_pytest.py \
-  --command "python -B benchmarks/module-runtime/selected_command.py alacritty dynamic-callgrind-rust 4 5 6 --execute" \
+  --command "python -B benchmarks/module-runtime/selected_command.py alacritty dynamic-callgrind-rust 4 5 6 --pilot --execute" \
   --fetch receipt.json
 ```
 
@@ -1331,14 +1361,14 @@ Repeat the flag per variable. This mode exports only the selection, timing and o
 The [regression check](https://modal.com/apps/alfio-caprino/main/ap-mz9Bw4soJxXkdTVoJLYoqu)
 includes cleanup after interruption and suppression of the temporary value from diagnostics.
 
-**23 December 2026.** Use these arguments with `selected_command.py` inside the engine VM.
+**23 December 2026.** Replay these arguments with `selected_command.py` inside the engine VM.
 
 | Arguments | Outcome |
 | --- | --- |
-| [`lldap app 18 --execute`](https://modal.com/apps/alfio-caprino/main/ap-74tkU5KXAQuMv4kkYaTz1Q) | `cargo run -- run` reached the server. Its configuration needed the JWT secret |
+| [`lldap app 18 --pilot --execute`](https://modal.com/apps/alfio-caprino/main/ap-74tkU5KXAQuMv4kkYaTz1Q) | `cargo run -- run` reached the server. Its configuration needed the JWT secret |
 | [Same start with temporary inputs](https://modal.com/apps/alfio-caprino/main/ap-AWqkY5sZqrOrred3MUFUsE) | HTTP 200 on port 17170 after 63 s. The full check took 160 s |
-| [`paperless-ngx app 40 --execute`](https://modal.com/apps/alfio-caprino/main/ap-DmssQQQXu5z0uGfjXzUq0i) | The Python environment lacked the `granian` executable. No backend response |
-| [`alacritty app 33 --execute --explore`](https://modal.com/apps/alfio-caprino/main/ap-VoZGlZI3e8XzFM2K2TOC3F) | The window opened in 33 s. The visit reported `window_not_explored` |
+| [`paperless-ngx app 40 --pilot --execute`](https://modal.com/apps/alfio-caprino/main/ap-DmssQQQXu5z0uGfjXzUq0i) | The Python environment lacked the `granian` executable. No backend response |
+| [`alacritty app 33 --pilot --execute --explore`](https://modal.com/apps/alfio-caprino/main/ap-VoZGlZI3e8XzFM2K2TOC3F) | The window opened in 33 s. The visit reported `window_not_explored` |
 
 For LLDAP use `--fresh LLDAP_JWT_SECRET --fresh LLDAP_KEY_SEED --fresh LLDAP_LDAP_USER_PASS`
 with the [documented start](https://github.com/lldap/lldap/blob/99c510a7a603df1cdaca00a9ffff95ec73b296eb/docs/install.md#L389).
@@ -1524,9 +1554,9 @@ HTTP or accepts a press with recorded calls. Keep this separate from the fixed p
 
 | Project and arguments after `selected_command.py` | Build and tests | Start |
 | --- | --- | --- |
-| [`healthchecks app 7 --build 17 --check 1 --execute`](https://modal.com/apps/alfio-caprino/main/ap-7wVYd4SXLHt9kVPVt9OR5G) | Static files collected. Django ran 1,786 tests and reported OK. | Ready in 2 s. HTTP 400 proves a response. The page still returned an error. |
-| [`normcap app 2 --build 8 --check 10 --execute --explore`](https://modal.com/apps/alfio-caprino/main/ap-Id3OseaCUXSx1G6xnHWjZp) | `uv build` passed. Quick suite had 339 passes, 2 failures, 11 skips and 62 deselections. | Window in 3 s. One press with calls. Unverified. |
-| [`paperless-ngx app 22 --build 18 --check 28 --execute`](https://modal.com/apps/alfio-caprino/main/ap-sCefb1n1BtblF9q6FwfbxM) | Production build via pnpm passed. Direct `ng test` exited 127 because the shell could not find `ng`. No tests ran. | HTTP 200 in 9 s. Unverified. |
+| [`healthchecks app 7 --pilot --build 17 --check 1 --execute`](https://modal.com/apps/alfio-caprino/main/ap-7wVYd4SXLHt9kVPVt9OR5G) | Static files collected. Django ran 1,786 tests and reported OK. | Ready in 2 s. HTTP 400 proves a response. The page still returned an error. |
+| [`normcap app 2 --pilot --build 8 --check 10 --execute --explore`](https://modal.com/apps/alfio-caprino/main/ap-Id3OseaCUXSx1G6xnHWjZp) | `uv build` passed. Quick suite had 339 passes, 2 failures, 11 skips and 62 deselections. | Window in 3 s. One press with calls. Unverified. |
+| [`paperless-ngx app 22 --pilot --build 18 --check 28 --execute`](https://modal.com/apps/alfio-caprino/main/ap-sCefb1n1BtblF9q6FwfbxM) | Production build via pnpm passed. Direct `ng test` exited 127 because the shell could not find `ng`. No tests ran. | HTTP 200 in 9 s. Unverified. |
 
 All three builds ran. One visit met all three conditions. NormCap again failed the
 missing-binary test. This time the Windows warning check also found an empty log.
@@ -1780,13 +1810,13 @@ The benchmark now records `fallback_surface` in that case. Any other surface sti
 
 ```sh
 modal run tests/modal_engine_pytest.py \
-  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 40 --execute --uv-extra webserver' \
+  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 40 --pilot --execute --uv-extra webserver' \
   --fetch receipt.json
 ```
 
 Use the same command without `--uv-extra webserver` for the first visit. For Mealie use
 `mealie app 27 --execute` with and without `--uv-extra pgsql`. Keep the separate Paperless
-consumer (`paperless-ngx app 41 --execute`) outside both pairs and all server counts.
+consumer (`paperless-ngx app 41 --pilot --execute`) outside both pairs and all server counts.
 
 [Selection and preparation checks](https://modal.com/apps/alfio-caprino/main/ap-JoROqR01yCwcTsYofBEQKy)
 passed 473 tests, with 28 environment-dependent skips. The tests reject a substituted
@@ -1868,7 +1898,7 @@ read the settings. A missing setting can still stop it before it opens a socket.
 
 [Protocol](#choosing-an-optional-python-dependency-for-one-launch) at `9663f53c9`,
 23 December 2026. Each selection matched exactly once. Each visit used a clean copy.
-Numbers refer to [Paperless](../../examples/paperless-ngx/commands.json) and
+Numbers refer to the [frozen Paperless labels](#resolving-pilot-labels-after-a-catalogue-review) and
 [Mealie](../../examples/mealie/commands.json). Times include preparation.
 
 | Start | Original run | With one explicit extra | Evidence |
@@ -1897,7 +1927,7 @@ including checks of redaction and cleanup on interruption. Another 17 were skipp
 
 ```sh
 modal run tests/modal_engine_pytest.py \
-  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 40 --execute --uv-extra webserver --fresh PAPERLESS_SECRET_KEY' \
+  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 40 --pilot --execute --uv-extra webserver --fresh PAPERLESS_SECRET_KEY' \
   --fetch receipt.json
 ```
 
@@ -2009,7 +2039,7 @@ The [backend on 8000](#two-optional-python-dependencies-in-kiri) has a different
 
 ```sh
 modal run tests/modal_engine_pytest.py \
-  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 26 --execute' \
+  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 26 --pilot --execute' \
   --fetch receipt.json
 ```
 
@@ -2021,7 +2051,7 @@ only in the Node process that sent it. A recorder that breaks the test changes
 the behaviour being measured.
 
 **Protocol on 23 December 2026.** Keep the [two declared servers](#visiting-a-service-during-a-selected-launch),
-checkout and arguments fixed. [Paperless 17](../../examples/paperless-ngx/commands.json)
+checkout and arguments fixed. [Paperless 17](#resolving-pilot-labels-after-a-catalogue-review)
 runs `pnpm exec playwright test` from `src-ui`. Use the selected command path in
 the engine at `2ca5cc511`. Cap the suite itself at 600 seconds in a new Kiri
 copy per visit. Count passing tests from the Playwright report. Count
@@ -2097,6 +2127,6 @@ rows describe instrumented comparisons in disposable benchmark processes.
 
 ```sh
 modal run tests/modal_engine_pytest.py \
-  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx dynamic-record-javascript 17 --execute --test-seconds 600' \
+  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx dynamic-record-javascript 17 --pilot --execute --test-seconds 600' \
   --fetch receipt.json
 ```

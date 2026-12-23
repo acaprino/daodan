@@ -3053,7 +3053,10 @@
     "examples/paperless-ngx/commands.json",
     "tests/test_findings_execution.py",
     "benchmarks/minimum-product/results/pilot-2026-12-23-recheck-base.jsonl",
-    "benchmarks/minimum-product/results/pilot-2026-12-23-recheck-desktop.json"
+    "benchmarks/minimum-product/results/pilot-2026-12-23-recheck-desktop.json",
+    "benchmarks/module-runtime/pilot_targets.py",
+    "benchmarks/module-runtime/pilot-targets.tsv",
+    "benchmarks/module-runtime/modal_corpus.py"
    ],
    "madre": null,
    "storia": [
@@ -3224,6 +3227,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Ripetuto il pilota automatico dopo le correzioni sui cinque progetti. Due risposte HTTP e due finestre su sei avvii. Solo Healthchecks risponde con stato ready, con HTTP 400 e senza test Django. Passano due obiettivi di test su 15. Nessuna perdita o recupero. Nella prova attiva separata si osserva una pressione su NormCap. W3 resta aperta."
+    },
+    {
+     "giro": 105,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Dopo la PR #199 il pilota ritrova 101 comandi su 101, inclusi 39 spostati, e le tre build delle prove esplicite. Un riferimento ambiguo o cambiato blocca la prova prima delle macchine. Passano 174 test. Restano da misurare gli esiti automatici."
     }
    ]
   },
@@ -7567,6 +7576,17 @@
    "eseguite": [
     "D07.4",
     "D19.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 105,
+   "data": "2026-12-23",
+   "testa": "3784ed87b5ddacd646d2aaa183f42c052021cf00",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

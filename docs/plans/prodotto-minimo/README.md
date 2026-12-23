@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 104.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 105.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -86,6 +86,8 @@ si osservano quattro avvii su sei. Due finestre si aprono, Paperless UI risponde
 Passano due obiettivi di test su 15. Nessuno dei cinque progetti raggiunge tutti i suoi obiettivi.
 La [prova attiva separata](../../../benchmarks/minimum-product/pilot.md#active-desktop-recheck) registra un’interazione su NormCap.
 Il [confronto assistito](../../../benchmarks/minimum-product/pilot.md#assisted-recheck) non recupera né perde obiettivi.
+La [verifica dei riferimenti](../../../benchmarks/module-runtime/README.md#resolving-pilot-labels-after-a-catalogue-review)
+dopo la PR #199 ritrova tutti i 101 comandi del pilota, inclusi i 39 spostati in Paperless.
 
 D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
 D07.4 si chiude con un [avvio recuperato ma non verificato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), l’interfaccia di Paperless, per decisione del proprietario. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)

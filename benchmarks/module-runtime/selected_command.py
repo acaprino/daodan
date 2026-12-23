@@ -14,6 +14,7 @@ from daodan.core import commands, container, container_runner, dynamic, egress
 from daodan.core import node_preparation, pipeline, preparation, snapshot, stack_recognition
 from daodan.core.analysis_services import checked_plan
 from daodan.core.dynamic import python as python_observer, rust
+import pilot_targets
 from observer_suites import flag_choice, source_reader, suite_limit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -211,17 +212,21 @@ def launch(project, folder, record, reference, execute, explore=False, fresh=(),
     return result
 
 
-def references(case, numbers, kind="tests"):
+def references(case, numbers, kind="tests", *, pilot=False):
     base = ROOT / "examples" / case
     source = json.loads((base / "source.json").read_bytes())
     labels = json.loads((base / "commands.json").read_bytes())
     if source["commit"] != labels["commit"] or labels["case"] != case:
         raise ValueError("the commands must identify this exact checkout")
+    positions = pilot_targets.resolve(case, source["commit"], labels) if pilot else {}
     entries = {}
     for number in numbers:
-        if not 1 <= number <= len(labels["commands"]):
+        if pilot and number not in positions:
+            raise ValueError(f"{case}: unknown pilot label {number}")
+        position = positions[number] if pilot else number
+        if not 1 <= position <= len(labels["commands"]):
             raise ValueError("one-based command number required")
-        entry = labels["commands"][number - 1]
+        entry = labels["commands"][position - 1]
         if entry["kind"] != kind or entry["grade"] != "dichiarato" or not entry.get("declared_in"):
             raise ValueError("select a declared command of the requested kind")
         entries[number] = entry
@@ -269,6 +274,8 @@ def main():
     parser.add_argument("case", choices=sorted(f.parent.name for f in (ROOT / "examples").glob("*/commands.json")))
     parser.add_argument("observer", choices=[*observers, dynamic.APP])
     parser.add_argument("numbers", nargs="+", type=int)
+    parser.add_argument("--pilot", action="store_true",
+                        help="use frozen labels for every number, including --check and --build")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--explore", action="store_true")
     parser.add_argument("--check", type=int, metavar="NUMBER", help="test reference to verify during one selected start")
@@ -297,7 +304,7 @@ def main():
     if args.cargo_control:
         if not args.execute or args.observer != rust.NAME or args.environment:
             parser.error("--cargo-control requires an isolated Rust execution")
-    source, entries = references(args.case, args.numbers, "starts" if starts else "tests")
+    source, entries = references(args.case, args.numbers, "starts" if starts else "tests", pilot=args.pilot)
     control = None
     if args.environment:
         control = json.loads(Path(__file__).with_name("suite_environments.json").read_bytes())[args.case]
@@ -305,13 +312,15 @@ def main():
             parser.error("this environment is for another suite or checkout")
     section = "starts" if starts else "suites"
     report = {"case": args.case, "commit": source["commit"], "observer": args.observer, section: {}}
+    if args.pilot:
+        report["pilot"] = True
     if args.test_seconds:
         report["test_seconds"] = args.test_seconds
     selected = {}
     for option, kind in (("check", "tests"), ("build", "builds")):
         number = getattr(args, option)
         if number is not None:
-            _, commands_at = references(args.case, [number], kind)
+            _, commands_at = references(args.case, [number], kind, pilot=args.pilot)
             selected[option] = commands_at[number]
             report[option] = number
     started = time.monotonic()

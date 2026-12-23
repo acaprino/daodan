@@ -13,17 +13,54 @@ HERE = Path(__file__).resolve().parent
 PILOT = HERE.parent / "module-runtime"
 
 
-def test_original_command_numbers_still_identify_the_same_targets():
-    """Reference refreshes may add commands. The numbered pilot targets must keep their meaning."""
-    def numbered(lines):
-        return {tuple(row.values()) for row in csv.DictReader(lines, delimiter="\t") if row["command"] != "-"}
-
-    current = subprocess.check_output([sys.executable, "-I", "-B", str(PILOT / "pilot_targets.py")],
+def test_original_pilot_labels_still_identify_the_same_targets():
+    """Compare the complete frozen set, including the three separate build selections."""
+    current = subprocess.check_output([sys.executable, "-I", "-B", str(PILOT / "pilot_targets.py"), "--resolve"],
                                       encoding="utf-8", timeout=30)
+    rows = list(csv.DictReader(current.splitlines(), delimiter="\t"))
     with (PILOT / "pilot-targets.tsv").open(encoding="utf-8") as table:
-        original = numbered(table)
-    assert original
-    assert original <= numbered(current.splitlines())
+        original = [row for row in csv.DictReader(table, delimiter="\t") if row["command"] != "-"]
+    assert len(rows) == len(original) == 104
+    assert sum(row["kind"] == "builds" for row in original) == 3
+    assert len({(row["case"], row["position"]) for row in rows}) == len(rows)
+    assert {(r["case"], r["commit"], r["command"]) for r in rows} == {
+        (r["case"], r["commit"], r["command"]) for r in original}
+    for row in original:
+        assert row["program"] == (json.loads(row["argv"]) or ["-"])[0]
+
+
+def test_pilot_resolves_by_invocation_and_interface_after_reordering(monkeypatch):
+    monkeypatch.syspath_prepend(str(PILOT))
+    import pilot_targets
+
+    start = {"kind": "starts", "root": "web", "unit": "shop", "declared_in": "tasks.json:7",
+             "grade": "dichiarato", "argv": ["serve", "shop"], "surface": "web", "port": 8000, "interface": "Cart"}
+    label = {"kind": "starts", "root": "web", "module": "shop", "source": "tasks.json:7", "command": "1",
+             "grade": "dichiarato", "argv": '["serve","shop"]', "surface": "web", "port": "-", "interface": "Cart"}
+    monkeypatch.setattr(pilot_targets, "frozen", lambda case, pin: [label])
+
+    def resolve(*commands):
+        return pilot_targets.resolve("shop", "pin", {"case": "shop", "commit": "pin", "commands": commands})
+
+    admin = {**start, "interface": "Admin"}
+    assert resolve(admin, start) == {1: 2}
+    assert resolve(start, admin) == {1: 1}
+    with pytest.raises(ValueError, match="different case or revision"):
+        pilot_targets.resolve("shop", "pin", {"case": "shop", "commit": "other", "commands": [start]})
+    with pytest.raises(ValueError, match="found 0"):
+        resolve(admin)
+    with pytest.raises(ValueError, match="found 2"):
+        resolve(start, start)
+    for key, changed in (("argv", ["serve", "cart"]), ("declared_in", "tasks.json:8"), ("unit", "other"),
+                         ("root", "api"), ("grade", "proposto"), ("kind", "tests"), ("surface", "desktop")):
+        with pytest.raises(ValueError, match="found 0"):
+            resolve(admin, {**start, key: changed})
+    label["port"] = "8000"
+    with pytest.raises(ValueError, match="found 0"):
+        resolve({**start, "port": 8001})
+    monkeypatch.setattr(pilot_targets, "frozen", lambda case, pin: [label, {**label, "command": "2"}])
+    with pytest.raises(ValueError, match="reused"):
+        resolve(start)
 
 
 def records(name):

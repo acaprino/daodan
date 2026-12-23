@@ -31,6 +31,43 @@ def test_an_early_suite_timeout_leaves_the_normal_observer_unchanged_even_on_fai
                 suite_limit(observer, seconds)
 
 
+def test_pilot_checks_only_selected_references_before_creating_a_vm(tmp_path, monkeypatch):
+    folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
+    monkeypatch.syspath_prepend(str(folder))
+    import modal_corpus
+
+    monkeypatch.delenv("KIRI_CATALOGUE", raising=False)
+    monkeypatch.setenv("KIRI_PILOT_REPEAT", "1")
+    for name in ("normcap", "store"):
+        path = tmp_path / "examples" / name
+        path.mkdir(parents=True)
+        (path / "source.json").write_text('{"commit":"changed"}')
+    (tmp_path / "examples/normcap/commands.json").write_text('{"case":"normcap","commit":"changed","commands":[]}')
+    assert modal_corpus.cases(tmp_path, "", 1, 2) == [("store", {"commit": "changed"})]
+    with pytest.raises(ValueError, match="no pilot labels"):
+        modal_corpus.cases(tmp_path, "normcap", 0, 1)
+    monkeypatch.delenv("KIRI_PILOT_REPEAT")
+    assert modal_corpus.cases(tmp_path, "normcap", 0, 1) == [("normcap", {"commit": "changed"})]
+
+
+def test_pilot_selection_keeps_start_build_and_check_separate_from_current_numbers(monkeypatch):
+    folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
+    monkeypatch.syspath_prepend(str(folder))
+    references = runpy.run_path(str(folder / "selected_command.py"))["references"]
+    _, starts = references("paperless-ngx", [21, 40], "starts", pilot=True)
+    _, tests = references("paperless-ngx", [17, 28], pilot=True)
+    _, builds = references("paperless-ngx", [18], "builds", pilot=True)
+    assert starts[21]["argv"] == ["ng", "serve"]
+    assert starts[40]["argv"][0] == "granian"
+    assert tests[17]["argv"][:3] == ["pnpm", "exec", "playwright"]
+    assert tests[28]["argv"][:2] == ["ng", "test"]
+    assert builds[18]["argv"][:3] == ["pnpm", "run", "build"]
+    with pytest.raises(ValueError, match="unknown pilot label"):
+        references("paperless-ngx", [1], pilot=True)
+    with pytest.raises(ValueError, match="declared command"):
+        references("lldap", [31], "starts", pilot=True)
+
+
 def test_selected_suite_requires_the_exact_pin_and_never_substitutes_a_workspace_run(tmp_path, monkeypatch):
     from daodan.core import dynamic
     from daodan.core.dynamic import rust

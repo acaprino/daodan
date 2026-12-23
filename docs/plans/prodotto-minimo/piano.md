@@ -3241,6 +3241,12 @@ Nella [prova attiva](../../../benchmarks/minimum-product/pilot.md#active-desktop
 si registra una pressione su NormCap. Alacritty non espone controlli.
 Nessuna perdita o recupero. W3 resta aperta.
 
+**Controllo del 23 dicembre, giro 105.** La [revisione del catalogo](../../../benchmarks/module-runtime/README.md#resolving-pilot-labels-after-a-catalogue-review)
+ha spostato 39 comandi di Paperless. Il pilota riconosce le 101 dichiarazioni originali e le tre build
+di supporto in base alla revisione, al modulo, alla fonte e al comando completo. Usa anche i dati
+di interfaccia disponibili. Si ferma prima di avviare le macchine se una voce è cambiata o ambigua.
+Passano 174 test. I comandi di riferimento restano separati dalle scelte automatiche.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):
