@@ -3633,7 +3633,9 @@
     {
       "name": "DATABASE_PASSWORD",
       "secret": true,
-      "units": [],
+      "units": [
+        "app"
+      ],
       "used_for": [
         "starts",
         "release"
@@ -3647,7 +3649,7 @@
         "tools/deploy/k8s/templates/db-statefulset.yaml.j2:46"
       ],
       "required": false,
-      "default_in": null,
+      "default_in": "tools/deploy/k8s/deploy.py:614",
       "set_in": [
         {
           "where": "template",
@@ -3665,7 +3667,7 @@
           "how": "secret"
         }
       ],
-      "what": "Database password: put in DATABASE_URL by the example file, required by the Kubernetes tool, and given to the PostgreSQL container of the cluster."
+      "what": "Database password: put in DATABASE_URL by the example file, required by the Kubernetes tool, and given to the PostgreSQL container of the cluster. The fallback at line 614 applies only to deletion."
     },
     {
       "name": "DATABASE_HOST",
@@ -5101,17 +5103,12 @@
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:44",
-          "how": "literal"
+          "how": "variable"
         },
         {
           "where": "script",
           "at": "tools/deploy/railway/env-setup.sh:69",
           "how": "variable"
-        },
-        {
-          "where": "template",
-          "at": "tools/deploy/railway/.env.railway.example:34",
-          "how": "literal"
         }
       ],
       "what": "Sender email address for outgoing transactional messages."
@@ -6796,6 +6793,36 @@
         }
       ],
       "what": "Debug data of the build scripts in the Rust build. The script sets it before `cargo build`."
+    },
+    {
+      "name": "TARGETARCH",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "tools/deploy/docker/Dockerfile.distroless:80",
+      "required": false,
+      "set_in": [],
+      "default_in": null,
+      "what": "Architecture argument supplied to the multi-platform Docker build."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "tools/post_builds.py:43",
+      "required": true,
+      "set_in": [],
+      "default_in": null,
+      "what": "Search path inherited by post-build tools."
     }
   ],
   "logins": [
