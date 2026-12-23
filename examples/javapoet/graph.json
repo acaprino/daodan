@@ -46,6 +46,7 @@
         "maven-jar-plugin",
         "maven-source-plugin",
         "maven-javadoc-plugin",
+        "maven-release-plugin",
         "oss-parent",
         "github.actions",
         "renovate"
@@ -61,7 +62,7 @@
         "source": "ci"
       },
       "runnable": false,
-      "description": "JavaPoet: a Java library with an API for generating .java source files.",
+      "description": "JavaPoet: a Java library with an API for generating .java source files. Its README declares it deprecated since 2020-10-10.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -84,9 +85,9 @@
       "name": "Sonatype Nexus",
       "type": "servizio o API",
       "declared_in": [
-        "pom.xml:7",
         ".github/workflows/settings.xml:4",
-        "RELEASING.md:12"
+        "RELEASING.md:12",
+        "README.md:969"
       ],
       "used_by": [
         ".github/workflows/build.yml:18",
@@ -95,6 +96,7 @@
       ]
     },
     {
+      "registry": "maven-central",
       "name": "Maven Central",
       "type": "servizio o API",
       "declared_in": [
@@ -121,13 +123,13 @@
       "registry": "github",
       "type": "servizio o API",
       "declared_in": [
-        "pom.xml:18",
-        "pom.xml:30",
-        "pom.xml:37"
+        "pom.xml:31",
+        "pom.xml:32"
       ],
       "used_by": [
+        ".github/workflows/build.yml:9",
         ".github/workflows/build.yml:3",
-        ".github/workflows/build.yml:19"
+        "RELEASING.md:42"
       ]
     }
   ],
@@ -557,6 +559,16 @@
         "pom.xml:151"
       ],
       "reads": []
+    },
+    {
+      "key": "checkstyle.cache.file",
+      "kind": "Checkstyle property with no value in the repository: the Maven Checkstyle plugin has to supply it",
+      "declared_in": [
+        "checkstyle.xml:31"
+      ],
+      "reads": [
+        "checkstyle.xml:31"
+      ]
     }
   ],
   "gaps": [
@@ -570,15 +582,11 @@
     },
     {
       "class": "build_toolchain_constraint",
-      "what": "pom.xml:94-116 binds maven-compiler-plugin 3.12.1 to javac-with-errorprone using error_prone_core 2.3.1 targeting java.version=1.8 (pom.xml:23); Error Prone 2.3.1 requires a Java 8 JDK (matching CI's Zulu JDK 8 at .github/workflows/build.yml:13-14) and fails on newer JDKs."
+      "what": "Which JDKs newer than 8 can build the project: pom.xml:94-116 compiles with javac-with-errorprone, error_prone_core 2.3.1 and java.version=1.8 (pom.xml:23), and the only JDK the repository declares for a build is Zulu 8 (.github/workflows/build.yml:13-14). No file states an upper limit; only a build on another JDK can tell."
     },
     {
       "class": "unversioned_ci_plugins",
       "what": "CI (.github/workflows/build.yml:16) and RELEASING.md:42 invoke source:jar, javadoc:jar, and release goals whose plugin versions are not pinned in pom.xml."
-    },
-    {
-      "class": "default_package_test",
-      "what": "src/test/java/ClassNameNoPackageTest.java intentionally lives in the unnamed default Java package to test ClassName.get() on packageless classes."
     },
     {
       "class": "grouped_test_entries",
