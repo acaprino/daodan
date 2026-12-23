@@ -1257,12 +1257,17 @@
   {
    "name": "Yaak license server",
    "kind": "licensing",
-   "evidence": "crates-tauri/yaak-license/src/license.rs#L140"
+   "evidence": "crates-tauri/yaak-license/src/license.rs#L255"
   },
   {
    "name": "Yaak API",
    "kind": "api",
-   "evidence": "crates-cli/yaak-cli/src/commands/auth.rs#L101"
+   "evidence": "crates-cli/yaak-cli/src/commands/auth.rs#L42"
+  },
+  {
+   "name": "Yaak website",
+   "kind": "api",
+   "evidence": "crates-cli/yaak-cli/src/commands/auth.rs#L34"
   },
   {
    "name": "1Password",
@@ -1272,7 +1277,27 @@
   {
    "name": "Git remote",
    "kind": "git",
-   "evidence": "crates/yaak-git/Cargo.toml#L9"
+   "evidence": "crates/yaak-git/src/push.rs#L36"
+  },
+  {
+   "name": "Yaak notification feed",
+   "kind": "api",
+   "evidence": "crates-tauri/yaak-app-client/src/notifications.rs#L109"
+  },
+  {
+   "name": "Yaak update server",
+   "kind": "updates",
+   "evidence": "crates-tauri/yaak-app-client/tauri.release.conf.json#L19"
+  },
+  {
+   "name": "OS keyring",
+   "kind": "secrets",
+   "evidence": "crates/yaak-crypto/src/master_key.rs#L151"
+  },
+  {
+   "name": "OAuth 2 provider",
+   "kind": "authentication",
+   "evidence": "plugins/auth-oauth2/src/fetchAccessToken.ts#L74"
   }
  ],
  "needs": {
@@ -1393,6 +1418,48 @@
    "evidence": [
     "crates-server/yaak-web/src/lib.rs",
     "packages/platform/src/web/server.ts"
+   ]
+  },
+  {
+   "kind": "ipc-command",
+   "key": "plugin:yaak-license|check",
+   "provided_by": [
+    "yaak-license"
+   ],
+   "used_by": [
+    "@yaakapp-internal/license"
+   ],
+   "evidence": [
+    "crates-tauri/yaak-license/src/commands.rs",
+    "crates-tauri/yaak-license/index.ts"
+   ]
+  },
+  {
+   "kind": "ipc-command",
+   "key": "plugin:yaak-license|deactivate",
+   "provided_by": [
+    "yaak-license"
+   ],
+   "used_by": [
+    "@yaakapp-internal/license"
+   ],
+   "evidence": [
+    "crates-tauri/yaak-license/src/commands.rs",
+    "crates-tauri/yaak-license/index.ts"
+   ]
+  },
+  {
+   "kind": "ipc-command",
+   "key": "plugin:yaak-mac-window|set_theme",
+   "provided_by": [
+    "yaak-mac-window"
+   ],
+   "used_by": [
+    "@yaakapp-internal/mac-window"
+   ],
+   "evidence": [
+    "crates-tauri/yaak-mac-window/src/commands.rs",
+    "crates-tauri/yaak-mac-window/index.ts"
    ]
   }
  ],
