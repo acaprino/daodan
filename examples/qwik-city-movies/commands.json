@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "qwik-city-movies",
   "commit": "c7f122ff9f1aba07f33c8d00ab36201123bd74b9",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -14,8 +14,8 @@
       ],
       "source": "convention",
       "grade": "dichiarato",
-      "declared_in": "package.json:2",
-      "has": "\"name\": \"qwik-city-movies\"",
+      "declared_in": "pnpm-lock.yaml:1",
+      "has": "lockfileVersion: '6.0'",
       "needs": {
         "files": [
           {
@@ -35,7 +35,7 @@
         ]
       },
       "what": "Installs the Node.js dependencies locked in pnpm-lock.yaml.",
-      "note": "No script or CI workflow writes the install command; pnpm is indicated by pnpm-lock.yaml (lockfileVersion 6.0), though README.md mentions yarn and npm for running scripts.",
+      "note": "No script or CI workflow writes the install command; pnpm is indicated by pnpm-lock.yaml (lockfileVersion 6.0), and no file declares a pnpm version. README.md runs the scripts with yarn and npm.",
       "in_daodan": "not measured"
     },
     {
@@ -51,6 +51,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:16",
       "has": "\"dev\": \"vite --mode ssr\"",
+      "also_in": [
+        "README.md:59"
+      ],
       "configured_in": "vite.config.ts:6",
       "port": null,
       "surface": "web",
@@ -143,6 +146,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:21",
       "has": "\"preview\": \"qwik build preview && vite preview --open\"",
+      "also_in": [
+        "README.md:69"
+      ],
       "configured_in": "vite.config.ts:9",
       "port": null,
       "surface": "web",
@@ -189,9 +195,22 @@
       "grade": "dichiarato",
       "declared_in": "package.json:22",
       "has": "\"serve\": \"wrangler pages dev ./dist --compatibility-flags=nodejs_als\"",
+      "also_in": [
+        "README.md:85"
+      ],
       "port": 8787,
       "port_in": "README.md:88",
       "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "package.json:10"
+        }
+      ],
       "needs": {
         "services": [
           {
@@ -215,10 +234,15 @@
           {
             "name": "node",
             "at": "package.json:5"
+          },
+          {
+            "name": "wrangler",
+            "at": "package.json:56"
           }
         ]
       },
-      "what": "Serves the production Cloudflare Pages ./dist build locally with Wrangler Pages dev on port 8787.",
+      "what": "Serves the production Cloudflare Pages ./dist build locally with Wrangler Pages dev, with the nodejs_als compatibility flag.",
+      "note": "The port is the one README.md:88 says to visit; the script passes no --port, so the real one is the default of the installed Wrangler.",
       "in_daodan": "not measured"
     },
     {
@@ -233,6 +257,10 @@
       "grade": "dichiarato",
       "declared_in": "package.json:10",
       "has": "\"build\": \"qwik build\"",
+      "also_in": [
+        "README.md:77",
+        "README.md:96"
+      ],
       "needs": {
         "commands": [
           {
@@ -248,6 +276,7 @@
         ]
       },
       "what": "Runs the full production build: client bundle, Cloudflare Pages server bundle, and TypeScript type check.",
+      "note": "README.md:74 says that it runs the client build, the server build and the type check; the repository does not show whether the Qwik CLI also runs lint.",
       "in_daodan": "not measured"
     },
     {
@@ -413,23 +442,91 @@
         ]
       },
       "what": "Starts the Vite SSR development server paused under Node.js inspector for debugging.",
+      "note": "No inspector address is given, so the debugger attaches to the default one of Node.js.",
       "in_daodan": "not measured"
     },
     {
-      "unit": "qwik-city-movies",
       "kind": "deploys",
+      "unit": "qwik-city-movies",
+      "interface": "Web app",
       "root": ".",
       "argv": [
         "pnpm",
         "run",
         "deploy"
       ],
-      "declared_in": "package.json:15",
-      "has": "wrangler pages deploy ./dist",
       "source": "project",
       "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "what": "Publish dist to Cloudflare Pages via Wrangler."
+      "declared_in": "package.json:15",
+      "has": "\"deploy\": \"wrangler pages deploy ./dist\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "package.json:10"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Cloudflare Pages",
+            "at": "package.json:15"
+          }
+        ],
+        "commands": [
+          {
+            "name": "qwik build",
+            "at": "package.json:10"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:5"
+          },
+          {
+            "name": "wrangler",
+            "at": "package.json:56"
+          }
+        ]
+      },
+      "what": "Publishes the built ./dist to Cloudflare Pages with the Wrangler CLI.",
+      "note": "The command names no Pages project and no file holds its name, account or credentials; the script does not build first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "qwik-city-movies",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "cloudflare-pages",
+        "type": "git-integration",
+        "command": "npm run build"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:92",
+      "has": "deployable through their [Git provider integrations]",
+      "from_docs": true,
+      "also_in": [
+        "README.md:96"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Cloudflare Pages",
+            "at": "README.md:92"
+          }
+        ]
+      },
+      "what": "Publishes the site through the Git integration of Cloudflare Pages, which runs npm run build and serves the folder dist.",
+      "note": "The build command and the output folder are written in the Pages dashboard; the README says what to put there, and no file proves that a project is connected.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -447,7 +544,7 @@
       "required": true,
       "default_in": null,
       "set_in": [],
-      "what": "TMDB v3 API key passed as the api_key query parameter on server-side requests to api.themoviedb.org/3."
+      "what": "TMDB v3 API key passed as the api_key query parameter on server-side requests to api.themoviedb.org/3. When TMDB answers with an error, fetchTMDB writes the whole request address, key included, to the server console (src/services/tmdb.ts:45)."
     }
   ],
   "logins": [],
@@ -459,12 +556,6 @@
       "why": "package.json declares no test runner dependency or test script, and no test files exist in the repository."
     },
     {
-      "class": "no_ui_tests",
-      "unit": "qwik-city-movies",
-      "what": "The Web app interface has no automated UI or browser tests.",
-      "why": "No Playwright, Cypress, or Vitest browser test suite is present in the repository."
-    },
-    {
       "class": "no_login",
       "unit": "qwik-city-movies",
       "what": "The application has no user sign-in or authentication.",
@@ -474,25 +565,25 @@
       "class": "external_account_required",
       "unit": "qwik-city-movies",
       "what": "Running catalog pages or search locally requires a TMDb API key.",
-      "why": "src/services/tmdb.ts:17 reads VITE_TMDB_API_KEY and passes it to api.themoviedb.org/3; without a valid key, TMDB rejects requests and loaders redirect to /404/."
+      "why": "src/services/tmdb.ts:17 reads VITE_TMDB_API_KEY and passes it to api.themoviedb.org/3; on an error answer fetchTMDB throws (line 46). The home, category, movie, TV show and person loaders then redirect to /404/, while /movie/, /tv/, /search/ and the genre pages do not catch the error."
     },
     {
       "class": "port_not_declared",
       "unit": "qwik-city-movies",
-      "what": "Listen ports of dev, start, preview, and dev.debug are not declared in any file.",
-      "why": "Only wrangler pages dev (serve) names a port (8787 at README.md:88); Vite's default dev and preview ports are not configured in vite.config.ts or package.json."
+      "what": "Listen ports of dev, start, preview, dev.debug and serve, and the inspector port of dev.debug, are not declared in any configuration or script.",
+      "why": "Searched package.json, vite.config.ts and adapters/: no --port, server.port or preview.port. Only README.md:88 names a port, 8787 for serve, and the script does not pass it, so the defaults of the installed Vite, Wrangler and Node.js decide."
     },
     {
       "class": "other_kind",
       "unit": "qwik-city-movies",
       "what": "fmt (prettier --write ., package.json:18), fmt.check (prettier --check ., package.json:19), lint (eslint \"src/**/*.ts*\", package.json:20), and qwik (qwik, package.json:24).",
-      "why": "Formatting, linting and a generic framework CLI wrapper."
+      "why": "Formatting, linting and a generic framework CLI wrapper, which README.md:51 uses as qwik add to write new integrations into the project."
     },
     {
       "class": "outside_repository",
       "unit": "qwik-city-movies",
-      "what": "Cloudflare Pages project configuration and production VITE_TMDB_API_KEY binding.",
-      "why": "No wrangler.toml or CI deployment workflow is committed; Cloudflare Pages settings live in the Cloudflare dashboard as described in README.md:92-96."
+      "what": "Cloudflare Pages project name, account, compatibility flags, deploy credentials and production VITE_TMDB_API_KEY binding.",
+      "why": "No wrangler.toml or CI workflow is committed. wrangler pages deploy names no project (package.json:15), nodejs_als is passed only to the local server (package.json:22), and README.md:92-96 leaves the settings to the Cloudflare dashboard."
     },
     {
       "class": "not_established",

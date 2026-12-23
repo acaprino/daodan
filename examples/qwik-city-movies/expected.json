@@ -365,12 +365,12 @@
     {
       "name": "Vite",
       "unit": "qwik-city-movies",
-      "evidence": "vite.config.ts#L3"
+      "evidence": "vite.config.ts#L6"
     },
     {
       "name": "Tailwind CSS",
       "unit": "qwik-city-movies",
-      "evidence": "tailwind.config.js#L1"
+      "evidence": "tailwind.config.js#L2"
     }
   ],
   "services": [
@@ -382,12 +382,17 @@
     {
       "name": "Cloudflare Pages",
       "kind": "hosting",
-      "evidence": "adapters/cloudflare-pages/vite.config.ts#L1"
+      "evidence": "adapters/cloudflare-pages/vite.config.ts#L13"
     },
     {
-      "name": "Vercel",
+      "name": "Vercel Movies Proxy",
       "kind": "proxy",
       "evidence": "src/routes/movie/[movieId]/videos/index.tsx#L21"
+    },
+    {
+      "name": "Google Fonts",
+      "kind": "cdn",
+      "evidence": "src/components/RouterHead/RouterHead.tsx#L16"
     }
   ],
   "needs": {

@@ -3,7 +3,7 @@
   "root": "qwik-city-movies",
   "scope": "sistema",
   "commit": "c7f122ff9f1aba07f33c8d00ab36201123bd74b9",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Qwik City Movies",
@@ -188,6 +188,7 @@
       "type": "servizio o API",
       "inside": "Web app",
       "members": ["src/services"],
+      "on": ["Cloudflare Pages"],
       "what": "Server-side TMDB v3 REST API client (reading VITE_TMDB_API_KEY via event.env.get), TMDB image CDN URL builders, and catalog TypeScript domain types.",
       "proof": [
         {"at": "src/services/tmdb.ts:15", "has": "export const getTMDBContext"},
@@ -285,10 +286,10 @@
       "family": "provider",
       "role": "edge SSR hosting, CDN caching, and static asset serving",
       "mode": "Qwik City Cloudflare Pages Vite adapter deployed with Wrangler CLI and _headers/_redirects files",
-      "evidence": ["adapters/cloudflare-pages/vite.config.ts:1", "src/entry.cloudflare-pages.tsx:11", "public/_headers:1", "package.json:15"],
+      "evidence": ["adapters/cloudflare-pages/vite.config.ts:13", "src/entry.cloudflare-pages.tsx:22", "public/_headers:6", "package.json:15"],
       "what": "Edge platform running the compiled Qwik City fetch worker, caching HTML via Cloudflare-CDN-Cache-Control, and serving public static assets.",
       "proof": [
-        {"at": "adapters/cloudflare-pages/vite.config.ts:1", "has": "cloudflarePagesAdapter"},
+        {"at": "adapters/cloudflare-pages/vite.config.ts:13", "has": "cloudflarePagesAdapter()"},
         {"at": "src/routes/layout.tsx:21", "has": "Cloudflare-CDN-Cache-Control"}
       ]
     },
@@ -310,6 +311,7 @@
       "name": "Google Fonts",
       "type": "servizio o API",
       "position": "external",
+      "registry": "googlefonts",
       "family": "provider",
       "role": "preconnected web font origin (no stylesheet requested)",
       "mode": "HTML link rel=preconnect hints in document head",
@@ -328,14 +330,14 @@
       "types": ["funzionale"],
       "nodes": ["Visitor", "App shell", "Home", "TMDB client", "TMDb"],
       "arrows": [
-        {"from": "Visitor", "to": "Home", "data": "request to open the home page", "kind": "attiva", "cite": "src/routes/index.tsx:17", "has": "useContentLoader"},
+        {"from": "Visitor", "to": "App shell", "data": "click on Home navigation icon", "kind": "attiva", "cite": "src/modules/Navbar/Navbar.tsx:15", "has": "aria-label=\"Home\""},
         {"from": "App shell", "to": "Home", "data": "navigation from Home icon in Navbar", "kind": "chiama", "cite": "src/modules/Navbar/Navbar.tsx:14", "has": "href={paths.index}"},
         {"from": "Home", "to": "TMDB client", "data": "parallel requests for weekly trending movies and TV shows", "kind": "chiama", "cite": "src/routes/index.tsx:22", "has": "getTrendingMovie"},
         {"from": "TMDB client", "to": "TMDb", "data": "GET trending/movie/week and trending/tv/week with VITE_TMDB_API_KEY", "kind": "chiama", "cite": "src/services/tmdb.ts:41", "has": "await fetch(url)"},
         {"from": "TMDb", "to": "TMDB client", "data": "trending movie and TV show collections", "kind": "trasferisce", "cite": "src/services/tmdb.ts:49", "has": "response.json()"},
         {"from": "TMDB client", "to": "Home", "data": "trending collections and one randomly chosen hero title", "kind": "trasferisce", "cite": "src/routes/index.tsx:30", "has": "return { movies, random, tv }"},
         {"from": "Home", "to": "App shell", "data": "hero item and trending collections for hero, carousels, and footer", "kind": "chiama", "cite": "src/routes/index.tsx:51", "has": "<MediaCarousel"},
-        {"from": "App shell", "to": "TMDb", "data": "browser image requests for hero backdrops and card posters", "kind": "usa", "cite": "src/services/images.ts:3", "has": "https://image.tmdb.org/t/p"},
+        {"from": "App shell", "to": "TMDb", "data": "browser image requests for hero backdrops and card posters", "kind": "usa", "cite": "src/modules/MediaGrid/MediaGrid.tsx:28", "has": "getPoster(props.media, \"92\")"},
         {"from": "Home", "to": "Visitor", "data": "rendered home page with featured hero and trending carousels", "kind": "trasferisce", "cite": "src/routes/index.tsx:40", "has": "overflow-y-scroll"}
       ],
       "entries": [
@@ -358,6 +360,7 @@
         {"from": "TMDB client", "to": "TMDb", "data": "GET movie/popular, movie/top_rated, and movie/now_playing", "kind": "chiama", "cite": "src/services/tmdb.ts:104", "has": "path: `movie/${query}`"},
         {"from": "TMDb", "to": "TMDB client", "data": "popular, top-rated, and now-playing movie lists", "kind": "trasferisce", "cite": "src/services/tmdb.ts:49", "has": "response.json()"},
         {"from": "TMDB client", "to": "Movies", "data": "movie collections and random featured movie", "kind": "trasferisce", "cite": "src/routes/movie/(all)/index.tsx:23", "has": "return { nowPlaying, popular, random, topRated }"},
+        {"from": "App shell", "to": "TMDb", "data": "browser image requests for card posters", "kind": "usa", "cite": "src/modules/MediaGrid/MediaGrid.tsx:28", "has": "getPoster(props.media, \"92\")"},
         {"from": "Movies", "to": "Visitor", "data": "rendered movies hub with hero and three carousels", "kind": "trasferisce", "cite": "src/routes/movie/(all)/index.tsx:33", "has": "<MovieHero"}
       ],
       "entries": [
@@ -383,6 +386,7 @@
         {"from": "Visitor", "to": "App shell", "data": "scroll near bottom of the media grid", "kind": "attiva", "cite": "src/modules/MediaGrid/MediaGrid.tsx:113", "has": "document:onScroll$"},
         {"from": "App shell", "to": "Movie category", "data": "onMore$ callback invoking server$ getMore RPC for next page", "kind": "chiama", "cite": "src/routes/movie/categories/[name]/index.tsx:81", "has": "await getMore(currentPage.value + 1)"},
         {"from": "Movie category", "to": "TMDB client", "data": "paginated category fetch from server$ getMore", "kind": "chiama", "cite": "src/routes/movie/categories/[name]/index.tsx:51", "has": "getMovies({ context, ...parseResult })"},
+        {"from": "App shell", "to": "TMDb", "data": "browser image requests for card posters", "kind": "usa", "cite": "src/modules/MediaGrid/MediaGrid.tsx:28", "has": "getPoster(props.media, \"92\")"},
         {"from": "Movie category", "to": "Visitor", "data": "movie category grid appended with newly loaded movie cards", "kind": "trasferisce", "cite": "src/routes/movie/categories/[name]/index.tsx:83", "has": "collection.value = [...collection.value, ...newMedia]"}
       ],
       "entries": [
@@ -420,30 +424,51 @@
       ]
     },
     {
-      "name": "TV shows catalog and category browsing",
+      "name": "TV shows catalog browsing",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": ["Visitor", "App shell", "TV shows", "TV show category", "TMDB client", "TMDb"],
+      "nodes": ["Visitor", "App shell", "TV shows", "TMDB client", "TMDb"],
       "arrows": [
         {"from": "Visitor", "to": "App shell", "data": "click on TV navigation icon", "kind": "attiva", "cite": "src/modules/Navbar/Navbar.tsx:25", "has": "aria-label=\"TV\""},
         {"from": "App shell", "to": "TV shows", "data": "navigation to /tv/", "kind": "chiama", "cite": "src/modules/Navbar/Navbar.tsx:24", "has": "href={paths.tv}"},
         {"from": "TV shows", "to": "TMDB client", "data": "parallel requests for popular, top-rated, on-the-air, and airing-today TV shows", "kind": "chiama", "cite": "src/routes/tv/(all)/index.tsx:14", "has": "getTvShows({ context, page: 1, query: \"popular\" })"},
-        {"from": "TMDB client", "to": "TMDb", "data": "GET tv/{query} and trending/tv/week", "kind": "chiama", "cite": "src/services/tmdb.ts:140", "has": "path: `tv/${query}`"},
+        {"from": "TMDB client", "to": "TMDb", "data": "GET tv/popular, tv/top_rated, tv/on_the_air, and tv/airing_today", "kind": "chiama", "cite": "src/services/tmdb.ts:140", "has": "path: `tv/${query}`"},
         {"from": "TMDb", "to": "TMDB client", "data": "TV show category collections", "kind": "trasferisce", "cite": "src/services/tmdb.ts:49", "has": "response.json()"},
         {"from": "TMDB client", "to": "TV shows", "data": "TV category collections and random featured TV show", "kind": "trasferisce", "cite": "src/routes/tv/(all)/index.tsx:24", "has": "return { airingToday, onTheAir, popular, random, topRated }"},
-        {"from": "TV shows", "to": "TV show category", "data": "Explore All link to /tv/categories/[name]/", "kind": "chiama", "cite": "src/routes/tv/(all)/index.tsx:38", "has": "paths.tvCategory(\"popular\")"},
-        {"from": "TV show category", "to": "TMDB client", "data": "initial load and server$ getMore paginated fetch", "kind": "chiama", "cite": "src/routes/tv/categories/[name]/index.tsx:51", "has": "getTvShows({ context, ...parseResult })"},
-        {"from": "TMDB client", "to": "TV show category", "data": "paginated TV show list and total_pages", "kind": "trasferisce", "cite": "src/routes/tv/categories/[name]/index.tsx:32", "has": "return movies;"},
-        {"from": "TV shows", "to": "Visitor", "data": "featured TV hero and four category carousels", "kind": "trasferisce", "cite": "src/routes/tv/(all)/index.tsx:33", "has": "<TvHero"},
-        {"from": "TV show category", "to": "Visitor", "data": "infinite-scrolling TV category grid", "kind": "trasferisce", "cite": "src/routes/tv/categories/[name]/index.tsx:75", "has": "<MediaGrid"}
+        {"from": "App shell", "to": "TMDb", "data": "browser image requests for card posters", "kind": "usa", "cite": "src/modules/MediaGrid/MediaGrid.tsx:28", "has": "getPoster(props.media, \"92\")"},
+        {"from": "TV shows", "to": "Visitor", "data": "featured TV hero and four category carousels", "kind": "trasferisce", "cite": "src/routes/tv/(all)/index.tsx:33", "has": "<TvHero"}
       ],
       "entries": [
         {"node": "App shell", "kind": "controllo dell'interfaccia", "what": "TV link in Navbar"},
-        {"node": "TV shows", "kind": "rotta", "what": "GET /tv/"},
-        {"node": "TV show category", "kind": "rotta", "what": "GET /tv/categories/[name]/"}
+        {"node": "TV shows", "kind": "rotta", "what": "GET /tv/"}
       ],
       "effects": [
-        {"node": "TV shows", "kind": "shown value", "what": "TV shows hub with hero and four carousels"},
+        {"node": "TV shows", "kind": "shown value", "what": "TV shows hub with hero and four carousels"}
+      ]
+    },
+    {
+      "name": "TV show category browsing and infinite scroll",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "App shell", "TV show category", "TMDB client", "TMDb"],
+      "arrows": [
+        {"from": "Visitor", "to": "App shell", "data": "click on Explore All on a TV carousel", "kind": "attiva", "cite": "src/modules/MediaGrid/MediaGrid.tsx:56", "has": "Explore All"},
+        {"from": "App shell", "to": "TV show category", "data": "navigation to /tv/categories/[name]/", "kind": "chiama", "cite": "src/modules/MediaGrid/MediaGrid.tsx:54", "has": "href={props.viewAllHref}"},
+        {"from": "TV show category", "to": "TMDB client", "data": "initial page-1 request for trending or named TV category", "kind": "chiama", "cite": "src/routes/tv/categories/[name]/index.tsx:31", "has": "getTvShows({ context, page: 1, query: name })"},
+        {"from": "TMDB client", "to": "TMDb", "data": "GET trending/tv/week or tv/{name} with page parameter", "kind": "chiama", "cite": "src/services/tmdb.ts:138", "has": "fetchTMDB<Collection<TvBase>>"},
+        {"from": "TMDb", "to": "TMDB client", "data": "paginated TV category collection", "kind": "trasferisce", "cite": "src/services/tmdb.ts:49", "has": "response.json()"},
+        {"from": "TMDB client", "to": "TV show category", "data": "page of category TV shows and total_pages", "kind": "trasferisce", "cite": "src/routes/tv/categories/[name]/index.tsx:32", "has": "return movies;"},
+        {"from": "Visitor", "to": "App shell", "data": "scroll near bottom of the media grid", "kind": "attiva", "cite": "src/modules/MediaGrid/MediaGrid.tsx:113", "has": "document:onScroll$"},
+        {"from": "App shell", "to": "TV show category", "data": "onMore$ callback invoking server$ getMore RPC for next page", "kind": "chiama", "cite": "src/routes/tv/categories/[name]/index.tsx:81", "has": "await getMore(currentPage.value + 1)"},
+        {"from": "TV show category", "to": "TMDB client", "data": "paginated category fetch from server$ getMore", "kind": "chiama", "cite": "src/routes/tv/categories/[name]/index.tsx:51", "has": "getTvShows({ context, ...parseResult })"},
+        {"from": "App shell", "to": "TMDb", "data": "browser image requests for card posters", "kind": "usa", "cite": "src/modules/MediaGrid/MediaGrid.tsx:28", "has": "getPoster(props.media, \"92\")"},
+        {"from": "TV show category", "to": "Visitor", "data": "TV category grid appended with newly loaded cards", "kind": "trasferisce", "cite": "src/routes/tv/categories/[name]/index.tsx:83", "has": "collection.value = [...collection.value, ...newMedia]"}
+      ],
+      "entries": [
+        {"node": "TV show category", "kind": "rotta", "what": "GET /tv/categories/[name]/"},
+        {"node": "App shell", "kind": "controllo dell'interfaccia", "what": "Explore All link and document scroll in MediaGrid"}
+      ],
+      "effects": [
         {"node": "TV show category", "kind": "shown value", "what": "infinite-scrolling TV category grid, or 302 redirect to /404/ on error"}
       ]
     },
@@ -459,6 +484,7 @@
         {"from": "TMDB client", "to": "TMDb", "data": "GET tv/{id} with credits and external_ids", "kind": "chiama", "cite": "src/services/tmdb.ts:124", "has": "append_to_response: \"credits,external_ids\""},
         {"from": "TMDb", "to": "TMDB client", "data": "TV show details record", "kind": "trasferisce", "cite": "src/services/tmdb.ts:49", "has": "response.json()"},
         {"from": "TMDB client", "to": "TV show details", "data": "TV show details, credits, and external IDs", "kind": "trasferisce", "cite": "src/routes/tv/[tvId]/index.tsx:26", "has": "return tvShow;"},
+        {"from": "App shell", "to": "TMDb", "data": "browser image requests for the backdrop of the show", "kind": "usa", "cite": "src/modules/TvHero/TvHero.tsx:21", "has": "getBackdrop(props.media, \"w300\")"},
         {"from": "TV show details", "to": "Visitor", "data": "TV hero, metadata card, external links, and cast carousel", "kind": "trasferisce", "cite": "src/routes/tv/[tvId]/index.tsx:38", "has": "<MovieInfoCard"}
       ],
       "entries": [
@@ -475,14 +501,21 @@
       "nodes": ["Visitor", "App shell", "Movie genre", "TV show genre", "TMDB client", "TMDb"],
       "arrows": [
         {"from": "Visitor", "to": "App shell", "data": "click on a genre link in MovieInfoCard", "kind": "attiva", "cite": "src/modules/MovieInfoCard/MovieInfoCard.tsx:99", "has": "paths.genre(props.media.media_type, genre.id)"},
-        {"from": "App shell", "to": "Movie genre", "data": "navigation to /genre/[genreId]/movie/", "kind": "chiama", "cite": "src/utils/paths.ts:5", "has": "`/genre/${id}/${mediaType}/`"},
-        {"from": "App shell", "to": "TV show genre", "data": "navigation to /genre/[genreId]/tv/", "kind": "chiama", "cite": "src/utils/paths.ts:5", "has": "`/genre/${id}/${mediaType}/`"},
-        {"from": "Movie genre", "to": "TMDB client", "data": "initial load and server$ getMore genre discovery for movies", "kind": "chiama", "cite": "src/routes/genre/[genreId]/movie/index.tsx:19", "has": "getMediaByGenre({"},
-        {"from": "TV show genre", "to": "TMDB client", "data": "initial load and server$ getMore genre discovery for TV shows", "kind": "chiama", "cite": "src/routes/genre/[genreId]/tv/index.tsx:19", "has": "getMediaByGenre({"},
-        {"from": "TMDB client", "to": "TMDb", "data": "GET discover/{media} with with_genres and follow-up GET {media}/{firstId} to resolve genre name", "kind": "chiama", "cite": "src/services/tmdb.ts:206", "has": "path: `discover/${media}`"},
-        {"from": "TMDb", "to": "TMDB client", "data": "discovered genre titles and first item genre metadata", "kind": "trasferisce", "cite": "src/services/tmdb.ts:224", "has": "return { ...result, genre: found, results }"},
-        {"from": "TMDB client", "to": "Movie genre", "data": "discovered movie collection and resolved genre label", "kind": "trasferisce", "cite": "src/routes/genre/[genreId]/movie/index.tsx:48", "has": "const movies = useGenreMovies()"},
-        {"from": "TMDB client", "to": "TV show genre", "data": "discovered TV show collection and resolved genre label", "kind": "trasferisce", "cite": "src/routes/genre/[genreId]/tv/index.tsx:48", "has": "const tvShows = useGenreTvShowsLoader()"},
+        {"from": "App shell", "to": "Movie genre", "data": "navigation to /genre/[genreId]/movie/", "kind": "chiama", "cite": "src/modules/MovieInfoCard/MovieInfoCard.tsx:99", "has": "paths.genre(props.media.media_type, genre.id)"},
+        {"from": "App shell", "to": "TV show genre", "data": "navigation to /genre/[genreId]/tv/", "kind": "chiama", "cite": "src/modules/MovieInfoCard/MovieInfoCard.tsx:99", "has": "paths.genre(props.media.media_type, genre.id)"},
+        {"from": "Movie genre", "to": "TMDB client", "data": "genre id and page 1 for the first load of movies", "kind": "chiama", "cite": "src/routes/genre/[genreId]/movie/index.tsx:19", "has": "getMediaByGenre({"},
+        {"from": "TV show genre", "to": "TMDB client", "data": "genre id and page 1 for the first load of TV shows", "kind": "chiama", "cite": "src/routes/genre/[genreId]/tv/index.tsx:19", "has": "getMediaByGenre({"},
+        {"from": "TMDB client", "to": "TMDb", "data": "GET discover/{media} with with_genres and page", "kind": "chiama", "cite": "src/services/tmdb.ts:206", "has": "path: `discover/${media}`"},
+        {"from": "TMDB client", "to": "TMDb", "data": "GET {media}/{firstId} of the first title found, to read the name of the genre", "kind": "chiama", "cite": "src/services/tmdb.ts:219", "has": "path: `${media}/${firstId}`"},
+        {"from": "TMDb", "to": "TMDB client", "data": "discovered genre titles and first item genre metadata", "kind": "trasferisce", "cite": "src/services/tmdb.ts:49", "has": "response.json()"},
+        {"from": "TMDB client", "to": "Movie genre", "data": "discovered movie collection and resolved genre label", "kind": "trasferisce", "cite": "src/services/tmdb.ts:224", "has": "return { ...result, genre: found, results }"},
+        {"from": "TMDB client", "to": "TV show genre", "data": "discovered TV show collection and resolved genre label", "kind": "trasferisce", "cite": "src/services/tmdb.ts:224", "has": "return { ...result, genre: found, results }"},
+        {"from": "Visitor", "to": "App shell", "data": "scroll near bottom of the media grid", "kind": "attiva", "cite": "src/modules/MediaGrid/MediaGrid.tsx:113", "has": "document:onScroll$"},
+        {"from": "App shell", "to": "Movie genre", "data": "onMore$ callback invoking server$ getMore for the next page of movies", "kind": "chiama", "cite": "src/routes/genre/[genreId]/movie/index.tsx:67", "has": "await getMore(currentPage.value + 1)"},
+        {"from": "Movie genre", "to": "TMDB client", "data": "genre id and next page of movies from server$ getMore", "kind": "chiama", "cite": "src/routes/genre/[genreId]/movie/index.tsx:37", "has": "getMediaByGenre({"},
+        {"from": "App shell", "to": "TV show genre", "data": "onMore$ callback invoking server$ getMore for the next page of TV shows", "kind": "chiama", "cite": "src/routes/genre/[genreId]/tv/index.tsx:67", "has": "await getMore(currentPage.value + 1)"},
+        {"from": "TV show genre", "to": "TMDB client", "data": "genre id and next page of TV shows from server$ getMore", "kind": "chiama", "cite": "src/routes/genre/[genreId]/tv/index.tsx:37", "has": "getMediaByGenre({"},
+        {"from": "App shell", "to": "TMDb", "data": "browser image requests for card posters", "kind": "usa", "cite": "src/modules/MediaGrid/MediaGrid.tsx:28", "has": "getPoster(props.media, \"92\")"},
         {"from": "Movie genre", "to": "Visitor", "data": "infinite-scrolling movie genre grid", "kind": "trasferisce", "cite": "src/routes/genre/[genreId]/movie/index.tsx:61", "has": "<MediaGrid"},
         {"from": "TV show genre", "to": "Visitor", "data": "infinite-scrolling TV show genre grid", "kind": "trasferisce", "cite": "src/routes/genre/[genreId]/tv/index.tsx:61", "has": "<MediaGrid"}
       ],
@@ -508,6 +541,7 @@
         {"from": "TMDB client", "to": "TMDb", "data": "GET person/{id} with combined_credits and external_ids", "kind": "chiama", "cite": "src/services/tmdb.ts:160", "has": "append_to_response: \"combined_credits,external_ids\""},
         {"from": "TMDb", "to": "TMDB client", "data": "person biography, external IDs, and combined credits", "kind": "trasferisce", "cite": "src/services/tmdb.ts:49", "has": "response.json()"},
         {"from": "TMDB client", "to": "Person details", "data": "person biography, external IDs, and cast/crew credits", "kind": "trasferisce", "cite": "src/routes/person/[personId]/index.tsx:22", "has": "return person;"},
+        {"from": "App shell", "to": "TMDb", "data": "browser image requests for the portrait of the person", "kind": "usa", "cite": "src/modules/PersonHero/PersonHero.tsx:32", "has": "getProfile(props.person, \"w45\")"},
         {"from": "Person details", "to": "Visitor", "data": "person hero and combined filmography grid", "kind": "trasferisce", "cite": "src/routes/person/[personId]/index.tsx:33", "has": "<PersonHero"}
       ],
       "entries": [
@@ -527,11 +561,14 @@
         {"from": "Visitor", "to": "App shell", "data": "click on Search navigation icon", "kind": "attiva", "cite": "src/modules/Navbar/Navbar.tsx:30", "has": "aria-label=\"Search\""},
         {"from": "App shell", "to": "Search", "data": "navigation to /search/", "kind": "chiama", "cite": "src/modules/Navbar/Navbar.tsx:29", "has": "href={paths.search}"},
         {"from": "Visitor", "to": "Search", "data": "submission of query string in search form", "kind": "attiva", "cite": "src/routes/search/index.tsx:67", "has": "type=\"submit\""},
-        {"from": "Search", "to": "TMDB client", "data": "query string and page number from useSearchLoader or server$ getMore", "kind": "chiama", "cite": "src/routes/search/index.tsx:23", "has": "search({ context, page: 1, query })"},
+        {"from": "Search", "to": "TMDB client", "data": "query string and page 1 from useSearchLoader; with no query nothing is requested", "kind": "chiama", "cite": "src/routes/search/index.tsx:23", "has": "search({ context, page: 1, query })"},
         {"from": "TMDB client", "to": "TMDb", "data": "GET search/multi with query and page", "kind": "chiama", "cite": "src/services/tmdb.ts:176", "has": "path: \"search/multi\""},
         {"from": "TMDb", "to": "TMDB client", "data": "multi-media search results collection", "kind": "trasferisce", "cite": "src/services/tmdb.ts:49", "has": "response.json()"},
         {"from": "TMDB client", "to": "Search", "data": "matching titles and total page count", "kind": "trasferisce", "cite": "src/routes/search/index.tsx:25", "has": "return { query, ...result }"},
+        {"from": "Visitor", "to": "App shell", "data": "scroll near bottom of the media grid", "kind": "attiva", "cite": "src/modules/MediaGrid/MediaGrid.tsx:113", "has": "document:onScroll$"},
         {"from": "App shell", "to": "Search", "data": "scroll-triggered onMore$ calling server$ getMore", "kind": "chiama", "cite": "src/routes/search/index.tsx:79", "has": "await getMore(currentPage.value + 1)"},
+        {"from": "Search", "to": "TMDB client", "data": "query string and next page from server$ getMore", "kind": "chiama", "cite": "src/routes/search/index.tsx:38", "has": "search({ context, ...parseResult })"},
+        {"from": "App shell", "to": "TMDb", "data": "browser image requests for card posters", "kind": "usa", "cite": "src/modules/MediaGrid/MediaGrid.tsx:28", "has": "getPoster(props.media, \"92\")"},
         {"from": "Search", "to": "Visitor", "data": "rendered search results grid or search prompt", "kind": "trasferisce", "cite": "src/routes/search/index.tsx:73", "has": "<MediaGrid"}
       ],
       "entries": [
@@ -544,24 +581,76 @@
       ]
     },
     {
-      "name": "Document head preconnect and service worker prefetching",
+      "name": "Redirect to /404/ on an invalid address or a failed TMDB request",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Movie details", "TMDB client", "TMDb", "Home", "Movie category", "TV show category", "TV show details", "Person details", "Movie genre", "TV show genre"],
+      "arrows": [
+        {"from": "Visitor", "to": "Movie details", "data": "request with the movie id in the address, checked by zod", "kind": "attiva", "cite": "src/routes/movie/[movieId]/layout.tsx:12", "has": ".safeParseAsync(event.params)"},
+        {"from": "Movie details", "to": "Visitor", "data": "302 to /404/ when the id is not a whole number of 0 or more", "kind": "trasferisce", "cite": "src/routes/movie/[movieId]/layout.tsx:15", "has": "throw event.redirect(302, paths.notFound)"},
+        {"from": "Movie details", "to": "TMDB client", "data": "request for the movie inside try/catch", "kind": "chiama", "cite": "src/routes/movie/[movieId]/layout.tsx:21", "has": "getMovie({"},
+        {"from": "TMDB client", "to": "TMDb", "data": "GET with the api_key parameter", "kind": "chiama", "cite": "src/services/tmdb.ts:41", "has": "await fetch(url)"},
+        {"from": "TMDb", "to": "TMDB client", "data": "answer with an error status", "kind": "trasferisce", "cite": "src/services/tmdb.ts:43", "has": "!response.ok"},
+        {"from": "TMDB client", "to": "TMDB client", "data": "request address written to the server console and status text turned into an Error", "kind": "trasforma", "cite": "src/services/tmdb.ts:46", "has": "throw new Error(response.statusText)"},
+        {"from": "TMDB client", "to": "Movie details", "data": "thrown error caught by the loader", "kind": "trasferisce", "cite": "src/routes/movie/[movieId]/layout.tsx:27", "has": "catch {"},
+        {"from": "Movie details", "to": "Visitor", "data": "302 to /404/ when TMDB answers with an error", "kind": "trasferisce", "cite": "src/routes/movie/[movieId]/layout.tsx:28", "has": "throw event.redirect(302, paths.notFound)"},
+        {"from": "Home", "to": "Visitor", "data": "302 to /404/ when TMDB answers with an error", "kind": "trasferisce", "cite": "src/routes/index.tsx:32", "has": "throw event.redirect(302, paths.notFound)"},
+        {"from": "Movie category", "to": "Visitor", "data": "302 to /404/ when TMDB answers with an error, as for an unknown category", "kind": "trasferisce", "cite": "src/routes/movie/categories/[name]/index.tsx:34", "has": "throw event.redirect(302, paths.notFound)"},
+        {"from": "TV show category", "to": "Visitor", "data": "302 to /404/ when TMDB answers with an error, as for an unknown category", "kind": "trasferisce", "cite": "src/routes/tv/categories/[name]/index.tsx:34", "has": "throw event.redirect(302, paths.notFound)"},
+        {"from": "TV show details", "to": "Visitor", "data": "302 to /404/ when TMDB answers with an error; line 16 does the same for an invalid id", "kind": "trasferisce", "cite": "src/routes/tv/[tvId]/index.tsx:28", "has": "throw event.redirect(302, paths.notFound)"},
+        {"from": "Person details", "to": "Visitor", "data": "302 to /404/ when TMDB answers with an error; line 15 does the same for an invalid id", "kind": "trasferisce", "cite": "src/routes/person/[personId]/index.tsx:24", "has": "throw event.redirect(302, paths.notFound)"},
+        {"from": "Movie genre", "to": "Visitor", "data": "302 to /404/ when the genre id is not valid; a TMDB error is not caught", "kind": "trasferisce", "cite": "src/routes/genre/[genreId]/movie/index.tsx:14", "has": "throw event.redirect(302, paths.notFound)"},
+        {"from": "TV show genre", "to": "Visitor", "data": "302 to /404/ when the genre id is not valid; a TMDB error is not caught", "kind": "trasferisce", "cite": "src/routes/genre/[genreId]/tv/index.tsx:14", "has": "throw event.redirect(302, paths.notFound)"}
+      ],
+      "entries": [
+        {"node": "Movie details", "kind": "rotta", "what": "GET /movie/[movieId]/ with an invalid id, or while TMDB answers with an error"},
+        {"node": "Home", "kind": "rotta", "what": "GET / while TMDB answers with an error"},
+        {"node": "Movie category", "kind": "rotta", "what": "GET /movie/categories/[name]/ with an unknown name, or while TMDB answers with an error"},
+        {"node": "TV show category", "kind": "rotta", "what": "GET /tv/categories/[name]/ with an unknown name, or while TMDB answers with an error"},
+        {"node": "TV show details", "kind": "rotta", "what": "GET /tv/[tvId]/ with an invalid id, or while TMDB answers with an error"},
+        {"node": "Person details", "kind": "rotta", "what": "GET /person/[personId]/ with an invalid id, or while TMDB answers with an error"},
+        {"node": "Movie genre", "kind": "rotta", "what": "GET /genre/[genreId]/movie/ with an invalid id"},
+        {"node": "TV show genre", "kind": "rotta", "what": "GET /genre/[genreId]/tv/ with an invalid id"}
+      ],
+      "effects": [
+        {"node": "Visitor", "kind": "returned value", "what": "302 redirect to /404/, an address with no route in the repository"}
+      ]
+    },
+    {
+      "name": "Page head loading with preconnect hints",
       "area": "integrazioni esterne",
       "types": ["tecnico"],
-      "nodes": ["Browser", "App shell", "Static assets and edge headers", "Google Fonts", "Prefetch service worker"],
+      "nodes": ["Browser", "App shell", "Static assets and edge headers", "Google Fonts"],
       "arrows": [
         {"from": "Browser", "to": "App shell", "data": "rendering of root HTML document and RouterHead", "kind": "chiama", "cite": "src/root.tsx:25", "has": "<RouterHead />"},
         {"from": "App shell", "to": "Static assets and edge headers", "data": "requests for /manifest.json and /favicon.svg", "kind": "usa", "cite": "src/root.tsx:24", "has": "href=\"/manifest.json\""},
-        {"from": "App shell", "to": "Google Fonts", "data": "preconnect hints to fonts.googleapis.com and fonts.gstatic.com", "kind": "usa", "cite": "src/components/RouterHead/RouterHead.tsx:16", "has": "fonts.googleapis.com"},
-        {"from": "App shell", "to": "Prefetch service worker", "data": "registration of Qwik prefetch service worker", "kind": "attiva", "cite": "src/root.tsx:29", "has": "<ServiceWorkerRegister />"},
-        {"from": "Prefetch service worker", "to": "Browser", "data": "service worker installation, activation, and Qwik bundle prefetching", "kind": "chiama", "cite": "src/routes/service-worker.ts:13", "has": "setupServiceWorker()"}
+        {"from": "App shell", "to": "Google Fonts", "data": "preconnect hints to fonts.googleapis.com and fonts.gstatic.com", "kind": "usa", "cite": "src/components/RouterHead/RouterHead.tsx:16", "has": "fonts.googleapis.com"}
       ],
       "entries": [
         {"node": "App shell", "kind": "rotta", "what": "every SSR page rendered through src/root.tsx"}
       ],
       "effects": [
-        {"node": "Prefetch service worker", "kind": "state change", "what": "service worker installed and claiming browser clients for Qwik chunk prefetching"},
         {"node": "Static assets and edge headers", "kind": "returned value", "what": "manifest.json and favicon.svg delivered to Browser"},
         {"node": "Google Fonts", "kind": "emitted event", "what": "browser preconnect established without loading any font stylesheet"}
+      ]
+    },
+    {
+      "name": "Service worker registration and bundle prefetching",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": ["Browser", "App shell", "Prefetch service worker"],
+      "arrows": [
+        {"from": "Browser", "to": "App shell", "data": "page body rendered from src/root.tsx", "kind": "chiama", "cite": "src/root.tsx:28", "has": "<RouterOutlet />"},
+        {"from": "App shell", "to": "Prefetch service worker", "data": "registration of Qwik prefetch service worker", "kind": "attiva", "cite": "src/root.tsx:29", "has": "<ServiceWorkerRegister />"},
+        {"from": "Prefetch service worker", "to": "Prefetch service worker", "data": "install event, which skips the wait of the new worker", "kind": "trasforma", "cite": "src/routes/service-worker.ts:15", "has": "self.skipWaiting()"},
+        {"from": "Prefetch service worker", "to": "Browser", "data": "activate event, which takes control of the open pages", "kind": "attiva", "cite": "src/routes/service-worker.ts:17", "has": "self.clients.claim()"},
+        {"from": "Prefetch service worker", "to": "Browser", "data": "JavaScript bundles of Qwik prefetched by the worker", "kind": "chiama", "cite": "src/routes/service-worker.ts:13", "has": "setupServiceWorker()"}
+      ],
+      "entries": [
+        {"node": "App shell", "kind": "rotta", "what": "every page rendered through src/root.tsx"}
+      ],
+      "effects": [
+        {"node": "Prefetch service worker", "kind": "state change", "what": "service worker installed and claiming browser clients for Qwik chunk prefetching"}
       ]
     },
     {
@@ -583,18 +672,38 @@
       ]
     },
     {
+      "name": "Local preview of a production build",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Developer", "SSR and runtime entries", "Browser"],
+      "arrows": [
+        {"from": "Developer", "to": "SSR and runtime entries", "data": "qwik build preview, then the Vite preview server", "kind": "attiva", "cite": "package.json:21", "has": "qwik build preview && vite preview --open"},
+        {"from": "SSR and runtime entries", "to": "SSR and runtime entries", "data": "routes and renderer turned into the Node middleware the Vite preview server uses", "kind": "trasforma", "cite": "src/entry.preview.tsx:20", "has": "createQwikCity({ qwikCityPlan, render })"},
+        {"from": "SSR and runtime entries", "to": "Browser", "data": "pages of the production build with Cache-Control public, max-age=600", "kind": "trasferisce", "cite": "vite.config.ts:11", "has": "public, max-age=600"},
+        {"from": "Developer", "to": "SSR and runtime entries", "data": "the Cloudflare Pages build in ./dist, served by Wrangler with nodejs_als", "kind": "attiva", "cite": "package.json:22", "has": "wrangler pages dev ./dist"}
+      ],
+      "entries": [
+        {"node": "SSR and runtime entries", "kind": "comando", "what": "pnpm preview, or pnpm serve after a full build"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "shown value", "what": "production build of the site served on the developer's computer"}
+      ]
+    },
+    {
       "name": "Build and Cloudflare Pages deployment",
       "area": "esercizio",
       "types": ["devops"],
       "nodes": ["Developer", "SSR and runtime entries", "Static assets and edge headers", "Cloudflare Pages"],
       "arrows": [
         {"from": "Developer", "to": "SSR and runtime entries", "data": "Qwik client, Cloudflare Pages server, and TypeScript build commands", "kind": "attiva", "cite": "package.json:10", "has": "\"build\": \"qwik build\""},
-        {"from": "Static assets and edge headers", "to": "SSR and runtime entries", "data": "static files and Cloudflare _headers/_redirects copied into dist", "kind": "legge", "cite": "adapters/cloudflare-pages/vite.config.ts:13", "has": "cloudflarePagesAdapter()"},
+        {"from": "Cloudflare Pages", "to": "SSR and runtime entries", "data": "npm run build of a repository connected through the Git integration, with output folder dist", "kind": "attiva", "cite": "README.md:96", "has": "the \"Build command\" should be `npm run build`"},
+        {"from": "Static assets and edge headers", "to": "SSR and runtime entries", "data": "static files and Cloudflare _headers/_redirects of the Vite public directory", "kind": "legge", "cite": "README.md:44", "has": "can be placed in the public directory"},
         {"from": "SSR and runtime entries", "to": "Cloudflare Pages", "data": "compiled ./dist client, server worker, and static assets bundle", "kind": "trasferisce", "cite": "package.json:15", "has": "wrangler pages deploy ./dist"},
         {"from": "Developer", "to": "Cloudflare Pages", "data": "deployment of ./dist bundle through Wrangler CLI", "kind": "attiva", "cite": "package.json:15", "has": "wrangler pages deploy ./dist"}
       ],
       "entries": [
-        {"node": "SSR and runtime entries", "kind": "comando", "what": "qwik build and wrangler pages deploy ./dist"}
+        {"node": "SSR and runtime entries", "kind": "comando", "what": "qwik build and wrangler pages deploy ./dist"},
+        {"node": "Cloudflare Pages", "kind": "evento del repository", "what": "change in the connected repository, when the Pages project uses the Git integration"}
       ],
       "effects": [
         {"node": "Cloudflare Pages", "kind": "state change", "what": "compiled edge worker and static assets published to Cloudflare Pages"}
@@ -616,6 +725,7 @@
   ],
   "gaps": [
     {"what": "Error redirects to /404/ have no route target in the repository.", "why": "src/utils/paths.ts:13 defines notFound as /404/ and several route loaders redirect there on invalid params or TMDB failures, but no src/routes/404/index.tsx file exists."},
+    {"what": "What a visitor sees when TMDB fails on /movie/, /tv/, /search/, a genre page or a scroll request is not known.", "why": "fetchTMDB throws on an error answer (src/services/tmdb.ts:46), and these loaders and the five getMore functions have no try/catch (for example src/routes/movie/(all)/index.tsx:13, src/routes/search/index.tsx:23, src/routes/genre/[genreId]/movie/index.tsx:19), so Qwik City makes the answer: it needs a run."},
     {"what": "getGenreList in src/services/tmdb.ts:232 is never called.", "why": "The helper queries TMDB genre/{media}/list, while genre pages instead resolve a genre name from the first discovered media item in getMediaByGenre."},
     {"what": "Outbound hyperlinks to YouTube, IMDb, X (Twitter), Facebook, Instagram, movie/person homepages, GitHub, Qwik docs, Nuxt Movies, and TMDB docs are not modeled as external service nodes.", "why": "They are plain anchor links navigated by the visitor (src/routes/movie/[movieId]/videos/index.tsx:13, src/modules/ExternalLinks/ExternalLinks.tsx, src/modules/Footer/Footer.tsx), not APIs or resources loaded by the application."},
     {"what": "Google Fonts preconnect links load no stylesheet.", "why": "src/components/RouterHead/RouterHead.tsx:16-17 preconnects to fonts.googleapis.com and fonts.gstatic.com, while src/global.css uses only system UI fonts."},

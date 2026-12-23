@@ -21,7 +21,7 @@
         },
         {
           "tool": "pnpm",
-          "version": "lockfile 6.0",
+          "version": null,
           "declared_in": "pnpm-lock.yaml:1"
         }
       ],
@@ -39,9 +39,7 @@
         "wrangler",
         "eslint",
         "prettier",
-        "pnpm",
-        "node-fetch",
-        "undici"
+        "pnpm"
       ],
       "start": {
         "command": "vite --mode ssr",
@@ -91,10 +89,9 @@
       "registry": "cloudflare.pages",
       "type": "servizio o API",
       "declared_in": [
-        "adapters/cloudflare-pages/vite.config.ts:1",
-        "src/entry.cloudflare-pages.tsx:11",
-        "public/_headers:1",
-        "public/_redirects:1",
+        "adapters/cloudflare-pages/vite.config.ts:13",
+        "src/entry.cloudflare-pages.tsx:22",
+        "public/_headers:6",
         "package.json:15",
         "package.json:22"
       ],
@@ -117,6 +114,7 @@
     },
     {
       "name": "Google Fonts",
+      "registry": "googlefonts",
       "type": "servizio o API",
       "url": "https://fonts.googleapis.com",
       "declared_in": [
@@ -794,7 +792,7 @@
         "module": "qwik-city-movies",
         "symbol": "src/entry.dev.tsx",
         "at": "src/entry.dev.tsx:15",
-        "how": "client-only development render entry point"
+        "how": "client-only development render entry point; no script selects it, since dev, start and dev.debug all pass --mode ssr (package.json:16,17,23)"
       },
       {
         "module": "qwik-city-movies",
@@ -1168,7 +1166,10 @@
       "path": "/3/{media}/{firstId}",
       "what": "first discovered item details used to resolve the genre display name",
       "used_by": [
-        "src/services/tmdb.ts::getMediaByGenre"
+        "src/routes/genre/[genreId]/movie/index.tsx:19",
+        "src/routes/genre/[genreId]/movie/index.tsx:37",
+        "src/routes/genre/[genreId]/tv/index.tsx:19",
+        "src/routes/genre/[genreId]/tv/index.tsx:37"
       ]
     },
     {
@@ -1252,12 +1253,12 @@
     },
     {
       "caller": "src/components/RouterHead/RouterHead.tsx:16",
-      "to": "Google Fonts",
+      "to": "googlefonts",
       "what": "browser preconnect hint to https://fonts.googleapis.com"
     },
     {
       "caller": "src/components/RouterHead/RouterHead.tsx:17",
-      "to": "Google Fonts",
+      "to": "googlefonts",
       "what": "browser preconnect hint to https://fonts.gstatic.com"
     },
     {
@@ -1346,7 +1347,7 @@
       "key": "Cloudflare-CDN-Cache-Control",
       "kind": "Qwik City onGet cache control",
       "declared_in": [
-        "src/routes/layout.tsx:13"
+        "src/routes/layout.tsx:21"
       ],
       "reads": []
     },
@@ -1367,6 +1368,16 @@
         "public/_headers:7"
       ],
       "reads": []
+    },
+    {
+      "key": "--compatibility-flags=nodejs_als",
+      "kind": "Cloudflare runtime flag of the local Pages server",
+      "value": "nodejs_als",
+      "declared_in": [
+        "package.json:22"
+      ],
+      "reads": [],
+      "note": "passed only by the serve script; no file sets it for the published Pages project"
     }
   ],
   "gaps": [
@@ -1387,7 +1398,7 @@
       "class": "unused"
     },
     {
-      "what": "node-fetch and undici are declared in package.json devDependencies but never imported in src/; tmdb.ts calls global fetch.",
+      "what": "node-fetch, undici and ts-prune are declared in package.json devDependencies (lines 46, 51, 53), but no file imports them and no script calls them; tmdb.ts calls global fetch.",
       "class": "unused"
     },
     {
@@ -1421,6 +1432,10 @@
     {
       "what": "No automated tests or CI workflows exist in the repository.",
       "class": "no_tests"
+    },
+    {
+      "what": "The loaders of /movie/, /tv/, /search/ and the two genre pages, and the five getMore functions, do not catch the error fetchTMDB throws (src/services/tmdb.ts:46); getMediaByGenre also reads results[0].id without a check (src/services/tmdb.ts:215), so a genre with no titles throws. The answer the visitor gets is made by Qwik City and needs a run.",
+      "class": "note"
     }
   ]
 }
