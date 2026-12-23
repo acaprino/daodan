@@ -3,7 +3,7 @@
   "root": "litestar-fullstack",
   "scope": "sistema",
   "commit": "1e88da3c6709c2290831f8a4657b9cb012bd72c3",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Litestar Fullstack",
@@ -528,7 +528,7 @@
       "type": "coda",
       "inside": "Queue worker",
       "members": ["src/py/app/domain/accounts/jobs/_email.py"],
-      "what": "Five queued email dispatch tasks (verification, password reset, reset confirmation, welcome, team invitation) on the emails queue with exponential retry backoff.",
+      "what": "Five queued email dispatch tasks (verification, password reset, reset confirmation, welcome, team invitation) on the emails queue with exponential retry backoff. Only the verification, password reset, and team invitation tasks are enqueued by the application.",
       "proof": [
         {"at": "src/py/app/domain/accounts/jobs/_email.py:24", "has": "\"email.send_verification\""},
         {"at": "src/py/app/domain/accounts/jobs/_email.py:145", "has": "\"email.send_team_invitation\""}
@@ -675,7 +675,8 @@
         ".github/workflows/docs.yaml",
         ".github/workflows/pr-title.yaml",
         "tools/build_docs.py",
-        "docs"
+        "docs",
+        ".sonarcloud.properties"
       ],
       "what": "GitHub Actions workflows running Python/frontend validation, OpenAPI/AsyncAPI typegen, wheel verification, pytest matrix, CodeQL, PR title linting, and Sphinx docs deployment.",
       "proof": [
@@ -702,7 +703,7 @@
       "members": ["tools/deploy/k8s"],
       "what": "Jinja2 Kubernetes templates and deploy.py script for API, worker, Nginx SPA, PostgreSQL StatefulSet, HPA, Ingress, ConfigMap, and Secrets.",
       "proof": [
-        {"at": "tools/deploy/k8s/deploy.py:42", "has": "KUBECTL_CMD = \"kubectl\""},
+        {"at": "tools/deploy/k8s/deploy.py:263", "has": "run_kubectl([\"apply\""},
         {"at": "tools/deploy/k8s/templates/api-deployment.yaml.j2:4", "has": "name: api"}
       ]
     },
@@ -910,6 +911,7 @@
       "name": "Google Fonts",
       "type": "servizio o API",
       "position": "external",
+      "registry": "googlefonts",
       "family": "provider",
       "role": "web font stylesheet and font asset host",
       "mode": "stylesheet link loaded by the browser from index.html",
@@ -952,6 +954,21 @@
       ]
     },
     {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "release download of the PyApp source and pull requests of the repository",
+      "mode": "wget in tools/post_builds.py and the title check of pr-title.yaml",
+      "evidence": ["tools/post_builds.py:12", "tools/post_builds.py:50", ".github/workflows/pr-title.yaml:20"],
+      "what": "GitHub Releases, from which the packaging script downloads the PyApp v0.14.0 source archive, and the pull requests whose title a workflow checks.",
+      "proof": [
+        {"at": "tools/post_builds.py:12", "has": "https://github.com/ofek/pyapp/releases/download"},
+        {"at": ".github/workflows/pr-title.yaml:20", "has": "action-semantic-pull-request"}
+      ]
+    },
+    {
       "name": "GitHub CodeQL",
       "type": "servizio o API",
       "position": "external",
@@ -988,7 +1005,7 @@
       "role": "code quality and security analysis",
       "mode": "project properties file and quality badges",
       "evidence": [".sonarcloud.properties", "README.md:13"],
-      "what": "External static quality analysis configured via .sonarcloud.properties.",
+      "what": "External static quality analysis of the repository, whose settings are in .sonarcloud.properties and whose results the README badges show.",
       "proof": [
         {"at": ".sonarcloud.properties:2", "has": "sonar.python.version"}
       ]
@@ -1108,14 +1125,15 @@
         {"from": "Visitor", "to": "Sign-in and registration screens", "data": "sign-up form submission", "kind": "attiva", "cite": "src/js/web/src/components/auth/user-signup-form.tsx:81", "has": "handleSignup"},
         {"from": "Sign-in and registration screens", "to": "SPA API client and auth store", "data": "registration payload", "kind": "chiama", "cite": "src/js/web/src/components/auth/user-signup-form.tsx:62", "has": "registerMutation.mutateAsync"},
         {"from": "SPA API client and auth store", "to": "Authentication and security layer", "data": "POST /api/access/register with CSRF header", "kind": "chiama", "cite": "src/js/web/src/lib/api-client.ts:109", "has": "request.headers.set"},
-        {"from": "Authentication and security layer", "to": "User", "data": "new user account and default application-access role", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:65", "has": "class AccountStore"},
-        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "hashed email verification purpose token", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:249", "has": "PurposeTokenCodec"},
+        {"from": "Authentication and security layer", "to": "User", "data": "new user account and default application-access role", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:239", "has": "services.register_account("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "hashed email verification purpose token", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:251", "has": "purpose_tokens.issue"},
         {"from": "Authentication and security layer", "to": "Queue tables", "data": "enqueued email.send_verification job", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:185", "has": "await queues.enqueue"},
-        {"from": "Authentication and security layer", "to": "Audit log", "data": "sanitized registration security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_audit.py:121", "has": "db_session.add(audit_log)"},
-        {"from": "Visitor", "to": "Sign-in and registration screens", "data": "verification link token on /verify-email", "kind": "attiva", "cite": "src/js/web/src/routes/_public/verify-email.tsx:13", "has": "localVerificationConfirmMutation"},
-        {"from": "Sign-in and registration screens", "to": "Authentication and security layer", "data": "POST /api/access/verification/confirm", "kind": "chiama", "cite": "src/js/web/src/routes/_public/verify-email.tsx:36", "has": "localVerificationConfirmMutation"},
-        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "verification purpose token state", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_config.py:249", "has": "PurposeTokenCodec"},
-        {"from": "Authentication and security layer", "to": "User", "data": "verified account flag", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:301", "has": "\"is_verified\": True"}
+        {"from": "Authentication and security layer", "to": "Audit log", "data": "registration security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:252", "has": "audit_logs.create"},
+        {"from": "Visitor", "to": "Sign-in and registration screens", "data": "verification link token on /verify-email", "kind": "attiva", "cite": "src/js/web/src/routes/_public/verify-email.tsx:15", "has": "/_public/verify-email"},
+        {"from": "Sign-in and registration screens", "to": "Authentication and security layer", "data": "POST /api/access/verification/confirm", "kind": "chiama", "cite": "src/js/web/src/routes/_public/verify-email.tsx:61", "has": "verifyEmail("},
+        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "verification purpose token, consumed on use", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_account.py:292", "has": "services.redeem_purpose_token("},
+        {"from": "Authentication and security layer", "to": "User", "data": "verified account flag", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:301", "has": "\"is_verified\": True"},
+        {"from": "Authentication and security layer", "to": "Audit log", "data": "email verification security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:304", "has": "audit_logs.create"}
       ],
       "entries": [
         {"node": "Sign-in and registration screens", "kind": "controllo dell'interfaccia", "what": "Sign-up form submission on /signup"},
@@ -1124,7 +1142,7 @@
       "effects": [
         {"node": "User", "kind": "state change", "what": "User account created and marked verified"},
         {"node": "Queue tables", "kind": "state change", "what": "Verification email job queued"},
-        {"node": "Audit log", "kind": "state change", "what": "Security audit event persisted"}
+        {"node": "Audit log", "kind": "state change", "what": "Security audit events persisted"}
       ]
     },
     {
@@ -1136,22 +1154,25 @@
         "Sign-in and registration screens",
         "SPA API client and auth store",
         "Authentication and security layer",
-        "Profile and API key routes",
         "User",
         "Security credentials and sessions",
         "Audit log",
         "Browser storage",
+        "Profile and API key routes",
         "Workspace home"
       ],
       "arrows": [
         {"from": "Visitor", "to": "Sign-in and registration screens", "data": "email and password credentials", "kind": "attiva", "cite": "src/js/web/src/components/auth/user-login-form.tsx:56", "has": "handleLogin"},
         {"from": "Sign-in and registration screens", "to": "SPA API client and auth store", "data": "login action", "kind": "chiama", "cite": "src/js/web/src/components/auth/user-login-form.tsx:42", "has": "await login("},
         {"from": "SPA API client and auth store", "to": "Authentication and security layer", "data": "POST /api/access/login", "kind": "chiama", "cite": "src/js/web/src/lib/auth.ts:78", "has": "localSessionLogin("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "attempt counters of the rate limiter, kept in app_store", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:265", "has": "rate_limiter=build_rate_limiter(alchemy_config)"},
         {"from": "User", "to": "Authentication and security layer", "data": "account record, Argon2 password hash, roles, and MFA status", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_account.py:92", "has": "_find_account"},
-        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "server-side session, binding record, or MFA challenge", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:138", "has": "ServerSideSessionConfig"},
-        {"from": "Authentication and security layer", "to": "Audit log", "data": "login security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_audit.py:121", "has": "db_session.add(audit_log)"},
-        {"from": "Sign-in and registration screens", "to": "Authentication and security layer", "data": "TOTP or recovery code via POST /api/access/login/mfa", "kind": "chiama", "cite": "src/js/web/src/routes/_public/mfa-challenge.tsx:13", "has": "localSessionMfaLoginMutation"},
-        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "pending MFA challenge and TOTP secret", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_config.py:287", "has": "MFAChallengeStore"},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "single-use MFA login challenge when a factor is enrolled", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_mfa.py:276", "has": "login_challenges.create("},
+        {"from": "Sign-in and registration screens", "to": "Authentication and security layer", "data": "TOTP or recovery code via POST /api/access/login/mfa", "kind": "chiama", "cite": "src/js/web/src/routes/_public/mfa-challenge.tsx:47", "has": "verify.mutateAsync("},
+        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "pending MFA challenge, burned on use", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_mfa.py:292", "has": "login_challenges.redeem("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "server-side user session with its binding", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:358", "has": "user_sessions.start(command)"},
+        {"from": "Authentication and security layer", "to": "Audit log", "data": "session creation security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:359", "has": "audit_logs.create"},
+        {"from": "Authentication and security layer", "to": "Browser storage", "data": "HTTP-only session cookie", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:138", "has": "ServerSideSessionConfig"},
         {"from": "SPA API client and auth store", "to": "Profile and API key routes", "data": "GET /api/me after session established", "kind": "chiama", "cite": "src/js/web/src/lib/auth.ts:106", "has": "accountProfile()"},
         {"from": "User", "to": "Profile and API key routes", "data": "authenticated user profile", "kind": "legge", "cite": "src/py/app/domain/accounts/controllers/_profile.py:59", "has": "users_service.get(current_user.id)"},
         {"from": "SPA API client and auth store", "to": "Browser storage", "data": "isAuthenticated flag in localStorage auth-storage", "kind": "scrive", "cite": "src/js/web/src/lib/auth.ts:108", "has": "isAuthenticated: true"},
@@ -1174,26 +1195,33 @@
         "Visitor",
         "Sign-in and registration screens",
         "SPA API client and auth store",
-        "Browser",
         "Authentication and security layer",
         "Security credentials and sessions",
-        "Browser storage"
+        "Browser",
+        "Audit log",
+        "Browser storage",
+        "Profile and API key routes"
       ],
       "arrows": [
-        {"from": "Visitor", "to": "Sign-in and registration screens", "data": "click on passkey sign-in button", "kind": "attiva", "cite": "src/js/web/src/components/auth/passkey-signin-button.tsx:25", "has": "loginWithPasskey()"},
-        {"from": "Sign-in and registration screens", "to": "SPA API client and auth store", "data": "passkey login request", "kind": "chiama", "cite": "src/js/web/src/components/auth/passkey-signin-button.tsx:17", "has": "state.loginWithPasskey"},
+        {"from": "Visitor", "to": "Sign-in and registration screens", "data": "click on passkey sign-in button", "kind": "attiva", "cite": "src/js/web/src/components/auth/passkey-signin-button.tsx:33", "has": "onClick={handleClick}"},
+        {"from": "Sign-in and registration screens", "to": "SPA API client and auth store", "data": "passkey login request", "kind": "chiama", "cite": "src/js/web/src/components/auth/passkey-signin-button.tsx:25", "has": "loginWithPasskey()"},
         {"from": "SPA API client and auth store", "to": "Authentication and security layer", "data": "POST /api/access/passkeys/authentication/options", "kind": "chiama", "cite": "src/js/web/src/lib/auth.ts:136", "has": "passkeyAuthenticationOptions"},
-        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "WebAuthn authentication challenge", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:306", "has": "challenge_store=passkey_store"},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "single-use WebAuthn authentication challenge", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_passkey.py:156", "has": "passkey_challenges.create("},
         {"from": "SPA API client and auth store", "to": "Browser", "data": "WebAuthn assertion ceremony via SimpleWebAuthn", "kind": "chiama", "cite": "src/js/web/src/lib/auth.ts:145", "has": "startAuthentication("},
         {"from": "SPA API client and auth store", "to": "Authentication and security layer", "data": "signed WebAuthn assertion via POST /api/access/passkeys/authentication/verify", "kind": "chiama", "cite": "src/js/web/src/lib/auth.ts:146", "has": "passkeyAuthenticationVerify"},
-        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "stored passkey public key and challenge", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_passkey.py:34", "has": "class PasskeyStore"},
-        {"from": "Authentication and security layer", "to": "Browser storage", "data": "authenticated session cookie", "kind": "scrive", "cite": "src/js/web/src/lib/auth.ts:159", "has": "get().checkAuth()"}
+        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "pending challenge, burned on use, and stored passkey public key", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_passkey.py:172", "has": "passkey_challenges.redeem("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "signature counter and last use of the passkey", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_passkey.py:115", "has": "passkeys.record_assertion("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "server-side user session with its binding", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:358", "has": "user_sessions.start(command)"},
+        {"from": "Authentication and security layer", "to": "Audit log", "data": "session creation security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:359", "has": "audit_logs.create"},
+        {"from": "Authentication and security layer", "to": "Browser storage", "data": "HTTP-only session cookie", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:138", "has": "ServerSideSessionConfig"},
+        {"from": "SPA API client and auth store", "to": "Profile and API key routes", "data": "GET /api/me after session established", "kind": "chiama", "cite": "src/js/web/src/lib/auth.ts:199", "has": "accountProfile()"},
+        {"from": "SPA API client and auth store", "to": "Browser storage", "data": "isAuthenticated flag in localStorage auth-storage", "kind": "scrive", "cite": "src/js/web/src/lib/auth.ts:201", "has": "isAuthenticated: true"}
       ],
       "entries": [
         {"node": "Sign-in and registration screens", "kind": "controllo dell'interfaccia", "what": "Passkey sign-in button on /login"}
       ],
       "effects": [
-        {"node": "Security credentials and sessions", "kind": "state change", "what": "Passkey challenge consumed and session created"},
+        {"node": "Security credentials and sessions", "kind": "state change", "what": "Passkey challenge consumed, sign counter updated, and session created"},
         {"node": "Browser storage", "kind": "state change", "what": "Authenticated session cookie established"}
       ]
     },
@@ -1202,27 +1230,35 @@
       "area": "accesso e identità",
       "types": ["funzionale"],
       "nodes": [
-        "Visitor",
         "Sign-in and registration screens",
+        "System, queue, and MCP endpoints",
+        "Visitor",
         "Browser storage",
         "Authentication and security layer",
         "Security credentials and sessions",
         "GitHub OAuth",
         "User",
-        "SPA API client and auth store"
+        "Audit log",
+        "SPA API client and auth store",
+        "Workspace home"
       ],
       "arrows": [
-        {"from": "Visitor", "to": "Sign-in and registration screens", "data": "click on GitHub sign-in button", "kind": "attiva", "cite": "src/js/web/src/components/auth/user-login-form.tsx:112", "has": "GitHubSignInButton"},
+        {"from": "Sign-in and registration screens", "to": "System, queue, and MCP endpoints", "data": "GET /api/config/auth, which says whether GitHub sign-in is offered", "kind": "chiama", "cite": "src/js/web/src/lib/api/hooks/auth.ts:8", "has": "publicAuthConfigOptions()"},
+        {"from": "Visitor", "to": "Sign-in and registration screens", "data": "click on GitHub sign-in button", "kind": "attiva", "cite": "src/js/web/src/components/auth/github-signin-button.tsx:38", "has": "onClick={handleClick}"},
         {"from": "Sign-in and registration screens", "to": "Browser storage", "data": "post-login redirect path in sessionStorage", "kind": "scrive", "cite": "src/js/web/src/components/auth/github-signin-button.tsx:30", "has": "sessionStorage.setItem"},
         {"from": "Sign-in and registration screens", "to": "Authentication and security layer", "data": "browser redirect to GET /api/auth/oauth/github/login", "kind": "chiama", "cite": "src/js/web/src/components/auth/github-signin-button.tsx:18", "has": "/api/auth/oauth/github/login"},
-        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "encrypted OAuth state transaction", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:375", "has": "OAuthTransactionStore"},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "encrypted OAuth state transaction", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_oauth.py:101", "has": "oauth_transactions.record("},
         {"from": "Authentication and security layer", "to": "GitHub OAuth", "data": "OAuth2 authorization redirect and code exchange", "kind": "chiama", "cite": "src/py/app/domain/accounts/security/_config.py:405", "has": "GitHubOAuthProvider"},
         {"from": "GitHub OAuth", "to": "Authentication and security layer", "data": "callback redirect to /api/auth/oauth/github/callback with code and state", "kind": "chiama", "cite": "src/py/app/domain/accounts/security/_config.py:411", "has": "/oauth/github/callback"},
-        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "OAuth state transaction", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_oauth.py:83", "has": "class OAuthTransactionStore"},
-        {"from": "Authentication and security layer", "to": "User", "data": "provisioned or linked user and encrypted GitHub OAuth tokens", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:388", "has": "OAuthAccountStore"},
-        {"from": "Authentication and security layer", "to": "Sign-in and registration screens", "data": "redirect to /auth/github/callback", "kind": "chiama", "cite": "src/py/app/domain/accounts/security/_config.py:98", "has": "/auth/github/callback"},
+        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "OAuth state transaction, consumed on use", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_oauth.py:118", "has": "oauth_transactions.redeem("},
+        {"from": "Authentication and security layer", "to": "User", "data": "provisioned or linked user and encrypted GitHub OAuth tokens", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_oauth.py:227", "has": "services.login("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "server-side user session with its binding", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:358", "has": "user_sessions.start(command)"},
+        {"from": "Authentication and security layer", "to": "Audit log", "data": "session creation security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:359", "has": "audit_logs.create"},
+        {"from": "Authentication and security layer", "to": "Browser storage", "data": "HTTP-only session cookie", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:138", "has": "ServerSideSessionConfig"},
+        {"from": "Authentication and security layer", "to": "Sign-in and registration screens", "data": "redirect to /auth/github/callback", "kind": "chiama", "cite": "src/py/app/domain/accounts/security/_config.py:379", "has": "return_to=_OAUTH_RETURN_PATHS"},
         {"from": "Sign-in and registration screens", "to": "SPA API client and auth store", "data": "checkAuth session hydration", "kind": "chiama", "cite": "src/js/web/src/routes/_public/auth/github/callback.tsx:55", "has": "await checkAuth()"},
-        {"from": "Browser storage", "to": "Sign-in and registration screens", "data": "stored redirect destination", "kind": "legge", "cite": "src/js/web/src/routes/_public/auth/github/callback.tsx:62", "has": "sessionStorage.getItem"}
+        {"from": "Browser storage", "to": "Sign-in and registration screens", "data": "stored redirect destination", "kind": "legge", "cite": "src/js/web/src/routes/_public/auth/github/callback.tsx:62", "has": "sessionStorage.getItem"},
+        {"from": "Sign-in and registration screens", "to": "Workspace home", "data": "navigation to /home or the stored destination", "kind": "chiama", "cite": "src/js/web/src/routes/_public/auth/github/callback.tsx:64", "has": "await navigate("}
       ],
       "entries": [
         {"node": "Sign-in and registration screens", "kind": "controllo dell'interfaccia", "what": "Continue with GitHub button on /login or /signup"},
@@ -1230,7 +1266,33 @@
       ],
       "effects": [
         {"node": "User", "kind": "state change", "what": "User account provisioned or linked with encrypted OAuth tokens"},
-        {"node": "Security credentials and sessions", "kind": "state change", "what": "Session established and OAuth transaction consumed"}
+        {"node": "Security credentials and sessions", "kind": "state change", "what": "Session established and OAuth transaction consumed"},
+        {"node": "Workspace home", "kind": "shown value", "what": "Workspace home or the stored destination"}
+      ]
+    },
+    {
+      "name": "GitHub account linking through the API",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "Authentication and security layer",
+        "Security credentials and sessions",
+        "GitHub OAuth",
+        "User"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Authentication and security layer", "data": "request to link a GitHub account", "kind": "attiva", "cite": "src/py/tests/integration/accounts/routes/test_oauth.py:245", "has": "/api/auth/oauth/github/link"},
+        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "step-up grant of the recent identity check, used once", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_mfa.py:252", "has": "step_up_grants.redeem("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "single-use OAuth transaction with encrypted secrets", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_oauth.py:101", "has": "oauth_transactions.record("},
+        {"from": "Authentication and security layer", "to": "GitHub OAuth", "data": "authorization code exchange", "kind": "chiama", "cite": "src/py/app/domain/accounts/security/_config.py:405", "has": "GitHubOAuthProvider("},
+        {"from": "Authentication and security layer", "to": "User", "data": "linked OAuth account with encrypted tokens", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_oauth.py:197", "has": "oauth_accounts.link("}
+      ],
+      "entries": [
+        {"node": "Authentication and security layer", "kind": "rotta", "what": "POST /api/auth/oauth/github/link, without a caller in the web app"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "GitHub identity and its encrypted tokens tied to the signed-in account"}
       ]
     },
     {
@@ -1243,54 +1305,174 @@
         "Authentication and security layer",
         "Security credentials and sessions",
         "Queue tables",
-        "User"
+        "User",
+        "Audit log"
       ],
       "arrows": [
-        {"from": "Visitor", "to": "Sign-in and registration screens", "data": "account email on /forgot-password", "kind": "attiva", "cite": "src/js/web/src/routes/_public/forgot-password.tsx:15", "has": "localPasswordRecoveryMutation"},
-        {"from": "Sign-in and registration screens", "to": "Authentication and security layer", "data": "POST /api/access/password/recovery", "kind": "chiama", "cite": "src/js/web/src/routes/_public/forgot-password.tsx:39", "has": "localPasswordRecoveryMutation"},
-        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "password reset purpose token", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:249", "has": "PurposeTokenCodec"},
-        {"from": "Authentication and security layer", "to": "Queue tables", "data": "enqueued email.send_password_reset job", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:101", "has": "email.send_password_reset"},
-        {"from": "Visitor", "to": "Sign-in and registration screens", "data": "reset token and new password on /reset-password", "kind": "attiva", "cite": "src/js/web/src/routes/_public/reset-password.tsx:16", "has": "localPasswordResetMutation"},
-        {"from": "Sign-in and registration screens", "to": "Authentication and security layer", "data": "POST /api/access/password/reset", "kind": "chiama", "cite": "src/js/web/src/routes/_public/reset-password.tsx:65", "has": "localPasswordResetMutation"},
-        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "reset token verification state", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_account.py:55", "has": "_PASSWORD_RESET_REJECTIONS"},
-        {"from": "Authentication and security layer", "to": "User", "data": "new Argon2 password hash and incremented security_epoch", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:148", "has": "replace_password_and_bump_epoch"}
+        {"from": "Visitor", "to": "Sign-in and registration screens", "data": "account email on /forgot-password", "kind": "attiva", "cite": "src/js/web/src/routes/_public/forgot-password.tsx:99", "has": "handleRequestReset"},
+        {"from": "Sign-in and registration screens", "to": "Authentication and security layer", "data": "POST /api/access/password/recovery", "kind": "chiama", "cite": "src/js/web/src/routes/_public/forgot-password.tsx:50", "has": "requestReset("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "password reset purpose token", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:271", "has": "purpose_tokens.issue(issue"},
+        {"from": "Authentication and security layer", "to": "Queue tables", "data": "enqueued email.send_password_reset job", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:185", "has": "await queues.enqueue"},
+        {"from": "Visitor", "to": "Sign-in and registration screens", "data": "reset token and new password on /reset-password", "kind": "attiva", "cite": "src/js/web/src/routes/_public/reset-password.tsx:133", "has": "handleResetPassword"},
+        {"from": "Sign-in and registration screens", "to": "Authentication and security layer", "data": "POST /api/access/password/reset", "kind": "chiama", "cite": "src/js/web/src/routes/_public/reset-password.tsx:87", "has": "resetPassword("},
+        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "reset purpose token, consumed on use", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_account.py:322", "has": "services.redeem_purpose_token("},
+        {"from": "Authentication and security layer", "to": "User", "data": "new Argon2 password hash and incremented security_epoch", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:335", "has": "expected_epoch=issued_epoch"},
+        {"from": "Authentication and security layer", "to": "Audit log", "data": "password recovery and reset security events", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:340", "has": "audit_logs.create"}
       ],
       "entries": [
-        {"node": "Sign-in and registration screens", "kind": "controllo dell'interfaccia", "what": "Forgot password form and reset password form"}
+        {"node": "Sign-in and registration screens", "kind": "controllo dell'interfaccia", "what": "Forgot password form on /forgot-password"},
+        {"node": "Sign-in and registration screens", "kind": "rotta", "what": "Opening /reset-password with token query parameter"}
       ],
       "effects": [
         {"node": "Queue tables", "kind": "state change", "what": "Password reset email job enqueued"},
-        {"node": "User", "kind": "state change", "what": "Password hash replaced and existing sessions invalidated via security_epoch"}
+        {"node": "User", "kind": "state change", "what": "Password hash replaced and existing sessions invalidated via security_epoch"},
+        {"node": "Audit log", "kind": "state change", "what": "Recovery and reset security events persisted"}
       ]
     },
     {
-      "name": "MFA and passkey enrollment with step-up",
+      "name": "Sign-out",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "Workspace home",
+        "SPA API client and auth store",
+        "Authentication and security layer",
+        "Security credentials and sessions",
+        "Audit log",
+        "Browser storage"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Workspace home", "data": "click on Log out", "kind": "attiva", "cite": "src/js/web/src/components/nav-user.tsx:66", "has": "onClick={handleLogout}"},
+        {"from": "Workspace home", "to": "SPA API client and auth store", "data": "logout action", "kind": "chiama", "cite": "src/js/web/src/components/nav-user.tsx:15", "has": "await logout()"},
+        {"from": "SPA API client and auth store", "to": "Authentication and security layer", "data": "POST /api/access/logout", "kind": "chiama", "cite": "src/js/web/src/lib/auth.ts:190", "has": "localSessionLogout()"},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "revoked user session", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:411", "has": "user_sessions.revoke_for_user("},
+        {"from": "Authentication and security layer", "to": "Audit log", "data": "session revocation security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:413", "has": "audit_logs.create"},
+        {"from": "SPA API client and auth store", "to": "Browser storage", "data": "cleared user, teams, and isAuthenticated flag", "kind": "scrive", "cite": "src/js/web/src/lib/auth.ts:192", "has": "clearSession()"}
+      ],
+      "entries": [
+        {"node": "Workspace home", "kind": "controllo dell'interfaccia", "what": "Log out item of the account menu"}
+      ],
+      "effects": [
+        {"node": "Security credentials and sessions", "kind": "state change", "what": "Current session revoked"},
+        {"node": "Browser storage", "kind": "state change", "what": "Local authentication flag cleared"}
+      ]
+    },
+    {
+      "name": "Expired session redirect to sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "Workspace home",
+        "SPA API client and auth store",
+        "Profile and API key routes",
+        "Browser storage",
+        "Sign-in and registration screens"
+      ],
+      "arrows": [
+        {"from": "Workspace home", "to": "SPA API client and auth store", "data": "checkAuth before the page loads", "kind": "chiama", "cite": "src/js/web/src/routes/_app.tsx:8", "has": "checkAuth()"},
+        {"from": "SPA API client and auth store", "to": "Profile and API key routes", "data": "GET /api/me", "kind": "chiama", "cite": "src/js/web/src/lib/auth.ts:199", "has": "accountProfile()"},
+        {"from": "Profile and API key routes", "to": "SPA API client and auth store", "data": "HTTP 401 on any request of an expired session", "kind": "invia", "cite": "src/js/web/src/lib/api-client.ts:116", "has": "response?.status === 401"},
+        {"from": "SPA API client and auth store", "to": "Browser storage", "data": "cleared authentication flag", "kind": "scrive", "cite": "src/js/web/src/main.tsx:23", "has": "clearSession()"},
+        {"from": "SPA API client and auth store", "to": "Sign-in and registration screens", "data": "redirect to /login with the current path and query", "kind": "chiama", "cite": "src/js/web/src/main.tsx:25", "has": "buildRedirectUrl(\"/login\""}
+      ],
+      "entries": [
+        {"node": "Workspace home", "kind": "rotta", "what": "Opening any page of the signed-in area without a valid session"}
+      ],
+      "effects": [
+        {"node": "Sign-in and registration screens", "kind": "shown value", "what": "Sign-in page that remembers the requested address"}
+      ]
+    },
+    {
+      "name": "Sign-out of accounts without application access",
+      "area": "accesso e identità",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "SPA API client and auth store",
+        "Authentication and security layer",
+        "Security credentials and sessions",
+        "Sign-in and registration screens"
+      ],
+      "arrows": [
+        {"from": "SPA API client and auth store", "to": "Authentication and security layer", "data": "API request checked by the application-access guard", "kind": "chiama", "cite": "src/py/app/config.py:74", "has": "router_class=ApplicationAccessRouter"},
+        {"from": "Authentication and security layer", "to": "SPA API client and auth store", "data": "HTTP 403 problem details with the application-access code", "kind": "invia", "cite": "src/py/app/domain/accounts/security/_authorization.py:137", "has": "raise PermissionDeniedException("},
+        {"from": "SPA API client and auth store", "to": "SPA API client and auth store", "data": "recognised access denial into one sign-out", "kind": "trasforma", "cite": "src/js/web/src/lib/api-client.ts:123", "has": "isApplicationAccessRequired(error)"},
+        {"from": "SPA API client and auth store", "to": "Authentication and security layer", "data": "POST /api/access/logout", "kind": "chiama", "cite": "src/js/web/src/main.tsx:37", "has": ".logout()"},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "revoked user session", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:411", "has": "user_sessions.revoke_for_user("},
+        {"from": "SPA API client and auth store", "to": "Sign-in and registration screens", "data": "redirect to the access-denied sign-in address", "kind": "chiama", "cite": "src/js/web/src/main.tsx:38", "has": "ACCESS_DENIED_LOGIN_URL"}
+      ],
+      "entries": [
+        {"node": "Authentication and security layer", "kind": "rotta", "what": "Any application route called by a signed-in account without the default access role"}
+      ],
+      "effects": [
+        {"node": "Security credentials and sessions", "kind": "state change", "what": "Session revoked"},
+        {"node": "Sign-in and registration screens", "kind": "shown value", "what": "Sign-in page with the access-denied explanation"}
+      ]
+    },
+    {
+      "name": "TOTP MFA enrollment and removal with step-up",
       "area": "accesso e identità",
       "types": ["funzionale"],
       "nodes": [
         "Signed-in user",
         "Profile and security settings",
-        "Browser",
         "Authentication and security layer",
         "Security credentials and sessions",
         "Audit log"
       ],
       "arrows": [
-        {"from": "Signed-in user", "to": "Profile and security settings", "data": "password confirmation and MFA or passkey action", "kind": "attiva", "cite": "src/js/web/src/components/mfa/mfa-setup-dialog.tsx:10", "has": "useStepUpGrant"},
-        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "POST /api/access/step-up/{action}", "kind": "chiama", "cite": "src/js/web/src/lib/api/hooks/auth.ts:2", "has": "securityStepUpMutation"},
-        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "step-up grant record", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_config.py:213", "has": "StepUpGrantStore"},
-        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "TOTP enroll/verify/remove or recovery code replacement calls", "kind": "chiama", "cite": "src/js/web/src/components/mfa/mfa-setup-dialog.tsx:55", "has": "mfaEnrollTotpMutation"},
-        {"from": "Profile and security settings", "to": "Browser", "data": "WebAuthn passkey registration ceremony", "kind": "chiama", "cite": "src/js/web/src/components/settings/passkeys-section.tsx:56", "has": "startRegistration("},
-        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "passkey registration/list/removal calls under /api/access/passkeys", "kind": "chiama", "cite": "src/js/web/src/components/settings/passkeys-section.tsx:27", "has": "passkeyRegistrationVerifyMutation"},
-        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "encrypted TOTP secret, hashed recovery codes, or WebAuthn passkey", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_mfa.py:64", "has": "class MFAFactorStore"},
-        {"from": "Authentication and security layer", "to": "Audit log", "data": "MFA or passkey security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_audit.py:121", "has": "db_session.add(audit_log)"}
+        {"from": "Signed-in user", "to": "Profile and security settings", "data": "password confirmation and MFA setup action", "kind": "attiva", "cite": "src/js/web/src/components/mfa/mfa-setup-dialog.tsx:158", "has": "onClick={handleStartSetup}"},
+        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "password confirmation for a step-up grant via POST /api/access/step-up/{action}", "kind": "chiama", "cite": "src/js/web/src/lib/api/hooks/auth.ts:18", "has": "stepUp.mutateAsync("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "single-use step-up grant", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_mfa.py:234", "has": "step_up_grants.create("},
+        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "POST /api/access/mfa/totp/enroll", "kind": "chiama", "cite": "src/js/web/src/components/mfa/mfa-setup-dialog.tsx:82", "has": "enroll.mutateAsync("},
+        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "step-up grant, consumed on use", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_mfa.py:252", "has": "step_up_grants.redeem("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "pending encrypted TOTP secret", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_mfa.py:76", "has": "mfa_factors.create("},
+        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "first TOTP code via POST /api/access/mfa/totp/verify", "kind": "chiama", "cite": "src/js/web/src/components/mfa/mfa-setup-dialog.tsx:103", "has": "verify.mutateAsync("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "confirmed factor, login method, and hashed recovery codes", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_mfa.py:208", "has": "services.activate_totp("},
+        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "replacement of the recovery codes", "kind": "chiama", "cite": "src/js/web/src/components/profile/mfa-section.tsx:80", "has": "replaceRecoveryCodes.mutateAsync("},
+        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "removal of the TOTP factor", "kind": "chiama", "cite": "src/js/web/src/components/mfa/mfa-disable-dialog.tsx:40", "has": "removeTotp.mutateAsync("},
+        {"from": "Authentication and security layer", "to": "Audit log", "data": "MFA security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_mfa.py:218", "has": "audit_logs.create"}
       ],
       "entries": [
-        {"node": "Profile and security settings", "kind": "controllo dell'interfaccia", "what": "MFA and passkey controls on /profile and /settings/security"}
+        {"node": "Profile and security settings", "kind": "controllo dell'interfaccia", "what": "MFA setup, disable, and recovery code controls on /profile"}
       ],
       "effects": [
-        {"node": "Security credentials and sessions", "kind": "state change", "what": "MFA factor, recovery codes, or passkey credential stored or removed"},
-        {"node": "Audit log", "kind": "state change", "what": "Security audit event recorded"}
+        {"node": "Security credentials and sessions", "kind": "state change", "what": "TOTP factor and recovery codes stored, replaced, or removed"},
+        {"node": "Profile and security settings", "kind": "shown value", "what": "One-time list of recovery codes"},
+        {"node": "Audit log", "kind": "state change", "what": "MFA security event recorded"}
+      ]
+    },
+    {
+      "name": "Passkey registration and removal with step-up",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "Profile and security settings",
+        "Authentication and security layer",
+        "Security credentials and sessions",
+        "Browser",
+        "Audit log"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Profile and security settings", "data": "password confirmation and passkey registration action", "kind": "attiva", "cite": "src/js/web/src/components/settings/passkeys-section.tsx:129", "has": "onClick={handleRegister}"},
+        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "password confirmation for a step-up grant via POST /api/access/step-up/{action}", "kind": "chiama", "cite": "src/js/web/src/lib/api/hooks/auth.ts:18", "has": "stepUp.mutateAsync("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "single-use step-up grant", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_mfa.py:234", "has": "step_up_grants.create("},
+        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "POST /api/access/passkeys/registration/options", "kind": "chiama", "cite": "src/js/web/src/components/settings/passkeys-section.tsx:49", "has": "beginRegistration.mutateAsync("},
+        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "step-up grant, consumed on use", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_mfa.py:252", "has": "step_up_grants.redeem("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "single-use WebAuthn registration challenge", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_passkey.py:156", "has": "passkey_challenges.create("},
+        {"from": "Profile and security settings", "to": "Browser", "data": "WebAuthn passkey registration ceremony", "kind": "chiama", "cite": "src/js/web/src/components/settings/passkeys-section.tsx:56", "has": "startRegistration("},
+        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "attestation via POST /api/access/passkeys/registration/verify", "kind": "chiama", "cite": "src/js/web/src/components/settings/passkeys-section.tsx:57", "has": "verifyRegistration.mutateAsync("},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "WebAuthn credential and its login method", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_passkey.py:62", "has": "services.passkeys.create("},
+        {"from": "Profile and security settings", "to": "Authentication and security layer", "data": "removal of a passkey", "kind": "chiama", "cite": "src/js/web/src/components/settings/passkeys-section.tsx:86", "has": "removePasskey.mutateAsync("},
+        {"from": "Authentication and security layer", "to": "Audit log", "data": "passkey security event", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_passkey.py:64", "has": "audit_logs.create"}
+      ],
+      "entries": [
+        {"node": "Profile and security settings", "kind": "controllo dell'interfaccia", "what": "Passkey controls on /settings/security"}
+      ],
+      "effects": [
+        {"node": "Security credentials and sessions", "kind": "state change", "what": "WebAuthn credential stored or removed"},
+        {"node": "Audit log", "kind": "state change", "what": "Passkey security event recorded"}
       ]
     },
     {
@@ -1301,12 +1483,15 @@
         "Signed-in user",
         "Profile and security settings",
         "Profile and API key routes",
-        "Security credentials and sessions"
+        "Security credentials and sessions",
+        "Authentication and security layer"
       ],
       "arrows": [
-        {"from": "Signed-in user", "to": "Profile and security settings", "data": "create, rotate, or revoke API key action", "kind": "attiva", "cite": "src/js/web/src/components/settings/api-keys-section.tsx:17", "has": "createApiKeyMutation"},
-        {"from": "Profile and security settings", "to": "Profile and API key routes", "data": "GET/POST/DELETE /api/me/api-keys requests", "kind": "chiama", "cite": "src/js/web/src/components/settings/api-keys-section.tsx:16", "has": "listApiKeysOptions"},
+        {"from": "Signed-in user", "to": "Profile and security settings", "data": "create, rotate, or revoke API key action", "kind": "attiva", "cite": "src/js/web/src/components/settings/api-keys-section.tsx:119", "has": "onClick={handleCreate}"},
+        {"from": "Profile and security settings", "to": "Profile and API key routes", "data": "GET /api/me/api-keys", "kind": "chiama", "cite": "src/js/web/src/components/settings/api-keys-section.tsx:16", "has": "listApiKeysOptions"},
         {"from": "Security credentials and sessions", "to": "Profile and API key routes", "data": "user-owned API key metadata", "kind": "legge", "cite": "src/py/app/domain/accounts/controllers/_api_key.py:41", "has": "store.list_for_user"},
+        {"from": "Profile and security settings", "to": "Profile and API key routes", "data": "POST and DELETE under /api/me/api-keys to mint, rotate, or revoke a key", "kind": "chiama", "cite": "src/js/web/src/components/settings/api-keys-section.tsx:43", "has": "createKey.mutateAsync("},
+        {"from": "Profile and API key routes", "to": "Authentication and security layer", "data": "recent sign-in or password confirmation", "kind": "chiama", "cite": "src/py/app/domain/accounts/controllers/_api_key.py:55", "has": "confirm_authentication("},
         {"from": "Profile and API key routes", "to": "Security credentials and sessions", "data": "hashed API key secret, 24h rotation overlap, or revocation timestamp", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_api_key.py:60", "has": "api_key_service.issue("}
       ],
       "entries": [
@@ -1318,7 +1503,59 @@
       ]
     },
     {
-      "name": "Team creation and member invitation",
+      "name": "Team list and current team selection",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "Teams screens",
+        "Teams and tags routes",
+        "Workspace home",
+        "Team",
+        "SPA API client and auth store"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Teams screens", "data": "opening of the list or selection of a team", "kind": "attiva", "cite": "src/js/web/src/components/teams/team-list.tsx:160", "has": "onClick={() => onSelect(team)}"},
+        {"from": "Teams screens", "to": "Teams and tags routes", "data": "GET /api/teams", "kind": "chiama", "cite": "src/js/web/src/components/teams/team-list.tsx:45", "has": "listTeamsOptions()"},
+        {"from": "Workspace home", "to": "Teams and tags routes", "data": "GET /api/teams for the dashboard summary", "kind": "chiama", "cite": "src/js/web/src/routes/_app/home.tsx:16", "has": "listTeamsOptions()"},
+        {"from": "Team", "to": "Teams and tags routes", "data": "teams visible to the account", "kind": "legge", "cite": "src/py/app/domain/teams/controllers/_team.py:47", "has": "teams_service.list_visible_to("},
+        {"from": "Teams screens", "to": "SPA API client and auth store", "data": "team list and current team", "kind": "scrive", "cite": "src/js/web/src/components/teams/team-list.tsx:50", "has": "setTeams(teams)"}
+      ],
+      "entries": [
+        {"node": "Teams screens", "kind": "rotta", "what": "Opening /teams"},
+        {"node": "Teams screens", "kind": "controllo dell'interfaccia", "what": "Avatar of a team card"}
+      ],
+      "effects": [
+        {"node": "Teams screens", "kind": "shown value", "what": "Teams of the account, or every team for a superuser"},
+        {"node": "SPA API client and auth store", "kind": "state change", "what": "Current team kept in the client store"}
+      ]
+    },
+    {
+      "name": "Team creation",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "Teams screens",
+        "Teams and tags routes",
+        "Team"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Teams screens", "data": "new team form submission", "kind": "attiva", "cite": "src/js/web/src/components/teams/create-team-form.tsx:83", "has": "handleCreateTeam"},
+        {"from": "Teams screens", "to": "Teams and tags routes", "data": "GET /api/tags for suggestions", "kind": "chiama", "cite": "src/js/web/src/components/teams/create-team-form.tsx:31", "has": "listTagsOptions()"},
+        {"from": "Team", "to": "Teams and tags routes", "data": "existing tag catalog", "kind": "legge", "cite": "src/py/app/domain/tags/controllers/_tag.py:84", "has": "tags_service.get_many_and_count("},
+        {"from": "Teams screens", "to": "Teams and tags routes", "data": "POST /api/teams", "kind": "chiama", "cite": "src/js/web/src/components/teams/create-team-form.tsx:63", "has": "createTeam.mutateAsync("},
+        {"from": "Teams and tags routes", "to": "Team", "data": "new team, owner membership, and tags", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team.py:62", "has": "teams_service.create("}
+      ],
+      "entries": [
+        {"node": "Teams screens", "kind": "controllo dell'interfaccia", "what": "Create team form on /teams/new"}
+      ],
+      "effects": [
+        {"node": "Team", "kind": "state change", "what": "Team, owner membership, and tags persisted"}
+      ]
+    },
+    {
+      "name": "Team member invitation",
       "area": "funzioni principali",
       "types": ["funzionale"],
       "nodes": [
@@ -1329,18 +1566,17 @@
         "Queue tables"
       ],
       "arrows": [
-        {"from": "Team admin", "to": "Teams screens", "data": "new team form or invite member dialog submission", "kind": "attiva", "cite": "src/js/web/src/components/teams/create-team-form.tsx:83", "has": "handleCreateTeam"},
-        {"from": "Teams screens", "to": "Teams and tags routes", "data": "GET /api/tags and POST /api/teams", "kind": "chiama", "cite": "src/js/web/src/components/teams/create-team-form.tsx:27", "has": "createTeamMutation"},
-        {"from": "Team", "to": "Teams and tags routes", "data": "existing tags and team details", "kind": "legge", "cite": "src/py/app/domain/teams/controllers/_team_invitation.py:60", "has": "teams_service.get(team_id)"},
-        {"from": "Teams and tags routes", "to": "Team", "data": "new team, owner membership, tags, or team invitation row", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team_invitation.py:61", "has": "team_invitations_service.invite"},
-        {"from": "Teams screens", "to": "Teams and tags routes", "data": "POST /api/teams/{team_id}/invitations", "kind": "chiama", "cite": "src/js/web/src/components/teams/invite-member-dialog.tsx:53", "has": "createTeamInvitationMutation"},
+        {"from": "Team admin", "to": "Teams screens", "data": "invite member dialog submission", "kind": "attiva", "cite": "src/js/web/src/components/teams/invite-member-dialog.tsx:97", "has": "handleInvite"},
+        {"from": "Teams screens", "to": "Teams and tags routes", "data": "POST /api/teams/{team_id}/invitations", "kind": "chiama", "cite": "src/js/web/src/components/teams/invite-member-dialog.tsx:57", "has": "createInvitation.mutateAsync("},
+        {"from": "Team", "to": "Teams and tags routes", "data": "team and its members, to refuse an existing member", "kind": "legge", "cite": "src/py/app/domain/teams/controllers/_team_invitation.py:60", "has": "teams_service.get(team_id)"},
+        {"from": "Teams and tags routes", "to": "Team", "data": "team invitation row", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team_invitation.py:61", "has": "team_invitations_service.invite"},
         {"from": "Teams and tags routes", "to": "Queue tables", "data": "QueuedBackgroundTask for email.send_team_invitation", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team_invitation.py:72", "has": "QueuedBackgroundTask("}
       ],
       "entries": [
-        {"node": "Teams screens", "kind": "controllo dell'interfaccia", "what": "Create team form on /teams/new and Invite member dialog on /teams/$teamId"}
+        {"node": "Teams screens", "kind": "controllo dell'interfaccia", "what": "Invite member dialog on /teams/$teamId"}
       ],
       "effects": [
-        {"node": "Team", "kind": "state change", "what": "Team, membership, or pending invitation persisted"},
+        {"node": "Team", "kind": "state change", "what": "Pending invitation persisted"},
         {"node": "Queue tables", "kind": "state change", "what": "Invitation email task queued on emails queue"}
       ]
     },
@@ -1355,44 +1591,164 @@
         "Team"
       ],
       "arrows": [
-        {"from": "Signed-in user", "to": "Teams screens", "data": "accept or decline invitation action", "kind": "attiva", "cite": "src/js/web/src/routes/_app/teams/$teamId/invitations/$invitationId/accept.tsx:13", "has": "acceptTeamInvitationMutation"},
-        {"from": "Teams screens", "to": "Teams and tags routes", "data": "POST /api/teams/{team_id}/invitations/{invitation_id}/accept or /reject", "kind": "chiama", "cite": "src/py/app/domain/teams/controllers/_team_invitation.py:118", "has": "AcceptTeamInvitation"},
-        {"from": "Team", "to": "Teams and tags routes", "data": "pending invitation matching user email", "kind": "legge", "cite": "src/py/app/domain/teams/controllers/_team_invitation.py:131", "has": "accept_invitation"},
-        {"from": "Teams and tags routes", "to": "Team", "data": "accepted invitation status and new TeamMember row", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team_invitation.py:131", "has": "accept_invitation"}
+        {"from": "Signed-in user", "to": "Teams screens", "data": "accept or decline invitation action", "kind": "attiva", "cite": "src/js/web/src/routes/_app/teams/$teamId/invitations/$invitationId/accept.tsx:168", "has": "acceptInvitation.mutate("},
+        {"from": "Teams screens", "to": "Teams and tags routes", "data": "POST /api/teams/{team_id}/invitations/{invitation_id}/accept", "kind": "chiama", "cite": "src/js/web/src/routes/_app/teams/$teamId/invitations/$invitationId/accept.tsx:80", "has": "acceptTeamInvitationMutation()"},
+        {"from": "Teams screens", "to": "Teams and tags routes", "data": "POST /api/teams/{team_id}/invitations/{invitation_id}/reject", "kind": "chiama", "cite": "src/js/web/src/routes/_app/teams/$teamId/invitations/$invitationId/accept.tsx:98", "has": "rejectTeamInvitationMutation()"},
+        {"from": "Team", "to": "Teams and tags routes", "data": "pending invitation matching user email", "kind": "legge", "cite": "src/py/app/domain/teams/services/_group.py:30", "has": "invitations.get_for_team("},
+        {"from": "Teams and tags routes", "to": "Team", "data": "new TeamMember row and accepted invitation status", "kind": "scrive", "cite": "src/py/app/domain/teams/services/_group.py:37", "has": "self.members.create("},
+        {"from": "Teams and tags routes", "to": "Team", "data": "deletion of a declined invitation", "kind": "scrive", "cite": "src/py/app/domain/teams/services/_team_invitation.py:98", "has": "self.delete(invitation.id"}
       ],
       "entries": [
-        {"node": "Teams screens", "kind": "controllo dell'interfaccia", "what": "Accept or Reject button on /teams/$teamId/invitations/$invitationId/accept"}
+        {"node": "Teams screens", "kind": "controllo dell'interfaccia", "what": "Accept or Decline button on /teams/$teamId/invitations/$invitationId/accept"}
       ],
       "effects": [
-        {"node": "Team", "kind": "state change", "what": "User added to team_member or invitation marked rejected"}
+        {"node": "Team", "kind": "state change", "what": "User added to team_member and invitation accepted, or invitation deleted when declined"}
       ]
     },
     {
-      "name": "Team summary report and live queue stream",
+      "name": "Team member removal",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Team admin",
+        "Teams screens",
+        "Teams and tags routes",
+        "User",
+        "Team"
+      ],
+      "arrows": [
+        {"from": "Team admin", "to": "Teams screens", "data": "click on Remove", "kind": "attiva", "cite": "src/js/web/src/routes/_app/teams/$teamId/index.tsx:138", "has": "removeMember.mutate("},
+        {"from": "Teams screens", "to": "Teams and tags routes", "data": "DELETE /api/teams/{team_id}/members", "kind": "chiama", "cite": "src/js/web/src/routes/_app/teams/$teamId/index.tsx:46", "has": "removeMemberFromTeamMutation()"},
+        {"from": "User", "to": "Teams and tags routes", "data": "account of the member, found by email", "kind": "legge", "cite": "src/py/app/domain/teams/controllers/_team_member.py:66", "has": "users_service.get_by_email("},
+        {"from": "Teams and tags routes", "to": "Team", "data": "deleted membership", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team_member.py:67", "has": "team_members_service.remove_member("}
+      ],
+      "entries": [
+        {"node": "Teams screens", "kind": "controllo dell'interfaccia", "what": "Remove button of a member on /teams/$teamId"}
+      ],
+      "effects": [
+        {"node": "Team", "kind": "state change", "what": "Membership deleted, except for the sole owner"}
+      ]
+    },
+    {
+      "name": "Team invitation withdrawal",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Team admin",
+        "Teams screens",
+        "Teams and tags routes",
+        "Team"
+      ],
+      "arrows": [
+        {"from": "Team admin", "to": "Teams screens", "data": "click on Cancel invitation", "kind": "attiva", "cite": "src/js/web/src/routes/_app/teams/$teamId/index.tsx:175", "has": "cancelInvitation.mutate("},
+        {"from": "Teams screens", "to": "Teams and tags routes", "data": "DELETE /api/teams/{team_id}/invitations/{invitation_id}", "kind": "chiama", "cite": "src/js/web/src/routes/_app/teams/$teamId/index.tsx:53", "has": "deleteTeamInvitationMutation()"},
+        {"from": "Team", "to": "Teams and tags routes", "data": "invitation issued by this team", "kind": "legge", "cite": "src/py/app/domain/teams/controllers/_team_invitation.py:115", "has": "team_invitations_service.get_for_team("},
+        {"from": "Teams and tags routes", "to": "Team", "data": "deleted invitation", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team_invitation.py:116", "has": "team_invitations_service.delete("}
+      ],
+      "entries": [
+        {"node": "Teams screens", "kind": "controllo dell'interfaccia", "what": "Cancel invitation button on /teams/$teamId"}
+      ],
+      "effects": [
+        {"node": "Team", "kind": "state change", "what": "Pending invitation deleted"}
+      ]
+    },
+    {
+      "name": "Team update and deletion through the API",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Team admin",
+        "Teams and tags routes",
+        "Team"
+      ],
+      "arrows": [
+        {"from": "Team admin", "to": "Teams and tags routes", "data": "PATCH by an admin or DELETE by the owner of the team", "kind": "attiva", "cite": "src/py/app/domain/teams/controllers/_team.py:90", "has": "operation_id=\"UpdateTeam\""},
+        {"from": "Teams and tags routes", "to": "Team", "data": "team attributes, tags, and transferred ownership", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team.py:105", "has": "teams_service.update("},
+        {"from": "Teams and tags routes", "to": "Team", "data": "deleted team", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team.py:124", "has": "teams_service.delete("}
+      ],
+      "entries": [
+        {"node": "Teams and tags routes", "kind": "rotta", "what": "PATCH and DELETE /api/teams/{team_id}, without a caller in the web app"}
+      ],
+      "effects": [
+        {"node": "Team", "kind": "state change", "what": "Team attributes, tags, or owner changed, or team deleted"}
+      ]
+    },
+    {
+      "name": "Team membership management through the API",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Team admin",
+        "Teams and tags routes",
+        "User",
+        "Team"
+      ],
+      "arrows": [
+        {"from": "Team admin", "to": "Teams and tags routes", "data": "member email to add or new role of a member", "kind": "attiva", "cite": "src/py/app/domain/teams/controllers/_team_member.py:33", "has": "operation_id=\"AddMemberToTeam\""},
+        {"from": "User", "to": "Teams and tags routes", "data": "existing account, found by email", "kind": "legge", "cite": "src/py/app/domain/teams/controllers/_team_member.py:47", "has": "users_service.get_by_email("},
+        {"from": "Teams and tags routes", "to": "Team", "data": "new membership", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team_member.py:48", "has": "team_members_service.add_member("},
+        {"from": "Teams and tags routes", "to": "Team", "data": "changed member role", "kind": "scrive", "cite": "src/py/app/domain/teams/controllers/_team_member.py:84", "has": "team_members_service.change_role("}
+      ],
+      "entries": [
+        {"node": "Teams and tags routes", "kind": "rotta", "what": "POST and PATCH under /api/teams/{team_id}/members, without a caller in the web app"}
+      ],
+      "effects": [
+        {"node": "Team", "kind": "state change", "what": "Member added without an invitation or role changed"}
+      ]
+    },
+    {
+      "name": "Team summary report generation",
       "area": "funzioni principali",
       "types": ["funzionale", "operativo"],
       "nodes": [
-        "Signed-in user",
+        "MCP client",
         "System, queue, and MCP endpoints",
         "Queue tables",
         "Team summary report job",
-        "Team",
-        "Admin console screens"
+        "Team"
       ],
       "arrows": [
-        {"from": "Signed-in user", "to": "System, queue, and MCP endpoints", "data": "POST /api/queues/reports/team-summary/{team_id}", "kind": "attiva", "cite": "src/py/app/domain/system/controllers/_queue.py:55", "has": "EnqueueTeamSummaryReport"},
+        {"from": "MCP client", "to": "System, queue, and MCP endpoints", "data": "enqueue_team_report call for a team the caller belongs to", "kind": "attiva", "cite": "src/py/app/domain/system/controllers/_queue.py:58", "has": "mcp_tool=\"enqueue_team_report\""},
         {"from": "System, queue, and MCP endpoints", "to": "Queue tables", "data": "enqueued reports.export_team_summary task", "kind": "scrive", "cite": "src/py/app/domain/system/controllers/_queue.py:72", "has": "queue_service.enqueue("},
         {"from": "Queue tables", "to": "Team summary report job", "data": "claimed report task with team_id", "kind": "legge", "cite": "src/py/app/domain/system/jobs/_report.py:68", "has": "reports.export_team_summary"},
         {"from": "Team", "to": "Team summary report job", "data": "team record, member count, and tag count", "kind": "legge", "cite": "src/py/app/domain/system/jobs/_report.py:45", "has": "select(m.Team)"},
         {"from": "Team summary report job", "to": "Queue tables", "data": "progress updates and summary result payload", "kind": "scrive", "cite": "src/py/app/domain/system/jobs/_report.py:62", "has": "context.progress("},
-        {"from": "System, queue, and MCP endpoints", "to": "Admin console screens", "data": "live SSE/WebSocket QueueTaskEvent stream from /api/queues/events", "kind": "trasferisce", "cite": "src/js/web/src/components/queues/queue-activity-monitor.tsx:99", "has": "channels.stream(QUEUE_EVENTS_CHANNEL"}
+        {"from": "Queue tables", "to": "System, queue, and MCP endpoints", "data": "recent report tasks requested by the caller", "kind": "legge", "cite": "src/py/app/domain/system/controllers/_queue.py:93", "has": "queue_service.list_tasks("},
+        {"from": "System, queue, and MCP endpoints", "to": "MCP client", "data": "list_my_tasks response", "kind": "invia", "cite": "src/py/app/domain/system/controllers/_queue.py:47", "has": "return QueueTaskListResponse("}
       ],
       "entries": [
-        {"node": "System, queue, and MCP endpoints", "kind": "rotta", "what": "POST /api/queues/reports/team-summary/{team_id}"}
+        {"node": "System, queue, and MCP endpoints", "kind": "rotta", "what": "POST /api/queues/reports/team-summary/{team_id}, also the MCP tool enqueue_team_report"}
       ],
       "effects": [
         {"node": "Queue tables", "kind": "state change", "what": "Completed report summary and event history stored"},
-        {"node": "Admin console screens", "kind": "shown value", "what": "Real-time task progress events displayed in QueueActivityMonitor"}
+        {"node": "MCP client", "kind": "returned value", "what": "Report tasks of the caller with their status"}
+      ]
+    },
+    {
+      "name": "Live queue activity stream",
+      "area": "amministrazione",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "Superuser",
+        "Admin console screens",
+        "System, queue, and MCP endpoints",
+        "Authentication and security layer",
+        "Queue worker",
+        "Queue tables"
+      ],
+      "arrows": [
+        {"from": "Superuser", "to": "Admin console screens", "data": "opening of the queue page", "kind": "attiva", "cite": "src/js/web/src/routes/_app/admin/queues.tsx:86", "has": "<QueueActivityMonitor"},
+        {"from": "Admin console screens", "to": "System, queue, and MCP endpoints", "data": "WebSocket or SSE subscription under /api/queues/events", "kind": "ascolta", "cite": "src/js/web/src/components/queues/queue-activity-monitor.tsx:130", "has": "stream.connect()"},
+        {"from": "System, queue, and MCP endpoints", "to": "Authentication and security layer", "data": "application-access check of the stream", "kind": "chiama", "cite": "src/py/app/config.py:44", "has": "stream_guards=[require_application_access]"},
+        {"from": "Queue tables", "to": "System, queue, and MCP endpoints", "data": "requester of the task, when an account that is not a superuser asks for the channel of one task", "kind": "legge", "cite": "src/py/app/lib/settings.py:340", "has": "select(QueueTaskModel)"},
+        {"from": "Queue worker", "to": "System, queue, and MCP endpoints", "data": "task lifecycle and progress events through the in-memory channel backend", "kind": "invia", "cite": "src/py/app/lib/settings.py:275", "has": "MemoryChannelsBackend("},
+        {"from": "System, queue, and MCP endpoints", "to": "Admin console screens", "data": "QueueTaskEvent messages", "kind": "trasferisce", "cite": "src/js/web/src/components/queues/queue-activity-monitor.tsx:99", "has": "channels.stream(QUEUE_EVENTS_CHANNEL"}
+      ],
+      "entries": [
+        {"node": "Admin console screens", "kind": "rotta", "what": "Opening /admin/queues"}
+      ],
+      "effects": [
+        {"node": "Admin console screens", "kind": "shown value", "what": "Task lifecycle and progress events shown as they arrive, or an access-denied state"}
       ]
     },
     {
@@ -1406,14 +1762,16 @@
         "Security credentials and sessions",
         "Profile and API key routes",
         "Teams and tags routes",
-        "Audit log"
+        "Audit log",
+        "Team"
       ],
       "arrows": [
         {"from": "MCP client", "to": "System, queue, and MCP endpoints", "data": "JSON-RPC request to /mcp with Bearer API key", "kind": "attiva", "cite": "src/py/app/config.py:79", "has": "auth=required(\"api-key\")"},
         {"from": "System, queue, and MCP endpoints", "to": "Authentication and security layer", "data": "API key credential and application-access check", "kind": "chiama", "cite": "src/py/app/config.py:79", "has": "require_application_access"},
-        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "hashed API key record and scopes", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_api_key.py:165", "has": "class APIKeyIdentityResolver"},
+        {"from": "Security credentials and sessions", "to": "Authentication and security layer", "data": "hashed API key record and scopes", "kind": "legge", "cite": "src/py/app/domain/accounts/security/_api_key.py:60", "has": "api_keys.to_state("},
         {"from": "System, queue, and MCP endpoints", "to": "Profile and API key routes", "data": "user_profile MCP resource read", "kind": "chiama", "cite": "src/py/app/domain/accounts/controllers/_profile.py:49", "has": "mcp_resource=\"user_profile\""},
         {"from": "System, queue, and MCP endpoints", "to": "Teams and tags routes", "data": "teams_list, team_detail, tags_catalog resources and create_tag tool", "kind": "chiama", "cite": "src/py/app/domain/tags/controllers/_tag.py:107", "has": "mcp_tool=\"create_tag\""},
+        {"from": "Teams and tags routes", "to": "Team", "data": "tag made by the create_tag tool", "kind": "scrive", "cite": "src/py/app/domain/tags/controllers/_tag.py:122", "has": "tags_service.create("},
         {"from": "System, queue, and MCP endpoints", "to": "Audit log", "data": "redacted before/after MCP tool-call audit events", "kind": "scrive", "cite": "src/py/app/server/core.py:92", "has": "await sink.emit(event)"}
       ],
       "entries": [
@@ -1421,6 +1779,7 @@
       ],
       "effects": [
         {"node": "Audit log", "kind": "state change", "what": "MCP tool call start and completion audited"},
+        {"node": "Team", "kind": "state change", "what": "Tag added to the catalogue by the create_tag tool"},
         {"node": "MCP client", "kind": "returned value", "what": "JSON-RPC resource or tool response"}
       ]
     },
@@ -1437,8 +1796,8 @@
         "User"
       ],
       "arrows": [
-        {"from": "Signed-in user", "to": "Profile and security settings", "data": "image file upload or remove click", "kind": "attiva", "cite": "src/js/web/src/components/profile/avatar-section.tsx:7", "has": "useUploadAvatar"},
-        {"from": "Profile and security settings", "to": "Profile and API key routes", "data": "POST/GET/DELETE /api/me/avatar", "kind": "chiama", "cite": "src/js/web/src/lib/api/hooks/profile.ts:3", "has": "accountAvatarUploadMutation"},
+        {"from": "Signed-in user", "to": "Profile and security settings", "data": "image file upload or remove click", "kind": "attiva", "cite": "src/js/web/src/components/profile/avatar-section.tsx:87", "has": "onClick={handleSave}"},
+        {"from": "Profile and security settings", "to": "Profile and API key routes", "data": "POST/GET/DELETE /api/me/avatar", "kind": "chiama", "cite": "src/js/web/src/lib/api/hooks/profile.ts:14", "has": "mutation.mutateAsync("},
         {"from": "Profile and API key routes", "to": "Object storage adapter", "data": "validated JPEG/PNG/GIF/WebP bytes", "kind": "chiama", "cite": "src/py/app/domain/accounts/services/_user.py:450", "has": "avatar.save_async(data)"},
         {"from": "Object storage adapter", "to": "AWS S3 compatible object storage", "data": "object PUT or DELETE on uploads bucket", "kind": "scrive", "cite": "src/py/app/lib/storage.py:40", "has": "return S3Store("},
         {"from": "AWS S3 compatible object storage", "to": "Profile and API key routes", "data": "stored avatar bytes for GET /api/me/avatar", "kind": "legge", "cite": "src/py/app/domain/accounts/controllers/_profile.py:163", "has": "get_content_async()"},
@@ -1453,27 +1812,97 @@
       ]
     },
     {
-      "name": "Account profile update and self-deletion",
+      "name": "Account profile update through the API",
       "area": "dati dell'utente",
       "types": ["funzionale"],
       "nodes": [
         "Signed-in user",
         "Profile and API key routes",
+        "User"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Profile and API key routes", "data": "PATCH /api/me with the editable attributes", "kind": "attiva", "cite": "src/py/app/domain/accounts/controllers/_profile.py:62", "has": "AccountProfileUpdate"},
+        {"from": "Profile and API key routes", "to": "User", "data": "updated profile attributes", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_profile.py:74", "has": "users_service.update("},
+        {"from": "Profile and API key routes", "to": "Signed-in user", "data": "updated profile", "kind": "invia", "cite": "src/py/app/domain/accounts/controllers/_profile.py:75", "has": "users_service.to_schema("}
+      ],
+      "entries": [
+        {"node": "Profile and API key routes", "kind": "rotta", "what": "PATCH /api/me, without a caller in the web app"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "Profile attributes updated"}
+      ]
+    },
+    {
+      "name": "Password change through the API",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "Profile and API key routes",
+        "Authentication and security layer",
         "User",
         "Security credentials and sessions"
       ],
       "arrows": [
-        {"from": "Signed-in user", "to": "Profile and API key routes", "data": "PATCH /api/me, PATCH /api/me/password, or DELETE /api/me", "kind": "attiva", "cite": "src/py/app/domain/accounts/controllers/_profile.py:62", "has": "AccountProfileUpdate"},
-        {"from": "User", "to": "Profile and API key routes", "data": "current password hash for re-authentication", "kind": "legge", "cite": "src/py/app/domain/accounts/services/_user.py:411", "has": "find_with_password"},
-        {"from": "Profile and API key routes", "to": "User", "data": "updated profile attributes, rotated password hash, or account deletion", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_profile.py:111", "has": "users_service.delete(current_user.id"},
-        {"from": "Profile and API key routes", "to": "Security credentials and sessions", "data": "revocation of active sessions on password change or deletion", "kind": "scrive", "cite": "src/py/app/domain/accounts/services/_user.py:394", "has": "revoke_all_for_user"}
+        {"from": "Signed-in user", "to": "Profile and API key routes", "data": "current and new password", "kind": "attiva", "cite": "src/py/app/domain/accounts/controllers/_profile.py:77", "has": "AccountPasswordUpdate"},
+        {"from": "Profile and API key routes", "to": "Authentication and security layer", "data": "recent sign-in or password confirmation", "kind": "chiama", "cite": "src/py/app/domain/accounts/controllers/_profile.py:90", "has": "confirm_authentication("},
+        {"from": "User", "to": "Profile and API key routes", "data": "current password hash", "kind": "legge", "cite": "src/py/app/domain/accounts/services/_user.py:411", "has": "find_with_password"},
+        {"from": "Profile and API key routes", "to": "User", "data": "new password hash and security epoch", "kind": "scrive", "cite": "src/py/app/domain/accounts/services/_user.py:423", "has": "self.set_password("},
+        {"from": "Profile and API key routes", "to": "Security credentials and sessions", "data": "revocation of every session of the account", "kind": "scrive", "cite": "src/py/app/domain/accounts/services/_user.py:394", "has": "revoke_all_for_user"}
       ],
       "entries": [
-        {"node": "Profile and API key routes", "kind": "rotta", "what": "PATCH /api/me, PATCH /api/me/password, and DELETE /api/me"}
+        {"node": "Profile and API key routes", "kind": "rotta", "what": "PATCH /api/me/password, without a caller in the web app"}
       ],
       "effects": [
-        {"node": "User", "kind": "state change", "what": "User profile modified or account deleted"},
-        {"node": "Security credentials and sessions", "kind": "state change", "what": "Sessions revoked"}
+        {"node": "User", "kind": "state change", "what": "Password hash replaced and security epoch advanced"},
+        {"node": "Security credentials and sessions", "kind": "state change", "what": "Every session of the account revoked"}
+      ]
+    },
+    {
+      "name": "Account self-deletion through the API",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "Profile and API key routes",
+        "Authentication and security layer",
+        "Security credentials and sessions",
+        "User"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Profile and API key routes", "data": "DELETE /api/me with the password", "kind": "attiva", "cite": "src/py/app/domain/accounts/controllers/_profile.py:98", "has": "AccountDelete"},
+        {"from": "Profile and API key routes", "to": "Authentication and security layer", "data": "password confirmation and logout of the current session", "kind": "chiama", "cite": "src/py/app/domain/accounts/controllers/_profile.py:110", "has": "session_auth.logout(request)"},
+        {"from": "Authentication and security layer", "to": "Security credentials and sessions", "data": "revoked user session", "kind": "scrive", "cite": "src/py/app/domain/accounts/security/_account.py:411", "has": "user_sessions.revoke_for_user("},
+        {"from": "Profile and API key routes", "to": "User", "data": "deleted account", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_profile.py:111", "has": "users_service.delete(current_user.id"}
+      ],
+      "entries": [
+        {"node": "Profile and API key routes", "kind": "rotta", "what": "DELETE /api/me, without a caller in the web app"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "Account deleted with its dependent rows"},
+        {"node": "Security credentials and sessions", "kind": "state change", "what": "Current session ended"}
+      ]
+    },
+    {
+      "name": "Interface theme choice",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "Workspace home",
+        "Browser storage"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Workspace home", "data": "click on the theme button", "kind": "attiva", "cite": "src/js/web/src/components/theme-toggle.tsx:12", "has": "onClick={toggleTheme}"},
+        {"from": "Workspace home", "to": "Browser storage", "data": "chosen theme", "kind": "scrive", "cite": "src/js/web/src/lib/theme-context.tsx:29", "has": "localStorage.setItem(\"theme\""},
+        {"from": "Browser storage", "to": "Workspace home", "data": "theme of the last visit, light when missing", "kind": "legge", "cite": "src/js/web/src/lib/theme-context.tsx:19", "has": "localStorage.getItem(\"theme\")"}
+      ],
+      "entries": [
+        {"node": "Workspace home", "kind": "controllo dell'interfaccia", "what": "Theme button of the sidebar"}
+      ],
+      "effects": [
+        {"node": "Browser storage", "kind": "state change", "what": "Light or dark theme kept in localStorage"},
+        {"node": "Workspace home", "kind": "shown value", "what": "Pages drawn in the chosen theme, also at the next visit"}
       ]
     },
     {
@@ -1492,8 +1921,9 @@
         {"from": "Queue tables", "to": "Email delivery jobs", "data": "claimed email.send_* task payload", "kind": "legge", "cite": "src/py/app/domain/accounts/jobs/_email.py:23", "has": "@task("},
         {"from": "Email delivery jobs", "to": "Email delivery service", "data": "recipient and template parameters", "kind": "chiama", "cite": "src/py/app/domain/accounts/jobs/_email.py:50", "has": "send_verification_email"},
         {"from": "Compiled email HTML files", "to": "Email delivery service", "data": "precompiled HTML template text", "kind": "legge", "cite": "src/py/app/lib/email/service.py:257", "has": "template_path.read_text"},
-        {"from": "Email delivery service", "to": "SMTP mail server", "data": "multipart HTML and plain-text email when EMAIL_BACKEND=smtp", "kind": "trasferisce", "cite": "src/py/app/lib/settings.py:521", "has": "SMTPConfig("},
-        {"from": "Email delivery service", "to": "Resend", "data": "multipart email API payload when EMAIL_BACKEND=resend", "kind": "trasferisce", "cite": "src/py/app/lib/settings.py:531", "has": "ResendConfig("}
+        {"from": "Email delivery service", "to": "SMTP mail server", "data": "multipart HTML and plain-text email when EMAIL_BACKEND=smtp", "kind": "trasferisce", "cite": "src/py/app/lib/email/service.py:98", "has": "self._mailer.send_message("},
+        {"from": "Email delivery service", "to": "Resend", "data": "multipart email API payload when EMAIL_BACKEND=resend", "kind": "trasferisce", "cite": "src/py/app/lib/email/service.py:98", "has": "self._mailer.send_message("},
+        {"from": "Email delivery service", "to": "Email delivery jobs", "data": "delivery error raised again, so that the task is retried up to three times with backoff", "kind": "invia", "cite": "src/py/app/lib/email/service.py:101", "has": "raise"}
       ],
       "entries": [
         {"node": "Email delivery jobs", "kind": "messaggio", "what": "Tasks claimed from the emails queue by the worker"}
@@ -1545,7 +1975,7 @@
       ]
     },
     {
-      "name": "Admin console and audit inspection",
+      "name": "Admin dashboard and audit log inspection",
       "area": "amministrazione",
       "types": ["funzionale"],
       "nodes": [
@@ -1557,22 +1987,171 @@
         "Audit log"
       ],
       "arrows": [
-        {"from": "Superuser", "to": "Admin console screens", "data": "navigation and edits in /admin", "kind": "attiva", "cite": "src/js/web/src/routes/_app/admin.tsx:6", "has": "user?.isSuperuser"},
-        {"from": "Admin console screens", "to": "Admin and role routes", "data": "requests to /api/admin/dashboard, /users, /teams, and /audit", "kind": "chiama", "cite": "src/js/web/src/components/admin/stats-cards.tsx:4", "has": "getDashboardStatsOptions"},
-        {"from": "User", "to": "Admin and role routes", "data": "user accounts and counts", "kind": "legge", "cite": "src/py/app/domain/admin/controllers/_user.py:36", "has": "AdminListUsers"},
-        {"from": "Team", "to": "Admin and role routes", "data": "teams and counts", "kind": "legge", "cite": "src/py/app/domain/admin/controllers/_team.py:34", "has": "AdminListTeams"},
-        {"from": "Audit log", "to": "Admin and role routes", "data": "paginated audit log entries", "kind": "legge", "cite": "src/py/app/domain/admin/controllers/_audit.py:44", "has": "audit_service.find_logs"},
-        {"from": "Admin and role routes", "to": "User", "data": "admin user updates or deletion", "kind": "scrive", "cite": "src/py/app/domain/admin/controllers/_user.py:67", "has": "AdminUpdateUser"},
-        {"from": "Admin and role routes", "to": "Team", "data": "admin team updates or deletion", "kind": "scrive", "cite": "src/py/app/domain/admin/controllers/_team.py:62", "has": "AdminUpdateTeam"},
-        {"from": "Admin and role routes", "to": "Audit log", "data": "admin user/team change audit record", "kind": "scrive", "cite": "src/py/app/domain/admin/controllers/_user.py:85", "has": "log_admin_user_update"}
+        {"from": "Superuser", "to": "Admin console screens", "data": "navigation in /admin, open to superusers only", "kind": "attiva", "cite": "src/js/web/src/routes/_app/admin.tsx:6", "has": "user?.isSuperuser"},
+        {"from": "Admin console screens", "to": "Admin and role routes", "data": "GET /api/admin/dashboard/stats and /activity", "kind": "chiama", "cite": "src/js/web/src/components/admin/stats-cards.tsx:7", "has": "getDashboardStatsOptions()"},
+        {"from": "User", "to": "Admin and role routes", "data": "user counts", "kind": "legge", "cite": "src/py/app/domain/admin/services/_dashboard.py:41", "has": "execute(user_counts_statement)"},
+        {"from": "Team", "to": "Admin and role routes", "data": "team count", "kind": "legge", "cite": "src/py/app/domain/admin/services/_dashboard.py:43", "has": "scalar(team_count_statement)"},
+        {"from": "Admin console screens", "to": "Admin and role routes", "data": "GET /api/admin/audit/ with filters", "kind": "chiama", "cite": "src/js/web/src/components/admin/audit-log-table.tsx:24", "has": "adminListAuditLogsOptions("},
+        {"from": "Audit log", "to": "Admin and role routes", "data": "paginated audit log entries", "kind": "legge", "cite": "src/py/app/domain/admin/controllers/_audit.py:44", "has": "audit_service.find_logs"}
       ],
       "entries": [
-        {"node": "Admin console screens", "kind": "controllo dell'interfaccia", "what": "Admin console views and edit forms under /admin"}
+        {"node": "Admin console screens", "kind": "rotta", "what": "Opening /admin or /admin/audit"}
       ],
       "effects": [
-        {"node": "User", "kind": "state change", "what": "User updated or deleted by superuser"},
-        {"node": "Team", "kind": "state change", "what": "Team updated or deleted by superuser"},
+        {"node": "Admin console screens", "kind": "shown value", "what": "Totals, recent activity, and filtered audit entries"}
+      ]
+    },
+    {
+      "name": "Admin user management",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Superuser",
+        "Admin console screens",
+        "Admin and role routes",
+        "User",
+        "Audit log"
+      ],
+      "arrows": [
+        {"from": "Superuser", "to": "Admin console screens", "data": "toggle of the active, superuser, or verified state", "kind": "attiva", "cite": "src/js/web/src/routes/_app/admin/users/$userId.tsx:126", "has": "updateUser.mutate("},
+        {"from": "Admin console screens", "to": "Admin and role routes", "data": "GET /api/admin/users/", "kind": "chiama", "cite": "src/js/web/src/components/admin/user-table.tsx:19", "has": "adminListUsersOptions("},
+        {"from": "User", "to": "Admin and role routes", "data": "user accounts", "kind": "legge", "cite": "src/py/app/domain/admin/controllers/_user.py:47", "has": "users_service.get_many_and_count("},
+        {"from": "Admin console screens", "to": "Admin and role routes", "data": "PATCH /api/admin/users/{user_id}", "kind": "chiama", "cite": "src/js/web/src/routes/_app/admin/users/$userId.tsx:29", "has": "adminUpdateUserMutation()"},
+        {"from": "Admin and role routes", "to": "User", "data": "updated user", "kind": "scrive", "cite": "src/py/app/domain/admin/controllers/_user.py:84", "has": "users_service.update("},
+        {"from": "Admin and role routes", "to": "User", "data": "deleted user, through DELETE without a caller in the web app", "kind": "scrive", "cite": "src/py/app/domain/admin/controllers/_user.py:120", "has": "users_service.delete("},
+        {"from": "Admin and role routes", "to": "Audit log", "data": "admin user change record", "kind": "scrive", "cite": "src/py/app/domain/admin/controllers/_user.py:85", "has": "log_admin_user_update"}
+      ],
+      "entries": [
+        {"node": "Admin console screens", "kind": "controllo dell'interfaccia", "what": "User list and state toggles under /admin/users"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "User updated, or deleted through the API, by a superuser"},
         {"node": "Audit log", "kind": "state change", "what": "Administrative action logged"}
+      ]
+    },
+    {
+      "name": "Admin team management",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Superuser",
+        "Admin console screens",
+        "Admin and role routes",
+        "Team",
+        "Audit log"
+      ],
+      "arrows": [
+        {"from": "Superuser", "to": "Admin console screens", "data": "toggle of the active state", "kind": "attiva", "cite": "src/js/web/src/routes/_app/admin/teams/$teamId.tsx:118", "has": "updateTeam.mutate("},
+        {"from": "Admin console screens", "to": "Admin and role routes", "data": "GET /api/admin/teams/", "kind": "chiama", "cite": "src/js/web/src/components/admin/team-table.tsx:19", "has": "adminListTeamsOptions("},
+        {"from": "Team", "to": "Admin and role routes", "data": "teams", "kind": "legge", "cite": "src/py/app/domain/admin/controllers/_team.py:45", "has": "teams_service.get_many_and_count("},
+        {"from": "Admin console screens", "to": "Admin and role routes", "data": "PATCH /api/admin/teams/{team_id}", "kind": "chiama", "cite": "src/js/web/src/routes/_app/admin/teams/$teamId.tsx:29", "has": "adminUpdateTeamMutation()"},
+        {"from": "Admin and role routes", "to": "Team", "data": "updated team", "kind": "scrive", "cite": "src/py/app/domain/admin/controllers/_team.py:79", "has": "teams_service.update("},
+        {"from": "Admin and role routes", "to": "Team", "data": "deleted team, through DELETE without a caller in the web app", "kind": "scrive", "cite": "src/py/app/domain/admin/controllers/_team.py:106", "has": "teams_service.delete("},
+        {"from": "Admin and role routes", "to": "Audit log", "data": "admin team change record", "kind": "scrive", "cite": "src/py/app/domain/admin/controllers/_team.py:80", "has": "log_admin_team_update"}
+      ],
+      "entries": [
+        {"node": "Admin console screens", "kind": "controllo dell'interfaccia", "what": "Team list and active toggle under /admin/teams"}
+      ],
+      "effects": [
+        {"node": "Team", "kind": "state change", "what": "Team updated, or deleted through the API, by a superuser"},
+        {"node": "Audit log", "kind": "state change", "what": "Administrative action logged"}
+      ]
+    },
+    {
+      "name": "User account management through the API",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Superuser",
+        "Admin and role routes",
+        "User",
+        "Security credentials and sessions"
+      ],
+      "arrows": [
+        {"from": "Superuser", "to": "Admin and role routes", "data": "account to create, change, or delete", "kind": "attiva", "cite": "src/py/app/domain/accounts/controllers/_user.py:58", "has": "operation_id=\"CreateUser\""},
+        {"from": "User", "to": "Admin and role routes", "data": "filtered list of accounts", "kind": "legge", "cite": "src/py/app/domain/accounts/controllers/_user.py:41", "has": "users_service.get_many_and_count("},
+        {"from": "Admin and role routes", "to": "User", "data": "new account", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_user.py:65", "has": "users_service.create("},
+        {"from": "Admin and role routes", "to": "User", "data": "changed account", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_user.py:85", "has": "users_service.update("},
+        {"from": "Admin and role routes", "to": "User", "data": "new password hash and advanced security epoch", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_user.py:87", "has": "users_service.set_password("},
+        {"from": "Admin and role routes", "to": "Security credentials and sessions", "data": "sessions revoked after the password change", "kind": "scrive", "cite": "src/py/app/domain/accounts/services/_user.py:394", "has": "revoke_all_for_user("},
+        {"from": "Admin and role routes", "to": "User", "data": "deleted account", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_user.py:98", "has": "users_service.delete("}
+      ],
+      "entries": [
+        {"node": "Admin and role routes", "kind": "rotta", "what": "GET, POST, PATCH, and DELETE under /api/users, without a caller in the web app"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "Account created, changed, or deleted"},
+        {"node": "Security credentials and sessions", "kind": "state change", "what": "Every session of an account revoked when its password is set"}
+      ]
+    },
+    {
+      "name": "Role assignment and revocation through the API",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Superuser",
+        "Admin and role routes",
+        "User",
+        "Audit log"
+      ],
+      "arrows": [
+        {"from": "Superuser", "to": "Admin and role routes", "data": "role slug and user email", "kind": "attiva", "cite": "src/py/app/domain/accounts/controllers/_role.py:116", "has": "operation_id=\"AssignRole\""},
+        {"from": "User", "to": "Admin and role routes", "data": "role and account", "kind": "legge", "cite": "src/py/app/domain/accounts/services/_group.py:93", "has": "self.users.find_by_email("},
+        {"from": "Admin and role routes", "to": "User", "data": "new role assignment", "kind": "scrive", "cite": "src/py/app/domain/accounts/services/_group.py:73", "has": "self.user_roles.create("},
+        {"from": "Admin and role routes", "to": "User", "data": "deleted role assignment", "kind": "scrive", "cite": "src/py/app/domain/accounts/services/_group.py:86", "has": "self.user_roles.delete("},
+        {"from": "Admin and role routes", "to": "Audit log", "data": "role.assigned or role.revoked record", "kind": "scrive", "cite": "src/py/app/domain/accounts/services/_group.py:99", "has": "self.audit_logs.log_action("}
+      ],
+      "entries": [
+        {"node": "Admin and role routes", "kind": "rotta", "what": "POST /api/roles/{role_slug}/assign and /revoke, without a caller in the web app"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "Role given to or taken from a user"},
+        {"node": "Audit log", "kind": "state change", "what": "Role change logged in the same transaction"}
+      ]
+    },
+    {
+      "name": "Role catalogue management through the API",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Superuser",
+        "Admin and role routes",
+        "User"
+      ],
+      "arrows": [
+        {"from": "Superuser", "to": "Admin and role routes", "data": "role to create, change, or delete", "kind": "attiva", "cite": "src/py/app/domain/accounts/controllers/_role.py:69", "has": "operation_id=\"CreateRole\""},
+        {"from": "User", "to": "Admin and role routes", "data": "role to change, refused with an error when it is a default one", "kind": "legge", "cite": "src/py/app/domain/accounts/controllers/_role.py:94", "has": "roles_service.get(role_id)"},
+        {"from": "Admin and role routes", "to": "User", "data": "new role", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_role.py:76", "has": "roles_service.create("},
+        {"from": "Admin and role routes", "to": "User", "data": "changed role", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_role.py:97", "has": "roles_service.update("},
+        {"from": "Admin and role routes", "to": "User", "data": "deleted role", "kind": "scrive", "cite": "src/py/app/domain/accounts/controllers/_role.py:114", "has": "roles_service.delete("}
+      ],
+      "entries": [
+        {"node": "Admin and role routes", "kind": "rotta", "what": "GET, POST, PATCH, and DELETE under /api/roles, without a caller in the web app"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "Role created, changed, or deleted; the two default roles are protected"}
+      ]
+    },
+    {
+      "name": "Tag catalogue management through the API",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Superuser",
+        "Teams and tags routes",
+        "Team"
+      ],
+      "arrows": [
+        {"from": "Superuser", "to": "Teams and tags routes", "data": "tag to change or delete, open to superusers only", "kind": "attiva", "cite": "src/py/app/domain/tags/controllers/_tag.py:128", "has": "requires_role(\"superuser\")"},
+        {"from": "Teams and tags routes", "to": "Team", "data": "new tag", "kind": "scrive", "cite": "src/py/app/domain/tags/controllers/_tag.py:122", "has": "tags_service.create("},
+        {"from": "Teams and tags routes", "to": "Team", "data": "changed tag", "kind": "scrive", "cite": "src/py/app/domain/tags/controllers/_tag.py:141", "has": "tags_service.update("},
+        {"from": "Teams and tags routes", "to": "Team", "data": "deleted tag", "kind": "scrive", "cite": "src/py/app/domain/tags/controllers/_tag.py:156", "has": "tags_service.delete("}
+      ],
+      "entries": [
+        {"node": "Teams and tags routes", "kind": "rotta", "what": "POST, PATCH, and DELETE under /api/tags, without a caller in the web app"}
+      ],
+      "effects": [
+        {"node": "Team", "kind": "state change", "what": "Tag created by any account, or changed or deleted by a superuser"}
       ]
     },
     {
@@ -1619,7 +2198,7 @@
       ]
     },
     {
-      "name": "Scheduled auth cleanup and scheduler canary",
+      "name": "Scheduled auth cleanup",
       "area": "esercizio",
       "types": ["operativo", "tecnico"],
       "nodes": [
@@ -1627,13 +2206,107 @@
         "Security credentials and sessions"
       ],
       "arrows": [
-        {"from": "Auth cleanup and canary jobs", "to": "Security credentials and sessions", "data": "deletion of expired purpose tokens, MFA/passkey challenges, OAuth transactions, step-up grants, sessions, and AppStore entries", "kind": "scrive", "cite": "src/py/app/domain/system/jobs/_maintenance.py:32", "has": "_delete_expired_rows"}
+        {"from": "Auth cleanup and canary jobs", "to": "Security credentials and sessions", "data": "deletion of expired purpose tokens, MFA/passkey challenges, OAuth transactions, step-up grants, and sessions", "kind": "scrive", "cite": "src/py/app/domain/system/jobs/_maintenance.py:32", "has": "_delete_expired_rows"},
+        {"from": "Auth cleanup and canary jobs", "to": "Security credentials and sessions", "data": "deletion of expired rate-limit and session store entries", "kind": "scrive", "cite": "src/py/app/domain/system/jobs/_maintenance.py:103", "has": "delete_expired()"}
       ],
       "entries": [
-        {"node": "Auth cleanup and canary jobs", "kind": "orario", "what": "Hourly cleanup cron 0 * * * * and 5-minute canary cron */5 * * * *"}
+        {"node": "Auth cleanup and canary jobs", "kind": "orario", "what": "Hourly cleanup cron 0 * * * *"}
       ],
       "effects": [
         {"node": "Security credentials and sessions", "kind": "state change", "what": "Expired security records pruned from PostgreSQL"}
+      ]
+    },
+    {
+      "name": "Scheduler heartbeat",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Queue tables",
+        "Auth cleanup and canary jobs"
+      ],
+      "arrows": [
+        {"from": "Queue tables", "to": "Auth cleanup and canary jobs", "data": "scheduled system.scheduler_canary task", "kind": "legge", "cite": "src/py/app/domain/system/jobs/_maintenance.py:63", "has": "system.scheduler_canary"},
+        {"from": "Auth cleanup and canary jobs", "to": "Queue tables", "data": "heartbeat log event", "kind": "scrive", "cite": "src/py/app/domain/system/jobs/_maintenance.py:77", "has": "context.log("}
+      ],
+      "entries": [
+        {"node": "Auth cleanup and canary jobs", "kind": "orario", "what": "Canary cron */5 * * * *"}
+      ],
+      "effects": [
+        {"node": "Queue tables", "kind": "state change", "what": "Heartbeat log and result of the canary task"}
+      ]
+    },
+    {
+      "name": "Queue maintenance run",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Developer",
+        "CLI",
+        "Queue tables"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "CLI", "data": "app queues run-maintenance", "kind": "attiva", "cite": "docs/usage/queues-and-mcp.rst:19", "has": "app queues run-maintenance --json"},
+        {"from": "CLI", "to": "Queue tables", "data": "stale task recovery, retention, and event pruning limits", "kind": "scrive", "cite": "src/py/app/lib/settings.py:259", "has": "QueueMaintenanceConfig("}
+      ],
+      "entries": [
+        {"node": "CLI", "kind": "comando", "what": "app queues run-maintenance --json, meant for an external schedule"}
+      ],
+      "effects": [
+        {"node": "Queue tables", "kind": "state change", "what": "Stale tasks recovered and terminal tasks pruned"}
+      ]
+    },
+    {
+      "name": "Application startup",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Developer",
+        "CLI",
+        "Backend server",
+        "Environment file",
+        "Object storage adapter",
+        "Queue worker",
+        "Web app"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "CLI", "data": "app run", "kind": "attiva", "cite": "README.md:62", "has": "uv run app run"},
+        {"from": "CLI", "to": "Backend server", "data": "Litestar command group on the application factory", "kind": "attiva", "cite": "src/py/app/__main__.py:44", "has": "litestar_group()"},
+        {"from": "Environment file", "to": "Backend server", "data": "optional settings from .env", "kind": "legge", "cite": "src/py/app/lib/settings.py:730", "has": "load_dotenv(env_file"},
+        {"from": "Backend server", "to": "Object storage adapter", "data": "registration of the S3 upload backend when it is configured", "kind": "chiama", "cite": "src/py/app/server/core.py:192", "has": "register_storage_backend("},
+        {"from": "Backend server", "to": "Queue worker", "data": "queue worker of the QueuePlugin, in process by default", "kind": "attiva", "cite": "src/py/app/server/plugins.py:59", "has": "QueuePlugin("},
+        {"from": "Backend server", "to": "Web app", "data": "Vite dev server in development, built bundle otherwise", "kind": "attiva", "cite": "src/py/app/server/plugins.py:61", "has": "VitePlugin("}
+      ],
+      "entries": [
+        {"node": "CLI", "kind": "comando", "what": "uv run app run"}
+      ],
+      "effects": [
+        {"node": "Backend server", "kind": "state change", "what": "ASGI server answering on port 8000"},
+        {"node": "Queue worker", "kind": "state change", "what": "In-process worker started when QUEUES_PLACEMENT is asgi"}
+      ]
+    },
+    {
+      "name": "Database migration",
+      "area": "esercizio",
+      "types": ["devops", "dati"],
+      "nodes": [
+        "Developer",
+        "CLI",
+        "Docker and container setup",
+        "Database",
+        "Postgres"
+      ],
+      "arrows": [
+        {"from": "Docker and container setup", "to": "CLI", "data": "one-shot migrator container", "kind": "attiva", "cite": "tools/deploy/docker/docker-compose.yml:77", "has": "\"app\", \"database\", \"upgrade\""},
+        {"from": "Developer", "to": "CLI", "data": "app database upgrade", "kind": "attiva", "cite": "README.md:61", "has": "uv run app database upgrade"},
+        {"from": "CLI", "to": "Database", "data": "Alembic migration environment", "kind": "attiva", "cite": "src/py/app/db/migrations/env.py:90", "has": "asyncio.run(run_migrations_online())"},
+        {"from": "Database", "to": "Postgres", "data": "pending Alembic revisions", "kind": "scrive", "cite": "src/py/app/db/migrations/env.py:82", "has": "connection.run_sync(do_run_migrations)"}
+      ],
+      "entries": [
+        {"node": "CLI", "kind": "comando", "what": "app database upgrade"},
+        {"node": "Docker and container setup", "kind": "comando", "what": "migrator service of the Compose stack"}
+      ],
+      "effects": [
+        {"node": "Postgres", "kind": "state change", "what": "Schema brought to the latest Alembic revision"}
       ]
     },
     {
@@ -1688,36 +2361,105 @@
       ]
     },
     {
-      "name": "CI validation, tests, and documentation deployment",
+      "name": "Standalone executable packaging",
       "area": "esercizio",
       "types": ["devops"],
       "nodes": [
         "Developer",
-        "CI and documentation workflows",
-        "Test suite",
-        "GitHub CodeQL",
-        "Github Pages",
-        "SonarCloud",
-        "Dependabot"
+        "Deployment & tooling",
+        "GitHub"
       ],
       "arrows": [
-        {"from": "Developer", "to": "CI and documentation workflows", "data": "push, pull request, or release event", "kind": "attiva", "cite": ".github/workflows/ci.yaml:4", "has": "pull_request:"},
-        {"from": "CI and documentation workflows", "to": "Test suite", "data": "Vitest frontend tests and pytest Python 3.12-3.15 matrix", "kind": "attiva", "cite": ".github/workflows/ci.yaml:162", "has": "pytest src/py/tests"},
-        {"from": "CI and documentation workflows", "to": "GitHub CodeQL", "data": "Python static security analysis", "kind": "chiama", "cite": ".github/workflows/ci.yaml:239", "has": "codeql-action/analyze"},
-        {"from": "CI and documentation workflows", "to": "Github Pages", "data": "built Sphinx HTML documentation", "kind": "scrive", "cite": ".github/workflows/docs.yaml:51", "has": "github-pages-deploy-action"},
-        {"from": "CI and documentation workflows", "to": "SonarCloud", "data": "code quality analysis configuration", "kind": "usa", "cite": ".sonarcloud.properties:2", "has": "sonar.python.version"},
-        {"from": "Dependabot", "to": "CI and documentation workflows", "data": "weekly grouped dependency update PRs", "kind": "attiva", "cite": ".github/dependabot.yaml:8", "has": "interval: weekly"}
+        {"from": "Developer", "to": "Deployment & tooling", "data": "wheel file, output folder, and name", "kind": "attiva", "cite": "tools/post_builds.py:113", "has": "package_standalone_app(args)"},
+        {"from": "GitHub", "to": "Deployment & tooling", "data": "PyApp source release archive", "kind": "legge", "cite": "tools/post_builds.py:50", "has": "wget"},
+        {"from": "Deployment & tooling", "to": "Deployment & tooling", "data": "PyApp source into an executable for the wheel", "kind": "trasforma", "cite": "tools/post_builds.py:65", "has": "subprocess.run("}
       ],
       "entries": [
-        {"node": "CI and documentation workflows", "kind": "evento del repository", "what": "Push to main, pull request, or published release"}
+        {"node": "Deployment & tooling", "kind": "comando", "what": "tools/post_builds.py run by hand"}
       ],
       "effects": [
-        {"node": "Test suite", "kind": "returned value", "what": "Lint, typecheck, wheel, Vitest, and pytest pass/fail checks"},
+        {"node": "Deployment & tooling", "kind": "state change", "what": "PyApp source downloaded and built with cargo in a temporary folder; nothing reaches the output folder, because the script looks for the program in bin/pyapp, which only its commented cargo install would fill"}
+      ]
+    },
+    {
+      "name": "Continuous integration checks",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "CI and documentation workflows",
+        "CLI",
+        "Deployment & tooling",
+        "Test suite",
+        "GitHub CodeQL",
+        "SonarCloud",
+        "GitHub"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "pull request or push to main", "kind": "attiva", "cite": ".github/workflows/ci.yaml:4", "has": "pull_request:"},
+        {"from": "Github Actions", "to": "CI and documentation workflows", "data": "jobs on GitHub-hosted runners", "kind": "attiva", "cite": ".github/workflows/ci.yaml:23", "has": "runs-on: ubuntu-latest"},
+        {"from": "GitHub", "to": "CI and documentation workflows", "data": "title of the pull request, checked for its format", "kind": "legge", "cite": ".github/workflows/pr-title.yaml:20", "has": "action-semantic-pull-request"},
+        {"from": "CI and documentation workflows", "to": "CLI", "data": "security route listing and MCP tool export checks", "kind": "attiva", "cite": ".github/workflows/ci.yaml:70", "has": "app security routes"},
+        {"from": "CI and documentation workflows", "to": "Deployment & tooling", "data": "type generation and wheel build with checks on its bundled assets", "kind": "attiva", "cite": ".github/workflows/ci.yaml:119", "has": "make build-wheel"},
+        {"from": "CI and documentation workflows", "to": "Test suite", "data": "Vitest suite", "kind": "attiva", "cite": ".github/workflows/ci.yaml:115", "has": "bun run test"},
+        {"from": "CI and documentation workflows", "to": "Test suite", "data": "pytest suite on Python 3.12-3.15", "kind": "attiva", "cite": ".github/workflows/ci.yaml:162", "has": "pytest src/py/tests"},
+        {"from": "CI and documentation workflows", "to": "GitHub CodeQL", "data": "Python static security analysis", "kind": "chiama", "cite": ".github/workflows/ci.yaml:239", "has": "codeql-action/analyze"},
+        {"from": "CI and documentation workflows", "to": "SonarCloud", "data": "project properties for the automatic analysis of SonarCloud", "kind": "legge", "cite": ".sonarcloud.properties:2", "has": "sonar.python.version"}
+      ],
+      "entries": [
+        {"node": "Github Actions", "kind": "evento del repository", "what": "Pull request or push to main"}
+      ],
+      "effects": [
+        {"node": "Test suite", "kind": "returned value", "what": "Vitest and pytest results"},
+        {"node": "CI and documentation workflows", "kind": "returned value", "what": "Lint, type check, type generation, and wheel checks"}
+      ]
+    },
+    {
+      "name": "Documentation publication",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "CI and documentation workflows",
+        "Github Pages"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "push to main or published release", "kind": "attiva", "cite": ".github/workflows/docs.yaml:5", "has": "types: [published]"},
+        {"from": "Github Actions", "to": "CI and documentation workflows", "data": "docs job on a GitHub-hosted runner", "kind": "attiva", "cite": ".github/workflows/docs.yaml:20", "has": "runs-on: ubuntu-latest"},
+        {"from": "CI and documentation workflows", "to": "CI and documentation workflows", "data": "Sphinx sources into HTML", "kind": "trasforma", "cite": ".github/workflows/docs.yaml:43", "has": "tools/build_docs.py docs-build"},
+        {"from": "CI and documentation workflows", "to": "Github Pages", "data": "built Sphinx HTML documentation", "kind": "scrive", "cite": ".github/workflows/docs.yaml:51", "has": "github-pages-deploy-action"}
+      ],
+      "entries": [
+        {"node": "Github Actions", "kind": "evento del repository", "what": "Push to main or published release"}
+      ],
+      "effects": [
         {"node": "Github Pages", "kind": "state change", "what": "Updated documentation site published"}
       ]
     },
     {
-      "name": "Container stack startup and cloud deployment",
+      "name": "Dependency update proposals",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Dependabot",
+        "Github Actions",
+        "CI and documentation workflows"
+      ],
+      "arrows": [
+        {"from": "Dependabot", "to": "Github Actions", "data": "one weekly grouped pull request for uv, Bun, Docker, and GitHub Actions", "kind": "attiva", "cite": ".github/dependabot.yaml:8", "has": "interval: weekly"},
+        {"from": "Github Actions", "to": "CI and documentation workflows", "data": "pull request checks", "kind": "attiva", "cite": ".github/workflows/ci.yaml:4", "has": "pull_request:"}
+      ],
+      "entries": [
+        {"node": "Dependabot", "kind": "orario", "what": "Weekly, on Monday"}
+      ],
+      "effects": [
+        {"node": "Github Actions", "kind": "state change", "what": "Checks started by the update pull request"}
+      ]
+    },
+    {
+      "name": "Local container stack startup",
       "area": "esercizio",
       "types": ["devops"],
       "nodes": [
@@ -1730,41 +2472,130 @@
         "Mailpit",
         "RustFS",
         "Backend server",
-        "Queue worker",
-        "Environment file",
-        "Kubernetes manifests",
-        "Kubernetes",
-        "Nginx",
-        "Railway deployment scripts",
-        "Railway"
+        "Queue worker"
       ],
       "arrows": [
         {"from": "Developer", "to": "Docker and container setup", "data": "make start-infra, make start-all-docker, or make start-all-docker-dev", "kind": "attiva", "cite": "Makefile:307", "has": "docker compose -f $(COMPOSE_APP)"},
         {"from": "Docker and container setup", "to": "Docker Hub", "data": "python, bun, postgres, mailpit, rustfs, and curl images", "kind": "usa", "cite": "tools/deploy/docker/docker-compose.infra.yml:48", "has": "rustfs/rustfs:1.0.4"},
         {"from": "Docker and container setup", "to": "GitHub Container Registry", "data": "uv binary image", "kind": "usa", "cite": "tools/deploy/docker/Dockerfile.distroless:20", "has": "ghcr.io/astral-sh/uv:0.13.8"},
         {"from": "Docker and container setup", "to": "Google Container Registry", "data": "distroless cc-debian12 nonroot base image", "kind": "usa", "cite": "tools/deploy/docker/Dockerfile.distroless:8", "has": "gcr.io/distroless/cc-debian12:nonroot"},
-        {"from": "Environment file", "to": "Backend server", "data": "runtime environment settings from .env", "kind": "legge", "cite": "src/py/app/lib/settings.py:730", "has": "load_dotenv(env_file"},
         {"from": "Docker and container setup", "to": "Postgres", "data": "database container startup on port 15432", "kind": "attiva", "cite": "tools/deploy/docker/docker-compose.yml:5", "has": "\"15432:5432\""},
         {"from": "Docker and container setup", "to": "Mailpit", "data": "SMTP catcher container on ports 11025 and 18025", "kind": "attiva", "cite": "tools/deploy/docker/docker-compose.yml:30", "has": "\"18025:8025\""},
-        {"from": "Docker and container setup", "to": "RustFS", "data": "S3 object storage container and uploads bucket init", "kind": "attiva", "cite": "tools/deploy/docker/docker-compose.infra.yml:50", "has": "\"19000:9000\""},
+        {"from": "Docker and container setup", "to": "RustFS", "data": "S3 object storage container", "kind": "attiva", "cite": "tools/deploy/docker/docker-compose.infra.yml:50", "has": "\"19000:9000\""},
+        {"from": "Docker and container setup", "to": "RustFS", "data": "uploads bucket created with a signed PUT", "kind": "scrive", "cite": "tools/deploy/docker/docker-compose.infra.yml:88", "has": "-X PUT"},
         {"from": "Docker and container setup", "to": "Backend server", "data": "distroless or dev ASGI container on port 8000", "kind": "attiva", "cite": "tools/deploy/docker/docker-compose.yml:56", "has": "\"8000:8000\""},
-        {"from": "Docker and container setup", "to": "Queue worker", "data": "dedicated worker container running app queues run", "kind": "attiva", "cite": "tools/deploy/docker/docker-compose.yml:65", "has": "\"app\", \"queues\", \"run\""},
-        {"from": "Developer", "to": "Kubernetes manifests", "data": "tools/deploy/k8s/deploy.py invocation", "kind": "attiva", "cite": "tools/deploy/k8s/deploy.py:42", "has": "KUBECTL_CMD = \"kubectl\""},
-        {"from": "Kubernetes manifests", "to": "Kubernetes", "data": "rendered API, worker, PostgreSQL, and web manifests", "kind": "scrive", "cite": "tools/deploy/k8s/templates/api-deployment.yaml.j2:4", "has": "name: api"},
-        {"from": "Kubernetes manifests", "to": "Nginx", "data": "optional static SPA web pod configuration", "kind": "attiva", "cite": "tools/deploy/k8s/templates/web-deployment.yaml.j2:26", "has": "nginx:1.25-alpine"},
-        {"from": "Developer", "to": "Railway deployment scripts", "data": "tools/deploy/railway/deploy.sh invocation", "kind": "attiva", "cite": "tools/deploy/railway/deploy.sh:175", "has": "railway up"},
-        {"from": "Railway deployment scripts", "to": "Railway", "data": "PostgreSQL, app, and optional worker service deployment", "kind": "scrive", "cite": "tools/deploy/railway/deploy.sh:88", "has": "app database upgrade --no-prompt"}
+        {"from": "Docker and container setup", "to": "Queue worker", "data": "dedicated worker container running app queues run", "kind": "attiva", "cite": "tools/deploy/docker/docker-compose.yml:65", "has": "\"app\", \"queues\", \"run\""}
       ],
       "entries": [
-        {"node": "Docker and container setup", "kind": "comando", "what": "Docker Compose targets in Makefile"},
-        {"node": "Kubernetes manifests", "kind": "comando", "what": "tools/deploy/k8s/deploy.py"},
-        {"node": "Railway deployment scripts", "kind": "comando", "what": "tools/deploy/railway/deploy.sh"}
+        {"node": "Docker and container setup", "kind": "comando", "what": "make start-infra, start-all-docker, or start-all-docker-dev"}
       ],
       "effects": [
         {"node": "Backend server", "kind": "state change", "what": "API and SPA container running on port 8000"},
         {"node": "Queue worker", "kind": "state change", "what": "Background worker consuming PostgreSQL queues"},
-        {"node": "Kubernetes", "kind": "state change", "what": "Cluster workloads reconciled"},
-        {"node": "Railway", "kind": "state change", "what": "Cloud services deployed"}
+        {"node": "RustFS", "kind": "state change", "what": "Uploads bucket created"}
+      ]
+    },
+    {
+      "name": "Kubernetes deployment",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Kubernetes manifests",
+        "Kubernetes",
+        "Postgres",
+        "Backend server",
+        "Queue worker",
+        "Nginx"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Kubernetes manifests", "data": "environment, image tag, and env file", "kind": "attiva", "cite": "tools/deploy/k8s/deploy.py:501", "has": "def deploy("},
+        {"from": "Kubernetes manifests", "to": "Kubernetes", "data": "rendered manifests through kubectl apply", "kind": "scrive", "cite": "tools/deploy/k8s/deploy.py:263", "has": "run_kubectl([\"apply\""},
+        {"from": "Kubernetes", "to": "Postgres", "data": "PostgreSQL StatefulSet", "kind": "attiva", "cite": "tools/deploy/k8s/templates/db-statefulset.yaml.j2:32", "has": "postgres:16-alpine"},
+        {"from": "Kubernetes", "to": "Backend server", "data": "API deployment, reached by the ingress", "kind": "attiva", "cite": "tools/deploy/k8s/templates/api-deployment.yaml.j2:36", "has": "name: api"},
+        {"from": "Kubernetes", "to": "Queue worker", "data": "worker deployment with external queue placement", "kind": "attiva", "cite": "tools/deploy/k8s/templates/worker-deployment.yaml.j2:36", "has": "name: worker"},
+        {"from": "Kubernetes", "to": "Nginx", "data": "web deployment, whose assets the template leaves to be supplied", "kind": "attiva", "cite": "tools/deploy/k8s/templates/web-deployment.yaml.j2:26", "has": "nginx:1.25-alpine"},
+        {"from": "Kubernetes", "to": "Kubernetes manifests", "data": "rollout status of the API, worker, and web deployments", "kind": "legge", "cite": "tools/deploy/k8s/deploy.py:389", "has": "\"rollout\", \"status\""}
+      ],
+      "entries": [
+        {"node": "Kubernetes manifests", "kind": "comando", "what": "tools/deploy/k8s/deploy.py deploy"}
+      ],
+      "effects": [
+        {"node": "Kubernetes", "kind": "state change", "what": "Namespace, configuration, database, API, worker, and web workloads reconciled"}
+      ]
+    },
+    {
+      "name": "Kubernetes environment deletion",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Kubernetes manifests",
+        "Kubernetes"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Kubernetes manifests", "data": "environment to delete, with the options for the volume and the namespace", "kind": "attiva", "cite": "tools/deploy/k8s/deploy.py:585", "has": "def delete("},
+        {"from": "Kubernetes manifests", "to": "Kubernetes", "data": "manifests rendered again and deleted in reverse order", "kind": "chiama", "cite": "tools/deploy/k8s/deploy.py:649", "has": "delete_manifest(rendered_yaml, namespace)"},
+        {"from": "Kubernetes manifests", "to": "Kubernetes", "data": "namespace, after a confirmation for production", "kind": "chiama", "cite": "tools/deploy/k8s/deploy.py:662", "has": "\"delete\", \"namespace\""}
+      ],
+      "entries": [
+        {"node": "Kubernetes manifests", "kind": "comando", "what": "tools/deploy/k8s/deploy.py delete"}
+      ],
+      "effects": [
+        {"node": "Kubernetes", "kind": "state change", "what": "Resources of the environment deleted; the database volume and the namespace only on request"}
+      ]
+    },
+    {
+      "name": "Railway deployment",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Railway deployment scripts",
+        "Railway",
+        "Postgres",
+        "CLI",
+        "Backend server",
+        "Queue worker"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Railway deployment scripts", "data": "deploy.sh invocation", "kind": "attiva", "cite": "tools/deploy/railway/deploy.sh:205", "has": "deploy_services"},
+        {"from": "Railway deployment scripts", "to": "Railway", "data": "project, services, and domain through the Railway CLI", "kind": "chiama", "cite": "tools/deploy/railway/deploy.sh:60", "has": "railway init"},
+        {"from": "Railway deployment scripts", "to": "Railway", "data": "uploaded source of the app and of the optional worker", "kind": "scrive", "cite": "tools/deploy/railway/deploy.sh:175", "has": "railway up"},
+        {"from": "Railway", "to": "Postgres", "data": "managed PostgreSQL service", "kind": "attiva", "cite": "tools/deploy/railway/deploy.sh:80", "has": "railway add --database postgres"},
+        {"from": "Railway", "to": "CLI", "data": "pre-deploy migration command", "kind": "attiva", "cite": "tools/deploy/railway/deploy.sh:88", "has": "app database upgrade --no-prompt"},
+        {"from": "Railway", "to": "Backend server", "data": "container of the distroless image with a check on /health", "kind": "attiva", "cite": "tools/deploy/railway/deploy.sh:87", "has": "Dockerfile.distroless"},
+        {"from": "Railway", "to": "Queue worker", "data": "container of the worker image when a dedicated worker is chosen", "kind": "attiva", "cite": "tools/deploy/railway/deploy.sh:104", "has": "Dockerfile.worker"}
+      ],
+      "entries": [
+        {"node": "Railway deployment scripts", "kind": "comando", "what": "tools/deploy/railway/deploy.sh"}
+      ],
+      "effects": [
+        {"node": "Railway", "kind": "state change", "what": "PostgreSQL, app, and optional worker services deployed"},
+        {"node": "Postgres", "kind": "state change", "what": "Schema migrated before the release"}
+      ]
+    },
+    {
+      "name": "Railway variable setup",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Railway deployment scripts",
+        "Railway"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Railway deployment scripts", "data": "values typed at the prompts, or an environment file", "kind": "attiva", "cite": "tools/deploy/railway/env-setup.sh:103", "has": "preflight"},
+        {"from": "Railway", "to": "Railway deployment scripts", "data": "public address of the application, to show the callback of GitHub OAuth", "kind": "legge", "cite": "tools/deploy/railway/env-setup.sh:77", "has": "railway variable list"},
+        {"from": "Railway deployment scripts", "to": "Railway", "data": "variables read from the file, without the empty and sample ones", "kind": "scrive", "cite": "tools/deploy/railway/env-setup.sh:56", "has": "railway variable set"},
+        {"from": "Railway deployment scripts", "to": "Railway", "data": "Resend backend, sender, and key", "kind": "scrive", "cite": "tools/deploy/railway/env-setup.sh:67", "has": "railway variable set"},
+        {"from": "Railway deployment scripts", "to": "Railway", "data": "GitHub OAuth client id and secret", "kind": "scrive", "cite": "tools/deploy/railway/env-setup.sh:96", "has": "railway variable set"}
+      ],
+      "entries": [
+        {"node": "Railway deployment scripts", "kind": "comando", "what": "tools/deploy/railway/env-setup.sh"}
+      ],
+      "effects": [
+        {"node": "Railway", "kind": "state change", "what": "Email, GitHub OAuth, or other variables of the application service saved"}
       ]
     }
   ],
@@ -1793,16 +2624,20 @@
       "why": "They are gitignored build artifacts produced by make types, make build-emails, and make build-assets."
     },
     {
-      "what": "Values in committed environment files src/py/tests/.env.testing and tools/deploy/docker/.env.docker were not read.",
-      "why": "Non-template .env files may contain credentials and are excluded from content inspection; only variable names were extracted."
+      "what": "The email.send_welcome and email.send_password_reset_confirmation tasks have no producer in the application.",
+      "why": "Both are declared in src/py/app/domain/accounts/jobs/_email.py; the first is enqueued only by an integration test, the second only appears as a notification template in _TEMPLATE_TASK_MAP (_config.py:110), and consume_and_reset (_account.py:307) sends no notification. Whether litestar-security sends that template is decided inside the library."
     },
     {
-      "what": "Standalone PyApp binary packaging in tools/post_builds.py is not wired into Makefile or CI workflows.",
-      "why": "tools/post_builds.py defines a manual CLI script referencing PyApp v0.14.0 and cargo build, with no caller in the repository."
+      "what": "How SonarCloud is started.",
+      "why": "No workflow runs a scanner. .sonarcloud.properties is the file of its automatic analysis, whose activation is a setting of the SonarCloud project and is not in the repository."
     },
     {
-      "what": "Root configuration files (.gitignore, .dockerignore, .pre-commit-config.yaml, .sonarcloud.properties, .vscode/, CONTRIBUTING.rst, LICENSE, README.md, uv.lock) are repository tooling and documentation rather than runtime nodes.",
-      "why": "They govern development environment, linting, locking, and documentation outside application execution paths."
+      "what": "Whether live queue events reach the browser when the worker runs in its own container.",
+      "why": "The stream uses MemoryChannelsBackend (src/py/app/lib/settings.py:275), which lives in one process, while Compose, Kubernetes, and Railway can run the worker apart. The relay, if any, is inside litestar-queues, so it needs a run."
+    },
+    {
+      "what": "The assets served by the Nginx deployment of the Kubernetes templates.",
+      "why": "The web-files volume is empty and the init container that would fill it is commented (web-deployment.yaml.j2:16-23), while the ingress sends every path to the API service (ingress.yaml.j2:62-69)."
     }
   ]
 }

@@ -257,7 +257,7 @@
       "provided_by": ["app"],
       "used_by": ["litestar-fullstack-spa"],
       "evidence": [
-        "src/js/web/openapi-ts.config.ts",
+        "src/js/web/src/lib/auth.ts",
         "src/js/web/src/lib/api-client.ts"
       ]
     },
