@@ -4661,7 +4661,8 @@
         ".github/workflows/playwright.yml:37"
       ],
       "reads": [
-        "e2e/login.setup.ts:15"
+        "e2e/login.setup.ts:15",
+        "e2e/login.setup.ts:5"
       ]
     },
     {
@@ -4670,7 +4671,8 @@
         ".github/workflows/playwright.yml:38"
       ],
       "reads": [
-        "e2e/login.setup.ts:16"
+        "e2e/login.setup.ts:16",
+        "e2e/login.setup.ts:6"
       ]
     },
     {
@@ -4716,6 +4718,19 @@
     {
       "at": "tests/Directory.Build.props:5",
       "what": "Shared MSTest analysis configuration."
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/skills/aspire-deployment/references/cicd.md:281"
+      ],
+      "reads": [
+        ".github/skills/aspire-deployment/references/cicd.md:281",
+        ".github/skills/aspire-deployment/references/cicd.md:63",
+        ".github/skills/aspire-deployment/references/github-actions-azure-csharp.yml:37",
+        ".github/skills/aspire-deployment/references/github-actions-azure-typescript.yml:37"
+      ]
     }
   ],
   "gaps": [
