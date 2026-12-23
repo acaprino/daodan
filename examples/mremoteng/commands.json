@@ -2545,7 +2545,8 @@
         "at": null
       },
       "needed_for": [
-        "Open remote connection with plugin address resolution and protocol session"
+        "Open remote connection with plugin address resolution and protocol session",
+        "Reconnect a dropped RDP session when the host answers again"
       ],
       "what": "User, password and domain of a Remote Desktop session, from the connection, from its parent folder, from the default credentials or from an external vault. The RD Gateway has its own user and password."
     },

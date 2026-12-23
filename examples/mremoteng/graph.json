@@ -826,7 +826,14 @@
         "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs::SecureTransferService.Upload",
         "mRemoteNG.Plugins.PortScan/PortScanService.cs::PortScanService.ScanAsync",
         "mRemoteNG/Tools/WakeOnLan.cs::WakeOnLan.Send",
-        "mRemoteNG/UI/Window/ConfigWindow.cs::ConfigWindow.CheckHostAlive"
+        "mRemoteNG/UI/Window/ConfigWindow.cs::ConfigWindow.CheckHostAlive",
+        "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs::RdpProtocol.Connect",
+        "mRemoteNG/Connection/Protocol/PuttyBase.cs::PuttyBase.Connect",
+        "mRemoteNG/Connection/Protocol/VNC/Connection.Protocol.VNC.cs::ProtocolVNC.Connect",
+        "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs::HTTPBase.Connect",
+        "mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs::ProtocolTerminal.Connect",
+        "mRemoteNG/Connection/Protocol/PowerShell/Connection.Protocol.PowerShell.cs::ProtocolPowerShell.Connect",
+        "mRemoteNG/Connection/Protocol/AnyDesk/ProtocolAnyDesk.cs::ProtocolAnyDesk.StartAnydeskWithPassword"
       ]
     },
     {
@@ -2218,6 +2225,279 @@
       ],
       "reads": [
         "mRemoteNG/App/Logger.cs:49"
+      ]
+    },
+    {
+      "key": "PLATFORM",
+      "declared_in": [
+        ".github/workflows/Build_mR-NB.yml:132"
+      ],
+      "reads": [
+        "mRemoteNG/Properties/AssemblyInfo.ttinclude:42"
+      ]
+    },
+    {
+      "key": "MSBUILD_EXE",
+      "declared_in": [
+        ".github/workflows/Build_mR-NB.yml:110"
+      ],
+      "reads": [
+        ".github/workflows/Build_mR-NB.yml:157",
+        ".github/workflows/Build_mR-NB.yml:163"
+      ]
+    },
+    {
+      "key": "APPVEYOR_BUILD_FOLDER",
+      "declared_in": [],
+      "reads": [
+        "mRemoteNGInstaller/Installer/Installer.wixproj:35",
+        "Tools/postbuild_installer.ps1:43",
+        "Tools/github_functions.ps1:5",
+        "Tools/sign_binaries.ps1:32",
+        "Tools/verify_binary_signatures.ps1:24",
+        "Tools/zip_files.ps1:18",
+        "Tools/update_and_upload_assemblyinfocs.ps1:7",
+        "Tools/update_and_upload_website_release_json_file.ps1:47",
+        "Tools/postbuild.ps1:44",
+        "Tools/postbuild_portable.ps1:63"
+      ]
+    },
+    {
+      "key": "cert_decrypt_pwd",
+      "declared_in": [],
+      "reads": [
+        "Tools/sign_binaries.ps1:41"
+      ]
+    },
+    {
+      "key": "ACCESS_TOKEN",
+      "declared_in": [],
+      "reads": [
+        "Tools/github_functions.ps1:11"
+      ]
+    },
+    {
+      "key": "CLIENT_ID",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/post_2_Reddit.yml:21"
+      ]
+    },
+    {
+      "key": "CLIENT_SECRET",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/post_2_Reddit.yml:21"
+      ]
+    },
+    {
+      "key": "USERNAME",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/post_2_Reddit.yml:27"
+      ]
+    },
+    {
+      "key": "PASSWORD",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/post_2_Reddit.yml:28"
+      ]
+    },
+    {
+      "key": "SUBREDDIT",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/post_2_Reddit.yml:41"
+      ]
+    },
+    {
+      "key": "APPVEYOR_PROJECT_NAME",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_installer.ps1:45",
+        "Tools/create_upg_chk_files.ps1:104",
+        "Tools/rename_and_copy_installer.ps1:22",
+        "Tools/zip_files.ps1:28",
+        "Tools/update_and_upload_assemblyinfocs.ps1:14",
+        "Tools/update_and_upload_website_release_json_file.ps1:31",
+        "Tools/postbuild.ps1:45"
+      ]
+    },
+    {
+      "key": "APPVEYOR_BUILD_VERSION",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:65",
+        "Tools/postbuild_portable.ps1:84"
+      ]
+    },
+    {
+      "key": "APPVEYOR_REPO_NAME",
+      "declared_in": [],
+      "reads": [
+        "Tools/update_and_upload_assemblyinfocs.ps1:6",
+        "Tools/update_and_upload_website_release_json_file.ps1:28"
+      ]
+    },
+    {
+      "key": "WEBSITE_TARGET_OWNER",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:53",
+        "Tools/postbuild_portable.ps1:82"
+      ]
+    },
+    {
+      "key": "WEBSITE_TARGET_REPOSITORY",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:53",
+        "Tools/postbuild_portable.ps1:82"
+      ]
+    },
+    {
+      "key": "WEBSITE_UPDATE_ENABLED",
+      "declared_in": [],
+      "reads": [
+        "Tools/create_upg_chk_files.ps1:133",
+        "Tools/create_upg_chk_files.ps1:153",
+        "Tools/update_and_upload_website_release_json_file.ps1:163"
+      ]
+    },
+    {
+      "key": "NightlyBuildTagName",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:65",
+        "Tools/postbuild_portable.ps1:84"
+      ]
+    },
+    {
+      "key": "cert_path",
+      "declared_in": [],
+      "reads": [
+        "Tools/sign_binaries.ps1:41",
+        "Tools/sign_binaries.ps1:42"
+      ]
+    },
+    {
+      "key": "CertPath",
+      "declared_in": [],
+      "reads": [
+        "mRemoteNGInstaller/Installer/Installer.wixproj:36"
+      ]
+    },
+    {
+      "key": "CertPassword",
+      "declared_in": [],
+      "reads": [
+        "mRemoteNGInstaller/Installer/Installer.wixproj:36"
+      ]
+    },
+    {
+      "key": "postbuild_installer_executed",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_portable.ps1:73"
+      ]
+    },
+    {
+      "key": "PATHEXT",
+      "declared_in": [],
+      "reads": [
+        "Tools/find_vstool.ps1:40"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "declared_in": [],
+      "reads": [
+        "Tools/CreateBulkConnections_ConfCons2_6.ps1:229",
+        "Tools/CreateBulkConnections_ConfCons2_6.ps1:292"
+      ]
+    },
+    {
+      "key": "ProgramFiles(x86)",
+      "declared_in": [],
+      "reads": [
+        "README.md:88",
+        "README.plugins.md:10"
+      ]
+    },
+    {
+      "key": "INPUT_DRYRUN",
+      "declared_in": [
+        ".github/workflows/add_PR_2_chlog.yml:57"
+      ],
+      "reads": [
+        ".github/workflows/add_PR_2_chlog.yml:60"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/Build_mR-NB.yml:123",
+        ".github/workflows/Build_mR-NB.yml:124",
+        ".github/workflows/Build_mR-NB.yml:146",
+        ".github/workflows/Build_mR-NB.yml:157",
+        ".github/workflows/Build_mR-NB.yml:163",
+        ".github/workflows/Build_mR-NB.yml:169",
+        ".github/workflows/Build_mR-NB.yml:190",
+        ".github/workflows/Build_mR-NB.yml:271",
+        ".github/workflows/Build_mR-NB.yml:303",
+        ".github/workflows/Build_mR-NB.yml:305",
+        ".github/workflows/Build_mR-NB.yml:359",
+        ".github/workflows/add_PR_2_chlog.yml:93"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/Build_mR-NB.yml:71",
+        ".github/workflows/Build_mR-NB.yml:110",
+        ".github/workflows/Build_mR-NB.yml:111",
+        ".github/workflows/Build_mR-NB.yml:112",
+        ".github/workflows/Build_mR-NB.yml:113"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/Build_mR-NB.yml:260",
+        ".github/workflows/Build_mR-NB.yml:295",
+        ".github/workflows/Build_mR-NB.yml:350",
+        ".github/workflows/Build_mR-NB.yml:383",
+        ".github/workflows/add_PR_2_chlog.yml:37",
+        ".github/workflows/add_PR_2_chlog.yml:84"
+      ]
+    },
+    {
+      "key": "USERPROFILE",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/Build_mR-NB.yml:122"
       ]
     }
   ],
