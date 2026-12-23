@@ -1943,6 +1943,9 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 detail = (f"{choice['root']} ({choice['runner'] or 'its start'}): the command chosen to run "
                           f"({choice['source']}, {choice['declared_in'] or 'the convention'}) is no longer offered: the "
                           "project changed, or its observer did not plan here; it does not run, choose again in the App")
+                if choice["kind"] == "starts":
+                    from . import recipe
+                    recipe.gone(manifest.parent / RUNS / APP, choice)
                 say(detail, {"kind": "chosen_command_gone", "path": choice["root"], "runner": choice["runner"],
                              "source": choice["source"], "declared_in": choice["declared_in"], "detail": detail})
         for test in arbitrary(record):  # a command no observer took is said, not dropped; a proposal runs nowhere yet

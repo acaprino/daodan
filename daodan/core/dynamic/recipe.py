@@ -1,0 +1,371 @@
+"""The start recipe: what each selected start needs, said before anything is built or run, and the record that keeps
+the prediction beside the outcome (docs/specs/module-preparation-and-start.md, «The start recipe»).
+
+It only describes. `recipes` reads the plan (`app.plan`) and resolves what runs beside each start with the functions the
+run itself uses (`runner._beside`, `dynamic.variables_of`). `app.explore` writes the prediction (`predict`) before it
+looks for a kept result and the outcome (`ended`) when the run returns. Nothing here enters `planned`, the key of the
+kept result or a command, and a failure to describe or to write is logged and changes no run.
+
+The record holds names, sources and gap kinds: never a value, an argument, a gap's text or the project's output.
+
+Memory and CPU: no process is started here.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+# shortcut: the file is never cut; rotate it when a project's record grows past what `benchmarks/start-recipe` reads
+FILE = "attempts.jsonl"
+
+READY, TO_VERIFY, INCOMPLETE = "ready", "to_verify", "incomplete"
+# What is uncertain, and the observation that settles it. A reason with no observation does not enter.
+SETTLED_BY = {
+    "image_port": "built_image_ports",
+    "process_port": "process_listener",
+    "served_address": "listener_exit_or_live_process",
+    "variable_sources_disagree": "start_without_it",
+    "variable_not_selected": "start_without_it",
+    "variable_not_delivered": "start_without_it",
+    "companion_unresolved": "start_without_it",
+}
+# The gaps of what runs beside a start, without its services', which `_service_gaps` gives.
+COMPANIONS = ("ci_step_not_run", "chosen_step_gone", "manifest_unreadable")
+# The gaps of a module's tests: a test stops no start (`module_runtime.voices`).
+TESTS = ("module_test_failed", "module_test_unresolved", "no_tests", "module_tests_need_image_runner",
+         "module_verification_incomplete")
+# Where a start stopped, by the kind of its gap. What is not here stopped at its launch.
+STOPPED_AT = {
+    "module_environment_failed": "preparation",
+    "build_failed": "build", "image_build_failed": "build", "image_port_missing": "build",
+    "not_ready": "readiness", "port_not_declared": "readiness",
+}
+# Whether the program was launched, where the stopping point says it.
+LAUNCHED = {"plan": False, "preparation": False, "build": False, "readiness": True, "verification": True}
+
+
+@dataclass
+class Attempt:
+    """One start in one run: the row as predicted, its entry of the plan (None where the plan refused it) and the
+    texts by which the run says it stopped for a reason already in the recipe (`halts`, never written)."""
+    row: dict
+    one: dict | None = None
+    halts: dict[str, str] = field(default_factory=dict)
+
+
+def recipes(record: dict, planned: dict, project: Path | str | None = None, picked: list[dict] | None = None,
+            choices: list[dict] | None = None) -> list[Attempt]:
+    """A recipe per selected start, those the plan refused included, with its state and every reason for it."""
+    from daodan.core import commands, container, dynamic
+    from daodan.core.dynamic import app, runner
+
+    starts = app.chosen(record) if picked is None else app._picked(record, picked)
+    going = {one["root"]: one for one in planned["apps"]}
+    try:
+        tracked = container.tracked(Path(project)) if project is not None else {}
+    except (container.Gap, OSError):
+        tracked = {}
+    kept = commands.env_values(str(Path(project).resolve())) if project is not None else {}
+    plans = dynamic.service_plans(record, {dynamic.slot(entry)[0] for entry in starts.values()})
+    of_tests = {f"ci:{step['declared_in']}" for step in record.get("ci_steps") or () if step.get("test")}
+    found = []
+    for root, entry in sorted(starts.items()):
+        folder, one = dynamic.slot(entry)[0], going.get(root)
+        if one is None and picked is None and choices is None and folder in planned.get("no_ui", ()):
+            continue  # an exploration alone asks only for the starts with an interface
+        reasons = [] if one else [{"kind": _refusal(entry, planned, record), "state": INCOMPLETE}]
+        start = one or entry
+        values = kept.get(commands.env_slot_key("starts", folder)) or {}
+        beside = runner._beside(record, [start], project, choices, plans, tracked, kept)
+        halts = {}
+        if beside.get("unavailable"):
+            reasons.append({"kind": "private_settings_unavailable", "state": INCOMPLETE})
+            halts[beside["unavailable"]] = "private_settings_unavailable"
+        for _, name in beside.get("user_vars") or ():
+            if name not in values:
+                reasons.append({"kind": "value_missing", "state": INCOMPLETE, "about": name})
+                halts[runner.missing_value(folder, name)] = "value_missing"
+        # an Electron or Tauri start is ready with its window, where it is explored (`explore.cjs`, `launched`)
+        window = bool(one) and (runner.by_window(one) or bool(one.get("pilot")) and app._explore_asked(planned, one))
+        if one and not one.get("port") and not window:
+            reasons.append(_doubt("image_port" if one.get("image") else "process_port" if _served(one)
+                                  else "served_address", "port"))
+        choice = dynamic._slot_choice(choices, "starts", folder) or {}
+        variables, doubts = _variables(start, dynamic.variables_of(
+            record, project, "starts", folder, choice=choice or None, user_values=values, tracked=tracked), choice,
+            of_tests, plans[folder]["facts"], beside)
+        reasons += doubts
+        reasons += [_doubt("companion_unresolved", gap.get("path") or gap.get("name"), gap=gap["kind"])
+                    for gap in (*_service_gaps(start, plans[folder]["facts"]),
+                                *(gap for gap in beside["gaps"] if gap["kind"] in COMPANIONS))]
+        states = {reason["state"] for reason in reasons}
+        found.append(Attempt({
+            "root": _place(folder), "declared_in": entry.get("declared_in"), "source": dynamic.source(entry),
+            "state": INCOMPLETE if INCOMPLETE in states else TO_VERIFY if states else READY, "reasons": reasons,
+            "recipe": {
+                "command": _command(start, accepted=one is not None),
+                "port": start.get("port"),
+                "variables": variables,
+                "files": _files(start, variables, choice),
+                "services": _services(start, beside),
+                "success": _success(one, window) if one else None,
+            },
+        }, one, halts))
+    return found
+
+
+def _doubt(kind: str, about: str | None, **more) -> dict:
+    return {"kind": kind, "state": TO_VERIFY, "about": about, "settled_by": SETTLED_BY[kind], **more}
+
+
+def _refusal(entry: dict, planned: dict, record: dict) -> str:
+    """The gap by which the plan left the start out: a runner's names the declaration of the start or of its build, a
+    missing build's the start's manifest, a deferred surface's its folder. A build nobody declares can leave no gap."""
+    from daodan.core.dynamic import app, slot
+    folder = slot(entry)[0]
+    commands = {(one.get("declared_in"), one.get("runner")) for one in (entry, *(
+        build for build in record.get("builds") or () if entry["needs_build"] and slot(build)[0] == folder))}
+    for gap in planned["gaps"]:
+        if gap["kind"] == "start_runner_not_supported" and (gap.get("path"), gap.get("runner")) in commands:
+            return gap["kind"]
+    for gap in planned["gaps"]:
+        if gap["kind"].startswith(app.DEFERRED) and gap.get("root") is not None and slot(gap)[0] == folder:
+            return gap["kind"]
+    return "build_command_missing" if entry["needs_build"] else "not_planned"
+
+
+def _served(one: dict) -> bool:
+    """Whether the start must serve an address: the rule of `runner.outcome`, before the run finds one."""
+    return bool(one.get("requires_http") or one.get("port") or one.get("image") or one.get("surface") == "webview")
+
+
+def _success(one: dict, window: bool) -> str:
+    """What the run asks of the start before it calls it started (`runner.outcome`, `app.cjs`)."""
+    if window:
+        return "window"
+    if not _served(one):
+        return "listener_exit_or_live_process"
+    return "http_answer" if one.get("surface") == "web" and "verify" in one else "port_open"
+
+
+def _place(path: str | None) -> str | None:
+    """A path of the project. A build context can be an address, with its credentials, that Compose's reader keeps as a
+    path: no file of the project has a colon where Daodan runs on Windows too."""
+    return "remote" if path and ":" in path else path
+
+
+def _command(start: dict, accepted: bool) -> dict:
+    """What starts, without its arguments: they can carry a secret no detector knows. The runner of a refused command is
+    left out too: it is the first word somebody typed, which can be an assignment."""
+    image = start.get("image") or {}
+    return {key: value for key, value in {
+        "mode": start.get("mode"), "runner": start.get("runner") if accepted else None,
+        "dockerfile": _place(image.get("dockerfile")), "context": _place(image.get("context")),
+        "target": image.get("target")}.items() if value}
+
+
+def _variables(start: dict, bundle: dict, choice: dict, of_tests: set[str], facts: list[dict],
+               beside: dict) -> tuple[list[dict], list[dict]]:
+    """The names the start gets, each with its source, and a doubt for each name it may need and does not get: one a
+    source of its folder gives and nothing selects, one the person chose from a source that is gone, one the CI computes,
+    one an image does not receive. A name the person left out, or that a file they chose carries, is no doubt.
+    `has_value` is None where only the container reads the file."""
+    from daodan import secrets
+    from daodan.core.dynamic import _given
+    image, asked = start.get("image") or {}, choice.get("env") or {}
+    found = {name: {"name": name, "source": start["declared_in"], "has_value": True} for name in image.get("env") or ()}
+    found.update({name: {"name": name, "source": f"dotenv:{path}", "has_value": None}
+                  for name, path in (image.get("dotenv") or {}).items()})
+    settled = {*found, *(name for name, source in asked.items() if source is None),
+               *(name for names in (choice.get("file_env") or {}).values() for name in names)}
+    # What a file gives reaches an image only in a private run, below its own values (`runner.run_processes`).
+    delivered = not image or bool(beside.get("file_env") or beside.get("user_vars") or any(
+        not secrets.is_env_example(path) for _, path in beside.get("dotenv_env") or ()))
+    doubts = {}
+    for item in bundle["items"]:
+        name, chosen = item["name"], item["chosen"]
+        option = next((one for one in item["options"] if one["id"] == chosen), None)
+        if option:
+            of_file = option["kind"] in ("example", "dotenv")
+            if of_file and image and name in found:
+                continue
+            if of_file and not delivered:
+                doubts[name] = "variable_not_delivered"
+                continue
+            value = option["value"]
+            found[name] = {"name": name, "source": chosen,
+                           "has_value": option.get("has_value", None if value is None else bool(value))}
+        elif name not in settled:
+            near = [one for one in item["options"] if not one["other_folder"] and one["id"] not in of_tests]
+            if near or asked.get(name):
+                said = {one["value"] for one in near if one["kind"] == "ci"}
+                doubts[name] = "variable_sources_disagree" if len(said) > 1 else "variable_not_selected"
+    computed = {name for fact in facts for name, value in (fact.get("job_env") or {}).items()
+                if name in (fact.get("computed") or ()) or _given(value) is None}
+    for name in {*computed, *(name for name, source in asked.items() if source)} - settled - found.keys():
+        doubts.setdefault(name, "variable_not_selected")
+    found.update({name: {"name": name, "source": None, "has_value": False} for name in doubts})
+    return ([found[name] for name in sorted(found)], [_doubt(doubts[name], name) for name in sorted(doubts)])
+
+
+def _service_gaps(start: dict, facts: list[dict]) -> list[dict]:
+    """The services that do not run as declared: the CI's of the folder and those of an image's Compose file. What the
+    CI's jobs give their steps is left out: `_variables` says it name by name."""
+    from daodan.core.dynamic import services
+    return [gap for group in ([{key: value for key, value in fact.items() if key not in ("job_env", "computed")}
+                               for fact in facts], (start.get("image") or {}).get("services") or [])
+            for gap in services({"services": group})["gaps"]]
+
+
+def _files(start: dict, variables: list[dict], choice: dict) -> list[dict]:
+    """The project's files the start gets, each with what asks for it."""
+    from daodan.core.dynamic import runner
+    found = {path: start["declared_in"] for path, _ in runner.bound_files(start.get("image") or {})}
+    for one in variables:
+        kind, _, path = (one["source"] or "").partition(":")
+        if kind in ("example", "dotenv"):
+            found.setdefault(path, "variables")
+    found.update(dict.fromkeys(choice.get("file_env") or (), "choice"))
+    return [{"path": path, "source": source} for path, source in sorted(found.items())]
+
+
+def _services(start: dict, beside: dict) -> list[dict]:
+    paths = beside.get("paths") or {}
+    found = {one["name"]: paths.get(one["name"]) for one in beside.get("services") or ()}
+    found.update({one["name"]: one.get("declared_in") for one in (start.get("image") or {}).get("services") or ()})
+    return [{"name": name, "source": source} for name, source in sorted(found.items())]
+
+
+def _write(folder: Path, rows: list[dict]) -> None:
+    if not rows:
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    with (folder / FILE).open("a", encoding="utf-8", newline="\n") as out:
+        out.write("".join(json.dumps({**row, "at": at}, sort_keys=True) + "\n" for row in rows))
+
+
+def read(folder: Path | str) -> list[dict]:
+    """The rows of the record in `folder`, none where nothing was written."""
+    file = Path(folder) / FILE
+    return [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines()] if file.is_file() else []
+
+
+def predict(folder: Path | str, record: dict, planned: dict, project: Path | str | None = None,
+            picked: list[dict] | None = None, choices: list[dict] | None = None,
+            snapshot: str | None = None) -> list[Attempt]:
+    """Write a `predicted` row per selected start. The attempts are `ended`'s, none where they could not be written."""
+    try:
+        run, found = uuid.uuid4().hex, recipes(record, planned, project, picked, choices)
+        for attempt in found:
+            attempt.row = {"event": "predicted", "attempt": uuid.uuid4().hex, "run": run, "snapshot": snapshot,
+                           **attempt.row}
+        _write(Path(folder), [attempt.row for attempt in found])
+        return found
+    except Exception as error:  # noqa: BLE001 - a description never stops or changes the run it describes
+        logger.warning("the start recipes were not recorded (%s)", type(error).__name__)
+        return []
+
+
+def recorded(folder: Path | str, attempts: list[Attempt], planned: dict, run: Callable[[], dict]) -> dict:
+    """What `run` returns, with the outcomes written: a run that raises ends its attempts too, an interruption does not."""
+    try:
+        seen = run()
+    except Exception:
+        ended(folder, attempts, planned, {"state": "failed", "apps": [], "gaps": [{"kind": "explore_failed"}]})
+        raise
+    ended(folder, attempts, planned, seen)
+    return seen
+
+
+def ended(folder: Path | str, attempts: list[Attempt], planned: dict, seen: dict) -> None:
+    """Write an `ended` row per attempt, from what the run returned. An attempt without one was interrupted."""
+    try:
+        _write(Path(folder), [
+            {"event": "ended", "attempt": attempt.row["attempt"], "reused": bool(seen.get("reused")),
+             "environment": _environment(planned, seen), **_ending(attempt, planned, seen)} for attempt in attempts])
+    except Exception as error:  # noqa: BLE001 - as in `predict`
+        logger.warning("the outcomes of the starts were not recorded (%s)", type(error).__name__)
+
+
+def gone(folder: Path | str, choice: dict) -> None:
+    """A start the person chose that this analysis no longer offers: refused before any plan holds it."""
+    row = {"attempt": uuid.uuid4().hex, "run": uuid.uuid4().hex}
+    try:
+        _write(Path(folder), [
+            {**row, "event": "predicted", "root": _place(choice["root"]), "declared_in": choice.get("declared_in"),
+             "source": choice.get("source"), "state": INCOMPLETE, "recipe": None, "snapshot": None,
+             "reasons": [{"kind": "chosen_command_gone", "state": INCOMPLETE}]},
+            {"event": "ended", "attempt": row["attempt"], "reused": False, "environment": [],
+             **_stopped("not_started", "plan", ["chosen_command_gone"])}])
+    except Exception as error:  # noqa: BLE001 - as in `predict`
+        logger.warning("a start no longer offered was not recorded (%s)", type(error).__name__)
+
+
+def _stopped(state: str, at: str | None, causes: list[str], launched: bool | None = None) -> dict:
+    return {"state": state, "stopped_at": at, "causes": causes, "launched": LAUNCHED.get(at, launched)}
+
+
+def _own(planned: dict, seen: dict) -> list[dict]:
+    """The gaps the run said, without the plan's."""
+    return [gap for gap in seen.get("gaps") or () if gap not in planned["gaps"]]
+
+
+def _environment(planned: dict, seen: dict) -> list[str]:
+    """The kinds of the run's gaps that another try can clear: a host, a service, memory (`execution_cache`)."""
+    from daodan.core.dynamic import execution_cache
+    return sorted({gap["kind"] for gap in _own(planned, seen) if gap["kind"] in execution_cache.RETRIED})
+
+
+def _ending(attempt: Attempt, planned: dict, seen: dict) -> dict:
+    """How one start ended: the state the run returned, where the start stopped (None where the run does not say), the
+    kinds of its causes and whether the program was launched (None where the run does not say)."""
+    from daodan.core.dynamic import module_runtime, runner
+    one, own = attempt.one, _own(planned, seen)
+    if one is None:
+        return _stopped("not_started", "plan", [attempt.row["reasons"][0]["kind"]])
+    entry = next((app for app in seen.get("apps") or () if app.get("root") == one["root"]), None)
+    said = {seen.get("cause"), *(gap.get("detail") for gap in own)}
+    halted = [kind for text, kind in attempt.halts.items() if said & {text, runner.stopped_whole(one["root"], text)}]
+    if halted:
+        return _stopped("not_started", "plan" if halted[0] == "private_settings_unavailable" else "preparation", halted)
+    if entry is None:  # the whole run stopped: its gaps are not about this start
+        return _stopped(seen["state"], None, sorted({gap["kind"] for gap in own}))
+    if any(gap["kind"] == "app_not_started" and (gap.get("detail") or "").startswith(runner.stopped_whole(one["root"]))
+           for gap in own):
+        return _stopped(entry["state"], None, ["app_not_started"])
+    named = _named(one, planned, own)
+    voices = [(voice["voice"].partition(":")[0], voice["gap"]) for voice in entry.get("voices") or () if voice.get("gap")]
+    if entry["state"] == "not_verified":
+        return _stopped("not_verified", "verification", [kind for voice, kind in voices if voice == "test"]
+                        or [kind for kind in named if kind in TESTS])
+    if entry["state"] in module_runtime.STARTED:
+        return _stopped(entry["state"], None, [], True)
+    # a typed test has the declaration of a typed start, so the start's voice can hold the test's gap
+    causes = ([(voice, kind) for voice, kind in voices if voice != "test" and kind not in TESTS]
+              or [("", kind) for kind in named if kind not in TESTS])
+    voice, kind = causes[0] if causes else ("", None)
+    if kind is None or (kind == "memory_limit_reached" and not voice):  # without a voice, of which step nobody says
+        return _stopped(entry["state"], None, [kind for _, kind in causes])
+    launched = (True if entry.get("exit") is not None or (voice, kind) == ("start", "memory_limit_reached")
+                else False if kind == "app_port_in_use" else None)
+    return _stopped(entry["state"], "build" if voice == "build" else STOPPED_AT.get(kind, "launch"),
+                    [kind for _, kind in causes], launched)
+
+
+def _named(one: dict, planned: dict, own: list[dict]) -> list[str]:
+    """The kinds of the gaps that name the start's declaration, else its Dockerfile, which `image_build_failed` names.
+    None where several starts have that declaration, as those a person types: the gap can be of another."""
+    if sum(other["declared_in"] == one["declared_in"] for other in planned["apps"]) > 1:
+        return []
+    for path in (one["declared_in"], (one.get("image") or {}).get("dockerfile")):
+        if kinds := [gap["kind"] for gap in own if path and gap.get("path") == path]:
+            return list(dict.fromkeys(kinds))
+    return []

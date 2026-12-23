@@ -1,6 +1,6 @@
 # Build a start recipe before every start, and record its prediction beside the outcome
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 
 ## Context
@@ -32,8 +32,8 @@ The owner's direction of 23 December 2026.
 5. **Observation comes before integration.** The recipe first describes the starts and changes no decision. The
    executor receives the recipe as its input only in a later change, compared with the first on the same inputs.
 
-The proposed code is `daodan/core/dynamic/recipe.py`. The [specification](../specs/proposed/start-recipe.md) says how it
-works, the [plan](../plans/ricetta-avvio.md) in which order it arrives.
+The code is `daodan/core/dynamic/recipe.py`. The [specification](../specs/module-preparation-and-start.md#the-start-recipe)
+says how it works, the [plan](../plans/ricetta-avvio.md) what comes next.
 
 ## Alternatives considered
 
