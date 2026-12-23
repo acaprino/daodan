@@ -6708,6 +6708,26 @@
         }
       ],
       "what": "The word release or debug in the names of the CI artifacts."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/android.yml:47",
+        ".github/workflows/android.yml:88",
+        ".github/workflows/android.yml:95",
+        ".github/workflows/linux.yml:51",
+        ".github/workflows/linux.yml:71",
+        ".github/workflows/mac.yml:27",
+        ".github/workflows/mac.yml:39",
+        ".github/workflows/mac.yml:59"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

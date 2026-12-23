@@ -653,7 +653,8 @@
         "czkawka_core/src/common/ffmpeg_utils.rs:155",
         "czkawka_core/src/common/build_runtime_info.rs:101",
         "czkawka_core/src/tools/broken_files/core.rs:372",
-        "czkawka_core/src/tools/similar_videos/core.rs:134"
+        "czkawka_core/src/tools/similar_videos/core.rs:134",
+        "czkawka_core/src/helpers/ffprobe.rs"
       ]
     },
     {
@@ -729,7 +730,9 @@
       "used_by": [
         "krokiet/src/connect_open.rs::connect_open_items",
         "czkawka_gui/src/connect_things/connect_about_buttons.rs::connect_about_buttons",
-        "cedinia/src/callbacks/misc.rs::wire_open_url"
+        "cedinia/src/callbacks/misc.rs::wire_open_url",
+        "krokiet/ui/screens/about.slint",
+        "cedinia/ui/screens/settings_screen.slint"
       ]
     },
     {
@@ -2215,7 +2218,10 @@
       "declared_in": [
         "krokiet/src/main.rs:125"
       ],
-      "reads": [],
+      "reads": [
+        "krokiet/src/main.rs:125",
+        "e2e/src/krokiet.rs:42"
+      ],
       "note": "set by Krokiet before MainWindow::new when manual scale is enabled; read by Slint"
     },
     {
@@ -2348,7 +2354,8 @@
         "justfile:6"
       ],
       "reads": [
-        "justfile:474"
+        "justfile:474",
+        "justfile:183"
       ]
     },
     {
@@ -2415,7 +2422,9 @@
       "declared_in": [
         "e2e/src/krokiet.rs:43"
       ],
-      "reads": [],
+      "reads": [
+        "e2e/src/krokiet.rs:43"
+      ],
       "note": "log filter set for the Krokiet runs of the e2e tests"
     },
     {
@@ -2545,7 +2554,8 @@
       ],
       "reads": [
         "misc/test_image_perf/src/main.rs:178",
-        "misc/test_read_perf/src/main.rs:168"
+        "misc/test_read_perf/src/main.rs:168",
+        "misc/install_scripts/install_linux.sh:4"
       ],
       "note": "root check before dropping the page cache"
     },
@@ -2883,6 +2893,23 @@
         ".github/workflows/linux.yml:105",
         ".github/workflows/mac.yml:86",
         ".github/workflows/android.yml:116"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:47",
+        ".github/workflows/android.yml:88",
+        ".github/workflows/android.yml:95",
+        ".github/workflows/linux.yml:51",
+        ".github/workflows/linux.yml:71",
+        ".github/workflows/mac.yml:27",
+        ".github/workflows/mac.yml:39",
+        ".github/workflows/mac.yml:59"
       ]
     }
   ],
