@@ -666,7 +666,7 @@
         "in": "pkg/gui/services_panel.go",
         "at": "pkg/gui/keybindings.go:325",
         "handler": "pkg/gui/services_panel.go::handleProjectUp",
-        "does": "creates and starts the project after a confirmation"
+        "does": "Reject a selected non-local project, otherwise ask for confirmation before starting the project."
       },
       {
         "module": "github.com/jesseduffield/lazydocker",
@@ -1134,7 +1134,7 @@
       "caller": "pkg/gui/services_panel.go:455",
       "to": "Docker Compose CLI",
       "kind": "subprocess",
-      "operation": "up -d --force-recreate of one service"
+      "operation": "RecreateService template for the selected service, default up -d --force-recreate"
     },
     {
       "caller": "pkg/gui/services_panel.go:469",
@@ -1146,7 +1146,7 @@
       "caller": "pkg/gui/services_panel.go:348",
       "to": "Docker Compose CLI",
       "kind": "subprocess",
-      "operation": "up -d of the project"
+      "operation": "Up template after confirmation unless the selected project is non-local, default up -d"
     },
     {
       "caller": "pkg/gui/services_panel.go:377",
@@ -1158,7 +1158,7 @@
       "caller": "pkg/gui/services_panel.go:389",
       "to": "Docker Compose CLI",
       "kind": "subprocess",
-      "operation": "down --volumes of the project"
+      "operation": "DownWithVolumes menu option unless the selected project is non-local, default down --volumes"
     },
     {
       "caller": "pkg/gui/custom_commands.go:27",

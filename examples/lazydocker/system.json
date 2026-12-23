@@ -214,11 +214,27 @@
     {
       "name": "Container statistics history",
       "type": "entità",
-      "what": "In-memory timestamped samples of each container, kept for the configured duration (three minutes by default).",
+      "what": "Timestamped per-container samples in memory. Retention defaults to three minutes. Zero disables pruning.",
       "proof": [
         {
           "at": "pkg/commands/container_stats.go:162",
           "has": "c.StatHistory = append(c.StatHistory, stats)"
+        },
+        {
+          "at": "pkg/config/app_config.go:354",
+          "has": "duration, err := time.ParseDuration(\"3m\")"
+        },
+        {
+          "at": "pkg/config/app_config.go:460",
+          "has": "MaxDuration: duration,"
+        },
+        {
+          "at": "pkg/commands/container_stats.go:168",
+          "has": "if maxDuration == 0 {"
+        },
+        {
+          "at": "pkg/commands/container_stats.go:174",
+          "has": "c.StatHistory = c.StatHistory[i:]"
         }
       ],
       "members": [
@@ -1542,6 +1558,22 @@
         },
         {
           "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "cite": "pkg/gui/project_panel.go:196",
+          "has": "return \"Compose config is only available when launched from a docker-compose project directory\"",
+          "data": "Show a message when not launched from a Compose project directory."
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "cite": "pkg/gui/project_panel.go:201",
+          "has": "return \"Compose config is not available for non-local projects\"",
+          "data": "Show a message instead of loading a selected non-local project."
+        },
+        {
+          "from": "Resource panels",
           "to": "Compose service discovery",
           "kind": "chiama",
           "data": "Ask for the configuration of the project",
@@ -1550,27 +1582,51 @@
         },
         {
           "from": "Compose service discovery",
+          "to": "Compose service discovery",
+          "kind": "trasforma",
+          "cite": "pkg/commands/docker.go:516",
+          "has": "c.OSCommand.Config.UserConfig.CommandTemplates.DockerComposeConfig,",
+          "data": "Resolve DockerComposeConfig, defaulting to the Compose config subcommand."
+        },
+        {
+          "from": "Compose service discovery",
           "to": "Docker Compose CLI",
           "kind": "chiama",
-          "data": "Run docker compose config",
-          "cite": "pkg/commands/docker.go:516",
-          "has": "CommandTemplates.DockerComposeConfig"
+          "data": "Execute the configured Compose configuration template.",
+          "cite": "pkg/commands/docker.go:514",
+          "has": "output, err := c.OSCommand.RunCommandWithOutput("
         },
         {
           "from": "Docker Compose CLI",
           "to": "Compose service discovery",
           "kind": "trasferisce",
-          "data": "Resolved YAML, or the error text",
+          "data": "Capture the result and any command error.",
           "cite": "pkg/commands/docker.go:514",
           "has": "c.OSCommand.RunCommandWithOutput("
+        },
+        {
+          "from": "Compose service discovery",
+          "to": "Compose service discovery",
+          "kind": "trasforma",
+          "cite": "pkg/commands/docker.go:521",
+          "has": "output = err.Error()",
+          "data": "Substitute the error text when the call fails."
+        },
+        {
+          "from": "Compose service discovery",
+          "to": "Resource panels",
+          "kind": "trasferisce",
+          "cite": "pkg/commands/docker.go:523",
+          "has": "return output",
+          "data": "Return configuration or error text to the project panel."
         },
         {
           "from": "Resource panels",
           "to": "Terminal display",
           "kind": "scrive",
-          "data": "Coloured YAML in the main pane",
-          "cite": "pkg/gui/project_panel.go:205",
-          "has": "utils.ColoredYamlString("
+          "data": "Render the result of the panel callback in the main view.",
+          "cite": "pkg/gui/tasks_adapter.go:39",
+          "has": "gui.RenderStringMain(opts.GetStrContent())"
         }
       ],
       "entries": [
@@ -1583,7 +1639,7 @@
       "effects": [
         {
           "node": "Terminal display",
-          "what": "The merged configuration is displayed. For a project of another folder a message says it is not available."
+          "what": "The main view shows configuration, error text or a message explaining why Compose configuration is unavailable."
         }
       ]
     },
@@ -1904,6 +1960,22 @@
       "arrows": [
         {
           "from": "Statistics monitor",
+          "to": "Statistics monitor",
+          "kind": "trasforma",
+          "cite": "pkg/gui/gui.go:479",
+          "has": "ticker := time.NewTicker(time.Second)",
+          "data": "Tick once per second."
+        },
+        {
+          "from": "Statistics monitor",
+          "to": "Statistics monitor",
+          "kind": "trasforma",
+          "cite": "pkg/gui/gui.go:488",
+          "has": "go gui.DockerCommand.CreateClientStatMonitor(container)",
+          "data": "Spawn a monitor only for containers not already monitored."
+        },
+        {
+          "from": "Statistics monitor",
           "to": "Docker Engine",
           "kind": "chiama",
           "data": "Open the statistics stream of the container",
@@ -1922,9 +1994,25 @@
           "from": "Statistics monitor",
           "to": "Container statistics history",
           "kind": "scrive",
-          "data": "Save timestamped samples to bounded history",
+          "data": "Append a timestamped sample and apply configured retention.",
           "cite": "pkg/commands/docker.go:220",
           "has": "container.appendStats(recordedStats, c.Config.UserConfig.Stats.MaxDuration)"
+        },
+        {
+          "from": "Container statistics history",
+          "to": "Container statistics history",
+          "kind": "trasforma",
+          "cite": "pkg/commands/container_stats.go:168",
+          "has": "if maxDuration == 0 {",
+          "data": "Skip pruning when the retention duration is zero."
+        },
+        {
+          "from": "Container statistics history",
+          "to": "Container statistics history",
+          "kind": "trasforma",
+          "cite": "pkg/commands/container_stats.go:174",
+          "has": "c.StatHistory = c.StatHistory[i:]",
+          "data": "Retain the suffix starting at the first sample within the interval."
         },
         {
           "from": "Terminal user",
@@ -1935,12 +2023,44 @@
           "has": "gui.renderContainerStats"
         },
         {
+          "from": "Terminal user",
+          "to": "Container statistics view",
+          "kind": "attiva",
+          "cite": "pkg/gui/services_panel.go:33",
+          "has": "Render: gui.renderServiceStats,",
+          "data": "Select the service statistics tab."
+        },
+        {
+          "from": "Container statistics view",
+          "to": "Container statistics view",
+          "kind": "trasforma",
+          "cite": "pkg/gui/services_panel.go:119",
+          "has": "return gui.renderContainerStats(service.Container)",
+          "data": "Reuse the container statistics view for the associated container."
+        },
+        {
+          "from": "Container statistics view",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "cite": "pkg/gui/services_panel.go:116",
+          "has": "return gui.NewSimpleRenderStringTask(func() string { return gui.Tr.NoContainer })",
+          "data": "When the service has no container, display the corresponding message."
+        },
+        {
           "from": "Container statistics history",
           "to": "Container statistics view",
           "kind": "legge",
           "data": "Samples of the configured measures",
           "cite": "pkg/gui/presentation/container_stats.go:63",
           "has": "range container.StatHistory"
+        },
+        {
+          "from": "Container statistics view",
+          "to": "Container statistics view",
+          "kind": "trasforma",
+          "cite": "pkg/gui/containers_panel.go:244",
+          "has": "Duration:   time.Second,",
+          "data": "Refresh the graph every second."
         },
         {
           "from": "Container statistics view",
@@ -1970,7 +2090,7 @@
         },
         {
           "node": "Container statistics history",
-          "what": "Samples older than the configured duration are dropped."
+          "what": "Pruning is disabled at zero. With positive retention the history drops samples preceding the first recent one."
         }
       ]
     },
@@ -2599,6 +2719,62 @@
         },
         {
           "from": "Service and project actions",
+          "to": "Service and project actions",
+          "kind": "trasforma",
+          "cite": "pkg/gui/services_panel.go:161",
+          "has": "return service.ProjectName == gui.DockerCommand.LocalProjectName",
+          "data": "Compare the service project name with the local project name before choosing Compose or a direct operation."
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Service and project actions",
+          "kind": "trasforma",
+          "cite": "pkg/gui/services_panel.go:234",
+          "has": "if err := service.Stop(); err != nil {",
+          "data": "Stop the local service using the service object."
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Service and project actions",
+          "kind": "trasforma",
+          "cite": "pkg/commands/service.go:30",
+          "has": "return s.runCommand(s.OSCommand.Config.UserConfig.CommandTemplates.StopService)",
+          "data": "Select the configured StopService template."
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Service and project actions",
+          "kind": "trasforma",
+          "cite": "pkg/gui/services_panel.go:297",
+          "has": "if err := service.Start(); err != nil {",
+          "data": "Start the local service using the service object."
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Service and project actions",
+          "kind": "trasforma",
+          "cite": "pkg/commands/service.go:45",
+          "has": "return s.runCommand(s.OSCommand.Config.UserConfig.CommandTemplates.StartService)",
+          "data": "Select the configured StartService template."
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Service and project actions",
+          "kind": "trasforma",
+          "cite": "pkg/gui/services_panel.go:274",
+          "has": "if err := service.Restart(); err != nil {",
+          "data": "Restart the local service using the service object."
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Service and project actions",
+          "kind": "trasforma",
+          "cite": "pkg/commands/service.go:40",
+          "has": "return s.runCommand(s.OSCommand.Config.UserConfig.CommandTemplates.RestartService)",
+          "data": "Select the configured RestartService template."
+        },
+        {
+          "from": "Service and project actions",
           "to": "Docker Compose CLI",
           "kind": "chiama",
           "data": "Compose command for a service of the local project",
@@ -2609,17 +2785,41 @@
           "from": "Service and project actions",
           "to": "Container actions",
           "kind": "chiama",
-          "data": "Direct action on the container for a service of another project",
+          "data": "After confirmation, stop the associated container of a non-local service. Reject a missing container.",
           "cite": "pkg/gui/services_panel.go:232",
           "has": "service.Container.Stop()"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Container actions",
+          "kind": "chiama",
+          "cite": "pkg/gui/services_panel.go:272",
+          "has": "return service.Container.Restart()",
+          "data": "For a non-local service with an associated container, restart that container. Report an error if absent."
         },
         {
           "from": "Docker Compose CLI",
           "to": "Docker Engine",
           "kind": "attiva",
-          "data": "Act on the containers of the service",
+          "data": "Default local stop command after confirmation.",
           "cite": "pkg/config/app_config.go:397",
           "has": "stop {{ .Service.Name }}"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Docker Engine",
+          "kind": "attiva",
+          "cite": "pkg/config/app_config.go:390",
+          "has": "StartService:             \"{{ .DockerCompose }} start {{ .Service.Name }}\",",
+          "data": "Default local start command for the service."
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Docker Engine",
+          "kind": "attiva",
+          "cite": "pkg/config/app_config.go:389",
+          "has": "RestartService:           \"{{ .DockerCompose }} restart {{ .Service.Name }}\",",
+          "data": "Default local restart command for the service."
         },
         {
           "from": "Container actions",
@@ -2628,6 +2828,30 @@
           "data": "Stop the container",
           "cite": "pkg/commands/container.go:69",
           "has": "c.Client.ContainerStop("
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "cite": "pkg/commands/container.go:87",
+          "has": "return c.Client.ContainerRestart(context.Background(), c.ID, container.StopOptions{})",
+          "data": "Restart the associated container directly by ID."
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Container actions",
+          "kind": "chiama",
+          "cite": "pkg/gui/services_panel.go:292",
+          "has": "service.Container.Start()",
+          "data": "Start a non-local service directly through its attached container. Refuse when no container is available."
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "cite": "pkg/commands/container.go:63",
+          "has": "c.Client.ContainerStart(",
+          "data": "Start the selected container by ID without invoking Compose."
         }
       ],
       "entries": [
@@ -2640,7 +2864,7 @@
       "effects": [
         {
           "node": "Docker Engine",
-          "what": "The containers of the service change state."
+          "what": "Local actions use configured Compose templates. For a non-local service, act only on the associated container if present."
         }
       ]
     },
@@ -4223,6 +4447,14 @@
           "has": "flaggy.Bool(&debuggingFlag, \"d\", \"debug\""
         },
         {
+          "from": "Terminal user",
+          "to": "Command entry",
+          "kind": "attiva",
+          "cite": "pkg/config/app_config.go:516",
+          "has": "Debug:       debuggingFlag || os.Getenv(\"DEBUG\") == \"TRUE\",",
+          "data": "Enable debugging through the flag or DEBUG=TRUE."
+        },
+        {
           "from": "Command entry",
           "to": "Logger",
           "kind": "chiama",
@@ -4234,17 +4466,49 @@
           "from": "Operating system commands",
           "to": "Logger",
           "kind": "chiama",
-          "data": "Each child command with its duration",
+          "data": "Warn with elapsed time for commands run through RunCommandWithOutput.",
           "cite": "pkg/commands/os.go:63",
           "has": "c.Log.Warn("
+        },
+        {
+          "from": "Operating system commands",
+          "to": "Logger",
+          "kind": "chiama",
+          "cite": "pkg/commands/os.go:72",
+          "has": "c.Log.Warn(fmt.Sprintf(\"'%s': %s\", command, time.Since(before)))",
+          "data": "The context-aware command wrapper emits a duration warning too. Other executable paths may omit it."
+        },
+        {
+          "from": "Logger",
+          "to": "Logger",
+          "kind": "trasforma",
+          "cite": "pkg/log/log.go:45",
+          "has": "log.SetLevel(getLogLevel())",
+          "data": "Select the configured level, falling back to debug on a parse error."
+        },
+        {
+          "from": "Logger",
+          "to": "Logger",
+          "kind": "trasforma",
+          "cite": "pkg/log/log.go:46",
+          "has": "file, err := os.OpenFile(filepath.Join(config.ConfigDir, \"development.log\"), os.O_CREATE|os.O_WR",
+          "data": "Open the development log in append mode."
+        },
+        {
+          "from": "Logger",
+          "to": "Logger",
+          "kind": "trasforma",
+          "cite": "pkg/log/log.go:24",
+          "has": "log.Formatter = &logrus.JSONFormatter{}",
+          "data": "Use JSON formatting."
         },
         {
           "from": "Logger",
           "to": "development.log",
           "kind": "scrive",
-          "data": "Append JSON lines at the level of LOG_LEVEL",
-          "cite": "pkg/log/log.go:46",
-          "has": "\"development.log\""
+          "data": "Route enabled development log messages to the opened file.",
+          "cite": "pkg/log/log.go:51",
+          "has": "log.SetOutput(file)"
         }
       ],
       "entries": [
@@ -4553,9 +4817,17 @@
           "from": "Maintainer",
           "to": "Fork update scripts",
           "kind": "attiva",
-          "data": "Run the script of gocui or of lazycore",
+          "data": "Run the gocui update script.",
           "cite": "scripts/bump_gocui.sh:3",
           "has": "go get -u"
+        },
+        {
+          "from": "Maintainer",
+          "to": "Fork update scripts",
+          "kind": "attiva",
+          "cite": "scripts/bump_lazycore.sh:3",
+          "has": "GOPROXY=direct go get -u github.com/jesseduffield/lazycore@master && go mod vendor && go mod tid",
+          "data": "Alternatively run the lazycore update script."
         },
         {
           "from": "GitHub",
@@ -4577,9 +4849,17 @@
           "from": "Fork update scripts",
           "to": "Vendored dependencies",
           "kind": "scrive",
-          "data": "Copy of the new versions",
+          "data": "For gocui, vendor after a successful go get, then tidy if vendoring succeeds.",
           "cite": "scripts/bump_gocui.sh:3",
           "has": "go mod vendor"
+        },
+        {
+          "from": "Fork update scripts",
+          "to": "Vendored dependencies",
+          "kind": "scrive",
+          "cite": "scripts/bump_lazycore.sh:3",
+          "has": "GOPROXY=direct go get -u github.com/jesseduffield/lazycore@master && go mod vendor && go mod tid",
+          "data": "For lazycore, vendor after a successful go get, then tidy if vendoring succeeds."
         }
       ],
       "entries": [
@@ -5123,7 +5403,7 @@
     },
     {
       "what": "Whether CircleCI still runs is not known, and its documentation step cannot work.",
-      "why": ".circleci/config.yml:66 publishes on the same tags as .github/workflows/cd.yml:6. Its next step, .circleci/update_docs.sh:7, starts scripts/generate_cheatsheet.go, which is not in the repository, so the map has no flow for it. One of its test images has Go 1.17, older than the go 1.22 of go.mod:3."
+      "why": "CircleCI accepts a v followed by numeric components (.circleci/config.yml:84). GitHub Actions uses the broader v* glob (.github/workflows/cd.yml:6). The repository cannot establish whether the CircleCI integration is active. Its Go 1.17 image predates the module requirement. The documentation step references an absent Go source file (.circleci/update_docs.sh:7)."
     },
     {
       "what": "Which functions work inside the product image needs a run.",

@@ -22,6 +22,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [radicale](../../examples/radicale/) | 51 | 20 | 0 | 23 → 24 | 38 → 38 | 2 → 2 | 11 → 12 | 23/12 12:33 |
 | [linkding](../../examples/linkding/) | 81 | 46 | 1 | 26 → 28 | 81 → 81 | 12 → 12 | 23 → 25 | 23/12 12:33 |
+| [lazydocker](../../examples/lazydocker/) | 369 | 46 | 8 | 5 → 56 | 10 → 48 | 1 → 2 | 5 → 19 | 23/12 12:33 |
 | [lapce](../../examples/lapce/) | 192 | 88 | 12 | 22 → 32 | 52 → 89 | 1 → 2 | 18 → 18 | 23/12 12:33 |
 | [huginn](../../examples/huginn/) | 487 | 29 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:33 |
 | [harlequin](../../examples/harlequin/) | 296 | 56 | 18 | 20 → 50 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 12:33 |
@@ -234,7 +235,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [mall](../../examples/mall/) | 168 | 59 | 9 | 73 → 120 | 36 → 48 | 0 → 0 | 56 → 66 | 23/12 11:54 |
 | [ink-lib](../../examples/ink-lib/) | 253 | 32 | 4 | 6 → 21 | 8 → 15 | 0 → 0 | 5 → 11 | 23/12 11:54 |
 | [codex-monitor](../../examples/codex-monitor/) | 482 | 330 | 281 | 31 → 58 | 40 → 56 | 1 → 2 | 17 → 29 | 23/12 11:54 |
-| [lazydocker](../../examples/lazydocker/) | 369 | 46 | 8 | 5 → 56 | 10 → 48 | 1 → 2 | 5 → 19 | 23/12 11:53 |
 | [responsively-app](../../examples/responsively-app/) | 435 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 11:50 |
 | [qwik-city-movies](../../examples/qwik-city-movies/) | 18 | 27 | 9 | 12 → 16 | 12 → 13 | 1 → 2 | 29 → 30 | 23/12 11:50 |
 | [postgrest](../../examples/postgrest/) | 289 | 109 | 15 | 24 → 39 | 50 → 105 | 11 → 17 | 18 → 18 | 23/12 11:50 |

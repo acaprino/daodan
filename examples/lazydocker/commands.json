@@ -733,7 +733,7 @@
       },
       "before": [
         {
-          "root": ".",
+          "root": "/tmp",
           "argv": [
             "go",
             "get",
@@ -751,7 +751,8 @@
         ]
       },
       "what": "Compiles the program for Linux, FreeBSD, macOS and Windows in the CircleCI build, only to prove that it compiles.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "CircleCI fetches gox in /tmp (.circleci/config.yml:30), outside the module. The Go 1.17 image predates the version in go.mod:3."
     },
     {
       "kind": "builds",
@@ -1280,6 +1281,7 @@
       "unit": "github.com/jesseduffield/lazydocker",
       "root": ".",
       "argv": [
+        "GOPROXY=direct",
         "go",
         "get",
         "-u",
@@ -1297,10 +1299,7 @@
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/bump_gocui.sh:3",
-      "has": "go get -u github.com/jesseduffield/gocui@awesome",
-      "env": {
-        "GOPROXY": "direct"
-      },
+      "has": "GOPROXY=direct go get -u",
       "inside": "scripts/bump_gocui.sh",
       "what": "Updates the vendored gocui to the branch awesome, read directly from GitHub.",
       "in_daodan": "not measured"
@@ -1384,9 +1383,21 @@
       "also_in": [
         ".circleci/install_snapcraft.sh:5"
       ],
-      "note": "No workflow and no script calls it, and the snapcraft section of .goreleaser.yml:75 is commented out.",
+      "note": "No workflow and no script calls it, and the snapcraft section of .goreleaser.yml:75 is commented out. The package installation requires elevated privileges via sudo.",
       "what": "Installs snapcraft and its Python packages on a Debian or Ubuntu runner.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "sudo",
+            "at": ".circleci/install_snapcraft.sh:3"
+          },
+          {
+            "name": "apt-get",
+            "at": ".circleci/install_snapcraft.sh:5"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -2557,7 +2568,7 @@
       "class": "not_established",
       "unit": "github.com/jesseduffield/lazydocker",
       "what": "Whether the CircleCI jobs still run.",
-      "why": ".circleci/config.yml and .github/workflows both test, build and release, and .circleci/config.yml:84 matches the same version tags as .github/workflows/cd.yml:6. The connection of the project to CircleCI and its token are not in the files."
+      "why": "CircleCI accepts a v followed by numeric components (.circleci/config.yml:84). GitHub Actions uses the broader v* glob (.github/workflows/cd.yml:6). The repository cannot establish whether the CircleCI integration is active. Its Go 1.17 image predates the module requirement. The documentation step references an absent Go source file (.circleci/update_docs.sh:7)."
     },
     {
       "class": "no_ui_tests",
