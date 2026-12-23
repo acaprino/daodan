@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ctfd",
   "commit": "485d59e7bff790424f093be80ea9f6031b631f2d",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -97,7 +97,7 @@
         }
       ],
       "what": "Runs the test suite through the Makefile.",
-      "note": "sqlite.yml has no service container and runs on an in-memory SQLite database; each of the other four workflows has its own database container and a Redis container.",
+      "note": "sqlite.yml has no service container and runs on an in-memory SQLite database; each of the other four workflows has its own database container and a Redis container. Three tests need Redis at localhost:6379 and pass without checking anything when it does not answer (tests/cache/test_cache.py:88, tests/api/v1/test_unlocks.py:202, tests/users/test_challenges.py:281); the last two also skip on SQLite.",
       "in_daodan": "not measured"
     },
     {
@@ -271,7 +271,29 @@
     {
       "kind": "prepares",
       "unit": "ctfd",
-      "root": "/opt/CTFd",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "build-essential",
+        "libffi-dev",
+        "libssl-dev",
+        "git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:7",
+      "has": "apt-get install -y --no-install-recommends",
+      "what": "Installs the system packages the build stage of the image compiles the dependencies with.",
+      "note": "It runs in /opt/CTFd inside the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
       "argv": [
         "python",
         "-m",
@@ -285,12 +307,13 @@
       "declared_in": "Dockerfile:21",
       "has": "RUN python -m pip install --no-cache-dir",
       "what": "Installs a pinned pip in the image's virtual environment.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "It runs in /opt/CTFd inside the image."
     },
     {
       "kind": "prepares",
       "unit": "ctfd",
-      "root": "/opt/CTFd",
+      "root": ".",
       "argv": [
         "pip",
         "install",
@@ -304,7 +327,27 @@
       "has": "pip install --no-cache-dir -r requirements.txt",
       "what": "Installs the dependencies of the server in the image.",
       "in_daodan": "not measured",
-      "note": "The same RUN (Dockerfile:25-30) then loops over CTFd/plugins/* and installs each plugin's requirements.txt; that shell loop is not a simple command and is not copied."
+      "note": "It runs in /opt/CTFd inside the image. The same RUN (Dockerfile:25-30) then loops over CTFd/plugins/* and installs each plugin's requirements.txt; that shell loop is not a simple command and is not copied."
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "libffi8",
+        "libssl3"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:38",
+      "has": "apt-get install -y --no-install-recommends",
+      "what": "Installs the system libraries of the release stage of the image.",
+      "note": "It runs in /opt/CTFd inside the image.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
@@ -427,7 +470,8 @@
       "declared_in": "Vagrantfile:24",
       "has": "./prepare.sh",
       "what": "Installs the system packages and the dependencies in the virtual machine.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "A script for Python 2 distributions, while pyproject.toml:7 asks for Python 3.11."
     },
     {
       "kind": "prepares",
@@ -445,6 +489,173 @@
       "has": "pip install -r development.txt",
       "what": "Installs the development dependencies in the virtual machine.",
       "note": "development.txt is not in the repository: the command cannot work.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "uv",
+        "export",
+        "--frozen",
+        "--no-dev",
+        "--no-hashes",
+        "--no-emit-project",
+        "--output-file",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "uv export --frozen --no-dev",
+      "inside": "Makefile:19",
+      "configured_in": "uv.lock",
+      "what": "Writes requirements.txt, which the image installs, from uv.lock.",
+      "note": ".github/workflows/lint.yml:60 runs it as make requirements and fails when the file changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "python",
+        "manage.py",
+        "import_ctf",
+        "<path>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "import.py:13",
+      "has": "python manage.py import_ctf",
+      "configured_in": "CTFd/cli/__init__.py:73",
+      "also_in": [
+        "CTFd/utils/exports/__init__.py:523"
+      ],
+      "what": "Replaces the content of the database and the uploads with those of a backup.",
+      "note": "The server launches it with --delete_import_on_finish for a backup sent from the admin panel (CTFd/utils/exports/__init__.py:522).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "python",
+        "import.py",
+        "export.zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "import.py:2",
+      "has": "python import.py export.zip",
+      "what": "Loads a backup into the database.",
+      "note": "The older form of manage.py import_ctf: the script says it will be deleted in CTFd 4.0 (import.py:13).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "python",
+        "migrations/1_2_0_upgrade_2_0_0.py"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CHANGELOG.md:2205",
+      "has": "python migrations/1_2_0_upgrade_2_0_0.py",
+      "from_docs": true,
+      "configured_in": "migrations/1_2_0_upgrade_2_0_0.py:28",
+      "what": "Moves the data of a CTFd 1.2.0 database to the tables of 2.0.0, after asking for a confirmation.",
+      "note": "Only for an upgrade from 1.2.0. It drops the database and creates it again (migrations/1_2_0_upgrade_2_0_0.py:62).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "tmux",
+        "virtualenvwrapper"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Vagrantfile:8",
+      "has": "apt-get install -y tmux virtualenvwrapper",
+      "what": "Installs the terminal multiplexer that holds the server and the tool that makes its virtual environment, in the virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "mariadb-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Vagrantfile:15",
+      "has": "apt-get install -y mariadb-server",
+      "what": "Installs the database server of the virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "mkvirtualenv",
+        "ctfd"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Vagrantfile:21",
+      "has": "mkvirtualenv ctfd",
+      "what": "Creates the Python virtual environment of the server in the virtual machine.",
+      "note": "A shell function of virtualenvwrapper, loaded by Vagrantfile:20.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "/usr/bin/mysql",
+        "-u",
+        "root"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Vagrantfile:32",
+      "has": "sudo /usr/bin/mysql -u root",
+      "what": "Creates the database and its user in the virtual machine, from the statements of Vagrantfile:28.",
+      "note": "The line also passes the password of root as an argument, which is not copied here.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "scripts/install_docker.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Vagrantfile:71",
+      "has": "scripts/install_docker.sh",
+      "what": "Installs Docker and docker-compose in the virtual machine.",
       "in_daodan": "not measured"
     },
     {
@@ -651,12 +862,36 @@
         }
       ],
       "what": "Starts the production server, which serves the panel under /admin.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "WORKERS",
+            "at": "docker-entrypoint.sh:4"
+          },
+          {
+            "name": "WORKER_CLASS",
+            "at": "docker-entrypoint.sh:5"
+          },
+          {
+            "name": "WORKER_TEMP_DIR",
+            "at": "docker-entrypoint.sh:8"
+          },
+          {
+            "name": "ACCESS_LOG",
+            "at": "docker-entrypoint.sh:6"
+          },
+          {
+            "name": "ERROR_LOG",
+            "at": "docker-entrypoint.sh:7"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
       "unit": "ctfd",
-      "root": "/opt/CTFd",
+      "root": ".",
       "argv": [
         "/opt/CTFd/docker-entrypoint.sh"
       ],
@@ -668,10 +903,11 @@
       "port_in": "Dockerfile:63",
       "what": "Entrypoint of the image: waits for the database, migrates and starts gunicorn.",
       "in_daodan": "not measured",
-      "surface": "web"
+      "surface": "web",
+      "note": "It runs in /opt/CTFd inside the image."
     },
     {
-      "kind": "starts",
+      "kind": "debug",
       "unit": "ctfd",
       "root": ".",
       "argv": [
@@ -697,12 +933,13 @@
           "declared_in": "README.md:61"
         }
       ],
-      "what": "Starts the debug server in the virtual environment.",
+      "what": "Starts the development server in debug mode: the reloader and the interactive debugger of Werkzeug are on (serve.py:43).",
       "in_daodan": "not measured",
-      "surface": "web"
+      "surface": "web",
+      "note": "README.md:64 says \"to drop into debug mode\". The option --disable-gevent (serve.py:9) leaves the standard library unpatched."
     },
     {
-      "kind": "starts",
+      "kind": "debug",
       "unit": "ctfd",
       "root": ".",
       "argv": [
@@ -717,16 +954,16 @@
       "has": "uv run flask run",
       "from_docs": true,
       "configured_in": "wsgi.py:11",
-      "port": null,
+      "port": 4000,
       "needs": {
         "env": [
           {
             "name": "FLASK_RUN_PORT",
-            "at": ".flaskenv"
+            "at": ".flaskenv:2"
           },
           {
             "name": "FLASK_ENV",
-            "at": ".flaskenv"
+            "at": ".flaskenv:1"
           }
         ]
       },
@@ -740,10 +977,11 @@
           "declared_in": "README.md:61"
         }
       ],
-      "what": "Starts Flask's own server on wsgi.py.",
-      "note": "The port is a value of .flaskenv, which was not read.",
+      "what": "Starts Flask's own development server on wsgi.py in debug mode.",
+      "note": "README.md:64 says \"to drop into debug mode\"; .flaskenv sets the port and the development environment, which turns that mode on.",
       "in_daodan": "not measured",
-      "surface": "web"
+      "surface": "web",
+      "port_in": ".flaskenv:2"
     },
     {
       "kind": "starts",
@@ -785,7 +1023,8 @@
       ],
       "what": "Starts the server in a tmux session of the virtual machine.",
       "in_daodan": "not measured",
-      "surface": "web"
+      "surface": "web",
+      "note": "The machine is an Ubuntu 16.04 with Python 2 packages (Vagrantfile:50, prepare.sh:3), while pyproject.toml:7 asks for Python 3.11."
     },
     {
       "kind": "starts",
@@ -810,6 +1049,51 @@
       "what": "Starts the published image alone, with a SQLite database inside the container.",
       "in_daodan": "not measured",
       "surface": "web"
+    },
+    {
+      "kind": "starts",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "python",
+        "wsgi.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "wsgi.py:14",
+      "has": "app.run(debug=True",
+      "port": 4000,
+      "port_in": "wsgi.py:14",
+      "surface": "web",
+      "what": "Starts the development server from the WSGI module, with the standard library patched by gevent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "vagrant",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Vagrantfile:49",
+      "has": "Vagrant.configure(\"2\")",
+      "port": 8000,
+      "port_in": "Vagrantfile:58",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "vagrant",
+            "at": "Vagrantfile:49"
+          }
+        ]
+      },
+      "what": "Creates the virtual machine, prepares it and starts the server in it at every boot.",
+      "note": "The provisioning is stale: development.txt is not in the repository (Vagrantfile:25) and the packages are those of Python 2.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
@@ -851,6 +1135,52 @@
         ]
       },
       "what": "Builds the image and starts the server with its proxy, MariaDB and Redis.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:3",
+      "has": "build: .",
+      "configured_in": "Dockerfile:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "docker-compose.yml:1"
+          }
+        ]
+      },
+      "what": "Builds the image of the server from the Dockerfile.",
+      "note": "docker compose up (README.md:53) builds it too when it is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "python",
+        "manage.py",
+        "build",
+        "jsenums"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CHANGELOG.md:1565",
+      "has": "python manage.py build jsenums",
+      "from_docs": true,
+      "configured_in": "CTFd/cli/__init__.py:31",
+      "what": "Writes the constants shared with the browser to CTFd/themes/core/assets/js/constants.js.",
+      "note": "That file is not in the repository and no source of the theme imports it.",
       "in_daodan": "not measured"
     },
     {
@@ -972,7 +1302,8 @@
         }
       ],
       "what": "Builds the admin theme and fails when the committed files differ.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "CTFd/themes/admin/package.json:11"
     },
     {
       "kind": "builds",
@@ -1078,6 +1409,22 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "core-beta",
+      "root": "CTFd/themes/core",
+      "argv": [
+        "yarn",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CTFd/themes/core/README.md:40",
+      "has": "yarn install",
+      "from_docs": true,
+      "what": "Installs the packages of the core theme, for a custom theme made from a copy of it.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "core-beta",
       "root": "CTFd/themes/core",
@@ -1101,7 +1448,8 @@
         }
       ],
       "what": "Builds the core theme and fails when the committed files differ.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "CTFd/themes/core/package.json:10"
     },
     {
       "kind": "builds",
@@ -1117,7 +1465,20 @@
       "has": "yarn build",
       "what": "Builds the core theme in its mirrored repository, where the result is committed.",
       "note": "A workflow file inside a subfolder: it runs only in the mirrored repository.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "CTFd/themes/core/README.md:45"
+      ],
+      "before": [
+        {
+          "root": "CTFd/themes/core",
+          "argv": [
+            "yarn",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "CTFd/themes/core/.github/workflows/build.yml:21"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -1149,7 +1510,7 @@
       "declared_in": "CTFd/themes/core/package.json:6",
       "has": "vite build --watch --mode=development",
       "what": "Builds the core theme again at every change.",
-      "note": "The script is called dev but serves nothing: the pages come from the server.",
+      "note": "The script is called dev but serves nothing: the pages come from the server. CTFd/themes/core/README.md:44 names it as yarn dev.",
       "in_daodan": "not measured"
     },
     {
@@ -1158,55 +1519,113 @@
       "root": ".",
       "argv": [
         "python",
-        "-m",
-        "debugpy",
-        "--listen",
-        "5678",
-        "--wait-for-client",
         "serve.py",
-        "--disable-gevent"
+        "--profile"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "serve.py:43",
-        "serve.py:9",
-        "Makefile:34"
-      ],
-      "why": "serve.py is the declared start and debugpy runs a Python script and waits for a debugger; --disable-gevent avoids the monkey patching of threads.",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "pip",
-            "install",
-            "debugpy"
-          ]
-        }
-      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "serve.py:6",
+      "has": "\"--profile\"",
+      "needs": {
+        "tools": [
+          {
+            "name": "flask_profiler",
+            "at": "pyproject.toml:58"
+          },
+          {
+            "name": "flask-debugtoolbar",
+            "at": "pyproject.toml:60"
+          }
+        ]
+      },
       "port": 4000,
       "port_in": "serve.py:4",
-      "what": "Starts the debug server under debugpy.",
-      "note": "debugpy is not a dependency of the project, and app.run(debug=True) restarts the program in a child process, which the debugger must follow.",
+      "surface": "web",
+      "what": "Starts the debug server with Flask's debug toolbar and the pages of flask_profiler at /flask-profiler/.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "ctfd",
       "root": ".",
       "argv": [],
       "launcher": {
         "tool": "github-actions",
         "type": "docker/build-push-action@v6",
         "job": "docker",
-        "step": 7
+        "step": 7,
+        "context": ".",
+        "platform": "linux/amd64,linux/arm64"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker-build.yml:35",
       "has": "docker/build-push-action@v6",
-      "what": "Build and push the container image.",
+      "what": "Builds the image of the Dockerfile and pushes it to Docker Hub and to the GitHub Container Registry, with the tag latest and the tag of the release, when a GitHub release is published.",
+      "needs": {
+        "services": [
+          {
+            "name": "Docker Hub",
+            "at": ".github/workflows/docker-build.yml:24"
+          },
+          {
+            "name": "GitHub Container Registry",
+            "at": ".github/workflows/docker-build.yml:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-build.yml:26"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-build.yml:27"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker-build.yml:33"
+          },
+          {
+            "name": "IMAGE_NAME",
+            "at": ".github/workflows/docker-build.yml:41"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "core-beta",
+      "root": ".",
+      "argv": [
+        "git",
+        "subtree",
+        "push",
+        "--prefix=CTFd/themes/core",
+        "git@github.com:CTFd/core-theme.git",
+        "main"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mirror-core-theme.yml:30",
+      "has": "git subtree push --prefix=\"CTFd/themes/core\"",
+      "needs": {
+        "env": [
+          {
+            "name": "CORE_THEME_DEPLOY_KEY",
+            "at": ".github/workflows/mirror-core-theme.yml:19"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": ".github/workflows/mirror-core-theme.yml:30"
+          }
+        ]
+      },
+      "what": "Publishes the folder of the core theme, with its history, to its own repository CTFd/core-theme.",
+      "note": "The workflow runs on a push to the branch main or by hand; the test workflows name the branch master.",
       "in_daodan": "not measured"
     }
   ],
@@ -1226,8 +1645,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:23",
+          "how": "empty"
         }
       ],
       "what": "Key that signs sessions and tokens; docker-entrypoint.sh requires it, or the key file, with more than one worker."
@@ -1248,8 +1667,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:31",
+          "how": "empty"
         },
         {
           "where": "compose",
@@ -1280,8 +1699,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:39",
+          "how": "empty"
         }
       ],
       "what": "Host of the database, when the address is given in parts."
@@ -1302,8 +1721,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:43",
+          "how": "empty"
         }
       ],
       "what": "Dialect and driver of the database."
@@ -1324,8 +1743,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:47",
+          "how": "empty"
         }
       ],
       "what": "User of the database."
@@ -1346,8 +1765,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:51",
+          "how": "empty"
         }
       ],
       "what": "Password of the database."
@@ -1368,8 +1787,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:55",
+          "how": "empty"
         }
       ],
       "what": "Port of the database."
@@ -1390,8 +1809,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:59",
+          "how": "empty"
         }
       ],
       "what": "Name of the database."
@@ -1412,8 +1831,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:67",
+          "how": "empty"
         },
         {
           "where": "compose",
@@ -1439,8 +1858,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:75",
+          "how": "empty"
         }
       ],
       "what": "Host of Redis, when the address is given in parts."
@@ -1460,8 +1879,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:81",
+          "how": "empty"
         }
       ],
       "what": "Protocol of Redis."
@@ -1481,8 +1900,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:85",
+          "how": "empty"
         }
       ],
       "what": "User of Redis."
@@ -1502,8 +1921,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:89",
+          "how": "empty"
         }
       ],
       "what": "Password of Redis."
@@ -1523,8 +1942,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:93",
+          "how": "empty"
         }
       ],
       "what": "Port of Redis."
@@ -1544,8 +1963,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:97",
+          "how": "empty"
         }
       ],
       "what": "Database number of Redis."
@@ -1561,12 +1980,12 @@
       ],
       "read_in": "CTFd/config.py:169",
       "required": false,
-      "default_in": "CTFd/config.py:168",
+      "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:109",
+          "how": "empty"
         }
       ],
       "what": "Host names the server accepts."
@@ -1586,11 +2005,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
+          "at": "CTFd/config.ini:113",
           "how": "literal"
         }
       ],
-      "what": "Whether the session cookie is hidden from scripts."
+      "what": "Whether the session cookie is hidden from scripts; config.ini writes a value, so the environment variable counts only when that line is emptied (CTFd/config.py:18)."
     },
     {
       "name": "SESSION_COOKIE_SAMESITE",
@@ -1607,11 +2026,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
+          "at": "CTFd/config.ini:118",
           "how": "literal"
         }
       ],
-      "what": "SameSite rule of the session cookie."
+      "what": "SameSite rule of the session cookie; config.ini writes a value, so the environment variable counts only when that line is emptied (CTFd/config.py:18)."
     },
     {
       "name": "PERMANENT_SESSION_LIFETIME",
@@ -1628,11 +2047,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
+          "at": "CTFd/config.ini:122",
           "how": "literal"
         }
       ],
-      "what": "Seconds a session lasts."
+      "what": "Seconds a session lasts; config.ini writes a value, so the environment variable counts only when that line is emptied (CTFd/config.py:18)."
     },
     {
       "name": "CROSS_ORIGIN_OPENER_POLICY",
@@ -1649,8 +2068,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:126",
+          "how": "empty"
         }
       ],
       "what": "Value of the response header of the same name."
@@ -1670,8 +2089,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:133",
+          "how": "empty"
         }
       ],
       "what": "Turns the rate limits off."
@@ -1691,8 +2110,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:141",
+          "how": "empty"
         }
       ],
       "what": "Requests and seconds of the default limit."
@@ -1712,8 +2131,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:143",
+          "how": "empty"
         }
       ],
       "what": "Limit of the e-mail confirmation."
@@ -1733,8 +2152,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:145",
+          "how": "empty"
         }
       ],
       "what": "Limit of the password reset."
@@ -1754,8 +2173,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:147",
+          "how": "empty"
         }
       ],
       "what": "Limit of the registration."
@@ -1775,8 +2194,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:149",
+          "how": "empty"
         }
       ],
       "what": "Limit of the login."
@@ -1796,8 +2215,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:151",
+          "how": "empty"
         }
       ],
       "what": "Limit of the return of the OAuth sign-in."
@@ -1817,8 +2236,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:153",
+          "how": "empty"
         }
       ],
       "what": "Limit of joining a team."
@@ -1838,8 +2257,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:155",
+          "how": "empty"
         }
       ],
       "what": "Limit of the export API."
@@ -1859,8 +2278,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:157",
+          "how": "empty"
         }
       ],
       "what": "Limit of the e-mails an administrator sends."
@@ -1880,8 +2299,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:159",
+          "how": "empty"
         }
       ],
       "what": "Limit of the event stream."
@@ -1901,8 +2320,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:165",
+          "how": "empty"
         }
       ],
       "what": "Sender address of the messages."
@@ -1923,8 +2342,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:169",
+          "how": "empty"
         }
       ],
       "what": "Host of the SMTP server."
@@ -1945,8 +2364,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:173",
+          "how": "empty"
         }
       ],
       "what": "Port of the SMTP server."
@@ -1966,8 +2385,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:177",
+          "how": "empty"
         }
       ],
       "what": "Whether to log in to the SMTP server."
@@ -1987,8 +2406,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:181",
+          "how": "empty"
         }
       ],
       "what": "User of the SMTP server."
@@ -2008,8 +2427,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:185",
+          "how": "empty"
         }
       ],
       "what": "Password of the SMTP server."
@@ -2029,8 +2448,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:189",
+          "how": "empty"
         }
       ],
       "what": "Whether to start TLS."
@@ -2050,8 +2469,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:193",
+          "how": "empty"
         }
       ],
       "what": "Whether to connect with SSL."
@@ -2071,8 +2490,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:201",
+          "how": "empty"
         }
       ],
       "what": "Envelope sender of the messages."
@@ -2093,8 +2512,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:206",
+          "how": "empty"
         }
       ],
       "what": "Key of the Mailgun API."
@@ -2115,8 +2534,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:211",
+          "how": "empty"
         }
       ],
       "what": "Base address of the Mailgun API."
@@ -2136,8 +2555,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:217",
+          "how": "empty"
         }
       ],
       "what": "Forces smtp or mailgun."
@@ -2157,8 +2576,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:269",
+          "how": "empty"
         },
         {
           "where": "compose",
@@ -2183,8 +2602,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:223",
+          "how": "empty"
         }
       ],
       "what": "filesystem or s3."
@@ -2204,8 +2623,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:228",
+          "how": "empty"
         },
         {
           "where": "compose",
@@ -2232,12 +2651,32 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:232",
+          "how": "empty"
         },
         {
           "where": "ci",
           "at": ".github/workflows/sqlite.yml:38",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mysql.yml:50",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mysql8.yml:50",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mariadb.yml:50",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/postgres.yml:57",
           "how": "literal"
         }
       ],
@@ -2260,12 +2699,32 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:236",
+          "how": "empty"
         },
         {
           "where": "ci",
           "at": ".github/workflows/sqlite.yml:39",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mysql.yml:51",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mysql8.yml:51",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mariadb.yml:51",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/postgres.yml:58",
           "how": "literal"
         }
       ],
@@ -2287,8 +2746,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:240",
+          "how": "empty"
         }
       ],
       "what": "Bucket of the uploads."
@@ -2309,8 +2768,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:244",
+          "how": "empty"
         }
       ],
       "what": "Address of an S3-compatible service."
@@ -2331,8 +2790,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:248",
+          "how": "empty"
         }
       ],
       "what": "Region of the bucket."
@@ -2348,12 +2807,12 @@
       ],
       "read_in": "CTFd/config.py:266",
       "required": false,
-      "default_in": "CTFd/config.py:266",
+      "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:259",
+          "how": "empty"
         }
       ],
       "what": "Domain of the download links."
@@ -2369,12 +2828,12 @@
       ],
       "read_in": "CTFd/config.py:268",
       "required": false,
-      "default_in": "CTFd/config.py:268",
+      "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:264",
+          "how": "empty"
         }
       ],
       "what": "Prefix of the objects."
@@ -2394,8 +2853,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:254",
+          "how": "empty"
         }
       ],
       "what": "Addressing style of S3."
@@ -2415,8 +2874,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:278",
+          "how": "empty"
         },
         {
           "where": "compose",
@@ -2441,8 +2900,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:287",
+          "how": "empty"
         }
       ],
       "what": "Reloads changed templates."
@@ -2462,8 +2921,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:283",
+          "how": "empty"
         }
       ],
       "what": "Takes missing templates from the default theme."
@@ -2483,8 +2942,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:293",
+          "how": "empty"
         }
       ],
       "what": "Change tracking of Flask-SQLAlchemy."
@@ -2505,8 +2964,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:297",
+          "how": "empty"
         }
       ],
       "what": "Shows the Swagger page of the API."
@@ -2526,8 +2985,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:301",
+          "how": "empty"
         }
       ],
       "what": "Whether to ask the update server for a newer version."
@@ -2547,8 +3006,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:306",
+          "how": "empty"
         }
       ],
       "what": "Sub-path the server is mounted on."
@@ -2568,8 +3027,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:311",
+          "how": "empty"
         }
       ],
       "what": "Identifier of the run."
@@ -2590,8 +3049,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:316",
+          "how": "empty"
         }
       ],
       "what": "Whether the event stream is on."
@@ -2611,8 +3070,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:321",
+          "how": "empty"
         }
       ],
       "what": "Forces the cleaning of HTML written by administrators."
@@ -2632,8 +3091,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:351",
+          "how": "empty"
         }
       ],
       "what": "Starts without plugins and without PRESET_CONFIGS."
@@ -2653,8 +3112,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:339",
+          "how": "empty"
         }
       ],
       "what": "Asks for a click before an address is confirmed."
@@ -2670,12 +3129,12 @@
       ],
       "read_in": "CTFd/config.py:299",
       "required": false,
-      "default_in": "CTFd/config.py:299",
+      "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:346",
+          "how": "empty"
         }
       ],
       "what": "Types of the extra keys."
@@ -2695,8 +3154,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:327",
+          "how": "empty"
         }
       ],
       "what": "Extra connections of the pool."
@@ -2716,8 +3175,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:333",
+          "how": "empty"
         }
       ],
       "what": "Tests a connection before its use."
@@ -2738,8 +3197,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:388",
+          "how": "empty"
         }
       ],
       "what": "Client id of the OAuth sign-in."
@@ -2760,8 +3219,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:392",
+          "how": "empty"
         }
       ],
       "what": "Client secret of the OAuth sign-in."
@@ -2781,8 +3240,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:402",
+          "how": "empty"
         }
       ],
       "what": "Client id of the GitHub device login."
@@ -2802,8 +3261,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:409",
+          "how": "empty"
         }
       ],
       "what": "Address of a GitHub Enterprise server."
@@ -2823,8 +3282,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:413",
+          "how": "empty"
         }
       ],
       "what": "Client id of the GitLab device login."
@@ -2844,8 +3303,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:418",
+          "how": "empty"
         }
       ],
       "what": "Address of a self-hosted GitLab."
@@ -2866,8 +3325,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:359",
+          "how": "empty"
         }
       ],
       "what": "Name of the preset administrator."
@@ -2888,8 +3347,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:363",
+          "how": "empty"
         }
       ],
       "what": "E-mail of the preset administrator."
@@ -2910,8 +3369,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:367",
+          "how": "empty"
         }
       ],
       "what": "Password of the preset administrator."
@@ -2932,8 +3391,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:372",
+          "how": "empty"
         }
       ],
       "what": "Access token of the preset administrator."
@@ -2953,8 +3412,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "CTFd/config.ini",
-          "how": "literal"
+          "at": "CTFd/config.ini:383",
+          "how": "empty"
         }
       ],
       "what": "JSON of settings that win over the database."
@@ -3131,15 +3590,15 @@
         "ctfd"
       ],
       "used_for": [
-        "starts"
+        "debug"
       ],
-      "read_in": ".flaskenv",
+      "read_in": ".flaskenv:1",
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": ".flaskenv",
+          "at": ".flaskenv:1",
           "how": "literal"
         }
       ],
@@ -3152,15 +3611,15 @@
         "ctfd"
       ],
       "used_for": [
-        "starts"
+        "debug"
       ],
-      "read_in": ".flaskenv",
+      "read_in": ".flaskenv:2",
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": ".flaskenv",
+          "at": ".flaskenv:2",
           "how": "literal"
         }
       ],
@@ -3173,7 +3632,8 @@
         "ctfd"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "debug"
       ],
       "read_in": "wsgi.py:4",
       "required": false,
@@ -3302,7 +3762,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password of the test database container."
+      "what": "Root password of the MySQL and MariaDB test containers."
     },
     {
       "name": "MYSQL_DATABASE",
@@ -3507,9 +3967,72 @@
           "where": "script",
           "at": "Vagrantfile:7",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/install_docker.sh:7",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/install_docker.sh:28",
+          "how": "literal"
         }
       ],
       "what": "Makes the package installation ask no question."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker-build.yml:16",
+      "required": false,
+      "default_in": null,
+      "what": "File GitHub Actions gives to a step, where the workflow writes IMAGE_NAME."
+    },
+    {
+      "name": "USER",
+      "secret": false,
+      "units": [
+        "ctfd"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install_docker.sh:32",
+      "required": false,
+      "default_in": null,
+      "what": "User of the virtual machine, added to the group docker."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "ctfd"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "Dockerfile:17",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:17",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:60",
+          "how": "literal"
+        }
+      ],
+      "what": "Search path of the image, with the virtual environment in front."
     }
   ],
   "logins": [
@@ -3644,6 +4167,24 @@
       "what": "An account of MajorLeagueCyber, when the client id and secret are set."
     },
     {
+      "interface": "Login",
+      "unit": "ctfd",
+      "method": "external provider",
+      "at": "CTFd/themes/core/templates/login.html:18",
+      "has": "auth.oauth_login",
+      "checked_at": "CTFd/auth.py:573",
+      "account": {
+        "from": "fixture",
+        "at": "tests/helpers.py:265",
+        "user": "user"
+      },
+      "external": "MajorLeagueCyber",
+      "needed_for": [
+        "tests of ctfd"
+      ],
+      "what": "The player of the tests of the OAuth sign-in, with the answers of MajorLeagueCyber simulated."
+    },
+    {
       "interface": null,
       "unit": "ctfd",
       "method": "token",
@@ -3680,6 +4221,38 @@
       "what": "The token of the preset administrator, from the server configuration."
     },
     {
+      "interface": null,
+      "unit": "ctfd",
+      "method": "token",
+      "at": "CTFd/api/__init__.py:40",
+      "has": "\"AccessToken\"",
+      "checked_at": "CTFd/utils/security/auth.py:93",
+      "account": {
+        "from": "seed",
+        "at": "CTFd/git.py:24"
+      },
+      "needed_for": [
+        "Challenge sync from the linked repository"
+      ],
+      "what": "The access token CTFd creates for a year and stores in the linked repository, with which its pipeline calls the API."
+    },
+    {
+      "interface": null,
+      "unit": "ctfd",
+      "method": "token",
+      "at": "CTFd/views.py:449",
+      "has": "request.args.get(\"token\", \"\")",
+      "checked_at": "CTFd/views.py:451",
+      "account": {
+        "from": "registration",
+        "at": "CTFd/api/v1/challenges.py:465"
+      },
+      "needed_for": [
+        "Challenge file download"
+      ],
+      "what": "The signed token in the link of a challenge file, valid for an hour: it identifies the player to a client without a session, such as wget."
+    },
+    {
       "interface": "Setup",
       "unit": "ctfd",
       "method": "external provider",
@@ -3697,7 +4270,7 @@
       "needed_for": [
         "Challenge repository connection"
       ],
-      "what": "The device login of GitHub, to link a challenge repository."
+      "what": "The device login of GitHub, to link a challenge repository; the page Admin Config offers it too (CTFd/themes/admin/templates/configs/repository.html:39)."
     },
     {
       "interface": "Setup",
@@ -3717,7 +4290,7 @@
       "needed_for": [
         "Challenge repository connection"
       ],
-      "what": "The device login of GitLab, to link a challenge repository."
+      "what": "The device login of GitLab, to link a challenge repository; the page Admin Config offers it too (CTFd/themes/admin/templates/configs/repository.html:39)."
     },
     {
       "interface": "Setup",
@@ -3734,7 +4307,24 @@
       "needed_for": [
         "Challenge repository connection"
       ],
-      "what": "A personal access token of GitHub, or of GitLab, pasted instead of the device login; the config page of the admin panel offers the same."
+      "what": "A personal access token of GitHub, pasted instead of the device login; the page Admin Config offers it too (CTFd/themes/admin/templates/configs/repository.html:44)."
+    },
+    {
+      "interface": "Setup",
+      "unit": "ctfd",
+      "method": "token",
+      "at": "CTFd/themes/core/templates/setup.html:392",
+      "has": "tokenLogin(git.selecting)",
+      "checked_at": "CTFd/git.py:168",
+      "account": {
+        "from": "external",
+        "at": "CTFd/git.py:169"
+      },
+      "external": "GitLab",
+      "needed_for": [
+        "Challenge repository connection"
+      ],
+      "what": "A personal access token of GitLab, pasted instead of the device login; the page Admin Config offers it too (CTFd/themes/admin/templates/configs/repository.html:44)."
     }
   ],
   "gaps": [
@@ -3775,64 +4365,10 @@
       "why": "The module is not started."
     },
     {
-      "class": "port_not_declared",
-      "unit": "ctfd",
-      "what": "The port of flask run.",
-      "why": "It is the value of FLASK_RUN_PORT in .flaskenv, whose values were not read."
-    },
-    {
-      "class": "environment_file",
-      "unit": "ctfd",
-      "what": "CTFd/config.ini is a tracked file of values: its 80 names were read, its values were not.",
-      "why": "The code takes the environment variable of the same name only where the file's value is empty (CTFd/config.py:18); which keys are empty was not read. The brief's grep finds no name there, because a space precedes the equals sign: the same grep with an optional space was used."
-    },
-    {
-      "class": "environment_file",
-      "unit": "ctfd",
-      "what": ".flaskenv is a tracked file of values: its 2 names were read, its values were not.",
-      "why": "The flask command loads it."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "ctfd",
-      "what": "docker-compose.yml:9, 54 and 56 write the passwords of the database.",
-      "why": "The compose file takes them from no variable."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "ctfd",
-      "what": ".github/workflows/mysql.yml:20 and 52, mysql8.yml:20 and 52, mariadb.yml:20 and 52, postgres.yml:24 and 59, lint.yml:38 write the passwords or addresses of the test databases.",
-      "why": "The workflows take them from no secret."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "ctfd",
-      "what": "The test workflows write an AWS access key and a secret key (sqlite.yml:38 and 39, and the same lines of the other four).",
-      "why": "They are example values, for a simulated S3."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "ctfd",
-      "what": "Vagrantfile:29, 30, 32 and 40 write the passwords of the virtual machine's database.",
-      "why": "The file takes them from no variable."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "ctfd",
-      "what": "CTFd/config.py:344 writes the signing key of the tests.",
-      "why": "TestingConfig sets it as a literal."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "ctfd",
-      "what": "populate.py:238 and 264 and tests/helpers.py write the passwords of generated accounts.",
-      "why": "They are literals of scripts for test data."
-    },
-    {
       "class": "other_kind",
       "unit": "ctfd",
-      "what": "Makefile: lint, format, requirements, coverage, shell, translations-init, translations-extract, translations-update, translations-lint. Workflows: uv lock --check, uv run make lint, hadolint, docker compose config, uv run make translations-lint, make requirements, git subtree push, docker/build-push-action. Command line: get_config, set_config, build jsenums, export_ctf, import_ctf, import.py, export.py, manage.py shell. Vagrantfile: installation of tmux, MariaDB and Docker.",
-      "why": "Lint, format, documentation, data and release commands."
+      "what": "Makefile: lint, format, coverage (an HTML report), shell, translations-init, translations-extract, translations-update, translations-lint. Workflows: uv lock --check, uv run make lint, hadolint, docker compose config, uv run make translations-lint, the upload of the coverage report to Codecov (codecov/codecov-action@v5, such as .github/workflows/sqlite.yml:43). Command line: get_config, set_config, export_ctf, export.py, manage.py shell.",
+      "why": "Lint, format, reports, translation catalogues, single settings and backups have no kind in this register."
     },
     {
       "class": "other_kind",
@@ -3843,8 +4379,8 @@
     {
       "class": "other_kind",
       "unit": "core-beta",
-      "what": "Scripts lint and format, also in the two workflows of the mirrored repository.",
-      "why": "Lint and format."
+      "what": "Scripts lint and format, also in the two workflows of the mirrored repository; git subtree add and git subtree pull (CTFd/themes/core/README.md:10 and 16).",
+      "why": "Lint and format. The workflow build.yml of the mirrored repository also runs yarn format before its build. The two subtree commands copy a repository into the folder CTFd/themes/core-beta, which this project no longer has."
     },
     {
       "class": "external_account_required",
@@ -3861,20 +4397,26 @@
     {
       "class": "outside_repository",
       "unit": "ctfd",
-      "what": "The migration of the catalogues to and from Crowdin.",
-      "why": "crowdin.yml holds only the mapping of the files."
+      "what": "The exchange of the message catalogues with Crowdin.",
+      "why": "crowdin.yml holds only the mapping of the files; no workflow or script calls Crowdin."
     },
     {
       "class": "not_established",
       "unit": "ctfd",
-      "what": "Whether the build of the image is a command: docker-compose.yml:3 has build: . and the release workflow uses an action.",
-      "why": "No file writes the words of a docker build."
+      "what": "Which keys a deployment writes in the section extra of config.ini. The code reads five that no file declares: OAUTH_AUTHORIZATION_ENDPOINT, OAUTH_TOKEN_ENDPOINT, OAUTH_API_ENDPOINT, GEOIP_DATABASE_PATH, MAX_CONTENT_LENGTH.",
+      "why": "The section is empty in the repository (CTFd/config.ini:420). A name written there with an empty value takes the environment variable of the same name (CTFd/config.py:360 and 17); without it the variable is not read."
     },
     {
-      "class": "not_established",
+      "class": "outside_repository",
       "unit": "ctfd",
-      "what": "Keys the code reads from the application configuration and no file declares: OAUTH_AUTHORIZATION_ENDPOINT, OAUTH_TOKEN_ENDPOINT, OAUTH_API_ENDPOINT, GEOIP_DATABASE_PATH, MAX_CONTENT_LENGTH.",
-      "why": "They can be set only as names of the section extra of config.ini (CTFd/config.py:360), not through the environment."
+      "what": "The variables CTFCLI_URL and CTFCLI_ACCESS_TOKEN and the command ctf challenge install --force.",
+      "why": "They are the text of a pipeline CTFd writes into a linked GitHub or GitLab repository (CTFd/utils/git/provider.py:35), where ctfcli reads them; this project does not run it."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "ctfd",
+      "what": "The dependencies of plugins added by a deployment.",
+      "why": "Dockerfile:27 installs the requirements.txt of every folder of CTFd/plugins, and none of the three plugins of the repository has one."
     }
   ]
 }

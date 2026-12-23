@@ -42,13 +42,32 @@
     "redis",
     "boto3",
     "pillow",
-    "babel",
+    "flask-babel",
     "pytest",
     "ruff",
     "uv",
     "docker",
     "docker-compose",
-    "requests"
+    "requests",
+    "werkzeug",
+    "gevent",
+    "flask-restx",
+    "flask-sqlalchemy",
+    "flask-caching",
+    "flask-migrate",
+    "wtforms",
+    "pymysql",
+    "pynacl",
+    "click",
+    "moto",
+    "make",
+    "passlib",
+    "cmarkgfm",
+    "nh3",
+    "tenacity",
+    "dataset",
+    "maxminddb",
+    "psycopg2"
    ],
    "start": {
     "command": "gunicorn 'CTFd:create_app()' --bind '0.0.0.0:8000' --workers $WORKERS --worker-tmp-dir \"$WORKER_TEMP_DIR\" --worker-class \"$WORKER_CLASS\" --access-logfile \"$ACCESS_LOG\" --error-logfile \"$ERROR_LOG\"",
@@ -101,7 +120,15 @@
     "eslint",
     "yarn",
     "sass",
-    "jquery"
+    "jquery",
+    "echarts",
+    "@ctfdio/ctfd-js",
+    "nunjucks",
+    "easymde",
+    "markdown-it",
+    "highlight.js",
+    "dayjs",
+    "howler"
    ],
    "start": null,
    "build": {
@@ -150,7 +177,11 @@
     "fontawesome",
     "prettier",
     "yarn",
-    "sass"
+    "sass",
+    "echarts",
+    "@ctfdio/ctfd-js",
+    "dayjs",
+    "lolight"
    ],
    "start": null,
    "build": {
@@ -189,42 +220,28 @@
    "to": "admin",
    "kind": "assets",
    "at": "CTFd/__init__.py:215",
-   "via": "ThemeLoader of the admin theme; the built files come from its manifest"
+   "via": "ThemeLoader of the admin theme; the built files are named by its manifest (CTFd/constants/assets.py:59) and served by /themes/<theme>/static/<path:path> (CTFd/views.py:525)"
   },
   {
    "from": "ctfd",
    "to": "core-beta",
    "kind": "assets",
    "at": "CTFd/__init__.py:213",
-   "via": "ThemeLoader of DEFAULT_THEME; the built files come from its manifest"
+   "via": "ThemeLoader of DEFAULT_THEME; the built files are named by its manifest (CTFd/constants/assets.py:59) and served by /themes/<theme>/static/<path:path> (CTFd/views.py:525)"
   },
   {
-   "from": "ctfd",
-   "to": "admin",
-   "kind": "assets",
-   "at": "CTFd/views.py:525",
-   "via": "/themes/<theme>/static/<path:path>"
-  },
-  {
-   "from": "ctfd",
-   "to": "core-beta",
-   "kind": "assets",
-   "at": "CTFd/views.py:525",
-   "via": "/themes/<theme>/static/<path:path>"
-  },
-  {
-   "from": "ctfd",
-   "to": "core-beta",
+   "from": "core-beta",
+   "to": "ctfd",
    "kind": "codegen",
    "at": "CTFd/cli/__init__.py:24",
-   "via": "flask build jsenums writes assets/js/constants.js, a file that is not in the repository"
+   "via": "flask build jsenums, a command of the server, writes assets/js/constants.js of the theme; the file is not in the repository and no script of the theme imports it"
   },
   {
    "from": "admin",
    "to": "core-beta",
-   "kind": "dependency",
-   "at": "CTFd/themes/admin/vite.config.js:12",
-   "via": "the alias core points at ../core/assets/js/; no file of the admin theme imports through it"
+   "kind": "assets",
+   "at": "CTFd/themes/admin/templates/challenges/preview.html:8",
+   "via": "the challenge preview extends page.html of the competition theme and loads its assets/js/challenges.js through that theme's manifest"
   }
  ],
  "externals": [
@@ -341,17 +358,23 @@
     "docker-compose.yml",
     "conf/nginx/http.conf"
    ],
-   "used_by": []
+   "used_by": [
+    "docker-compose.yml:41",
+    "conf/nginx/http.conf:27",
+    "conf/nginx/http.conf:45"
+   ]
   },
   {
    "registry": "github",
    "type": "servizio o API",
    "declared_in": [
     "CTFd/config.py",
-    "CTFd/config.ini"
+    "CTFd/config.ini",
+    ".github/workflows/mirror-core-theme.yml"
    ],
    "used_by": [
-    "CTFd/utils/git/github.py::GitHubProvider"
+    "CTFd/utils/git/github.py::GitHubProvider",
+    ".github/workflows/mirror-core-theme.yml:30"
    ]
   },
   {
@@ -382,15 +405,31 @@
    "declared_in": [
     ".github/workflows"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/sqlite.yml:15",
+    ".github/workflows/mysql.yml:15",
+    ".github/workflows/mysql8.yml:15",
+    ".github/workflows/mariadb.yml:15",
+    ".github/workflows/postgres.yml:15",
+    ".github/workflows/lint.yml:9",
+    ".github/workflows/verify-themes.yml:19",
+    ".github/workflows/docker-build.yml:9",
+    ".github/workflows/mirror-core-theme.yml:10"
+   ]
   },
   {
    "registry": "docker-hub",
    "type": "servizio o API",
    "declared_in": [
-    ".github/workflows/docker-build.yml"
+    ".github/workflows/docker-build.yml",
+    "Dockerfile",
+    "docker-compose.yml"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/docker-build.yml:23",
+    ".github/workflows/docker-build.yml:35",
+    "Dockerfile:1"
+   ]
   },
   {
    "name": "GitHub Container Registry",
@@ -398,16 +437,29 @@
    "declared_in": [
     ".github/workflows/docker-build.yml"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/docker-build.yml:28",
+    ".github/workflows/docker-build.yml:35"
+   ]
   },
   {
    "registry": "codecov",
    "type": "servizio o API",
    "declared_in": [
     ".github/workflows/sqlite.yml",
+    ".github/workflows/mysql.yml",
+    ".github/workflows/mysql8.yml",
+    ".github/workflows/mariadb.yml",
+    ".github/workflows/postgres.yml",
     ".codecov.yml"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/sqlite.yml:43",
+    ".github/workflows/mysql.yml:55",
+    ".github/workflows/mysql8.yml:55",
+    ".github/workflows/mariadb.yml:55",
+    ".github/workflows/postgres.yml:62"
+   ]
   },
   {
    "registry": "crowdin",
@@ -415,7 +467,49 @@
    "declared_in": [
     "crowdin.yml"
    ],
-   "used_by": []
+   "used_by": [
+    "crowdin.yml:3"
+   ]
+  },
+  {
+   "name": "CTFd newsletter",
+   "type": "servizio o API",
+   "declared_in": [
+    "CTFd/themes/core/assets/js/setup.js"
+   ],
+   "used_by": [
+    "CTFd/themes/core/assets/js/setup.js:280"
+   ]
+  },
+  {
+   "registry": "twitter",
+   "type": "servizio o API",
+   "declared_in": [
+    "CTFd/themes/core/templates/challenge.html"
+   ],
+   "used_by": [
+    "CTFd/themes/core/templates/challenge.html:222"
+   ]
+  },
+  {
+   "registry": "facebook",
+   "type": "servizio o API",
+   "declared_in": [
+    "CTFd/themes/core/templates/challenge.html"
+   ],
+   "used_by": [
+    "CTFd/themes/core/templates/challenge.html:225"
+   ]
+  },
+  {
+   "registry": "linkedin",
+   "type": "servizio o API",
+   "declared_in": [
+    "CTFd/themes/core/templates/challenge.html"
+   ],
+   "used_by": [
+    "CTFd/themes/core/templates/challenge.html:228"
+   ]
   }
  ],
  "entry_points": {
@@ -3296,6 +3390,481 @@
     "at": "CTFd/themes/admin/templates/scoreboard.html:14",
     "does": "PATCH /api/v1/users/<int:user_id> or PATCH /api/v1/teams/<int:team_id>",
     "handler": "CTFd/themes/admin/assets/js/pages/scoreboard.js:48"
+   },
+   {
+    "label": "set a new password",
+    "in": "CTFd/themes/core/templates/reset_password.html",
+    "at": "CTFd/themes/core/templates/reset_password.html:19",
+    "does": "POST /reset_password"
+   },
+   {
+    "label": "assign the challenge to a module",
+    "in": "CTFd/themes/admin/templates/modals/challenges/module.html",
+    "at": "CTFd/themes/admin/templates/modals/challenges/module.html:1",
+    "does": "PATCH /api/v1/challenges/<challenge_id>",
+    "handler": "CTFd/themes/admin/templates/modals/challenges/module.html:41"
+   },
+   {
+    "label": "log in to a git provider from the configuration",
+    "in": "CTFd/themes/admin/templates/configs/repository.html",
+    "at": "CTFd/themes/admin/templates/configs/repository.html:204",
+    "does": "POST /setup/git/<provider_id>/device",
+    "handler": "CTFd/themes/admin/templates/configs/repository.html:206"
+   },
+   {
+    "label": "connect with a personal token from the configuration",
+    "in": "CTFd/themes/admin/templates/configs/repository.html",
+    "at": "CTFd/themes/admin/templates/configs/repository.html:215",
+    "does": "POST /setup/git/<provider_id>/token",
+    "handler": "CTFd/themes/admin/templates/configs/repository.html:217"
+   },
+   {
+    "label": "link a repository from the configuration",
+    "in": "CTFd/themes/admin/templates/configs/repository.html",
+    "at": "CTFd/themes/admin/templates/configs/repository.html:223",
+    "does": "POST /setup/git/<provider_id>/repositories",
+    "handler": "CTFd/themes/admin/templates/configs/repository.html:233"
+   },
+   {
+    "label": "create a repository from the configuration",
+    "in": "CTFd/themes/admin/templates/configs/repository.html",
+    "at": "CTFd/themes/admin/templates/configs/repository.html:241",
+    "does": "POST /setup/git/<provider_id>/repositories",
+    "handler": "CTFd/themes/admin/templates/configs/repository.html:245"
+   },
+   {
+    "label": "upload the logo",
+    "in": "CTFd/themes/admin/templates/configs/logo.html",
+    "at": "CTFd/themes/admin/assets/js/pages/configs.js:439",
+    "does": "POST /api/v1/files, then PATCH /api/v1/configs/<config_key>",
+    "handler": "CTFd/themes/admin/assets/js/pages/configs.js:105"
+   },
+   {
+    "label": "switch the user mode",
+    "in": "CTFd/themes/admin/templates/configs/usermode.html",
+    "at": "CTFd/themes/admin/assets/js/pages/configs.js:440",
+    "does": "POST /admin/reset, then PATCH /api/v1/configs",
+    "handler": "CTFd/themes/admin/assets/js/pages/configs.js:139"
+   },
+   {
+    "label": "remove the logo",
+    "in": "CTFd/themes/admin/templates/configs/logo.html",
+    "at": "CTFd/themes/admin/assets/js/pages/configs.js:441",
+    "does": "PATCH /api/v1/configs/<config_key>",
+    "handler": "CTFd/themes/admin/assets/js/pages/configs.js:158"
+   },
+   {
+    "label": "upload the small icon",
+    "in": "CTFd/themes/admin/templates/configs/logo.html",
+    "at": "CTFd/themes/admin/assets/js/pages/configs.js:442",
+    "does": "POST /api/v1/files, then PATCH /api/v1/configs/<config_key>",
+    "handler": "CTFd/themes/admin/assets/js/pages/configs.js:175"
+   },
+   {
+    "label": "remove the small icon",
+    "in": "CTFd/themes/admin/templates/configs/logo.html",
+    "at": "CTFd/themes/admin/assets/js/pages/configs.js:443",
+    "does": "PATCH /api/v1/configs/<config_key>",
+    "handler": "CTFd/themes/admin/assets/js/pages/configs.js:204"
+   },
+   {
+    "label": "edit a module",
+    "in": "CTFd/themes/admin/templates/modules/module.html",
+    "at": "CTFd/themes/admin/assets/js/pages/module.js:211",
+    "does": "PATCH /api/v1/modules/<int:module_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/module.js:54"
+   },
+   {
+    "label": "delete a module",
+    "in": "CTFd/themes/admin/templates/modules/module.html",
+    "at": "CTFd/themes/admin/assets/js/pages/module.js:212",
+    "does": "DELETE /api/v1/modules/<int:module_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/module.js:76"
+   },
+   {
+    "label": "unlink an audience from a module",
+    "in": "CTFd/themes/admin/templates/modules/module.html",
+    "at": "CTFd/themes/admin/assets/js/pages/module.js:214",
+    "does": "DELETE /api/v1/modules/<int:module_id>/audiences/<int:audience_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/module.js:119"
+   },
+   {
+    "label": "remove a challenge from a module",
+    "in": "CTFd/themes/admin/templates/modules/module.html",
+    "at": "CTFd/themes/admin/assets/js/pages/module.js:216",
+    "does": "PATCH /api/v1/challenges/<challenge_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/module.js:182"
+   },
+   {
+    "label": "edit an audience",
+    "in": "CTFd/themes/admin/templates/audiences/audience.html",
+    "at": "CTFd/themes/admin/assets/js/pages/audience.js:249",
+    "does": "PATCH /api/v1/audiences/<int:audience_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/audience.js:54"
+   },
+   {
+    "label": "delete an audience",
+    "in": "CTFd/themes/admin/templates/audiences/audience.html",
+    "at": "CTFd/themes/admin/assets/js/pages/audience.js:250",
+    "does": "DELETE /api/v1/audiences/<int:audience_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/audience.js:76"
+   },
+   {
+    "label": "remove a member from an audience",
+    "in": "CTFd/themes/admin/templates/audiences/audience.html",
+    "at": "CTFd/themes/admin/assets/js/pages/audience.js:252",
+    "does": "DELETE /api/v1/audiences/<int:audience_id>/members/<int:member_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/audience.js:120"
+   },
+   {
+    "label": "link a module to an audience",
+    "in": "CTFd/themes/admin/templates/audiences/audience.html",
+    "at": "CTFd/themes/admin/assets/js/pages/audience.js:253",
+    "does": "POST /api/v1/modules/<int:module_id>/audiences",
+    "handler": "CTFd/themes/admin/assets/js/pages/audience.js:139"
+   },
+   {
+    "label": "unlink a module from an audience",
+    "in": "CTFd/themes/admin/templates/audiences/audience.html",
+    "at": "CTFd/themes/admin/assets/js/pages/audience.js:254",
+    "does": "DELETE /api/v1/modules/<int:module_id>/audiences/<int:audience_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/audience.js:161"
+   },
+   {
+    "label": "delete selected challenges",
+    "in": "CTFd/themes/admin/templates/challenges/challenges.html",
+    "at": "CTFd/themes/admin/assets/js/pages/challenges.js:110",
+    "does": "DELETE /api/v1/challenges/<challenge_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/challenges.js:20"
+   },
+   {
+    "label": "edit selected challenges",
+    "in": "CTFd/themes/admin/templates/challenges/challenges.html",
+    "at": "CTFd/themes/admin/assets/js/pages/challenges.js:111",
+    "does": "PATCH /api/v1/challenges/<challenge_id>, and PATCH /api/v1/solutions/<solution_id> for the state of the solution",
+    "handler": "CTFd/themes/admin/assets/js/pages/challenges.js:82"
+   },
+   {
+    "label": "delete a notification",
+    "in": "CTFd/themes/admin/templates/notifications.html",
+    "at": "CTFd/themes/admin/assets/js/pages/notifications.js:65",
+    "does": "DELETE /api/v1/notifications/<notification_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/notifications.js:55"
+   },
+   {
+    "label": "delete selected pages",
+    "in": "CTFd/themes/admin/templates/pages.html",
+    "at": "CTFd/themes/admin/assets/js/pages/pages.js:32",
+    "does": "DELETE /api/v1/pages/<page_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/pages.js:19"
+   },
+   {
+    "label": "hide or show one account",
+    "in": "CTFd/themes/admin/templates/scoreboard.html",
+    "at": "CTFd/themes/admin/assets/js/pages/scoreboard.js:103",
+    "does": "PATCH /api/v1/users/<int:user_id> or PATCH /api/v1/teams/<int:team_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/scoreboard.js:8"
+   },
+   {
+    "label": "delete one submission",
+    "in": "CTFd/themes/admin/templates/submissions.html",
+    "at": "CTFd/themes/admin/assets/js/pages/submissions.js:166",
+    "does": "DELETE /api/v1/submissions/<submission_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/submissions.js:24"
+   },
+   {
+    "label": "mark a team's failed submissions correct",
+    "in": "CTFd/themes/admin/templates/teams/team.html",
+    "at": "CTFd/themes/admin/assets/js/pages/team.js:559",
+    "does": "PATCH /api/v1/submissions/<submission_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/team.js:130"
+   },
+   {
+    "label": "delete a team's solves",
+    "in": "CTFd/themes/admin/templates/teams/team.html",
+    "at": "CTFd/themes/admin/assets/js/pages/team.js:555",
+    "does": "DELETE /api/v1/submissions/<submission_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/team.js:178"
+   },
+   {
+    "label": "delete a team's awards",
+    "in": "CTFd/themes/admin/templates/teams/team.html",
+    "at": "CTFd/themes/admin/assets/js/pages/team.js:565",
+    "does": "DELETE /api/v1/awards/<award_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/team.js:199"
+   },
+   {
+    "label": "mark missing challenges as solved by a team",
+    "in": "CTFd/themes/admin/templates/teams/team.html",
+    "at": "CTFd/themes/admin/assets/js/pages/team.js:569",
+    "does": "POST /api/v1/submissions",
+    "handler": "CTFd/themes/admin/assets/js/pages/team.js:252"
+   },
+   {
+    "label": "invite link of a team",
+    "in": "CTFd/themes/admin/templates/teams/team.html",
+    "at": "CTFd/themes/admin/assets/js/pages/team.js:405",
+    "does": "POST /api/v1/teams/<team_id>/members",
+    "handler": "CTFd/themes/admin/assets/js/pages/team.js:406"
+   },
+   {
+    "label": "award a team",
+    "in": "CTFd/themes/admin/templates/modals/awards/create.html",
+    "at": "CTFd/themes/admin/assets/js/pages/team.js:447",
+    "does": "POST /api/v1/awards",
+    "handler": "CTFd/themes/admin/assets/js/pages/team.js:466"
+   },
+   {
+    "label": "remove a member from a team",
+    "in": "CTFd/themes/admin/templates/teams/team.html",
+    "at": "CTFd/themes/admin/assets/js/pages/team.js:499",
+    "does": "DELETE /api/v1/teams/<team_id>/members",
+    "handler": "CTFd/themes/admin/assets/js/pages/team.js:517"
+   },
+   {
+    "label": "delete a team",
+    "in": "CTFd/themes/admin/templates/teams/team.html",
+    "at": "CTFd/themes/admin/assets/js/pages/team.js:533",
+    "does": "DELETE /api/v1/teams/<int:team_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/team.js:540"
+   },
+   {
+    "label": "delete selected teams",
+    "in": "CTFd/themes/admin/templates/teams/teams.html",
+    "at": "CTFd/themes/admin/assets/js/pages/teams.js:79",
+    "does": "DELETE /api/v1/teams/<int:team_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/teams.js:20"
+   },
+   {
+    "label": "edit selected teams",
+    "in": "CTFd/themes/admin/templates/teams/teams.html",
+    "at": "CTFd/themes/admin/assets/js/pages/teams.js:80",
+    "does": "PATCH /api/v1/teams/<int:team_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/teams.js:65"
+   },
+   {
+    "label": "delete a user",
+    "in": "CTFd/themes/admin/templates/users/user.html",
+    "at": "CTFd/themes/admin/assets/js/pages/user.js:460",
+    "does": "DELETE /api/v1/users/<int:user_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/user.js:131"
+   },
+   {
+    "label": "mark a user's failed submissions correct",
+    "in": "CTFd/themes/admin/templates/users/user.html",
+    "at": "CTFd/themes/admin/assets/js/pages/user.js:484",
+    "does": "PATCH /api/v1/submissions/<submission_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/user.js:241"
+   },
+   {
+    "label": "delete a user's solves",
+    "in": "CTFd/themes/admin/templates/users/user.html",
+    "at": "CTFd/themes/admin/assets/js/pages/user.js:480",
+    "does": "DELETE /api/v1/submissions/<submission_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/user.js:289"
+   },
+   {
+    "label": "delete a user's awards",
+    "in": "CTFd/themes/admin/templates/users/user.html",
+    "at": "CTFd/themes/admin/assets/js/pages/user.js:490",
+    "does": "DELETE /api/v1/awards/<award_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/user.js:310"
+   },
+   {
+    "label": "mark missing challenges as solved by a user",
+    "in": "CTFd/themes/admin/templates/users/user.html",
+    "at": "CTFd/themes/admin/assets/js/pages/user.js:494",
+    "does": "POST /api/v1/submissions",
+    "handler": "CTFd/themes/admin/assets/js/pages/user.js:352"
+   },
+   {
+    "label": "delete selected users",
+    "in": "CTFd/themes/admin/templates/users/users.html",
+    "at": "CTFd/themes/admin/assets/js/pages/users.js:87",
+    "does": "DELETE /api/v1/users/<int:user_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/users.js:20"
+   },
+   {
+    "label": "edit selected users",
+    "in": "CTFd/themes/admin/templates/users/users.html",
+    "at": "CTFd/themes/admin/assets/js/pages/users.js:88",
+    "does": "PATCH /api/v1/users/<int:user_id>",
+    "handler": "CTFd/themes/admin/assets/js/pages/users.js:73"
+   },
+   {
+    "label": "choose the next challenge",
+    "in": "CTFd/themes/admin/assets/js/components/next/NextChallenge.vue",
+    "at": "CTFd/themes/admin/assets/js/components/next/NextChallenge.vue:3",
+    "does": "PATCH /api/v1/challenges/<challenge_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/next/NextChallenge.vue:103"
+   },
+   {
+    "label": "edit the requirements of a challenge",
+    "in": "CTFd/themes/admin/assets/js/components/requirements/Requirements.vue",
+    "at": "CTFd/themes/admin/assets/js/components/requirements/Requirements.vue:3",
+    "does": "PATCH /api/v1/challenges/<challenge_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/requirements/Requirements.vue:173"
+   },
+   {
+    "label": "delete a tag",
+    "in": "CTFd/themes/admin/assets/js/components/tags/TagsList.vue",
+    "at": "CTFd/themes/admin/assets/js/components/tags/TagsList.vue:10",
+    "does": "DELETE /api/v1/tags/<tag_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/tags/TagsList.vue:79"
+   },
+   {
+    "label": "add a tag",
+    "in": "CTFd/themes/admin/assets/js/components/tags/TagsList.vue",
+    "at": "CTFd/themes/admin/assets/js/components/tags/TagsList.vue:26",
+    "does": "POST /api/v1/tags",
+    "handler": "CTFd/themes/admin/assets/js/components/tags/TagsList.vue:70"
+   },
+   {
+    "label": "add a topic to a challenge",
+    "in": "CTFd/themes/admin/assets/js/components/topics/TopicsList.vue",
+    "at": "CTFd/themes/admin/assets/js/components/topics/TopicsList.vue:24",
+    "does": "POST /api/v1/topics",
+    "handler": "CTFd/themes/admin/assets/js/components/topics/TopicsList.vue:121"
+   },
+   {
+    "label": "write a comment",
+    "in": "CTFd/themes/admin/assets/js/components/comments/CommentBox.vue",
+    "at": "CTFd/themes/admin/assets/js/components/comments/CommentBox.vue:16",
+    "does": "POST /api/v1/comments",
+    "handler": "CTFd/themes/admin/assets/js/compat/helpers.js:89"
+   },
+   {
+    "label": "delete a comment",
+    "in": "CTFd/themes/admin/assets/js/components/comments/CommentBox.vue",
+    "at": "CTFd/themes/admin/assets/js/components/comments/CommentBox.vue:67",
+    "does": "DELETE /api/v1/comments/<comment_id>",
+    "handler": "CTFd/themes/admin/assets/js/compat/helpers.js:109"
+   },
+   {
+    "label": "delete a flag",
+    "in": "CTFd/themes/admin/assets/js/components/flags/FlagList.vue",
+    "at": "CTFd/themes/admin/assets/js/components/flags/FlagList.vue:45",
+    "does": "DELETE /api/v1/flags/<flag_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/flags/FlagList.vue:130"
+   },
+   {
+    "label": "create a flag",
+    "in": "CTFd/themes/admin/assets/js/components/flags/FlagCreationForm.vue",
+    "at": "CTFd/themes/admin/assets/js/components/flags/FlagCreationForm.vue:43",
+    "does": "POST /api/v1/flags",
+    "handler": "CTFd/themes/admin/assets/js/components/flags/FlagCreationForm.vue:120"
+   },
+   {
+    "label": "edit a flag",
+    "in": "CTFd/themes/admin/assets/js/components/flags/FlagEditForm.vue",
+    "at": "CTFd/themes/admin/assets/js/components/flags/FlagEditForm.vue:26",
+    "does": "PATCH /api/v1/flags/<flag_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/flags/FlagEditForm.vue:94"
+   },
+   {
+    "label": "delete a custom field",
+    "in": "CTFd/themes/admin/assets/js/components/configs/fields/Field.vue",
+    "at": "CTFd/themes/admin/assets/js/components/configs/fields/Field.vue:8",
+    "does": "DELETE /api/v1/configs/fields/<field_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/configs/fields/Field.vue:175"
+   },
+   {
+    "label": "save a custom field",
+    "in": "CTFd/themes/admin/assets/js/components/configs/fields/Field.vue",
+    "at": "CTFd/themes/admin/assets/js/components/configs/fields/Field.vue:92",
+    "does": "PATCH /api/v1/configs/fields/<field_id> or POST /api/v1/configs/fields",
+    "handler": "CTFd/themes/admin/assets/js/components/configs/fields/Field.vue:125"
+   },
+   {
+    "label": "delete a bracket",
+    "in": "CTFd/themes/admin/assets/js/components/configs/brackets/Bracket.vue",
+    "at": "CTFd/themes/admin/assets/js/components/configs/brackets/Bracket.vue:8",
+    "does": "DELETE /api/v1/brackets/<int:bracket_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/configs/brackets/Bracket.vue:127"
+   },
+   {
+    "label": "save a bracket",
+    "in": "CTFd/themes/admin/assets/js/components/configs/brackets/Bracket.vue",
+    "at": "CTFd/themes/admin/assets/js/components/configs/brackets/Bracket.vue:57",
+    "does": "PATCH /api/v1/brackets/<int:bracket_id> or POST /api/v1/brackets",
+    "handler": "CTFd/themes/admin/assets/js/components/configs/brackets/Bracket.vue:101"
+   },
+   {
+    "label": "delete a notification just sent",
+    "in": "CTFd/themes/admin/assets/js/components/notifications/Notification.vue",
+    "at": "CTFd/themes/admin/assets/js/components/notifications/Notification.vue:10",
+    "does": "DELETE /api/v1/notifications/<notification_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/notifications/Notification.vue:45"
+   },
+   {
+    "label": "delete a file of the media library",
+    "in": "CTFd/themes/admin/assets/js/components/files/MediaLibrary.vue",
+    "at": "CTFd/themes/admin/assets/js/components/files/MediaLibrary.vue:141",
+    "does": "DELETE /api/v1/files/<file_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/files/MediaLibrary.vue:269"
+   },
+   {
+    "label": "upload to the media library",
+    "in": "CTFd/themes/admin/assets/js/components/files/MediaLibrary.vue",
+    "at": "CTFd/themes/admin/assets/js/components/files/MediaLibrary.vue:199",
+    "does": "POST /api/v1/files",
+    "handler": "CTFd/themes/admin/assets/js/compat/helpers.js:31"
+   },
+   {
+    "label": "delete a file of a challenge",
+    "in": "CTFd/themes/admin/assets/js/components/files/ChallengeFilesList.vue",
+    "at": "CTFd/themes/admin/assets/js/components/files/ChallengeFilesList.vue:28",
+    "does": "DELETE /api/v1/files/<file_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/files/ChallengeFilesList.vue:110"
+   },
+   {
+    "label": "add files to a challenge",
+    "in": "CTFd/themes/admin/assets/js/components/files/ChallengeFilesList.vue",
+    "at": "CTFd/themes/admin/assets/js/components/files/ChallengeFilesList.vue:36",
+    "does": "POST /api/v1/files",
+    "handler": "CTFd/themes/admin/assets/js/compat/helpers.js:31"
+   },
+   {
+    "label": "remove a topic from a challenge",
+    "in": "CTFd/themes/admin/assets/js/components/topics/TopicsList.vue",
+    "at": "CTFd/themes/admin/assets/js/components/topics/TopicsList.vue:6",
+    "does": "DELETE /api/v1/topics",
+    "handler": "CTFd/themes/admin/assets/js/components/topics/TopicsList.vue:136"
+   },
+   {
+    "label": "save the solution of a challenge",
+    "in": "CTFd/themes/admin/assets/js/components/solution/SolutionEditor.vue",
+    "at": "CTFd/themes/admin/assets/js/components/solution/SolutionEditor.vue:3",
+    "does": "PATCH /api/v1/solutions/<solution_id> or POST /api/v1/solutions",
+    "handler": "CTFd/themes/admin/assets/js/components/solution/SolutionEditor.vue:160"
+   },
+   {
+    "label": "add users to a team",
+    "in": "CTFd/themes/admin/assets/js/components/teams/UserAddForm.vue",
+    "at": "CTFd/themes/admin/assets/js/components/teams/UserAddForm.vue:63",
+    "does": "POST /api/v1/teams/<team_id>/members",
+    "handler": "CTFd/themes/admin/assets/js/components/teams/UserAddForm.vue:158"
+   },
+   {
+    "label": "create a hint",
+    "in": "CTFd/themes/admin/assets/js/components/hints/HintCreationForm.vue",
+    "at": "CTFd/themes/admin/assets/js/components/hints/HintCreationForm.vue:22",
+    "does": "POST /api/v1/hints",
+    "handler": "CTFd/themes/admin/assets/js/components/hints/HintCreationForm.vue:152"
+   },
+   {
+    "label": "edit a hint",
+    "in": "CTFd/themes/admin/assets/js/components/hints/HintEditForm.vue",
+    "at": "CTFd/themes/admin/assets/js/components/hints/HintEditForm.vue:22",
+    "does": "PATCH /api/v1/hints/<hint_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/hints/HintEditForm.vue:206"
+   },
+   {
+    "label": "delete a hint",
+    "in": "CTFd/themes/admin/assets/js/components/hints/HintsList.vue",
+    "at": "CTFd/themes/admin/assets/js/components/hints/HintsList.vue:49",
+    "does": "DELETE /api/v1/hints/<hint_id>",
+    "handler": "CTFd/themes/admin/assets/js/components/hints/HintsList.vue:138"
    }
   ],
   "main": [
@@ -3494,6 +4063,12 @@
     "symbol": "CTFd/plugins/flags/__init__.py::load",
     "at": "CTFd/plugins/flags/__init__.py:82",
     "runs": "at start, by init_plugins"
+   },
+   {
+    "module": "ctfd",
+    "symbol": "CTFd/__init__.py::create_app.set_sqlite_pragma",
+    "at": "CTFd/__init__.py:269",
+    "runs": "on every new connection of the engine, only with SQLite: foreign keys are switched on"
    }
   ],
   "scheduled": [
@@ -3523,14 +4098,35 @@
     "what": "refresh of a team's graphs while its window is open",
     "symbol": "CTFd/themes/admin/assets/js/pages/team.js:601",
     "at": "CTFd/themes/admin/assets/js/pages/team.js:601",
-    "every": "a timer in the browser"
+    "every": "five minutes, in the browser"
    },
    {
     "module": "admin",
     "what": "refresh of a user's graphs while its window is open",
     "symbol": "CTFd/themes/admin/assets/js/pages/user.js:517",
     "at": "CTFd/themes/admin/assets/js/pages/user.js:517",
-    "every": "a timer in the browser"
+    "every": "five minutes, in the browser"
+   },
+   {
+    "module": "core-beta",
+    "what": "poll of the device login of a git provider in the setup page, until it answers",
+    "symbol": "CTFd/themes/core/assets/js/setup.js:99",
+    "at": "CTFd/themes/core/assets/js/setup.js:99",
+    "every": "the interval the provider gives, five seconds by default, in the browser"
+   },
+   {
+    "module": "admin",
+    "what": "poll of the device login of a git provider in the configuration page, until it answers",
+    "symbol": "CTFd/themes/admin/templates/configs/repository.html:151",
+    "at": "CTFd/themes/admin/templates/configs/repository.html:151",
+    "every": "the interval the provider gives, five seconds by default, in the browser"
+   },
+   {
+    "module": "admin",
+    "what": "reload of the import page, to show the status of a running import",
+    "symbol": "CTFd/themes/admin/templates/import.html:44",
+    "at": "CTFd/themes/admin/templates/import.html:44",
+    "every": "five seconds, in the browser"
    }
   ],
   "event": [
@@ -3539,6 +4135,18 @@
     "what": "message of the Redis channel ctf, handed to the open event streams of the worker",
     "at": "CTFd/utils/events/__init__.py:86",
     "runs_in": "a greenlet of every worker, when the cache is Redis"
+   },
+   {
+    "module": "ctfd",
+    "what": "notification published on the channel ctf, when an administrator sends one",
+    "at": "CTFd/api/v1/notifications.py:151",
+    "runs_in": "the request; the open streams of /events receive it"
+   },
+   {
+    "module": "ctfd",
+    "what": "import of an archive uploaded in the admin panel",
+    "at": "CTFd/utils/exports/__init__.py:522",
+    "runs_in": "a child process, python manage.py import_ctf --delete_import_on_finish <file>"
    },
    {
     "what": "CTFd SQLite CI, on a push or a pull request to master",
@@ -4645,7 +5253,8 @@
    "module": "ctfd",
    "method": "POST",
    "path": "/reset_password",
-   "handler": "CTFd/auth.py::reset_password"
+   "handler": "CTFd/auth.py::reset_password",
+   "note": "also at line 19"
   },
   {
    "caller": "CTFd/themes/core/templates/setup.html:32",
@@ -4711,7 +5320,8 @@
    "module": "ctfd",
    "method": "GET",
    "path": "/teams/join",
-   "handler": "CTFd/teams.py::join"
+   "handler": "CTFd/teams.py::join",
+   "note": "also at line 36"
   },
   {
    "caller": "CTFd/themes/core/templates/teams/team_enrollment.html:30",
@@ -4719,7 +5329,8 @@
    "module": "ctfd",
    "method": "GET",
    "path": "/teams/new",
-   "handler": "CTFd/teams.py::new"
+   "handler": "CTFd/teams.py::new",
+   "note": "also at line 39"
   },
   {
    "caller": "CTFd/themes/core/templates/teams/teams.html:61",
@@ -6229,6 +6840,658 @@
    "method": "PATCH",
    "path": "/api/v1/users/<int:user_id>",
    "handler": "CTFd/api/v1/users.py::UserPublic.patch"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/components/navbar.html:7",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/files/<path:path>",
+   "handler": "CTFd/views.py::files"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/components/snackbar.html:12",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/confirm",
+   "handler": "CTFd/auth.py::confirm"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/teams/invite.html:22",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/teams/new",
+   "handler": "CTFd/teams.py::new"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/teams/private.html:338",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/users/<int:user_id>",
+   "handler": "CTFd/users.py::public"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/teams/private.html:399",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/challenges",
+   "handler": "CTFd/challenges.py::listing"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/teams/public.html:103",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/users/<int:user_id>",
+   "handler": "CTFd/users.py::public"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/teams/public.html:167",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/challenges",
+   "handler": "CTFd/challenges.py::listing"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/users/private.html:10",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/teams/<int:team_id>",
+   "handler": "CTFd/teams.py::public"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/users/private.html:134",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/challenges",
+   "handler": "CTFd/challenges.py::listing"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/users/public.html:10",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/teams/<int:team_id>",
+   "handler": "CTFd/teams.py::public"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/users/public.html:133",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/challenges",
+   "handler": "CTFd/challenges.py::listing"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/base.html:8",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/themes/<theme>/static/<path:path>",
+   "handler": "CTFd/views.py::themes",
+   "note": "also at line 9"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/base.html:43",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/",
+   "handler": "CTFd/views.py::static_html"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/config.html:4",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/themes/<theme>/static/<path:path>",
+   "handler": "CTFd/views.py::themes"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/config.html:170",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/reset",
+   "handler": "CTFd/admin/__init__.py::reset"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/pages.html:10",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/pages/new",
+   "handler": "CTFd/admin/pages.py::pages_new"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/pages.html:50",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/pages/<int:page_id>",
+   "handler": "CTFd/admin/pages.py::pages_detail",
+   "note": "also at line 60"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/reset.html:33",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/config",
+   "handler": "CTFd/admin/__init__.py::config"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/submissions.html:111",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users/<int:user_id>",
+   "handler": "CTFd/admin/users.py::users_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/submissions.html:122",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/challenges/<int:challenge_id>",
+   "handler": "CTFd/admin/challenges.py::challenges_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/audiences/audience.html:56",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/modules/<int:module_id>",
+   "handler": "CTFd/admin/modules.py::modules_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/audiences/audience.html:98",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users/<int:user_id>",
+   "handler": "CTFd/admin/users.py::users_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/audiences/audience.html:100",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/teams/<int:team_id>",
+   "handler": "CTFd/admin/teams.py::teams_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/audiences/audiences.html:7",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/audiences/new",
+   "handler": "CTFd/admin/audiences.py::audiences_new"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/audiences/audiences.html:28",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/audiences/<int:audience_id>",
+   "handler": "CTFd/admin/audiences.py::audiences_detail",
+   "note": "also at line 30"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/challenges/challenge.html:85",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/submissions/<submission_type>",
+   "handler": "CTFd/admin/submissions.py::submissions_listing"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/challenges/challenges.html:13",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/challenges/new",
+   "handler": "CTFd/admin/challenges.py::challenges_new"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/challenges/challenges.html:91",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/challenges/<int:challenge_id>",
+   "handler": "CTFd/admin/challenges.py::challenges_detail",
+   "note": "also at line 98"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/challenges/challenges.html:102",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/modules/<int:module_id>",
+   "handler": "CTFd/admin/modules.py::modules_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/configs/logo.html:14",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/files/<path:path>",
+   "handler": "CTFd/views.py::files",
+   "note": "also at line 49"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/modals/teams/addresses.html:18",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users/<int:user_id>",
+   "handler": "CTFd/admin/users.py::users_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/modals/teams/addresses.html:23",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users",
+   "handler": "CTFd/admin/users.py::users_listing"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/modals/users/addresses.html:17",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users",
+   "handler": "CTFd/admin/users.py::users_listing"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/modules/module.html:57",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/audiences/<int:audience_id>",
+   "handler": "CTFd/admin/audiences.py::audiences_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/modules/module.html:95",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/challenges/<int:challenge_id>",
+   "handler": "CTFd/admin/challenges.py::challenges_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/modules/modules.html:7",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/modules/new",
+   "handler": "CTFd/admin/modules.py::modules_new"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/modules/modules.html:28",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/modules/<int:module_id>",
+   "handler": "CTFd/admin/modules.py::modules_detail",
+   "note": "also at line 30"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/scoreboard/users.html:18",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users/<int:user_id>",
+   "handler": "CTFd/admin/users.py::users_detail",
+   "note": "also at line 26"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/teams/team.html:277",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users/<int:user_id>",
+   "handler": "CTFd/admin/users.py::users_detail",
+   "note": "also at lines 285, 286, 290, 295, 375, 442, 500"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/teams/team.html:360",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/challenges/<int:challenge_id>",
+   "handler": "CTFd/admin/challenges.py::challenges_detail",
+   "note": "also at lines 370, 427, 437, 549, 557"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/teams/teams.html:11",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/teams/new",
+   "handler": "CTFd/admin/teams.py::teams_new"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/teams/teams.html:85",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/teams/<int:team_id>",
+   "handler": "CTFd/admin/teams.py::teams_detail",
+   "note": "also at line 93"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/users/user.html:129",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/teams/<int:team_id>",
+   "handler": "CTFd/admin/teams.py::teams_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/users/user.html:241",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/challenges/<int:challenge_id>",
+   "handler": "CTFd/admin/challenges.py::challenges_detail",
+   "note": "also at lines 251, 302, 312, 415, 423"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/users/users.html:11",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users/new",
+   "handler": "CTFd/admin/users.py::users_new"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/users/users.html:88",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users/<int:user_id>",
+   "handler": "CTFd/admin/users.py::users_detail",
+   "note": "also at line 96"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/audience.js:38",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/audiences/<int:audience_id>",
+   "handler": "CTFd/admin/audiences.py::audiences_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/audience.js:82",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/audiences",
+   "handler": "CTFd/admin/audiences.py::audiences_listing"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/user.js:52",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users/<int:user_id>",
+   "handler": "CTFd/admin/users.py::users_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/user.js:139",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users",
+   "handler": "CTFd/admin/users.py::users_listing"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/module.js:38",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/modules/<int:module_id>",
+   "handler": "CTFd/admin/modules.py::modules_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/module.js:82",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/modules",
+   "handler": "CTFd/admin/modules.py::modules_listing"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/team.js:46",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/teams/<int:team_id>",
+   "handler": "CTFd/admin/teams.py::teams_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/team.js:548",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/teams",
+   "handler": "CTFd/admin/teams.py::teams_listing"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/challenge.js:99",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/challenges/<int:challenge_id>",
+   "handler": "CTFd/admin/challenges.py::challenges_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/challenge.js:206",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/challenges/preview/<int:challenge_id>",
+   "handler": "CTFd/admin/challenges.py::challenges_preview"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/challenge.js:234",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/challenges",
+   "handler": "CTFd/admin/challenges.py::challenges_listing"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/editor.js:65",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/pages/<int:page_id>",
+   "handler": "CTFd/admin/pages.py::pages_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/components/comments/CommentBox.vue:76",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users/<int:user_id>",
+   "handler": "CTFd/admin/users.py::users_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/components/ratings/RatingsViewer.vue:59",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/admin/users/<int:user_id>",
+   "handler": "CTFd/admin/users.py::users_detail"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/components/files/ChallengeFilesList.vue:13",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/files/<path:path>",
+   "handler": "CTFd/views.py::files"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/components/files/MediaLibrary.vue:263",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/files/<path:path>",
+   "handler": "CTFd/views.py::files"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/challenge.js:25",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/plugins/challenges/assets/<path:path>",
+   "handler": "CTFd/plugins/__init__.py::register_plugin_assets_directory",
+   "via": "the addresses are in the answer of GET /api/v1/challenges/types"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/challenges/challenge.html:210",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/plugins/challenges/assets/<path:path>",
+   "handler": "CTFd/plugins/__init__.py::register_plugin_assets_directory",
+   "via": "the address comes from the challenge type (CTFd/admin/challenges.py:63), built on views.static_html"
+  },
+  {
+   "caller": "CTFd/themes/core/assets/js/challenges.js:353",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/plugins/challenges/assets/<path:path>",
+   "handler": "CTFd/plugins/__init__.py::register_plugin_assets_directory",
+   "via": "@ctfdio/ctfd-js displayChallenge, which loads the script view of the challenge type",
+   "url_at": "CTFd/themes/core/static/assets/index.0eace8c9.js:3"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/pages/challenge.js:25",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/plugins/dynamic_challenges/assets/<path:path>",
+   "handler": "CTFd/plugins/__init__.py::register_plugin_assets_directory",
+   "via": "the addresses are in the answer of GET /api/v1/challenges/types"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/challenges/challenge.html:210",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/plugins/dynamic_challenges/assets/<path:path>",
+   "handler": "CTFd/plugins/__init__.py::register_plugin_assets_directory",
+   "via": "the address comes from the challenge type (CTFd/admin/challenges.py:63), built on views.static_html"
+  },
+  {
+   "caller": "CTFd/themes/core/assets/js/challenges.js:353",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/plugins/dynamic_challenges/assets/<path:path>",
+   "handler": "CTFd/plugins/__init__.py::register_plugin_assets_directory",
+   "via": "@ctfdio/ctfd-js displayChallenge, which loads the script view of the challenge type",
+   "url_at": "CTFd/themes/core/static/assets/index.0eace8c9.js:3"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/components/flags/FlagCreationForm.vue:87",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/plugins/flags/assets/<path:path>",
+   "handler": "CTFd/plugins/__init__.py::register_plugin_assets_directory",
+   "via": "the address is in the answer of GET /api/v1/flags/types"
+  },
+  {
+   "caller": "CTFd/themes/admin/assets/js/components/flags/FlagEditForm.vue:73",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/plugins/flags/assets/<path:path>",
+   "handler": "CTFd/plugins/__init__.py::register_plugin_assets_directory",
+   "via": "the address is in the answer of GET /api/v1/flags/<flag_id>"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/modals/challenges/module.html:24",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/api/v1/modules",
+   "handler": "CTFd/api/v1/modules.py::ModuleList.get"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/modals/challenges/module.html:41",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "PATCH",
+   "path": "/api/v1/challenges/<challenge_id>",
+   "handler": "CTFd/api/v1/challenges.py::Challenge.patch"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/challenges/preview.html:11",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/api/v1/challenges/<challenge_id>",
+   "handler": "CTFd/api/v1/challenges.py::Challenge.get",
+   "via": "@ctfdio/ctfd-js displayChallenge of the competition theme",
+   "url_at": "CTFd/themes/core/static/assets/index.0eace8c9.js:3"
+  },
+  {
+   "caller": "CTFd/themes/admin/templates/challenges/preview.html:21",
+   "from": "admin",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/api/v1/hints/<hint_id>",
+   "handler": "CTFd/api/v1/hints.py::Hint.get",
+   "via": "only when the competition theme has no manifest"
+  },
+  {
+   "caller": "CTFd/themes/core/assets/js/challenges.js:221",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/login",
+   "handler": "CTFd/auth.py::login"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/register.html:80",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/privacy",
+   "handler": "CTFd/views.py::privacy",
+   "via": "Configs.privacy_link, unless privacy_url names another address (CTFd/constants/config.py:63)"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/register.html:81",
+   "from": "core-beta",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/tos",
+   "handler": "CTFd/views.py::tos",
+   "via": "Configs.tos_link, unless tos_url names another address (CTFd/constants/config.py:59)"
+  },
+  {
+   "caller": "CTFd/constants/assets.py:59",
+   "from": "ctfd",
+   "module": "ctfd",
+   "method": "GET",
+   "path": "/themes/<theme>/static/<path:path>",
+   "handler": "CTFd/views.py::themes_beta",
+   "via": "Assets.js, Assets.css and Assets.file in the templates"
   }
  ],
  "external_calls": [
@@ -6478,15 +7741,76 @@
    "caller": "CTFd/__init__.py:251",
    "to": "mariadb",
    "what": "SQLAlchemy engine of the address in DATABASE_URL: MariaDB in compose, SQLite when empty, MySQL and PostgreSQL in CI"
+  },
+  {
+   "caller": "CTFd/themes/core/assets/js/setup.js:280",
+   "to": "CTFd newsletter",
+   "method": "GET",
+   "path": "/lists/<list>/subscribe/post-json",
+   "what": "subscription of the administrator's e-mail address by a script tag in the browser, when the newsletter box of the setup form is ticked"
+  },
+  {
+   "caller": ".github/workflows/docker-build.yml:35",
+   "to": "docker-hub",
+   "what": "push of the image for amd64 and arm64, tagged latest and with the release tag, when a release is published"
+  },
+  {
+   "caller": ".github/workflows/docker-build.yml:35",
+   "to": "GitHub Container Registry",
+   "what": "push of the same image to ghcr.io, with the same two tags"
+  },
+  {
+   "caller": ".github/workflows/mirror-core-theme.yml:30",
+   "to": "github",
+   "what": "push of CTFd/themes/core as the branch main of the repository CTFd/core-theme, with a deploy key"
+  },
+  {
+   "caller": ".github/workflows/sqlite.yml:43",
+   "to": "codecov",
+   "what": "upload of coverage.xml after the tests"
+  },
+  {
+   "caller": ".github/workflows/mysql.yml:55",
+   "to": "codecov",
+   "what": "upload of coverage.xml after the tests"
+  },
+  {
+   "caller": ".github/workflows/mysql8.yml:55",
+   "to": "codecov",
+   "what": "upload of coverage.xml after the tests"
+  },
+  {
+   "caller": ".github/workflows/mariadb.yml:55",
+   "to": "codecov",
+   "what": "upload of coverage.xml after the tests"
+  },
+  {
+   "caller": ".github/workflows/postgres.yml:62",
+   "to": "codecov",
+   "what": "upload of coverage.xml after the tests"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/challenge.html:222",
+   "to": "twitter",
+   "what": "link to /intent/tweet opened by the player in a new window, with the address of the share page of the solve"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/challenge.html:225",
+   "to": "facebook",
+   "what": "link to /sharer/sharer.php opened by the player in a new window, with the address of the share page of the solve"
+  },
+  {
+   "caller": "CTFd/themes/core/templates/challenge.html:228",
+   "to": "linkedin",
+   "what": "link to /shareArticle opened by the player in a new window, with the address of the share page of the solve"
   }
  ],
  "stores": {
   "database/users": {
    "node_type": "entità",
-   "kind": "relational table (with admins, joined)",
+   "kind": "relational table; an administrator is a row whose type is admin",
    "declared_in": [
-    "CTFd/models/__init__.py:401",
-    "CTFd/models/__init__.py:622"
+    "CTFd/models/__init__.py:401"
    ],
    "writes": [
     "CTFd/auth.py::register",
@@ -6516,9 +7840,38 @@
     "CTFd/admin/users.py::users_listing",
     "CTFd/api/v1/users.py::UserList.get",
     "CTFd/utils/user/__init__.py::get_current_user",
-    "CTFd/utils/social/__init__.py::SolveSocialShare",
     "CTFd/utils/updates/__init__.py::update_check",
-    "CTFd/api/v1/statistics/users.py::UserStatistics.get"
+    "CTFd/api/v1/statistics/users.py::UserStatistics.get",
+    "CTFd/views.py::files",
+    "CTFd/admin/statistics.py::statistics",
+    "CTFd/admin/users.py::users_detail",
+    "CTFd/api/v1/awards.py::AwardList.post",
+    "CTFd/api/v1/scoreboard.py::ScoreboardList.get",
+    "CTFd/api/v1/teams.py::TeamMembers.delete",
+    "CTFd/api/v1/users.py::UserPublicSolves.get",
+    "CTFd/api/v1/users.py::UserPublicFails.get",
+    "CTFd/api/v1/users.py::UserPublicAwards.get",
+    "CTFd/api/v1/users.py::UserEmails.post",
+    "CTFd/api/v1/statistics/progression.py::ProgressionMatrix.get",
+    "CTFd/api/v1/statistics/users.py::UserPropertyCounts.get",
+    "CTFd/schemas/teams.py::TeamSchema.validate_captain_id",
+    "CTFd/schemas/users.py::UserSchema.validate_name",
+    "CTFd/schemas/users.py::UserSchema.validate_email",
+    "CTFd/schemas/users.py::UserSchema.validate_fields",
+    "CTFd/utils/challenges/__init__.py::get_submissions_for_user_id_for_challenge_id",
+    "CTFd/utils/challenges/__init__.py::get_solve_ids_for_user_id",
+    "CTFd/utils/csv/__init__.py::dump_scoreboard_csv",
+    "CTFd/utils/csv/__init__.py::dump_users_with_fields_csv",
+    "CTFd/utils/csv/__init__.py::dump_teams_with_members_fields_csv",
+    "CTFd/utils/csv/__init__.py::dump_users_teams_csv",
+    "CTFd/utils/scores/__init__.py::get_user_standings",
+    "CTFd/utils/social/__init__.py::SolveSocialShare.content",
+    "CTFd/utils/social/__init__.py::SolveSocialShare.asset",
+    "CTFd/utils/user/__init__.py::get_user_attrs",
+    "CTFd/utils/user/__init__.py::get_user_place",
+    "CTFd/utils/user/__init__.py::get_user_score",
+    "CTFd/utils/user/__init__.py::get_user_schema",
+    "CTFd/utils/validators/__init__.py::unique_email"
    ]
   },
   "database/teams": {
@@ -6550,7 +7903,28 @@
     "CTFd/admin/teams.py::teams_listing",
     "CTFd/api/v1/teams.py::TeamList.get",
     "CTFd/api/v1/statistics/teams.py::TeamStatistics.get",
-    "CTFd/utils/updates/__init__.py::update_check"
+    "CTFd/utils/updates/__init__.py::update_check",
+    "CTFd/teams.py::invite",
+    "CTFd/views.py::files",
+    "CTFd/admin/statistics.py::statistics",
+    "CTFd/admin/teams.py::teams_detail",
+    "CTFd/api/v1/teams.py::TeamMembers.get",
+    "CTFd/api/v1/teams.py::TeamPublicSolves.get",
+    "CTFd/api/v1/teams.py::TeamPublicFails.get",
+    "CTFd/api/v1/teams.py::TeamPublicAwards.get",
+    "CTFd/api/v1/statistics/progression.py::ProgressionMatrix.get",
+    "CTFd/schemas/teams.py::TeamSchema.validate_name",
+    "CTFd/schemas/teams.py::TeamSchema.validate_email",
+    "CTFd/schemas/teams.py::TeamSchema.validate_captain_id",
+    "CTFd/schemas/teams.py::TeamSchema.validate_fields",
+    "CTFd/utils/csv/__init__.py::dump_scoreboard_csv",
+    "CTFd/utils/csv/__init__.py::dump_teams_with_fields_csv",
+    "CTFd/utils/csv/__init__.py::dump_teams_with_members_fields_csv",
+    "CTFd/utils/scores/__init__.py::get_team_standings",
+    "CTFd/utils/user/__init__.py::get_team_place",
+    "CTFd/utils/user/__init__.py::get_team_score",
+    "CTFd/utils/user/__init__.py::get_team_schema",
+    "CTFd/utils/user/__init__.py::get_team_attrs"
    ]
   },
   "database/challenges": {
@@ -6580,7 +7954,30 @@
     "CTFd/utils/scores/__init__.py::get_standings",
     "CTFd/admin/challenges.py::challenges_listing",
     "CTFd/admin/statistics.py::statistics",
-    "CTFd/utils/updates/__init__.py::update_check"
+    "CTFd/utils/updates/__init__.py::update_check",
+    "CTFd/admin/challenges.py::challenges_detail",
+    "CTFd/admin/challenges.py::challenges_preview",
+    "CTFd/admin/modules.py::modules_detail",
+    "CTFd/admin/submissions.py::submissions_listing",
+    "CTFd/admin/teams.py::teams_detail",
+    "CTFd/admin/users.py::users_detail",
+    "CTFd/api/v1/challenges.py::Challenge.patch",
+    "CTFd/api/v1/challenges.py::Challenge.delete",
+    "CTFd/api/v1/challenges.py::ChallengeSolves.get",
+    "CTFd/api/v1/challenges.py::ChallengeRequirements.get",
+    "CTFd/api/v1/challenges.py::ChallengeRatings.put",
+    "CTFd/api/v1/challenges.py::ChallengeSolution.get",
+    "CTFd/api/v1/modules.py::ModuleChallengeList.get",
+    "CTFd/api/v1/unlocks.py::UnlockList.post",
+    "CTFd/api/v1/statistics/challenges.py::ChallengePropertyCounts.get",
+    "CTFd/api/v1/statistics/challenges.py::ChallengeSolveStatistics.get",
+    "CTFd/api/v1/statistics/challenges.py::ChallengeSolvePercentages.get",
+    "CTFd/api/v1/statistics/progression.py::ProgressionMatrix.get",
+    "CTFd/api/v1/statistics/scores.py::ScoresDistribution.get",
+    "CTFd/utils/modules/__init__.py::filter_challenges_by_module_access",
+    "CTFd/utils/scores/__init__.py::get_team_standings",
+    "CTFd/utils/scores/__init__.py::get_user_standings",
+    "CTFd/plugins/dynamic_challenges/__init__.py::DynamicValueChallenge.read"
    ]
   },
   "database/flags": {
@@ -6594,13 +7991,15 @@
     "CTFd/api/v1/flags.py::Flag.patch",
     "CTFd/api/v1/flags.py::Flag.delete",
     "CTFd/plugins/challenges/__init__.py::BaseChallenge.delete",
-    "CTFd/utils/csv/__init__.py::load_challenges_csv"
+    "CTFd/utils/csv/__init__.py::load_challenges_csv",
+    "populate.py:163"
    ],
    "reads": [
     "CTFd/api/v1/flags.py::FlagList.get",
     "CTFd/api/v1/flags.py::Flag.get",
     "CTFd/api/v1/challenges.py::ChallengeFlags.get",
-    "CTFd/plugins/challenges/__init__.py::BaseChallenge.attempt"
+    "CTFd/plugins/challenges/__init__.py::BaseChallenge.attempt",
+    "CTFd/admin/challenges.py::challenges_detail"
    ]
   },
   "database/hints": {
@@ -6614,7 +8013,8 @@
     "CTFd/api/v1/hints.py::Hint.patch",
     "CTFd/api/v1/hints.py::Hint.delete",
     "CTFd/plugins/challenges/__init__.py::BaseChallenge.delete",
-    "CTFd/utils/csv/__init__.py::load_challenges_csv"
+    "CTFd/utils/csv/__init__.py::load_challenges_csv",
+    "populate.py:187"
    ],
    "reads": [
     "CTFd/api/v1/hints.py::HintList.get",
@@ -6634,20 +8034,21 @@
     "CTFd/api/v1/tags.py::TagList.post",
     "CTFd/api/v1/tags.py::Tag.patch",
     "CTFd/api/v1/tags.py::Tag.delete",
-    "CTFd/utils/csv/__init__.py::load_challenges_csv"
+    "CTFd/utils/csv/__init__.py::load_challenges_csv",
+    "CTFd/plugins/challenges/__init__.py::BaseChallenge.delete"
    ],
    "reads": [
     "CTFd/api/v1/tags.py::TagList.get",
     "CTFd/api/v1/challenges.py::ChallengeTags.get",
-    "CTFd/utils/challenges/__init__.py::get_all_challenges"
+    "CTFd/utils/challenges/__init__.py::get_all_challenges",
+    "CTFd/api/v1/tags.py::Tag.get"
    ]
   },
   "database/topics": {
    "node_type": "entità",
-   "kind": "relational tables topics and challenge_topics",
+   "kind": "relational table",
    "declared_in": [
-    "CTFd/models/__init__.py:291",
-    "CTFd/models/__init__.py:300"
+    "CTFd/models/__init__.py:291"
    ],
    "writes": [
     "CTFd/api/v1/topics.py::TopicList.post",
@@ -6669,7 +8070,8 @@
    "writes": [
     "CTFd/api/v1/solutions.py::SolutionList.post",
     "CTFd/api/v1/solutions.py::Solution.patch",
-    "CTFd/api/v1/solutions.py::Solution.delete"
+    "CTFd/api/v1/solutions.py::Solution.delete",
+    "CTFd/plugins/challenges/__init__.py::BaseChallenge.delete"
    ],
    "reads": [
     "CTFd/api/v1/solutions.py::SolutionList.get",
@@ -6687,21 +8089,23 @@
    "writes": [
     "CTFd/utils/uploads/__init__.py::upload_file",
     "CTFd/utils/uploads/__init__.py::delete_file",
-    "CTFd/api/v1/files.py::FilesDetail.delete"
+    "CTFd/api/v1/files.py::FilesDetail.delete",
+    "CTFd/plugins/challenges/__init__.py::BaseChallenge.delete",
+    "populate.py:205"
    ],
    "reads": [
     "CTFd/views.py::files",
     "CTFd/api/v1/files.py::FilesList.get",
     "CTFd/api/v1/files.py::FilesDetail.get",
-    "CTFd/api/v1/challenges.py::ChallengeFiles.get"
+    "CTFd/api/v1/challenges.py::ChallengeFiles.get",
+    "CTFd/api/v1/solutions.py::Solution.delete"
    ]
   },
   "database/submissions": {
    "node_type": "entità",
-   "kind": "relational tables submissions and solves (joined), with fails, partials, discards and ratelimiteds by type",
+   "kind": "relational table of every attempt; the type says correct, incorrect, partial, discard or ratelimited",
    "declared_in": [
-    "CTFd/models/__init__.py:880",
-    "CTFd/models/__init__.py:934"
+    "CTFd/models/__init__.py:880"
    ],
    "writes": [
     "CTFd/plugins/challenges/__init__.py::BaseChallenge.solve",
@@ -6714,7 +8118,9 @@
     "CTFd/api/v1/users.py::UserPublic.delete",
     "CTFd/api/v1/teams.py::TeamMembers.delete",
     "CTFd/admin/__init__.py::reset",
-    "populate.py:353"
+    "populate.py:353",
+    "CTFd/plugins/challenges/__init__.py::BaseChallenge.delete",
+    "populate.py:440"
    ],
    "reads": [
     "CTFd/utils/scores/__init__.py::get_standings",
@@ -6723,9 +8129,28 @@
     "CTFd/api/v1/submissions.py::SubmissionsList.get",
     "CTFd/admin/submissions.py::submissions_listing",
     "CTFd/admin/statistics.py::statistics",
-    "CTFd/utils/social/__init__.py::SolveSocialShare",
     "CTFd/utils/scoreboard/__init__.py::get_scoreboard_detail",
-    "CTFd/api/v1/statistics/challenges.py::ChallengeSolveStatistics.get"
+    "CTFd/api/v1/statistics/challenges.py::ChallengeSolveStatistics.get",
+    "CTFd/admin/challenges.py::challenges_detail",
+    "CTFd/api/v1/challenges.py::Challenge.get",
+    "CTFd/api/v1/submissions.py::Submission.get",
+    "CTFd/api/v1/teams.py::TeamPrivate.delete",
+    "CTFd/api/v1/statistics/challenges.py::ChallengeSolvePercentages.get",
+    "CTFd/api/v1/statistics/progression.py::ProgressionMatrix.get",
+    "CTFd/api/v1/statistics/submissions.py::SubmissionPropertyCounts.get",
+    "CTFd/plugins/challenges/decay.py::get_solve_count",
+    "CTFd/plugins/challenges/logic.py::challenge_attempt_all",
+    "CTFd/plugins/challenges/logic.py::challenge_attempt_team",
+    "CTFd/plugins/dynamic_challenges/decay.py::get_solve_count",
+    "CTFd/utils/challenges/__init__.py::get_solves_for_challenge_id",
+    "CTFd/utils/challenges/__init__.py::get_submissions_for_user_id_for_challenge_id",
+    "CTFd/utils/challenges/__init__.py::get_solve_ids_for_user_id",
+    "CTFd/utils/challenges/__init__.py::get_solve_counts_for_challenges",
+    "CTFd/utils/scores/__init__.py::get_team_standings",
+    "CTFd/utils/scores/__init__.py::get_user_standings",
+    "CTFd/utils/social/__init__.py::SolveSocialShare.content",
+    "CTFd/utils/social/__init__.py::SolveSocialShare.asset",
+    "CTFd/utils/user/__init__.py::get_wrong_submissions_per_minute"
    ]
   },
   "database/awards": {
@@ -6747,7 +8172,9 @@
     "CTFd/utils/scores/__init__.py::get_standings",
     "CTFd/utils/scoreboard/__init__.py::get_scoreboard_detail",
     "CTFd/api/v1/awards.py::AwardList.get",
-    "CTFd/api/v1/awards.py::Award.get"
+    "CTFd/api/v1/awards.py::Award.get",
+    "CTFd/utils/scores/__init__.py::get_team_standings",
+    "CTFd/utils/scores/__init__.py::get_user_standings"
    ]
   },
   "database/unlocks": {
@@ -6760,13 +8187,16 @@
     "CTFd/api/v1/unlocks.py::UnlockList.post",
     "CTFd/api/v1/users.py::UserPublic.delete",
     "CTFd/api/v1/teams.py::TeamMembers.delete",
-    "CTFd/admin/__init__.py::reset"
+    "CTFd/admin/__init__.py::reset",
+    "CTFd/plugins/challenges/__init__.py::BaseChallenge.delete",
+    "CTFd/api/v1/solutions.py::Solution.delete"
    ],
    "reads": [
     "CTFd/api/v1/unlocks.py::UnlockList.get",
     "CTFd/api/v1/hints.py::Hint.get",
     "CTFd/api/v1/challenges.py::Challenge.get",
-    "CTFd/api/v1/solutions.py::Solution.get"
+    "CTFd/api/v1/solutions.py::Solution.get",
+    "CTFd/api/v1/teams.py::TeamPrivate.delete"
    ]
   },
   "database/notifications": {
@@ -6785,7 +8215,8 @@
     "CTFd/views.py::notifications",
     "CTFd/api/v1/notifications.py::NotificantionList.get",
     "CTFd/api/v1/notifications.py::Notification.get",
-    "CTFd/admin/notifications.py::notifications"
+    "CTFd/admin/notifications.py::notifications",
+    "CTFd/api/v1/notifications.py::NotificantionList.head"
    ]
   },
   "database/pages": {
@@ -6805,7 +8236,9 @@
     "CTFd/utils/config/pages.py::get_pages",
     "CTFd/utils/config/pages.py::get_page",
     "CTFd/admin/pages.py::pages_listing",
-    "CTFd/api/v1/pages.py::PageList.get"
+    "CTFd/api/v1/pages.py::PageList.get",
+    "CTFd/admin/pages.py::pages_detail",
+    "CTFd/api/v1/pages.py::PageDetail.get"
    ]
   },
   "database/config": {
@@ -6862,23 +8295,33 @@
   },
   "database/fields": {
    "node_type": "entità",
-   "kind": "relational tables fields and field_entries",
+   "kind": "relational table",
    "declared_in": [
-    "CTFd/models/__init__.py:1116",
-    "CTFd/models/__init__.py:1138"
+    "CTFd/models/__init__.py:1116"
    ],
    "writes": [
     "CTFd/api/v1/config.py::FieldList.post",
     "CTFd/api/v1/config.py::Field.patch",
-    "CTFd/api/v1/config.py::Field.delete",
-    "CTFd/auth.py::register",
-    "CTFd/teams.py::new"
+    "CTFd/api/v1/config.py::Field.delete"
    ],
    "reads": [
     "CTFd/api/v1/config.py::FieldList.get",
     "CTFd/api/v1/config.py::Field.get",
     "CTFd/auth.py::register",
-    "CTFd/utils/csv/__init__.py::dump_scoreboard_csv"
+    "CTFd/utils/csv/__init__.py::dump_scoreboard_csv",
+    "CTFd/teams.py::new",
+    "CTFd/forms/teams.py::build_custom_team_fields",
+    "CTFd/forms/teams.py::attach_custom_team_fields",
+    "CTFd/forms/users.py::build_custom_user_fields",
+    "CTFd/forms/users.py::attach_custom_user_fields",
+    "CTFd/schemas/teams.py::TeamSchema.validate_fields",
+    "CTFd/schemas/teams.py::TeamSchema.process_fields",
+    "CTFd/schemas/users.py::UserSchema.validate_fields",
+    "CTFd/schemas/users.py::UserSchema.process_fields",
+    "CTFd/utils/csv/__init__.py::dump_users_with_fields_csv",
+    "CTFd/utils/csv/__init__.py::dump_teams_with_fields_csv",
+    "CTFd/utils/csv/__init__.py::dump_teams_with_members_fields_csv",
+    "CTFd/utils/csv/__init__.py::dump_users_teams_csv"
    ]
   },
   "database/brackets": {
@@ -6890,13 +8333,22 @@
    "writes": [
     "CTFd/api/v1/brackets.py::BracketList.post",
     "CTFd/api/v1/brackets.py::Bracket.patch",
-    "CTFd/api/v1/brackets.py::Bracket.delete"
+    "CTFd/api/v1/brackets.py::Bracket.delete",
+    "populate.py:215"
    ],
    "reads": [
     "CTFd/api/v1/brackets.py::BracketList.get",
     "CTFd/auth.py::register",
     "CTFd/api/v1/scoreboard.py::ScoreboardList.get",
-    "CTFd/utils/scores/__init__.py::get_standings"
+    "CTFd/utils/scores/__init__.py::get_standings",
+    "CTFd/teams.py::new",
+    "CTFd/api/v1/statistics/progression.py::ProgressionMatrix.get",
+    "CTFd/forms/teams.py::attach_team_bracket_field",
+    "CTFd/forms/users.py::attach_user_bracket_field",
+    "CTFd/schemas/teams.py::TeamSchema.validate_bracket_id",
+    "CTFd/schemas/users.py::UserSchema.validate_bracket_id",
+    "CTFd/utils/scores/__init__.py::get_team_standings",
+    "CTFd/utils/scores/__init__.py::get_user_standings"
    ]
   },
   "database/tracking": {
@@ -6909,54 +8361,63 @@
     "CTFd/utils/initialization/__init__.py::init_request_processors.tracker",
     "CTFd/api/v1/challenges.py::Challenge.get",
     "CTFd/api/v1/users.py::UserPublic.delete",
-    "CTFd/admin/__init__.py::reset"
+    "CTFd/admin/__init__.py::reset",
+    "populate.py:281"
    ],
    "reads": [
     "CTFd/utils/user/__init__.py::get_user_recent_ips",
     "CTFd/utils/user/__init__.py::get_user_recent_tracking",
-    "CTFd/admin/statistics.py::statistics"
+    "CTFd/admin/statistics.py::statistics",
+    "CTFd/admin/teams.py::teams_detail",
+    "CTFd/admin/users.py::users_listing",
+    "CTFd/admin/users.py::users_detail",
+    "CTFd/api/v1/statistics/progression.py::ProgressionMatrix.get"
    ]
   },
   "database/audiences": {
    "node_type": "entità",
-   "kind": "relational tables audiences and audience_members",
+   "kind": "relational table",
    "declared_in": [
-    "CTFd/models/__init__.py:1184",
-    "CTFd/models/__init__.py:1202"
+    "CTFd/models/__init__.py:1184"
    ],
    "writes": [
     "CTFd/api/v1/audiences.py::AudienceList.post",
     "CTFd/api/v1/audiences.py::Audience.patch",
-    "CTFd/api/v1/audiences.py::Audience.delete",
-    "CTFd/api/v1/audiences.py::AudienceMemberList.post",
-    "CTFd/api/v1/audiences.py::AudienceMember.delete"
+    "CTFd/api/v1/audiences.py::Audience.delete"
    ],
    "reads": [
     "CTFd/api/v1/audiences.py::AudienceList.get",
     "CTFd/api/v1/audiences.py::AudienceMemberList.get",
     "CTFd/utils/modules/__init__.py::get_accessible_module_ids_for_account_id",
-    "CTFd/admin/audiences.py::audiences_listing"
+    "CTFd/admin/audiences.py::audiences_listing",
+    "CTFd/admin/audiences.py::audiences_detail",
+    "CTFd/admin/modules.py::modules_detail",
+    "CTFd/api/v1/audiences.py::Audience.get",
+    "CTFd/api/v1/audiences.py::AudienceMemberList.post"
    ]
   },
   "database/modules": {
    "node_type": "entità",
-   "kind": "relational tables modules and module_audience_access",
+   "kind": "relational table",
    "declared_in": [
-    "CTFd/models/__init__.py:1235",
-    "CTFd/models/__init__.py:1248"
+    "CTFd/models/__init__.py:1235"
    ],
    "writes": [
     "CTFd/api/v1/modules.py::ModuleList.post",
     "CTFd/api/v1/modules.py::Module.patch",
-    "CTFd/api/v1/modules.py::Module.delete",
-    "CTFd/api/v1/modules.py::ModuleAudienceAccessList.post",
-    "CTFd/api/v1/modules.py::ModuleAudienceAccessItem.delete"
+    "CTFd/api/v1/modules.py::Module.delete"
    ],
    "reads": [
     "CTFd/api/v1/modules.py::ModuleList.get",
     "CTFd/api/v1/modules.py::ModuleAudienceAccessList.get",
     "CTFd/utils/modules/__init__.py::get_accessible_module_ids_for_account_id",
-    "CTFd/admin/modules.py::modules_listing"
+    "CTFd/admin/modules.py::modules_listing",
+    "CTFd/admin/audiences.py::audiences_detail",
+    "CTFd/admin/modules.py::modules_detail",
+    "CTFd/api/v1/modules.py::Module.get",
+    "CTFd/api/v1/modules.py::ModuleChallengeList.get",
+    "CTFd/api/v1/modules.py::ModuleChallengeList.post",
+    "CTFd/api/v1/modules.py::ModuleAudienceAccessList.post"
    ]
   },
   "database/ratings": {
@@ -6970,7 +8431,8 @@
    ],
    "reads": [
     "CTFd/api/v1/challenges.py::ChallengeRatings.get",
-    "CTFd/utils/challenges/__init__.py::get_rating_average_for_challenge_id"
+    "CTFd/utils/challenges/__init__.py::get_rating_average_for_challenge_id",
+    "CTFd/api/v1/challenges.py::Challenge.get"
    ]
   },
   "database/every table": {
@@ -6999,7 +8461,8 @@
     "CTFd/utils/sessions/__init__.py:42"
    ],
    "writes": [
-    "CTFd/utils/sessions/__init__.py::CachingSessionInterface.save_session"
+    "CTFd/utils/sessions/__init__.py::CachingSessionInterface.save_session",
+    "CTFd/utils/sessions/__init__.py::CachedSession.regenerate"
    ],
    "reads": [
     "CTFd/utils/sessions/__init__.py::CachingSessionInterface.open_session"
@@ -7007,7 +8470,7 @@
   },
   "cache/memoized queries": {
    "node_type": "database",
-   "kind": "key-value cache",
+   "kind": "key-value cache of the results of 30 functions; the first call after a removal writes the entry again",
    "declared_in": [
     "CTFd/cache/__init__.py:45"
    ],
@@ -7017,13 +8480,49 @@
     "CTFd/cache/__init__.py::clear_challenges",
     "CTFd/cache/__init__.py::clear_pages",
     "CTFd/cache/__init__.py::clear_ratings",
-    "CTFd/cache/__init__.py::clear_accessible_module_ids"
+    "CTFd/cache/__init__.py::clear_accessible_module_ids",
+    "CTFd/cache/__init__.py::clear_user_recent_ips",
+    "CTFd/cache/__init__.py::clear_user_recent_tracking",
+    "CTFd/cache/__init__.py::clear_user_session",
+    "CTFd/cache/__init__.py::clear_all_user_sessions",
+    "CTFd/cache/__init__.py::clear_team_session",
+    "CTFd/cache/__init__.py::clear_all_team_sessions",
+    "CTFd/utils/__init__.py::set_config",
+    "CTFd/views.py::setup",
+    "CTFd/admin/__init__.py::reset",
+    "CTFd/utils/exports/__init__.py::import_ctf"
    ],
    "reads": [
     "CTFd/utils/__init__.py::_get_config",
     "CTFd/utils/scores/__init__.py::get_standings",
     "CTFd/utils/challenges/__init__.py::get_all_challenges",
-    "CTFd/utils/modules/__init__.py::get_accessible_module_ids_for_account_id"
+    "CTFd/utils/modules/__init__.py::get_accessible_module_ids_for_account_id",
+    "CTFd/api/v1/scoreboard.py::ScoreboardList.get",
+    "CTFd/models/__init__.py::Users.get_score",
+    "CTFd/models/__init__.py::Users.get_place",
+    "CTFd/models/__init__.py::Teams.get_score",
+    "CTFd/models/__init__.py::Teams.get_place",
+    "CTFd/utils/__init__.py::_get_asset_json",
+    "CTFd/utils/challenges/__init__.py::get_solves_for_challenge_id",
+    "CTFd/utils/challenges/__init__.py::get_submissions_for_user_id_for_challenge_id",
+    "CTFd/utils/challenges/__init__.py::get_solve_ids_for_user_id",
+    "CTFd/utils/challenges/__init__.py::get_solve_counts_for_challenges",
+    "CTFd/utils/challenges/__init__.py::get_rating_average_for_challenge_id",
+    "CTFd/utils/config/pages.py::get_pages",
+    "CTFd/utils/config/pages.py::get_page",
+    "CTFd/utils/scoreboard/__init__.py::get_scoreboard_detail",
+    "CTFd/utils/scores/__init__.py::get_team_standings",
+    "CTFd/utils/scores/__init__.py::get_user_standings",
+    "CTFd/utils/user/__init__.py::get_user_attrs",
+    "CTFd/utils/user/__init__.py::get_user_place",
+    "CTFd/utils/user/__init__.py::get_user_score",
+    "CTFd/utils/user/__init__.py::get_team_place",
+    "CTFd/utils/user/__init__.py::get_team_score",
+    "CTFd/utils/user/__init__.py::get_user_schema",
+    "CTFd/utils/user/__init__.py::get_team_schema",
+    "CTFd/utils/user/__init__.py::get_team_attrs",
+    "CTFd/utils/user/__init__.py::get_user_recent_ips",
+    "CTFd/utils/user/__init__.py::get_user_recent_tracking"
    ]
   },
   "cache/counters, locks and tokens": {
@@ -7038,12 +8537,17 @@
     "CTFd/api/v1/unlocks.py::UnlockList.post",
     "CTFd/auth.py::reset_password",
     "CTFd/utils/security/email.py::generate_email_confirm_token",
-    "CTFd/utils/security/email.py::generate_password_reset_token"
+    "CTFd/utils/security/email.py::generate_password_reset_token",
+    "CTFd/api/v1/submissions.py::Submission.delete",
+    "CTFd/utils/security/email.py::remove_email_confirm_token",
+    "CTFd/utils/security/email.py::remove_reset_password_token",
+    "CTFd/utils/health/__init__.py::check_config"
    ],
    "reads": [
     "CTFd/utils/decorators/__init__.py::ratelimit",
     "CTFd/utils/security/email.py::verify_email_confirm_token",
-    "CTFd/utils/security/email.py::verify_reset_password_token"
+    "CTFd/utils/security/email.py::verify_reset_password_token",
+    "CTFd/utils/health/__init__.py::check_config"
    ]
   },
   "cache/import status": {
@@ -7182,57 +8686,194 @@
   },
   "database/admins": {
    "node_type": "entità",
-   "kind": "relational table (with admins, joined)",
+   "kind": "no table of its own: the model Admins declares no column and no migration creates admins, so its rows are rows of users with type admin",
    "declared_in": [
-    "CTFd/models/__init__.py:401"
+    "CTFd/models/__init__.py:622"
    ],
-   "writes": [],
+   "writes": [
+    "CTFd/views.py::setup"
+   ],
    "reads": []
   },
   "database/challenge_topics": {
    "node_type": "entità",
-   "kind": "relational table (with admins, joined)",
+   "kind": "relational table that joins topics and challenges",
    "declared_in": [
-    "CTFd/models/__init__.py:291"
+    "CTFd/models/__init__.py:300"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "CTFd/api/v1/topics.py::TopicList.post",
+    "CTFd/api/v1/topics.py::TopicList.delete"
+   ],
+   "reads": [
+    "CTFd/api/v1/challenges.py::ChallengeTopics.get"
+   ]
   },
   "database/solves": {
    "node_type": "entità",
-   "kind": "relational table (with admins, joined)",
+   "kind": "relational table joined to submissions by its key, one row for each correct attempt",
    "declared_in": [
-    "CTFd/models/__init__.py:880"
+    "CTFd/models/__init__.py:934"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "CTFd/plugins/challenges/__init__.py::BaseChallenge.solve",
+    "CTFd/plugins/challenges/__init__.py::BaseChallenge.delete",
+    "CTFd/api/v1/submissions.py::Submission.patch",
+    "CTFd/api/v1/users.py::UserPublic.delete",
+    "CTFd/admin/__init__.py::reset",
+    "populate.py:353"
+   ],
+   "reads": [
+    "CTFd/admin/challenges.py::challenges_detail",
+    "CTFd/admin/statistics.py::statistics",
+    "CTFd/api/v1/challenges.py::Challenge.get",
+    "CTFd/api/v1/challenges.py::ChallengeAttempt.post",
+    "CTFd/api/v1/statistics/challenges.py::ChallengeSolveStatistics.get",
+    "CTFd/api/v1/statistics/challenges.py::ChallengeSolvePercentages.get",
+    "CTFd/api/v1/statistics/progression.py::ProgressionMatrix.get",
+    "CTFd/plugins/challenges/decay.py::get_solve_count",
+    "CTFd/plugins/dynamic_challenges/decay.py::get_solve_count",
+    "CTFd/utils/challenges/__init__.py::get_solves_for_challenge_id",
+    "CTFd/utils/challenges/__init__.py::get_solve_ids_for_user_id",
+    "CTFd/utils/challenges/__init__.py::get_solve_counts_for_challenges",
+    "CTFd/utils/scoreboard/__init__.py::get_scoreboard_detail",
+    "CTFd/utils/scores/__init__.py::get_standings",
+    "CTFd/utils/scores/__init__.py::get_team_standings",
+    "CTFd/utils/scores/__init__.py::get_user_standings",
+    "CTFd/utils/social/__init__.py::SolveSocialShare.content",
+    "CTFd/utils/social/__init__.py::SolveSocialShare.asset"
+   ]
   },
   "database/field_entries": {
    "node_type": "entità",
-   "kind": "relational table (with admins, joined)",
+   "kind": "relational table of the values users and teams give to the custom fields",
    "declared_in": [
-    "CTFd/models/__init__.py:1116"
+    "CTFd/models/__init__.py:1138"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "CTFd/auth.py::register",
+    "CTFd/teams.py::new",
+    "CTFd/api/v1/users.py::UserList.post",
+    "CTFd/api/v1/users.py::UserPublic.patch",
+    "CTFd/api/v1/users.py::UserPrivate.patch",
+    "CTFd/api/v1/teams.py::TeamList.post",
+    "CTFd/api/v1/teams.py::TeamPublic.patch",
+    "CTFd/api/v1/teams.py::TeamPrivate.patch"
+   ],
+   "reads": [
+    "CTFd/forms/teams.py::build_custom_team_fields",
+    "CTFd/forms/users.py::build_custom_user_fields",
+    "CTFd/schemas/teams.py::TeamSchema.validate_fields",
+    "CTFd/schemas/users.py::UserSchema.validate_fields"
+   ]
   },
   "database/audience_members": {
    "node_type": "entità",
-   "kind": "relational table (with admins, joined)",
+   "kind": "relational table of the users and teams of an audience",
    "declared_in": [
-    "CTFd/models/__init__.py:1184"
+    "CTFd/models/__init__.py:1202"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "CTFd/api/v1/audiences.py::AudienceMemberList.post",
+    "CTFd/api/v1/audiences.py::AudienceMember.delete"
+   ],
+   "reads": [
+    "CTFd/admin/audiences.py::audiences_detail",
+    "CTFd/api/v1/audiences.py::AudienceMemberList.get",
+    "CTFd/utils/modules/__init__.py::get_accessible_module_ids_for_account_id"
+   ]
   },
   "database/module_audience_access": {
    "node_type": "entità",
-   "kind": "relational table (with admins, joined)",
+   "kind": "relational table that opens a module to an audience",
    "declared_in": [
-    "CTFd/models/__init__.py:1235"
+    "CTFd/models/__init__.py:1248"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "CTFd/api/v1/modules.py::ModuleAudienceAccessList.post",
+    "CTFd/api/v1/modules.py::ModuleAudienceAccessItem.delete"
+   ],
+   "reads": [
+    "CTFd/admin/audiences.py::audiences_detail",
+    "CTFd/admin/modules.py::modules_detail",
+    "CTFd/api/v1/modules.py::ModuleAudienceAccessList.get",
+    "CTFd/utils/modules/__init__.py::get_accessible_module_ids_for_account_id"
+   ]
+  },
+  "browser/localStorage theme": {
+   "node_type": "entità",
+   "kind": "light or dark mode of the competition site",
+   "declared_in": [
+    "CTFd/themes/core/assets/js/color_mode_switcher.js:8"
+   ],
+   "writes": [
+    "CTFd/themes/core/assets/js/color_mode_switcher.js:45"
+   ],
+   "reads": [
+    "CTFd/themes/core/assets/js/color_mode_switcher.js:8"
+   ]
+  },
+  "browser/localStorage broadcast and unread_notifications": {
+   "node_type": "entità",
+   "kind": "notification passed from the tab that holds the event stream to the others, and the count of the unread ones, in the admin panel",
+   "declared_in": [
+    "CTFd/themes/admin/assets/js/compat/wc.js:133"
+   ],
+   "writes": [
+    "CTFd/themes/admin/assets/js/compat/wc.js:104",
+    "CTFd/themes/admin/assets/js/compat/wc.js:138",
+    "CTFd/themes/admin/assets/js/compat/wc.js:147",
+    "CTFd/themes/admin/assets/js/compat/wc.js:152",
+    "CTFd/themes/admin/assets/js/compat/wc.js:159",
+    "CTFd/themes/admin/assets/js/compat/wc.js:169"
+   ],
+   "reads": [
+    "CTFd/themes/admin/assets/js/compat/wc.js:41",
+    "CTFd/themes/admin/assets/js/compat/wc.js:136",
+    "CTFd/themes/admin/assets/js/compat/wc.js:151",
+    "CTFd/themes/admin/assets/js/compat/wc.js:157"
+   ]
+  },
+  "browser/localStorage ctfd-scoreboard-matrix-settings": {
+   "node_type": "entità",
+   "kind": "filters and order of the progression matrix of the admin statistics",
+   "declared_in": [
+    "CTFd/themes/admin/assets/js/components/statistics/ScoreboardMatrix.vue:523"
+   ],
+   "writes": [
+    "CTFd/themes/admin/assets/js/components/statistics/ScoreboardMatrix.vue:564"
+   ],
+   "reads": [
+    "CTFd/themes/admin/assets/js/components/statistics/ScoreboardMatrix.vue:522"
+   ]
+  },
+  "browser/sessionStorage activeTab": {
+   "node_type": "entità",
+   "kind": "last open tab of the admin panel",
+   "declared_in": [
+    "CTFd/themes/admin/assets/js/styles.js:182"
+   ],
+   "writes": [
+    "CTFd/themes/admin/assets/js/styles.js:182",
+    "CTFd/themes/admin/assets/js/styles.js:193"
+   ],
+   "reads": [
+    "CTFd/themes/admin/assets/js/styles.js:185"
+   ]
+  },
+  "browser/localStorage integrations": {
+   "node_type": "entità",
+   "kind": "answer of the MajorLeagueCyber integration, left by the page /setup/integrations for the setup page of the old theme",
+   "declared_in": [
+    "CTFd/themes/admin/templates/integrations.html:25"
+   ],
+   "writes": [
+    "CTFd/themes/admin/templates/integrations.html:16",
+    "CTFd/themes/admin/templates/integrations.html:25"
+   ],
+   "reads": [
+    "CTFd/themes/core-deprecated/assets/js/pages/setup.js:139"
+   ]
   }
  },
  "config": [
@@ -7254,7 +8895,14 @@
    ],
    "reads": [
     "CTFd/config.py:106",
-    "docker-entrypoint.sh:9"
+    "docker-entrypoint.sh:9",
+    "CTFd/models/__init__.py:744",
+    "CTFd/models/__init__.py:772",
+    "CTFd/utils/security/signing.py:18",
+    "CTFd/utils/security/signing.py:25",
+    "CTFd/utils/security/signing.py:32",
+    "CTFd/utils/security/signing.py:39",
+    "CTFd/utils/security/signing.py:46"
    ]
   },
   {
@@ -7303,7 +8951,8 @@
    "reads": [
     "CTFd/config.py:222",
     "CTFd/utils/config/__init__.py:70",
-    "CTFd/utils/email/providers/smtp.py:27"
+    "CTFd/utils/email/providers/smtp.py:27",
+    "CTFd/utils/config/__init__.py:85"
    ]
   },
   {
@@ -7313,7 +8962,9 @@
    ],
    "reads": [
     "CTFd/config.py:238",
-    "CTFd/utils/email/providers/mailgun.py:24"
+    "CTFd/utils/email/providers/mailgun.py:24",
+    "CTFd/utils/config/__init__.py:72",
+    "CTFd/utils/config/__init__.py:77"
    ]
   },
   {
@@ -7333,7 +8984,8 @@
    ],
    "reads": [
     "CTFd/config.py:249",
-    "CTFd/utils/uploads/__init__.py:13"
+    "CTFd/utils/uploads/__init__.py:13",
+    "CTFd/utils/updates/__init__.py:55"
    ]
   },
   {
@@ -7344,7 +8996,10 @@
    ],
    "reads": [
     "CTFd/config.py:252",
-    "CTFd/utils/uploads/uploaders.py:69"
+    "CTFd/utils/uploads/uploaders.py:69",
+    "CTFd/utils/exports/__init__.py:81",
+    "CTFd/utils/uploads/uploaders.py:232",
+    "CTFd/utils/uploads/uploaders.py:264"
    ]
   },
   {
@@ -7386,7 +9041,9 @@
    ],
    "reads": [
     "CTFd/config.py:287",
-    "CTFd/utils/initialization/__init__.py:209"
+    "CTFd/utils/initialization/__init__.py:209",
+    "CTFd/constants/plugins.py:11",
+    "CTFd/constants/plugins.py:27"
    ]
   },
   {
@@ -7427,7 +9084,8 @@
    ],
    "reads": [
     "CTFd/config.py:323",
-    "CTFd/auth.py:448"
+    "CTFd/auth.py:448",
+    "CTFd/utils/security/auth.py:42"
    ]
   },
   {
@@ -7447,7 +9105,9 @@
    ],
    "reads": [
     "CTFd/config.py:313",
-    "CTFd/auth.py:529"
+    "CTFd/auth.py:529",
+    "CTFd/auth.py:562",
+    "CTFd/utils/config/integrations.py:6"
    ]
   },
   {
@@ -7518,6 +9178,684 @@
    "reads": [
     "wsgi.py:4"
    ]
+  },
+  {
+   "key": "DATABASE_PROTOCOL",
+   "declared_in": [
+    "CTFd/config.ini:43"
+   ],
+   "reads": [
+    "CTFd/config.py:114"
+   ]
+  },
+  {
+   "key": "DATABASE_USER",
+   "declared_in": [
+    "CTFd/config.ini:47"
+   ],
+   "reads": [
+    "CTFd/config.py:115"
+   ]
+  },
+  {
+   "key": "DATABASE_PASSWORD",
+   "declared_in": [
+    "CTFd/config.ini:51"
+   ],
+   "reads": [
+    "CTFd/config.py:116"
+   ]
+  },
+  {
+   "key": "DATABASE_PORT",
+   "declared_in": [
+    "CTFd/config.ini:55"
+   ],
+   "reads": [
+    "CTFd/config.py:118"
+   ]
+  },
+  {
+   "key": "DATABASE_NAME",
+   "declared_in": [
+    "CTFd/config.ini:59"
+   ],
+   "reads": [
+    "CTFd/config.py:119"
+   ]
+  },
+  {
+   "key": "REDIS_PROTOCOL",
+   "declared_in": [
+    "CTFd/config.ini:81"
+   ],
+   "reads": [
+    "CTFd/config.py:128"
+   ]
+  },
+  {
+   "key": "REDIS_USER",
+   "declared_in": [
+    "CTFd/config.ini:85"
+   ],
+   "reads": [
+    "CTFd/config.py:129"
+   ]
+  },
+  {
+   "key": "REDIS_PASSWORD",
+   "declared_in": [
+    "CTFd/config.ini:89"
+   ],
+   "reads": [
+    "CTFd/config.py:130"
+   ]
+  },
+  {
+   "key": "REDIS_PORT",
+   "declared_in": [
+    "CTFd/config.ini:93"
+   ],
+   "reads": [
+    "CTFd/config.py:131"
+   ]
+  },
+  {
+   "key": "REDIS_DB",
+   "declared_in": [
+    "CTFd/config.ini:97"
+   ],
+   "reads": [
+    "CTFd/config.py:132"
+   ]
+  },
+  {
+   "key": "TRUSTED_HOSTS",
+   "declared_in": [
+    "CTFd/config.ini:109"
+   ],
+   "reads": [
+    "CTFd/config.py:169",
+    "CTFd/__init__.py:85"
+   ]
+  },
+  {
+   "key": "SESSION_COOKIE_HTTPONLY",
+   "declared_in": [
+    "CTFd/config.ini:113"
+   ],
+   "reads": [
+    "CTFd/config.py:157"
+   ]
+  },
+  {
+   "key": "SESSION_COOKIE_SAMESITE",
+   "declared_in": [
+    "CTFd/config.ini:118"
+   ],
+   "reads": [
+    "CTFd/config.py:159"
+   ]
+  },
+  {
+   "key": "PERMANENT_SESSION_LIFETIME",
+   "declared_in": [
+    "CTFd/config.ini:122"
+   ],
+   "reads": [
+    "CTFd/config.py:162"
+   ]
+  },
+  {
+   "key": "CROSS_ORIGIN_OPENER_POLICY",
+   "declared_in": [
+    "CTFd/config.ini:126"
+   ],
+   "reads": [
+    "CTFd/config.py:165",
+    "CTFd/utils/initialization/__init__.py:433"
+   ]
+  },
+  {
+   "key": "RATELIMIT_DISABLE",
+   "declared_in": [
+    "CTFd/config.ini:133"
+   ],
+   "reads": [
+    "CTFd/config.py:196",
+    "CTFd/utils/decorators/__init__.py:166"
+   ]
+  },
+  {
+   "key": "RATELIMIT_DEFAULT",
+   "declared_in": [
+    "CTFd/config.ini:141"
+   ],
+   "reads": [
+    "CTFd/config.py:198",
+    "CTFd/utils/decorators/__init__.py:199",
+    "CTFd/utils/decorators/__init__.py:206"
+   ]
+  },
+  {
+   "key": "RATELIMIT_CONFIRM",
+   "declared_in": [
+    "CTFd/config.ini:143"
+   ],
+   "reads": [
+    "CTFd/config.py:200",
+    "CTFd/auth.py:37"
+   ]
+  },
+  {
+   "key": "RATELIMIT_RESET_PASSWORD",
+   "declared_in": [
+    "CTFd/config.ini:145"
+   ],
+   "reads": [
+    "CTFd/config.py:202",
+    "CTFd/auth.py:119"
+   ]
+  },
+  {
+   "key": "RATELIMIT_REGISTER",
+   "declared_in": [
+    "CTFd/config.ini:147"
+   ],
+   "reads": [
+    "CTFd/config.py:204",
+    "CTFd/auth.py:236"
+   ]
+  },
+  {
+   "key": "RATELIMIT_LOGIN",
+   "declared_in": [
+    "CTFd/config.ini:149"
+   ],
+   "reads": [
+    "CTFd/config.py:206",
+    "CTFd/auth.py:441"
+   ]
+  },
+  {
+   "key": "RATELIMIT_OAUTH_REDIRECT",
+   "declared_in": [
+    "CTFd/config.ini:151"
+   ],
+   "reads": [
+    "CTFd/config.py:208",
+    "CTFd/auth.py:546"
+   ]
+  },
+  {
+   "key": "RATELIMIT_JOIN_TEAM",
+   "declared_in": [
+    "CTFd/config.ini:153"
+   ],
+   "reads": [
+    "CTFd/config.py:210",
+    "CTFd/teams.py:127"
+   ]
+  },
+  {
+   "key": "RATELIMIT_EXPORT",
+   "declared_in": [
+    "CTFd/config.ini:155"
+   ],
+   "reads": [
+    "CTFd/config.py:212",
+    "CTFd/api/v1/exports.py:17"
+   ]
+  },
+  {
+   "key": "RATELIMIT_EMAIL_USER",
+   "declared_in": [
+    "CTFd/config.ini:157"
+   ],
+   "reads": [
+    "CTFd/config.py:214",
+    "CTFd/api/v1/users.py:517"
+   ]
+  },
+  {
+   "key": "RATELIMIT_EVENTS",
+   "declared_in": [
+    "CTFd/config.ini:159"
+   ],
+   "reads": [
+    "CTFd/config.py:216",
+    "CTFd/events/__init__.py:12"
+   ]
+  },
+  {
+   "key": "MAILFROM_ADDR",
+   "declared_in": [
+    "CTFd/config.ini:165"
+   ],
+   "reads": [
+    "CTFd/config.py:219",
+    "CTFd/utils/email/providers/mailgun.py:13",
+    "CTFd/utils/email/providers/smtp.py:14"
+   ]
+  },
+  {
+   "key": "MAIL_PORT",
+   "declared_in": [
+    "CTFd/config.ini:173"
+   ],
+   "reads": [
+    "CTFd/config.py:224",
+    "CTFd/utils/config/__init__.py:70",
+    "CTFd/utils/config/__init__.py:85",
+    "CTFd/utils/email/providers/smtp.py:28"
+   ]
+  },
+  {
+   "key": "MAIL_USEAUTH",
+   "declared_in": [
+    "CTFd/config.ini:177"
+   ],
+   "reads": [
+    "CTFd/config.py:226",
+    "CTFd/utils/email/providers/smtp.py:33"
+   ]
+  },
+  {
+   "key": "MAIL_USERNAME",
+   "declared_in": [
+    "CTFd/config.ini:181"
+   ],
+   "reads": [
+    "CTFd/config.py:228",
+    "CTFd/utils/email/providers/smtp.py:29"
+   ]
+  },
+  {
+   "key": "MAIL_PASSWORD",
+   "declared_in": [
+    "CTFd/config.ini:185"
+   ],
+   "reads": [
+    "CTFd/config.py:230",
+    "CTFd/utils/email/providers/smtp.py:30"
+   ]
+  },
+  {
+   "key": "MAIL_TLS",
+   "declared_in": [
+    "CTFd/config.ini:189"
+   ],
+   "reads": [
+    "CTFd/config.py:232",
+    "CTFd/utils/email/providers/smtp.py:31"
+   ]
+  },
+  {
+   "key": "MAIL_SSL",
+   "declared_in": [
+    "CTFd/config.ini:193"
+   ],
+   "reads": [
+    "CTFd/config.py:234",
+    "CTFd/utils/email/providers/smtp.py:32"
+   ]
+  },
+  {
+   "key": "MAILSENDER_ADDR",
+   "declared_in": [
+    "CTFd/config.ini:201"
+   ],
+   "reads": [
+    "CTFd/config.py:236",
+    "CTFd/utils/email/providers/smtp.py:65"
+   ]
+  },
+  {
+   "key": "MAILGUN_BASE_URL",
+   "declared_in": [
+    "CTFd/config.ini:211"
+   ],
+   "reads": [
+    "CTFd/config.py:240",
+    "CTFd/utils/config/__init__.py:72",
+    "CTFd/utils/config/__init__.py:77",
+    "CTFd/utils/email/providers/mailgun.py:23"
+   ]
+  },
+  {
+   "key": "AWS_ACCESS_KEY_ID",
+   "declared_in": [
+    "CTFd/config.ini:232"
+   ],
+   "reads": [
+    "CTFd/config.py:256",
+    "CTFd/utils/uploads/uploaders.py:143"
+   ]
+  },
+  {
+   "key": "AWS_SECRET_ACCESS_KEY",
+   "declared_in": [
+    "CTFd/config.ini:236"
+   ],
+   "reads": [
+    "CTFd/config.py:258",
+    "CTFd/utils/uploads/uploaders.py:144"
+   ]
+  },
+  {
+   "key": "AWS_S3_ENDPOINT_URL",
+   "declared_in": [
+    "CTFd/config.ini:244"
+   ],
+   "reads": [
+    "CTFd/config.py:262",
+    "CTFd/utils/uploads/uploaders.py:145"
+   ]
+  },
+  {
+   "key": "AWS_S3_REGION",
+   "declared_in": [
+    "CTFd/config.ini:248"
+   ],
+   "reads": [
+    "CTFd/config.py:264",
+    "CTFd/utils/uploads/uploaders.py:146"
+   ]
+  },
+  {
+   "key": "AWS_S3_ADDRESSING_STYLE",
+   "declared_in": [
+    "CTFd/config.ini:254"
+   ],
+   "reads": [
+    "CTFd/config.py:270",
+    "CTFd/utils/uploads/uploaders.py:147"
+   ]
+  },
+  {
+   "key": "AWS_S3_CUSTOM_DOMAIN",
+   "declared_in": [
+    "CTFd/config.ini:259"
+   ],
+   "reads": [
+    "CTFd/config.py:266",
+    "CTFd/utils/uploads/uploaders.py:219"
+   ]
+  },
+  {
+   "key": "AWS_S3_CUSTOM_PREFIX",
+   "declared_in": [
+    "CTFd/config.ini:264"
+   ],
+   "reads": [
+    "CTFd/config.py:268",
+    "CTFd/utils/uploads/uploaders.py:137"
+   ]
+  },
+  {
+   "key": "THEME_FALLBACK",
+   "declared_in": [
+    "CTFd/config.ini:283"
+   ],
+   "reads": [
+    "CTFd/config.py:277",
+    "CTFd/__init__.py:212",
+    "CTFd/constants/assets.py:19",
+    "CTFd/utils/config/__init__.py:39"
+   ]
+  },
+  {
+   "key": "TEMPLATES_AUTO_RELOAD",
+   "declared_in": [
+    "CTFd/config.ini:287"
+   ],
+   "reads": [
+    "CTFd/config.py:275"
+   ]
+  },
+  {
+   "key": "SQLALCHEMY_TRACK_MODIFICATIONS",
+   "declared_in": [
+    "CTFd/config.ini:293"
+   ],
+   "reads": [
+    "CTFd/config.py:279"
+   ]
+  },
+  {
+   "key": "SWAGGER_UI",
+   "declared_in": [
+    "CTFd/config.ini:297"
+   ],
+   "reads": [
+    "CTFd/config.py:281"
+   ]
+  },
+  {
+   "key": "RUN_ID",
+   "declared_in": [
+    "CTFd/config.ini:311"
+   ],
+   "reads": [
+    "CTFd/config.py:289",
+    "CTFd/__init__.py:75"
+   ]
+  },
+  {
+   "key": "HTML_SANITIZATION",
+   "declared_in": [
+    "CTFd/config.ini:321"
+   ],
+   "reads": [
+    "CTFd/config.py:293",
+    "CTFd/admin/__init__.py:213",
+    "CTFd/utils/config/pages.py:40",
+    "CTFd/utils/config/pages.py:52"
+   ]
+  },
+  {
+   "key": "SQLALCHEMY_MAX_OVERFLOW",
+   "declared_in": [
+    "CTFd/config.ini:327"
+   ],
+   "reads": [
+    "CTFd/config.py:308"
+   ]
+  },
+  {
+   "key": "SQLALCHEMY_POOL_PRE_PING",
+   "declared_in": [
+    "CTFd/config.ini:333"
+   ],
+   "reads": [
+    "CTFd/config.py:309"
+   ]
+  },
+  {
+   "key": "EMAIL_CONFIRMATION_REQUIRE_INTERACTION",
+   "declared_in": [
+    "CTFd/config.ini:339"
+   ],
+   "reads": [
+    "CTFd/config.py:297",
+    "CTFd/auth.py:66"
+   ]
+  },
+  {
+   "key": "EXTRA_CONFIGS_FORCE_TYPES",
+   "declared_in": [
+    "CTFd/config.ini:346"
+   ],
+   "reads": [
+    "CTFd/config.py:299"
+   ]
+  },
+  {
+   "key": "PRESET_ADMIN_EMAIL",
+   "declared_in": [
+    "CTFd/config.ini:363"
+   ],
+   "reads": [
+    "CTFd/config.py:324",
+    "CTFd/auth.py:449",
+    "CTFd/utils/security/auth.py:43"
+   ]
+  },
+  {
+   "key": "PRESET_ADMIN_PASSWORD",
+   "declared_in": [
+    "CTFd/config.ini:367"
+   ],
+   "reads": [
+    "CTFd/config.py:325",
+    "CTFd/auth.py:450",
+    "CTFd/utils/security/auth.py:44"
+   ]
+  },
+  {
+   "key": "PRESET_CONFIGS",
+   "declared_in": [
+    "CTFd/config.ini:383"
+   ],
+   "reads": [
+    "CTFd/config.py:327",
+    "CTFd/utils/__init__.py:67",
+    "CTFd/utils/__init__.py:68",
+    "CTFd/utils/__init__.py:69"
+   ]
+  },
+  {
+   "key": "OAUTH_CLIENT_SECRET",
+   "declared_in": [
+    "CTFd/config.ini:392"
+   ],
+   "reads": [
+    "CTFd/config.py:314",
+    "CTFd/auth.py:563"
+   ]
+  },
+  {
+   "key": "GITHUB_URL",
+   "declared_in": [
+    "CTFd/config.ini:409"
+   ],
+   "reads": [
+    "CTFd/config.py:318",
+    "CTFd/utils/git/provider.py:114"
+   ]
+  },
+  {
+   "key": "GITLAB_URL",
+   "declared_in": [
+    "CTFd/config.ini:418"
+   ],
+   "reads": [
+    "CTFd/config.py:320",
+    "CTFd/utils/git/provider.py:114"
+   ]
+  },
+  {
+   "key": "OAUTH_TOKEN_ENDPOINT",
+   "kind": "read from the application configuration or the database, not a key of config.ini",
+   "declared_in": [
+    "CTFd/auth.py:557"
+   ],
+   "reads": [
+    "CTFd/auth.py:557"
+   ]
+  },
+  {
+   "key": "OAUTH_API_ENDPOINT",
+   "kind": "read from the application configuration or the database, not a key of config.ini",
+   "declared_in": [
+    "CTFd/auth.py:578"
+   ],
+   "reads": [
+    "CTFd/auth.py:578"
+   ]
+  },
+  {
+   "key": "GEOIP_DATABASE_PATH",
+   "kind": "read from the application configuration, not a key of config.ini",
+   "declared_in": [
+    "CTFd/utils/countries/geoip.py:6"
+   ],
+   "reads": [
+    "CTFd/utils/countries/geoip.py:6"
+   ]
+  },
+  {
+   "key": "MAX_CONTENT_LENGTH",
+   "kind": "read from the application configuration, not a key of config.ini",
+   "declared_in": [
+    "CTFd/utils/exports/__init__.py:146"
+   ],
+   "reads": [
+    "CTFd/utils/exports/__init__.py:146"
+   ]
+  },
+  {
+   "key": "WORKER_CLASS",
+   "declared_in": [
+    "docker-entrypoint.sh:5"
+   ],
+   "reads": [
+    "docker-entrypoint.sh:37"
+   ]
+  },
+  {
+   "key": "ACCESS_LOG",
+   "declared_in": [
+    "docker-entrypoint.sh:6",
+    "docker-compose.yml:13"
+   ],
+   "reads": [
+    "docker-entrypoint.sh:38"
+   ]
+  },
+  {
+   "key": "ERROR_LOG",
+   "declared_in": [
+    "docker-entrypoint.sh:7",
+    "docker-compose.yml:14"
+   ],
+   "reads": [
+    "docker-entrypoint.sh:39"
+   ]
+  },
+  {
+   "key": "WORKER_TEMP_DIR",
+   "declared_in": [
+    "docker-entrypoint.sh:8"
+   ],
+   "reads": [
+    "docker-entrypoint.sh:36"
+   ]
+  },
+  {
+   "key": "SKIP_DB_PING",
+   "declared_in": [
+    "docker-entrypoint.sh:10"
+   ],
+   "reads": [
+    "docker-entrypoint.sh:23"
+   ]
+  },
+  {
+   "key": "FLASK_ENV",
+   "kind": "read by Flask, not by the project",
+   "declared_in": [
+    ".flaskenv:1"
+   ],
+   "reads": []
+  },
+  {
+   "key": "FLASK_RUN_PORT",
+   "kind": "port of flask run, read by its command line and not by the project",
+   "declared_in": [
+    ".flaskenv:2"
+   ],
+   "reads": []
   }
  ],
  "gaps": [
@@ -7526,15 +9864,11 @@
    "class": "client_in_dependency"
   },
   {
-   "what": "callers not enumerated: 13 of the 36 url_for of the core templates and 62 of the 79 of the admin templates (links of table rows, pagination, assets and logos); the forms and links that open a page or start an action are joined",
+   "what": "the old theme CTFd/themes/core-deprecated (no package.json, so no unit) is not enumerated: 62 url_for in its templates and 27 lines of its scripts, outside the generated api.js, that call the API reach the same routes as the core theme; only its setup script opens /setup/integrations",
    "class": "not_enumerated"
   },
   {
-   "what": "the old theme CTFd/themes/core-deprecated (no package.json) is not enumerated: 62 url_for in its templates and 24 lines that call the API in its scripts reach the same routes as the core theme; only its setup script opens /setup/integrations",
-   "class": "not_enumerated"
-  },
-  {
-   "what": "actions: 65 of the controls are written; the rest is not enumerated (the templates hold 66 + 99 buttons and 18 + 48 forms, the Vue components 50 @click or @submit, the admin scripts 134 jQuery handlers, which also cover dialogs and bulk selections)",
+   "what": "actions: 133 controls are written, every one that sends a request which changes data among them; left out are the controls that only open a dialog, turn a page, filter, sort, select rows or copy a text (the templates hold 66 + 99 buttons and 18 + 48 forms, the Vue components 50 @click or @submit, the admin scripts 130 jQuery handlers)",
    "class": "not_enumerated"
   },
   {
@@ -7558,16 +9892,12 @@
    "class": "runtime_plugin"
   },
   {
-   "what": "routes joined to no caller of the project: GET /setup/integrations in the current theme, GET /healthcheck, GET /debug, GET /robots.txt and the API reads no page uses (for example GET /api/v1/configs, GET /api/v1/unlocks, GET /api/v1/modules); they serve access-token clients, probes and plugins",
+   "what": "routes joined to no caller of the project: the 42 operations of the API that no page uses (for example GET /api/v1/configs, GET /api/v1/unlocks, POST /api/v1/exports/raw, DELETE /api/v1/solutions/<solution_id>) serve access-token clients; /setup/integrations is opened by an outside service or by the old theme, /redirect by MajorLeagueCyber, /share/<type> and its assets by whoever follows a shared link, /healthcheck, /debug and /robots.txt by probes and robots, /setup by the redirect of every page before the setup (CTFd/utils/initialization/__init__.py:250), /admin/plugins/<plugin> by the menu of a plugin that adds itself (CTFd/themes/admin/templates/base.html:104); POST /admin/export and POST /admin/config are allowed methods that no form uses",
    "class": "external_caller"
   },
   {
    "what": "which database, cache, mail provider and upload store a deployment uses: each is chosen by a key read at start",
    "class": "address_from_environment"
-  },
-  {
-   "what": "the values of CTFd/config.ini and .flaskenv were not read: config lists the 22 of the 80 keys of the ini file that choose a service or a behaviour, commands.json has them all",
-   "class": "not_enumerated"
   },
   {
    "what": "the version is written twice and differs: 3.8.6 in pyproject.toml:3, 3.8.9 in CTFd/__init__.py:36, which the program uses",
@@ -7578,8 +9908,12 @@
    "class": "stale_path"
   },
   {
-   "what": "the store lists name the functions that write or read a table directly; reads through relationships of the models and through marshmallow schemas are not enumerated",
+   "what": "the store lists name the functions of CTFd/ that use a model class in a query, and the lines of populate.py that write; reads through the relationships of the models and through marshmallow schemas, and rows removed by ON DELETE CASCADE, are not enumerated; the callers of the functions that empty the cache are not listed either",
    "class": "not_enumerated"
+  },
+  {
+   "what": "the admin theme imports three packages its package.json does not declare: dayjs (CTFd/themes/admin/assets/js/styles.js:7), howler (CTFd/themes/admin/assets/js/compat/events.js:1) and whatwg-fetch; they are installed only because @ctfdio/ctfd-js 0.0.13 depends on them (CTFd/themes/admin/yarn.lock:24)",
+   "class": "undeclared_dependency"
   }
  ]
 }
