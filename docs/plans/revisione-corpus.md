@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63376 voci aggiunte, 16559 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63376 voci aggiunte, 16560 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:12 |
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 12:12 |
 | [git-tui](../../examples/git-tui/) | 1 | 7 | 0 | 6 → 6 | 12 → 12 | 2 → 2 | 8 → 8 | 23/12 12:12 |
+| [fastify-demo](../../examples/fastify-demo/) | 78 | 55 | 16 | 18 → 32 | 20 → 20 | 0 → 0 | 22 → 23 | 23/12 12:12 |
 | [express](../../examples/express/) | 141 | 53 | 35 | 18 → 43 | 39 → 42 | 1 → 1 | 18 → 25 | 23/12 12:12 |
 | [eshop-support](../../examples/eshop-support/) | 133 | 92 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 12:12 |
 | [elk](../../examples/elk/) | 120 | 47 | 13 | 44 → 104 | 37 → 49 | 1 → 6 | 51 → 58 | 23/12 12:12 |
@@ -189,7 +190,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [jellyfin-ios](../../examples/jellyfin-ios/) | 73 | 21 | 14 | 38 → 41 | 22 → 27 | 1 → 2 | 45 → 46 | 23/12 11:55 |
 | [gum](../../examples/gum/) | 317 | 27 | 11 | 4 → 28 | 10 → 57 | 1 → 2 | 5 → 14 | 23/12 11:55 |
 | [fd](../../examples/fd/) | 158 | 29 | 2 | 3 → 20 | 12 → 34 | 1 → 5 | 4 → 15 | 23/12 11:55 |
-| [fastify-demo](../../examples/fastify-demo/) | 78 | 54 | 16 | 18 → 32 | 20 → 20 | 0 → 0 | 22 → 23 | 23/12 11:55 |
 | [tududi](../../examples/tududi/) | 1163 | 294 | 18 | 40 → 78 | 53 → 77 | 2 → 10 | 29 → 29 | 23/12 11:54 |
 | [symfony-demo](../../examples/symfony-demo/) | 64 | 61 | 17 | 30 → 32 | 20 → 20 | 0 → 0 | 57 → 49 | 23/12 11:54 |
 | [superfile](../../examples/superfile/) | 426 | 35 | 3 | 2 → 63 | 18 → 65 | 0 → 2 | 3 → 20 | 23/12 11:54 |

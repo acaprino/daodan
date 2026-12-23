@@ -1653,7 +1653,6 @@
         "user": "basic@example.com"
       },
       "needed_for": [
-        "tests of fastify-demo",
         "User sign-in",
         "API request authentication and role authorization",
         "Password update",
@@ -1667,7 +1666,8 @@
         "Task image deletion",
         "Task CSV export"
       ],
-      "what": "JSON email/password login as the seeded basic user, issuing a signed session cookie."
+      "what": "JSON email/password login as the seeded basic user, issuing a signed session cookie.",
+      "note": "Command context · tests of fastify-demo."
     },
     {
       "interface": null,
@@ -1683,10 +1683,10 @@
         "user": "moderator@example.com"
       },
       "needed_for": [
-        "tests of fastify-demo",
         "Task assignment by a moderator"
       ],
-      "what": "JSON email/password login as the seeded moderator user (roles: basic, moderator) required for task assignment."
+      "what": "JSON email/password login as the seeded moderator user (roles: basic, moderator) required for task assignment.",
+      "note": "Command context · tests of fastify-demo."
     },
     {
       "interface": null,
@@ -1702,11 +1702,11 @@
         "user": "admin@example.com"
       },
       "needed_for": [
-        "tests of fastify-demo",
         "Task deletion by an administrator",
         "Task assignment by a moderator"
       ],
-      "what": "JSON email/password login as the seeded admin user (roles: basic, moderator, admin) required for task deletion."
+      "what": "JSON email/password login as the seeded admin user (roles: basic, moderator, admin) required for task deletion.",
+      "note": "Command context · tests of fastify-demo."
     },
     {
       "interface": null,
@@ -1721,9 +1721,10 @@
         "at": "test/routes/api/users/users.test.ts:7"
       },
       "needed_for": [
-        "tests of fastify-demo"
+        "User sign-in"
       ],
-      "what": "Ephemeral user accounts inserted directly into MySQL by test/routes/api/users/users.test.ts for password-update tests."
+      "what": "Ephemeral user accounts inserted directly into MySQL by test/routes/api/users/users.test.ts for password-update tests.",
+      "note": "Command context · tests of fastify-demo."
     },
     {
       "interface": null,
@@ -1739,7 +1740,6 @@
         "user": "basic@example.com"
       },
       "needed_for": [
-        "tests of fastify-demo",
         "API request authentication and role authorization",
         "Signed-in greeting",
         "Password update",
@@ -1754,7 +1754,8 @@
         "Task assignment by a moderator",
         "Task deletion by an administrator"
       ],
-      "what": "Signed HTTP-only session cookie (named by COOKIE_NAME) obtained from POST /api/auth/login and verified by src/routes/api/autohooks.ts on every /api/* route."
+      "what": "Signed HTTP-only session cookie (named by COOKIE_NAME) obtained from POST /api/auth/login and verified by src/routes/api/autohooks.ts on every /api/* route.",
+      "note": "Command context · tests of fastify-demo."
     }
   ],
   "gaps": [
