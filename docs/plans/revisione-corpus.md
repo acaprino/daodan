@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 190 · aggiornato il 23/12/2026 alle 12:07, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 191 · aggiornato il 23/12/2026 alle 12:07, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63248 voci aggiunte, 16358 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63248 voci aggiunte, 16359 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -25,6 +25,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [koel](../../examples/koel/) | 476 | 75 | 7 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:07 |
 | [heroui](../../examples/heroui/) | 125 | 79 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 12:07 |
 | [halloy](../../examples/halloy/) | 26 | 2 | 0 | 23 → 23 | 38 → 38 | 6 → 6 | 16 → 16 | 23/12 12:07 |
+| [flower](../../examples/flower/) | 60 | 11 | 0 | 27 → 27 | 17 → 40 | 2 → 2 | 12 → 13 | 23/12 12:07 |
 | [electron-fiddle](../../examples/electron-fiddle/) | 299 | 6 | 5 | 4 → 9 | 17 → 41 | 2 → 4 | 7 → 5 | 23/12 12:07 |
 | [documenso](../../examples/documenso/) | 648 | 138 | 20 | 95 → 126 | 107 → 135 | 11 → 23 | 63 → 69 | 23/12 12:07 |
 | [youtube-downloader](../../examples/youtube-downloader/) | 14 | 0 | 1 | 16 → 16 | 10 → 11 | 2 → 2 | 16 → 16 | 23/12 12:06 |
@@ -74,7 +75,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [kotlinconf](../../examples/kotlinconf/) | 17 | 2 | 0 | 34 → 36 | 24 → 24 | 1 → 1 | 66 → 66 | 23/12 12:03 |
 | [gitui](../../examples/gitui/) | 94 | 1 | 2 | 3 → 5 | 26 → 54 | 1 → 11 | 5 → 6 | 23/12 12:03 |
 | [full-stack-fastapi](../../examples/full-stack-fastapi/) | 27 | 10 | 1 | 45 → 45 | 53 → 53 | 2 → 2 | 51 → 51 | 23/12 12:03 |
-| [flower](../../examples/flower/) | 60 | 10 | 0 | 27 → 27 | 17 → 40 | 2 → 2 | 12 → 13 | 23/12 12:03 |
 | [convertx](../../examples/convertx/) | 37 | 6 | 0 | 21 → 21 | 30 → 32 | 1 → 3 | 25 → 26 | 23/12 12:03 |
 | [clap](../../examples/clap/) | 80 | 5 | 2 | 16 → 16 | 42 → 43 | 1 → 2 | 27 → 27 | 23/12 12:03 |
 | [whisper-webui](../../examples/whisper-webui/) | 126 | 41 | 13 | 20 → 25 | 28 → 41 | 2 → 4 | 28 → 34 | 23/12 12:02 |

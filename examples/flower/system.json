@@ -496,7 +496,7 @@
    "members": [
     "flower/inspector.py"
    ],
-   "what": "Asynchronous Celery remote-control inspector polling stats, active_queues, registered, conf, and per-worker task lists into an in-memory cache.",
+   "what": "Asynchronous Celery remote-control inspector polling stats, active_queues, registered, conf, and per-worker task lists into an in-memory cache. Worker inspection uses a timeout converted from milliseconds to seconds before constructing the inspector (flower/app.py:58).",
    "proof": [
     {
      "at": "flower/inspector.py:12",
