@@ -136,7 +136,8 @@
         "assets/playground/index.html:12"
       ],
       "used_by": [
-        "cmd/run/run.go::runPlaygroundServer"
+        "cmd/run/run.go::runPlaygroundServer",
+        "assets/playground/index.html:12"
       ]
     },
     {
@@ -215,7 +216,8 @@
       ],
       "used_by": [
         ".goreleaser.yaml",
-        ".goreleaser-nightly.yaml"
+        ".goreleaser-nightly.yaml",
+        ".github/workflows/release.yaml:42"
       ]
     },
     {
@@ -226,7 +228,8 @@
         ".github/workflows/release.yaml:50"
       ],
       "used_by": [
-        ".goreleaser.yaml"
+        ".goreleaser.yaml",
+        ".github/workflows/release.yaml:48"
       ]
     },
     {
@@ -1238,6 +1241,1732 @@
       ],
       "reads": [
         "cmd/root.go:20"
+      ]
+    },
+    {
+      "key": "OPENFGA_ACCESS_CONTROL_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:18"
+      ],
+      "reads": [
+        "cmd/run/flags.go:18"
+      ]
+    },
+    {
+      "key": "OPENFGA_ACCESS_CONTROL_STORE_ID",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:21"
+      ],
+      "reads": [
+        "cmd/run/flags.go:21"
+      ]
+    },
+    {
+      "key": "OPENFGA_ACCESS_CONTROL_MODEL_ID",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:24"
+      ],
+      "reads": [
+        "cmd/run/flags.go:24"
+      ]
+    },
+    {
+      "key": "OPENFGA_GRPC_TLS_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:32"
+      ],
+      "reads": [
+        "cmd/run/flags.go:32"
+      ]
+    },
+    {
+      "key": "OPENFGA_GRPC_TLS_CERT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:35"
+      ],
+      "reads": [
+        "cmd/run/flags.go:35"
+      ]
+    },
+    {
+      "key": "OPENFGA_GRPC_TLS_KEY",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:38"
+      ],
+      "reads": [
+        "cmd/run/flags.go:38"
+      ]
+    },
+    {
+      "key": "OPENFGA_GRPC_MAX_RECV_MSG_BYTES",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:43"
+      ],
+      "reads": [
+        "cmd/run/flags.go:43"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_TLS_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:52"
+      ],
+      "reads": [
+        "cmd/run/flags.go:52"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_TLS_CERT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:55"
+      ],
+      "reads": [
+        "cmd/run/flags.go:55"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_TLS_KEY",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:58"
+      ],
+      "reads": [
+        "cmd/run/flags.go:58"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_UPSTREAM_TIMEOUT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:63"
+      ],
+      "reads": [
+        "cmd/run/flags.go:63"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_UPSTREAMTIMEOUT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:63"
+      ],
+      "reads": [
+        "cmd/run/flags.go:63"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_CORS_ALLOWED_ORIGINS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:66"
+      ],
+      "reads": [
+        "cmd/run/flags.go:66"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_CORSALLOWEDORIGINS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:66"
+      ],
+      "reads": [
+        "cmd/run/flags.go:66"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_CORS_ALLOWED_HEADERS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:69"
+      ],
+      "reads": [
+        "cmd/run/flags.go:69"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_CORSALLOWEDHEADERS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:69"
+      ],
+      "reads": [
+        "cmd/run/flags.go:69"
+      ]
+    },
+    {
+      "key": "OPENFGA_AUTHN_OIDC_AUDIENCE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:81"
+      ],
+      "reads": [
+        "cmd/run/flags.go:81"
+      ]
+    },
+    {
+      "key": "OPENFGA_AUTHN_OIDC_ISSUER_ALIASES",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:87"
+      ],
+      "reads": [
+        "cmd/run/flags.go:87"
+      ]
+    },
+    {
+      "key": "OPENFGA_AUTHN_OIDC_SUBJECTS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:90"
+      ],
+      "reads": [
+        "cmd/run/flags.go:90"
+      ]
+    },
+    {
+      "key": "OPENFGA_AUTHN_OIDC_CLIENT_ID_CLAIMS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:93"
+      ],
+      "reads": [
+        "cmd/run/flags.go:93"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_SECONDARY_URI",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:102"
+      ],
+      "reads": [
+        "cmd/run/flags.go:102"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_SECONDARY_USERNAME",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:105"
+      ],
+      "reads": [
+        "cmd/run/flags.go:105"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_SECONDARY_PASSWORD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:108"
+      ],
+      "reads": [
+        "cmd/run/flags.go:108"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_USERNAME",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:111"
+      ],
+      "reads": [
+        "cmd/run/flags.go:111",
+        "cmd/migrate/flags.go:21"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_MAX_CACHE_SIZE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:117"
+      ],
+      "reads": [
+        "cmd/run/flags.go:117"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_MAXCACHESIZE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:117"
+      ],
+      "reads": [
+        "cmd/run/flags.go:117"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_MAX_TYPESYSTEM_CACHE_SIZE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:120"
+      ],
+      "reads": [
+        "cmd/run/flags.go:120"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_MAXTYPESYSTEMCACHESIZE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:120"
+      ],
+      "reads": [
+        "cmd/run/flags.go:120"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_MIN_OPEN_CONNS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:123"
+      ],
+      "reads": [
+        "cmd/run/flags.go:123"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_MAX_OPEN_CONNS",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yaml:42"
+      ],
+      "reads": [
+        "cmd/run/flags.go:126"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_MAXOPENCONNS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:126"
+      ],
+      "reads": [
+        "cmd/run/flags.go:126"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_MIN_IDLE_CONNS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:129"
+      ],
+      "reads": [
+        "cmd/run/flags.go:129"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_MAX_IDLE_CONNS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:132"
+      ],
+      "reads": [
+        "cmd/run/flags.go:132"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_MAXIDLECONNS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:132"
+      ],
+      "reads": [
+        "cmd/run/flags.go:132"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_CONN_MAX_IDLE_TIME",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:135"
+      ],
+      "reads": [
+        "cmd/run/flags.go:135"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_CONNMAXIDLETIME",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:135"
+      ],
+      "reads": [
+        "cmd/run/flags.go:135"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_CONN_MAX_LIFETIME",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:138"
+      ],
+      "reads": [
+        "cmd/run/flags.go:138"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_CONNMAXLIFETIME",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:138"
+      ],
+      "reads": [
+        "cmd/run/flags.go:138"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_METRICS_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.override.yaml:17"
+      ],
+      "reads": [
+        "cmd/run/flags.go:141"
+      ]
+    },
+    {
+      "key": "OPENFGA_PLAYGROUND_PORT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:147"
+      ],
+      "reads": [
+        "cmd/run/flags.go:147"
+      ]
+    },
+    {
+      "key": "OPENFGA_PLAYGROUND_ADDR",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:150"
+      ],
+      "reads": [
+        "cmd/run/flags.go:150"
+      ]
+    },
+    {
+      "key": "OPENFGA_PROFILER_ADDRESS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:156"
+      ],
+      "reads": [
+        "cmd/run/flags.go:156"
+      ]
+    },
+    {
+      "key": "OPENFGA_LOG_FORMAT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:159"
+      ],
+      "reads": [
+        "cmd/run/flags.go:159",
+        "cmd/migrate/flags.go:35"
+      ]
+    },
+    {
+      "key": "OPENFGA_LOG_LEVEL",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:162"
+      ],
+      "reads": [
+        "cmd/run/flags.go:162",
+        "cmd/migrate/flags.go:38"
+      ]
+    },
+    {
+      "key": "OPENFGA_LOG_TIMESTAMP_FORMAT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:165"
+      ],
+      "reads": [
+        "cmd/run/flags.go:165",
+        "cmd/migrate/flags.go:41"
+      ]
+    },
+    {
+      "key": "OPENFGA_TIMEOUT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/migrate/flags.go:29"
+      ],
+      "reads": [
+        "cmd/migrate/flags.go:29"
+      ]
+    },
+    {
+      "key": "OPENFGA_VERBOSE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/migrate/flags.go:32"
+      ],
+      "reads": [
+        "cmd/migrate/flags.go:32"
+      ]
+    },
+    {
+      "key": "OPENFGA_TRACE_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.override.yaml:13"
+      ],
+      "reads": [
+        "cmd/run/flags.go:168"
+      ]
+    },
+    {
+      "key": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:171"
+      ],
+      "reads": [
+        "cmd/run/flags.go:171"
+      ]
+    },
+    {
+      "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:171"
+      ],
+      "reads": [
+        "cmd/run/flags.go:171"
+      ]
+    },
+    {
+      "key": "OPENFGA_TRACE_OTLP_TLS_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:174"
+      ],
+      "reads": [
+        "cmd/run/flags.go:174"
+      ]
+    },
+    {
+      "key": "OPENFGA_TRACE_SAMPLE_RATIO",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.override.yaml:14"
+      ],
+      "reads": [
+        "cmd/run/flags.go:177"
+      ]
+    },
+    {
+      "key": "OTEL_TRACES_SAMPLER_ARG",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:177"
+      ],
+      "reads": [
+        "cmd/run/flags.go:177"
+      ]
+    },
+    {
+      "key": "OPENFGA_TRACE_SAMPLER",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:180"
+      ],
+      "reads": [
+        "cmd/run/flags.go:180"
+      ]
+    },
+    {
+      "key": "OTEL_TRACES_SAMPLER",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:180"
+      ],
+      "reads": [
+        "cmd/run/flags.go:180"
+      ]
+    },
+    {
+      "key": "OPENFGA_TRACE_SERVICE_NAME",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:183"
+      ],
+      "reads": [
+        "cmd/run/flags.go:183"
+      ]
+    },
+    {
+      "key": "OTEL_SERVICE_NAME",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:183"
+      ],
+      "reads": [
+        "cmd/run/flags.go:183"
+      ]
+    },
+    {
+      "key": "OTEL_RESOURCE_ATTRIBUTES",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:186"
+      ],
+      "reads": [
+        "cmd/run/flags.go:186"
+      ]
+    },
+    {
+      "key": "OPENFGA_METRICS_ADDR",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:192"
+      ],
+      "reads": [
+        "cmd/run/flags.go:192"
+      ]
+    },
+    {
+      "key": "OPENFGA_METRICS_ENABLE_RPC_HISTOGRAMS",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.override.yaml:16"
+      ],
+      "reads": [
+        "cmd/run/flags.go:195"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAX_CHECKS_PER_BATCH_CHECK",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:198"
+      ],
+      "reads": [
+        "cmd/run/flags.go:198"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAX_CONCURRENT_CHECKS_PER_BATCH_CHECK",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:201"
+      ],
+      "reads": [
+        "cmd/run/flags.go:201"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAX_TUPLES_PER_WRITE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:204"
+      ],
+      "reads": [
+        "cmd/run/flags.go:204"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAXTUPLESPERWRITE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:204"
+      ],
+      "reads": [
+        "cmd/run/flags.go:204"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAX_TYPES_PER_AUTHORIZATION_MODEL",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:207"
+      ],
+      "reads": [
+        "cmd/run/flags.go:207"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAXTYPESPERAUTHORIZATIONMODEL",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:207"
+      ],
+      "reads": [
+        "cmd/run/flags.go:207"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAX_AUTHORIZATION_MODEL_SIZE_IN_BYTES",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:210"
+      ],
+      "reads": [
+        "cmd/run/flags.go:210"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAXAUTHORIZATIONMODELSIZEINBYTES",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:210"
+      ],
+      "reads": [
+        "cmd/run/flags.go:210"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAX_CONCURRENT_READS_FOR_LIST_OBJECTS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:213"
+      ],
+      "reads": [
+        "cmd/run/flags.go:213"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAXCONCURRENTREADSFORLISTOBJECTS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:213"
+      ],
+      "reads": [
+        "cmd/run/flags.go:213"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAX_CONCURRENT_READS_FOR_LIST_USERS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:216"
+      ],
+      "reads": [
+        "cmd/run/flags.go:216"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAXCONCURRENTREADSFORLISTUSERS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:216"
+      ],
+      "reads": [
+        "cmd/run/flags.go:216"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAX_CONCURRENT_READS_FOR_CHECK",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:219"
+      ],
+      "reads": [
+        "cmd/run/flags.go:219"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAXCONCURRENTREADSFORCHECK",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:219"
+      ],
+      "reads": [
+        "cmd/run/flags.go:219"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAX_CONDITION_EVALUATION_COST",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:222"
+      ],
+      "reads": [
+        "cmd/run/flags.go:222"
+      ]
+    },
+    {
+      "key": "OPENFGA_MAXCONDITIONEVALUATIONCOST",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:222"
+      ],
+      "reads": [
+        "cmd/run/flags.go:222"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHANGELOG_HORIZON_OFFSET",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:225"
+      ],
+      "reads": [
+        "cmd/run/flags.go:225"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHANGELOGHORIZONOFFSET",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:225"
+      ],
+      "reads": [
+        "cmd/run/flags.go:225"
+      ]
+    },
+    {
+      "key": "OPENFGA_RESOLVE_NODE_LIMIT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:228"
+      ],
+      "reads": [
+        "cmd/run/flags.go:228"
+      ]
+    },
+    {
+      "key": "OPENFGA_RESOLVENODELIMIT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:228"
+      ],
+      "reads": [
+        "cmd/run/flags.go:228"
+      ]
+    },
+    {
+      "key": "OPENFGA_RESOLVE_NODE_BREADTH_LIMIT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:231"
+      ],
+      "reads": [
+        "cmd/run/flags.go:231"
+      ]
+    },
+    {
+      "key": "OPENFGA_RESOLVENODEBREADTHLIMIT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:231"
+      ],
+      "reads": [
+        "cmd/run/flags.go:231"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_DEADLINE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:234"
+      ],
+      "reads": [
+        "cmd/run/flags.go:234"
+      ]
+    },
+    {
+      "key": "OPENFGA_LISTOBJECTSDEADLINE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:234"
+      ],
+      "reads": [
+        "cmd/run/flags.go:234"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_MAX_RESULTS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:237"
+      ],
+      "reads": [
+        "cmd/run/flags.go:237"
+      ]
+    },
+    {
+      "key": "OPENFGA_LISTOBJECTSMAXRESULTS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:237"
+      ],
+      "reads": [
+        "cmd/run/flags.go:237"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_PIPELINE_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:240"
+      ],
+      "reads": [
+        "cmd/run/flags.go:240"
+      ]
+    },
+    {
+      "key": "OPENFGA_LISTOBJECTSPIPELINEENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:240"
+      ],
+      "reads": [
+        "cmd/run/flags.go:240"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_USERS_DEADLINE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:243"
+      ],
+      "reads": [
+        "cmd/run/flags.go:243"
+      ]
+    },
+    {
+      "key": "OPENFGA_LISTUSERSDEADLINE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:243"
+      ],
+      "reads": [
+        "cmd/run/flags.go:243"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_USERS_MAX_RESULTS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:246"
+      ],
+      "reads": [
+        "cmd/run/flags.go:246"
+      ]
+    },
+    {
+      "key": "OPENFGA_LISTUSERSMAXRESULTS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:246"
+      ],
+      "reads": [
+        "cmd/run/flags.go:246"
+      ]
+    },
+    {
+      "key": "OPENFGA_READ_CHANGES_MAX_PAGE_SIZE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:249"
+      ],
+      "reads": [
+        "cmd/run/flags.go:249"
+      ]
+    },
+    {
+      "key": "OPENFGA_READCHANGESMAXPAGESIZE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:249"
+      ],
+      "reads": [
+        "cmd/run/flags.go:249"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_CACHE_LIMIT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:252"
+      ],
+      "reads": [
+        "cmd/run/flags.go:252"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_QUERY_CACHE_LIMIT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:256"
+      ],
+      "reads": [
+        "cmd/run/flags.go:256"
+      ]
+    },
+    {
+      "key": "OPENFGA_CACHE_CONTROLLER_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:259"
+      ],
+      "reads": [
+        "cmd/run/flags.go:259"
+      ]
+    },
+    {
+      "key": "OPENFGA_CACHE_CONTROLLER_TTL",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:262"
+      ],
+      "reads": [
+        "cmd/run/flags.go:262"
+      ]
+    },
+    {
+      "key": "OPENFGA_CACHE_TTL_JITTER_PERCENTAGE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:265"
+      ],
+      "reads": [
+        "cmd/run/flags.go:265"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_ITERATOR_CACHE_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:268"
+      ],
+      "reads": [
+        "cmd/run/flags.go:268"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_ITERATOR_CACHE_MAX_RESULTS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:271"
+      ],
+      "reads": [
+        "cmd/run/flags.go:271"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_ITERATOR_CACHE_TTL",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:274"
+      ],
+      "reads": [
+        "cmd/run/flags.go:274"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_QUERY_CACHE_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:277"
+      ],
+      "reads": [
+        "cmd/run/flags.go:277"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_QUERY_CACHE_TTL",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:280"
+      ],
+      "reads": [
+        "cmd/run/flags.go:280"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_ITERATOR_CACHE_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:283"
+      ],
+      "reads": [
+        "cmd/run/flags.go:283"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_ITERATOR_CACHE_MAX_RESULTS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:286"
+      ],
+      "reads": [
+        "cmd/run/flags.go:286"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_ITERATOR_CACHE_TTL",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:289"
+      ],
+      "reads": [
+        "cmd/run/flags.go:289"
+      ]
+    },
+    {
+      "key": "OPENFGA_SHARED_ITERATOR_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:292"
+      ],
+      "reads": [
+        "cmd/run/flags.go:292"
+      ]
+    },
+    {
+      "key": "OPENFGA_SHARED_ITERATOR_LIMIT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:295"
+      ],
+      "reads": [
+        "cmd/run/flags.go:295"
+      ]
+    },
+    {
+      "key": "OPENFGA_REQUEST_DURATION_DATASTORE_QUERY_COUNT_BUCKETS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:298"
+      ],
+      "reads": [
+        "cmd/run/flags.go:298"
+      ]
+    },
+    {
+      "key": "OPENFGA_REQUEST_DURATION_DISPATCH_COUNT_BUCKETS",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:301"
+      ],
+      "reads": [
+        "cmd/run/flags.go:301"
+      ]
+    },
+    {
+      "key": "OPENFGA_CONTEXT_PROPAGATION_TO_DATASTORE",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:304"
+      ],
+      "reads": [
+        "cmd/run/flags.go:304"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_DISPATCH_THROTTLING_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:307"
+      ],
+      "reads": [
+        "cmd/run/flags.go:307"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_DISPATCH_THROTTLING_FREQUENCY",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:310"
+      ],
+      "reads": [
+        "cmd/run/flags.go:310"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_DISPATCH_THROTTLING_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:313"
+      ],
+      "reads": [
+        "cmd/run/flags.go:313"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_DISPATCH_THROTTLING_MAX_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:316"
+      ],
+      "reads": [
+        "cmd/run/flags.go:316"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_DISPATCH_THROTTLING_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:319"
+      ],
+      "reads": [
+        "cmd/run/flags.go:319"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_DISPATCH_THROTTLING_FREQUENCY",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:322"
+      ],
+      "reads": [
+        "cmd/run/flags.go:322"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_DISPATCH_THROTTLING_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:325"
+      ],
+      "reads": [
+        "cmd/run/flags.go:325"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_DISPATCH_THROTTLING_MAX_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:328"
+      ],
+      "reads": [
+        "cmd/run/flags.go:328"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_USERS_DISPATCH_THROTTLING_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:331"
+      ],
+      "reads": [
+        "cmd/run/flags.go:331"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_USERS_DISPATCH_THROTTLING_FREQUENCY",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:334"
+      ],
+      "reads": [
+        "cmd/run/flags.go:334"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_USERS_DISPATCH_THROTTLING_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:337"
+      ],
+      "reads": [
+        "cmd/run/flags.go:337"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_USERS_DISPATCH_THROTTLING_MAX_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:340"
+      ],
+      "reads": [
+        "cmd/run/flags.go:340"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_DATASTORE_THROTTLE_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:343"
+      ],
+      "reads": [
+        "cmd/run/flags.go:343"
+      ]
+    },
+    {
+      "key": "OPENFGA_CHECK_DATASTORE_THROTTLE_DURATION",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:346"
+      ],
+      "reads": [
+        "cmd/run/flags.go:346"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_DATASTORE_THROTTLE_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:349"
+      ],
+      "reads": [
+        "cmd/run/flags.go:349"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_OBJECTS_DATASTORE_THROTTLE_DURATION",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:352"
+      ],
+      "reads": [
+        "cmd/run/flags.go:352"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_USERS_DATASTORE_THROTTLE_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:355"
+      ],
+      "reads": [
+        "cmd/run/flags.go:355"
+      ]
+    },
+    {
+      "key": "OPENFGA_LIST_USERS_DATASTORE_THROTTLE_DURATION",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:358"
+      ],
+      "reads": [
+        "cmd/run/flags.go:358"
+      ]
+    },
+    {
+      "key": "OPENFGA_REQUEST_TIMEOUT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:361"
+      ],
+      "reads": [
+        "cmd/run/flags.go:361"
+      ]
+    },
+    {
+      "key": "OPENFGA_SHUTDOWN_TIMEOUT",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:364"
+      ],
+      "reads": [
+        "cmd/run/flags.go:364"
+      ]
+    },
+    {
+      "key": "OPENFGA_PLANNER_EVICTION_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:368"
+      ],
+      "reads": [
+        "cmd/run/flags.go:368"
+      ]
+    },
+    {
+      "key": "OPENFGA_PLANNER_CLEANUP_INTERVAL",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/flags.go:370"
+      ],
+      "reads": [
+        "cmd/run/flags.go:370"
+      ]
+    },
+    {
+      "key": "MYSQL_ROOT_PASSWORD",
+      "kind": "environment",
+      "declared_in": [
+        "Makefile:168"
+      ],
+      "reads": [
+        "Makefile:168"
+      ]
+    },
+    {
+      "key": "MYSQL_DATABASE",
+      "kind": "environment",
+      "declared_in": [
+        "Makefile:168"
+      ],
+      "reads": [
+        "Makefile:168"
+      ]
+    },
+    {
+      "key": "POSTGRES_USER",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yaml:11",
+        "Makefile:176"
+      ],
+      "reads": [
+        "docker-compose.yaml:11",
+        "Makefile:176"
+      ]
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yaml:12",
+        "Makefile:176"
+      ],
+      "reads": [
+        "docker-compose.yaml:12",
+        "Makefile:176"
+      ]
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pull_request.yaml:67"
+      ],
+      "reads": [
+        ".github/workflows/pull_request.yaml:67",
+        ".github/workflows/main.yaml:45"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:44"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:44",
+        ".github/workflows/release-nightly.yaml:31"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:45"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:45",
+        ".github/workflows/release-nightly.yaml:32"
+      ]
+    },
+    {
+      "key": "GORELEASER_GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:68"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:68",
+        ".github/workflows/create-release-tag.yaml:63"
+      ]
+    },
+    {
+      "key": "SNYK_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:118"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:118"
+      ]
+    },
+    {
+      "key": "RELEASER_APP_CLIENT_ID",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/create-helm-release-pr.yaml:67"
+      ],
+      "reads": [
+        ".github/workflows/create-helm-release-pr.yaml:67"
+      ]
+    },
+    {
+      "key": "RELEASER_APP_PRIVATE_KEY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/create-helm-release-pr.yaml:68"
+      ],
+      "reads": [
+        ".github/workflows/create-helm-release-pr.yaml:68"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:173"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:173",
+        ".github/workflows/release.yaml:212",
+        ".github/workflows/create-helm-release-pr.yaml:81"
+      ]
+    },
+    {
+      "key": "ARTIFACTS",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:81",
+        ".github/workflows/release.yaml:95"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:84",
+        ".github/workflows/release.yaml:95"
+      ]
+    },
+    {
+      "key": "PROVENANCE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:174",
+        ".github/workflows/release.yaml:213",
+        ".github/workflows/release.yaml:221"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:177",
+        ".github/workflows/release.yaml:217"
+      ]
+    },
+    {
+      "key": "IMAGE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:247"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:254"
+      ]
+    },
+    {
+      "key": "DIGEST",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:248"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:254"
+      ]
+    },
+    {
+      "key": "TAG",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/create-helm-release-pr.yaml:82"
+      ],
+      "reads": [
+        ".github/workflows/create-helm-release-pr.yaml:87"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release-nightly.yaml:42",
+        ".github/workflows/release.yaml:68",
+        ".github/workflows/release.yaml:173"
+      ],
+      "reads": [
+        ".github/workflows/release-nightly.yaml:42",
+        ".github/workflows/release.yaml:52",
+        ".github/workflows/release.yaml:68",
+        ".github/workflows/pull_request.yaml:333",
+        ".github/workflows/main.yaml:166",
+        ".github/workflows/create-release-tag.yaml:28",
+        ".github/workflows/create-helm-release-pr.yaml:28"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment",
+      "declared_in": [
+        "Makefile:144"
+      ],
+      "reads": [
+        "Makefile:144"
+      ]
+    },
+    {
+      "key": "DATASTORE",
+      "kind": "environment",
+      "declared_in": [
+        "Makefile:160"
+      ],
+      "reads": [
+        "Makefile:160"
+      ]
+    },
+    {
+      "key": "BUILD_DIR",
+      "kind": "environment",
+      "declared_in": [
+        "Makefile:67"
+      ],
+      "reads": [
+        "Makefile:67"
+      ]
+    },
+    {
+      "key": "FILTER",
+      "kind": "environment",
+      "declared_in": [
+        "Makefile:94"
+      ],
+      "reads": [
+        "Makefile:94",
+        "Makefile:109",
+        "Makefile:121",
+        "Makefile:133"
+      ]
+    },
+    {
+      "key": "GO_BIN",
+      "kind": "environment",
+      "declared_in": [
+        "Makefile:42"
+      ],
+      "reads": [
+        "Makefile:42",
+        "Makefile:46",
+        "Makefile:50",
+        "Makefile:158"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/create-helm-release-pr.yaml:59"
+      ],
+      "reads": [
+        ".github/workflows/create-helm-release-pr.yaml:59",
+        ".github/workflows/main.yaml:26",
+        ".github/workflows/main.yaml:63",
+        ".github/workflows/main.yaml:100",
+        ".github/workflows/pull_request.yaml:48",
+        ".github/workflows/pull_request.yaml:87",
+        ".github/workflows/pull_request.yaml:126",
+        ".github/workflows/pull_request.yaml:294",
+        ".github/workflows/release.yaml:26",
+        ".github/workflows/release.yaml:101"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pull_request.yaml:361"
+      ],
+      "reads": [
+        ".github/workflows/pull_request.yaml:361"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:26"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:26"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:177"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:177",
+        ".github/workflows/release.yaml:216",
+        ".github/workflows/release.yaml:226"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yaml:178"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:178",
+        ".github/workflows/release.yaml:216",
+        ".github/workflows/release.yaml:225"
+      ]
+    },
+    {
+      "key": "DOCKER_HOST",
+      "kind": "environment",
+      "declared_in": [
+        "pkg/testutils/dockerclient_test.go:30"
+      ],
+      "reads": [
+        "pkg/testutils/dockerclient_test.go:30"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/util/util.go:85"
+      ],
+      "reads": [
+        "cmd/util/util.go:85"
+      ]
+    },
+    {
+      "key": "OPENFGA_DISPATCH_THROTTLING_ENABLED",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/run_test.go:1633"
+      ],
+      "reads": [
+        "cmd/run/run_test.go:1633"
+      ]
+    },
+    {
+      "key": "OPENFGA_DISPATCH_THROTTLING_FREQUENCY",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/run_test.go:1634"
+      ],
+      "reads": [
+        "cmd/run/run_test.go:1634"
+      ]
+    },
+    {
+      "key": "OPENFGA_DISPATCH_THROTTLING_MAX_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/run_test.go:1636"
+      ],
+      "reads": [
+        "cmd/run/run_test.go:1636"
+      ]
+    },
+    {
+      "key": "OPENFGA_DISPATCH_THROTTLING_THRESHOLD",
+      "kind": "environment",
+      "declared_in": [
+        "cmd/run/run_test.go:1635"
+      ],
+      "reads": [
+        "cmd/run/run_test.go:1635"
       ]
     }
   ],
