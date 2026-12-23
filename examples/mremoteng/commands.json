@@ -2371,7 +2371,9 @@
         ".github/workflows/Build_mR-NB.yml:350",
         ".github/workflows/Build_mR-NB.yml:383",
         ".github/workflows/add_PR_2_chlog.yml:37",
-        ".github/workflows/add_PR_2_chlog.yml:84"
+        ".github/workflows/add_PR_2_chlog.yml:84",
+        ".github/workflows/add_PR_2_chlog.yml:42",
+        ".github/workflows/add_PR_2_chlog.yml:44"
       ],
       "required": true,
       "default_in": null,

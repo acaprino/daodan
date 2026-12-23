@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 181 · aggiornato il 23/12/2026 alle 12:06, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 182 · aggiornato il 23/12/2026 alle 12:06, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -26,6 +26,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [requests](../../examples/requests/) | 96 | 5 | 3 | 3 → 6 | 9 → 43 | 3 → 3 | 3 → 3 | 23/12 12:06 |
 | [openfga](../../examples/openfga/) | 234 | 8 | 1 | 26 → 27 | 38 → 38 | 4 → 4 | 22 → 22 | 23/12 12:06 |
 | [nicegui-fastapi-template](../../examples/nicegui-fastapi-template/) | 14 | 9 | 0 | 9 → 10 | 6 → 6 | 0 → 0 | 4 → 5 | 23/12 12:06 |
+| [mremoteng](../../examples/mremoteng/) | 329 | 54 | 19 | 13 → 41 | 27 → 53 | 1 → 6 | 21 → 32 | 23/12 12:06 |
 | [lazygit](../../examples/lazygit/) | 604 | 42 | 8 | 3 → 106 | 27 → 87 | 1 → 4 | 4 → 19 | 23/12 12:06 |
 | [ecopaste](../../examples/ecopaste/) | 126 | 2 | 4 | 8 → 8 | 22 → 24 | 8 → 5 | 8 → 8 | 23/12 12:06 |
 | [clsx](../../examples/clsx/) | 3 | 6 | 1 | 6 → 6 | 6 → 6 | 0 → 0 | 6 → 7 | 23/12 12:06 |
@@ -256,7 +257,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [express](../../examples/express/) | 141 | 52 | 35 | 18 → 43 | 39 → 42 | 1 → 1 | 18 → 25 | 23/12 11:46 |
 | [dialect](../../examples/dialect/) | 99 | 46 | 10 | 23 → 48 | 17 → 23 | 0 → 0 | 14 → 16 | 23/12 11:46 |
 | [ardalis-cleanarchitecture](../../examples/ardalis-cleanarchitecture/) | 136 | 155 | 20 | 52 → 56 | 61 → 96 | 3 → 4 | 52 → 59 | 23/12 11:46 |
-| [mremoteng](../../examples/mremoteng/) | 329 | 54 | 19 | 13 → 41 | 27 → 53 | 1 → 6 | 21 → 32 | 23/12 11:45 |
 | [chalk](../../examples/chalk/) | 27 | 28 | 6 | 7 → 10 | 3 → 7 | 0 → 0 | 14 → 16 | 23/12 11:45 |
 
 ## In corso
