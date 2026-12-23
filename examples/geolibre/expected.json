@@ -1083,6 +1083,21 @@
    }
   },
   {
+   "name": null,
+   "kind": "source-tree",
+   "root": "docs",
+   "manifest": "requirements-docs.txt",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "mkdocs.yml"
+    ]
+   }
+  },
+  {
    "name": "apps/geolibre-desktop/jupyterlite",
    "kind": "python-package",
    "root": "apps/geolibre-desktop/jupyterlite",
@@ -1239,36 +1254,6 @@
    "tool": "java",
    "version": "1.8",
    "declared_in": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android/build.gradle.kts#compileOptions"
-  },
-  {
-   "tool": "java",
-   "version": "1.8",
-   "declared_in": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/android/build.gradle.kts#compileOptions"
-  },
-  {
-   "tool": "java",
-   "version": "1.8",
-   "declared_in": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/android/build.gradle.kts#compileOptions"
-  },
-  {
-   "tool": "java",
-   "version": "1.8",
-   "declared_in": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/android/build.gradle.kts#compileOptions"
-  },
-  {
-   "tool": "java",
-   "version": "1.8",
-   "declared_in": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/android/build.gradle.kts#compileOptions"
-  },
-  {
-   "tool": "java",
-   "version": "1.8",
-   "declared_in": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/android/build.gradle.kts#compileOptions"
-  },
-  {
-   "tool": "java",
-   "version": "1.8",
-   "declared_in": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/android/build.gradle.kts#compileOptions"
   },
   {
    "tool": "java",
@@ -2318,7 +2303,7 @@
   {
    "name": "Cloudflare Workers",
    "kind": "hosting",
-   "evidence": "workers/collab/wrangler.toml#L16"
+   "evidence": "workers/collab/wrangler.toml#L1"
   },
   {
    "name": "Cloudflare AI Gateway",
@@ -2338,12 +2323,12 @@
   {
    "name": "OpenID Connect",
    "kind": "authentication",
-   "evidence": "backend/geolibre_server_api/geolibre_server_api/oidc.py#L75"
+   "evidence": "backend/geolibre_server_api/geolibre_server_api/oidc.py#L110"
   },
   {
    "name": "Keycloak",
    "kind": "authentication",
-   "evidence": "e2e/enterprise-sso/playwright.config.ts#L19"
+   "evidence": ".github/workflows/e2e-full.yml#L182"
   },
   {
    "name": "OpenFreeMap",
@@ -2358,7 +2343,7 @@
   {
    "name": "Cesium ion",
    "kind": "maps",
-   "evidence": "apps/geolibre-desktop/vite.config.ts#L78"
+   "evidence": "apps/geolibre-desktop/vite.config.ts#L257"
   },
   {
    "name": "ArcGIS",
@@ -2368,7 +2353,7 @@
   {
    "name": "Google Earth Engine",
    "kind": "api",
-   "evidence": "apps/geolibre-desktop/vite.config.ts#L114"
+   "evidence": "apps/geolibre-desktop/vite.config.ts#L259"
   },
   {
    "name": "Google Maps",
@@ -2393,7 +2378,7 @@
   {
    "name": "NASA Earthdata",
    "kind": "api",
-   "evidence": "workers/tiles/src/earthdata.ts#L2"
+   "evidence": "workers/tiles/src/earthdata.ts#L23"
   },
   {
    "name": "OpenStreetMap Nominatim",
@@ -2438,7 +2423,7 @@
   {
    "name": "Tavily",
    "kind": "api",
-   "evidence": "workers/ai-proxy/src/index.ts#L29"
+   "evidence": "workers/ai-proxy/src/index.ts#L37"
   },
   {
    "name": "GitHub",
@@ -2449,6 +2434,36 @@
    "name": "Nginx",
    "kind": "gateway",
    "evidence": "docker/nginx.conf#L83"
+  },
+  {
+   "name": "Hugging Face",
+   "kind": "api",
+   "evidence": "packages/plugins/src/plugins/huggingface-api.ts#L41"
+  },
+  {
+   "name": "Parallel Search MCP",
+   "kind": "api",
+   "evidence": "workers/ai-proxy/src/parallel-search.ts#L7"
+  },
+  {
+   "name": "AWS IAM Identity Center",
+   "kind": "authentication",
+   "evidence": "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs#L447"
+  },
+  {
+   "name": "Vercel AI Gateway",
+   "kind": "ai",
+   "evidence": "apps/geolibre-desktop/src-tauri/src/lib.rs#L593"
+  },
+  {
+   "name": "HERE Maps",
+   "kind": "maps",
+   "evidence": "apps/geolibre-desktop/vite.config.ts#L287"
+  },
+  {
+   "name": "Typesafe System One",
+   "kind": "ai",
+   "evidence": "workers/ai-proxy/src/index.ts#L39"
   }
  ],
  "needs": {
@@ -2486,7 +2501,8 @@
     "apps/geolibre-desktop/src-tauri"
    ],
    "used_by": [
-    "apps/geolibre-desktop"
+    "apps/geolibre-desktop",
+    "@geolibre/plugins"
    ],
    "evidence": [
     "apps/geolibre-desktop/src-tauri/src/lib.rs",
@@ -2500,12 +2516,14 @@
     "geolibre-server"
    ],
    "used_by": [
-    "apps/geolibre-desktop",
+    "@geolibre/processing",
+    "apps/geolibre-desktop/src-tauri",
     "docker"
    ],
    "evidence": [
     "backend/geolibre_server/geolibre_server/app/main.py",
-    "docker/nginx.conf"
+    "docker/nginx.conf",
+    "packages/processing/src/sidecar-client.ts"
    ]
   },
   {
@@ -2535,7 +2553,7 @@
    "evidence": [
     "workers/collab/src/index.ts",
     "workers/collab-node/src/server.ts",
-    "apps/geolibre-desktop/src/hooks/useCollaboration.ts"
+    "apps/geolibre-desktop/src/lib/collab-client.ts"
    ]
   },
   {
@@ -2561,7 +2579,8 @@
    ],
    "used_by": [
     "apps/geolibre-desktop",
-    "@geolibre/plugins"
+    "@geolibre/plugins",
+    "@geolibre/core"
    ],
    "evidence": [
     "workers/tiles/src/index.ts",
@@ -2596,6 +2615,20 @@
     "packages/embed/src/index.ts",
     "python/src/geolibre/_frontend.js"
    ]
+  },
+  {
+   "kind": "http-route",
+   "key": "/relay/command, /relay/status",
+   "provided_by": [
+    "apps/geolibre-desktop/src-tauri"
+   ],
+   "used_by": [
+    "python"
+   ],
+   "evidence": [
+    "apps/geolibre-desktop/src-tauri/src/live_relay.rs",
+    "python/src/geolibre/mcp/live.py"
+   ]
   }
  ],
  "traps": [
@@ -2609,7 +2642,7 @@
   "Node toolchains disagree: .nvmrc pins 22, package.json asks >=22, workers/collab-node asks >=22.13, and publish-embed/publish-packages workflows run Node 24 with npm 11.5.1.",
   "apps/geolibre-desktop/vite.config.ts aliases '@geolibre/embed' to packages/embed/src/index.ts, 'module' to a browser shim, and 'cesium' to '@cesium/engine', beyond the '@/*' alias in tsconfig.json.",
   "backend/geolibre_server has a uv.lock file, while backend/geolibre_server_api and python/ have no lockfiles; python/hatch_build.py builds the web and MCP apps via npm during wheel packaging.",
-  "apps/geolibre-desktop/jupyterlite/requirements.txt and root requirements-docs.txt (Zensical/mkdocstrings) are build-time tool requirement files, not runtime project manifests.",
+  "apps/geolibre-desktop/jupyterlite/requirements.txt and root requirements-docs.txt (Zensical/mkdocstrings, the manifest of the docs site although it lies at the root) are build-time tool requirement files, not runtime project manifests.",
   "dependencies is complete for 16 cross-ecosystem units listed in unknown.known; the remaining large frontend/plugin/vendored packages are omitted from dependencies to avoid duplicating hundreds of third-party UI/GIS packages."
  ],
  "cases": [
