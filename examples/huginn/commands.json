@@ -6416,7 +6416,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "docs",
           "at": "Procfile:12",
           "how": "literal"
         }

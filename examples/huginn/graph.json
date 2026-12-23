@@ -3387,7 +3387,9 @@
    "reads": [
     "config/environments/development.rb:7",
     "config/environments/production.rb:85",
-    "config/initializers/devise.rb:269"
+    "config/initializers/devise.rb:269",
+    "config/environments/test.rb:64",
+    "app/models/agents/data_output_agent.rb:14"
    ]
   },
   {
@@ -3397,7 +3399,9 @@
    ],
    "reads": [
     "config/puma.rb:30",
-    "deployment/heroku/puma.rb:27"
+    "deployment/heroku/puma.rb:27",
+    "config/puma.rb:27",
+    "docker/scripts/setup_env:63"
    ]
   },
   {
@@ -3407,7 +3411,8 @@
    ],
    "reads": [
     "config/puma.rb:27",
-    "config/puma.rb:30"
+    "config/puma.rb:30",
+    "docker/scripts/setup_env:62"
    ]
   },
   {
@@ -3418,7 +3423,9 @@
    "reads": [
     "Gemfile:198",
     "config/database.yml:2",
-    "config/initializers/delayed_job.rb:24"
+    "config/initializers/delayed_job.rb:24",
+    "config/database.yml:17",
+    "config/database.yml:29"
    ]
   },
   {
@@ -3439,7 +3446,8 @@
    "reads": [
     "config/database.yml:8",
     "config/database.yml:24",
-    "config/database.yml:35"
+    "config/database.yml:35",
+    ".s2i/bin/run:5"
    ]
   },
   {
@@ -3450,7 +3458,8 @@
    "reads": [
     "config/database.yml:9",
     "config/database.yml:25",
-    "config/database.yml:36"
+    "config/database.yml:36",
+    ".s2i/bin/run:11"
    ]
   },
   {
@@ -3481,7 +3490,8 @@
     ".env.example:36"
    ],
    "reads": [
-    "config/application.rb:51"
+    "config/application.rb:51",
+    "db/native_json_migrate/20260403000000_change_agents_options_and_events_payload_to_native_json.rb:4"
    ]
   },
   {
@@ -3508,7 +3518,8 @@
     ".env.example:63"
    ],
    "reads": [
-    "app/models/user.rb:6"
+    "app/models/user.rb:6",
+    "app/helpers/users_helper.rb:7"
    ]
   },
   {
@@ -3554,7 +3565,8 @@
    ],
    "reads": [
     "app/mailers/system_mailer.rb:2",
-    "config/initializers/devise.rb:16"
+    "config/initializers/devise.rb:16",
+    "app/models/agents/email_agent.rb:28"
    ]
   },
   {
@@ -3563,7 +3575,8 @@
     ".env.example:186"
    ],
    "reads": [
-    "app/concerns/openai_concern.rb:97"
+    "app/concerns/openai_concern.rb:97",
+    "app/concerns/openai_concern.rb:177"
    ]
   },
   {
@@ -3581,7 +3594,8 @@
     ".env.example:253"
    ],
    "reads": [
-    "lib/outbound_proxy.rb:21"
+    "lib/outbound_proxy.rb:21",
+    "docker/scripts/setup_env:142"
    ]
   },
   {
@@ -3590,7 +3604,8 @@
     ".env.example:261"
    ],
    "reads": [
-    "lib/outbound_proxy.rb:25"
+    "lib/outbound_proxy.rb:25",
+    "docker/scripts/setup_env:130"
    ]
   },
   {
@@ -3610,7 +3625,8 @@
    ],
    "reads": [
     "app/models/agents/local_file_agent.rb:12",
-    "app/models/agents/shell_command_agent.rb:9"
+    "app/models/agents/shell_command_agent.rb:9",
+    "lib/google_calendar.rb:74"
    ]
   },
   {
@@ -3619,7 +3635,8 @@
     ".env.example:288"
    ],
    "reads": [
-    "app/helpers/dot_helper.rb:28"
+    "app/helpers/dot_helper.rb:28",
+    "bin/screenshots:16"
    ]
   },
   {

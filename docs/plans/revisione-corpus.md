@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 193 · aggiornato il 23/12/2026 alle 12:07, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 194 · aggiornato il 23/12/2026 alle 12:07, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63250 voci aggiunte, 16361 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63250 voci aggiunte, 16376 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [radicale](../../examples/radicale/) | 51 | 10 | 0 | 23 → 24 | 38 → 38 | 2 → 2 | 11 → 12 | 23/12 12:07 |
 | [listmonk](../../examples/listmonk/) | 69 | 8 | 1 | 28 → 28 | 44 → 52 | 12 → 12 | 30 → 30 | 23/12 12:07 |
 | [koel](../../examples/koel/) | 476 | 75 | 7 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:07 |
+| [huginn](../../examples/huginn/) | 487 | 24 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:07 |
 | [heroui](../../examples/heroui/) | 125 | 79 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 12:07 |
 | [halloy](../../examples/halloy/) | 26 | 2 | 0 | 23 → 23 | 38 → 38 | 6 → 6 | 16 → 16 | 23/12 12:07 |
 | [gitui](../../examples/gitui/) | 96 | 3 | 2 | 3 → 6 | 26 → 54 | 1 → 11 | 5 → 6 | 23/12 12:07 |
@@ -51,7 +52,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [neovide](../../examples/neovide/) | 67 | 1 | 2 | 3 → 4 | 21 → 24 | 10 → 10 | 4 → 3 | 23/12 12:05 |
 | [mediamtx](../../examples/mediamtx/) | 254 | 28 | 9 | 25 → 26 | 30 → 74 | 3 → 9 | 16 → 16 | 23/12 12:05 |
 | [lldap](../../examples/lldap/) | 166 | 30 | 0 | 63 → 63 | 77 → 77 | 4 → 4 | 48 → 48 | 23/12 12:05 |
-| [huginn](../../examples/huginn/) | 487 | 9 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:05 |
 | [chi](../../examples/chi/) | 7 | 1 | 0 | 16 → 16 | 22 → 24 | 0 → 0 | 30 → 31 | 23/12 12:05 |
 | [bottom](../../examples/bottom/) | 39 | 3 | 1 | 11 → 11 | 36 → 37 | 8 → 9 | 15 → 14 | 23/12 12:05 |
 | [bootzooka](../../examples/bootzooka/) | 60 | 6 | 0 | 22 → 22 | 36 → 36 | 1 → 1 | 29 → 30 | 23/12 12:05 |
