@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "supersonic",
   "commit": "f28980f8d79d0c6b43d43b512c99d84a66632e47",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -1257,6 +1257,26 @@
       "has": "gh release create",
       "what": "Create the GitHub release as a draft.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:71",
+      "has": "Minionguyjpro/Inno-Setup-Action",
+      "what": "Build the Windows installer with the checked-in Inno Setup script.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "uses",
+        "action": "Minionguyjpro/Inno-Setup-Action@v1.2.9"
+      },
+      "configured_in": [
+        ".github/workflows/ci.yml:73"
+      ]
     }
   ],
   "environment": [
@@ -1435,6 +1455,58 @@
         "release"
       ],
       "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "FYNE_SCALE",
+      "secret": false,
+      "units": [
+        "github.com/supersonic-app/supersonic"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "main.go:65",
+        "main.go:67"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "main.go:65",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "main.go:67",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "what": "Set the Fyne scale when the user selects Smaller or Larger."
+    },
+    {
+      "name": "FYNE_DISABLE_DPI_DETECTION",
+      "secret": false,
+      "units": [
+        "github.com/supersonic-app/supersonic"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "main.go:71"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "main.go:71",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "what": "Tell Fyne to skip DPI detection when the setting is enabled."
     }
   ],
   "logins": [
@@ -1453,7 +1525,6 @@
         "user": "demo"
       },
       "needed_for": [
-        "starts of github.com/supersonic-app/supersonic",
         "Music server sign-in",
         "Library browsing",
         "Track playback"
@@ -1475,7 +1546,6 @@
         "user": "demo"
       },
       "needed_for": [
-        "starts of github.com/supersonic-app/supersonic",
         "Music server sign-in",
         "Library browsing"
       ],
@@ -1498,8 +1568,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/supersonic-app/supersonic",
-      "what": "lint: golangci-lint run (Makefile:35) and the golangci/golangci-lint-action v2.8 step (.github/workflows/ci.yml:26); release: gh release create (.github/workflows/release.yml:257), artifact upload and download steps and the Inno Setup installer step (.github/workflows/ci.yml:71)",
-      "why": "they lint, package an installer through a third-party action or publish, which are none of the five kinds"
+      "what": "Lint checks in Makefile:35 and .github/workflows/ci.yml:26, and transfers of intermediate CI artifacts.",
+      "why": "Linting and transfers between workflow jobs do not publish application releases."
     },
     {
       "class": "outside_repository",
@@ -1536,6 +1606,12 @@
       "unit": "github.com/supersonic-app/supersonic",
       "what": "the Arch Linux build (makepkg -si, yay -S supersonic-desktop) uses the PKGBUILD of the AUR repository supersonic-desktop",
       "why": "BUILD.md:35 clones https://aur.archlinux.org/supersonic-desktop.git, which is not part of this checkout"
+    },
+    {
+      "what": "No declared debugger session",
+      "why": "Checked the tracked IDE launch profiles, task declarations, CI, startup instructions and debugger flags. No tracked command launches or attaches a debugger.",
+      "class": "no_debug",
+      "unit": "github.com/supersonic-app/supersonic"
     }
   ]
 }
