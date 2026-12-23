@@ -4171,6 +4171,565 @@
     {
       "name": "Dependency updates by Renovate",
       "at": "renovate.json:1"
+    },
+    {
+      "key": "REDIS_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e.yml:40",
+        ".github/workflows/e2e.yml:48",
+        ".github/workflows/preview-release.yml:43",
+        ".github/workflows/tests.yml:38",
+        ".github/workflows/tests.yml:47"
+      ],
+      "reads": [
+        "apps/web/src/lib/rate-limiter.ts:6"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump.yml:47",
+        ".github/workflows/release.yml:108"
+      ],
+      "reads": [
+        "scripts/release.mts:16",
+        "scripts/backfill-changelog-entries.mts:17"
+      ]
+    },
+    {
+      "key": "SPAM_ASSASSIN_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e.yml:41",
+        ".github/workflows/e2e.yml:49",
+        ".github/workflows/preview-release.yml:39",
+        ".github/workflows/tests.yml:39",
+        ".github/workflows/tests.yml:48"
+      ],
+      "reads": [
+        "apps/web/src/utils/spam-assassin/send-to-spamd.ts:4"
+      ]
+    },
+    {
+      "key": "SPAM_ASSASSIN_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e.yml:42",
+        ".github/workflows/e2e.yml:50",
+        ".github/workflows/preview-release.yml:40",
+        ".github/workflows/tests.yml:40",
+        ".github/workflows/tests.yml:49"
+      ],
+      "reads": [
+        "apps/web/src/utils/spam-assassin/send-to-spamd.ts:5"
+      ]
+    },
+    {
+      "key": "RESEND_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:59"
+      ],
+      "reads": [
+        "apps/web/src/app/api/send/test/route.ts:59",
+        "examples/resend/src/lib/resend.ts:3"
+      ]
+    },
+    {
+      "key": "SUPABASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:60"
+      ],
+      "reads": [
+        "apps/web/src/app/api/send/test/route.ts:60"
+      ]
+    },
+    {
+      "key": "SUPABASE_ANON_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:61"
+      ],
+      "reads": [
+        "apps/web/src/app/api/send/test/route.ts:61"
+      ]
+    },
+    {
+      "key": "SUPABASE_TABLE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:62"
+      ],
+      "reads": [
+        "apps/web/src/app/api/send/test/route.ts:62"
+      ]
+    },
+    {
+      "key": "URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/web/src/components/sections/playground/code-example.tsx:70"
+      ],
+      "reads": [
+        "apps/web/src/components/sections/playground/code-example.tsx:70"
+      ]
+    },
+    {
+      "key": "VERCEL_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/demo/emails/01-Barebone/activation.tsx:23"
+      ],
+      "reads": [
+        "apps/demo/emails/01-Barebone/activation.tsx:23",
+        "packages/create-email/template/emails/notion-magic-link.tsx:17",
+        "benchmarks/tailwind/src/emails/with-tailwind.tsx:17",
+        "packages/react-email/src/components/tailwind/e2e/nextjs/emails/vercel-invite-user.tsx:31",
+        "packages/react-email/src/components/tailwind/e2e/vite/emails/vercel-invite-user.tsx:31"
+      ]
+    },
+    {
+      "key": "REACT_EMAIL_INTERNAL_EMAILS_DIR_ABSOLUTE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:14",
+        "packages/react-email/src/cli/commands/build.ts:47",
+        "packages/ui/scripts/dev.mts:26"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:11",
+        "packages/ui/src/utils/is-path-within-emails-directory.ts:21"
+      ]
+    },
+    {
+      "key": "REACT_EMAIL_INTERNAL_USER_PROJECT_LOCATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:19",
+        "packages/react-email/src/cli/commands/build.ts:49",
+        "packages/ui/scripts/dev.mts:27"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:3"
+      ]
+    },
+    {
+      "key": "REACT_EMAIL_INTERNAL_PREVIEW_SERVER_LOCATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:18",
+        "packages/react-email/src/cli/commands/build.ts:48",
+        "packages/ui/scripts/dev.mts:28"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:7"
+      ]
+    },
+    {
+      "key": "REACT_EMAIL_INTERNAL_RESEND_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:20"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:14"
+      ]
+    },
+    {
+      "key": "REACT_EMAIL_INTERNAL_ESBUILD_PLUGINS_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:26",
+        "packages/react-email/src/cli/commands/build.ts:52"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:18"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_IS_BUILDING",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/commands/build.ts:45"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:20"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_IS_PREVIEW_DEVELOPMENT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/ui/scripts/dev.mts:29"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:23"
+      ]
+    },
+    {
+      "key": "COMPATIBILITY_EMAIL_CLIENTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:23"
+      ],
+      "reads": [
+        "packages/ui/src/utils/caniemail/email-clients.ts:39"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:135"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:135"
+      ]
+    },
+    {
+      "key": "ESBUILD_BINARY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:148"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:148"
+      ]
+    },
+    {
+      "key": "NPM_CONFIG_INCLUDE",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/commands/build.ts:269"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/commands/build.ts:268"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/spinner.ts:61"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/utils/spinner.ts:61",
+        "packages/ui/src/utils/spinner.ts:61",
+        "packages/create-email/src/index.js:46"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/spinner.ts:62"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/utils/spinner.ts:62",
+        "packages/ui/src/utils/spinner.ts:62",
+        "packages/create-email/src/index.js:47"
+      ]
+    },
+    {
+      "key": "SKIP_NPM_PUBLISH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release.mts:458"
+      ],
+      "reads": [
+        "scripts/release.mts:458"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/pull-request-title-check.ts:3"
+      ],
+      "reads": [
+        "scripts/pull-request-title-check.ts:3"
+      ]
+    },
+    {
+      "key": "CHANGED_PACKAGES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/preview-release.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/preview-release.yml:48"
+      ]
+    },
+    {
+      "key": "TURBO_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e.yml:43",
+        ".github/workflows/e2e.yml:51",
+        ".github/workflows/preview-release.yml:41",
+        ".github/workflows/tests.yml:41",
+        ".github/workflows/tests.yml:50",
+        ".github/workflows/typecheck.yml:32"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:41"
+      ]
+    },
+    {
+      "key": "TURBO_TEAM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e.yml:44",
+        ".github/workflows/e2e.yml:52",
+        ".github/workflows/preview-release.yml:42",
+        ".github/workflows/tests.yml:42",
+        ".github/workflows/tests.yml:51",
+        ".github/workflows/typecheck.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:42"
+      ]
+    },
+    {
+      "key": "BOT_APP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/bump.yml:21"
+      ]
+    },
+    {
+      "key": "BOT_APP_PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/bump.yml:22"
+      ]
+    },
+    {
+      "key": "LINEAR_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sync-prs-to-linear.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/sync-prs-to-linear.yml:22"
+      ]
+    },
+    {
+      "key": "LINEAR_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sync-prs-to-linear.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/sync-prs-to-linear.yml:23"
+      ]
+    },
+    {
+      "key": "AWS_SES_REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/aws-ses/src/index.tsx:6"
+      ],
+      "reads": [
+        "examples/aws-ses/src/index.tsx:6"
+      ]
+    },
+    {
+      "key": "AZURE_EMAIL_CONNECTION_STRING",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/azure-communication-email/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/azure-communication-email/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "BREVO_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/brevo/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/brevo/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "EUSEND_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/eusend/src/index.tsx:4"
+      ],
+      "reads": [
+        "examples/eusend/src/index.tsx:4"
+      ]
+    },
+    {
+      "key": "LETTERMINT_SENDING_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/lettermint/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/lettermint/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "MAILCHIMP_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/mailchimp-transactional/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/mailchimp-transactional/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "MAILERSEND_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/mailersend/src/index.tsx:6"
+      ],
+      "reads": [
+        "examples/mailersend/src/index.tsx:6"
+      ]
+    },
+    {
+      "key": "MAILGUN_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/mailgun/src/index.tsx:9"
+      ],
+      "reads": [
+        "examples/mailgun/src/index.tsx:9"
+      ]
+    },
+    {
+      "key": "MAILGUN_DOMAIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/mailgun/src/index.tsx:14"
+      ],
+      "reads": [
+        "examples/mailgun/src/index.tsx:14"
+      ]
+    },
+    {
+      "key": "MAILTRAP_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/mailtrap/src/index.tsx:6"
+      ],
+      "reads": [
+        "examples/mailtrap/src/index.tsx:6"
+      ]
+    },
+    {
+      "key": "PLUNK_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/plunk/src/index.tsx:12"
+      ],
+      "reads": [
+        "examples/plunk/src/index.tsx:12"
+      ]
+    },
+    {
+      "key": "POSTMARK_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/postmark/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/postmark/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "RASKET_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/rasket/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/rasket/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "ACCESS_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/scaleway/next/src/lib/scaleway.ts:4"
+      ],
+      "reads": [
+        "examples/scaleway/next/src/lib/scaleway.ts:4",
+        "examples/scaleway/node/src/index.tsx:6"
+      ]
+    },
+    {
+      "key": "SECRET_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/scaleway/next/src/lib/scaleway.ts:5"
+      ],
+      "reads": [
+        "examples/scaleway/next/src/lib/scaleway.ts:5",
+        "examples/scaleway/node/src/index.tsx:7"
+      ]
+    },
+    {
+      "key": "PROJECT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/scaleway/next/src/lib/scaleway.ts:6"
+      ],
+      "reads": [
+        "examples/scaleway/next/src/lib/scaleway.ts:6",
+        "examples/scaleway/node/src/index.tsx:8"
+      ]
+    },
+    {
+      "key": "SENDGRID_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/sendgrid/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/sendgrid/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "ZEPTOMAIL_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/zeptomail/src/index.tsx:7"
+      ],
+      "reads": [
+        "examples/zeptomail/src/index.tsx:7"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump.yml:30"
+      ],
+      "reads": [
+        ".github/workflows/bump.yml:30",
+        ".github/workflows/e2e.yml:26",
+        ".github/workflows/preview-release.yml:23",
+        ".github/workflows/release.yml:26",
+        ".github/workflows/release.yml:95",
+        ".github/workflows/tests.yml:26"
+      ]
     }
   ],
   "gaps": [
