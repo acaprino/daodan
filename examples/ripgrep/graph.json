@@ -1107,6 +1107,136 @@
         ".github/workflows/release.yml:299",
         ".github/workflows/release.yml:387"
       ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/ci.yml:148",
+        ".github/workflows/release.yml:177"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/ci.yml:150",
+        ".github/workflows/release.yml:179"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/ci.yml:154",
+        ".github/workflows/ci.yml:155",
+        ".github/workflows/ci.yml:156",
+        ".github/workflows/release.yml:183",
+        ".github/workflows/release.yml:188",
+        ".github/workflows/release.yml:189",
+        ".github/workflows/release.yml:207",
+        ".github/workflows/release.yml:213",
+        ".github/workflows/release.yml:280",
+        ".github/workflows/release.yml:281",
+        ".github/workflows/release.yml:289",
+        ".github/workflows/release.yml:290",
+        ".github/workflows/release.yml:32",
+        ".github/workflows/release.yml:347",
+        ".github/workflows/release.yml:354",
+        ".github/workflows/release.yml:374",
+        ".github/workflows/release.yml:375",
+        ".github/workflows/release.yml:383"
+      ]
+    },
+    {
+      "key": "CROSS_VERSION",
+      "declared_in": [
+        ".github/workflows/release.yml:72"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:181",
+        ".github/workflows/release.yml:241",
+        ".github/workflows/release.yml:245",
+        ".github/workflows/release.yml:250",
+        ".github/workflows/release.yml:255",
+        ".github/workflows/release.yml:260",
+        ".github/workflows/release.yml:265",
+        ".github/workflows/release.yml:270"
+      ]
+    },
+    {
+      "key": "BIN",
+      "declared_in": [
+        ".github/workflows/release.yml:207",
+        ".github/workflows/release.yml:347"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:219",
+        ".github/workflows/release.yml:227",
+        ".github/workflows/release.yml:228",
+        ".github/workflows/release.yml:229",
+        ".github/workflows/release.yml:230",
+        ".github/workflows/release.yml:231",
+        ".github/workflows/release.yml:232",
+        ".github/workflows/release.yml:233",
+        ".github/workflows/release.yml:242",
+        ".github/workflows/release.yml:246",
+        ".github/workflows/release.yml:251",
+        ".github/workflows/release.yml:256",
+        ".github/workflows/release.yml:261",
+        ".github/workflows/release.yml:266",
+        ".github/workflows/release.yml:271",
+        ".github/workflows/release.yml:359",
+        ".github/workflows/release.yml:364",
+        ".github/workflows/release.yml:365",
+        ".github/workflows/release.yml:366",
+        ".github/workflows/release.yml:367"
+      ]
+    },
+    {
+      "key": "ARCHIVE",
+      "declared_in": [
+        ".github/workflows/release.yml:213"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:218",
+        ".github/workflows/release.yml:219",
+        ".github/workflows/release.yml:220",
+        ".github/workflows/release.yml:221",
+        ".github/workflows/release.yml:228",
+        ".github/workflows/release.yml:229",
+        ".github/workflows/release.yml:230",
+        ".github/workflows/release.yml:231",
+        ".github/workflows/release.yml:232",
+        ".github/workflows/release.yml:233",
+        ".github/workflows/release.yml:247",
+        ".github/workflows/release.yml:252",
+        ".github/workflows/release.yml:257",
+        ".github/workflows/release.yml:262",
+        ".github/workflows/release.yml:267",
+        ".github/workflows/release.yml:272",
+        ".github/workflows/release.yml:278",
+        ".github/workflows/release.yml:279",
+        ".github/workflows/release.yml:280",
+        ".github/workflows/release.yml:281",
+        ".github/workflows/release.yml:287",
+        ".github/workflows/release.yml:288",
+        ".github/workflows/release.yml:289",
+        ".github/workflows/release.yml:290"
+      ]
+    },
+    {
+      "key": "DEPLOY_DIR",
+      "declared_in": [
+        ".github/workflows/release.yml:354"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:359",
+        ".github/workflows/release.yml:364",
+        ".github/workflows/release.yml:365",
+        ".github/workflows/release.yml:366",
+        ".github/workflows/release.yml:367"
+      ]
     }
   ],
   "gaps": [
