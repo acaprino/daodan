@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63380 voci aggiunte, 16808 corrette e 4228 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63382 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [koel](../../examples/koel/) | 478 | 75 | 9 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:21 |
 | [halloy](../../examples/halloy/) | 27 | 2 | 0 | 23 → 23 | 38 → 38 | 6 → 6 | 16 → 17 | 23/12 12:21 |
 | [eshop](../../examples/eshop/) | 26 | 12 | 3 | 39 → 40 | 62 → 64 | 2 → 2 | 76 → 77 | 23/12 12:21 |
 | [bruno](../../examples/bruno/) | 1169 | 137 | 14 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:21 |
@@ -147,7 +148,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [pywebview-lib](../../examples/pywebview-lib/) | 44 | 3 | 0 | 13 → 14 | 25 → 25 | 2 → 2 | 17 → 17 | 23/12 12:07 |
 | [neovide](../../examples/neovide/) | 94 | 1 | 2 | 3 → 7 | 21 → 27 | 10 → 12 | 4 → 3 | 23/12 12:07 |
 | [listmonk](../../examples/listmonk/) | 69 | 8 | 1 | 28 → 28 | 44 → 52 | 12 → 12 | 30 → 30 | 23/12 12:07 |
-| [koel](../../examples/koel/) | 476 | 75 | 7 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:07 |
 | [huginn](../../examples/huginn/) | 487 | 24 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:07 |
 | [heroui](../../examples/heroui/) | 125 | 79 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 12:07 |
 | [gitui](../../examples/gitui/) | 96 | 3 | 2 | 3 → 6 | 26 → 54 | 1 → 11 | 5 → 6 | 23/12 12:07 |

@@ -11333,11 +11333,11 @@
    "why": "spatie/laravel-ray is required, but no call to ray() exists"
   },
   {
-   "what": "Laravel Nightwatch, Ably, Amazon SES, Mailgun and Postmark",
+   "what": "Laravel Nightwatch, Ably, AWS Simple Email Service (SES), Mailgun and Postmark",
    "why": "declared by a package or a configuration entry only; their driver packages (except Nightwatch) are not required, so no flow crosses them"
   },
   {
-   "what": "Redis, Memcached, Beanstalkd, SQS and the CDN in flows",
+   "what": "Redis, Memcached, Beanstalkd, AWS SQS and the CDN in flows",
    "why": "alternatives a configuration selects; no flow differs by them"
   },
   {
