@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "uptime-kuma",
   "commit": "e24ab8732dc395234c8824c47a57465f86f9ecd1",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -20,7 +20,9 @@
       "also_in": [
         ".github/workflows/auto-test.yml:152",
         ".github/workflows/auto-test.yml:181",
-        ".github/workflows/release-nightly.yml:58"
+        ".github/workflows/release-nightly.yml:58",
+        ".github/workflows/release-3.yml:190",
+        ".github/workflows/release.yml:185"
       ],
       "needs": {
         "files": [
@@ -36,7 +38,7 @@
           }
         ]
       },
-      "what": "Installs pinned npm dependencies from package-lock.json in CI.",
+      "what": "Installs the pinned npm dependencies from package-lock.json in the test, nightly and release jobs.",
       "in_daodan": "not measured"
     },
     {
@@ -157,6 +159,32 @@
             "build"
           ],
           "declared_in": ".github/workflows/auto-test.yml:105"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "apprise~=2.0.1",
+            "--with",
+            "paho-mqtt",
+            "--with",
+            "slixmpp>=1.16.0"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:57"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "--yes",
+            "--no-install-recommends",
+            "sipsak"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:93"
         }
       ],
       "needs": {
@@ -265,7 +293,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": "uptime-kuma",
       "root": ".",
       "argv": [
@@ -303,11 +331,14 @@
           }
         ]
       },
-      "what": "Builds and pushes the multi-arch slim base Docker image in CI.",
-      "in_daodan": "not measured"
+      "what": "Builds the multi-arch slim base image and pushes it to Docker Hub as base3-slim; the workflow is started by hand.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:40"
+      ]
     },
     {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": "uptime-kuma",
       "root": ".",
       "argv": [
@@ -345,8 +376,22 @@
           }
         ]
       },
-      "what": "Builds and pushes the multi-arch full base Docker image (with MariaDB and Chromium) in CI.",
-      "in_daodan": "not measured"
+      "what": "Builds the multi-arch full base image (with MariaDB and Chromium) on top of base3-slim and pushes it to Docker Hub as base3; the workflow is started by hand.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:39"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build-docker-base-slim"
+          ],
+          "declared_in": ".github/workflows/build-docker-base.yml:45"
+        }
+      ]
     },
     {
       "kind": "starts",
@@ -380,7 +425,10 @@
       "declared_in": "package.json:21",
       "has": "\"dev\": \"concurrently",
       "what": "Starts both the Vite frontend dev server (port 3000) and the Express/Socket.io dev server (port 3001) concurrently.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:349"
+      ]
     },
     {
       "kind": "starts",
@@ -405,7 +453,10 @@
       "has": "\"start-frontend-dev\": \"cross-env NODE_ENV=development vite --host\"",
       "configured_in": "vite.config.mjs:11",
       "what": "Starts the Vite development server hosting the Vue 3 SPA on port 3000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:356"
+      ]
     },
     {
       "kind": "starts",
@@ -482,7 +533,10 @@
       "declared_in": "package.json:25",
       "has": "\"start-server-dev\": \"cross-env NODE_ENV=development tsx server/server.js\"",
       "what": "Starts the monitoring server in development mode (enabling dev CORS, test webhook routes, and Node inspector on port 9229).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:357"
+      ]
     },
     {
       "kind": "starts",
@@ -574,12 +628,58 @@
         "extra/start-clear-server.mjs"
       ],
       "port": 3001,
-      "port_in": "server/config.js:12",
+      "port_in": "extra/start-clear-server.mjs:5",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:51",
       "has": "\"start-clear-server\": \"node extra/start-clear-server.mjs\"",
-      "what": "Wipes the local test data directory and starts a fresh Uptime Kuma server instance.",
+      "what": "Deletes ./data/playwright-test and starts a development server on port 3001 with that folder as its data directory.",
+      "in_daodan": "not measured",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/remove-playwright-test-data.js",
+        "&&",
+        "cross-env",
+        "NODE_ENV=development",
+        "E2E_TEST=1",
+        "node",
+        "--import=tsx",
+        "server/server.js",
+        "--port=3001",
+        "--data-dir=./data/playwright-test"
+      ],
+      "shell": true,
+      "env": {
+        "NODE_ENV": "development",
+        "E2E_TEST": "1"
+      },
+      "port": 3001,
+      "port_in": "playwright.config.js:10",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright.config.js:79",
+      "has": "node extra/remove-playwright-test-data.js && cross-env NODE_ENV=development E2E_TEST=1 node --import=tsx server/server.js",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "vite",
+            "build"
+          ],
+          "declared_in": "package.json:27"
+        }
+      ],
+      "what": "Starts the server that Playwright waits for before the E2E tests: it empties ./data/playwright-test, uses it as data directory and mounts the /_e2e helper routes. The port in the command is the constant of playwright.config.js:10.",
       "in_daodan": "not measured"
     },
     {
@@ -614,8 +714,11 @@
           }
         ]
       },
-      "what": "Starts Uptime Kuma via the root Docker Compose stack on port 3001 with ./data volume.",
-      "in_daodan": "not measured"
+      "what": "Starts the published image louislam/uptime-kuma:2 on port 3001 with the ./data volume; it does not run the source of this checkout, which is version 3.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:47"
+      ]
     },
     {
       "kind": "starts",
@@ -638,7 +741,7 @@
           "port_in": "docker/docker-compose-dev.yml:12"
         },
         {
-          "service": "mariadb",
+          "service": "uptime-kuma",
           "port": 3307,
           "port_in": "docker/docker-compose-dev.yml:13"
         }
@@ -661,7 +764,7 @@
           }
         ]
       },
-      "what": "Starts the nightly development container mounting local server/ and db/ folders.",
+      "what": "Starts one container from the published nightly3 image with the local server/ and db/ folders mounted; host port 3307 reaches the MariaDB port of that same container.",
       "in_daodan": "not measured"
     },
     {
@@ -705,7 +808,7 @@
       "unit": "uptime-kuma",
       "interface": "Web application",
       "surface": "web",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "/usr/bin/dumb-init",
         "--",
@@ -718,7 +821,7 @@
       "grade": "dichiarato",
       "declared_in": "docker/dockerfile:50",
       "has": "CMD [\"node\", \"server/server.js\"]",
-      "note": "Image WORKDIR is /app (docker/dockerfile:37); ENTRYPOINT is /usr/bin/dumb-init -- (docker/dockerfile:49) and server .ts files are precompiled.",
+      "note": "Image WORKDIR is /app (docker/dockerfile:37); ENTRYPOINT is /usr/bin/dumb-init -- (docker/dockerfile:49) and server .ts files are precompiled. The image also declares extra/healthcheck as its HEALTHCHECK (docker/dockerfile:48).",
       "what": "Starts the precompiled Uptime Kuma production server inside the release Docker image on port 3001.",
       "in_daodan": "not measured"
     },
@@ -736,7 +839,8 @@
       "has": "\"build\": \"vite build\"",
       "configured_in": "vite.config.mjs:11",
       "what": "Bundles and compresses (gzip + brotli) the Vue 3 frontend assets into dist/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": ["CONTRIBUTING.md:414"]
     },
     {
       "kind": "builds",
@@ -756,7 +860,7 @@
     {
       "kind": "builds",
       "unit": "uptime-kuma",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "npm",
         "run",
@@ -768,7 +872,7 @@
       "has": "RUN npm run precompile-server",
       "before": [
         {
-          "root": "docker",
+          "root": ".",
           "argv": [
             "npm",
             "ci",
@@ -784,7 +888,7 @@
     {
       "kind": "builds",
       "unit": "uptime-kuma",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "node",
         "./extra/build-healthcheck.js",
@@ -837,7 +941,7 @@
     {
       "kind": "prepares",
       "unit": "uptime-kuma",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "npm",
         "ci",
@@ -893,8 +997,11 @@
       "grade": "dichiarato",
       "declared_in": "package.json:46",
       "has": "\"setup\": \"git checkout",
-      "what": "Installs production dependencies and downloads the prebuilt frontend dist/ archive for manual host installation.",
-      "in_daodan": "not measured"
+      "what": "Checks out the published tag 2.5.12, installs its production dependencies and downloads its prebuilt frontend; it leaves the source of this checkout.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:85"
+      ]
     },
     {
       "kind": "tests",
@@ -996,7 +1103,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:34",
       "has": "\"test-e2e-local\":",
-      "what": "Builds dist/ and runs Playwright E2E tests locally without testcontainers.",
+      "what": "Builds dist/ and runs the Playwright E2E tests. SKIP_TESTCONTAINER=1 reaches only the build step, because cross-env ends at the first &&, and no E2E test reads it.",
       "in_daodan": "not measured"
     },
     {
@@ -1049,7 +1156,8 @@
       "declared_in": "package.json:29",
       "has": "\"test\": \"node --run test-backend && node --run test-e2e\"",
       "what": "Runs both the Node backend/frontend test suite and the Playwright E2E browser suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": ["CONTRIBUTING.md:415"]
     },
     {
       "kind": "tests",
@@ -1086,14 +1194,32 @@
         "node",
         "test/test-dashboard-performance.mts"
       ],
-      "runner": "node",
+      "runner": "playwright",
       "scope": "integration",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:33",
       "has": "\"test-perf\": \"node test/test-dashboard-performance.mts\"",
-      "what": "Runs the dashboard performance benchmark script against a high-monitor-count dataset.",
-      "in_daodan": "not measured"
+      "what": "Benchmark of the dashboard: a Playwright script signs in or completes the setup on an instance already listening on port 3010, injects thousands of monitors and reports the render times. Optional arguments: the number of monitors and the bar mode.",
+      "in_daodan": "not measured",
+      "interface": "Web application",
+      "surface": "web",
+      "port": 3010,
+      "port_in": "test/test-dashboard-performance.mts:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "playwright",
+            "at": "test/test-dashboard-performance.mts:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "Uptime Kuma on port 3010",
+            "at": "test/test-dashboard-performance.mts:10"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -1134,16 +1260,10 @@
       "env": {
         "UPTIME_KUMA_DEBUG_INSPECTOR": "1"
       },
-      "port": 3001,
-      "port_in": "server/config.js:12",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "package.json:24",
-        "server/server.js:87",
-        "server/server.js:102"
-      ],
-      "why": "server/server.js opens the built-in Node.js inspector on port 9229 whenever NODE_ENV=development or UPTIME_KUMA_DEBUG_INSPECTOR=1 is set.",
+      "port": 9229,
+      "port_in": "server/server.js:102",
+      "source": "project",
+      "grade": "dichiarato",
       "needs": {
         "env": [
           {
@@ -1152,8 +1272,14 @@
           }
         ]
       },
-      "what": "Starts Uptime Kuma with the built-in Node.js V8 inspector listening on port 9229 for DevTools/VSCode attachment.",
-      "in_daodan": "not measured"
+      "what": "Starts the server with its own switch for the Node.js inspector, which then listens on port 9229 for Chrome DevTools or VS Code. The development scripts open the same port because NODE_ENV is development.",
+      "in_daodan": "not measured",
+      "declared_in": "server/server.js:87",
+      "has": "process.env.UPTIME_KUMA_DEBUG_INSPECTOR === \"1\"",
+      "also_in": [
+        "package.json:24"
+      ],
+      "note": "The inspector binds to 127.0.0.1, or to 0.0.0.0 inside the image (server/server.js:99); the application itself listens on port 3001."
     },
     {
       "kind": "builds",
@@ -1310,7 +1436,18 @@
       "has": "RUN node build.js $TARGETPLATFORM",
       "note": "Image WORKDIR is /home/kuma (extra/uptime-kuma-push/Dockerfile:4).",
       "what": "Selects the matching precompiled Go push binary for the target Docker architecture.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "extra/uptime-kuma-push",
+          "argv": [
+            "npm",
+            "run",
+            "build-all"
+          ],
+          "declared_in": "extra/uptime-kuma-push/package.json:4"
+        }
+      ]
     },
     {
       "kind": "starts",
@@ -1323,7 +1460,7 @@
       "grade": "dichiarato",
       "declared_in": "extra/uptime-kuma-push/Dockerfile:16",
       "has": "ENTRYPOINT [\"/home/kuma/uptime-kuma-push\"]",
-      "note": "Image WORKDIR is /home/kuma (extra/uptime-kuma-push/Dockerfile:13).",
+      "note": "Image WORKDIR is /home/kuma (extra/uptime-kuma-push/Dockerfile:13). It needs the push URL as first argument and accepts the interval in seconds as second (extra/uptime-kuma-push/uptime-kuma-push.go:11).",
       "what": "Starts the standalone Go push heartbeat client inside the push container image.",
       "in_daodan": "not measured"
     },
@@ -1341,7 +1478,15 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Push the multi-platform latest and 1 images to Docker Hub."
+      "what": "Builds the warning image for three platforms and pushes it to Docker Hub as latest and 1.",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/docker-latest-warning/package.json:6"
+          }
+        ]
+      }
     },
     {
       "unit": "extra/uptime-kuma-push",
@@ -1357,7 +1502,36 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Build binaries and push the multi-platform push image to Docker Hub."
+      "what": "Builds the Go binaries, then builds the push image for three platforms and pushes it to Docker Hub as push; CI runs it every month and by hand.",
+      "also_in": [
+        ".github/workflows/build-docker-push.yml:49"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/build-docker-push.yml:33"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/build-docker-push.yml:34"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/build-docker-push.yml:42"
+          },
+          {
+            "name": "docker",
+            "at": "extra/uptime-kuma-push/package.json:3"
+          },
+          {
+            "name": "cross-env",
+            "at": ".github/workflows/build-docker-push.yml:45"
+          }
+        ]
+      }
     },
     {
       "unit": "uptime-kuma",
@@ -1373,7 +1547,18 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Push the multi-platform Go builder image."
+      "what": "Builds the Go builder image, which holds the compiled healthcheck, for two platforms and pushes it to Docker Hub as builder-go3; a maintainer runs it when the healthcheck changes.",
+      "also_in": [
+        "CONTRIBUTING.md:508"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:41"
+          }
+        ]
+      }
     },
     {
       "unit": "uptime-kuma",
@@ -1389,7 +1574,28 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Push the PR test image."
+      "what": "Builds the image that tests a pull request and pushes it to Docker Hub as pr-test3; CI runs it every month and by hand.",
+      "also_in": [
+        ".github/workflows/build-docker-pr-test.yml:42"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/build-docker-pr-test.yml:33"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/build-docker-pr-test.yml:34"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:43"
+          }
+        ]
+      }
     },
     {
       "unit": "uptime-kuma",
@@ -1405,7 +1611,26 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Upload release artifacts."
+      "what": "Deprecated upload of the final dist archive to its GitHub Release, done inside a Docker build of the upload-artifact target. It cannot succeed in this checkout: docker/dockerfile:117 needs extra/upload-github-release-asset.sh, which is not in the tree.",
+      "configured_in": "docker/dockerfile:103",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": "extra/release/upload-artifacts.mjs:3"
+          },
+          {
+            "name": "RELEASE_GITHUB_TOKEN",
+            "at": "extra/release/upload-artifacts.mjs:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/release/lib.mjs:538"
+          }
+        ]
+      }
     },
     {
       "unit": "uptime-kuma",
@@ -1421,7 +1646,26 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Upload beta artifacts."
+      "what": "Deprecated upload of the beta dist archive to its GitHub Release, done inside a Docker build of the upload-artifact target. It cannot succeed in this checkout: docker/dockerfile:117 needs extra/upload-github-release-asset.sh, which is not in the tree.",
+      "configured_in": "docker/dockerfile:103",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_BETA_VERSION",
+            "at": "extra/release/upload-artifacts-beta.mjs:3"
+          },
+          {
+            "name": "RELEASE_GITHUB_TOKEN",
+            "at": "extra/release/upload-artifacts-beta.mjs:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/release/lib.mjs:538"
+          }
+        ]
+      }
     },
     {
       "unit": "uptime-kuma",
@@ -1437,7 +1681,55 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Run the final release workflow."
+      "what": "Runs the whole final release on a maintainer machine: release pull request and its merge, draft GitHub Release, images pushed to Docker Hub and GHCR, dist archive and wiki page.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "extra/release/install-deps.mjs"
+          ],
+          "declared_in": ".github/workflows/release-3.yml:67"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": "extra/release/lib.mjs:19"
+          },
+          {
+            "name": "RELEASE_PREVIOUS_VERSION",
+            "at": "extra/release/prepare-release.mjs:30"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release-3.yml:163"
+          },
+          {
+            "name": "WIKI_TOKEN",
+            "at": "extra/release/update-wiki.mjs:96"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/release/release.mjs:39"
+          },
+          {
+            "name": "gh",
+            "at": "extra/release/lib.mjs:273"
+          },
+          {
+            "name": "opencode",
+            "at": "extra/release/generate-changelog.mjs:241"
+          }
+        ]
+      },
+      "note": "The scripts import dotenv, which package.json does not declare; extra/release/install-deps.mjs:32 installs it. CONTRIBUTING.md names the older variables VERSION and GITHUB_TOKEN.",
+      "also_in": [
+        "CONTRIBUTING.md:509"
+      ]
     },
     {
       "unit": "uptime-kuma",
@@ -1453,7 +1745,55 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Run the beta release workflow."
+      "what": "Runs the whole beta release on a maintainer machine: release pull request and its merge, draft GitHub Release, images pushed to Docker Hub and GHCR, dist archive and wiki page.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "extra/release/install-deps.mjs"
+          ],
+          "declared_in": ".github/workflows/release-3.yml:67"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": "extra/release/lib.mjs:19"
+          },
+          {
+            "name": "RELEASE_PREVIOUS_VERSION",
+            "at": "extra/release/prepare-release.mjs:30"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release-3.yml:163"
+          },
+          {
+            "name": "WIKI_TOKEN",
+            "at": "extra/release/update-wiki.mjs:96"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/release/release.mjs:39"
+          },
+          {
+            "name": "gh",
+            "at": "extra/release/lib.mjs:273"
+          },
+          {
+            "name": "opencode",
+            "at": "extra/release/generate-changelog.mjs:241"
+          }
+        ]
+      },
+      "note": "The scripts import dotenv, which package.json does not declare; extra/release/install-deps.mjs:32 installs it. CONTRIBUTING.md names the older variables VERSION and GITHUB_TOKEN.",
+      "also_in": [
+        "CONTRIBUTING.md:529"
+      ]
     },
     {
       "unit": "uptime-kuma",
@@ -1469,7 +1809,47 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Push nightly images for regular and rootless targets."
+      "what": "Builds the frontend, then builds the nightly and nightly-rootless images for two platforms and pushes them to Docker Hub and GHCR; CI runs it every day and by hand.",
+      "also_in": [
+        ".github/workflows/release-nightly.yml:61"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "clean-install",
+            "--no-fund"
+          ],
+          "declared_in": ".github/workflows/release-nightly.yml:58"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/release-nightly.yml:34"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/release-nightly.yml:35"
+          },
+          {
+            "name": "GHCR_USERNAME",
+            "at": ".github/workflows/release-nightly.yml:41"
+          },
+          {
+            "name": "GHCR_TOKEN",
+            "at": ".github/workflows/release-nightly.yml:42"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/release/nightly.mjs:7"
+          }
+        ]
+      }
     },
     {
       "unit": "uptime-kuma",
@@ -1509,7 +1889,10 @@
             "at": "extra/deploy-demo-server.js:22"
           }
         ]
-      }
+      },
+      "also_in": [
+        "CONTRIBUTING.md:514"
+      ]
     },
     {
       "unit": "uptime-kuma",
@@ -1525,7 +1908,33 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Create a draft release with the generated changelog."
+      "what": "Generates the changelog with a language model and creates the draft GitHub Release with it.",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": "extra/release/lib.mjs:19"
+          },
+          {
+            "name": "RELEASE_PREVIOUS_VERSION",
+            "at": "extra/release/create-release.mjs:5"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release-3.yml:163"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": "extra/release/lib.mjs:273"
+          },
+          {
+            "name": "opencode",
+            "at": "extra/release/generate-changelog.mjs:241"
+          }
+        ]
+      }
     },
     {
       "root": ".",
@@ -1562,6 +1971,1242 @@
       "what": "Start the MQTT test broker.",
       "port": 10000,
       "port_in": "extra/simple-mqtt-server.js:28"
+    },
+    {
+      "kind": "prepares",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:339",
+      "has": "npm ci",
+      "also_in": [
+        "docker/dockerfile:94",
+        ".github/workflows/autofix.yml:32",
+        ".github/workflows/close-incorrect-issue.yml:27"
+      ],
+      "from_docs": true,
+      "what": "Installs the development and production dependencies from package-lock.json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--restart=always",
+        "-p",
+        "3001:3001",
+        "-v",
+        "uptime-kuma:/app/data",
+        "--name",
+        "uptime-kuma",
+        "louislam/uptime-kuma:2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:58",
+      "has": "docker run -d --restart=always -p 3001:3001",
+      "port": 3001,
+      "port_in": "README.md:58",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:58"
+          }
+        ]
+      },
+      "interface": "Web application",
+      "surface": "web",
+      "from_docs": true,
+      "what": "Runs the published version 2 image in the background on port 3001 with a named volume; it does not run the source of this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "server/server.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:88",
+      "has": "node server/server.js",
+      "port": 3001,
+      "port_in": "server/config.js:12",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "README.md:85"
+        }
+      ],
+      "note": "The setup step checks out version 2.5.12. In this checkout server/ also has TypeScript files, and package.json:24 starts it with the tsx loader.",
+      "interface": "Web application",
+      "surface": "web",
+      "from_docs": true,
+      "what": "Starts the server in the foreground after npm run setup, on port 3001.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "pm2",
+        "-g",
+        "&&",
+        "pm2",
+        "install",
+        "pm2-logrotate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:92",
+      "has": "npm install pm2 -g && pm2 install pm2-logrotate",
+      "shell": true,
+      "from_docs": true,
+      "what": "Installs the PM2 process manager and its log rotation for the background start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "pm2",
+        "start",
+        "server/server.js",
+        "--name",
+        "uptime-kuma"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:95",
+      "has": "pm2 start server/server.js --name uptime-kuma",
+      "port": 3001,
+      "port_in": "server/config.js:12",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "README.md:85"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "pm2",
+            "-g"
+          ],
+          "declared_in": "README.md:92"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pm2",
+            "at": "README.md:92"
+          }
+        ]
+      },
+      "interface": "Web application",
+      "surface": "web",
+      "from_docs": true,
+      "what": "Starts the server in the background with PM2, on port 3001; the recommended way without Docker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/checkout-pr.mjs",
+        "&&",
+        "npm",
+        "install",
+        "&&",
+        "node",
+        "--run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:62",
+      "has": "\"start-pr-test\": \"node extra/checkout-pr.mjs",
+      "whole_system": true,
+      "shell": true,
+      "ports": [
+        {
+          "service": "frontend",
+          "port": 3000,
+          "port_in": "vite.config.mjs:13"
+        },
+        {
+          "service": "server",
+          "port": 3001,
+          "port_in": "server/config.js:12"
+        }
+      ],
+      "also_in": [
+        "docker/dockerfile:98"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "UPTIME_KUMA_GH_REPO",
+            "at": "extra/checkout-pr.mjs:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "git",
+            "at": "extra/checkout-pr.mjs:9"
+          }
+        ]
+      },
+      "interface": "Web application",
+      "surface": "web",
+      "what": "Checks out the branch of a pull request, installs its dependencies and starts both development servers; it is the CMD of the pr-test3 image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kuma-pr",
+      "root": ".",
+      "argv": [
+        "npx",
+        "kuma-pr",
+        "<user>:<branch>"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "extra/kuma-pr/package.json:6",
+      "has": "\"kuma-pr\": \"./index.mjs\"",
+      "also_in": [
+        ".github/workflows/pr-description-check.yml:82"
+      ],
+      "ports": [
+        {
+          "service": "frontend",
+          "port": 3000,
+          "port_in": "extra/kuma-pr/index.mjs:19"
+        },
+        {
+          "service": "server",
+          "port": 3001,
+          "port_in": "extra/kuma-pr/index.mjs:20"
+        }
+      ],
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/kuma-pr/index.mjs:15"
+          }
+        ]
+      },
+      "interface": "Web application",
+      "surface": "web",
+      "what": "Runs the published pr-test3 image for the branch of a pull request, with the development servers on ports 3000 and 3001.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "--import=tsx",
+        "extra/reset-password.mts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:49",
+      "has": "extra/reset-password.mts",
+      "interactive": true,
+      "interface": "Admin recovery CLI",
+      "what": "Runs the tool that sets a new password for the account in the database of the data directory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "--import=tsx",
+        "extra/remove-2fa.mts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:50",
+      "has": "extra/remove-2fa.mts",
+      "interactive": true,
+      "interface": "Admin recovery CLI",
+      "what": "Runs the tool that removes two-factor authentication from an account.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/reset-migrate-aggregate-table-state.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:66",
+      "has": "extra/reset-migrate-aggregate-table-state.js",
+      "what": "Empties the uptime aggregate tables and clears their migration state, so that the next start migrates them again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "simple-mongo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:54",
+      "has": "\"simple-mongo\":",
+      "port": 27017,
+      "port_in": "package.json:54",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:54"
+          }
+        ]
+      },
+      "what": "Starts a throwaway MongoDB container on port 27017 as a target to try monitors against; the application does not need it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "simple-postgres"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:55",
+      "has": "\"simple-postgres\":",
+      "port": 5432,
+      "port_in": "package.json:55",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:55"
+          }
+        ],
+        "env": [
+          {
+            "name": "POSTGRES_PASSWORD",
+            "at": "package.json:55"
+          }
+        ]
+      },
+      "what": "Starts a throwaway PostgreSQL container on port 5432 as a target to try monitors against; the application does not need it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "simple-mariadb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:56",
+      "has": "\"simple-mariadb\":",
+      "port": 3306,
+      "port_in": "package.json:56",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:56"
+          }
+        ],
+        "env": [
+          {
+            "name": "MYSQL_ROOT_PASSWORD",
+            "at": "package.json:56"
+          }
+        ]
+      },
+      "what": "Starts a throwaway MariaDB container on port 3306 as a target to try monitors against; the application does not need it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": "test/manual-test-radius",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/manual-test-radius/compose.yaml:2",
+      "has": "docker compose up",
+      "port": 6379,
+      "port_in": "test/manual-test-radius/compose.yaml:7",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "test/manual-test-radius/compose.yaml:5"
+          }
+        ]
+      },
+      "what": "Starts a plain Redis on port 6379 to try the Redis monitor by hand; the folder name says radius but the service is Redis.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": "test/manual-test-radius-tls",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/manual-test-radius-tls/compose.yaml:2",
+      "has": "docker compose up",
+      "port": 6380,
+      "port_in": "test/manual-test-radius-tls/compose.yaml:7",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "test/manual-test-radius-tls/compose.yaml:5"
+          }
+        ]
+      },
+      "what": "Starts a Redis with TLS and the self-signed certificate of the folder on port 6380 to try the Redis monitor by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": "test/manual-test-grpc",
+      "argv": [
+        "node",
+        "simple-grpc-server.js"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual-test-grpc/simple-grpc-server.js:19",
+      "has": "server.bindAsync(\"0.0.0.0:50051\"",
+      "port": 50051,
+      "port_in": "test/manual-test-grpc/simple-grpc-server.js:19",
+      "what": "Starts a gRPC echo server on port 50051 to try the gRPC monitor by hand; it loads echo.proto from the current folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "uptime-kuma",
+      "root": "test",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "test-radius.dockerfile",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/test-radius.dockerfile:4",
+      "has": "FROM freeradius/freeradius-server:latest",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "test/test-radius.dockerfile:4"
+          }
+        ]
+      },
+      "what": "Builds a FreeRADIUS image with a test client and user to try the RADIUS monitor by hand; no test or script of the project uses it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/prepare-v1-test-db.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/prepare-v1-test-db.mjs:11",
+      "has": "node extra/prepare-v1-test-db.mjs",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/prepare-v1-test-db.mjs:13"
+          }
+        ]
+      },
+      "what": "Regenerates the SQLite fixture of the migration tests by booting the published 1.23.17 image; needed only when that schema changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/prepare-v2-test-db.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/prepare-v2-test-db.mjs:11",
+      "has": "node extra/prepare-v2-test-db.mjs",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/prepare-v2-test-db.mjs:13"
+          }
+        ]
+      },
+      "what": "Regenerates the SQLite fixture of the migration tests by booting the published 2.5.3 image; needed only when that schema changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "--test",
+        "test/backend-test/test-reset-password-embedded.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/backend-test/test-reset-password-embedded.js:15",
+      "has": "TEST_EMBEDDED_MARIADB=1 node --test",
+      "env": {
+        "TEST_EMBEDDED_MARIADB": "1"
+      },
+      "runner": "node --test",
+      "scope": "integration",
+      "needs": {
+        "env": [
+          {
+            "name": "TEST_EMBEDDED_MARIADB",
+            "at": "test/backend-test/test-reset-password-embedded.js:17"
+          }
+        ],
+        "tools": [
+          {
+            "name": "mariadbd",
+            "at": "test/backend-test/test-reset-password-embedded.js:20"
+          }
+        ]
+      },
+      "what": "Tests the password reset against the embedded MariaDB; it writes to /app/data, so it is run by hand inside a throwaway container of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "coverage:backend",
+        "&&",
+        "npm",
+        "run",
+        "coverage:report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:72",
+      "has": "\"coverage\": \"npm run coverage:backend",
+      "shell": true,
+      "runner": "node --test",
+      "scope": "integration",
+      "what": "Runs the backend and frontend unit and integration tests with raw V8 coverage, then writes the report under private/coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "mark-as-nightly"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/dockerfile:62",
+      "has": "RUN npm run mark-as-nightly",
+      "also_in": [
+        "package.json:48"
+      ],
+      "note": "Image WORKDIR is /app (docker/dockerfile:37).",
+      "what": "Writes a nightly version with the current time in package.json while the nightly image is built.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "extra/uptime-kuma-push",
+      "root": "extra/push-examples/docker",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--restart=always",
+        "--name",
+        "uptime-kuma-push",
+        "louislam/uptime-kuma:push",
+        "<push url>",
+        "60"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/push-examples/docker/index.sh:1",
+      "has": "docker run -d --restart=always --name uptime-kuma-push",
+      "interface": "Go push agent",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/push-examples/docker/index.sh:1"
+          }
+        ]
+      },
+      "what": "Runs the published push agent image, which calls the push URL of a monitor every 60 seconds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "extra/uptime-kuma-push",
+      "root": "extra/uptime-kuma-push",
+      "argv": [
+        "cross-env",
+        "GOOS=windows",
+        "GOARCH=amd64",
+        "go",
+        "build",
+        "-x",
+        "-o",
+        "./build/uptime-kuma-push.exe",
+        "uptime-kuma-push.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/uptime-kuma-push/package.json:5",
+      "has": "\"build-win\":",
+      "env": {
+        "GOOS": "windows",
+        "GOARCH": "amd64"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "extra/uptime-kuma-push/package.json:5"
+          }
+        ]
+      },
+      "what": "Cross-compiles the Go push agent to build/uptime-kuma-push.exe.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "extra/uptime-kuma-push",
+      "root": "extra/uptime-kuma-push",
+      "argv": [
+        "cross-env",
+        "GOOS=linux",
+        "GOARCH=amd64",
+        "go",
+        "build",
+        "-x",
+        "-o",
+        "./build/uptime-kuma-push-amd64",
+        "uptime-kuma-push.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/uptime-kuma-push/package.json:6",
+      "has": "\"build-linux-amd64\":",
+      "env": {
+        "GOOS": "linux",
+        "GOARCH": "amd64"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "extra/uptime-kuma-push/package.json:6"
+          }
+        ]
+      },
+      "what": "Cross-compiles the Go push agent to build/uptime-kuma-push-amd64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "extra/uptime-kuma-push",
+      "root": "extra/uptime-kuma-push",
+      "argv": [
+        "cross-env",
+        "GOOS=linux",
+        "GOARCH=arm64",
+        "go",
+        "build",
+        "-x",
+        "-o",
+        "./build/uptime-kuma-push-arm64",
+        "uptime-kuma-push.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/uptime-kuma-push/package.json:7",
+      "has": "\"build-linux-arm64\":",
+      "env": {
+        "GOOS": "linux",
+        "GOARCH": "arm64"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "extra/uptime-kuma-push/package.json:7"
+          }
+        ]
+      },
+      "what": "Cross-compiles the Go push agent to build/uptime-kuma-push-arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "extra/uptime-kuma-push",
+      "root": "extra/uptime-kuma-push",
+      "argv": [
+        "cross-env",
+        "GOOS=linux",
+        "GOARCH=arm",
+        "GOARM=7",
+        "go",
+        "build",
+        "-x",
+        "-o",
+        "./build/uptime-kuma-push-armv7",
+        "uptime-kuma-push.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/uptime-kuma-push/package.json:8",
+      "has": "\"build-linux-armv7\":",
+      "env": {
+        "GOOS": "linux",
+        "GOARCH": "arm",
+        "GOARM": "7"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "extra/uptime-kuma-push/package.json:8"
+          }
+        ]
+      },
+      "what": "Cross-compiles the Go push agent to build/uptime-kuma-push-armv7.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "extra/uptime-kuma-push",
+      "root": "extra/uptime-kuma-push",
+      "argv": [
+        "cross-env",
+        "GOOS=linux",
+        "GOARCH=arm",
+        "GOARM=6",
+        "go",
+        "build",
+        "-x",
+        "-o",
+        "./build/uptime-kuma-push-armv6",
+        "uptime-kuma-push.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/uptime-kuma-push/package.json:9",
+      "has": "\"build-linux-armv6\":",
+      "env": {
+        "GOOS": "linux",
+        "GOARCH": "arm",
+        "GOARM": "6"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "extra/uptime-kuma-push/package.json:9"
+          }
+        ]
+      },
+      "what": "Cross-compiles the Go push agent to build/uptime-kuma-push-armv6.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "extra/uptime-kuma-push",
+      "root": "extra/uptime-kuma-push",
+      "argv": [
+        "cross-env",
+        "GOOS=linux",
+        "GOARCH=arm",
+        "GOARM=5",
+        "go",
+        "build",
+        "-x",
+        "-o",
+        "./build/uptime-kuma-push-armv5",
+        "uptime-kuma-push.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/uptime-kuma-push/package.json:10",
+      "has": "\"build-linux-armv5\":",
+      "env": {
+        "GOOS": "linux",
+        "GOARCH": "arm",
+        "GOARM": "5"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "extra/uptime-kuma-push/package.json:10"
+          }
+        ]
+      },
+      "what": "Cross-compiles the Go push agent to build/uptime-kuma-push-armv5.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "extra/uptime-kuma-push",
+      "root": "extra/uptime-kuma-push",
+      "argv": [
+        "cross-env",
+        "GOOS=linux",
+        "GOARCH=riscv64",
+        "go",
+        "build",
+        "-x",
+        "-o",
+        "./build/uptime-kuma-push-riscv64",
+        "uptime-kuma-push.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/uptime-kuma-push/package.json:11",
+      "has": "\"build-linux-riscv64\":",
+      "env": {
+        "GOOS": "linux",
+        "GOARCH": "riscv64"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "extra/uptime-kuma-push/package.json:11"
+          }
+        ]
+      },
+      "what": "Cross-compiles the Go push agent to build/uptime-kuma-push-riscv64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "extra/uptime-kuma-push",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "cross-env@7.0.3"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-docker-push.yml:45",
+      "has": "npm install -g cross-env@7.0.3",
+      "what": "Installs cross-env globally for the Go build scripts, because their package.json declares no dependency.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "create",
+        "--name",
+        "kuma-builder",
+        "--platform",
+        "linux/amd64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:486",
+      "has": "docker buildx create --name kuma-builder",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "CONTRIBUTING.md:486"
+          }
+        ]
+      },
+      "from_docs": true,
+      "what": "Creates the Docker builder a maintainer uses for the multi-arch images; the next steps select it and add a remote arm64 context.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/release/install-deps.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-3.yml:67",
+      "has": "node extra/release/install-deps.mjs",
+      "also_in": [
+        ".github/workflows/release-3.yml:106",
+        ".github/workflows/release-3.yml:152",
+        ".github/workflows/release-3.yml:234",
+        ".github/workflows/release-3.yml:289",
+        ".github/workflows/release.yml:63",
+        ".github/workflows/release.yml:101",
+        ".github/workflows/release.yml:148",
+        ".github/workflows/release.yml:229",
+        ".github/workflows/release.yml:282"
+      ],
+      "what": "Installs only the three packages the release scripts import, dotenv among them, without the dependencies of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/release/create-draft-release.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-3.yml:165",
+      "has": "node extra/release/create-draft-release.mjs",
+      "also_in": [
+        ".github/workflows/release.yml:160"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "extra/release/install-deps.mjs"
+          ],
+          "declared_in": ".github/workflows/release-3.yml:67"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "curl",
+            "-fsSL",
+            "https://opencode.ai/v2/install"
+          ],
+          "declared_in": ".github/workflows/release-3.yml:145"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/release-3.yml:156"
+          },
+          {
+            "name": "RELEASE_IS_BETA",
+            "at": ".github/workflows/release-3.yml:157"
+          },
+          {
+            "name": "RELEASE_PREVIOUS_VERSION",
+            "at": ".github/workflows/release-3.yml:158"
+          },
+          {
+            "name": "RELEASE_BASE_BRANCH",
+            "at": ".github/workflows/release-3.yml:159"
+          },
+          {
+            "name": "DRY_RUN",
+            "at": ".github/workflows/release-3.yml:160"
+          },
+          {
+            "name": "MERGE_SHA",
+            "at": ".github/workflows/release-3.yml:162"
+          },
+          {
+            "name": "RELEASE_PAT",
+            "at": ".github/workflows/release-3.yml:163"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release-3.yml:163"
+          },
+          {
+            "name": "ATLASCLOUD_API_KEY",
+            "at": ".github/workflows/release-3.yml:164"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": "extra/release/lib.mjs:273"
+          },
+          {
+            "name": "opencode",
+            "at": ".github/workflows/release-3.yml:145"
+          }
+        ]
+      },
+      "what": "Generates the changelog with opencode and creates the draft GitHub Release; a person publishes it. Both release workflows (3.X from master, 2.5.X from its branch) are started by hand and have a dry run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/release/build-and-upload-assets.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-3.yml:198",
+      "has": "node extra/release/build-and-upload-assets.mjs",
+      "also_in": [
+        ".github/workflows/release.yml:193"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "clean-install",
+            "--no-fund"
+          ],
+          "declared_in": ".github/workflows/release-3.yml:190"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/release-3.yml:194"
+          },
+          {
+            "name": "DRY_RUN",
+            "at": ".github/workflows/release-3.yml:195"
+          },
+          {
+            "name": "RELEASE_PAT",
+            "at": ".github/workflows/release-3.yml:196"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release-3.yml:196"
+          },
+          {
+            "name": "GH_REPO",
+            "at": ".github/workflows/release-3.yml:197"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": "extra/release/lib.mjs:418"
+          }
+        ]
+      },
+      "what": "Builds the frontend once and uploads dist.tar.gz to the draft GitHub Release; the job also keeps dist as a CI artifact for the image job. Both release workflows (3.X from master, 2.5.X from its branch) are started by hand and have a dry run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/release/build-images.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-3.yml:266",
+      "has": "node extra/release/build-images.mjs",
+      "also_in": [
+        ".github/workflows/release.yml:261"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "extra/release/install-deps.mjs"
+          ],
+          "declared_in": ".github/workflows/release-3.yml:67"
+        }
+      ],
+      "configured_in": "docker/dockerfile:36",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/release-3.yml:251"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/release-3.yml:252"
+          },
+          {
+            "name": "GHCR_USERNAME",
+            "at": ".github/workflows/release-3.yml:258"
+          },
+          {
+            "name": "GHCR_TOKEN",
+            "at": ".github/workflows/release-3.yml:259"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/release-3.yml:263"
+          },
+          {
+            "name": "RELEASE_IS_BETA",
+            "at": ".github/workflows/release-3.yml:264"
+          },
+          {
+            "name": "DRY_RUN",
+            "at": ".github/workflows/release-3.yml:265"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/release/build-images.mjs:42"
+          }
+        ]
+      },
+      "what": "Builds the full, slim and rootless images for two platforms and pushes them to Docker Hub and GHCR, after checking that the version tag does not exist. Both release workflows (3.X from master, 2.5.X from its branch) are started by hand and have a dry run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/release/update-wiki.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-3.yml:297",
+      "has": "node extra/release/update-wiki.mjs",
+      "also_in": [
+        ".github/workflows/release.yml:290"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "extra/release/install-deps.mjs"
+          ],
+          "declared_in": ".github/workflows/release-3.yml:67"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/release-3.yml:293"
+          },
+          {
+            "name": "DRY_RUN",
+            "at": ".github/workflows/release-3.yml:294"
+          },
+          {
+            "name": "RELEASE_PAT",
+            "at": ".github/workflows/release-3.yml:296"
+          },
+          {
+            "name": "WIKI_TOKEN",
+            "at": ".github/workflows/release-3.yml:296"
+          }
+        ],
+        "tools": [
+          {
+            "name": "git",
+            "at": "extra/release/update-wiki.mjs:51"
+          }
+        ]
+      },
+      "what": "Writes the new version in the How to Update page and pushes it to the GitHub wiki; the job runs only for a final release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1574,10 +3219,13 @@
       "used_for": [
         "starts",
         "builds",
-        "debug"
+        "debug",
+        "tests"
       ],
       "read_in": [
         "server/server.js:72",
+        "server/uptime-kuma-server.ts:107",
+        "src/util.ts:13",
         "src/auth-client.ts:7",
         "src/mixins/socket.js:145"
       ],
@@ -1597,6 +3245,26 @@
         {
           "where": "script",
           "at": "package.json:25",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:26",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:64",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/start-clear-server.mjs:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "playwright.config.js:79",
           "how": "literal"
         }
       ],
@@ -1654,7 +3322,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Bind hostname or IP address for the HTTP/HTTPS server."
+      "what": "Address the HTTP or HTTPS server binds to; when unset it accepts connections on every address."
     },
     {
       "name": "HOST",
@@ -1793,8 +3461,7 @@
         "tests"
       ],
       "read_in": [
-        "server/database.js:152",
-        "test/backend-test/test-reset-password-embedded.js:24"
+        "server/database.js:152"
       ],
       "required": false,
       "default_in": "server/database.js:152",
@@ -1895,7 +3562,7 @@
       "feature": "external MariaDB/MySQL database",
       "default_in": null,
       "set_in": [],
-      "what": "Database username (also supports UPTIME_KUMA_DB_USERNAME_FILE via getEnvOrFile)."
+      "what": "Database username, an alternative to its _FILE variant; setting both is an error."
     },
     {
       "name": "UPTIME_KUMA_DB_PASSWORD",
@@ -1911,7 +3578,7 @@
       "feature": "external MariaDB/MySQL database",
       "default_in": null,
       "set_in": [],
-      "what": "Database password (also supports UPTIME_KUMA_DB_PASSWORD_FILE via getEnvOrFile)."
+      "what": "Database password, an alternative to its _FILE variant; setting both is an error."
     },
     {
       "name": "UPTIME_KUMA_DB_SOCKET",
@@ -1962,7 +3629,7 @@
       "feature": "custom CA for MariaDB/MySQL TLS",
       "default_in": null,
       "set_in": [],
-      "what": "PEM CA certificate content or file (via _FILE) for verifying MariaDB/MySQL TLS."
+      "what": "PEM text of the CA certificate that verifies the MariaDB or MySQL server; the _FILE variant gives a path instead."
     },
     {
       "name": "UPTIME_KUMA_DB_POOL_MAX_CONNECTIONS",
@@ -1975,7 +3642,7 @@
       ],
       "read_in": "server/database.js:275",
       "required": false,
-      "default_in": null,
+      "default_in": "server/database.js:278",
       "set_in": [],
       "what": "Maximum connection pool size for MariaDB/MySQL."
     },
@@ -1990,9 +3657,9 @@
       ],
       "read_in": "server/database.js:326",
       "required": false,
-      "default_in": null,
+      "default_in": "server/database.js:326",
       "set_in": [],
-      "what": "Restricts SQLite Knex pool to a single connection when enabled."
+      "what": "SQLite uses a single connection unless this is set to false, which allows a pool of several."
     },
     {
       "name": "UPTIME_KUMA_ENABLE_EMBEDDED_MARIADB",
@@ -2179,7 +3846,7 @@
       "feature": "Node.js V8 debugger inspector on port 9229",
       "default_in": null,
       "set_in": [],
-      "what": "Opens the built-in Node.js inspector on port 9229 in production mode when set to 1."
+      "what": "Opens the Node.js inspector on port 9229 when set to 1; with NODE_ENV=development it is always open."
     },
     {
       "name": "UPTIME_KUMA_ALLOW_ALL_CHROME_EXEC",
@@ -2229,7 +3896,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Selects server log output formatting (e.g. JSON vs text)."
+      "what": "Writes the log as JSON when set to json; text otherwise."
     },
     {
       "name": "UPTIME_KUMA_LOG_RESPONSE_BODY_MONITOR_ID",
@@ -2277,7 +3944,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Enables verbose SQL query logging when set."
+      "what": "Logs every SQL query when set to 1."
     },
     {
       "name": "SET_MIGRATE_AGGREGATE_TABLE_TO_TRUE",
@@ -2292,7 +3959,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Marks legacy uptime aggregate table migration state as completed."
+      "what": "Skips the migration of the uptime aggregate tables for good when set to 1, for users of the 2.0.0 development versions."
     },
     {
       "name": "TIMELOGGER",
@@ -2322,11 +3989,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/uptime-kuma-server.ts:239",
+      "read_in": "server/uptime-kuma-server.ts:448",
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Process timezone read to determine server timezone defaults."
+      "what": "Time zone of the server when none is saved in the settings; the server then writes the chosen zone back to it."
     },
     {
       "name": "TEST_CHECK_VERSION",
@@ -2380,13 +4047,20 @@
         "uptime-kuma"
       ],
       "used_for": [
+        "starts",
         "tests"
       ],
       "read_in": "server/server.js:311",
       "required": false,
       "feature": "E2E test helper routes (/_e2e/*)",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "playwright.config.js:79",
+          "how": "literal"
+        }
+      ],
       "what": "Mounts test/e2e/e2e-router.ts helper endpoints on the Express server when set to 1."
     },
     {
@@ -2423,7 +4097,7 @@
           "how": "literal"
         }
       ],
-      "what": "CI test flag passed to npm run test-backend for headless browser monitor tests."
+      "what": "Set by CI for npm run test-backend; no file of the project reads it."
     },
     {
       "name": "SKIP_TESTCONTAINER",
@@ -2447,7 +4121,7 @@
           "how": "literal"
         }
       ],
-      "what": "Skips Docker-backed testcontainers integration tests when set."
+      "what": "Skips the tests that start containers with testcontainers. test-e2e-local sets it for its build step only, where nothing reads it."
     },
     {
       "name": "TEST_EMBEDDED_MARIADB",
@@ -2559,7 +4233,7 @@
           "how": "secret"
         }
       ],
-      "what": "CI repository secret passed to npm run test-backend."
+      "what": "Repository secret CI passes to npm run test-backend; no file of the project reads it."
     },
     {
       "name": "DOCKERHUB_USERNAME",
@@ -2575,7 +4249,11 @@
       "read_in": [
         ".github/workflows/auto-test.yml:112",
         ".github/workflows/build-docker-base.yml:29",
-        ".github/workflows/release-3.yml:251"
+        ".github/workflows/build-docker-pr-test.yml:33",
+        ".github/workflows/build-docker-push.yml:33",
+        ".github/workflows/release-3.yml:251",
+        ".github/workflows/release-nightly.yml:34",
+        ".github/workflows/release.yml:246"
       ],
       "required": false,
       "default_in": null,
@@ -2588,6 +4266,31 @@
         {
           "where": "ci",
           "at": ".github/workflows/build-docker-base.yml:29",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-docker-pr-test.yml:33",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-docker-push.yml:33",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:251",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-nightly.yml:34",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:246",
           "how": "secret"
         }
       ],
@@ -2607,7 +4310,11 @@
       "read_in": [
         ".github/workflows/auto-test.yml:113",
         ".github/workflows/build-docker-base.yml:30",
-        ".github/workflows/release-3.yml:252"
+        ".github/workflows/build-docker-pr-test.yml:34",
+        ".github/workflows/build-docker-push.yml:34",
+        ".github/workflows/release-3.yml:252",
+        ".github/workflows/release-nightly.yml:35",
+        ".github/workflows/release.yml:247"
       ],
       "required": false,
       "default_in": null,
@@ -2620,6 +4327,31 @@
         {
           "where": "ci",
           "at": ".github/workflows/build-docker-base.yml:30",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-docker-pr-test.yml:34",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-docker-push.yml:34",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:252",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-nightly.yml:35",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:247",
           "how": "secret"
         }
       ],
@@ -2638,7 +4370,8 @@
       "read_in": [
         ".github/workflows/build-docker-base.yml:36",
         ".github/workflows/release-3.yml:258",
-        ".github/workflows/release-nightly.yml:41"
+        ".github/workflows/release-nightly.yml:41",
+        ".github/workflows/release.yml:253"
       ],
       "required": false,
       "default_in": null,
@@ -2646,6 +4379,21 @@
         {
           "where": "ci",
           "at": ".github/workflows/build-docker-base.yml:36",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:258",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-nightly.yml:41",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:253",
           "how": "secret"
         }
       ],
@@ -2664,7 +4412,8 @@
       "read_in": [
         ".github/workflows/build-docker-base.yml:37",
         ".github/workflows/release-3.yml:259",
-        ".github/workflows/release-nightly.yml:42"
+        ".github/workflows/release-nightly.yml:42",
+        ".github/workflows/release.yml:254"
       ],
       "required": false,
       "default_in": null,
@@ -2672,6 +4421,21 @@
         {
           "where": "ci",
           "at": ".github/workflows/build-docker-base.yml:37",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:259",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-nightly.yml:42",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:254",
           "how": "secret"
         }
       ],
@@ -2688,8 +4452,25 @@
       ],
       "read_in": [
         ".github/workflows/ai-review.yml:49",
+        ".github/workflows/ai-review.yml:75",
+        ".github/workflows/ai-review.yml:92",
+        ".github/workflows/ai-review.yml:124",
+        ".github/workflows/ai-review.yml:131",
+        ".github/workflows/ai-review.yml:156",
+        ".github/workflows/ai-review.yml:176",
+        ".github/workflows/ai-review.yml:192",
         ".github/workflows/close-incorrect-issue.yml:31",
-        "extra/close-incorrect-issue.mjs:5"
+        ".github/workflows/conflict-labeler.yml:32",
+        ".github/workflows/duplicate-issues.yml:50",
+        ".github/workflows/duplicate-issues.yml:112",
+        ".github/workflows/npm-update.yml:34",
+        ".github/workflows/npm-update.yml:80",
+        ".github/workflows/npm-update.yml:92",
+        ".github/workflows/pr-title.yml:53",
+        ".github/workflows/prevent-file-change.yml:16",
+        "extra/close-incorrect-issue.mjs:5",
+        "extra/release/update-wiki.mjs:96",
+        "docker/dockerfile:111"
       ],
       "required": false,
       "default_in": null,
@@ -2701,11 +4482,86 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/ai-review.yml:75",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:92",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:124",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:131",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:156",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:176",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:192",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/close-incorrect-issue.yml:31",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/conflict-labeler.yml:32",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/duplicate-issues.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/duplicate-issues.yml:112",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-update.yml:34",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-update.yml:80",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-update.yml:92",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-title.yml:53",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/prevent-file-change.yml:16",
           "how": "secret"
         }
       ],
-      "what": "GitHub Actions token used by repository automation, PR checks, and wiki sync."
+      "what": "Token GitHub Actions gives each run, used by the repository automation; also the fallback of WIKI_TOKEN and a build argument of the deprecated upload image."
     },
     {
       "name": "RELEASE_PAT",
@@ -2718,7 +4574,15 @@
       ],
       "read_in": [
         ".github/workflows/release-3.yml:60",
-        ".github/workflows/release.yml:56"
+        ".github/workflows/release-3.yml:113",
+        ".github/workflows/release-3.yml:163",
+        ".github/workflows/release-3.yml:196",
+        ".github/workflows/release-3.yml:296",
+        ".github/workflows/release.yml:56",
+        ".github/workflows/release.yml:108",
+        ".github/workflows/release.yml:158",
+        ".github/workflows/release.yml:191",
+        ".github/workflows/release.yml:289"
       ],
       "required": true,
       "default_in": null,
@@ -2730,11 +4594,51 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/release-3.yml:113",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:163",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:196",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:296",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/release.yml:56",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:108",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:158",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:191",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:289",
           "how": "secret"
         }
       ],
-      "what": "Personal access token used by release workflows to push tags, merge PRs, create releases, and update the wiki."
+      "what": "Repository secret with the personal access token of the release jobs; they receive it as GITHUB_TOKEN, GH_TOKEN and WIKI_TOKEN."
     },
     {
       "name": "ATLASCLOUD_API_KEY",
@@ -2748,7 +4652,11 @@
       "read_in": [
         ".github/workflows/ai-review.yml:132",
         ".github/workflows/duplicate-issues.yml:34",
-        ".github/workflows/release-3.yml:149"
+        ".github/workflows/release-3.yml:149",
+        ".github/workflows/release-3.yml:164",
+        ".github/workflows/release.yml:145",
+        ".github/workflows/release.yml:159",
+        ".github/ai-review/opencode.ci.json:13"
       ],
       "required": false,
       "default_in": null,
@@ -2760,7 +4668,27 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/duplicate-issues.yml:34",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/release-3.yml:149",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:164",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:145",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:159",
           "how": "secret"
         }
       ],
@@ -2775,10 +4703,79 @@
       "used_for": [
         "release"
       ],
-      "read_in": "extra/release/lib.mjs:12",
+      "read_in": [
+        "extra/release/lib.mjs:12",
+        "extra/release/prepare-release.mjs:31",
+        "extra/release/merge-pr.mjs:20",
+        "extra/release/create-draft-release.mjs:24",
+        "extra/release/build-and-upload-assets.mjs:29",
+        "extra/release/build-images.mjs:29",
+        "extra/release/update-wiki.mjs:35"
+      ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:75",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:111",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:160",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:195",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:265",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:294",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:71",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:106",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:156",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:190",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:260",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:287",
+          "how": "reference"
+        }
+      ],
       "what": "Runs release automation scripts in dry-run mode without publishing when set to true."
     },
     {
@@ -2794,7 +4791,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Legacy dry-run flag for release scripts when set to 1."
+      "what": "Older dry-run flag, set to 1; only the functions of extra/release/lib.mjs read it, while the single release stages read DRY_RUN."
     },
     {
       "name": "RELEASE_VERSION",
@@ -2811,8 +4808,69 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Target stable release version string for release scripts."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:71",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:110",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:156",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:194",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:263",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:293",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:67",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:105",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:152",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:189",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:258",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:286",
+          "how": "reference"
+        }
+      ],
+      "what": "Version to release; RELEASE_BETA_VERSION is the alternative and one of the two is needed."
     },
     {
       "name": "RELEASE_BETA_VERSION",
@@ -2825,12 +4883,13 @@
       ],
       "read_in": [
         "extra/release/lib.mjs:19",
+        "extra/release/lib.mjs:27",
         "extra/release/upload-artifacts-beta.mjs:3"
       ],
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Target beta release version string for beta release scripts."
+      "what": "Beta version to release, an alternative to RELEASE_VERSION; setting it also marks the release as a beta."
     },
     {
       "name": "RELEASE_IS_BETA",
@@ -2844,7 +4903,38 @@
       "read_in": "extra/release/lib.mjs:27",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:72",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:157",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:264",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:68",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:153",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:259",
+          "how": "reference"
+        }
+      ],
       "what": "Marks a release workflow execution as a beta release when set to true."
     },
     {
@@ -2858,11 +4948,33 @@
       ],
       "read_in": [
         "extra/release/create-release.mjs:5",
-        "extra/release/prepare-release.mjs:30"
+        "extra/release/prepare-release.mjs:30",
+        "extra/release/create-draft-release.mjs:23"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:73",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:158",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:69",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:154",
+          "how": "reference"
+        }
+      ],
       "what": "Previous release tag used as the diff baseline for changelog generation."
     },
     {
@@ -2903,6 +5015,11 @@
           "where": "ci",
           "at": ".github/workflows/release-3.yml:296",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:289",
+          "how": "secret"
         }
       ],
       "what": "Git token used to update the Uptime Kuma GitHub wiki after a release."
@@ -2942,6 +5059,11 @@
           "where": "ci",
           "at": ".github/workflows/release-3.yml:162",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:157",
+          "how": "reference"
         }
       ],
       "what": "Merge commit SHA passed between release workflow jobs."
@@ -2958,23 +5080,41 @@
       "read_in": "extra/release/merge-pr.mjs:34",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:112",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:107",
+          "how": "reference"
+        }
+      ],
       "what": "Release pull request number merged by extra/release/merge-pr.mjs."
     },
     {
       "name": "UPTIME_KUMA_GH_REPO",
       "secret": false,
       "units": [
-        "uptime-kuma"
+        "uptime-kuma",
+        "kuma-pr"
       ],
       "used_for": [
-        "prepares"
+        "starts"
       ],
       "read_in": "extra/checkout-pr.mjs:4",
-      "required": false,
+      "required": true,
       "default_in": null,
-      "set_in": [],
-      "what": "GitHub repository slug override used by extra/checkout-pr.mjs."
+      "set_in": [
+        {
+          "where": "script",
+          "at": "extra/kuma-pr/index.mjs:22",
+          "how": "reference"
+        }
+      ],
+      "what": "Pull request to test, written as user:branch; start-pr-test stops without it and kuma-pr passes it to the container."
     },
     {
       "name": "UPTIME_KUMA_DEMO_HOST",
@@ -3050,6 +5190,790 @@
       "default_in": null,
       "set_in": [],
       "what": "Remote working directory on the demo server."
+    },
+    {
+      "name": "UPTIME_KUMA_DB_USERNAME_FILE",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:105"
+      ],
+      "required": false,
+      "feature": "database settings from files",
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file, such as a Docker secret, that holds the database user name; an alternative to UPTIME_KUMA_DB_USERNAME."
+    },
+    {
+      "name": "UPTIME_KUMA_DB_PASSWORD_FILE",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:106"
+      ],
+      "required": false,
+      "feature": "database settings from files",
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file, such as a Docker secret, that holds the database password; an alternative to UPTIME_KUMA_DB_PASSWORD."
+    },
+    {
+      "name": "UPTIME_KUMA_DB_SSL_FILE",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:108"
+      ],
+      "required": false,
+      "feature": "database settings from files",
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file, such as a Docker secret, that holds the database TLS switch; an alternative to UPTIME_KUMA_DB_SSL."
+    },
+    {
+      "name": "UPTIME_KUMA_DB_CA_FILE",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:109"
+      ],
+      "required": false,
+      "feature": "database settings from files",
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file, such as a Docker secret, that holds the database CA certificate; an alternative to UPTIME_KUMA_DB_CA."
+    },
+    {
+      "name": "notification_proxy",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/notification-providers/notification-provider.js:176",
+      "required": false,
+      "feature": "outbound HTTP proxy for notifications",
+      "default_in": null,
+      "set_in": [],
+      "what": "Lower case form of NOTIFICATION_PROXY, read first."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/monitor-types/real-browser-monitor-type.js:22",
+      "required": false,
+      "feature": "Real Browser monitor on Windows",
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows folder of the user, used to list the allowed Chrome and Chromium paths of the Real Browser monitor."
+    },
+    {
+      "name": "PROGRAMFILES",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/monitor-types/real-browser-monitor-type.js:23",
+      "required": false,
+      "feature": "Real Browser monitor on Windows",
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows folder of the 64-bit programs, used to list the allowed Chrome and Chromium paths of the Real Browser monitor."
+    },
+    {
+      "name": "ProgramFiles(x86)",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/monitor-types/real-browser-monitor-type.js:24",
+      "required": false,
+      "feature": "Real Browser monitor on Windows",
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows folder of the 32-bit programs, used to list the allowed Chrome and Chromium paths of the Real Browser monitor."
+    },
+    {
+      "name": "SystemRoot",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/modules/ping/lib/builder/factory.js:114",
+      "required": false,
+      "feature": "Ping monitor on Windows",
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows folder where the ping monitor finds ping.exe."
+    },
+    {
+      "name": "npm_package_version",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "vite.config.mjs:16",
+        "server/notification-providers/HaloPSA.js:47"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Version npm gives to its scripts: the build writes it in the frontend and the HaloPSA notification sends it."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "playwright.config.js:13",
+        "playwright.config.js:25",
+        "playwright.config.js:28",
+        "test/backend-test/monitors/test-grpc.js:81"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the CI service: headless browser, two retries, no test.only, and container tests only on Linux x64."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/backend-test/test-uptime-calculator.js:496",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by GitHub Actions: skips one uptime calculator test that is not stable there."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "package.json:55",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "package.json:55",
+          "how": "literal"
+        }
+      ],
+      "what": "Administrator password of the throwaway PostgreSQL container; the image reads it."
+    },
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "package.json:56",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "package.json:56",
+          "how": "literal"
+        }
+      ],
+      "what": "Administrator password of the throwaway MariaDB container; the image reads it."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "extra/uptime-kuma-push"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "extra/uptime-kuma-push/package.json:5",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:5",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:6",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:7",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:8",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Target operating system the Go compiler builds the push agent for."
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "units": [
+        "extra/uptime-kuma-push"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "extra/uptime-kuma-push/package.json:5",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:5",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:6",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:7",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:8",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Target architecture the Go compiler builds the push agent for."
+    },
+    {
+      "name": "GOARM",
+      "secret": false,
+      "units": [
+        "extra/uptime-kuma-push"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "extra/uptime-kuma-push/package.json:8",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:8",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extra/uptime-kuma-push/package.json:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Target ARM version the Go compiler builds the push agent for."
+    },
+    {
+      "name": "BASE_IMAGE",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "docker/dockerfile:36",
+      "required": false,
+      "default_in": "docker/dockerfile:1",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "extra/release/lib.mjs:439",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument with the base image of the release image; the slim images set another one."
+    },
+    {
+      "name": "APPRISE_VERSION",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docker/debian-base.dockerfile:39",
+      "required": false,
+      "default_in": "docker/debian-base.dockerfile:34",
+      "set_in": [],
+      "what": "Build argument with the version range of Apprise in the base image."
+    },
+    {
+      "name": "TARGETPLATFORM",
+      "secret": false,
+      "units": [
+        "uptime-kuma",
+        "extra/uptime-kuma-push"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker/builder-go.dockerfile:14",
+        "extra/uptime-kuma-push/Dockerfile:8"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Build argument buildx sets to the platform being built; it chooses the target of the Go programs."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "docker/dockerfile:125",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "extra/release/lib.mjs:527",
+          "how": "reference"
+        }
+      ],
+      "what": "Build argument with the release whose GitHub Release receives the archive, in the deprecated upload image."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-3.yml:196",
+        "extra/release/lib.mjs:273"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:49",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:75",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:92",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:124",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:131",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:156",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:176",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:192",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/duplicate-issues.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/duplicate-issues.yml:112",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mark-as-draft-on-requesting-changes.yml:39",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mark-as-draft-on-requesting-changes.yml:47",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mark-as-draft-on-requesting-changes.yml:62",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-update.yml:80",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-update.yml:92",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:76",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:113",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:163",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:196",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:72",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:108",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:158",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:191",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the gh command line, which creates and merges the release pull request and writes the GitHub Release. On a maintainer machine the sign-in of gh is an alternative."
+    },
+    {
+      "name": "GH_REPO",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "extra/release/lib.mjs:273",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:114",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:197",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:109",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:192",
+          "how": "reference"
+        }
+      ],
+      "what": "Repository the gh command line works on in the jobs that have no git credentials."
+    },
+    {
+      "name": "RELEASE_BASE_BRANCH",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "extra/release/lib.mjs:655",
+        "extra/release/generate-changelog.mjs:324"
+      ],
+      "required": false,
+      "default_in": "extra/release/lib.mjs:655",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:74",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:159",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:70",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:155",
+          "how": "literal"
+        }
+      ],
+      "what": "Branch the release pull request targets and the changelog reads: master, or 2.5.X for the maintenance releases."
+    },
+    {
+      "name": "RELEASE_REPO_NAMES",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "extra/release/lib.mjs:93",
+      "required": false,
+      "default_in": "extra/release/lib.mjs:97",
+      "set_in": [],
+      "what": "Image repositories to push to, separated by commas, in place of the Docker Hub and GHCR ones."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "extra/release/prepare-release.mjs:34",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:77",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:73",
+          "how": "reference"
+        }
+      ],
+      "what": "Workflow run that the release pull request links to."
+    },
+    {
+      "name": "OPENCODE_PERMISSION",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "extra/release/generate-changelog.mjs:229",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "extra/release/generate-changelog.mjs:229",
+          "how": "literal"
+        }
+      ],
+      "what": "Permissions given to opencode while it sorts the changelog: no shell and no web access."
+    },
+    {
+      "name": "ISSUE_NUMBER",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [],
+      "read_in": [
+        "extra/close-incorrect-issue.mjs:6",
+        ".github/workflows/duplicate-issues.yml:54"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/close-incorrect-issue.yml:32",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/duplicate-issues.yml:51",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/duplicate-issues.yml:113",
+          "how": "reference"
+        }
+      ],
+      "what": "Issue the repository automation checks for its template or for duplicates."
+    },
+    {
+      "name": "ISSUE_USER_LOGIN",
+      "secret": false,
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [],
+      "read_in": "extra/close-incorrect-issue.mjs:7",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/close-incorrect-issue.yml:33",
+          "how": "reference"
+        }
+      ],
+      "what": "Author of the issue, mentioned in the comment that closes it."
     }
   ],
   "logins": [
@@ -3073,7 +5997,11 @@
         "Notification channel configuration and test delivery",
         "Maintenance window scheduling and execution",
         "Cloudflare Tunnel configuration and startup",
-        "Application settings update and database shrink"
+        "Application settings update and database shrink",
+        "Monitor edit, pause, resume and deletion",
+        "Monitor history and response-time chart",
+        "Monitor history and statistics clearing",
+        "Tag management"
       ],
       "what": "Interactive operator login with username, password, and optional TOTP 2FA using the first admin created on /setup."
     },
@@ -3118,7 +6046,7 @@
       "what": "E2E Playwright test administrator account ('admin') created during setup-process.once.js and reused by test/e2e/util-test.js."
     },
     {
-      "interface": null,
+      "interface": "Push heartbeat and OpenAPI REST API",
       "unit": "uptime-kuma",
       "method": "api key",
       "at": "server/routers/api-router.js:204",
@@ -3132,10 +6060,10 @@
       "needed_for": [
         "Authenticated OpenAPI REST and MCP tool queries"
       ],
-      "what": "Bearer API key authentication required for /api/info, /api/monitors, and /mcp once API and MCP is enabled in settings."
+      "what": "API key in the Authorization header for /api/info, /api/monitors and /mcp once the API and MCP switch is on in the settings; the operator creates the key in the settings after signing in."
     },
     {
-      "interface": null,
+      "interface": "Prometheus metrics exporter",
       "unit": "uptime-kuma",
       "method": "basic",
       "at": "server/server.js:330",
@@ -3153,26 +6081,49 @@
         "Prometheus metrics scraping"
       ],
       "what": "HTTP Basic Auth (username/password, or API key as password once apiKeysEnabled is true) protecting GET /metrics when prometheusApiEnabled is on."
+    },
+    {
+      "interface": "Push heartbeat and OpenAPI REST API",
+      "unit": "uptime-kuma",
+      "method": "token",
+      "at": "server/routers/api-router.js:372",
+      "has": "router.all(\"/api/push/:pushToken\"",
+      "checked_at": "server/routers/api-router.js:372",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "server/routers/api-router.js:372"
+      },
+      "needed_for": [
+        "Inbound push monitor heartbeat ingestion"
+      ],
+      "what": "The token of a push monitor, in the path of the URL, identifies the monitor that receives the heartbeat; it is made with the monitor and there is no account."
     }
   ],
   "gaps": [
     {
       "class": "other_kind",
       "unit": "uptime-kuma",
-      "what": "Non-lifecycle root npm scripts are omitted from commands",
-      "why": "package.json declares lint, lint:js, lint:js-prod, lint-fix:js, lint:style, lint-fix:style, lint:prod, fmt, audit, coverage:report, coverage, playwright-codegen, playwright-show-report, mark-as-nightly, reset-password, remove-2fa, simple-mongo, simple-postgres, simple-mariadb, git-remove-tag, start-pr-test, reset-migrate-aggregate-table-state, generate-changelog."
+      "what": "Declared scripts and workflow steps with no kind of their own are not commands",
+      "why": "Checks and formatting: package.json:13-20 (lint and fmt), :69 audit, validate.yml:46-52 (translations, migration names, package.json), codeql-analysis.yml. Test helpers: :36 playwright-codegen, :37 playwright-show-report, :71 coverage:report. Release steps that publish nothing: :60 git-remove-tag, :67 generate-changelog, release-3.yml:78 prepare-release.mjs and :115 merge-pr.mjs, which open and merge the release pull request. Container probe: docker/dockerfile:48. Repository automation: npm-update, autofix, ai-review, duplicate-issues, close-incorrect-issue and the other workflows on pull requests and issues. README.md:104 and :107 watch the PM2 process and add it to the system start."
     },
     {
-      "class": "secret_in_source",
+      "class": "other_kind",
       "unit": "uptime-kuma",
-      "what": "Inline dummy passwords appear in local helper scripts and test fixtures",
-      "why": "package.json:55-56 pass inline default database passwords in simple-postgres and simple-mariadb Docker helper scripts; test/e2e/specs/setup-process.once.js:27-28 and test/e2e/util-test.js:29 contain an E2E fixture test password; test/test-radius.dockerfile:10,13 sets a test RADIUS shared secret and password. No secret values are copied here."
+      "what": "Seven push examples have no manifest and no entry",
+      "why": "extra/push-examples holds bash-curl, csharp, go, java, php, powershell and python with one source file each; only csharp/index.cs:6 and java/index.java:5 say in a comment how to compile and run, and none is a module of the graph."
     },
     {
       "class": "not_established",
       "unit": "uptime-kuma",
-      "what": "Tracked private key test/manual-test-radius-tls/certs/redis.key was not opened",
-      "why": "Per hard security rules, .key files are never opened or read."
+      "what": "autofix.yml:47 runs npm run tsc, a script package.json does not declare",
+      "why": "The scripts of package.json:12-73 were read one by one and none is named tsc. autofix.yml:48 sets continue-on-error, so the step fails without stopping the job. The command the author meant is not in the repository."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "uptime-kuma",
+      "what": "Passwords and private keys for tests and local containers are written in the source",
+      "why": "They are listed one by one, without values, in secrets.json; none belongs to a production service of the project."
     },
     {
       "class": "port_not_declared",
@@ -3190,7 +6141,7 @@
       "class": "no_debug",
       "unit": "extra/uptime-kuma-push",
       "what": "No debug configuration for extra/uptime-kuma-push",
-      "why": "No delve or IDE debug configuration declared."
+      "why": "The folder was searched for dlv, launch.json and remote debug flags: only uptime-kuma-push.go, build.js, package.json, Dockerfile and the ignore files are there."
     }
   ]
 }
