@@ -257,6 +257,8 @@ def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_whi
     assert [(one["unit"], one["root"], one["manifest"]) for one in asked["modules"]] == [("shop", ".", "package.json")]
     assert asked["modules"][0]["starts"] == ["npm run dev"] and asked["modules"][0]["languages"] == ["javascript"]
     assert asked["modules"][0]["commands"] == ["dev", "test"]  # the scripts of its package.json, by name
+    assert runnable.recorded(manifest)["state"] == "stub" and runnable.state(manifest, environment={}) == "fresh"
+    runnable.path(manifest).unlink()
     assert runnable.recorded(manifest)["state"] == "missing" and runnable.state(manifest, environment={}) == "missing"
     stub = runnable.ensure(manifest, environment={})
     assert stub["state"] == "stub" and runnable.state(manifest, environment={}) == "fresh"
