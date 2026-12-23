@@ -51,6 +51,54 @@
       "category": "module",
       "kind": "library",
       "surfaces": []
+    },
+    {
+      "name": "app",
+      "root": "cmd/fyne/internal/commands/testdata/short_module",
+      "manifest": "cmd/fyne/internal/commands/testdata/short_module/go.mod",
+      "tool": "go",
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.13",
+          "declared_in": "cmd/fyne/internal/commands/testdata/short_module/go.mod:3"
+        }
+      ],
+      "technologies": [
+        "Go"
+      ],
+      "runnable": false,
+      "description": "Manifest-only input for command tests. No application sources in this directory.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": "some/module/v2",
+      "root": "cmd/fyne/internal/commands/testdata/modules_app",
+      "manifest": "cmd/fyne/internal/commands/testdata/modules_app/go.mod",
+      "tool": "go",
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.13",
+          "declared_in": "cmd/fyne/internal/commands/testdata/modules_app/go.mod:3"
+        }
+      ],
+      "technologies": [
+        "Go"
+      ],
+      "runnable": false,
+      "description": "Manifest-only input for command tests. No application sources in this directory.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [],
@@ -451,6 +499,12 @@
         "symbol": "app/app_noos.go::SetDriverDetails",
         "at": "app/app_noos.go:20",
         "what": "Gives an embedded app its display and its event queue."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "symbol": "app/app_mobile.go::NewWithID",
+        "at": "app/app_mobile.go:13",
+        "what": "Initialize the mobile driver, clipboard and theme change handler."
       }
     ],
     "event": [
@@ -594,13 +648,13 @@
       "what": "Registers the tray icon."
     },
     {
-      "caller": "app/app_xdg.go:35",
+      "caller": "app/app_xdg.go:37",
       "to": "Default web browser",
       "kind": "process",
       "what": "Opens a link."
     },
     {
-      "caller": "app/app_desktop_darwin.go:25",
+      "caller": "app/app_desktop_darwin.go:27",
       "to": "Default web browser",
       "kind": "process",
       "what": "Opens a link."
@@ -726,7 +780,7 @@
       "what": "Installs with adb or ios-deploy."
     },
     {
-      "caller": "cmd/fyne/internal/commands/release.go:333",
+      "caller": "cmd/fyne/internal/commands/release.go:334",
       "to": "Package signing tools",
       "kind": "process",
       "what": "Signs the macOS app."
@@ -744,13 +798,13 @@
       "what": "Signs the Android package."
     },
     {
-      "caller": "cmd/fyne/internal/commands/release.go:385",
+      "caller": "cmd/fyne/internal/commands/release.go:389",
       "to": "Package signing tools",
       "kind": "process",
       "what": "Writes the Windows package."
     },
     {
-      "caller": "cmd/fyne/internal/commands/release.go:437",
+      "caller": "cmd/fyne/internal/commands/release.go:442",
       "to": "Package signing tools",
       "kind": "process",
       "what": "Signs the Windows package."
@@ -978,6 +1032,49 @@
       "reads": [
         "internal/metadata/load.go:27",
         "app/meta_development.go:20"
+      ]
+    },
+    "BrowserFileRepository.files": {
+      "node_type": "entità",
+      "kind": "Session-scoped in-memory index by path",
+      "declared_in": [
+        "internal/repository/browser_wasm.go:42"
+      ],
+      "writes": [
+        "internal/repository/browser_wasm.go:99",
+        "internal/repository/browser_wasm.go:118"
+      ],
+      "reads": [
+        "internal/repository/browser_wasm.go:139"
+      ]
+    },
+    "BrowserFileRepository.folders": {
+      "node_type": "entità",
+      "kind": "Session-scoped in-memory index by path",
+      "declared_in": [
+        "internal/repository/browser_wasm.go:43"
+      ],
+      "writes": [
+        "internal/repository/browser_wasm.go:110"
+      ],
+      "reads": [
+        "internal/repository/browser_wasm.go:209"
+      ]
+    },
+    "Navigation.stack": {
+      "node_type": "entità",
+      "kind": "In-memory views and titles",
+      "declared_in": [
+        "container/navigation.go:23",
+        "container/navigation.go:24"
+      ],
+      "writes": [
+        "container/navigation.go:65",
+        "container/navigation.go:66"
+      ],
+      "reads": [
+        "container/navigation.go:80",
+        "container/navigation.go:89"
       ]
     }
   },
@@ -1251,7 +1348,7 @@
         "internal/driver/mobile/app/android.go:131"
       ],
       "reads": [
-        "internal/driver/mobile/app/android.go:131"
+        "internal/driver/mobile/app/android.go:133"
       ],
       "what": "Copied from the C environment to the Go one when an Android app starts."
     },
@@ -1484,7 +1581,7 @@
     },
     {
       "what": "The tests are given by the constructor of the in-memory app, not one by one.",
-      "why": "They are Go tests spread in every package and one command, go test ./..., runs them all."
+      "why": "Go discovers tests across packages. The files included by go test ./... depend on the target and build tags. For example, container/apptabs_mobile_test.go:1 requires mobile."
     },
     {
       "what": "No cloud provider is listed among the externals.",

@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63445 voci aggiunte, 16855 corrette e 4237 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63455 voci aggiunte, 16855 corrette e 4237 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [fyne-lib](../../examples/fyne-lib/) | 371 | 34 | 6 | 4 → 48 | 15 → 39 | 0 → 0 | 4 → 19 | 23/12 12:32 |
 | [anything-llm](../../examples/anything-llm/) | 859 | 296 | 36 | 18 → 122 | 55 → 92 | 3 → 13 | 30 → 38 | 23/12 12:32 |
 | [uptime-kuma](../../examples/uptime-kuma/) | 690 | 169 | 17 | 23 → 52 | 58 → 96 | 11 → 17 | 13 → 18 | 23/12 12:31 |
 | [saaskit-deno](../../examples/saaskit-deno/) | 9 | 5 | 1 | 25 → 26 | 18 → 18 | 1 → 1 | 24 → 26 | 23/12 12:31 |
@@ -201,7 +202,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [zlib](../../examples/zlib/) | 217 | 70 | 12 | 24 → 40 | 55 → 110 | 0 → 0 | 33 → 44 | 23/12 12:01 |
 | [winui-gallery](../../examples/winui-gallery/) | 251 | 39 | 8 | 4 → 42 | 20 → 43 | 1 → 6 | 4 → 21 | 23/12 12:01 |
 | [posting](../../examples/posting/) | 533 | 53 | 19 | 18 → 59 | 41 → 67 | 2 → 2 | 26 → 27 | 23/12 12:01 |
-| [fyne-lib](../../examples/fyne-lib/) | 361 | 34 | 6 | 4 → 46 | 15 → 39 | 0 → 0 | 4 → 19 | 23/12 12:01 |
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 90 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 12:01 |
 | [javapoet](../../examples/javapoet/) | 19 | 19 | 8 | 7 → 16 | 6 → 4 | 2 → 2 | 17 → 17 | 23/12 12:00 |
 | [ionic-conference](../../examples/ionic-conference/) | 65 | 41 | 8 | 22 → 27 | 26 → 29 | 0 → 0 | 29 → 38 | 23/12 12:00 |

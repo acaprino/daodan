@@ -153,7 +153,48 @@
         "LANG": "en_US.UTF-8"
       },
       "scope": "unit",
-      "platform": "linux"
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "--no-install-recommends",
+            "clang",
+            "lld",
+            "libegl1-mesa-dev",
+            "libgles2-mesa-dev",
+            "libwayland-dev",
+            "libx11-dev",
+            "libxkbcommon-dev",
+            "xorg-dev",
+            "fonts-noto-cjk"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "echo",
+            "LANG=en_US.UTF-8",
+            ">>",
+            "$GITHUB_ENV"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:32",
+          "shell": true
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -185,7 +226,61 @@
         ]
       },
       "note": "This CI job builds the mobile driver configuration on Ubuntu for host-mode testing. It does not create an Android or iOS package.",
-      "platform": "linux"
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "--no-install-recommends",
+            "clang",
+            "lld",
+            "libegl1-mesa-dev",
+            "libgles2-mesa-dev",
+            "libwayland-dev",
+            "libx11-dev",
+            "libxkbcommon-dev",
+            "xorg-dev",
+            "fonts-noto-cjk"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "echo",
+            "LANG=en_US.UTF-8",
+            ">>",
+            "$GITHUB_ENV"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:32",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xvfb-run",
+            "go",
+            "test",
+            "-race",
+            "-tags",
+            "mobile,ci,migrated_fynedo",
+            "./..."
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:35"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -1475,17 +1570,29 @@
       "required": false,
       "read_in": [
         "internal/app/config_mobile_and.go:12",
-        "internal/painter/font_prod.go:18"
+        "internal/painter/font_prod.go:18",
+        "internal/driver/mobile/app/android.go:133"
       ],
       "default_in": "internal/app/config_mobile_and.go:15",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/driver/mobile/app/android.c:111",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "internal/driver/mobile/app/android.go:131",
+          "how": "variable"
+        }
+      ],
       "units": [
         "fyne.io/fyne/v2"
       ],
       "used_for": [
         "starts"
       ],
-      "what": "Private files folder of an Android app: settings, storage and the cache of system fonts. The native start of the driver sets it from getFilesDir (internal/driver/mobile/app/android.c:111) and internal/driver/mobile/app/android.go:131 copies it to the Go environment."
+      "what": "Android app files directory for settings, storage and font cache. Native startup sets FILESDIR from getFilesDir. The Go loop at android.go:131 copies the value at line 133."
     },
     {
       "name": "TMPDIR",
@@ -1624,7 +1731,13 @@
         "internal/app/config_xdg.go:11"
       ],
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "dialog/main_test.go:33",
+          "how": "variable"
+        }
+      ],
       "units": [
         "fyne.io/fyne/v2"
       ],
@@ -1661,7 +1774,13 @@
         "internal/app/config_desktop_darwin.go:11"
       ],
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "dialog/main_test.go:30",
+          "how": "variable"
+        }
+      ],
       "units": [
         "fyne.io/fyne/v2"
       ],
@@ -2080,7 +2199,10 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
       "read_in": [
         ".github/workflows/mobile_tests.yml:32",
         ".github/workflows/platform_tests.yml:37",
@@ -2089,10 +2211,10 @@
         ".github/workflows/platform_tests.yml:50",
         ".github/workflows/static_analysis.yml:35"
       ],
-      "required": false,
+      "required": true,
       "default_in": null,
       "set_in": [],
-      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+      "what": "GitHub Actions supplies the path used by shell redirections to pass settings to later build and test steps."
     }
   ],
   "logins": [],

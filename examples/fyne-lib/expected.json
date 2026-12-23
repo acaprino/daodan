@@ -108,6 +108,24 @@
           "gendex"
         ]
       }
+    },
+    {
+      "name": "app",
+      "kind": "go-module",
+      "root": "cmd/fyne/internal/commands/testdata/short_module",
+      "manifest": "cmd/fyne/internal/commands/testdata/short_module/go.mod",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "some/module/v2",
+      "kind": "go-module",
+      "root": "cmd/fyne/internal/commands/testdata/modules_app",
+      "manifest": "cmd/fyne/internal/commands/testdata/modules_app/go.mod",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
     }
   ],
   "workspace": null,

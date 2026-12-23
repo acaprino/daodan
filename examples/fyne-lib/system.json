@@ -1373,6 +1373,14 @@
         },
         {
           "from": "Tests and build automation",
+          "to": "Test driver",
+          "kind": "attiva",
+          "data": "Run an additional Wayland test pass on Linux.",
+          "cite": ".github/workflows/platform_tests.yml:67",
+          "has": "go test -race -tags no_glfw,ci,wayland"
+        },
+        {
+          "from": "Tests and build automation",
           "to": "Tests and build automation",
           "kind": "trasforma",
           "data": "Total coverage compared with the minimum of 60 percent",
@@ -1395,7 +1403,7 @@
         },
         {
           "node": "Coveralls",
-          "what": "Receives the coverage of the pull request."
+          "what": "Receives coverage from the Linux job with stable Go on push and pull request runs."
         }
       ]
     },
@@ -1717,9 +1725,25 @@
           "from": "Browser page",
           "to": "Desktop driver",
           "kind": "invia",
-          "data": "Mouse, wheel and key events of the page",
+          "data": "Mouse button events dispatched to the desktop driver.",
           "cite": "internal/driver/glfw/window_wasm.go:582",
           "has": "SetMouseButtonCallback(w.mouseClicked)"
+        },
+        {
+          "from": "Browser page",
+          "to": "Desktop driver",
+          "kind": "invia",
+          "data": "Wheel events through the scroll callback.",
+          "cite": "internal/driver/glfw/window_wasm.go:583",
+          "has": "win.SetScrollCallback(w.mouseScrolled)"
+        },
+        {
+          "from": "Browser page",
+          "to": "Desktop driver",
+          "kind": "invia",
+          "data": "Keyboard events through the key callback.",
+          "cite": "internal/driver/glfw/window_wasm.go:584",
+          "has": "win.SetKeyCallback(w.keyPressed)"
         },
         {
           "from": "Desktop driver",
@@ -1966,6 +1990,14 @@
           "data": "Tutorial shown at the previous close, welcome when there is none",
           "cite": "cmd/fyne_demo/main.go:256",
           "has": "StringWithFallback(preferenceCurrentTutorial"
+        },
+        {
+          "from": "Fyne demo window",
+          "to": "Fyne demo window",
+          "kind": "trasforma",
+          "cite": "cmd/fyne_demo/main.go:42",
+          "has": "a.NewWindow(t.Title)",
+          "data": "On mobile, display the tutorial in a child window. When it closes the callback restores the main window as the target."
         }
       ],
       "effects": [
@@ -2022,10 +2054,18 @@
           "has": "os.WriteFile(path, data"
         },
         {
+          "from": "App settings and theme",
+          "to": "App settings and theme",
+          "kind": "trasforma",
+          "data": "If watcher creation fails, log the error and return without watching the file.",
+          "cite": "app/settings_desktop.go:40",
+          "has": "return nil"
+        },
+        {
           "from": "User settings file",
           "to": "App settings and theme",
           "kind": "legge",
-          "data": "Changed settings, seen by the file watcher of every running app",
+          "data": "Changed settings reported by an active file watcher.",
           "cite": "app/settings_desktop.go:70",
           "has": "s.fileChanged"
         },
@@ -2044,12 +2084,20 @@
           "data": "Theme applied to the content of every window",
           "cite": "internal/app/theme.go:59",
           "has": "ApplyThemeTo(window.Content()"
+        },
+        {
+          "from": "App settings and theme",
+          "to": "App settings and theme",
+          "kind": "trasforma",
+          "cite": "theme/theme.go:330",
+          "has": "fyne.LoadResourceFromPath(variantPath)",
+          "data": "Load the requested font variant. Return the fallback resource if reading fails."
         }
       ],
       "effects": [
         {
           "node": "Widgets and callbacks",
-          "what": "Every open Fyne app takes the new look without a restart."
+          "what": "Running apps with an active watcher can refresh their appearance when notified."
         }
       ]
     },
@@ -2241,6 +2289,14 @@
           "data": "Values of the previous run",
           "cite": "app/secret_preferences_darwin.go:49",
           "has": "C.keychainLoad("
+        },
+        {
+          "from": "Secret preferences",
+          "to": "Secret preferences",
+          "kind": "trasforma",
+          "cite": "app/secret_preferences_darwin.go:30",
+          "has": "if !bool(C.isBundled())",
+          "data": "On Darwin, fall back to the encrypted store outside an application bundle. Bundled applications use the system keychain."
         }
       ],
       "effects": [
@@ -2524,6 +2580,14 @@
           "data": "Written content, when the app closes the writer",
           "cite": "internal/repository/browser_wasm.go:340",
           "has": "Call(\"click\")"
+        },
+        {
+          "from": "Storage repositories",
+          "to": "Storage repositories",
+          "kind": "trasforma",
+          "cite": "internal/repository/browser_wasm.go:154",
+          "has": "r.lookup(u)",
+          "data": "Resolve the browser URI in the session map. Return a file reader or an unsupported-operation error for a non-file."
         }
       ],
       "effects": [
@@ -3368,6 +3432,14 @@
           "data": "iOS project built by xcodebuild with the team of the certificate",
           "cite": "cmd/fyne/internal/mobile/build_iosapp.go:127",
           "has": "execabs.Command(\"xcrun\""
+        },
+        {
+          "from": "Mobile packager",
+          "to": "Mobile packager",
+          "kind": "trasforma",
+          "cite": "cmd/fyne/internal/mobile/env.go:237",
+          "has": "os.Getenv(\"ANDROID_NDK_HOME\")",
+          "data": "Check the explicit NDK path first. Try the ndk-bundle directory under ANDROID_HOME next and report an error if neither exists."
         }
       ],
       "effects": [
@@ -3934,9 +4006,17 @@
           "from": "Tests and build automation",
           "to": "Tests and build automation",
           "kind": "trasforma",
-          "data": "Format checked with gofumpt and goimports",
+          "data": "Print formatting differences using gofumpt -d -e .",
           "cite": ".github/workflows/static_analysis.yml:53",
           "has": "gofumpt -d -e ."
+        },
+        {
+          "from": "Tests and build automation",
+          "to": "Tests and build automation",
+          "kind": "trasforma",
+          "data": "Require an empty goimports file list.",
+          "cite": ".github/workflows/static_analysis.yml:54",
+          "has": "test -z"
         },
         {
           "from": "Tests and build automation",
@@ -3950,7 +4030,7 @@
       "effects": [
         {
           "node": "Tests and build automation",
-          "what": "The job fails on a finding, a difference of format or a licence that is not allowed."
+          "what": "The job checks for lint findings, files reported by goimports and disallowed licenses. gofumpt prints its diff."
         }
       ]
     },
@@ -4011,6 +4091,104 @@
         {
           "node": "Tests and build automation",
           "what": "The job fails when the demo no longer compiles; the binaries are not kept."
+        }
+      ]
+    },
+    {
+      "name": "Navigate between stacked views",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Widgets and callbacks"
+      ],
+      "entries": [
+        {
+          "node": "Widgets and callbacks",
+          "kind": "controllo dell'interfaccia",
+          "what": "The app pushes a view or moves through navigation history."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Widgets and callbacks",
+          "to": "Widgets and callbacks",
+          "kind": "trasforma",
+          "cite": "container/navigation.go:65",
+          "has": "nav.stack.Objects = append",
+          "data": "Hide the previous view, append a view and update the titles and controls."
+        },
+        {
+          "from": "Widgets and callbacks",
+          "to": "Widgets and callbacks",
+          "kind": "trasforma",
+          "cite": "container/navigation.go:76",
+          "has": "nav.level == 0",
+          "data": "Back stops at the root or hides the current view and restores its predecessor."
+        },
+        {
+          "from": "Widgets and callbacks",
+          "to": "Widgets and callbacks",
+          "kind": "trasforma",
+          "cite": "container/navigation.go:97",
+          "has": "nav.level >= len",
+          "data": "Forward stops at the end or restores the next view."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Widgets and callbacks",
+          "what": "The selected view is visible and the navigation controls reflect the current position."
+        }
+      ]
+    },
+    {
+      "name": "Quit a Fyne application",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fyne application lifecycle"
+      ],
+      "entries": [
+        {
+          "node": "Fyne application lifecycle",
+          "kind": "controllo dell'interfaccia",
+          "what": "The application requests shutdown."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Fyne application lifecycle",
+          "kind": "trasforma",
+          "cite": "app/app.go:95",
+          "has": "window.Close()",
+          "data": "Close each window."
+        },
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Fyne application lifecycle",
+          "kind": "trasforma",
+          "cite": "app/app.go:98",
+          "has": "a.driver.Quit()",
+          "data": "Stop the platform driver."
+        },
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Fyne application lifecycle",
+          "kind": "trasforma",
+          "cite": "app/app.go:99",
+          "has": "a.settings.stopWatching()",
+          "data": "Stop watching settings."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Fyne application lifecycle",
+          "what": "All windows close and settings monitoring stops."
         }
       ]
     }
