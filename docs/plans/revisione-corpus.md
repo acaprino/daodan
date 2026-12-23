@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 119 · aggiornato il 23/12/2026 alle 11:59, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 120 · aggiornato il 23/12/2026 alle 12:00, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 57693 voci aggiunte, 15771 corrette e 4068 rimosse. Una voce sostituita con una più precisa conta
+In tutto 57700 voci aggiunte, 15771 corrette e 4071 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [btop](../../examples/btop/) | 148 | 59 | 15 | 11 → 31 | 22 → 76 | 0 → 0 | 18 → 21 | 23/12 12:00 |
 | [zls](../../examples/zls/) | 132 | 33 | 22 | 15 → 29 | 17 → 28 | 1 → 2 | 19 → 15 | 23/12 11:59 |
 | [wallabag](../../examples/wallabag/) | 286 | 74 | 21 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 11:59 |
 | [vaultwarden](../../examples/vaultwarden/) | 289 | 325 | 16 | 26 → 63 | 30 → 75 | 1 → 4 | 26 → 24 | 23/12 11:59 |
@@ -194,7 +195,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [indicatif](../../examples/indicatif/) | 138 | 24 | 1 | 3 → 26 | 5 → 28 | 0 → 0 | 4 → 15 | 23/12 10:54 |
 | [betterdiscord-installer](../../examples/betterdiscord-installer/) | 57 | 45 | 13 | 13 → 18 | 33 → 40 | 1 → 1 | 20 → 19 | 23/12 10:54 |
 | [echo](../../examples/echo/) | 126 | 31 | 6 | 11 → 38 | 17 → 23 | 0 → 0 | 18 → 20 | 23/12 10:53 |
-| [btop](../../examples/btop/) | 141 | 59 | 12 | 11 → 31 | 22 → 76 | 0 → 0 | 18 → 23 | 23/12 10:53 |
 | [whisper-webui](../../examples/whisper-webui/) | 118 | 40 | 13 | 20 → 25 | 28 → 41 | 2 → 4 | 28 → 34 | 23/12 10:51 |
 | [vaadin-crm](../../examples/vaadin-crm/) | 69 | 28 | 5 | 12 → 14 | 9 → 11 | 0 → 0 | 11 → 18 | 23/12 10:51 |
 | [streamlit-llm-examples](../../examples/streamlit-llm-examples/) | 26 | 26 | 10 | 10 → 12 | 8 → 9 | 0 → 0 | 21 → 25 | 23/12 10:51 |

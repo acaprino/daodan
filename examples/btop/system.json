@@ -909,7 +909,7 @@
     {
      "from": "Monitoring dashboard",
      "to": "Configuration and theme engine",
-     "data": "initial config load and theme selection",
+     "data": "Initial configuration load with color-depth and filter overrides.",
      "kind": "chiama",
      "cite": "src/btop.cpp:934",
      "has": "init_config(cli.low_color, cli.filter);"
@@ -977,6 +977,30 @@
      "kind": "scrive",
      "cite": "src/btop.cpp:1097",
      "has": "<< Cpu::box << Mem::box << Net::box << Proc::box"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Warn on stderr when the configuration is readable but not writable. Changes are not persisted and logging is disabled.",
+     "cite": "src/btop_config.cpp:442",
+     "has": "fmt::print(stderr"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "kind": "chiama",
+     "data": "Use explicit TTY mode when present.",
+     "cite": "src/btop.cpp:807",
+     "has": "Config::set(\"tty_mode\", force_tty.value())"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "kind": "chiama",
+     "data": "Otherwise honor forced mode from configuration, or detect a real TTY on supported systems.",
+     "cite": "src/btop.cpp:817",
+     "has": "Config::set(\"tty_mode\", true)"
     }
    ]
   },
@@ -1284,10 +1308,10 @@
     {
      "from": "Monitoring dashboard",
      "to": "Terminal",
-     "data": "rendered GPU panel ANSI output",
+     "data": "Write the rendered panels to the terminal, including the GPU panel when selected.",
      "kind": "scrive",
-     "cite": "src/btop.cpp:577",
-     "has": "output += Gpu::draw(gpus_ref[gpu_panels[i]]"
+     "cite": "src/btop.cpp:721",
+     "has": "cout << (term_sync"
     }
    ]
   },
@@ -1366,10 +1390,10 @@
     {
      "from": "Monitoring dashboard",
      "to": "Terminal",
-     "data": "rendered GPU panel ANSI output",
+     "data": "Write the rendered panels to the terminal, including the GPU panel when selected.",
      "kind": "scrive",
-     "cite": "src/btop.cpp:577",
-     "has": "output += Gpu::draw(gpus_ref[gpu_panels[i]]"
+     "cite": "src/btop.cpp:721",
+     "has": "cout << (term_sync"
     }
    ]
   },
@@ -1465,10 +1489,10 @@
     {
      "from": "Monitoring dashboard",
      "to": "Terminal",
-     "data": "rendered GPU panel ANSI output",
+     "data": "Write the rendered panels to the terminal, including the GPU panel when selected.",
      "kind": "scrive",
-     "cite": "src/btop.cpp:577",
-     "has": "output += Gpu::draw(gpus_ref[gpu_panels[i]]"
+     "cite": "src/btop.cpp:721",
+     "has": "cout << (term_sync"
     }
    ]
   },
@@ -1737,10 +1761,10 @@
     {
      "from": "Host operating system and hardware",
      "to": "System telemetry collectors",
-     "data": "state, memory and parent of the process from /proc/<pid> on Linux",
+     "data": "Read process I/O counters from /proc/<pid>/io when accessible.",
      "kind": "legge",
-     "cite": "src/linux/btop_collect.cpp:3125",
-     "has": "Shared::procPath / std::to_string(pid);"
+     "cite": "src/linux/btop_collect.cpp:3197",
+     "has": "d_read.open(pid_path / \"io\")"
     },
     {
      "from": "System telemetry collectors",
@@ -2278,10 +2302,10 @@
     {
      "from": "Help menu",
      "to": "Terminal",
-     "data": "keys and their descriptions",
+     "data": "Write the help overlay to the terminal.",
      "kind": "scrive",
-     "cite": "src/btop_menu.cpp:1798",
-     "has": "cjust(\"Key:\", 20)"
+     "cite": "src/btop.cpp:746",
+     "has": "<< Global::overlay <<"
     }
    ]
   },
@@ -3232,7 +3256,7 @@
     {
      "from": "Operating system package repositories",
      "to": "Github Actions",
-     "data": "compiler and gmake for Alpine, FreeBSD, OpenBSD and NetBSD",
+     "data": "FreeBSD installs coreutils and gmake. The sibling platform jobs select their own toolchains.",
      "kind": "trasferisce",
      "cite": ".github/workflows/ci.yml:187",
      "has": "pkg install -y coreutils gmake"
@@ -3579,10 +3603,6 @@
   {
    "what": "include/ (include/fmt/ v12.0.0 and include/widechar_width.hpp for Unicode 17.0.0)",
    "why": "vendored third-party header-only libraries included at compile time rather than runtime project subsystems"
-  },
-  {
-   "what": "Root documentation and repository metadata files (README.md, CHANGELOG.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, LICENSE, .editorconfig, .gitignore, .github/FUNDING.yml, .github/ISSUE_TEMPLATE/)",
-   "why": "documentation and repository configuration files outside runtime flows"
   },
   {
    "what": "Optional static ROCm SMI source tree (lib/rocm_smi_lib)",

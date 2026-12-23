@@ -1421,8 +1421,9 @@
           }
         ]
       },
-      "what": "Builds a btop with debug symbols and without optimization, which logs more.",
-      "in_daodan": "not measured"
+      "what": "Builds btop with debug symbols and optimization disabled (-O0 -g).",
+      "in_daodan": "not measured",
+      "note": " README.md:519 mentions additional logging. The logging guard depends on NDEBUG (src/btop_tools.hpp:21)."
     },
     {
       "kind": "builds",

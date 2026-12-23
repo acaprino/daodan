@@ -1105,7 +1105,8 @@
         "Makefile:117",
         "Makefile:120",
         "Makefile:459",
-        "Makefile:470"
+        "Makefile:470",
+        ".github/workflows/cmake.yml:83"
       ]
     },
     {
@@ -1141,15 +1142,80 @@
       "reads": [
         "CMakeLists.txt:36"
       ]
+    },
+    {
+      "key": "LLVM_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:773"
+      ],
+      "reads": [
+        "README.md:774",
+        "README.md:775",
+        "README.md:776"
+      ]
+    },
+    {
+      "key": "RELEASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:78"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:88",
+        ".github/workflows/ci.yml:89"
+      ]
+    },
+    {
+      "key": "TOOLCHAIN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:88",
+        ".github/workflows/ci.yml:89",
+        ".github/workflows/ci.yml:92"
+      ]
+    },
+    {
+      "key": "COMPILER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:171"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:187",
+        ".github/workflows/ci.yml:193"
+      ]
+    },
+    {
+      "key": "VENDOR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:172"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:188"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:173",
+        ".github/workflows/cmake.yml:88"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:189",
+        ".github/workflows/ci.yml:192",
+        ".github/workflows/cmake.yml:89"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Parallel build systems at root '.' (CMakeLists.txt, Makefile, and snap/snapcraft.yaml wrapping Makefile) build the same btop binary over src/: consolidated into one root module btop with all three entries in build_tools.",
-      "class": "shared_root_build_systems"
-    },
-    {
-      "what": "btop is an interactive terminal resource monitor (TUI) with no HTTP server, routes, databases, or runtime network services; all telemetry is collected from local kernel interfaces and optional local GPU driver libraries.",
+      "what": "Telemetry comes from local kernel interfaces and optional local GPU libraries. The FreeBSD collector also invokes zpool (src/freebsd/btop_collect.cpp:516). There is no remote telemetry service identified by these collectors.",
       "class": "tui_without_network_routes"
     },
     {
