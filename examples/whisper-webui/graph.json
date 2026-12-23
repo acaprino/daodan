@@ -1286,7 +1286,9 @@
       "declared_in": [
         "modules/whisper/whisper_factory.py:58"
       ],
-      "reads": [],
+      "reads": [
+        "modules/whisper/whisper_factory.py:58"
+      ],
       "value": "True"
     },
     {
@@ -1682,6 +1684,123 @@
         "backend/main.py:47"
       ],
       "note": "seconds between two cleanups of backend/cache; 60 in the file"
+    },
+    {
+      "key": "GIT_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:44",
+        ".github/workflows/publish-docker.yml:52",
+        ".github/workflows/publish-ghcr.yml:43",
+        ".github/workflows/publish-ghcr.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:81",
+        ".github/workflows/publish-docker.yml:86",
+        ".github/workflows/publish-docker.yml:87",
+        ".github/workflows/publish-ghcr.yml:83",
+        ".github/workflows/publish-ghcr.yml:88",
+        ".github/workflows/publish-ghcr.yml:89"
+      ]
+    },
+    {
+      "key": "IS_RELEASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:45",
+        ".github/workflows/publish-docker.yml:53",
+        ".github/workflows/publish-ghcr.yml:44",
+        ".github/workflows/publish-ghcr.yml:52"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:84",
+        ".github/workflows/publish-ghcr.yml:86"
+      ]
+    },
+    {
+      "key": "DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:60",
+        ".github/workflows/publish-docker.yml:62",
+        ".github/workflows/publish-ghcr.yml:61",
+        ".github/workflows/publish-ghcr.yml:63"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:78",
+        ".github/workflows/publish-ghcr.yml:80"
+      ]
+    },
+    {
+      "key": "REPO_OWNER_LC",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-ghcr.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/publish-ghcr.yml:83",
+        ".github/workflows/publish-ghcr.yml:88",
+        ".github/workflows/publish-ghcr.yml:89",
+        ".github/workflows/publish-ghcr.yml:90",
+        ".github/workflows/publish-ghcr.yml:91"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:42",
+        ".github/workflows/publish-ghcr.yml:41"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY_OWNER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-ghcr.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/publish-ghcr.yml:55"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:39",
+        ".github/workflows/publish-ghcr.yml:38",
+        ".github/workflows/publish-docker.yml:44",
+        ".github/workflows/publish-docker.yml:45",
+        ".github/workflows/publish-docker.yml:52",
+        ".github/workflows/publish-docker.yml:53",
+        ".github/workflows/publish-docker.yml:60",
+        ".github/workflows/publish-docker.yml:62",
+        ".github/workflows/publish-ghcr.yml:43",
+        ".github/workflows/publish-ghcr.yml:44",
+        ".github/workflows/publish-ghcr.yml:51",
+        ".github/workflows/publish-ghcr.yml:52",
+        ".github/workflows/publish-ghcr.yml:55",
+        ".github/workflows/publish-ghcr.yml:61",
+        ".github/workflows/publish-ghcr.yml:63"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:31",
+        "backend/Dockerfile:33"
+      ],
+      "reads": [
+        "Dockerfile:31",
+        "backend/Dockerfile:33"
+      ]
     }
   ],
   "gaps": [

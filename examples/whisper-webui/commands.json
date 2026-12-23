@@ -2141,7 +2141,20 @@
       ],
       "read_in": [
         ".github/workflows/publish-docker.yml:39",
-        ".github/workflows/publish-ghcr.yml:38"
+        ".github/workflows/publish-ghcr.yml:38",
+        ".github/workflows/publish-docker.yml:44",
+        ".github/workflows/publish-docker.yml:45",
+        ".github/workflows/publish-docker.yml:52",
+        ".github/workflows/publish-docker.yml:53",
+        ".github/workflows/publish-docker.yml:60",
+        ".github/workflows/publish-docker.yml:62",
+        ".github/workflows/publish-ghcr.yml:43",
+        ".github/workflows/publish-ghcr.yml:44",
+        ".github/workflows/publish-ghcr.yml:51",
+        ".github/workflows/publish-ghcr.yml:52",
+        ".github/workflows/publish-ghcr.yml:55",
+        ".github/workflows/publish-ghcr.yml:61",
+        ".github/workflows/publish-ghcr.yml:63"
       ],
       "required": true,
       "default_in": null,
