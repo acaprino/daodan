@@ -2577,7 +2577,8 @@
     "MediaBrowser.MediaEncoding/Attachments/AttachmentExtractor.cs::AttachmentExtractor",
     "src/Jellyfin.LiveTv/IO/EncodedRecorder.cs::EncodedRecorder",
     "src/Jellyfin.MediaEncoding.Keyframes/FfProbe/FfProbeKeyframeExtractor.cs::FfProbeKeyframeExtractor",
-    "Emby.Server.Implementations/ScheduledTasks/Tasks/AudioNormalizationTask.cs::AudioNormalizationTask"
+    "Emby.Server.Implementations/ScheduledTasks/Tasks/AudioNormalizationTask.cs::AudioNormalizationTask",
+    "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:656"
    ]
   },
   {
@@ -8839,12 +8840,14 @@
   {
    "caller": "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:638",
    "to": "FFmpeg",
-   "what": "lists of decoders, encoders, filters and hardware types"
+   "what": "lists of decoders, encoders, filters and hardware types",
+   "at": "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:656"
   },
   {
    "caller": "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:678",
    "to": "FFmpeg",
-   "what": "test of a hardware feature by exit code"
+   "what": "test of a hardware feature by exit code",
+   "at": "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:690"
   }
  ],
  "stores": {

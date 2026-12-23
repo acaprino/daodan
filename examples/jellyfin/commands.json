@@ -3010,7 +3010,7 @@
       ],
       "required": true,
       "feature": null,
-      "default_in": ".github/workflows/ci-tests.yml:12",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
