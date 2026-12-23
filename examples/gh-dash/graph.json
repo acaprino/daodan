@@ -224,7 +224,8 @@
       "declared_in": ".goreleaser.yaml:93",
       "used_by": [
         ".github/workflows/go-release.yml:32",
-        ".github/workflows/go-release.yml:33"
+        ".github/workflows/go-release.yml:33",
+        ".goreleaser.yaml:93"
       ]
     },
     {
@@ -233,7 +234,8 @@
       "type": "servizio o API",
       "declared_in": ".goreleaser.yaml:88",
       "used_by": [
-        ".github/workflows/go-release.yml:34"
+        ".github/workflows/go-release.yml:34",
+        ".goreleaser.yaml:88"
       ]
     },
     {

@@ -1708,7 +1708,7 @@
     {
       "name": "HOST",
       "read_in": "docs/Dockerfile:20",
-      "default_in": "docs/Dockerfile:20",
+      "default_in": null,
       "what": "Bind address of the packaged documentation server. The Node adapter of Astro reads it, outside the checkout.",
       "units": [
         "docs"
@@ -1729,7 +1729,7 @@
     {
       "name": "PORT",
       "read_in": "docs/Dockerfile:21",
-      "default_in": "docs/Dockerfile:21",
+      "default_in": null,
       "what": "Port of the packaged documentation server. The Node adapter of Astro reads it, outside the checkout.",
       "units": [
         "docs"
@@ -2193,8 +2193,8 @@
     {
       "name": "GOBIN",
       "read_in": [
-        "devbox.json:5",
-        "devbox.json:21"
+        "devbox.json:21",
+        "devbox.json:22"
       ],
       "default_in": null,
       "what": "Folder where the devbox shell installs prism and gotip.",
@@ -2237,7 +2237,7 @@
     },
     {
       "name": "PNPM_HOME",
-      "read_in": "docs/Dockerfile:2",
+      "read_in": "docs/Dockerfile:3",
       "default_in": null,
       "what": "Folder of pnpm in the documentation image.",
       "units": [
@@ -2268,7 +2268,10 @@
       },
       "at": "internal/data/user.go:8",
       "has": "gh.DefaultGraphQLClient()",
-      "what": "Authenticated dashboard operations use the existing GitHub CLI credentials for the selected host."
+      "what": "Authenticated dashboard operations use the existing GitHub CLI credentials for the selected host.",
+      "needed_for": [
+        "Identify the signed-in GitHub user"
+      ]
     },
     {
       "unit": "docs",
@@ -2280,7 +2283,10 @@
       },
       "at": "docs/src/data/stars.ts:7",
       "has": "Authorization: `bearer",
-      "what": "The server of the site calls the GitHub API with the token of GH_TOKEN. Visitors do not sign in."
+      "what": "The server of the site calls the GitHub API with the token of GH_TOKEN. Visitors do not sign in.",
+      "needed_for": [
+        "Show live project numbers on the documentation site"
+      ]
     }
   ],
   "gaps": [
