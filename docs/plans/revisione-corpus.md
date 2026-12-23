@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63379 voci aggiunte, 16808 corrette e 4228 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63380 voci aggiunte, 16808 corrette e 4228 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [halloy](../../examples/halloy/) | 27 | 2 | 0 | 23 → 23 | 38 → 38 | 6 → 6 | 16 → 17 | 23/12 12:21 |
 | [eshop](../../examples/eshop/) | 26 | 12 | 3 | 39 → 40 | 62 → 64 | 2 → 2 | 76 → 77 | 23/12 12:21 |
 | [bruno](../../examples/bruno/) | 1169 | 137 | 14 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:21 |
 | [yazi](../../examples/yazi/) | 270 | 319 | 38 | 14 → 56 | 40 → 58 | 7 → 11 | 38 → 43 | 23/12 12:15 |
@@ -149,7 +150,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [koel](../../examples/koel/) | 476 | 75 | 7 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:07 |
 | [huginn](../../examples/huginn/) | 487 | 24 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:07 |
 | [heroui](../../examples/heroui/) | 125 | 79 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 12:07 |
-| [halloy](../../examples/halloy/) | 26 | 2 | 0 | 23 → 23 | 38 → 38 | 6 → 6 | 16 → 16 | 23/12 12:07 |
 | [gitui](../../examples/gitui/) | 96 | 3 | 2 | 3 → 6 | 26 → 54 | 1 → 11 | 5 → 6 | 23/12 12:07 |
 | [flower](../../examples/flower/) | 60 | 11 | 0 | 27 → 27 | 17 → 40 | 2 → 2 | 12 → 13 | 23/12 12:07 |
 | [electron-fiddle](../../examples/electron-fiddle/) | 299 | 6 | 5 | 4 → 9 | 17 → 41 | 2 → 4 | 7 → 5 | 23/12 12:07 |

@@ -3272,6 +3272,10 @@
     {
       "what": "Optional /exec user-supplied shell commands and password_command external commands",
       "why": "Arbitrary host shell commands configured by the user at runtime in config.toml or chat input"
+    },
+    {
+      "what": "SQLite as an independent flow step",
+      "why": "SQLite is a host for 1 node(s) through the on field, including History database. The flows already refer to the hosted nodes. A second call to the host itself is not established by data/Cargo.toml:49."
     }
   ]
 }
