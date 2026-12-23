@@ -197,7 +197,8 @@
       "used_by": [
         "backend/modules/telegram/telegramPoller.js::startPolling",
         "backend/modules/telegram/service.js",
-        "backend/modules/telegram/telegramNotificationService.js::sendTelegramNotification"
+        "backend/modules/telegram/telegramNotificationService.js::sendTelegramNotification",
+        "backend/modules/telegram/telegramApi.js"
       ]
     },
     {
@@ -11120,6 +11121,203 @@
       "reads": [
         "frontend/utils/shareTargetService.ts"
       ]
+    },
+    "localStorage/isDarkMode": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/App.tsx:319"
+      ],
+      "writes": [
+        "frontend/App.tsx:319",
+        "frontend/App.tsx:324",
+        "frontend/App.tsx:331",
+        "frontend/components/Blog/BlogApp.tsx:45"
+      ],
+      "reads": [
+        "frontend/App.tsx:310",
+        "frontend/App.tsx:343",
+        "frontend/components/Auth/AuthPageShell.tsx:13",
+        "frontend/components/Auth/OIDCCallback.tsx:11",
+        "frontend/components/Blog/BlogApp.tsx:16",
+        "frontend/components/Login.tsx:32",
+        "frontend/components/Register.tsx:40",
+        "frontend/index.tsx:99"
+      ]
+    },
+    "localStorage/areasSortOrder": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Areas.tsx:117"
+      ],
+      "writes": [
+        "frontend/components/Areas.tsx:117"
+      ],
+      "reads": [
+        "frontend/components/Areas.tsx:100"
+      ]
+    },
+    "localStorage/goalsSortOrder": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Goals.tsx:118"
+      ],
+      "writes": [
+        "frontend/components/Goals.tsx:118"
+      ],
+      "reads": [
+        "frontend/components/Goals.tsx:110"
+      ]
+    },
+    "localStorage/project_view": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Project/ProjectDetails.tsx:103"
+      ],
+      "writes": [
+        "frontend/components/Project/ProjectDetails.tsx:103"
+      ],
+      "reads": [
+        "frontend/components/Project/ProjectDetails.tsx:93"
+      ]
+    },
+    "localStorage/project_task_status_filter": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Project/ProjectDetails.tsx:442"
+      ],
+      "writes": [
+        "frontend/components/Project/ProjectDetails.tsx:442"
+      ],
+      "reads": [
+        "frontend/components/Project/ProjectDetails.tsx:117"
+      ]
+    },
+    "localStorage/project_order_by": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Project/ProjectDetails.tsx:166"
+      ],
+      "writes": [
+        "frontend/components/Project/ProjectDetails.tsx:166",
+        "frontend/components/Project/ProjectDetails.tsx:447"
+      ],
+      "reads": [
+        "frontend/components/Project/ProjectDetails.tsx:162",
+        "frontend/components/Project/ProjectDetails.tsx:201"
+      ]
+    },
+    "localStorage/projectsViewMode": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Projects.tsx:350"
+      ],
+      "writes": [
+        "frontend/components/Projects.tsx:350"
+      ],
+      "reads": [
+        "frontend/components/Projects.tsx:191"
+      ]
+    },
+    "localStorage/projectsSortOrder": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Projects.tsx:391"
+      ],
+      "writes": [
+        "frontend/components/Projects.tsx:391"
+      ],
+      "reads": [
+        "frontend/components/Projects.tsx:196"
+      ]
+    },
+    "localStorage/projectsStatusFilter": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Projects.tsx:427"
+      ],
+      "writes": [
+        "frontend/components/Projects.tsx:427",
+        "frontend/components/Projects.tsx:559"
+      ],
+      "reads": [
+        "frontend/components/Projects.tsx:257"
+      ]
+    },
+    "localStorage/projectsAreaFilter": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Projects.tsx:428"
+      ],
+      "writes": [
+        "frontend/components/Projects.tsx:428",
+        "frontend/components/Projects.tsx:571"
+      ],
+      "reads": [
+        "frontend/components/Projects.tsx:265"
+      ]
+    },
+    "localStorage/boardsSidebarCollapsed": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Sidebar/SidebarBoards.tsx:30"
+      ],
+      "writes": [
+        "frontend/components/Sidebar/SidebarBoards.tsx:30"
+      ],
+      "reads": [
+        "frontend/components/Sidebar/SidebarBoards.tsx:22"
+      ]
+    },
+    "localStorage/bookmarksSidebarCollapsed": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Sidebar/SidebarBookmarks.tsx:140"
+      ],
+      "writes": [
+        "frontend/components/Sidebar/SidebarBookmarks.tsx:140"
+      ],
+      "reads": [
+        "frontend/components/Sidebar/SidebarBookmarks.tsx:56"
+      ]
+    },
+    "localStorage/insightsSidebarCollapsed": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Sidebar/SidebarInsights.tsx:24"
+      ],
+      "writes": [
+        "frontend/components/Sidebar/SidebarInsights.tsx:24"
+      ],
+      "reads": [
+        "frontend/components/Sidebar/SidebarInsights.tsx:18"
+      ]
+    },
+    "localStorage/tasks_group_by": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "frontend/components/Tag/TagDetails.tsx:442"
+      ],
+      "writes": [
+        "frontend/components/Tag/TagDetails.tsx:442"
+      ],
+      "reads": [
+        "frontend/components/Tag/TagDetails.tsx:275",
+        "frontend/components/Tasks.tsx:146"
+      ]
     }
   },
   "config": [
@@ -11145,7 +11343,8 @@
       "reads": [
         "backend/app.js:246",
         "backend/config/hostedConfig.js:13",
-        "backend/shared/crypto/secretCipher.js:26"
+        "backend/shared/crypto/secretCipher.js:26",
+        "backend/config/config.js:333"
       ]
     },
     {
@@ -11376,7 +11575,8 @@
       ],
       "reads": [
         "backend/modules/tasks/taskScheduler.js:15",
-        "backend/app.js:637"
+        "backend/app.js:637",
+        "backend/config/config.js:145"
       ]
     },
     {
@@ -11424,7 +11624,8 @@
         ".env.example:142"
       ],
       "reads": [
-        "backend/modules/auth/service.js:52"
+        "backend/modules/auth/service.js:52",
+        "backend/config/authConfig.js:4"
       ]
     },
     {
@@ -11485,7 +11686,8 @@
         ".env.example:227"
       ],
       "reads": [
-        "backend/app.js:451"
+        "backend/app.js:451",
+        "backend/config/config.js:363"
       ]
     },
     {
@@ -11549,6 +11751,2094 @@
       ],
       "reads": [],
       "note": "Points sequelize-cli at backend/config/database.js, models, migrations, and seeders"
+    },
+    {
+      "key": "API_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/app.js:21"
+      ],
+      "reads": [
+        "backend/app.js:21",
+        "backend/config/swagger.js:4",
+        "backend/middleware/rateLimiter.js:57"
+      ]
+    },
+    {
+      "key": "APP_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/.env.example:2",
+        "e2e/bin/run-e2e.sh:117",
+        "e2e/bin/run-single-test.sh:133"
+      ],
+      "reads": [
+        "e2e/helpers/testHelpers.ts:13",
+        "e2e/playwright.config.ts:6",
+        "e2e/bin/run-e2e.sh:12",
+        "e2e/bin/run-single-test.sh:24"
+      ]
+    },
+    {
+      "key": "BACKEND_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:25",
+        "e2e/bin/run-e2e.sh:92",
+        "e2e/bin/run-single-test.sh:108"
+      ],
+      "reads": [
+        "backend/config/config.js:318",
+        "backend/config/hostedConfig.js:33",
+        "webpack.config.js:26",
+        "e2e/bin/run-e2e.sh:9",
+        "e2e/bin/run-single-test.sh:21"
+      ]
+    },
+    {
+      "key": "BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:55",
+        "backend/.env.example:171"
+      ],
+      "reads": [
+        "backend/config/config.js:311",
+        "backend/config/config.js:319",
+        "backend/config/hostedConfig.js:33",
+        "backend/middleware/auth.js:21",
+        "backend/modules/oauth/protectedResource.js:18",
+        "backend/modules/oidc/service.js:45"
+      ]
+    },
+    {
+      "key": "BILLING_PROVIDER",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:82"
+      ],
+      "reads": [
+        "backend/config/config.js:220"
+      ]
+    },
+    {
+      "key": "CALDAV_ALLOW_PRIVATE_HOSTS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:180"
+      ],
+      "reads": [
+        "backend/config/config.js:417"
+      ]
+    },
+    {
+      "key": "CALDAV_DEFAULT_SYNC_INTERVAL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:182",
+        "backend/.env.example:205"
+      ],
+      "reads": [
+        "backend/modules/caldav/services/sync-scheduler.js:23"
+      ]
+    },
+    {
+      "key": "CALDAV_PROJECTS_AS_CALENDARS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/modules/caldav/webdav/projects.js:40"
+      ],
+      "reads": [
+        "backend/modules/caldav/webdav/projects.js:40"
+      ]
+    },
+    {
+      "key": "CALDAV_REQUEST_TIMEOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:183",
+        "backend/.env.example:206"
+      ],
+      "reads": [
+        "backend/modules/caldav/api/remote-calendar-controller.js:322",
+        "backend/modules/caldav/sync/pull-phase.js:110",
+        "backend/modules/caldav/sync/pull-phase.js:318",
+        "backend/modules/caldav/sync/push-phase.js:203",
+        "backend/modules/caldav/sync/push-phase.js:297"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/playwright.config.ts:14"
+      ],
+      "reads": [
+        "e2e/playwright.config.ts:14"
+      ]
+    },
+    {
+      "key": "COOKIE_SECURE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:41",
+        "backend/.env.example:154"
+      ],
+      "reads": [
+        "backend/app.js:228",
+        "backend/app.js:238"
+      ]
+    },
+    {
+      "key": "DATABASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:85",
+        "backend/.env.example:10",
+        "docker-compose.yml:32",
+        "docker-compose.dev.yml:38",
+        ".github/workflows/ci.yml:32",
+        "e2e/bin/run-e2e.sh:38",
+        "e2e/bin/run-single-test.sh:54",
+        "docs/examples/docker-compose.hosted.yml:57",
+        "docs/examples/docker-compose.hosted.yml:79",
+        "docs/examples/kubernetes/secret.example.yaml:15",
+        "backend/tests/helpers/test-db.js:11"
+      ],
+      "reads": [
+        "backend/config/database-settings.js:51",
+        "backend/config/database-settings.js:58",
+        "backend/config/database-settings.js:59",
+        "backend/config/database-settings.js:74",
+        "e2e/bin/reset-e2e-db.js:7",
+        "scripts/pg-backup.sh:16",
+        "backend/tests/helpers/test-db.js:10",
+        "backend/tests/helpers/setup.js:17"
+      ]
+    },
+    {
+      "key": "DB_DIALECT",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/database-settings.js:39"
+      ],
+      "reads": [
+        "backend/config/database-settings.js:39",
+        "backend/config/database-settings.js:46"
+      ]
+    },
+    {
+      "key": "DB_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:140"
+      ],
+      "reads": [
+        "backend/config/config.js:140"
+      ]
+    },
+    {
+      "key": "DB_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:12"
+      ],
+      "reads": [
+        "backend/config/database-settings.js:51",
+        "backend/config/database-settings.js:80"
+      ]
+    },
+    {
+      "key": "DB_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:79",
+        "backend/.env.example:14"
+      ],
+      "reads": [
+        "backend/config/database-settings.js:84",
+        "docker-compose.yml:14",
+        "docs/examples/docker-compose.hosted.yml:36",
+        "docs/examples/docker-compose.hosted.yml:57"
+      ]
+    },
+    {
+      "key": "DB_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:78",
+        "backend/.env.example:16"
+      ],
+      "reads": [
+        "backend/config/database-settings.js:86",
+        "docker-compose.yml:16",
+        "docs/examples/docker-compose.hosted.yml:38",
+        "docs/examples/docker-compose.hosted.yml:57"
+      ]
+    },
+    {
+      "key": "DB_POOL_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:87",
+        "backend/.env.example:20",
+        "docs/examples/docker-compose.hosted.yml:58",
+        "docs/examples/docker-compose.hosted.yml:80"
+      ],
+      "reads": [
+        "backend/config/database-settings.js:76"
+      ]
+    },
+    {
+      "key": "DB_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:13"
+      ],
+      "reads": [
+        "backend/config/database-settings.js:81",
+        "backend/config/database-settings.js:82"
+      ]
+    },
+    {
+      "key": "DB_SSL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:86",
+        "backend/.env.example:18"
+      ],
+      "reads": [
+        "backend/config/database-settings.js:62"
+      ]
+    },
+    {
+      "key": "DB_SSL_REJECT_UNAUTHORIZED",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:19"
+      ],
+      "reads": [
+        "backend/config/database-settings.js:71"
+      ]
+    },
+    {
+      "key": "DB_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:80",
+        "backend/.env.example:15"
+      ],
+      "reads": [
+        "backend/config/database-settings.js:85",
+        "docker-compose.yml:15",
+        "docs/examples/docker-compose.hosted.yml:37",
+        "docs/examples/docker-compose.hosted.yml:57"
+      ]
+    },
+    {
+      "key": "DISABLE_HSTS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:44",
+        "backend/.env.example:159"
+      ],
+      "reads": [
+        "backend/app.js:97"
+      ]
+    },
+    {
+      "key": "DISABLE_TELEGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:112",
+        "backend/.env.example:56",
+        "Dockerfile:133",
+        "docs/examples/docker-compose.hosted.yml:63",
+        "docs/examples/docker-compose.hosted.yml:84"
+      ],
+      "reads": [
+        "backend/config/config.js:147"
+      ]
+    },
+    {
+      "key": "E2E_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/.env.example:6",
+        "e2e/bin/run-e2e.sh:118",
+        "e2e/bin/run-single-test.sh:134"
+      ],
+      "reads": [
+        "e2e/helpers/testHelpers.ts:17",
+        "e2e/bin/run-e2e.sh:47",
+        "e2e/bin/run-single-test.sh:63",
+        "e2e/tests/caldav-client.spec.ts:8"
+      ]
+    },
+    {
+      "key": "E2E_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/.env.example:7",
+        "e2e/bin/run-e2e.sh:119",
+        "e2e/bin/run-single-test.sh:135"
+      ],
+      "reads": [
+        "e2e/helpers/testHelpers.ts:18",
+        "e2e/bin/run-e2e.sh:48",
+        "e2e/bin/run-single-test.sh:64",
+        "e2e/tests/caldav-client.spec.ts:9"
+      ]
+    },
+    {
+      "key": "E2E_SLOWMO",
+      "kind": "environment variable",
+      "declared_in": [
+        "package.json:16"
+      ],
+      "reads": [
+        "e2e/playwright.config.ts:7"
+      ]
+    },
+    {
+      "key": "EMAIL_FROM_ADDRESS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:97",
+        "backend/.env.example:37"
+      ],
+      "reads": [
+        "backend/config/config.js:93"
+      ]
+    },
+    {
+      "key": "EMAIL_FROM_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:98",
+        "backend/.env.example:38"
+      ],
+      "reads": [
+        "backend/config/config.js:94"
+      ]
+    },
+    {
+      "key": "EMAIL_SMTP_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:94",
+        "backend/.env.example:32"
+      ],
+      "reads": [
+        "backend/config/config.js:82"
+      ]
+    },
+    {
+      "key": "EMAIL_SMTP_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:102",
+        "backend/.env.example:36"
+      ],
+      "reads": [
+        "backend/config/config.js:89"
+      ]
+    },
+    {
+      "key": "EMAIL_SMTP_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:95",
+        "backend/.env.example:33"
+      ],
+      "reads": [
+        "backend/config/config.js:83",
+        "backend/config/config.js:84"
+      ]
+    },
+    {
+      "key": "EMAIL_SMTP_SECURE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:96",
+        "backend/.env.example:34"
+      ],
+      "reads": [
+        "backend/config/config.js:86"
+      ]
+    },
+    {
+      "key": "EMAIL_SMTP_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:101",
+        "backend/.env.example:35"
+      ],
+      "reads": [
+        "backend/config/config.js:88"
+      ]
+    },
+    {
+      "key": "ENABLE_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:93",
+        "backend/.env.example:31"
+      ],
+      "reads": [
+        "backend/config/config.js:80"
+      ]
+    },
+    {
+      "key": "ENCRYPTION_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:175",
+        "backend/.env.example:202"
+      ],
+      "reads": [
+        "backend/config/config.js:406"
+      ]
+    },
+    {
+      "key": "FILE_UPLOAD_LIMIT_MB",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:70"
+      ],
+      "reads": [
+        "backend/config/config.js:357",
+        "backend/config/config.js:358"
+      ]
+    },
+    {
+      "key": "FRONTEND_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/bin/run-e2e.sh:94",
+        "e2e/bin/run-single-test.sh:110"
+      ],
+      "reads": [
+        "webpack.config.js:25",
+        "e2e/bin/run-e2e.sh:6",
+        "e2e/bin/run-single-test.sh:18"
+      ]
+    },
+    {
+      "key": "FRONTEND_ORIGIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/bin/run-e2e.sh:95",
+        "e2e/bin/run-single-test.sh:111"
+      ],
+      "reads": [
+        "webpack.config.js:28",
+        "e2e/bin/run-e2e.sh:13",
+        "e2e/bin/run-single-test.sh:25"
+      ]
+    },
+    {
+      "key": "FRONTEND_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/bin/run-e2e.sh:93",
+        "e2e/bin/run-single-test.sh:109"
+      ],
+      "reads": [
+        "webpack.config.js:24",
+        "e2e/bin/run-e2e.sh:5",
+        "e2e/bin/run-single-test.sh:17"
+      ]
+    },
+    {
+      "key": "FRONTEND_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:22"
+      ],
+      "reads": [
+        "backend/config/config.js:273",
+        "backend/config/config.js:310",
+        "backend/config/hostedConfig.js:28"
+      ]
+    },
+    {
+      "key": "GOOGLE_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:209"
+      ],
+      "reads": [
+        "backend/config/config.js:20"
+      ]
+    },
+    {
+      "key": "GOOGLE_CLIENT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:210"
+      ],
+      "reads": [
+        "backend/config/config.js:21"
+      ]
+    },
+    {
+      "key": "GOOGLE_REDIRECT_URI",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:211"
+      ],
+      "reads": [
+        "backend/config/config.js:23"
+      ]
+    },
+    {
+      "key": "HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:3",
+        "e2e/bin/run-e2e.sh:46",
+        "e2e/bin/run-single-test.sh:62"
+      ],
+      "reads": [
+        "backend/config/config.js:324"
+      ]
+    },
+    {
+      "key": "INVITE_TOKEN_EXPIRY_HOURS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:46"
+      ],
+      "reads": [
+        "backend/config/config.js:116",
+        "backend/config/config.js:117"
+      ]
+    },
+    {
+      "key": "LEMONSQUEEZY_API_BASE",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:194"
+      ],
+      "reads": [
+        "backend/config/config.js:194"
+      ]
+    },
+    {
+      "key": "LEMONSQUEEZY_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:88"
+      ],
+      "reads": [
+        "backend/config/config.js:191",
+        "backend/config/config.js:223"
+      ]
+    },
+    {
+      "key": "LEMONSQUEEZY_STORE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:89"
+      ],
+      "reads": [
+        "backend/config/config.js:192"
+      ]
+    },
+    {
+      "key": "LEMONSQUEEZY_TEAM_VARIANTS_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:93"
+      ],
+      "reads": [
+        "backend/config/config.js:199"
+      ]
+    },
+    {
+      "key": "LEMONSQUEEZY_VARIANT_PRO_ANNUAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:92"
+      ],
+      "reads": [
+        "backend/config/config.js:197"
+      ]
+    },
+    {
+      "key": "LEMONSQUEEZY_VARIANT_PRO_MONTHLY",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:91"
+      ],
+      "reads": [
+        "backend/config/config.js:196"
+      ]
+    },
+    {
+      "key": "LEMONSQUEEZY_WEBHOOK_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:90"
+      ],
+      "reads": [
+        "backend/config/config.js:193"
+      ]
+    },
+    {
+      "key": "LLM_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:201"
+      ],
+      "reads": [
+        "backend/modules/ai-assistant/service.js:57"
+      ]
+    },
+    {
+      "key": "LLM_BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:202"
+      ],
+      "reads": [
+        "backend/modules/ai-assistant/service.js:58"
+      ]
+    },
+    {
+      "key": "LLM_DISABLE_THINKING",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/modules/ai-assistant/service.js:146"
+      ],
+      "reads": [
+        "backend/modules/ai-assistant/service.js:146"
+      ]
+    },
+    {
+      "key": "LLM_MODEL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:203"
+      ],
+      "reads": [
+        "backend/modules/ai-assistant/service.js:59"
+      ]
+    },
+    {
+      "key": "LOG_FORMAT",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:53"
+      ],
+      "reads": [
+        "backend/services/logService.js:12"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:52"
+      ],
+      "reads": [
+        "backend/services/logService.js:9"
+      ]
+    },
+    {
+      "key": "MARKETPLACE_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:220",
+        "backend/.env.example:214"
+      ],
+      "reads": [
+        "backend/config/config.js:399"
+      ]
+    },
+    {
+      "key": "MARKETPLACE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:219",
+        "backend/.env.example:213"
+      ],
+      "reads": [
+        "backend/config/config.js:398"
+      ]
+    },
+    {
+      "key": "MAX_TEMPLATES_PER_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:218",
+        "backend/.env.example:210"
+      ],
+      "reads": [
+        "backend/config/config.js:401",
+        "backend/config/config.js:402"
+      ]
+    },
+    {
+      "key": "MCP_SERVER_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/modules/mcp/httpTransport.js:28"
+      ],
+      "reads": [
+        "backend/modules/mcp/httpTransport.js:28",
+        "backend/modules/mcp/server.js:54"
+      ]
+    },
+    {
+      "key": "MCP_SERVER_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/modules/mcp/httpTransport.js:29"
+      ],
+      "reads": [
+        "backend/modules/mcp/httpTransport.js:29",
+        "backend/modules/mcp/server.js:55"
+      ]
+    },
+    {
+      "key": "MEMBER_SIGN_IN_LINK_EXPIRY_HOURS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:48"
+      ],
+      "reads": [
+        "backend/config/config.js:121",
+        "backend/config/config.js:122"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:1",
+        "Dockerfile:31",
+        "Dockerfile:126",
+        ".github/workflows/ci.yml:57",
+        "backend/cmd/start-dev.sh:14",
+        "e2e/bin/run-e2e.sh:44",
+        "e2e/bin/run-single-test.sh:60",
+        "package.json:30",
+        "package.json:41",
+        "package.json:46",
+        "scripts/test-docker-build.sh:28"
+      ],
+      "reads": [
+        "babel.config.js:8",
+        "backend/app.js:273",
+        "backend/config/config.js:4",
+        "backend/config/config.js:5",
+        "backend/config/config.js:6",
+        "backend/config/config.js:14",
+        "backend/cmd/start.sh:5",
+        "webpack.config.js:7",
+        "backend/services/logService.js:6"
+      ]
+    },
+    {
+      "key": "OIDC_ACCESS_TOKEN_AUDIENCE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:157"
+      ],
+      "reads": [
+        "backend/modules/oidc/service.js:222"
+      ]
+    },
+    {
+      "key": "OIDC_ADMIN_EMAIL_DOMAINS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:152",
+        "backend/.env.example:186"
+      ],
+      "reads": [
+        "backend/modules/oidc/providerConfig.js:89"
+      ]
+    },
+    {
+      "key": "OIDC_AUTO_PROVISION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:151",
+        "backend/.env.example:185"
+      ],
+      "reads": [
+        "backend/modules/oidc/providerConfig.js:87"
+      ]
+    },
+    {
+      "key": "OIDC_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:148",
+        "backend/.env.example:182"
+      ],
+      "reads": [
+        "backend/modules/oidc/providerConfig.js:84"
+      ]
+    },
+    {
+      "key": "OIDC_CLIENT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:149",
+        "backend/.env.example:183"
+      ],
+      "reads": [
+        "backend/modules/oidc/providerConfig.js:85"
+      ]
+    },
+    {
+      "key": "OIDC_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:133",
+        "backend/.env.example:170"
+      ],
+      "reads": [
+        "backend/middleware/auth.js:20",
+        "backend/middleware/auth.js:87",
+        "backend/modules/auth/service.js:293",
+        "backend/modules/oauth/protectedResource.js:13",
+        "backend/modules/oidc/configService.js:98",
+        "backend/modules/oidc/providerConfig.js:29"
+      ]
+    },
+    {
+      "key": "OIDC_ISSUER_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:147",
+        "backend/.env.example:181"
+      ],
+      "reads": [
+        "backend/modules/oauth/protectedResource.js:10",
+        "backend/modules/oidc/providerConfig.js:83",
+        "backend/modules/oidc/service.js:203"
+      ]
+    },
+    {
+      "key": "OIDC_PROVIDER_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:145",
+        "backend/.env.example:179"
+      ],
+      "reads": [
+        "backend/modules/oidc/providerConfig.js:79",
+        "backend/modules/oidc/providerConfig.js:82"
+      ]
+    },
+    {
+      "key": "OIDC_PROVIDER_SLUG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:146",
+        "backend/.env.example:180"
+      ],
+      "reads": [
+        "backend/modules/oidc/providerConfig.js:81"
+      ]
+    },
+    {
+      "key": "OIDC_SCOPE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:150",
+        "backend/.env.example:184"
+      ],
+      "reads": [
+        "backend/modules/oidc/providerConfig.js:86"
+      ]
+    },
+    {
+      "key": "OIDC_TRUST_UNVERIFIED_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:155"
+      ],
+      "reads": [
+        "backend/modules/oidc/providerConfig.js:92"
+      ]
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/modules/ai-assistant/service.js:57"
+      ],
+      "reads": [
+        "backend/modules/ai-assistant/service.js:57"
+      ]
+    },
+    {
+      "key": "OPENAI_BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/modules/ai-assistant/service.js:58"
+      ],
+      "reads": [
+        "backend/modules/ai-assistant/service.js:58"
+      ]
+    },
+    {
+      "key": "PADDLE_API_BASE",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:209"
+      ],
+      "reads": [
+        "backend/config/config.js:209"
+      ]
+    },
+    {
+      "key": "PADDLE_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:83"
+      ],
+      "reads": [
+        "backend/config/config.js:203",
+        "backend/config/config.js:221"
+      ]
+    },
+    {
+      "key": "PADDLE_CLIENT_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:84"
+      ],
+      "reads": [
+        "backend/config/config.js:205"
+      ]
+    },
+    {
+      "key": "PADDLE_ENVIRONMENT",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:87"
+      ],
+      "reads": [
+        "backend/config/config.js:208"
+      ]
+    },
+    {
+      "key": "PADDLE_PRICES_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:86"
+      ],
+      "reads": [
+        "backend/config/config.js:212"
+      ]
+    },
+    {
+      "key": "PADDLE_WEBHOOK_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:85"
+      ],
+      "reads": [
+        "backend/config/config.js:206"
+      ]
+    },
+    {
+      "key": "PASSWORD_RESET_TOKEN_EXPIRY_MINUTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:44"
+      ],
+      "reads": [
+        "backend/config/config.js:111",
+        "backend/config/config.js:112"
+      ]
+    },
+    {
+      "key": "PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:4",
+        "Dockerfile:127",
+        "backend/cmd/start-dev.sh:14",
+        "e2e/bin/run-e2e.sh:45",
+        "e2e/bin/run-single-test.sh:61"
+      ],
+      "reads": [
+        "backend/config/config.js:326"
+      ]
+    },
+    {
+      "key": "PROJECT_TEMPLATES_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:217",
+        "backend/.env.example:209"
+      ],
+      "reads": [
+        "backend/config/config.js:400"
+      ]
+    },
+    {
+      "key": "RATE_LIMITING_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:233"
+      ],
+      "reads": [
+        "backend/config/config.js:423"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_API_KEY_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:245"
+      ],
+      "reads": [
+        "backend/config/config.js:519"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_API_KEY_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:244"
+      ],
+      "reads": [
+        "backend/config/config.js:517"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_API_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:239"
+      ],
+      "reads": [
+        "backend/config/config.js:474"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_API_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:238"
+      ],
+      "reads": [
+        "backend/config/config.js:472"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_AUTH_API_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:241"
+      ],
+      "reads": [
+        "backend/config/config.js:482"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_AUTH_API_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:240"
+      ],
+      "reads": [
+        "backend/config/config.js:480"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_AUTH_EMAIL_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:452"
+      ],
+      "reads": [
+        "backend/config/config.js:452"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_AUTH_EMAIL_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:450"
+      ],
+      "reads": [
+        "backend/config/config.js:450"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_AUTH_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:235"
+      ],
+      "reads": [
+        "backend/config/config.js:431"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_AUTH_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:234"
+      ],
+      "reads": [
+        "backend/config/config.js:429"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_BEARER_FAILURE_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:246"
+      ],
+      "reads": [
+        "backend/config/config.js:487"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_CALDAV_AUTH_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:466"
+      ],
+      "reads": [
+        "backend/config/config.js:466"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_CREATE_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:243"
+      ],
+      "reads": [
+        "backend/config/config.js:511"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_CREATE_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:242"
+      ],
+      "reads": [
+        "backend/config/config.js:509"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_PASSWORD_CONFIRM_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:248"
+      ],
+      "reads": [
+        "backend/config/config.js:495"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_PASSWORD_CONFIRM_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:247"
+      ],
+      "reads": [
+        "backend/config/config.js:493"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_SIGNUP_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:73"
+      ],
+      "reads": [
+        "backend/config/config.js:461"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_SIGNUP_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:459"
+      ],
+      "reads": [
+        "backend/config/config.js:459"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_SIGN_IN_LINK_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:237"
+      ],
+      "reads": [
+        "backend/config/config.js:442"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_SIGN_IN_LINK_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:236"
+      ],
+      "reads": [
+        "backend/config/config.js:440"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_UPLOADS_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:250"
+      ],
+      "reads": [
+        "backend/config/config.js:503"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_UPLOADS_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:249"
+      ],
+      "reads": [
+        "backend/config/config.js:501"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_WAITLIST_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:529"
+      ],
+      "reads": [
+        "backend/config/config.js:529"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT_WAITLIST_WINDOW_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:527"
+      ],
+      "reads": [
+        "backend/config/config.js:527"
+      ]
+    },
+    {
+      "key": "REGISTRATION_MX_CHECK",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:105",
+        "backend/.env.example:42"
+      ],
+      "reads": [
+        "backend/config/config.js:105",
+        "backend/config/config.js:106"
+      ]
+    },
+    {
+      "key": "REGISTRATION_TOKEN_EXPIRY_HOURS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:103",
+        "backend/.env.example:40"
+      ],
+      "reads": [
+        "backend/config/config.js:99",
+        "backend/config/config.js:100"
+      ]
+    },
+    {
+      "key": "SECRET_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:409"
+      ],
+      "reads": [
+        "backend/config/config.js:409"
+      ]
+    },
+    {
+      "key": "STRIPE_API_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:182"
+      ],
+      "reads": [
+        "backend/config/config.js:182"
+      ]
+    },
+    {
+      "key": "STRIPE_PRICE_PRO_ANNUAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:97"
+      ],
+      "reads": [
+        "backend/config/config.js:185"
+      ]
+    },
+    {
+      "key": "STRIPE_PRICE_PRO_MONTHLY",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:96"
+      ],
+      "reads": [
+        "backend/config/config.js:184"
+      ]
+    },
+    {
+      "key": "STRIPE_SECRET_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:94"
+      ],
+      "reads": [
+        "backend/config/config.js:180",
+        "backend/config/config.js:224"
+      ]
+    },
+    {
+      "key": "STRIPE_TEAM_PRICES_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:98"
+      ],
+      "reads": [
+        "backend/config/config.js:187"
+      ]
+    },
+    {
+      "key": "STRIPE_WEBHOOK_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:95"
+      ],
+      "reads": [
+        "backend/config/config.js:181"
+      ]
+    },
+    {
+      "key": "TELEGRAM_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:114",
+        "backend/.env.example:58",
+        "backend/tests/helpers/setup.js:12"
+      ],
+      "reads": [
+        "backend/config/config.js:152"
+      ]
+    },
+    {
+      "key": "TELEGRAM_POLL_CONCURRENCY",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:60"
+      ],
+      "reads": [
+        "backend/modules/telegram/telegramPoller.js:530"
+      ]
+    },
+    {
+      "key": "TUDUDI_AI_MODEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/modules/ai-assistant/service.js:59"
+      ],
+      "reads": [
+        "backend/modules/ai-assistant/service.js:59"
+      ]
+    },
+    {
+      "key": "TUDUDI_ALLOWED_ORIGINS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:29",
+        "Dockerfile:128",
+        "docs/examples/kubernetes/deployment.yaml:34"
+      ],
+      "reads": [
+        "backend/config/config.js:126",
+        "backend/config/config.js:127",
+        "backend/config/hostedConfig.js:23"
+      ]
+    },
+    {
+      "key": "TUDUDI_ALLOW_DIALECT_SWITCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/legacySqlite.js:26"
+      ],
+      "reads": [
+        "backend/config/legacySqlite.js:26"
+      ]
+    },
+    {
+      "key": "TUDUDI_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/modules/mcp/server.js:22"
+      ],
+      "reads": [
+        "backend/modules/mcp/server.js:22"
+      ]
+    },
+    {
+      "key": "TUDUDI_BACKUP_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:217",
+        "Dockerfile:136"
+      ],
+      "reads": [
+        "backend/config/config.js:354"
+      ]
+    },
+    {
+      "key": "TUDUDI_BASE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "frontend/config/paths.ts:13"
+      ],
+      "reads": [
+        "frontend/config/paths.ts:13",
+        "webpack.config.js:99",
+        "webpack.config.js:111"
+      ]
+    },
+    {
+      "key": "TUDUDI_BLOG_HOSTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:119"
+      ],
+      "reads": [
+        "backend/config/config.js:59",
+        "backend/config/config.js:283"
+      ]
+    },
+    {
+      "key": "TUDUDI_BLOG_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:120"
+      ],
+      "reads": [
+        "backend/config/config.js:56",
+        "backend/config/config.js:57"
+      ]
+    },
+    {
+      "key": "TUDUDI_DELETE_EXPIRED_TRIALS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:71"
+      ],
+      "reads": [
+        "backend/config/config.js:169"
+      ]
+    },
+    {
+      "key": "TUDUDI_DEMO_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:102"
+      ],
+      "reads": [
+        "backend/config/config.js:244"
+      ]
+    },
+    {
+      "key": "TUDUDI_DEMO_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:101"
+      ],
+      "reads": [
+        "backend/config/config.js:243"
+      ]
+    },
+    {
+      "key": "TUDUDI_DEMO_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:103"
+      ],
+      "reads": [
+        "backend/config/config.js:245"
+      ]
+    },
+    {
+      "key": "TUDUDI_DEMO_RESET_MINUTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:104"
+      ],
+      "reads": [
+        "backend/config/config.js:246",
+        "backend/config/config.js:247"
+      ]
+    },
+    {
+      "key": "TUDUDI_HOSTED_EXEMPT_ADMINS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:75"
+      ],
+      "reads": [
+        "backend/config/config.js:173"
+      ]
+    },
+    {
+      "key": "TUDUDI_HOSTED_MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:66",
+        "docs/examples/docker-compose.hosted.yml:59",
+        "docs/examples/docker-compose.hosted.yml:81"
+      ],
+      "reads": [
+        "backend/config/config.js:159"
+      ]
+    },
+    {
+      "key": "TUDUDI_LANDING_HOSTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:113",
+        "package.json:9"
+      ],
+      "reads": [
+        "backend/config/config.js:264",
+        "backend/config/config.js:270",
+        "backend/config/config.js:271"
+      ]
+    },
+    {
+      "key": "TUDUDI_LANDING_PRICING_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:115"
+      ],
+      "reads": [
+        "backend/config/config.js:49"
+      ]
+    },
+    {
+      "key": "TUDUDI_LANDING_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:114"
+      ],
+      "reads": [
+        "backend/config/config.js:269"
+      ]
+    },
+    {
+      "key": "TUDUDI_OIDC_SECRET_ENCRYPTION_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:139"
+      ],
+      "reads": [
+        "backend/shared/crypto/secretCipher.js:21"
+      ]
+    },
+    {
+      "key": "TUDUDI_PAST_DUE_GRACE_DAYS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:74"
+      ],
+      "reads": [
+        "backend/config/config.js:170",
+        "backend/config/config.js:171"
+      ]
+    },
+    {
+      "key": "TUDUDI_PLANS_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:78"
+      ],
+      "reads": [
+        "backend/config/plans.js:153"
+      ]
+    },
+    {
+      "key": "TUDUDI_PRICING_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:48"
+      ],
+      "reads": [
+        "backend/config/config.js:48"
+      ]
+    },
+    {
+      "key": "TUDUDI_REQUIRE_SUBSCRIPTION",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:77"
+      ],
+      "reads": [
+        "backend/config/config.js:178"
+      ]
+    },
+    {
+      "key": "TUDUDI_TRIAL_DAYS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:68"
+      ],
+      "reads": [
+        "backend/config/config.js:160",
+        "backend/config/config.js:161"
+      ]
+    },
+    {
+      "key": "TUDUDI_TRIAL_READ_ONLY_DAYS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:70"
+      ],
+      "reads": [
+        "backend/config/config.js:165",
+        "backend/config/config.js:166"
+      ]
+    },
+    {
+      "key": "TUDUDI_TRUST_PROXY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:37",
+        "backend/.env.example:143",
+        "Dockerfile:132",
+        "docs/examples/docker-compose.hosted.yml:60",
+        "docs/examples/docker-compose.hosted.yml:82",
+        "docs/examples/kubernetes/deployment.yaml:37"
+      ],
+      "reads": [
+        "backend/config/config.js:367"
+      ]
+    },
+    {
+      "key": "TUDUDI_UPLOAD_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:62",
+        "Dockerfile:135"
+      ],
+      "reads": [
+        "backend/config/config.js:349"
+      ]
+    },
+    {
+      "key": "TUDUDI_USER_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:18",
+        "backend/.env.example:27",
+        "Dockerfile:130",
+        "e2e/bin/run-e2e.sh:47",
+        "e2e/bin/run-single-test.sh:63",
+        "scripts/test-docker-build.sh:26",
+        "docs/examples/kubernetes/secret.example.yaml:11"
+      ],
+      "reads": [
+        "backend/config/config.js:301",
+        "backend/cmd/start.sh:28"
+      ]
+    },
+    {
+      "key": "TUDUDI_USER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:19",
+        "backend/.env.example:28",
+        "Dockerfile:131",
+        "e2e/bin/run-e2e.sh:48",
+        "e2e/bin/run-single-test.sh:64",
+        "scripts/test-docker-build.sh:27",
+        "docs/examples/kubernetes/secret.example.yaml:12"
+      ],
+      "reads": [
+        "backend/config/config.js:328",
+        "backend/cmd/start.sh:28"
+      ]
+    },
+    {
+      "key": "TUDUDI_VISIT_TRACKING",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:124"
+      ],
+      "reads": [
+        "backend/config/config.js:294"
+      ]
+    },
+    {
+      "key": "TURNSTILE_SECRET_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:109"
+      ],
+      "reads": [
+        "backend/config/config.js:255"
+      ]
+    },
+    {
+      "key": "TURNSTILE_SITE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/.env.example:108"
+      ],
+      "reads": [
+        "backend/config/config.js:254"
+      ]
+    },
+    {
+      "key": "TURNSTILE_VERIFY_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:256"
+      ],
+      "reads": [
+        "backend/config/config.js:256"
+      ]
+    },
+    {
+      "key": "UPGRADE_INSECURE_REQUESTS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:48",
+        "backend/.env.example:166"
+      ],
+      "reads": [
+        "backend/app.js:91"
+      ]
+    },
+    {
+      "key": "VAPID_PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:120"
+      ],
+      "reads": [
+        "backend/modules/push/vapid.js:47"
+      ]
+    },
+    {
+      "key": "VAPID_PUBLIC_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:119"
+      ],
+      "reads": [
+        "backend/modules/push/vapid.js:47"
+      ]
+    },
+    {
+      "key": "VAPID_SUBJECT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:122"
+      ],
+      "reads": [
+        "backend/modules/push/vapid.js:21"
+      ]
+    },
+    {
+      "key": "WAITLIST_MX_CHECK",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/config/config.js:234"
+      ],
+      "reads": [
+        "backend/config/config.js:234",
+        "backend/config/config.js:235"
+      ]
+    },
+    {
+      "key": "APP_GID",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:52"
+      ],
+      "reads": [
+        "scripts/docker-entrypoint.sh:9"
+      ]
+    },
+    {
+      "key": "APP_UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:51"
+      ],
+      "reads": [
+        "scripts/docker-entrypoint.sh:8"
+      ]
+    },
+    {
+      "key": "BACKEND_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/bin/run-e2e.sh:8"
+      ],
+      "reads": [
+        "e2e/bin/run-e2e.sh:8",
+        "e2e/bin/run-single-test.sh:20"
+      ]
+    },
+    {
+      "key": "BACKEND_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/bin/run-e2e.sh:7"
+      ],
+      "reads": [
+        "e2e/bin/run-e2e.sh:7",
+        "e2e/bin/run-single-test.sh:19"
+      ]
+    },
+    {
+      "key": "BACKUP_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/pg-backup.sh:13"
+      ],
+      "reads": [
+        "scripts/pg-backup.sh:13"
+      ]
+    },
+    {
+      "key": "BACKUP_KEEP_DAYS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:81"
+      ],
+      "reads": [
+        "scripts/pg-backup.sh:14"
+      ]
+    },
+    {
+      "key": "CI_DISPATCH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:126"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:126"
+      ]
+    },
+    {
+      "key": "DEV_DB_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.dev.yml:21"
+      ],
+      "reads": [
+        "docker-compose.dev.yml:21"
+      ]
+    },
+    {
+      "key": "DISCORD_WEBHOOK_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:290"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:290"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:129",
+        ".github/workflows/docker-publish.yml:194"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:129",
+        ".github/workflows/docker-publish.yml:194"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:128",
+        ".github/workflows/docker-publish.yml:193"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:128",
+        ".github/workflows/docker-publish.yml:193"
+      ]
+    },
+    {
+      "key": "E2E_DATABASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/bin/run-e2e.sh:38"
+      ],
+      "reads": [
+        "e2e/bin/run-e2e.sh:38",
+        "e2e/bin/run-single-test.sh:54"
+      ]
+    },
+    {
+      "key": "E2E_MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "package.json:15",
+        "package.json:16"
+      ],
+      "reads": [
+        "e2e/bin/run-e2e.sh:121"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release-notes.sh:48"
+      ],
+      "reads": [
+        "scripts/release-notes.sh:48"
+      ]
+    },
+    {
+      "key": "PGID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:67"
+      ],
+      "reads": [
+        "scripts/docker-entrypoint.sh:9"
+      ]
+    },
+    {
+      "key": "PUID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:66"
+      ],
+      "reads": [
+        "scripts/docker-entrypoint.sh:8"
+      ]
+    },
+    {
+      "key": "API_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/tests/caldav-client.spec.ts:6"
+      ],
+      "reads": [
+        "e2e/tests/caldav-client.spec.ts:6"
+      ]
+    },
+    {
+      "key": "DB_ADMIN_DATABASE",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/tests/helpers/globalSetup.js:22"
+      ],
+      "reads": [
+        "backend/tests/helpers/globalSetup.js:22"
+      ]
+    },
+    {
+      "key": "JEST_WORKER_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/tests/helpers/setup.js:16"
+      ],
+      "reads": [
+        "backend/tests/helpers/setup.js:16"
+      ]
+    },
+    {
+      "key": "APP_DOMAIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/examples/docker-compose.hosted.yml:27"
+      ],
+      "reads": [
+        "docs/examples/docker-compose.hosted.yml:27",
+        "docs/examples/Caddyfile:4"
+      ]
+    },
+    {
+      "key": "TUDUDI_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/examples/docker-compose.hosted.yml:53"
+      ],
+      "reads": [
+        "docs/examples/docker-compose.hosted.yml:53",
+        "docs/examples/docker-compose.hosted.yml:75"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:61"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:61"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:62"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:62"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:87"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:87",
+        ".github/workflows/docker-publish.yml:88",
+        ".github/workflows/docker-publish.yml:89",
+        ".github/workflows/docker-publish.yml:90",
+        ".github/workflows/docker-publish.yml:120",
+        ".github/workflows/release.yml:95"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:224"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:224",
+        ".github/workflows/docker-publish.yml:276",
+        ".github/workflows/release.yml:96",
+        ".github/workflows/release.yml:158"
+      ]
     }
   ],
   "gaps": [

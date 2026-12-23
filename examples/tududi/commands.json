@@ -8129,6 +8129,62 @@
       "set_in": [],
       "what": "Image tag of the web and worker containers in the hosted compose example (default latest).",
       "feature": "hosted compose example"
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/docker-publish.yml:61",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_EVENT_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/docker-publish.yml:62",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:87",
+        ".github/workflows/docker-publish.yml:88",
+        ".github/workflows/docker-publish.yml:89",
+        ".github/workflows/docker-publish.yml:90",
+        ".github/workflows/docker-publish.yml:120",
+        ".github/workflows/release.yml:95"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:224",
+        ".github/workflows/docker-publish.yml:276",
+        ".github/workflows/release.yml:96",
+        ".github/workflows/release.yml:158"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to write the job summary on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
