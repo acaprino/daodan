@@ -813,6 +813,174 @@
     {
       "at": ".golangci.yml:1",
       "what": "Rules of golangci-lint."
+    },
+    {
+      "key": "PAGER",
+      "kind": "environment variable",
+      "declared_in": [
+        "main.go:363"
+      ],
+      "reads": [
+        "main.go:363"
+      ]
+    },
+    {
+      "key": "GLOW_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "main.go:516"
+      ],
+      "reads": [
+        "main.go:516"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "main.go:512"
+      ],
+      "reads": [
+        "main.go:512"
+      ]
+    },
+    {
+      "key": "GLOW_TEXT_SIZING",
+      "kind": "environment variable",
+      "declared_in": [
+        "utils/textsize.go:37"
+      ],
+      "reads": [
+        "utils/textsize.go:37"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "utils/graphics.go:97"
+      ],
+      "reads": [
+        "utils/graphics.go:97",
+        "utils/textsize.go:47",
+        "utils/textsize.go:57"
+      ]
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "utils/graphics.go:103"
+      ],
+      "reads": [
+        "utils/graphics.go:103",
+        "utils/textsize.go:56"
+      ]
+    },
+    {
+      "key": "KITTY_WINDOW_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "utils/graphics.go:94"
+      ],
+      "reads": [
+        "utils/graphics.go:94",
+        "utils/textsize.go:55"
+      ]
+    },
+    {
+      "key": "GHOSTTY_RESOURCES_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "utils/graphics.go:101"
+      ],
+      "reads": [
+        "utils/graphics.go:101"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:18"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:19"
+      ]
+    },
+    {
+      "key": "PERSONAL_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:20",
+        ".github/workflows/dependabot-sync.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:20",
+        ".github/workflows/dependabot-sync.yml:17"
+      ]
+    },
+    {
+      "key": "GORELEASER_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:21",
+        ".github/workflows/build.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:21",
+        ".github/workflows/build.yml:12"
+      ]
+    },
+    {
+      "key": "FURY_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:22"
+      ]
+    },
+    {
+      "key": "NFPM_GPG_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:23"
+      ]
+    },
+    {
+      "key": "NFPM_PASSPHRASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:24"
+      ]
+    },
+    {
+      "key": "SNAPCRAFT_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:25"
+      ]
     }
   ],
   "gaps": [
