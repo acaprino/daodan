@@ -506,7 +506,25 @@
       "what": "Runs cargo build --release and reads its standard error line by line."
     }
   ],
-  "stores": {},
+  "stores": {
+    "memory/progress-bar/length": {
+      "node_type": "entità",
+      "kind": "Optional length of the shared bar state, protected by a mutex. The atomic position is separate.",
+      "declared_in": [
+        "src/progress_bar.rs:27"
+      ],
+      "writes": [
+        "src/progress_bar.rs:75",
+        "src/progress_bar.rs:304",
+        "src/progress_bar.rs:309",
+        "src/progress_bar.rs:314",
+        "src/progress_bar.rs:319"
+      ],
+      "reads": [
+        "src/progress_bar.rs:621"
+      ]
+    }
+  },
   "config": [
     {
       "at": "Cargo.toml:37",
