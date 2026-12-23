@@ -31,6 +31,10 @@
   {
    "path": "README.md",
    "language": "Markdown"
+  },
+  {
+   "path": "Dockerfile",
+   "language": "Dockerfile"
   }
  ],
  "excluded": [
@@ -95,6 +99,36 @@
      "libs/ktem/ktem/main.py"
     ]
    }
+  },
+  {
+   "name": null,
+   "kind": "source-tree",
+   "root": "docs",
+   "manifest": "doc_env_reqs.txt",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "mkdocs.yml"
+    ]
+   }
+  },
+  {
+   "name": "{{ cookiecutter.project_name }}",
+   "kind": "python-project",
+   "root": "templates/project-default/{{cookiecutter.project_name}}",
+   "manifest": "templates/project-default/{{cookiecutter.project_name}}/setup.py",
+   "source_roots": [
+    "templates/project-default/{{cookiecutter.project_name}}"
+   ],
+   "depends_on": [
+    "kotaemon"
+   ],
+   "config": {
+    "entry_files": []
+   }
   }
  ],
  "workspace": {
@@ -121,6 +155,16 @@
    "tool": "python",
    "version": "3.11",
    "declared_in": ".github/workflows/unit-test.yaml#L24"
+  },
+  {
+   "tool": "python",
+   "version": "3.10",
+   "declared_in": ".python-version"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": "Dockerfile#L2"
   }
  ],
  "dependencies": [
@@ -943,9 +987,165 @@
    "name": "SQLAlchemy",
    "unit": "ktem",
    "evidence": "libs/ktem/ktem/db/engine.py#L4"
+  },
+  {
+   "name": "FastAPI",
+   "unit": "kotaemon-app",
+   "evidence": "sso_app.py#L33"
+  },
+  {
+   "name": "SQLModel",
+   "unit": "ktem",
+   "evidence": "libs/ktem/ktem/db/engine.py#L1"
+  },
+  {
+   "name": "Click",
+   "unit": "kotaemon",
+   "evidence": "libs/kotaemon/kotaemon/cli.py#L3"
+  },
+  {
+   "name": "LangChain",
+   "unit": "kotaemon",
+   "evidence": "libs/kotaemon/kotaemon/embeddings/langchain_based.py#L186"
+  },
+  {
+   "name": "LlamaIndex",
+   "unit": "ktem",
+   "evidence": "libs/ktem/ktem/index/file/pipelines.py#L22"
+  },
+  {
+   "name": "pytest",
+   "unit": "kotaemon",
+   "evidence": "libs/kotaemon/pytest.ini"
+  },
+  {
+   "name": "MkDocs",
+   "unit": "docs",
+   "evidence": "mkdocs.yml"
   }
  ],
- "services": [],
+ "services": [
+  {
+   "name": "SQLite",
+   "kind": "database",
+   "evidence": "flowsettings.py#L85"
+  },
+  {
+   "name": "LanceDB",
+   "kind": "database",
+   "evidence": "flowsettings.py#L95"
+  },
+  {
+   "name": "Chroma",
+   "kind": "database",
+   "evidence": "flowsettings.py#L100"
+  },
+  {
+   "name": "OpenAI",
+   "kind": "api",
+   "evidence": "flowsettings.py#L149"
+  },
+  {
+   "name": "Azure OpenAI",
+   "kind": "api",
+   "evidence": "flowsettings.py#L118"
+  },
+  {
+   "name": "Anthropic",
+   "kind": "api",
+   "evidence": "flowsettings.py#L232"
+  },
+  {
+   "name": "Google Gemini",
+   "kind": "api",
+   "evidence": "flowsettings.py#L240"
+  },
+  {
+   "name": "Groq",
+   "kind": "api",
+   "evidence": "flowsettings.py#L251"
+  },
+  {
+   "name": "Mistral AI",
+   "kind": "api",
+   "evidence": "flowsettings.py#L268"
+  },
+  {
+   "name": "Cohere",
+   "kind": "api",
+   "evidence": "flowsettings.py#L257"
+  },
+  {
+   "name": "Voyage AI",
+   "kind": "api",
+   "evidence": "flowsettings.py#L177"
+  },
+  {
+   "name": "Ollama",
+   "kind": "api",
+   "evidence": "flowsettings.py#L31"
+  },
+  {
+   "name": "Azure AI Document Intelligence",
+   "kind": "api",
+   "evidence": "libs/kotaemon/kotaemon/indices/ingests/files.py#L33"
+  },
+  {
+   "name": "Adobe PDF Services",
+   "kind": "api",
+   "evidence": "libs/kotaemon/kotaemon/loaders/utils/adobe.py#L96"
+  },
+  {
+   "name": "Jina Reader",
+   "kind": "api",
+   "evidence": "libs/kotaemon/kotaemon/loaders/web_loader.py#L12"
+  },
+  {
+   "name": "Tavily",
+   "kind": "api",
+   "evidence": "flowsettings.py#L88"
+  },
+  {
+   "name": "Google OAuth",
+   "kind": "auth",
+   "evidence": "sso_app.py#L53"
+  },
+  {
+   "name": "Keycloak",
+   "kind": "auth",
+   "evidence": "sso_app.py#L38"
+  },
+  {
+   "name": "Hugging Face",
+   "kind": "api",
+   "evidence": "libs/ktem/ktem/utils/hf_papers.py#L85"
+  },
+  {
+   "name": "Semantic Scholar",
+   "kind": "api",
+   "evidence": "libs/ktem/ktem/utils/hf_papers.py#L57"
+  },
+  {
+   "name": "arXiv",
+   "kind": "api",
+   "evidence": "libs/ktem/ktem/index/file/utils.py#L53"
+  },
+  {
+   "name": "Google Search",
+   "kind": "api",
+   "evidence": "libs/kotaemon/kotaemon/agents/tools/google.py#L33"
+  },
+  {
+   "name": "Wikipedia",
+   "kind": "api",
+   "evidence": "libs/kotaemon/kotaemon/agents/tools/wikipedia.py#L32"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "libs/ktem/ktem/pages/help.py#L25"
+  }
+ ],
  "needs": {
   "container": false,
   "reason": "The app can run natively in the pinned uv workspace. The Docker flavors are optional."
@@ -954,6 +1154,11 @@
   "Root startup is app.py, separate from the core kotaemon package CLI.",
   "The uv workspace includes packages in libs/kotaemon and libs/ktem. Docker runs frozen sync and has optional image flavors.",
   "Document chunk and vector storage defaults are local LanceDB and Chroma, alongside SQLite for app records.",
-  "Tests use a separate working directory and require OS document-processing tools in CI."
+  "Tests use a separate working directory and require OS document-processing tools in CI.",
+  "There are two sign-in wrappers beside app.py: sso_app.py (KH_SSO_ENABLED, Google or Keycloak) and sso_app_demo.py (KH_DEMO_MODE); launch.sh chooses one of the three.",
+  "The default models depend on the environment: Google Gemini is the default model when OPENAI_API_KEY is not set, and the models then live in the SQLite database, where a change of the variables does not reach the ones already stored.",
+  "libs/kotaemon/pyproject.toml pins fastapi and matplotlib, which no file of libs/kotaemon imports.",
+  "libs/ktem/requirements.txt is only a list of packages and libs/ktem/ktem/pages/setup.py is a page of the interface: neither is a manifest.",
+  "mkdocs.yml uses the plugin mkdocs-video, which doc_env_reqs.txt does not list."
  ]
 }

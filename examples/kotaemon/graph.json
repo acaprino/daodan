@@ -14,10 +14,16 @@
       "technologies": [
         "python",
         "uv",
-        "setuptools"
+        "setuptools",
+        "gradio",
+        "fastapi",
+        "starlette",
+        "uvicorn",
+        "docker",
+        "pre-commit"
       ],
       "runnable": true,
-      "description": "Root app whose app.py launches the kotaemon Gradio document-chat web UI built from the ktem package.",
+      "description": "Root app whose app.py launches the kotaemon Gradio document-chat web UI built from the ktem package; it also holds the settings (flowsettings.py), the two single sign-on wrappers, the Docker image, the installers and the Fly.io file.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -42,15 +48,22 @@
         "gradio",
         "matplotlib",
         "pandas",
-        "pydantic"
+        "pydantic",
+        "langchain",
+        "llamaindex",
+        "lancedb",
+        "openai",
+        "numpy",
+        "unstructured",
+        "docling",
+        "mcp",
+        "pytest"
       ],
       "runnable": true,
-      "description": "Core RAG library of LLM, embedding, retrieval, indexing and agent components, with a kotaemon console script for prompt-engineering utilities.",
+      "description": "Core RAG library of LLM, embedding, retrieval, indexing and agent components, with a kotaemon console script: promptui (export and run a pipeline as a Gradio page), makedoc and start-project.",
       "category": "module",
-      "kind": "app",
-      "surfaces": [
-        "web"
-      ]
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "ktem",
@@ -68,12 +81,59 @@
         "gradio",
         "sqlalchemy",
         "click",
-        "sqlmodel"
+        "sqlmodel",
+        "pandas",
+        "numpy",
+        "plotly",
+        "networkx",
+        "langchain",
+        "llamaindex",
+        "pydantic",
+        "pytest"
       ],
       "runnable": false,
       "description": "Gradio application package (pages, indices, reasoning pipelines, SQL storage) that the root app instantiates and launches.",
       "category": "module",
       "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "docs",
+      "manifest": "doc_env_reqs.txt",
+      "tool": "pip",
+      "lockfile": null,
+      "languages": [
+        "markdown",
+        "python"
+      ],
+      "technologies": [
+        "mkdocs",
+        "mkdocs-material"
+      ],
+      "runnable": false,
+      "description": "The MkDocs documentation of kotaemon: hand-written pages plus an API reference generated from the docstrings of libs/kotaemon; mkdocs.yml is in the root folder and no workflow publishes it.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
+    },
+    {
+      "name": "{{ cookiecutter.project_name }}",
+      "root": "templates/project-default/{{cookiecutter.project_name}}",
+      "manifest": "templates/project-default/{{cookiecutter.project_name}}/setup.py",
+      "tool": "setuptools",
+      "lockfile": null,
+      "languages": [
+        "python"
+      ],
+      "technologies": [
+        "python",
+        "setuptools"
+      ],
+      "runnable": false,
+      "description": "The project skeleton that kotaemon start-project renders with cookiecutter: a package with a sample indexing and question answering pipeline that installs kotaemon from GitHub.",
+      "category": "support",
+      "kind": "example",
       "surfaces": []
     }
   ],
@@ -112,14 +172,306 @@
       "kind": "dependency",
       "at": "libs/ktem/ktem/reasoning/simple.py:34",
       "via": "imports"
+    },
+    {
+      "from": "ktem",
+      "to": "kotaemon-app",
+      "kind": "config",
+      "at": "libs/ktem/ktem/db/engine.py:4",
+      "via": "theflow.settings loads flowsettings.py of the root app"
+    },
+    {
+      "from": "docs",
+      "to": "kotaemon",
+      "kind": "docs",
+      "at": "mkdocs.yml:76",
+      "via": "mkdocstrings renders the docstrings of the package"
+    },
+    {
+      "from": "kotaemon",
+      "to": "{{ cookiecutter.project_name }}",
+      "kind": "codegen",
+      "at": "libs/kotaemon/kotaemon/cli.py:185",
+      "via": "start-project renders the template with cookiecutter"
+    },
+    {
+      "from": "{{ cookiecutter.project_name }}",
+      "to": "kotaemon",
+      "kind": "dependency",
+      "at": "templates/project-default/{{cookiecutter.project_name}}/setup.py:18",
+      "via": "install_requires from GitHub over SSH"
     }
   ],
   "externals": [
     {
-      "name": "Configured language model",
+      "registry": "openai",
+      "name": "Openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "flowsettings.py:149",
+        "flowsettings.py:161",
+        ".env.example:4"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/llms/chats/openai.py:334",
+        "libs/kotaemon/kotaemon/embeddings/openai.py:194",
+        "libs/ktem/ktem/index/file/graph/pipelines.py:271"
+      ],
+      "note": "the same client reaches any OpenAI-compatible endpoint set as base_url"
+    },
+    {
+      "registry": "azure.openai",
+      "name": "Azure Openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "flowsettings.py:118",
+        ".env.example:10"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/llms/chats/openai.py:495",
+        "libs/kotaemon/kotaemon/embeddings/openai.py:257",
+        "libs/kotaemon/kotaemon/loaders/utils/gpt4v.py:48"
+      ]
+    },
+    {
+      "registry": "anthropic",
+      "name": "Anthropic",
+      "type": "servizio o API",
+      "declared_in": [
+        "flowsettings.py:232"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:280"
+      ]
+    },
+    {
+      "registry": "geminiai",
+      "name": "Gemini AI",
+      "type": "servizio o API",
+      "declared_in": [
+        "flowsettings.py:240",
+        "flowsettings.py:285"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:324",
+        "libs/kotaemon/kotaemon/embeddings/langchain_based.py:252"
+      ]
+    },
+    {
+      "registry": "groq",
+      "name": "Groq",
+      "type": "servizio o API",
+      "declared_in": [
+        "flowsettings.py:251"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/llms/chats/openai.py:334"
+      ]
+    },
+    {
+      "registry": "mistralai",
+      "name": "Mistral AI",
+      "type": "servizio o API",
+      "declared_in": [
+        "flowsettings.py:268",
+        "flowsettings.py:293"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/llms/chats/openai.py:334",
+        "libs/kotaemon/kotaemon/embeddings/langchain_based.py:287"
+      ]
+    },
+    {
+      "registry": "cohereai",
+      "name": "Cohere AI",
+      "type": "servizio o API",
+      "declared_in": [
+        "flowsettings.py:257",
+        "flowsettings.py:276",
+        "flowsettings.py:310"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/rerankings/cohere.py:58",
+        "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:356",
+        "libs/kotaemon/kotaemon/embeddings/langchain_based.py:186"
+      ]
+    },
+    {
+      "registry": "ollama",
+      "name": "Ollama",
+      "type": "servizio o API",
+      "declared_in": [
+        "flowsettings.py:31",
+        "Dockerfile:119"
+      ],
+      "used_by": [
+        "libs/ktem/ktem/pages/setup.py:30",
+        "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:393",
+        "launch.sh:20"
+      ]
+    },
+    {
+      "name": "Voyage AI",
+      "type": "servizio o API",
+      "declared_in": [
+        "flowsettings.py:177",
+        "flowsettings.py:185"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/embeddings/voyageai.py:51",
+        "libs/kotaemon/kotaemon/rerankings/voyageai.py:55"
+      ]
+    },
+    {
+      "registry": "huggingface",
+      "name": "Hugging Face",
+      "type": "servizio o API",
+      "declared_in": [
+        "libs/ktem/ktem/utils/hf_papers.py:6",
+        "flowsettings.py:62"
+      ],
+      "used_by": [
+        "libs/ktem/ktem/utils/hf_papers.py:85"
+      ],
+      "note": "daily papers of the demo; the FastEmbed and Docling models also come from its hub through those libraries"
+    },
+    {
+      "name": "Semantic Scholar",
+      "type": "servizio o API",
+      "declared_in": [
+        "libs/ktem/ktem/utils/hf_papers.py:8"
+      ],
+      "used_by": [
+        "libs/ktem/ktem/utils/hf_papers.py:23",
+        "libs/ktem/ktem/utils/hf_papers.py:57"
+      ]
+    },
+    {
+      "name": "arXiv",
+      "type": "servizio o API",
+      "declared_in": [
+        "libs/ktem/ktem/index/file/utils.py:7"
+      ],
+      "used_by": [
+        "libs/ktem/ktem/index/file/utils.py:38",
+        "libs/ktem/ktem/index/file/utils.py:53"
+      ]
+    },
+    {
+      "registry": "azure.documentintelligence",
+      "name": "Azure AI Document Intelligence",
+      "type": "servizio o API",
+      "declared_in": [
+        ".env.example:38",
+        "libs/kotaemon/kotaemon/indices/ingests/files.py:34"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/loaders/azureai_document_intelligence_loader.py:134"
+      ]
+    },
+    {
+      "registry": "adobe",
+      "name": "Adobe PDF Services",
+      "type": "servizio o API",
+      "declared_in": [
+        ".env.example:44"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/loaders/utils/adobe.py:96"
+      ]
+    },
+    {
+      "registry": "jina-reader",
+      "name": "Jina Reader",
+      "type": "servizio o API",
+      "declared_in": [
+        "libs/kotaemon/kotaemon/loaders/web_loader.py:12"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/loaders/web_loader.py:30"
+      ]
+    },
+    {
+      "name": "Tavily",
+      "type": "servizio o API",
+      "declared_in": [
+        "flowsettings.py:88"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/indices/retrievers/tavily_web_search.py:33"
+      ]
+    },
+    {
+      "registry": "google",
+      "name": "Google Search",
+      "type": "servizio o API",
+      "declared_in": [
+        "libs/kotaemon/kotaemon/agents/tools/google.py:24"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/agents/tools/google.py:33"
+      ]
+    },
+    {
+      "registry": "wikipedia",
+      "name": "Wikipedia",
       "type": "servizio o API",
       "used_by": [
-        "libs/ktem/ktem/reasoning/simple.py:308"
+        "libs/kotaemon/kotaemon/agents/tools/wikipedia.py:32"
+      ]
+    },
+    {
+      "name": "MCP servers",
+      "type": "servizio o API",
+      "declared_in": [
+        "libs/ktem/ktem/mcp/manager.py:53"
+      ],
+      "used_by": [
+        "libs/kotaemon/kotaemon/agents/tools/mcp.py:136",
+        "libs/kotaemon/kotaemon/agents/tools/mcp.py:143"
+      ],
+      "note": "the servers an administrator registers; none is fixed in the code"
+    },
+    {
+      "registry": "google.oauth",
+      "name": "Google OAuth",
+      "type": "autenticazione",
+      "declared_in": [
+        "sso_app.py:55",
+        "sso_app_demo.py:37"
+      ],
+      "used_by": [
+        "sso_app.py:53",
+        "sso_app_demo.py:76"
+      ]
+    },
+    {
+      "registry": "keycloak",
+      "name": "Keycloak",
+      "type": "autenticazione",
+      "declared_in": [
+        "sso_app.py:23"
+      ],
+      "used_by": [
+        "sso_app.py:38"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub",
+      "type": "servizio o API",
+      "declared_in": [
+        "libs/ktem/ktem/pages/help.py:103"
+      ],
+      "used_by": [
+        "libs/ktem/ktem/pages/help.py:25",
+        "libs/ktem/ktem/pages/help.py:15",
+        ".github/workflows/auto-bump-and-release.yaml:46",
+        "libs/kotaemon/kotaemon/cli.py:184",
+        "scripts/run_linux.sh:115",
+        "Dockerfile:50",
+        "scripts/download_pdfjs.sh:33",
+        "scripts/run_windows.bat:103"
       ]
     },
     {
@@ -128,7 +480,100 @@
       "type": "servizio o API",
       "used_by": [
         ".github/workflows/unit-test.yaml:1",
-        ".github/workflows/build-push-docker.yaml:18"
+        ".github/workflows/build-push-docker.yaml:18",
+        ".github/workflows/auto-bump-and-release.yaml:10",
+        ".github/workflows/style-check.yaml:11",
+        ".github/workflows/pr-lint.yaml:16"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-push-docker.yaml:15"
+      ],
+      "used_by": [
+        ".github/workflows/build-push-docker.yaml:95"
+      ]
+    },
+    {
+      "registry": "flyio",
+      "name": "Flyio",
+      "type": "servizio o API",
+      "declared_in": [
+        "fly.toml:6"
+      ],
+      "used_by": [
+        "fly.toml:15"
+      ]
+    },
+    {
+      "registry": "pypi",
+      "name": "PyPI",
+      "type": "servizio o API",
+      "used_by": [
+        "Dockerfile:39",
+        "Dockerfile:49"
+      ]
+    },
+    {
+      "name": "Anaconda repository",
+      "type": "servizio o API",
+      "used_by": [
+        "scripts/run_linux.sh:31"
+      ]
+    },
+    {
+      "registry": "jsdelivr",
+      "name": "jsDelivr",
+      "type": "servizio o API",
+      "used_by": [
+        "libs/ktem/ktem/app.py:193"
+      ]
+    },
+    {
+      "name": "cdnjs",
+      "type": "servizio o API",
+      "used_by": [
+        "libs/ktem/ktem/app.py:191"
+      ]
+    },
+    {
+      "name": "Skypack",
+      "type": "servizio o API",
+      "used_by": [
+        "libs/ktem/ktem/app.py:188"
+      ]
+    },
+    {
+      "name": "PyTorch package index",
+      "type": "servizio o API",
+      "declared_in": [
+        "Dockerfile:77"
+      ],
+      "used_by": [
+        "Dockerfile:77"
+      ]
+    },
+    {
+      "name": "PaddlePaddle package index",
+      "type": "servizio o API",
+      "declared_in": [
+        "Dockerfile:110"
+      ],
+      "used_by": [
+        "Dockerfile:110"
+      ]
+    },
+    {
+      "name": "7-Zip site",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/run_windows.bat:17",
+        "scripts/run_windows.bat:20"
+      ],
+      "used_by": [
+        "scripts/run_windows.bat:72"
       ]
     }
   ],
@@ -142,6 +587,26 @@
         "module": "kotaemon",
         "symbol": "libs/kotaemon/kotaemon/cli.py::main",
         "at": "libs/kotaemon/kotaemon/cli.py:20"
+      },
+      {
+        "module": "kotaemon-app",
+        "at": "sso_app.py:33",
+        "how": "uvicorn sso_app:app when KH_SSO_ENABLED is true (launch.sh:18)"
+      },
+      {
+        "module": "kotaemon-app",
+        "at": "sso_app_demo.py:51",
+        "how": "uvicorn sso_app_demo:app when KH_DEMO_MODE is true (launch.sh:14)"
+      },
+      {
+        "module": "kotaemon-app",
+        "at": "scripts/serve_local.py:79",
+        "how": "llama.cpp server for LOCAL_MODEL, called by the installers"
+      },
+      {
+        "module": "kotaemon-app",
+        "at": "scripts/migrate/migrate_chroma_db.py:165",
+        "how": "one-off migration of the Chroma metadata"
       }
     ],
     "page": [
@@ -154,22 +619,531 @@
         "module": "ktem",
         "at": "libs/ktem/ktem/main.py:79",
         "name": "Files"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/main.py:53",
+        "name": "Welcome (sign in)"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/main.py:103",
+        "name": "Resources"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/main.py:112",
+        "name": "Settings"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/main.py:121",
+        "name": "Help"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/main.py:125",
+        "name": "First setup"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/pages/resources/__init__.py:20",
+        "name": "Resources / Index Collections"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/pages/resources/__init__.py:23",
+        "name": "Resources / LLMs"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/pages/resources/__init__.py:26",
+        "name": "Resources / Embeddings"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/pages/resources/__init__.py:29",
+        "name": "Resources / Rerankings"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/pages/resources/__init__.py:32",
+        "name": "Resources / MCP Servers"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/pages/resources/__init__.py:36",
+        "name": "Resources / Users"
       }
     ],
     "test": [
       {
         "module": "kotaemon",
-        "at": "libs/kotaemon/tests/test_indexing_retrieval.py"
+        "at": "libs/kotaemon/tests/test_indexing_retrieval.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "vector indexing and retrieval over temporary Chroma and in-memory stores"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_agent.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "ReWOO, ReAct and LangChain agents with a mocked model"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_composite.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "chained and branching model pipelines"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_cot.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "chain of thought prompts"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_docstores.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "in-memory, file, Elasticsearch and LanceDB document stores"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_documents.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "document types"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_embedding_models.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "embedding clients with mocked answers"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_ingestor.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "document ingestor"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_llms_chat_models.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "chat model clients with mocked answers"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_llms_completion_models.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "completion model clients"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_mcp_tools.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "MCP tool discovery and configuration"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_paddleocr_loader.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "PaddleOCR readers"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_post_processing.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "regular expression extractors"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_prompt.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "prompt templates"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_promptui.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "promptui configuration and page"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_reader.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "file readers"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_reranking.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "model reranking"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_splitter.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "text splitters"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_table_reader.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "table extraction from PDF files"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_telemetry.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "telemetry of Haystack turned off"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_template.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "template variables"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_tools.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "agent tools"
+      },
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_vectorstore.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "vector stores"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem_tests/test_conversation.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "prompt preparation and file mentions of the chat; no workflow runs it"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem_tests/test_mcp_manager.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "MCP server manager on a temporary database; no workflow runs it"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem_tests/test_qa.py",
+        "runner": "pytest",
+        "scope": "unit",
+        "what": "index creation and question answering with mocked OpenAI calls; no workflow runs it"
+      }
+    ],
+    "route": [
+      {
+        "module": "kotaemon-app",
+        "method": "GET",
+        "path": "/favicon.ico",
+        "literal": "/favicon.ico",
+        "handler": "sso_app.py::favicon",
+        "at": "sso_app.py:65"
+      },
+      {
+        "module": "kotaemon-app",
+        "method": "*",
+        "path": "/app",
+        "literal": "/app",
+        "handler": "sso_app.py::demo",
+        "at": "sso_app.py:73"
+      },
+      {
+        "module": "kotaemon-app",
+        "method": "GET",
+        "path": "/",
+        "literal": "\"/\"",
+        "handler": "sso_app_demo.py::public",
+        "at": "sso_app_demo.py:55"
+      },
+      {
+        "module": "kotaemon-app",
+        "method": "GET",
+        "path": "/favicon.ico",
+        "literal": "/favicon.ico",
+        "handler": "sso_app_demo.py::favicon",
+        "at": "sso_app_demo.py:61"
+      },
+      {
+        "module": "kotaemon-app",
+        "method": "GET",
+        "path": "/logout",
+        "literal": "/logout",
+        "handler": "sso_app_demo.py::logout",
+        "at": "sso_app_demo.py:66"
+      },
+      {
+        "module": "kotaemon-app",
+        "method": "GET",
+        "path": "/login",
+        "literal": "/login",
+        "handler": "sso_app_demo.py::login",
+        "at": "sso_app_demo.py:72"
+      },
+      {
+        "module": "kotaemon-app",
+        "method": "GET",
+        "path": "/auth",
+        "literal": "/auth",
+        "handler": "sso_app_demo.py::auth",
+        "at": "sso_app_demo.py:79"
+      },
+      {
+        "module": "kotaemon-app",
+        "method": "*",
+        "path": "/app",
+        "literal": "/app",
+        "handler": "sso_app_demo.py::main_demo",
+        "at": "sso_app_demo.py:92"
+      }
+    ],
+    "command": [
+      {
+        "module": "kotaemon",
+        "command": "kotaemon ui",
+        "symbol": "libs/kotaemon/kotaemon/cli.py::main",
+        "at": "libs/kotaemon/kotaemon/cli.py:18"
+      },
+      {
+        "module": "kotaemon",
+        "command": "kotaemon promptui export",
+        "symbol": "libs/kotaemon/kotaemon/cli.py::export",
+        "at": "libs/kotaemon/kotaemon/cli.py:35"
+      },
+      {
+        "module": "kotaemon",
+        "command": "kotaemon promptui run",
+        "symbol": "libs/kotaemon/kotaemon/cli.py::run",
+        "at": "libs/kotaemon/kotaemon/cli.py:81"
+      },
+      {
+        "module": "kotaemon",
+        "command": "kotaemon makedoc",
+        "symbol": "libs/kotaemon/kotaemon/cli.py::makedoc",
+        "at": "libs/kotaemon/kotaemon/cli.py:150"
+      },
+      {
+        "module": "kotaemon",
+        "command": "kotaemon start-project",
+        "symbol": "libs/kotaemon/kotaemon/cli.py::start_project",
+        "at": "libs/kotaemon/kotaemon/cli.py:173"
       }
     ]
   },
-  "routes": [],
+  "routes": [
+    {
+      "caller": "libs/ktem/ktem/pages/chat/control.py:168",
+      "module": "kotaemon-app",
+      "method": "GET",
+      "path": "/login",
+      "handler": "sso_app_demo.py::login"
+    },
+    {
+      "caller": "libs/ktem/ktem/pages/chat/control.py:28",
+      "module": "kotaemon-app",
+      "method": "GET",
+      "path": "/logout",
+      "handler": "sso_app_demo.py::logout"
+    },
+    {
+      "caller": "sso_app_demo.py:75",
+      "module": "kotaemon-app",
+      "method": "GET",
+      "path": "/auth",
+      "handler": "sso_app_demo.py::auth"
+    },
+    {
+      "caller": "sso_app_demo.py:58",
+      "module": "kotaemon-app",
+      "method": "*",
+      "path": "/app",
+      "handler": "sso_app_demo.py::main_demo"
+    }
+  ],
   "external_calls": [
     {
-      "caller": "libs/ktem/ktem/reasoning/simple.py:308",
-      "to": "Configured language model",
-      "kind": "configured pipeline",
-      "operation": "Stream an answer using retrieved evidence"
+      "caller": "libs/kotaemon/kotaemon/llms/chats/openai.py:334",
+      "to": "openai",
+      "what": "chat completion; also Groq, Mistral AI and the Ollama /v1 endpoint through base_url"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/llms/chats/openai.py:495",
+      "to": "azure.openai",
+      "what": "chat completion on an Azure deployment"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/embeddings/openai.py:194",
+      "to": "openai",
+      "what": "text embeddings; also the Ollama /v1 endpoint through base_url"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/embeddings/openai.py:257",
+      "to": "azure.openai",
+      "what": "text embeddings on an Azure deployment"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:284",
+      "to": "anthropic",
+      "what": "Claude chat model of LangChain"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:328",
+      "to": "geminiai",
+      "what": "Gemini chat model of LangChain"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:360",
+      "to": "cohereai",
+      "what": "Cohere chat model of LangChain"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:393",
+      "to": "ollama",
+      "what": "Ollama chat model of LangChain, for the long context entry"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/embeddings/langchain_based.py:190",
+      "to": "cohereai",
+      "what": "text embeddings through LangChain"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/embeddings/langchain_based.py:256",
+      "to": "geminiai",
+      "what": "text embeddings through LangChain"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/embeddings/langchain_based.py:287",
+      "to": "mistralai",
+      "what": "text embeddings through LangChain"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/rerankings/cohere.py:58",
+      "to": "cohereai",
+      "what": "reranking of the retrieved chunks"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/rerankings/voyageai.py:55",
+      "to": "Voyage AI",
+      "what": "reranking of the retrieved chunks"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/embeddings/voyageai.py:58",
+      "to": "Voyage AI",
+      "what": "text embeddings"
+    },
+    {
+      "caller": "libs/ktem/ktem/pages/setup.py:29",
+      "to": "ollama",
+      "what": "POST /pull of the models chosen in the first setup"
+    },
+    {
+      "caller": "libs/ktem/ktem/utils/hf_papers.py:85",
+      "to": "huggingface",
+      "what": "GET /api/daily_papers for the paper list of the demo"
+    },
+    {
+      "caller": "libs/ktem/ktem/utils/hf_papers.py:57",
+      "to": "Semantic Scholar",
+      "what": "GET /graph/v1/paper/search/match by title"
+    },
+    {
+      "caller": "libs/ktem/ktem/utils/hf_papers.py:23",
+      "to": "Semantic Scholar",
+      "what": "POST /recommendations/v1/papers/ for related papers"
+    },
+    {
+      "caller": "libs/ktem/ktem/index/file/utils.py:38",
+      "to": "arXiv",
+      "what": "GET the abstract page to read the title"
+    },
+    {
+      "caller": "libs/ktem/ktem/index/file/utils.py:53",
+      "to": "arXiv",
+      "what": "GET the PDF of the paper"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/loaders/web_loader.py:30",
+      "to": "jina-reader",
+      "what": "GET the page as text"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/indices/retrievers/tavily_web_search.py:33",
+      "to": "Tavily",
+      "what": "web search for the question"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/agents/tools/google.py:33",
+      "to": "google",
+      "what": "web search of an agent through the googlesearch package"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/agents/tools/wikipedia.py:32",
+      "to": "wikipedia",
+      "what": "page content for an agent"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/agents/tools/mcp.py:356",
+      "to": "MCP servers",
+      "what": "tool call over stdio"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/agents/tools/mcp.py:362",
+      "to": "MCP servers",
+      "what": "tool call over SSE"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/loaders/azureai_document_intelligence_loader.py:134",
+      "to": "azure.documentintelligence",
+      "what": "analysis of a PDF"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/loaders/utils/adobe.py:96",
+      "to": "adobe",
+      "what": "PDF Extract operation"
+    },
+    {
+      "caller": "libs/kotaemon/kotaemon/loaders/utils/gpt4v.py:48",
+      "to": "azure.openai",
+      "what": "caption of a figure by the vision deployment"
+    },
+    {
+      "caller": "sso_app_demo.py:76",
+      "to": "google.oauth",
+      "what": "redirect to the Google consent page"
+    },
+    {
+      "caller": "libs/ktem/ktem/pages/help.py:25",
+      "to": "github",
+      "what": "GET the release notes of the installed version"
     }
   ],
   "stores": {
@@ -177,28 +1151,299 @@
       "kind": "sqlite",
       "declared_in": "flowsettings.py:85",
       "reads": [
-        "libs/ktem/ktem/db/engine.py:4"
+        "libs/ktem/ktem/db/engine.py:4",
+        "libs/ktem/ktem/pages/chat/control.py:304"
       ],
-      "writes": []
+      "writes": [
+        "libs/ktem/ktem/db/models.py:49",
+        "libs/ktem/ktem/pages/chat/control.py:266",
+        "libs/ktem/ktem/index/file/pipelines.py:535"
+      ]
     },
     "docstore": {
       "kind": "LanceDB",
       "declared_in": "flowsettings.py:95",
       "reads": [
-        "libs/kotaemon/kotaemon/indices/vectorindex.py:182"
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:182",
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:203",
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:214"
       ],
       "writes": [
-        "libs/kotaemon/kotaemon/indices/vectorindex.py:82"
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:82",
+        "libs/ktem/ktem/index/file/ui.py:577",
+        "libs/ktem/ktem/index/file/pipelines.py:597"
       ]
     },
     "vectorstore": {
       "kind": "Chroma",
       "declared_in": "flowsettings.py:100",
       "reads": [
-        "libs/kotaemon/kotaemon/indices/vectorindex.py:170"
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:170",
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:199"
       ],
       "writes": [
-        "libs/kotaemon/kotaemon/indices/vectorindex.py:90"
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:90",
+        "libs/ktem/ktem/index/file/ui.py:576",
+        "libs/ktem/ktem/index/file/pipelines.py:595",
+        "scripts/migrate/migrate_chroma_db.py:154"
+      ]
+    },
+    "sqlite/conversation": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLModel)",
+      "declared_in": [
+        "libs/ktem/ktem/db/models.py:32"
+      ],
+      "writes": [
+        "libs/ktem/ktem/pages/chat/control.py:266",
+        "libs/ktem/ktem/pages/chat/control.py:289",
+        "libs/ktem/ktem/pages/chat/control.py:401",
+        "libs/ktem/ktem/pages/chat/__init__.py:1027",
+        "libs/ktem/ktem/pages/chat/__init__.py:1145",
+        "libs/ktem/ktem/pages/chat/__init__.py:1167"
+      ],
+      "reads": [
+        "libs/ktem/ktem/pages/chat/control.py:232",
+        "libs/ktem/ktem/pages/chat/control.py:304"
+      ]
+    },
+    "sqlite/user": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLModel)",
+      "declared_in": [
+        "libs/ktem/ktem/db/models.py:36"
+      ],
+      "writes": [
+        "libs/ktem/ktem/pages/resources/user.py:114",
+        "libs/ktem/ktem/pages/resources/user.py:309",
+        "libs/ktem/ktem/pages/resources/user.py:438",
+        "libs/ktem/ktem/pages/resources/user.py:451",
+        "libs/ktem/ktem/pages/settings.py:283"
+      ],
+      "reads": [
+        "libs/ktem/ktem/pages/login.py:100",
+        "libs/ktem/ktem/pages/login.py:123",
+        "libs/ktem/ktem/main.py:156"
+      ]
+    },
+    "sqlite/settings": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLModel)",
+      "declared_in": [
+        "libs/ktem/ktem/db/models.py:40"
+      ],
+      "writes": [
+        "libs/ktem/ktem/pages/settings.py:427"
+      ],
+      "reads": [
+        "libs/ktem/ktem/pages/settings.py:382"
+      ]
+    },
+    "sqlite/issuereport": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLModel)",
+      "declared_in": [
+        "libs/ktem/ktem/db/models.py:44"
+      ],
+      "writes": [
+        "libs/ktem/ktem/pages/chat/report.py:84"
+      ],
+      "reads": []
+    },
+    "sqlite/ktem__index": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLModel)",
+      "declared_in": [
+        "libs/ktem/ktem/index/models.py:11"
+      ],
+      "writes": [
+        "libs/ktem/ktem/index/manager.py:52",
+        "libs/ktem/ktem/index/manager.py:87",
+        "libs/ktem/ktem/index/manager.py:135"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/manager.py:191"
+      ]
+    },
+    "sqlite/index__<id>__source": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLAlchemy), one per index collection",
+      "declared_in": [
+        "libs/ktem/ktem/index/file/index.py:67",
+        "libs/ktem/ktem/index/file/index.py:95"
+      ],
+      "writes": [
+        "libs/ktem/ktem/index/file/pipelines.py:535",
+        "libs/ktem/ktem/index/file/ui.py:559"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/file/pipelines.py:485",
+        "libs/ktem/ktem/index/file/ui.py:1496",
+        "scripts/migrate/migrate_chroma_db.py:132"
+      ]
+    },
+    "sqlite/index__<id>__index": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLAlchemy), one per index collection",
+      "declared_in": [
+        "libs/ktem/ktem/index/file/index.py:119"
+      ],
+      "writes": [
+        "libs/ktem/ktem/index/file/pipelines.py:442",
+        "libs/ktem/ktem/index/file/pipelines.py:463",
+        "libs/ktem/ktem/index/file/graph/pipelines.py:93",
+        "libs/ktem/ktem/index/file/ui.py:572"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/file/pipelines.py:148",
+        "libs/ktem/ktem/index/file/graph/pipelines.py:198"
+      ]
+    },
+    "sqlite/index__<id>__group": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLAlchemy), one per index collection",
+      "declared_in": [
+        "libs/ktem/ktem/index/file/index.py:131"
+      ],
+      "writes": [
+        "libs/ktem/ktem/index/file/ui.py:1651",
+        "libs/ktem/ktem/index/file/ui.py:1671"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/file/ui.py:1616"
+      ]
+    },
+    "sqlite/llm_table": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLAlchemy)",
+      "declared_in": [
+        "libs/ktem/ktem/llms/db.py:32"
+      ],
+      "writes": [
+        "libs/ktem/ktem/llms/manager.py:33",
+        "libs/ktem/ktem/llms/manager.py:175",
+        "libs/ktem/ktem/llms/manager.py:187",
+        "libs/ktem/ktem/llms/manager.py:222"
+      ],
+      "reads": [
+        "libs/ktem/ktem/llms/manager.py:43"
+      ]
+    },
+    "sqlite/embedding": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLAlchemy)",
+      "declared_in": [
+        "libs/ktem/ktem/embeddings/db.py:32"
+      ],
+      "writes": [
+        "libs/ktem/ktem/embeddings/manager.py:168",
+        "libs/ktem/ktem/embeddings/manager.py:180",
+        "libs/ktem/ktem/embeddings/manager.py:215"
+      ],
+      "reads": [
+        "libs/ktem/ktem/embeddings/manager.py:41"
+      ]
+    },
+    "sqlite/reranking": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLAlchemy)",
+      "declared_in": [
+        "libs/ktem/ktem/rerankings/db.py:32"
+      ],
+      "writes": [
+        "libs/ktem/ktem/rerankings/manager.py:150",
+        "libs/ktem/ktem/rerankings/manager.py:162",
+        "libs/ktem/ktem/rerankings/manager.py:196"
+      ],
+      "reads": [
+        "libs/ktem/ktem/rerankings/manager.py:41"
+      ]
+    },
+    "sqlite/mcp_table": {
+      "node_type": "entità",
+      "kind": "SQLite table (SQLAlchemy)",
+      "declared_in": [
+        "libs/ktem/ktem/mcp/db.py:21"
+      ],
+      "writes": [
+        "libs/ktem/ktem/mcp/manager.py:54",
+        "libs/ktem/ktem/mcp/manager.py:69",
+        "libs/ktem/ktem/mcp/manager.py:78"
+      ],
+      "reads": [
+        "libs/ktem/ktem/mcp/manager.py:30"
+      ]
+    },
+    "filesystem/user_data/files": {
+      "node_type": "store",
+      "kind": "folder on disk",
+      "declared_in": [
+        "flowsettings.py:86"
+      ],
+      "writes": [
+        "libs/ktem/ktem/index/file/pipelines.py:527",
+        "libs/ktem/ktem/index/file/index.py:344",
+        "libs/ktem/ktem/index/file/graph/pipelines.py:104"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/file/graph/pipelines.py:219"
+      ]
+    },
+    "filesystem/chunks_cache_dir": {
+      "node_type": "store",
+      "kind": "folder on disk",
+      "declared_in": [
+        "flowsettings.py:48"
+      ],
+      "writes": [
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:72"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/file/ui.py:658"
+      ]
+    },
+    "filesystem/markdown_cache_dir": {
+      "node_type": "store",
+      "kind": "folder on disk",
+      "declared_in": [
+        "flowsettings.py:44"
+      ],
+      "writes": [
+        "libs/kotaemon/kotaemon/loaders/azureai_document_intelligence_loader.py:229",
+        "libs/kotaemon/kotaemon/loaders/html_loader.py:158"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/file/ui.py:660"
+      ]
+    },
+    "filesystem/zip_cache_dir": {
+      "node_type": "store",
+      "kind": "folder on disk",
+      "declared_in": [
+        "flowsettings.py:52"
+      ],
+      "writes": [
+        "libs/ktem/ktem/index/file/ui.py:612",
+        "libs/ktem/ktem/index/file/ui.py:665"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/file/ui.py:669"
+      ]
+    },
+    "filesystem/promptui_runs": {
+      "node_type": "store",
+      "kind": "folder on disk",
+      "declared_in": [
+        "libs/kotaemon/kotaemon/contribs/promptui/ui/pipeline.py:182"
+      ],
+      "writes": [
+        "libs/kotaemon/kotaemon/contribs/promptui/ui/pipeline.py:182",
+        "libs/kotaemon/kotaemon/contribs/promptui/ui/pipeline.py:199",
+        "libs/kotaemon/kotaemon/contribs/promptui/ui/chat.py:275"
+      ],
+      "reads": [
+        "libs/kotaemon/kotaemon/contribs/promptui/ui/pipeline.py:136",
+        "libs/kotaemon/kotaemon/contribs/promptui/ui/chat.py:272"
       ]
     }
   },
@@ -218,12 +1463,567 @@
     {
       "name": "uv workspace members",
       "at": "pyproject.toml:41"
+    },
+    {
+      "key": "AUTHENTICATION_METHOD",
+      "declared_in": [
+        ".env.example:58"
+      ],
+      "reads": [
+        "sso_app.py:11"
+      ]
+    },
+    {
+      "key": "AZUREAI_DOCUMENT_INTELLIGENT_CREDENTIAL",
+      "reads": [
+        "libs/kotaemon/kotaemon/loaders/azureai_document_intelligence_loader.py:73"
+      ]
+    },
+    {
+      "key": "AZUREAI_DOCUMENT_INTELLIGENT_ENDPOINT",
+      "reads": [
+        "libs/kotaemon/kotaemon/loaders/azureai_document_intelligence_loader.py:69"
+      ]
+    },
+    {
+      "key": "AZURE_DI_CREDENTIAL",
+      "declared_in": [
+        ".env.example:39"
+      ],
+      "reads": [
+        "libs/kotaemon/kotaemon/indices/ingests/files.py:35"
+      ]
+    },
+    {
+      "key": "AZURE_DI_ENDPOINT",
+      "declared_in": [
+        ".env.example:38"
+      ],
+      "reads": [
+        "libs/kotaemon/kotaemon/indices/ingests/files.py:34"
+      ]
+    },
+    {
+      "key": "AZURE_OPENAI_API_KEY",
+      "declared_in": [
+        ".env.example:11"
+      ],
+      "reads": [
+        "flowsettings.py:110",
+        "flowsettings.py:119",
+        "flowsettings.py:132",
+        "libs/kotaemon/kotaemon/loaders/utils/gpt4v.py:19",
+        "libs/kotaemon/kotaemon/loaders/utils/gpt4v.py:69"
+      ]
+    },
+    {
+      "key": "AZURE_OPENAI_CHAT_DEPLOYMENT",
+      "declared_in": [
+        ".env.example:13"
+      ],
+      "reads": [
+        "flowsettings.py:113",
+        "flowsettings.py:122"
+      ]
+    },
+    {
+      "key": "AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT",
+      "declared_in": [
+        ".env.example:14"
+      ],
+      "reads": [
+        "flowsettings.py:127",
+        "flowsettings.py:136"
+      ]
+    },
+    {
+      "key": "AZURE_OPENAI_ENDPOINT",
+      "declared_in": [
+        ".env.example:10"
+      ],
+      "reads": [
+        "flowsettings.py:111",
+        "flowsettings.py:118",
+        "flowsettings.py:131",
+        "flowsettings.py:327",
+        "libs/kotaemon/kotaemon/loaders/adobe_loader.py:17"
+      ]
+    },
+    {
+      "key": "COHERE_API_KEY",
+      "declared_in": [
+        ".env.example:17"
+      ],
+      "reads": [
+        "flowsettings.py:261",
+        "flowsettings.py:280",
+        "flowsettings.py:314",
+        "libs/kotaemon/kotaemon/indices/rankings/cohere.py:12",
+        "libs/kotaemon/kotaemon/rerankings/cohere.py:25"
+      ]
+    },
+    {
+      "key": "CONTEXT_RELEVANT_WARNING_SCORE",
+      "reads": [
+        "libs/kotaemon/kotaemon/indices/qa/citation_qa.py:37"
+      ]
+    },
+    {
+      "key": "CO_API_URL",
+      "reads": [
+        "libs/kotaemon/kotaemon/rerankings/cohere.py:50"
+      ]
+    },
+    {
+      "key": "GOOGLE_API_KEY",
+      "reads": [
+        "flowsettings.py:145"
+      ]
+    },
+    {
+      "key": "GOOGLE_CLIENT_ID",
+      "reads": [
+        "sso_app.py:19",
+        "sso_app_demo.py:22"
+      ]
+    },
+    {
+      "key": "GOOGLE_CLIENT_SECRET",
+      "reads": [
+        "sso_app.py:20",
+        "sso_app_demo.py:23"
+      ]
+    },
+    {
+      "key": "GRADIO_SERVER_NAME",
+      "reads": [
+        "launch.sh:3"
+      ]
+    },
+    {
+      "key": "GRADIO_SERVER_PORT",
+      "reads": [
+        "launch.sh:6",
+        "libs/kotaemon/kotaemon/cli.py:119"
+      ]
+    },
+    {
+      "key": "GRADIO_TEMP_DIR",
+      "reads": [
+        "app.py:7",
+        "libs/ktem/ktem/index/file/ui.py:1345",
+        "sso_app.py:10",
+        "sso_app_demo.py:15"
+      ]
+    },
+    {
+      "key": "GRAPHRAG_API_KEY",
+      "declared_in": [
+        ".env.example:30"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/file/graph/pipelines.py:56",
+        "libs/ktem/ktem/index/file/graph/pipelines.py:256"
+      ]
+    },
+    {
+      "key": "GRAPHRAG_EMBEDDING_MODEL",
+      "declared_in": [
+        ".env.example:32"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/file/graph/pipelines.py:254"
+      ]
+    },
+    {
+      "key": "GR_FILE_ROOT_PATH",
+      "reads": [
+        "libs/ktem/ktem/app.py:16",
+        "libs/ktem/ktem/utils/render.py:8"
+      ]
+    },
+    {
+      "key": "HF_SPACE_URL",
+      "reads": [
+        "libs/ktem/ktem/pages/help.py:10"
+      ]
+    },
+    {
+      "key": "JINA_API_KEY",
+      "reads": [
+        "libs/kotaemon/kotaemon/indices/retrievers/jina_web_search.py:6",
+        "libs/kotaemon/kotaemon/loaders/web_loader.py:11"
+      ]
+    },
+    {
+      "key": "JINA_URL",
+      "reads": [
+        "libs/kotaemon/kotaemon/indices/retrievers/jina_web_search.py:7",
+        "libs/kotaemon/kotaemon/loaders/web_loader.py:12"
+      ]
+    },
+    {
+      "key": "KEYCLOAK_CLIENT_ID",
+      "declared_in": [
+        ".env.example:62"
+      ],
+      "reads": [
+        "sso_app.py:25"
+      ]
+    },
+    {
+      "key": "KEYCLOAK_CLIENT_SECRET",
+      "declared_in": [
+        ".env.example:64"
+      ],
+      "reads": [
+        "sso_app.py:26"
+      ]
+    },
+    {
+      "key": "KEYCLOAK_REALM",
+      "declared_in": [
+        ".env.example:63"
+      ],
+      "reads": [
+        "sso_app.py:24"
+      ]
+    },
+    {
+      "key": "KEYCLOAK_SERVER_URL",
+      "declared_in": [
+        ".env.example:61"
+      ],
+      "reads": [
+        "sso_app.py:23"
+      ]
+    },
+    {
+      "key": "KH_APP_VERSION",
+      "reads": [
+        "flowsettings.py:19"
+      ]
+    },
+    {
+      "key": "KH_DEMO_MODE",
+      "reads": [
+        "flowsettings.py:30",
+        "launch.sh:11"
+      ]
+    },
+    {
+      "key": "KH_ENABLE_FIRST_SETUP",
+      "reads": [
+        "flowsettings.py:29"
+      ]
+    },
+    {
+      "key": "KH_FEATURE_CHAT_SUGGESTION",
+      "reads": [
+        "flowsettings.py:72"
+      ]
+    },
+    {
+      "key": "KH_FEATURE_USER_MANAGEMENT",
+      "reads": [
+        "flowsettings.py:75"
+      ]
+    },
+    {
+      "key": "KH_FEATURE_USER_MANAGEMENT_ADMIN",
+      "reads": [
+        "flowsettings.py:79"
+      ]
+    },
+    {
+      "key": "KH_FEATURE_USER_MANAGEMENT_PASSWORD",
+      "reads": [
+        "flowsettings.py:82"
+      ]
+    },
+    {
+      "key": "KH_FIRST_SETUP",
+      "reads": [
+        "libs/ktem/ktem/main.py:17"
+      ]
+    },
+    {
+      "key": "KH_GRADIO_SHARE",
+      "reads": [
+        "flowsettings.py:28"
+      ]
+    },
+    {
+      "key": "KH_OLLAMA_URL",
+      "reads": [
+        "flowsettings.py:31"
+      ]
+    },
+    {
+      "key": "KH_SSO_ENABLED",
+      "reads": [
+        "flowsettings.py:69",
+        "launch.sh:16"
+      ]
+    },
+    {
+      "key": "LOCAL_MODEL",
+      "declared_in": [
+        ".env.example:26"
+      ],
+      "reads": [
+        "flowsettings.py:194",
+        "flowsettings.py:199",
+        "flowsettings.py:208",
+        "libs/ktem/ktem/pages/setup.py:122",
+        "scripts/serve_local.py:54"
+      ]
+    },
+    {
+      "key": "LOCAL_MODEL_EMBEDDINGS",
+      "declared_in": [
+        ".env.example:27"
+      ],
+      "reads": [
+        "flowsettings.py:218",
+        "libs/ktem/ktem/pages/setup.py:126"
+      ]
+    },
+    {
+      "key": "LOG_PATH",
+      "reads": [
+        "libs/kotaemon/kotaemon/agents/io/base.py:19"
+      ]
+    },
+    {
+      "key": "MATHPIX_API_ID",
+      "reads": [
+        "libs/kotaemon/kotaemon/loaders/mathpix_loader.py:41"
+      ]
+    },
+    {
+      "key": "MATHPIX_API_KEY",
+      "reads": [
+        "libs/kotaemon/kotaemon/loaders/mathpix_loader.py:38"
+      ]
+    },
+    {
+      "key": "MISTRAL_API_KEY",
+      "reads": [
+        "flowsettings.py:270",
+        "flowsettings.py:297"
+      ]
+    },
+    {
+      "key": "OCR_READER_ENDPOINT",
+      "reads": [
+        "libs/kotaemon/kotaemon/loaders/ocr_loader.py:58",
+        "libs/kotaemon/kotaemon/loaders/ocr_loader.py:154"
+      ]
+    },
+    {
+      "key": "OPENAI_API_BASE",
+      "declared_in": [
+        ".env.example:4"
+      ],
+      "reads": [
+        "flowsettings.py:153",
+        "flowsettings.py:164"
+      ]
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "declared_in": [
+        ".env.example:5"
+      ],
+      "reads": [
+        "flowsettings.py:144"
+      ]
+    },
+    {
+      "key": "OPENAI_API_VERSION",
+      "declared_in": [
+        ".env.example:12"
+      ],
+      "reads": [
+        "flowsettings.py:120",
+        "flowsettings.py:133",
+        "flowsettings.py:329",
+        "libs/kotaemon/kotaemon/loaders/adobe_loader.py:19"
+      ]
+    },
+    {
+      "key": "OPENAI_CHAT_MODEL",
+      "declared_in": [
+        ".env.example:6"
+      ],
+      "reads": [
+        "flowsettings.py:156"
+      ]
+    },
+    {
+      "key": "OPENAI_EMBEDDINGS_MODEL",
+      "declared_in": [
+        ".env.example:7"
+      ],
+      "reads": [
+        "flowsettings.py:167"
+      ]
+    },
+    {
+      "key": "OPENAI_VISION_DEPLOYMENT_NAME",
+      "reads": [
+        "flowsettings.py:328"
+      ]
+    },
+    {
+      "key": "PADDLE_DEVICE",
+      "declared_in": [
+        ".env.example:51"
+      ],
+      "reads": [
+        "libs/kotaemon/kotaemon/indices/ingests/files.py:43"
+      ]
+    },
+    {
+      "key": "PDFJS_PREBUILT_DIR",
+      "reads": [
+        "libs/ktem/ktem/assets/__init__.py:9"
+      ]
+    },
+    {
+      "key": "PDFJS_VERSION_DIST",
+      "declared_in": [
+        ".env.example:48"
+      ],
+      "reads": [
+        "libs/ktem/ktem/assets/__init__.py:7"
+      ]
+    },
+    {
+      "key": "PDF_LOADER_DPI",
+      "reads": [
+        "libs/kotaemon/kotaemon/loaders/pdf_loader.py:13"
+      ]
+    },
+    {
+      "key": "PDF_SERVICES_CLIENT_ID",
+      "declared_in": [
+        ".env.example:44"
+      ],
+      "reads": [
+        "libs/kotaemon/kotaemon/loaders/utils/adobe.py:65"
+      ]
+    },
+    {
+      "key": "PDF_SERVICES_CLIENT_SECRET",
+      "declared_in": [
+        ".env.example:45"
+      ],
+      "reads": [
+        "libs/kotaemon/kotaemon/loaders/utils/adobe.py:66"
+      ]
+    },
+    {
+      "key": "RATE_LIMIT",
+      "reads": [
+        "libs/ktem/ktem/utils/rate_limit.py:11"
+      ]
+    },
+    {
+      "key": "SECRET_KEY",
+      "reads": [
+        "sso_app_demo.py:24"
+      ]
+    },
+    {
+      "key": "TAVILY_API_KEY",
+      "reads": [
+        "libs/kotaemon/kotaemon/indices/retrievers/tavily_web_search.py:5"
+      ]
+    },
+    {
+      "key": "USE_CUSTOMIZED_GRAPHRAG_SETTING",
+      "declared_in": [
+        ".env.example:35"
+      ],
+      "reads": [
+        "libs/ktem/ktem/index/file/graph/pipelines.py:139",
+        "libs/ktem/ktem/index/file/graph/pipelines.py:260"
+      ]
+    },
+    {
+      "key": "USE_GLOBAL_GRAPHRAG",
+      "reads": [
+        "flowsettings.py:356"
+      ]
+    },
+    {
+      "key": "USE_LIGHTRAG",
+      "reads": [
+        "flowsettings.py:358"
+      ]
+    },
+    {
+      "key": "USE_LOW_LLM_REQUESTS",
+      "reads": [
+        "libs/ktem/ktem/index/file/pipelines.py:276",
+        "libs/ktem/ktem/pages/chat/__init__.py:378",
+        "libs/ktem/ktem/reasoning/simple.py:424"
+      ]
+    },
+    {
+      "key": "USE_MS_GRAPHRAG",
+      "reads": [
+        "flowsettings.py:359"
+      ]
+    },
+    {
+      "key": "USE_MULTIMODAL",
+      "reads": [
+        "flowsettings.py:325"
+      ]
+    },
+    {
+      "key": "USE_NANO_GRAPHRAG",
+      "reads": [
+        "flowsettings.py:357"
+      ]
+    },
+    {
+      "key": "VOYAGE_API_KEY",
+      "declared_in": [
+        ".env.example:23"
+      ],
+      "reads": [
+        "flowsettings.py:175",
+        "libs/kotaemon/kotaemon/rerankings/voyageai.py:33"
+      ]
+    },
+    {
+      "key": "VOYAGE_EMBEDDINGS_MODEL",
+      "reads": [
+        "flowsettings.py:181"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Gradio-generated API and optional SSO",
-      "why": "The ordinary app has Gradio components, not handwritten endpoint declarations. Optional standalone wrappers contain separate auth routes."
+      "what": "The 236 Gradio event registrations of libs/ktem/ktem are not listed one by one; the pages that hold them are",
+      "why": "Counted with git grep on the event calls (.click, .submit, .change, .select, .load, .like, .then, .success), without the loads of YAML files and model pools. The behaviours with a distinct effect are flows of system.json.",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "The HTTP API that Gradio generates for the pages (its queue, its /api and file endpoints)",
+      "why": "Gradio registers those endpoints at run time from the event handlers; no file of the project declares a path. The same holds for the /login, /logout and callback routes that gradiologin adds in sso_app.py:70."
+    },
+    {
+      "what": "The library ships clients that the application does not use by default: Elasticsearch, Qdrant, Milvus and Simple file stores, SerpApi, Jina search, Mathpix, Unstructured API, TEI and generic HTTP endpoints",
+      "why": "flowsettings.py:93-102 keeps the other stores commented out and no page of ktem selects the others, except the TEI classes, which an administrator can choose by hand for embeddings and reranking (libs/ktem/ktem/embeddings/manager.py:64, libs/ktem/ktem/rerankings/manager.py:61). They are not listed as externals because nothing in the product contacts them unless it is configured so."
+    },
+    {
+      "what": "The tunnel of kotaemon promptui run --share --appname",
+      "why": "libs/kotaemon/kotaemon/contribs/promptui/tunnel.py downloads its program from an address that is a placeholder in the source, so the server behind it cannot be named."
     }
   ]
 }

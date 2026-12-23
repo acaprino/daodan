@@ -3,7 +3,7 @@
  "root": "kotaemon",
  "scope": "sistema",
  "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Kotaemon",
@@ -25,9 +25,10 @@
    "members": [
     "app.py",
     "flowsettings.py",
-    "libs/ktem/ktem/main.py"
+    "libs/ktem/ktem/main.py",
+    "libs/ktem/ktem/app.py"
    ],
-   "what": "Starts the Gradio application with queued requests.",
+   "what": "Starts the Gradio application with queued requests, builds its tabs and, at start, loads the index collections, the reasoning pipelines and the installed extensions.",
    "proof": [
     {
      "at": "app.py:18",
@@ -43,7 +44,7 @@
     "libs/ktem/ktem/pages/chat",
     "libs/ktem/ktem/index/file/ui.py"
    ],
-   "what": "Collects user questions and document uploads, and streams results.",
+   "what": "The Chat tab and the file tabs: conversations, questions, uploads, web links, file list and groups, with streamed results.",
    "proof": [
     {
      "at": "libs/ktem/ktem/pages/chat/chat_panel.py:27",
@@ -56,10 +57,11 @@
    "name": "Document indexing",
    "type": "funzionalità",
    "members": [
-    "libs/ktem/ktem/index",
+    "libs/ktem/ktem/index/file/pipelines.py",
+    "libs/ktem/ktem/index/file/index.py",
     "libs/kotaemon/kotaemon/indices"
    ],
-   "what": "Builds document indexing pipelines and persists document chunks and vectors.",
+   "what": "Reads documents through the reader of their type, splits them, stores the chunks and their embeddings and records the file.",
    "proof": [
     {
      "at": "libs/kotaemon/kotaemon/indices/vectorindex.py:90",
@@ -73,9 +75,11 @@
    "type": "funzionalità",
    "members": [
     "libs/ktem/ktem/reasoning",
-    "libs/kotaemon/kotaemon/llms"
+    "libs/kotaemon/kotaemon/llms",
+    "libs/kotaemon/kotaemon/agents",
+    "libs/kotaemon/kotaemon/rerankings"
    ],
-   "what": "Retrieves evidence and streams an answer through a configured model pipeline.",
+   "what": "The four reasoning pipelines (simple, decompose, ReAct, ReWOO): retrieve evidence, rerank it and stream an answer with citations through the chosen model.",
    "proof": [
     {
      "at": "libs/ktem/ktem/reasoning/simple.py:308",
@@ -120,7 +124,7 @@
    "members": [
     "libs/ktem/ktem/db"
    ],
-   "what": "Default relational database for local app records.",
+   "what": "Default relational database (sql.db in the user data folder): users, conversations, settings, reports, index collections, file records, models and MCP servers.",
    "proof": [
     {
      "at": "flowsettings.py:85",
@@ -133,11 +137,9 @@
    "name": "Build and test automation",
    "type": "altro",
    "members": [
-    ".github/workflows",
-    "Dockerfile",
-    "launch.sh"
+    ".github/workflows"
    ],
-   "what": "Runs library tests and builds Docker variants.",
+   "what": "Runs the library tests and the style checks, releases a new version and builds and pushes the Docker images.",
    "proof": [
     {
      "at": ".github/workflows/unit-test.yaml:114",
@@ -159,25 +161,10 @@
    ]
   },
   {
-   "name": "Configured language model",
-   "type": "servizio o API",
-   "position": "external",
-   "what": "Model used by the selected reasoning path; runtime and source of models are installation-dependent.",
-   "proof": [
-    {
-     "at": "libs/ktem/ktem/reasoning/simple.py:308",
-     "has": "self.answering_pipeline.stream"
-    }
-   ],
-   "family": "provider",
-   "role": "Answer generation or reasoning",
-   "mode": "Configured model adapter"
-  },
-  {
    "name": "Github Actions",
    "type": "servizio o API",
    "position": "external",
-   "what": "Runs unit tests and container build workflows.",
+   "what": "Runs the workflows of tests, checks, release and container build.",
    "proof": [
     {
      "at": ".github/workflows/unit-test.yaml:1",
@@ -188,6 +175,1225 @@
    "family": "provider",
    "role": "Build and test automation",
    "mode": "GitHub Actions workflow"
+  },
+  {
+   "name": "Sign-in screen",
+   "type": "schermata",
+   "members": [
+    "libs/ktem/ktem/pages/login.py"
+   ],
+   "what": "The Welcome tab with user name and password, shown until a user is signed in.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/main.py:53",
+     "has": "LoginPage(self)"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Resources screen",
+   "type": "schermata",
+   "members": [
+    "libs/ktem/ktem/pages/resources",
+    "libs/ktem/ktem/llms/ui.py",
+    "libs/ktem/ktem/embeddings/ui.py",
+    "libs/ktem/ktem/rerankings/ui.py",
+    "libs/ktem/ktem/index/ui.py",
+    "libs/ktem/ktem/mcp/ui.py"
+   ],
+   "what": "The Resources tab of the administrator: index collections, LLMs, embeddings, rerankings, MCP servers and users.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/main.py:103",
+     "has": "ResourcesTab(self)"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Settings screen",
+   "type": "schermata",
+   "members": [
+    "libs/ktem/ktem/pages/settings.py"
+   ],
+   "what": "The Settings tab: password, sign out, general, retrieval and reasoning options of the user.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/main.py:112",
+     "has": "SettingsPage(self)"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Help screen",
+   "type": "schermata",
+   "members": [
+    "libs/ktem/ktem/pages/help.py"
+   ],
+   "what": "The Help tab: about page, user guide and changelog of the installed version.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/main.py:121",
+     "has": "HelpPage(self)"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "First setup screen",
+   "type": "schermata",
+   "members": [
+    "libs/ktem/ktem/pages/setup.py"
+   ],
+   "what": "The page of the first start that chooses a model provider and tests its models.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/main.py:125",
+     "has": "SetupPage(self)"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Password sign-in",
+   "type": "autenticazione",
+   "members": [
+    "libs/ktem/ktem/pages/login.py::LoginPage.login"
+   ],
+   "what": "Checks user name and password against the hash kept in the user table, or creates the user that came from single sign-on.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/pages/login.py:89",
+     "has": "def login"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Single sign-on wrapper",
+   "type": "autenticazione",
+   "members": [
+    "sso_app.py"
+   ],
+   "what": "FastAPI application that mounts the Gradio app at /app behind Google or Keycloak, used when KH_SSO_ENABLED is true.",
+   "proof": [
+    {
+     "at": "sso_app.py:70",
+     "has": "grlogin.mount_gradio_app"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Demo sign-in wrapper",
+   "type": "autenticazione",
+   "members": [
+    "sso_app_demo.py"
+   ],
+   "what": "FastAPI application of the public demo: optional Google sign-in at /login and /auth, a session cookie and the Gradio app at /app.",
+   "proof": [
+    {
+     "at": "sso_app_demo.py:72",
+     "has": "/login"
+    },
+    {
+     "at": "sso_app_demo.py:42",
+     "has": "SessionMiddleware"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Demo rate limiter",
+   "type": "funzionalità",
+   "members": [
+    "libs/ktem/ktem/utils/rate_limit.py"
+   ],
+   "what": "Counts chats and paper downloads of each signed-in demo user, 20 in 24 hours unless RATE_LIMIT says otherwise, in memory.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/utils/rate_limit.py:15",
+     "has": "def check_rate_limit"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Model registry",
+   "type": "funzionalità",
+   "members": [
+    "libs/ktem/ktem/llms/manager.py",
+    "libs/ktem/ktem/embeddings/manager.py",
+    "libs/ktem/ktem/rerankings/manager.py"
+   ],
+   "what": "Pools of LLMs, embeddings and rerankers, seeded from flowsettings.py and then kept in the database.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/llms/manager.py:39",
+     "has": "def load"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Index manager",
+   "type": "funzionalità",
+   "members": [
+    "libs/ktem/ktem/index/manager.py"
+   ],
+   "what": "Creates, starts, updates and deletes the index collections.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/index/manager.py:33",
+     "has": "def build_index"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Document readers",
+   "type": "funzionalità",
+   "members": [
+    "libs/kotaemon/kotaemon/loaders",
+    "libs/kotaemon/kotaemon/indices/ingests/files.py"
+   ],
+   "what": "Turns each file type or web page into text, tables and figures: Unstructured, Docling, PaddleOCR, Azure, Adobe, Jina and the simple readers.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/indices/ingests/files.py:48",
+     "has": "KH_DEFAULT_FILE_EXTRACTORS"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "GraphRAG index",
+   "type": "funzionalità",
+   "members": [
+    "libs/ktem/ktem/index/file/graph/pipelines.py",
+    "libs/ktem/ktem/index/file/graph/graph_index.py"
+   ],
+   "what": "Index type that runs the graphrag command on the documents and answers from the graph it writes.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/index/file/graph/pipelines.py:66",
+     "has": "class GraphRAGIndexingPipeline"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "LightRAG index",
+   "type": "funzionalità",
+   "members": [
+    "libs/ktem/ktem/index/file/graph/lightrag_pipelines.py",
+    "libs/ktem/ktem/index/file/graph/nano_pipelines.py"
+   ],
+   "what": "Index type that builds and queries a LightRAG graph with the default models; the nano-graphrag type, off by default, works the same way.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/index/file/graph/lightrag_pipelines.py:235",
+     "has": "def build_graphrag"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Agent tools",
+   "type": "funzionalità",
+   "members": [
+    "libs/kotaemon/kotaemon/agents/tools"
+   ],
+   "what": "Tools of the ReAct and ReWOO agents: Google, Wikipedia, the model itself, search in the documents and the tools of the MCP servers.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/reasoning/react.py:121",
+     "has": "TOOL_REGISTRY"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Web search retriever",
+   "type": "funzionalità",
+   "members": [
+    "libs/kotaemon/kotaemon/indices/retrievers"
+   ],
+   "what": "Replaces the documents with the results of a web search when the question uses the web search command.",
+   "proof": [
+    {
+     "at": "flowsettings.py:88",
+     "has": "tavily_web_search.WebSearch"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Paper recommendations",
+   "type": "funzionalità",
+   "members": [
+    "libs/ktem/ktem/utils/hf_papers.py",
+    "libs/ktem/ktem/pages/chat/paper_list.py"
+   ],
+   "what": "Lists the daily papers and the papers related to the first selected file, only in the demo.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/utils/hf_papers.py:83",
+     "has": "def fetch_papers"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "MCP server registry",
+   "type": "funzionalità",
+   "members": [
+    "libs/ktem/ktem/mcp/manager.py"
+   ],
+   "what": "Keeps the MCP servers an administrator adds and lists their tools.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/mcp/manager.py:46",
+     "has": "def add"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "User",
+   "type": "entità",
+   "members": [
+    "libs/ktem/ktem/db/models.py::User",
+    "store:sqlite/user"
+   ],
+   "what": "User name, password hash and administrator flag.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/db/models.py:36",
+     "has": "class User"
+    }
+   ],
+   "inside": "SQLite app metadata",
+   "on": [
+    "SQLite app metadata"
+   ]
+  },
+  {
+   "name": "Conversation",
+   "type": "entità",
+   "members": [
+    "libs/ktem/ktem/db/models.py::Conversation",
+    "store:sqlite/conversation"
+   ],
+   "what": "Name, owner, public flag and data of a chat: messages, selected files, state and likes.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/db/models.py:32",
+     "has": "class Conversation"
+    }
+   ],
+   "inside": "SQLite app metadata",
+   "on": [
+    "SQLite app metadata"
+   ]
+  },
+  {
+   "name": "User settings",
+   "type": "entità",
+   "members": [
+    "libs/ktem/ktem/db/models.py::Settings",
+    "store:sqlite/settings"
+   ],
+   "what": "The options a user saved in the Settings tab.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/db/models.py:40",
+     "has": "class Settings"
+    }
+   ],
+   "inside": "SQLite app metadata",
+   "on": [
+    "SQLite app metadata"
+   ]
+  },
+  {
+   "name": "Issue report",
+   "type": "entità",
+   "members": [
+    "libs/ktem/ktem/db/models.py::IssueReport",
+    "store:sqlite/issuereport"
+   ],
+   "what": "Feedback on an answer with the chat it refers to.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/db/models.py:44",
+     "has": "class IssueReport"
+    }
+   ],
+   "inside": "SQLite app metadata",
+   "on": [
+    "SQLite app metadata"
+   ]
+  },
+  {
+   "name": "Index collection",
+   "type": "entità",
+   "members": [
+    "libs/ktem/ktem/index/models.py",
+    "store:sqlite/ktem__index"
+   ],
+   "what": "Name, type and configuration of a collection of documents.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/index/models.py:11",
+     "has": "ktem__index"
+    }
+   ],
+   "inside": "SQLite app metadata",
+   "on": [
+    "SQLite app metadata"
+   ]
+  },
+  {
+   "name": "Indexed file record",
+   "type": "entità",
+   "members": [
+    "libs/ktem/ktem/index/file/index.py",
+    "store:sqlite/index__<id>__source",
+    "store:sqlite/index__<id>__index"
+   ],
+   "what": "The source and index tables of a collection: the file and the ids of its chunks, vectors and graph.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/index/file/index.py:67",
+     "has": "__source"
+    },
+    {
+     "at": "libs/ktem/ktem/index/file/index.py:119",
+     "has": "__index"
+    }
+   ],
+   "inside": "SQLite app metadata",
+   "on": [
+    "SQLite app metadata"
+   ]
+  },
+  {
+   "name": "File group",
+   "type": "entità",
+   "members": [
+    "libs/ktem/ktem/index/file/index.py",
+    "store:sqlite/index__<id>__group"
+   ],
+   "what": "A named group of files of a collection.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/index/file/index.py:131",
+     "has": "__group"
+    }
+   ],
+   "inside": "SQLite app metadata",
+   "on": [
+    "SQLite app metadata"
+   ]
+  },
+  {
+   "name": "Model record",
+   "type": "entità",
+   "members": [
+    "libs/ktem/ktem/llms/db.py",
+    "libs/ktem/ktem/embeddings/db.py",
+    "libs/ktem/ktem/rerankings/db.py",
+    "store:sqlite/llm_table",
+    "store:sqlite/embedding",
+    "store:sqlite/reranking"
+   ],
+   "what": "Name, specification and default flag of an LLM, an embedding or a reranker (three tables).",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/llms/db.py:32",
+     "has": "llm_table"
+    },
+    {
+     "at": "libs/ktem/ktem/embeddings/db.py:32",
+     "has": "embedding"
+    },
+    {
+     "at": "libs/ktem/ktem/rerankings/db.py:32",
+     "has": "reranking"
+    }
+   ],
+   "inside": "SQLite app metadata",
+   "on": [
+    "SQLite app metadata"
+   ]
+  },
+  {
+   "name": "MCP server record",
+   "type": "entità",
+   "members": [
+    "libs/ktem/ktem/mcp/db.py",
+    "store:sqlite/mcp_table"
+   ],
+   "what": "Name and configuration of an MCP server.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/mcp/db.py:21",
+     "has": "mcp_table"
+    }
+   ],
+   "inside": "SQLite app metadata",
+   "on": [
+    "SQLite app metadata"
+   ]
+  },
+  {
+   "name": "Uploaded files folder",
+   "type": "filesystem",
+   "members": [
+    "store:filesystem/user_data/files"
+   ],
+   "what": "user_data/files: the uploaded files by hash and the folders of the GraphRAG and LightRAG graphs.",
+   "proof": [
+    {
+     "at": "flowsettings.py:86",
+     "has": "KH_FILESTORAGE_PATH"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Chunk and export caches",
+   "type": "filesystem",
+   "members": [
+    "store:filesystem/chunks_cache_dir",
+    "store:filesystem/markdown_cache_dir",
+    "store:filesystem/zip_cache_dir"
+   ],
+   "what": "chunks_cache_dir, markdown_cache_dir and zip_cache_dir: the extracted text of each file and the archives to download.",
+   "proof": [
+    {
+     "at": "flowsettings.py:48",
+     "has": "chunks_cache_dir"
+    },
+    {
+     "at": "flowsettings.py:52",
+     "has": "zip_cache_dir"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Kotaemon command line",
+   "type": "applicazione",
+   "members": [
+    "libs/kotaemon/kotaemon/cli.py",
+    "libs/kotaemon/kotaemon/contribs"
+   ],
+   "what": "The kotaemon console script: promptui export and run, makedoc and start-project.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/cli.py:20",
+     "has": "def main"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "PromptUI page",
+   "type": "schermata",
+   "members": [
+    "libs/kotaemon/kotaemon/contribs/promptui/ui"
+   ],
+   "what": "Gradio page built from a YAML file that runs a pipeline with changeable parameters and exports the runs to Excel.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/contribs/promptui/ui/pipeline.py:85",
+     "has": "gr.Blocks"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "PromptUI run files",
+   "type": "filesystem",
+   "members": [
+    "store:filesystem/promptui_runs"
+   ],
+   "what": "Pickle files with the parameters and the progress of each run, in the store of the pipeline.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/contribs/promptui/ui/pipeline.py:182",
+     "has": "pickle.dump"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Project template",
+   "type": "altro",
+   "members": [
+    "templates/project-default"
+   ],
+   "what": "Skeleton of a project that uses kotaemon, rendered by cookiecutter.",
+   "proof": [
+    {
+     "at": "templates/project-default/{{cookiecutter.project_name}}/setup.py:18",
+     "has": "kotaemon@git+ssh"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Docker image",
+   "type": "altro",
+   "members": [
+    "Dockerfile",
+    "launch.sh"
+   ],
+   "what": "The image of the app in the targets lite, full, paddle and ollama; launch.sh chooses the ordinary, single sign-on or demo start.",
+   "proof": [
+    {
+     "at": "Dockerfile:56",
+     "has": "launch.sh"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Desktop installers",
+   "type": "altro",
+   "members": [
+    "scripts/run_linux.sh",
+    "scripts/run_macos.sh",
+    "scripts/run_windows.bat",
+    "scripts/update_linux.sh",
+    "scripts/update_macos.sh",
+    "scripts/update_windows.bat"
+   ],
+   "what": "Scripts for Linux, macOS and Windows that install Miniconda, the packages and PDF.js and then start the app.",
+   "proof": [
+    {
+     "at": "scripts/run_linux.sh:172",
+     "has": "function launch_ui"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Local model server",
+   "type": "servizio o API",
+   "members": [
+    "scripts/serve_local.py",
+    "scripts/server_llamacpp_linux.sh",
+    "scripts/server_llamacpp_macos.sh",
+    "scripts/server_llamacpp_windows.bat"
+   ],
+   "what": "llama.cpp server on port 31415 that serves the GGUF file of LOCAL_MODEL.",
+   "proof": [
+    {
+     "at": "scripts/serve_local.py:31",
+     "has": "31415"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Chroma metadata migration",
+   "type": "altro",
+   "members": [
+    "scripts/migrate/migrate_chroma_db.py"
+   ],
+   "what": "One-off script that writes file_id into the metadata of the vectors of an older installation.",
+   "proof": [
+    {
+     "at": "scripts/migrate/migrate_chroma_db.py:112",
+     "has": "def migrate_chroma_db"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Documentation site",
+   "type": "schermata",
+   "members": [
+    "docs",
+    "mkdocs.yml"
+   ],
+   "what": "MkDocs site with the guides and an API reference generated from the docstrings.",
+   "proof": [
+    {
+     "at": "mkdocs.yml:3",
+     "has": "site_name"
+    }
+   ],
+   "inside": "Kotaemon"
+  },
+  {
+   "name": "Administrator",
+   "type": "attore",
+   "position": "external",
+   "what": "User with the administrator flag, who manages resources and users.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/main.py:156",
+     "has": "user.admin"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "what": "Who builds pipelines with the library, or releases and deploys the project.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/cli.py:173",
+     "has": "def start_project"
+    }
+   ]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "The browser that shows the pages and loads the PDF viewer, mind map and search scripts from public CDNs.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/app.py:187",
+     "has": "script"
+    }
+   ]
+  },
+  {
+   "name": "Openai",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "OpenAI API, or any compatible endpoint set as base_url.",
+   "proof": [
+    {
+     "at": "flowsettings.py:154",
+     "has": "api.openai.com"
+    },
+    {
+     "at": "libs/kotaemon/kotaemon/llms/chats/openai.py:305",
+     "has": "OpenAI("
+    }
+   ],
+   "registry": "openai",
+   "family": "provider",
+   "role": "chat and embedding models",
+   "mode": "HTTPS through the openai SDK"
+  },
+  {
+   "name": "Azure Openai",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Deployments of an Azure OpenAI resource, also used to caption the figures of PDF files.",
+   "proof": [
+    {
+     "at": "flowsettings.py:118",
+     "has": "azure_endpoint"
+    },
+    {
+     "at": "libs/kotaemon/kotaemon/llms/chats/openai.py:466",
+     "has": "AzureOpenAI("
+    }
+   ],
+   "registry": "azure.openai",
+   "family": "provider",
+   "role": "chat, embedding and vision models",
+   "mode": "HTTPS through the openai SDK and direct POST"
+  },
+  {
+   "name": "Anthropic",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Claude models, one of the seeded LLMs.",
+   "proof": [
+    {
+     "at": "flowsettings.py:234",
+     "has": "LCAnthropicChat"
+    }
+   ],
+   "registry": "anthropic",
+   "family": "provider",
+   "role": "chat models",
+   "mode": "HTTPS through langchain-anthropic"
+  },
+  {
+   "name": "Gemini AI",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Gemini models: the default LLM and embedding when no OpenAI key is set.",
+   "proof": [
+    {
+     "at": "flowsettings.py:242",
+     "has": "LCGeminiChat"
+    },
+    {
+     "at": "flowsettings.py:246",
+     "has": "not IS_OPENAI_DEFAULT"
+    }
+   ],
+   "registry": "geminiai",
+   "family": "provider",
+   "role": "chat and embedding models",
+   "mode": "HTTPS through langchain-google-genai"
+  },
+  {
+   "name": "Groq",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Hosted open models, one of the seeded LLMs.",
+   "proof": [
+    {
+     "at": "flowsettings.py:251",
+     "has": "api.groq.com"
+    }
+   ],
+   "registry": "groq",
+   "family": "provider",
+   "role": "chat models",
+   "mode": "OpenAI-compatible HTTPS endpoint"
+  },
+  {
+   "name": "Mistral AI",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Mistral models, among the seeded LLMs and embeddings.",
+   "proof": [
+    {
+     "at": "flowsettings.py:268",
+     "has": "api.mistral.ai"
+    }
+   ],
+   "registry": "mistralai",
+   "family": "provider",
+   "role": "chat and embedding models",
+   "mode": "OpenAI-compatible HTTPS endpoint and langchain-mistralai"
+  },
+  {
+   "name": "Cohere AI",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Cohere models; its reranker is the default one and is skipped when the key is missing.",
+   "proof": [
+    {
+     "at": "flowsettings.py:312",
+     "has": "CohereReranking"
+    }
+   ],
+   "registry": "cohereai",
+   "family": "provider",
+   "role": "chat, embedding and reranking models",
+   "mode": "HTTPS through the cohere SDK and langchain-cohere"
+  },
+  {
+   "name": "Voyage AI",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Voyage models, seeded only when a key is set.",
+   "proof": [
+    {
+     "at": "flowsettings.py:179",
+     "has": "VoyageAIEmbeddings"
+    }
+   ],
+   "family": "provider",
+   "role": "embedding and reranking models",
+   "mode": "HTTPS through the voyageai SDK"
+  },
+  {
+   "name": "Ollama",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Local model server, bundled in the ollama target of the Docker image.",
+   "proof": [
+    {
+     "at": "flowsettings.py:31",
+     "has": "localhost:11434"
+    },
+    {
+     "at": "launch.sh:20",
+     "has": "ollama serve"
+    }
+   ],
+   "registry": "ollama",
+   "family": "provider",
+   "role": "local chat and embedding models",
+   "mode": "HTTP on localhost:11434"
+  },
+  {
+   "name": "Azure AI Document Intelligence",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Optional PDF reader.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/loaders/azureai_document_intelligence_loader.py:118",
+     "has": "DocumentIntelligenceClient"
+    }
+   ],
+   "registry": "azure.documentintelligence",
+   "family": "provider",
+   "role": "PDF layout analysis",
+   "mode": "HTTPS through its SDK"
+  },
+  {
+   "name": "Adobe PDF Services",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Optional PDF reader that extracts text, tables and figures.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/loaders/utils/adobe.py:73",
+     "has": "ExtractPDFOperation"
+    }
+   ],
+   "registry": "adobe",
+   "family": "provider",
+   "role": "PDF extraction",
+   "mode": "HTTPS through its SDK"
+  },
+  {
+   "name": "Jina Reader",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Reads the pages behind the web links a user adds.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/loaders/web_loader.py:23",
+     "has": "r.jina.ai"
+    }
+   ],
+   "registry": "jina-reader",
+   "family": "provider",
+   "role": "text of a web page",
+   "mode": "HTTPS GET r.jina.ai/<url>"
+  },
+  {
+   "name": "Tavily",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Web search used instead of the documents.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/indices/retrievers/tavily_web_search.py:32",
+     "has": "TavilyClient"
+    }
+   ],
+   "family": "provider",
+   "role": "web search",
+   "mode": "HTTPS through tavily-python"
+  },
+  {
+   "name": "Google Search",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Google results read by the Google tool of an agent.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/agents/tools/google.py:33",
+     "has": "search(query"
+    }
+   ],
+   "registry": "google",
+   "family": "provider",
+   "role": "web search of the agents",
+   "mode": "result page read by googlesearch-python"
+  },
+  {
+   "name": "Wikipedia",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Pages read by the Wikipedia tool of an agent.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/agents/tools/wikipedia.py:32",
+     "has": "wikipedia.page"
+    }
+   ],
+   "registry": "wikipedia",
+   "family": "provider",
+   "role": "encyclopedia pages for the agents",
+   "mode": "HTTPS through the wikipedia package"
+  },
+  {
+   "name": "MCP servers",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Servers an administrator adds; the project names none.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/agents/tools/mcp.py:136",
+     "has": "stdio_client"
+    },
+    {
+     "at": "libs/kotaemon/kotaemon/agents/tools/mcp.py:143",
+     "has": "sse_client"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "extra tools for the agents",
+   "mode": "stdio process or SSE"
+  },
+  {
+   "name": "Google OAuth",
+   "type": "autenticazione",
+   "position": "external",
+   "what": "Identity provider of the demo and the default of the single sign-on wrapper.",
+   "proof": [
+    {
+     "at": "sso_app.py:55",
+     "has": "accounts.google.com"
+    },
+    {
+     "at": "sso_app_demo.py:37",
+     "has": "accounts.google.com"
+    }
+   ],
+   "registry": "google.oauth",
+   "family": "provider",
+   "role": "sign-in of the users",
+   "mode": "OpenID Connect"
+  },
+  {
+   "name": "Keycloak",
+   "type": "autenticazione",
+   "position": "external",
+   "what": "Identity provider chosen with AUTHENTICATION_METHOD=KEYCLOAK.",
+   "proof": [
+    {
+     "at": "sso_app.py:38",
+     "has": "keycloak"
+    }
+   ],
+   "registry": "keycloak",
+   "family": "provider",
+   "role": "sign-in of the users",
+   "mode": "OpenID Connect"
+  },
+  {
+   "name": "Hugging Face",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Its daily papers fill the paper list of the demo.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/utils/hf_papers.py:6",
+     "has": "huggingface.co/api"
+    }
+   ],
+   "registry": "huggingface",
+   "family": "provider",
+   "role": "list of the daily papers",
+   "mode": "HTTPS GET /api/daily_papers"
+  },
+  {
+   "name": "Semantic Scholar",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Finds a paper by title and recommends related ones.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/utils/hf_papers.py:8",
+     "has": "api.semanticscholar.org"
+    }
+   ],
+   "family": "provider",
+   "role": "related papers",
+   "mode": "HTTPS API"
+  },
+  {
+   "name": "arXiv",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Source of the papers a demo user can index.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/index/file/utils.py:53",
+     "has": "requests.get(pdf_url"
+    }
+   ],
+   "family": "provider",
+   "role": "papers",
+   "mode": "HTTPS GET"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Holds the repository, the releases, the documents the Help tab reads and the project template.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/pages/help.py:103",
+     "has": "api.github.com"
+    },
+    {
+     "at": ".github/workflows/auto-bump-and-release.yaml:46",
+     "has": "action-gh-release"
+    }
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "source, releases and changelogs",
+   "mode": "HTTPS, git over SSH and REST API"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "ghcr.io, where the images of a release are pushed.",
+   "proof": [
+    {
+     "at": ".github/workflows/build-push-docker.yaml:15",
+     "has": "ghcr.io"
+    }
+   ],
+   "family": "provider",
+   "role": "published Docker images",
+   "mode": "docker push"
+  },
+  {
+   "name": "Flyio",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Hosting described by fly.toml: port 7860, one volume for the data, suspended when idle.",
+   "proof": [
+    {
+     "at": "fly.toml:6",
+     "has": "kotaemon"
+    }
+   ],
+   "registry": "flyio",
+   "family": "provider",
+   "role": "hosting",
+   "mode": "Fly.io machine with a volume"
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Packages that uv and pip install.",
+   "proof": [
+    {
+     "at": "Dockerfile:39",
+     "has": "pip install"
+    }
+   ],
+   "registry": "pypi",
+   "family": "provider",
+   "role": "Python packages",
+   "mode": "HTTPS"
+  },
+  {
+   "name": "Anaconda repository",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Source of the Miniconda installer of the desktop scripts.",
+   "proof": [
+    {
+     "at": "scripts/run_linux.sh:28",
+     "has": "repo.anaconda.com"
+    }
+   ],
+   "family": "provider",
+   "role": "Miniconda installer and Python",
+   "mode": "HTTPS"
+  },
+  {
+   "name": "jsDelivr",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Serves markmap and MiniSearch.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/app.py:193",
+     "has": "cdn.jsdelivr.net"
+    }
+   ],
+   "registry": "jsdelivr",
+   "family": "provider",
+   "role": "browser scripts",
+   "mode": "CDN"
+  },
+  {
+   "name": "cdnjs",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Serves Tribute, the mention menu of the chat box.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/app.py:191",
+     "has": "cdnjs.cloudflare.com"
+    }
+   ],
+   "family": "provider",
+   "role": "browser scripts",
+   "mode": "CDN"
+  },
+  {
+   "name": "Skypack",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Serves the PDF viewer element.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/app.py:188",
+     "has": "cdn.skypack.dev"
+    }
+   ],
+   "family": "provider",
+   "role": "browser scripts",
+   "mode": "CDN"
+  },
+  {
+   "name": "PyTorch package index",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Wheels of the CPU build of PyTorch, added to the full image.",
+   "proof": [
+    {
+     "at": "Dockerfile:77",
+     "has": "download.pytorch.org"
+    }
+   ],
+   "family": "provider",
+   "role": "Python packages",
+   "mode": "HTTPS"
+  },
+  {
+   "name": "PaddlePaddle package index",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Wheels of PaddlePaddle, added to the paddle image and named by the PaddleOCR guide.",
+   "proof": [
+    {
+     "at": "Dockerfile:110",
+     "has": "paddlepaddle.org.cn"
+    }
+   ],
+   "family": "provider",
+   "role": "Python packages",
+   "mode": "HTTPS"
+  },
+  {
+   "name": "7-Zip site",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Installer of 7-Zip, which the Windows script uses to open Portable Git.",
+   "proof": [
+    {
+     "at": "scripts/run_windows.bat:20",
+     "has": "7-zip.org"
+    }
+   ],
+   "family": "provider",
+   "role": "Windows installer of 7-Zip",
+   "mode": "HTTPS"
   }
  ],
  "flows": [
@@ -195,29 +1401,91 @@
    "name": "Start the Gradio interface",
    "area": "funzioni principali",
    "types": [
-    "funzionale"
+    "funzionale",
+    "operativo"
    ],
    "nodes": [
     "Chat user",
     "Kotaemon web app",
+    "SQLite app metadata",
+    "Index manager",
+    "Index collection",
+    "Model registry",
+    "Model record",
     "Chat and file screens"
    ],
    "arrows": [
     {
      "from": "Chat user",
      "to": "Kotaemon web app",
-     "kind": "attiva",
      "data": "Launch the Gradio app with its request queue",
+     "kind": "attiva",
      "cite": "app.py:18",
      "has": "demo.queue().launch"
     },
     {
      "from": "Kotaemon web app",
-     "to": "Chat and file screens",
+     "to": "SQLite app metadata",
+     "data": "Creates the tables that are missing",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/db/models.py:49",
+     "has": "SQLModel.metadata.create_all"
+    },
+    {
+     "from": "Kotaemon web app",
+     "to": "Index manager",
+     "data": "Starts the collections",
      "kind": "chiama",
+     "cite": "libs/ktem/ktem/app.py:87",
+     "has": "on_application_startup"
+    },
+    {
+     "from": "Index manager",
+     "to": "Index collection",
+     "data": "The collections of flowsettings.py that do not exist yet",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/manager.py:52",
+     "has": "sess.add(entry)"
+    },
+    {
+     "from": "Index collection",
+     "to": "Index manager",
+     "data": "All the collections to start",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/index/manager.py:191",
+     "has": "select(Index)"
+    },
+    {
+     "from": "Model registry",
+     "to": "Model record",
+     "data": "The models of flowsettings.py not stored yet",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/llms/manager.py:33",
+     "has": "session.add(item)"
+    },
+    {
+     "from": "Model record",
+     "to": "Model registry",
+     "data": "Models, specifications and default",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/llms/manager.py:43",
+     "has": "select(LLMTable)"
+    },
+    {
+     "from": "Kotaemon web app",
+     "to": "Chat and file screens",
      "data": "Create the chat page",
+     "kind": "chiama",
      "cite": "libs/ktem/ktem/main.py:61",
      "has": "ChatPage(self)"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Model registry",
+     "data": "Default model of the helpers and pipelines",
+     "kind": "usa",
+     "cite": "libs/ktem/ktem/reasoning/prompt_optimization/suggest_conversation_name.py:14",
+     "has": "llms.get_default()"
     }
    ],
    "entries": [
@@ -231,6 +1499,10 @@
     {
      "node": "Chat and file screens",
      "what": "Chat UI is ready"
+    },
+    {
+     "node": "SQLite app metadata",
+     "what": "Tables, collections and models exist"
     }
    ]
   },
@@ -238,45 +1510,517 @@
    "name": "Index uploaded documents",
    "area": "dati dell'utente",
    "types": [
+    "dati",
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Document indexing",
+    "Uploaded files folder",
+    "Indexed file record",
+    "Document readers",
+    "LanceDB document store",
+    "Model registry",
+    "Chroma vector store",
+    "Chunk and export caches"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Submit documents from the file screen",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:970",
+     "has": "self.upload_button.click"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Chat and file screens",
+     "data": "Archives opened into their files",
+     "kind": "trasforma",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1230",
+     "has": "self._may_extract_zip"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Document indexing",
+     "data": "Stream documents through the indexing pipeline",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1248",
+     "has": "indexing_pipeline.stream"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Uploaded files folder",
+     "data": "Copy of the file under its hash",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:527",
+     "has": "shutil.copy"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Indexed file record",
+     "data": "Name, size and hash of the file",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:535",
+     "has": "session.add(source)"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Document readers",
+     "data": "The file, to get text, tables and figures",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:649",
+     "has": "self.loader.load_data"
+    },
+    {
+     "from": "Document indexing",
+     "to": "LanceDB document store",
+     "data": "Store processed chunks",
+     "kind": "scrive",
+     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:82",
+     "has": "self.doc_store.add"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Model registry",
+     "data": "Default embedding model",
+     "kind": "usa",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:298",
+     "has": "embedding_models_manager.get_default_name()"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Chroma vector store",
+     "data": "Store embeddings and associated chunk IDs",
+     "kind": "scrive",
+     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:90",
+     "has": "self.vector_store.add"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Chunk and export caches",
+     "data": "Text of each chunk",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:449",
+     "has": "write_chunk_to_file"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Upload and index documents"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chroma vector store",
+     "what": "Indexed embeddings are available for retrieval"
+    },
+    {
+     "node": "Indexed file record",
+     "what": "The file appears in the list"
+    }
+   ]
+  },
+  {
+   "name": "Retrieve context and stream a chat answer",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Retrieval and answer orchestration",
+    "Indexed file record",
+    "Chroma vector store",
+    "LanceDB document store",
+    "Cohere AI",
+    "Model registry",
+    "Gemini AI",
+    "Openai",
+    "Conversation"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Submit a question to the chat UI",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:433",
+     "has": "text_input.submit"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Retrieval and answer orchestration",
+     "data": "Create the reasoning pipeline and stream its output",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1357",
+     "has": "pipeline.stream"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Model registry",
+     "data": "Chosen or default LLM",
+     "kind": "usa",
+     "cite": "libs/ktem/ktem/reasoning/simple.py:354",
+     "has": "llms.get_default()"
+    },
+    {
+     "from": "Indexed file record",
+     "to": "Retrieval and answer orchestration",
+     "data": "Chunk IDs of the selected files",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:148",
+     "has": "select(self.Index)"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Openai",
+     "data": "Question to embed; another provider when its embedding model is chosen",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/embeddings/openai.py:194",
+     "has": "embeddings.create"
+    },
+    {
+     "from": "Chroma vector store",
+     "to": "Retrieval and answer orchestration",
+     "data": "Nearest vectors, in a thread of the hybrid mode",
+     "kind": "legge",
+     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:199",
+     "has": "self.vector_store.query"
+    },
+    {
+     "from": "LanceDB document store",
+     "to": "Retrieval and answer orchestration",
+     "data": "Chunks of those vectors",
+     "kind": "legge",
+     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:203",
+     "has": "self.doc_store.get"
+    },
+    {
+     "from": "LanceDB document store",
+     "to": "Retrieval and answer orchestration",
+     "data": "Full-text matches, in the second thread of the hybrid mode",
+     "kind": "legge",
+     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:214",
+     "has": "self.doc_store.query"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Cohere AI",
+     "data": "Retrieved chunks to rerank, skipped without a key",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/rerankings/cohere.py:58",
+     "has": "cohere_client.rerank"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Gemini AI",
+     "data": "Question, history and evidence, the default without an OpenAI key",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:122",
+     "has": "self._obj.stream"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Openai",
+     "data": "Question, history and evidence",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/llms/chats/openai.py:334",
+     "has": "completions.create"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Retrieval and answer orchestration",
+     "data": "Relevance score of each chunk from the LLM, in a thread, unless turned off",
+     "kind": "trasforma",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:221",
+     "has": "self.llm_scorer(documents"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Retrieval and answer orchestration",
+     "data": "Citations taken by the LLM from the evidence",
+     "kind": "trasforma",
+     "cite": "libs/kotaemon/kotaemon/indices/qa/citation_qa.py:212",
+     "has": "self.citation_pipeline("
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Retrieval and answer orchestration",
+     "data": "Mind map written by the LLM, when it is turned on",
+     "kind": "trasforma",
+     "cite": "libs/kotaemon/kotaemon/indices/qa/citation_qa.py:216",
+     "has": "self.create_mindmap_pipeline("
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Chat and file screens",
+     "data": "Answer, piece by piece",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/reasoning/simple.py:308",
+     "has": "self.answering_pipeline.stream"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Chat and file screens",
+     "data": "Citations and evidence",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/reasoning/simple.py:329",
+     "has": "show_citations_and_addons"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Conversation",
+     "data": "Messages, selected files and state",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1145",
+     "has": "session.add(result)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Ask a question about selected documents"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat and file screens",
+     "what": "Streams an answer for display"
+    },
+    {
+     "node": "Conversation",
+     "what": "Question, answer and state saved"
+    }
+   ]
+  },
+  {
+   "name": "Validate the core package in CI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test automation",
+    "PyPI",
+    "Document indexing"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "data": "Matrix of Python 3.10 and 3.11",
+     "kind": "attiva",
+     "cite": ".github/workflows/unit-test.yaml:24",
+     "has": "python-version"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "PyPI",
+     "data": "Synchronize the workspace from its lock",
+     "kind": "chiama",
+     "cite": ".github/workflows/unit-test.yaml:93",
+     "has": "uv sync --frozen --no-cache"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Document indexing",
+     "data": "Run the core library test suite",
+     "kind": "attiva",
+     "cite": ".github/workflows/unit-test.yaml:114",
+     "has": "pytest"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Push or pull request on main"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build and test automation",
+     "what": "Core test result produced"
+    }
+   ]
+  },
+  {
+   "name": "Load the page scripts from public CDNs",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Kotaemon web app",
+    "Browser",
+    "Skypack",
+    "cdnjs",
+    "jsDelivr"
+   ],
+   "arrows": [
+    {
+     "from": "Kotaemon web app",
+     "to": "Browser",
+     "data": "Page with the script addresses",
+     "kind": "invia",
+     "cite": "libs/ktem/ktem/app.py:187",
+     "has": "<script"
+    },
+    {
+     "from": "Browser",
+     "to": "Skypack",
+     "data": "pdfjs-viewer-element",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/app.py:188",
+     "has": "cdn.skypack.dev"
+    },
+    {
+     "from": "Browser",
+     "to": "cdnjs",
+     "data": "Tribute script and style",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/app.py:191",
+     "has": "cdnjs.cloudflare.com"
+    },
+    {
+     "from": "Browser",
+     "to": "jsDelivr",
+     "data": "markmap and MiniSearch",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/app.py:193",
+     "has": "cdn.jsdelivr.net"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Kotaemon web app",
+     "kind": "rotta",
+     "what": "The page is opened"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "what": "PDF viewer, mind map, mentions and full-text search work in the page"
+    }
+   ]
+  },
+  {
+   "name": "Compute embeddings with the chosen provider",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico",
     "dati"
    ],
    "nodes": [
     "Chat user",
     "Chat and file screens",
     "Document indexing",
-    "LanceDB document store",
+    "Model registry",
+    "Openai",
+    "Azure Openai",
+    "Gemini AI",
+    "Cohere AI",
+    "Mistral AI",
+    "Voyage AI",
+    "Ollama",
     "Chroma vector store"
    ],
    "arrows": [
     {
      "from": "Chat user",
      "to": "Chat and file screens",
+     "data": "Documents to index",
      "kind": "attiva",
-     "data": "Submit documents from the file screen",
-     "cite": "libs/ktem/ktem/index/file/ui.py:1210",
-     "has": "def index_fn"
+     "cite": "libs/ktem/ktem/index/file/ui.py:970",
+     "has": "self.upload_button.click"
     },
     {
      "from": "Chat and file screens",
      "to": "Document indexing",
+     "data": "Files, with the options of the user",
      "kind": "chiama",
-     "data": "Stream documents through the indexing pipeline",
      "cite": "libs/ktem/ktem/index/file/ui.py:1248",
      "has": "indexing_pipeline.stream"
     },
     {
+     "from": "Model registry",
+     "to": "Document indexing",
+     "data": "Embedding model of the collection or the default one",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:296",
+     "has": "embedding_models_manager["
+    },
+    {
      "from": "Document indexing",
-     "to": "LanceDB document store",
-     "kind": "scrive",
-     "data": "Store processed chunks",
-     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:82",
-     "has": "self.doc_store.add"
+     "to": "Openai",
+     "data": "Text of the chunks",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/embeddings/openai.py:194",
+     "has": "embeddings.create"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Azure Openai",
+     "data": "Text of the chunks, with an Azure deployment",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/embeddings/openai.py:257",
+     "has": "embeddings.create"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Gemini AI",
+     "data": "Text of the chunks, the default without an OpenAI key",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/embeddings/langchain_based.py:25",
+     "has": "embed_documents"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Cohere AI",
+     "data": "Text of the chunks, through CohereEmbeddings of LangChain",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/embeddings/langchain_based.py:25",
+     "has": "embed_documents"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Mistral AI",
+     "data": "Text of the chunks, through MistralAIEmbeddings of LangChain",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/embeddings/langchain_based.py:25",
+     "has": "embed_documents"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Voyage AI",
+     "data": "Text of the chunks",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/embeddings/voyageai.py:58",
+     "has": "self._client.embed"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Ollama",
+     "data": "Text of the chunks, to the base_url of flowsettings.py:217",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/embeddings/openai.py:194",
+     "has": "embeddings.create"
     },
     {
      "from": "Document indexing",
      "to": "Chroma vector store",
+     "data": "Embeddings and chunk IDs",
      "kind": "scrive",
-     "data": "Store embeddings and associated chunk IDs",
      "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:90",
      "has": "self.vector_store.add"
     }
@@ -291,12 +2035,696 @@
    "effects": [
     {
      "node": "Chroma vector store",
-     "what": "Indexed embeddings are available for retrieval"
+     "what": "Vectors of the chunks stored"
     }
    ]
   },
   {
-   "name": "Retrieve context and stream a chat answer",
+   "name": "Index a web page by its link",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Document indexing",
+    "Indexed file record",
+    "Document readers",
+    "Jina Reader",
+    "LanceDB document store"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Links of the Use Web Links tab",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:970",
+     "has": "self.upload_button.click"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Document indexing",
+     "data": "Links to index",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1248",
+     "has": "indexing_pipeline.stream"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Indexed file record",
+     "data": "The link as a source",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:509",
+     "has": "session.add(source)"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Document readers",
+     "data": "The link, with the web reader",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:649",
+     "has": "self.loader.load_data"
+    },
+    {
+     "from": "Document readers",
+     "to": "Jina Reader",
+     "data": "GET of the page as text",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/loaders/web_loader.py:30",
+     "has": "requests.get"
+    },
+    {
+     "from": "Document indexing",
+     "to": "LanceDB document store",
+     "data": "Chunks of the page",
+     "kind": "scrive",
+     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:82",
+     "has": "self.doc_store.add"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Links in the Use Web Links tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "LanceDB document store",
+     "what": "Text of the page ready for the answers"
+    }
+   ]
+  },
+  {
+   "name": "Attach a file or a link while chatting",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Document indexing",
+    "Indexed file record"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Files dropped in Quick Upload",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:710",
+     "has": "quick_file_upload.upload"
+    },
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Links found in the text of the question",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:930",
+     "has": "self.first_indexing_url_fn"
+    },
+    {
+     "from": "Indexed file record",
+     "to": "Chat and file screens",
+     "data": "Id of a file already indexed, which is not indexed again",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1300",
+     "has": "get_id_if_exists"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Document indexing",
+     "data": "New files and links, with the default readers and the quick mode",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1248",
+     "has": "indexing_pipeline.stream"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Indexed file record",
+     "data": "The file as a source",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:535",
+     "has": "session.add(source)"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Chat and file screens",
+     "data": "Ids of the files, selected for the chat",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1317",
+     "has": "returned_ids = e.value"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Quick Upload of the chat, or a link written in the question"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat and file screens",
+     "what": "The new file is selected for the next question"
+    }
+   ]
+  },
+  {
+   "name": "Read a PDF with Azure Document Intelligence and caption its figures",
+   "area": "integrazioni esterne",
+   "types": [
+    "dati",
+    "tecnico"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Document indexing",
+    "Document readers",
+    "Azure AI Document Intelligence",
+    "Azure Openai",
+    "Chunk and export caches"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Documents to index",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:970",
+     "has": "self.upload_button.click"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Document indexing",
+     "data": "Files, with the options of the user",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1248",
+     "has": "indexing_pipeline.stream"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Document readers",
+     "data": "PDF, reader mode azure-di",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:649",
+     "has": "self.loader.load_data"
+    },
+    {
+     "from": "Document readers",
+     "to": "Azure AI Document Intelligence",
+     "data": "Bytes of the PDF",
+     "kind": "invia",
+     "cite": "libs/kotaemon/kotaemon/loaders/azureai_document_intelligence_loader.py:134",
+     "has": "begin_analyze_document"
+    },
+    {
+     "from": "Document readers",
+     "to": "Azure Openai",
+     "data": "Figure to describe",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/loaders/utils/gpt4v.py:48",
+     "has": "requests.post"
+    },
+    {
+     "from": "Document readers",
+     "to": "Chunk and export caches",
+     "data": "Markdown of the document",
+     "kind": "scrive",
+     "cite": "libs/kotaemon/kotaemon/loaders/azureai_document_intelligence_loader.py:229",
+     "has": "cache_dir"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "A PDF uploaded with the reader mode azure-di"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chunk and export caches",
+     "what": "Markdown of the PDF kept"
+    }
+   ]
+  },
+  {
+   "name": "Read a PDF with Adobe PDF Services",
+   "area": "integrazioni esterne",
+   "types": [
+    "dati",
+    "tecnico"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Document indexing",
+    "Document readers",
+    "Adobe PDF Services",
+    "Azure Openai"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Documents to index",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:970",
+     "has": "self.upload_button.click"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Document indexing",
+     "data": "Files, with the options of the user",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1248",
+     "has": "indexing_pipeline.stream"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Document readers",
+     "data": "PDF, reader mode adobe",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/pipelines.py:649",
+     "has": "self.loader.load_data"
+    },
+    {
+     "from": "Document readers",
+     "to": "Adobe PDF Services",
+     "data": "PDF Extract operation",
+     "kind": "invia",
+     "cite": "libs/kotaemon/kotaemon/loaders/utils/adobe.py:96",
+     "has": "extract_pdf_operation.execute"
+    },
+    {
+     "from": "Document readers",
+     "to": "Azure Openai",
+     "data": "Figure to describe",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/loaders/utils/gpt4v.py:48",
+     "has": "requests.post"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "A PDF uploaded with the reader mode adobe"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document readers",
+     "what": "Text, tables and captioned figures"
+    }
+   ]
+  },
+  {
+   "name": "Delete an indexed file",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Indexed file record",
+    "Chroma vector store",
+    "LanceDB document store"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "File to delete",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:836",
+     "has": "self.delete_button.click"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Indexed file record",
+     "data": "Removes the source and its index rows",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/ui.py:559",
+     "has": "session.delete(source[0])"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Chroma vector store",
+     "data": "Removes the vectors",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/ui.py:576",
+     "has": "_vs.delete"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "LanceDB document store",
+     "data": "Removes the chunks",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/ui.py:577",
+     "has": "_docstore.delete"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete of the selected file"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chroma vector store",
+     "what": "Vectors of the file removed"
+    },
+    {
+     "node": "LanceDB document store",
+     "what": "Chunks of the file removed"
+    }
+   ]
+  },
+  {
+   "name": "Download the extracted text of a file",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Indexed file record",
+    "Chunk and export caches"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "File to download",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:955",
+     "has": "self.download_single_button.click"
+    },
+    {
+     "from": "Indexed file record",
+     "to": "Chat and file screens",
+     "data": "Name of the file",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/index/file/ui.py:592",
+     "has": "_resources[\"Source\"]"
+    },
+    {
+     "from": "Chunk and export caches",
+     "to": "Chat and file screens",
+     "data": "Chunk and markdown files of that name",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/index/file/ui.py:599",
+     "has": "KH_CHUNKS_OUTPUT_DIR"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Chunk and export caches",
+     "data": "Zip archive",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/ui.py:612",
+     "has": "zipfile.ZipFile"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Chat user",
+     "data": "The archive",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/index/file/ui.py:619",
+     "has": "gr.DownloadButton"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Download button of a file"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat user",
+     "what": "Zip archive with the chunks and the markdown"
+    }
+   ]
+  },
+  {
+   "name": "Group files and chat with the group",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "File group"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Name and files of the group",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1124",
+     "has": "self.group_save_button.click"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "File group",
+     "data": "The group",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1651",
+     "has": "session.add(current_group)"
+    },
+    {
+     "from": "File group",
+     "to": "Chat and file screens",
+     "data": "Files of the group to chat with",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1616",
+     "has": "session.query(FileGroup)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Groups tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat and file screens",
+     "what": "The files of the group are selected in the chat"
+    }
+   ]
+  },
+  {
+   "name": "Answer with another configured model",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Retrieval and answer orchestration",
+    "Model record",
+    "Model registry",
+    "Azure Openai",
+    "Anthropic",
+    "Cohere AI",
+    "Groq",
+    "Mistral AI",
+    "Ollama",
+    "Local model server"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Question",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:433",
+     "has": "text_input.submit"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Retrieval and answer orchestration",
+     "data": "Pipeline built with the settings of the user",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1276",
+     "has": "reasoning_cls.get_pipeline"
+    },
+    {
+     "from": "Model record",
+     "to": "Model registry",
+     "data": "Specification of the models",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/llms/manager.py:43",
+     "has": "select(LLMTable)"
+    },
+    {
+     "from": "Model registry",
+     "to": "Retrieval and answer orchestration",
+     "data": "LLM named in the settings",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/reasoning/simple.py:354",
+     "has": "llms.get(llm_name"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Azure Openai",
+     "data": "Messages",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/llms/chats/openai.py:495",
+     "has": "completions.create"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Anthropic",
+     "data": "Messages, through ChatAnthropic of LangChain",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:122",
+     "has": "self._obj.stream"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Cohere AI",
+     "data": "Messages, through ChatCohere of LangChain",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:122",
+     "has": "self._obj.stream"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Groq",
+     "data": "Messages, to the base_url of flowsettings.py:251",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/llms/chats/openai.py:334",
+     "has": "completions.create"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Mistral AI",
+     "data": "Messages, to the base_url of flowsettings.py:268",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/llms/chats/openai.py:334",
+     "has": "completions.create"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Ollama",
+     "data": "Messages to the local server, through ChatOllama of LangChain",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/llms/chats/langchain_based.py:122",
+     "has": "self._obj.stream"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Local model server",
+     "data": "Messages, only after a person adds a model of the OpenAI type with the address of the server",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/llms/chats/openai.py:334",
+     "has": "completions.create"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "A question with another LLM chosen in the settings"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Retrieval and answer orchestration",
+     "what": "Text of the model streamed as the answer"
+    }
+   ]
+  },
+  {
+   "name": "Answer a complex question by sub-questions",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Retrieval and answer orchestration"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Question",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:433",
+     "has": "text_input.submit"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Retrieval and answer orchestration",
+     "data": "Pipeline of the chosen reasoning",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1223",
+     "has": "reasonings[reasoning_mode]"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Retrieval and answer orchestration",
+     "data": "Question split in sub-questions",
+     "kind": "trasforma",
+     "cite": "libs/ktem/ktem/reasoning/simple.py:527",
+     "has": "self.rewrite_pipeline"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Retrieval and answer orchestration",
+     "data": "Each sub-question retrieved and answered",
+     "kind": "trasforma",
+     "cite": "libs/ktem/ktem/reasoning/simple.py:499",
+     "has": "self.retrieve"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Chat and file screens",
+     "data": "Answer that uses the partial answers",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/reasoning/simple.py:555",
+     "has": "self.answering_pipeline.stream"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "A question with the reasoning Complex QA"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat and file screens",
+     "what": "Answers of the sub-questions and the final answer"
+    }
+   ]
+  },
+  {
+   "name": "Answer with an agent and its tools",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -305,68 +2733,1728 @@
     "Chat user",
     "Chat and file screens",
     "Retrieval and answer orchestration",
-    "Chroma vector store",
-    "LanceDB document store",
-    "Configured language model"
+    "Agent tools",
+    "Google Search",
+    "Wikipedia",
+    "MCP server registry",
+    "MCP servers"
    ],
    "arrows": [
     {
      "from": "Chat user",
      "to": "Chat and file screens",
+     "data": "Question",
      "kind": "attiva",
-     "data": "Submit a question to the chat UI",
-     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1296",
-     "has": "def chat_fn"
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:433",
+     "has": "text_input.submit"
     },
     {
      "from": "Chat and file screens",
      "to": "Retrieval and answer orchestration",
+     "data": "Agent pipeline",
      "kind": "chiama",
-     "data": "Create the reasoning pipeline and stream its output",
      "cite": "libs/ktem/ktem/pages/chat/__init__.py:1357",
      "has": "pipeline.stream"
     },
     {
-     "from": "Chroma vector store",
-     "to": "Retrieval and answer orchestration",
-     "kind": "legge",
-     "data": "Query vector matches for the retrieval path",
-     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:170",
-     "has": "self.vector_store.query"
+     "from": "Retrieval and answer orchestration",
+     "to": "Agent tools",
+     "data": "Tools chosen in the settings",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/reasoning/react.py:293",
+     "has": "TOOL_REGISTRY[tool_name]"
     },
     {
-     "from": "LanceDB document store",
+     "from": "Agent tools",
+     "to": "Google Search",
+     "data": "Query",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/agents/tools/google.py:33",
+     "has": "search(query"
+    },
+    {
+     "from": "Agent tools",
+     "to": "Wikipedia",
+     "data": "Name of the page",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/agents/tools/wikipedia.py:32",
+     "has": "wikipedia.page"
+    },
+    {
+     "from": "MCP server registry",
      "to": "Retrieval and answer orchestration",
-     "kind": "legge",
-     "data": "Fetch the matching documents",
-     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:182",
-     "has": "self.doc_store.query"
+     "data": "Configuration of the chosen server",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/reasoning/react.py:286",
+     "has": "mcp_manager.get"
+    },
+    {
+     "from": "Agent tools",
+     "to": "MCP servers",
+     "data": "Tool name and arguments",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/agents/tools/mcp.py:356",
+     "has": "session.call_tool"
     },
     {
      "from": "Retrieval and answer orchestration",
-     "to": "Configured language model",
-     "kind": "chiama",
-     "data": "Pass question, history and retrieved evidence to the answering pipeline",
-     "cite": "libs/ktem/ktem/reasoning/simple.py:308",
-     "has": "self.answering_pipeline.stream"
+     "to": "Chat and file screens",
+     "data": "Thoughts and answer",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/reasoning/react.py:238",
+     "has": "self.agent.stream"
     }
    ],
    "entries": [
     {
      "node": "Chat user",
      "kind": "controllo dell'interfaccia",
-     "what": "Ask a question about selected documents"
+     "what": "A question with the ReAct or ReWOO agent"
     }
    ],
    "effects": [
     {
      "node": "Chat and file screens",
-     "what": "Streams an answer for display"
+     "what": "Steps of the agent and the answer"
     }
    ]
   },
   {
-   "name": "Validate the core package in CI",
+   "name": "Answer from a web search",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Web search retriever",
+    "Tavily",
+    "Retrieval and answer orchestration"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Question with the command",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1250",
+     "has": "WEB_SEARCH_COMMAND"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Web search retriever",
+     "data": "Used in place of the collections",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1255",
+     "has": "WebSearch()"
+    },
+    {
+     "from": "Web search retriever",
+     "to": "Tavily",
+     "data": "Text of the question",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/indices/retrievers/tavily_web_search.py:33",
+     "has": "tavily_client.search"
+    },
+    {
+     "from": "Web search retriever",
+     "to": "Retrieval and answer orchestration",
+     "data": "Results as documents",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1276",
+     "has": "retrievers)"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Chat and file screens",
+     "data": "Answer",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1357",
+     "has": "pipeline.stream"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "A question with the web search command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat and file screens",
+     "what": "Answer built on web pages"
+    }
+   ]
+  },
+  {
+   "name": "Suggest a name and follow-up questions for a chat",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat and file screens",
+    "Retrieval and answer orchestration",
+    "Model registry",
+    "Conversation"
+   ],
+   "arrows": [
+    {
+     "from": "Chat and file screens",
+     "to": "Retrieval and answer orchestration",
+     "data": "Chat history to name",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1417",
+     "has": "suggest_pipeline(chat_history)"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Model registry",
+     "data": "Default LLM",
+     "kind": "usa",
+     "cite": "libs/ktem/ktem/reasoning/prompt_optimization/suggest_conversation_name.py:14",
+     "has": "llms.get_default()"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Chat and file screens",
+     "data": "Follow-up questions",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1445",
+     "has": "suggest_pipeline(chat_history)"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Conversation",
+     "data": "Suggested name",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/chat/control.py:400",
+     "has": "result.name = new_name"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat and file screens",
+     "kind": "cambio di un dato",
+     "what": "The first answer is complete"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Conversation",
+     "what": "Conversation renamed"
+    }
+   ]
+  },
+  {
+   "name": "Create, reopen, rename and delete conversations",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Conversation"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Choice in the list",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:709",
+     "has": "conversation.select"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Conversation",
+     "data": "New conversation",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/chat/control.py:266",
+     "has": "session.add(new_conv)"
+    },
+    {
+     "from": "Conversation",
+     "to": "Chat and file screens",
+     "data": "Messages, files and state",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/pages/chat/control.py:304",
+     "has": "select(Conversation)"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Conversation",
+     "data": "New name",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/chat/control.py:400",
+     "has": "result.name"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Conversation",
+     "data": "Conversation removed",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/chat/control.py:289",
+     "has": "session.delete(result)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Conversation list of the chat"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Conversation",
+     "what": "Conversation created, renamed or removed"
+    }
+   ]
+  },
+  {
+   "name": "Share a conversation with the other users",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Conversation"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Public or private",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:785",
+     "has": "cb_is_public.change"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Conversation",
+     "data": "Public flag",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1025",
+     "has": "result.is_public"
+    },
+    {
+     "from": "Conversation",
+     "to": "Chat and file screens",
+     "data": "Public conversations of the others",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/pages/chat/control.py:232",
+     "has": "Conversation.is_public"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Public switch of the conversation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat and file screens",
+     "what": "The conversation is in the list of every user"
+    }
+   ]
+  },
+  {
+   "name": "Rate an answer and report a problem",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Conversation",
+    "Issue report"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Report form",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:799",
+     "has": "report_btn.click"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Conversation",
+     "data": "Like or dislike of a message",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1167",
+     "has": "session.add(result)"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Issue report",
+     "data": "Kind of problem, detail, chat and settings",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/chat/report.py:84",
+     "has": "session.add(issue)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Like buttons and report form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Issue report",
+     "what": "Report stored with the chat"
+    }
+   ]
+  },
+  {
+   "name": "Build and query a GraphRAG collection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "GraphRAG index",
+    "Indexed file record",
+    "Uploaded files folder",
+    "Openai",
+    "Retrieval and answer orchestration"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Files for the collection",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:970",
+     "has": "self.upload_button.click"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "GraphRAG index",
+     "data": "Files to index",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1248",
+     "has": "indexing_pipeline.stream"
+    },
+    {
+     "from": "GraphRAG index",
+     "to": "Indexed file record",
+     "data": "Graph id of each file",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/graph/pipelines.py:93",
+     "has": "session.add_all"
+    },
+    {
+     "from": "GraphRAG index",
+     "to": "Uploaded files folder",
+     "data": "Text of the documents",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/graph/pipelines.py:104",
+     "has": "input_path"
+    },
+    {
+     "from": "GraphRAG index",
+     "to": "GraphRAG index",
+     "data": "Process python -m graphrag.index",
+     "kind": "trasforma",
+     "cite": "libs/ktem/ktem/index/file/graph/pipelines.py:149",
+     "has": "subprocess.Popen(command"
+    },
+    {
+     "from": "Uploaded files folder",
+     "to": "GraphRAG index",
+     "data": "Entities, relations, reports and text units",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/index/file/graph/pipelines.py:219",
+     "has": "read_parquet"
+    },
+    {
+     "from": "GraphRAG index",
+     "to": "Openai",
+     "data": "Question to embed",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/graph/pipelines.py:271",
+     "has": "OpenAIEmbedding"
+    },
+    {
+     "from": "GraphRAG index",
+     "to": "Retrieval and answer orchestration",
+     "data": "Context and graph drawing",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/index/file/graph/pipelines.py:390",
+     "has": "format_context_records"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Files uploaded to the GraphRAG collection"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Uploaded files folder",
+     "what": "Graph written by graphrag"
+    },
+    {
+     "node": "Retrieval and answer orchestration",
+     "what": "Entities, relations and reports as evidence"
+    }
+   ]
+  },
+  {
+   "name": "Build and query a LightRAG collection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "LightRAG index",
+    "Model registry",
+    "Uploaded files folder",
+    "Retrieval and answer orchestration"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Files for the collection",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:970",
+     "has": "self.upload_button.click"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "LightRAG index",
+     "data": "Files to index",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1248",
+     "has": "indexing_pipeline.stream"
+    },
+    {
+     "from": "LightRAG index",
+     "to": "Model registry",
+     "data": "Default LLM and embedding",
+     "kind": "usa",
+     "cite": "libs/ktem/ktem/index/file/graph/lightrag_pipelines.py:449",
+     "has": "get_default_models_wrapper"
+    },
+    {
+     "from": "LightRAG index",
+     "to": "Uploaded files folder",
+     "data": "Graph in the working folder",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/graph/lightrag_pipelines.py:386",
+     "has": "graphrag_func.insert"
+    },
+    {
+     "from": "Uploaded files folder",
+     "to": "LightRAG index",
+     "data": "Context for the question",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/index/file/graph/lightrag_pipelines.py:530",
+     "has": "graphrag_func.query"
+    },
+    {
+     "from": "LightRAG index",
+     "to": "Retrieval and answer orchestration",
+     "data": "Entities, relations and sources",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/index/file/graph/lightrag_pipelines.py:517",
+     "has": "format_context_records"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Files uploaded to the LightRAG collection"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Uploaded files folder",
+     "what": "Graph updated"
+    },
+    {
+     "node": "Retrieval and answer orchestration",
+     "what": "Graph context as evidence"
+    }
+   ]
+  },
+  {
+   "name": "Sign in with user name and password",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Sign-in screen",
+    "Password sign-in",
+    "User",
+    "Kotaemon web app",
+    "Chat and file screens"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Sign-in screen",
+     "data": "User name and password",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/login.py:42",
+     "has": "self.btn_login.click"
+    },
+    {
+     "from": "Sign-in screen",
+     "to": "Password sign-in",
+     "data": "Credentials",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/login.py:43",
+     "has": "self.login"
+    },
+    {
+     "from": "User",
+     "to": "Password sign-in",
+     "data": "User with that name and hash",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/pages/login.py:123",
+     "has": "select(User)"
+    },
+    {
+     "from": "Password sign-in",
+     "to": "Kotaemon web app",
+     "data": "Event onSignIn with the user id",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/login.py:53",
+     "has": "onSignIn"
+    },
+    {
+     "from": "User",
+     "to": "Kotaemon web app",
+     "data": "Administrator flag",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/main.py:156",
+     "has": "user.admin"
+    },
+    {
+     "from": "Kotaemon web app",
+     "to": "Chat and file screens",
+     "data": "Tabs shown and chat selected",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/main.py:167",
+     "has": "chat-tab"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Welcome tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat and file screens",
+     "what": "Chat, files and settings visible; resources only for an administrator"
+    }
+   ]
+  },
+  {
+   "name": "Sign in through Google or Keycloak",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Chat user",
+    "Single sign-on wrapper",
+    "Google OAuth",
+    "Keycloak",
+    "Password sign-in",
+    "User"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Single sign-on wrapper",
+     "data": "Request of /app",
+     "kind": "chiama",
+     "cite": "sso_app.py:73",
+     "has": "/app"
+    },
+    {
+     "from": "Single sign-on wrapper",
+     "to": "Google OAuth",
+     "data": "OpenID Connect sign-in, the default",
+     "kind": "chiama",
+     "cite": "sso_app.py:53",
+     "has": "google"
+    },
+    {
+     "from": "Single sign-on wrapper",
+     "to": "Keycloak",
+     "data": "OpenID Connect sign-in with AUTHENTICATION_METHOD=KEYCLOAK",
+     "kind": "chiama",
+     "cite": "sso_app.py:38",
+     "has": "keycloak"
+    },
+    {
+     "from": "Single sign-on wrapper",
+     "to": "Password sign-in",
+     "data": "Identity in the request",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/pages/login.py:93",
+     "has": "grlogin.get_user"
+    },
+    {
+     "from": "User",
+     "to": "Password sign-in",
+     "data": "User with that id",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/pages/login.py:100",
+     "has": "select(User)"
+    },
+    {
+     "from": "Password sign-in",
+     "to": "User",
+     "data": "New user with the email as name",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/login.py:110",
+     "has": "create_user"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "rotta",
+     "what": "GET /app with KH_SSO_ENABLED"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "User created at the first sign-in"
+    }
+   ]
+  },
+  {
+   "name": "Sign in to the public demo",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Demo sign-in wrapper",
+    "Google OAuth"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Sign-in button",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/chat/control.py:160",
+     "has": "Sign-in to create new chat"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Demo sign-in wrapper",
+     "data": "GET /login",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/chat/control.py:168",
+     "has": "/login"
+    },
+    {
+     "from": "Demo sign-in wrapper",
+     "to": "Google OAuth",
+     "data": "Redirect with the address /auth",
+     "kind": "chiama",
+     "cite": "sso_app_demo.py:76",
+     "has": "authorize_redirect"
+    },
+    {
+     "from": "Google OAuth",
+     "to": "Demo sign-in wrapper",
+     "data": "Authorization code on /auth",
+     "kind": "invia",
+     "cite": "sso_app_demo.py:79",
+     "has": "/auth"
+    },
+    {
+     "from": "Demo sign-in wrapper",
+     "to": "Demo sign-in wrapper",
+     "data": "User stored in the session",
+     "kind": "trasforma",
+     "cite": "sso_app_demo.py:85",
+     "has": "request.session[\"user\"]"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Sign-in to create new chat"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Demo sign-in wrapper",
+     "what": "Identity in the session cookie"
+    }
+   ]
+  },
+  {
+   "name": "Sign out",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Settings screen",
+    "Kotaemon web app",
+    "Sign-in screen"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Settings screen",
+     "data": "Sign out",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/settings.py:228",
+     "has": "self.signout.click"
+    },
+    {
+     "from": "Settings screen",
+     "to": "Kotaemon web app",
+     "data": "Event onSignOut",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/settings.py:245",
+     "has": "onSignOut"
+    },
+    {
+     "from": "Kotaemon web app",
+     "to": "Sign-in screen",
+     "data": "Only the Welcome tab stays visible",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/main.py:142",
+     "has": "login-tab"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Sign out button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sign-in screen",
+     "what": "Shown again"
+    }
+   ]
+  },
+  {
+   "name": "Change the password",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Settings screen",
+    "User"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Settings screen",
+     "data": "New password and its confirmation",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/settings.py:218",
+     "has": "password_change_btn.click"
+    },
+    {
+     "from": "Settings screen",
+     "to": "Settings screen",
+     "data": "Password rules checked",
+     "kind": "trasforma",
+     "cite": "libs/ktem/ktem/pages/settings.py:270",
+     "has": "validate_password"
+    },
+    {
+     "from": "Settings screen",
+     "to": "User",
+     "data": "Password hash",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/settings.py:283",
+     "has": "session.add(user)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "User settings"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "New password hash"
+    }
+   ]
+  },
+  {
+   "name": "Save the user settings",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Settings screen",
+    "User settings",
+    "Retrieval and answer orchestration"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Settings screen",
+     "data": "Retrieval and reasoning options",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/settings.py:203",
+     "has": "setting_save_btn.click"
+    },
+    {
+     "from": "Settings screen",
+     "to": "User settings",
+     "data": "Options of the user",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/settings.py:427",
+     "has": "session.add(user_setting)"
+    },
+    {
+     "from": "User settings",
+     "to": "Settings screen",
+     "data": "Options at the next sign-in",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/pages/settings.py:382",
+     "has": "select(Settings)"
+    },
+    {
+     "from": "Settings screen",
+     "to": "Retrieval and answer orchestration",
+     "data": "Settings of the session",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1276",
+     "has": "get_pipeline(settings"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save of the Settings tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Retrieval and answer orchestration",
+     "what": "The next answer uses the new options"
+    }
+   ]
+  },
+  {
+   "name": "Manage the users",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Resources screen",
+    "User"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Resources screen",
+     "data": "Data of the user",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/resources/user.py:182",
+     "has": "self.btn_new.click"
+    },
+    {
+     "from": "Resources screen",
+     "to": "User",
+     "data": "New user",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/resources/user.py:309",
+     "has": "session.add(user)"
+    },
+    {
+     "from": "Resources screen",
+     "to": "User",
+     "data": "Name, password hash and administrator flag",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/resources/user.py:438",
+     "has": "session.commit()"
+    },
+    {
+     "from": "Resources screen",
+     "to": "User",
+     "data": "User removed",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/pages/resources/user.py:451",
+     "has": "session.delete(user)"
+    },
+    {
+     "from": "User",
+     "to": "Resources screen",
+     "data": "List of the users",
+     "kind": "legge",
+     "cite": "libs/ktem/ktem/pages/resources/user.py:329",
+     "has": "select(User)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "controllo dell'interfaccia",
+     "what": "Users tab of the resources"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "User created, changed or removed"
+    }
+   ]
+  },
+  {
+   "name": "Choose and test the models at the first start",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Chat user",
+    "First setup screen",
+    "Model registry",
+    "Model record",
+    "Ollama"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "First setup screen",
+     "data": "Provider and key",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/setup.py:142",
+     "has": "self.btn_finish.click"
+    },
+    {
+     "from": "First setup screen",
+     "to": "Model registry",
+     "data": "New specification of the LLM, embedding and reranker",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/setup.py:206",
+     "has": "llms.update"
+    },
+    {
+     "from": "Model registry",
+     "to": "Model record",
+     "data": "Models with the new key",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/llms/manager.py:220",
+     "has": "item.spec = spec"
+    },
+    {
+     "from": "First setup screen",
+     "to": "Ollama",
+     "data": "POST /pull of the two local models",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/setup.py:29",
+     "has": "requests.post"
+    },
+    {
+     "from": "First setup screen",
+     "to": "Model registry",
+     "data": "Test message to the LLM",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/setup.py:345",
+     "has": "llm(\"Hi\")"
+    },
+    {
+     "from": "First setup screen",
+     "to": "Model registry",
+     "data": "Test text to the embedding",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/setup.py:370",
+     "has": "emb(\"Hi\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "First setup page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Model record",
+     "what": "Chosen provider stored as default"
+    }
+   ]
+  },
+  {
+   "name": "Add, test, change and remove a model",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Resources screen",
+    "Model registry",
+    "Model record"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Resources screen",
+     "data": "Name, vendor and specification",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/llms/ui.py:157",
+     "has": "self.btn_new.click"
+    },
+    {
+     "from": "Resources screen",
+     "to": "Model registry",
+     "data": "New LLM",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/llms/ui.py:259",
+     "has": "llms.add"
+    },
+    {
+     "from": "Resources screen",
+     "to": "Model registry",
+     "data": "New embedding",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/embeddings/ui.py:260",
+     "has": "embedding_models_manager.add"
+    },
+    {
+     "from": "Resources screen",
+     "to": "Model registry",
+     "data": "New reranker",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/rerankings/ui.py:259",
+     "has": "reranking_models_manager.add"
+    },
+    {
+     "from": "Model registry",
+     "to": "Model record",
+     "data": "Row of the model",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/llms/manager.py:175",
+     "has": "session.add(item)"
+    },
+    {
+     "from": "Resources screen",
+     "to": "Model registry",
+     "data": "Test message",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/llms/ui.py:365",
+     "has": "llm(\"Hi\")"
+    },
+    {
+     "from": "Resources screen",
+     "to": "Model registry",
+     "data": "Model to remove",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/llms/ui.py:403",
+     "has": "llms.delete"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "controllo dell'interfaccia",
+     "what": "LLMs, Embeddings and Rerankings tabs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Model record",
+     "what": "Model available to the pipelines"
+    }
+   ]
+  },
+  {
+   "name": "Create, change and delete an index collection",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Administrator",
+    "Resources screen",
+    "Index manager",
+    "Index collection",
+    "SQLite app metadata",
+    "Chroma vector store",
+    "LanceDB document store",
+    "Uploaded files folder"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Resources screen",
+     "data": "Name, type and YAML configuration",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/ui.py:132",
+     "has": "self.btn_new.click"
+    },
+    {
+     "from": "Resources screen",
+     "to": "Index manager",
+     "data": "Collection to build",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/ui.py:252",
+     "has": "self.manager.build_index"
+    },
+    {
+     "from": "Index manager",
+     "to": "Index collection",
+     "data": "Row of the collection",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/manager.py:52",
+     "has": "sess.add(entry)"
+    },
+    {
+     "from": "Index manager",
+     "to": "SQLite app metadata",
+     "data": "Source, index and group tables",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/index.py:329",
+     "has": "create_all(engine)"
+    },
+    {
+     "from": "Resources screen",
+     "to": "Index manager",
+     "data": "New name or configuration of a collection",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/ui.py:330",
+     "has": "self.manager.update_index"
+    },
+    {
+     "from": "Index manager",
+     "to": "Index collection",
+     "data": "Changed name and configuration",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/manager.py:87",
+     "has": "sess.commit()"
+    },
+    {
+     "from": "Resources screen",
+     "to": "Index manager",
+     "data": "Collection to delete",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/ui.py:339",
+     "has": "self.manager.delete_index"
+    },
+    {
+     "from": "Index manager",
+     "to": "Chroma vector store",
+     "data": "Drops the vectors",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/index.py:342",
+     "has": "self._vs.drop()"
+    },
+    {
+     "from": "Index manager",
+     "to": "LanceDB document store",
+     "data": "Drops the chunks",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/index.py:343",
+     "has": "self._docstore.drop()"
+    },
+    {
+     "from": "Index manager",
+     "to": "Uploaded files folder",
+     "data": "Removes the folder of the collection",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/file/index.py:344",
+     "has": "shutil.rmtree"
+    },
+    {
+     "from": "Index manager",
+     "to": "Index collection",
+     "data": "Removes the row",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/index/manager.py:135",
+     "has": "sess.delete(item)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "controllo dell'interfaccia",
+     "what": "Index Collections tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Index collection",
+     "what": "Collection created or changed, or removed with its data"
+    }
+   ]
+  },
+  {
+   "name": "Register an MCP server and list its tools",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Administrator",
+    "Resources screen",
+    "MCP server registry",
+    "MCP server record",
+    "Agent tools",
+    "MCP servers"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Resources screen",
+     "data": "JSON configuration",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/mcp/ui.py:103",
+     "has": "self.btn_new.click"
+    },
+    {
+     "from": "Resources screen",
+     "to": "MCP server registry",
+     "data": "Name and configuration",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/mcp/ui.py:241",
+     "has": "mcp_manager.add"
+    },
+    {
+     "from": "MCP server registry",
+     "to": "MCP server record",
+     "data": "Row of the server",
+     "kind": "scrive",
+     "cite": "libs/ktem/ktem/mcp/manager.py:54",
+     "has": "session.add(item)"
+    },
+    {
+     "from": "Resources screen",
+     "to": "Agent tools",
+     "data": "Discovery of the tools",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/mcp/ui.py:200",
+     "has": "discover_tools_info(config)"
+    },
+    {
+     "from": "Agent tools",
+     "to": "MCP servers",
+     "data": "List of the tools over stdio or SSE",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/agents/tools/mcp.py:139",
+     "has": "session.list_tools()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "controllo dell'interfaccia",
+     "what": "MCP Servers tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Resources screen",
+     "what": "Tools of the server shown"
+    },
+    {
+     "node": "MCP server record",
+     "what": "Server available to the agents"
+    }
+   ]
+  },
+  {
+   "name": "Browse daily papers and related papers in the demo",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Paper recommendations",
+    "Hugging Face",
+    "Semantic Scholar"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Choice of a paper",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:864",
+     "has": "paper_list.examples.select"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Paper recommendations",
+     "data": "Papers of the day",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/chat/paper_list.py:30",
+     "has": "fetch_papers"
+    },
+    {
+     "from": "Paper recommendations",
+     "to": "Hugging Face",
+     "data": "GET daily papers",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/utils/hf_papers.py:85",
+     "has": "requests.get"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Paper recommendations",
+     "data": "Name of the first file",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1003",
+     "has": "get_recommended_papers"
+    },
+    {
+     "from": "Paper recommendations",
+     "to": "Semantic Scholar",
+     "data": "Paper by title",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/utils/hf_papers.py:57",
+     "has": "requests.get"
+    },
+    {
+     "from": "Paper recommendations",
+     "to": "Semantic Scholar",
+     "data": "Related papers",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/utils/hf_papers.py:23",
+     "has": "requests.post"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Paper list of the demo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat and file screens",
+     "what": "Papers of the day and recommendations"
+    }
+   ]
+  },
+  {
+   "name": "Index an arXiv paper in the demo within the limit",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Demo rate limiter",
+    "arXiv",
+    "Document indexing"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "data": "Address of the paper, in the box for a new paper URL",
+     "kind": "attiva",
+     "cite": "libs/ktem/ktem/index/file/ui.py:769",
+     "has": "quick_urls.submit"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Demo rate limiter",
+     "data": "Signed-in user",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1330",
+     "has": "check_rate_limit"
+    },
+    {
+     "from": "Demo rate limiter",
+     "to": "Chat and file screens",
+     "data": "Error over the limit",
+     "kind": "invia",
+     "cite": "libs/ktem/ktem/utils/rate_limit.py:42",
+     "has": "Rate limit exceeded"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "arXiv",
+     "data": "Title and PDF of the paper",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1343",
+     "has": "download_arxiv_pdf"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Document indexing",
+     "data": "Downloaded PDF",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1248",
+     "has": "indexing_pipeline.stream"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "arXiv address in the paper URL box beside the chat"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document indexing",
+     "what": "Paper indexed, or refused over the limit"
+    }
+   ]
+  },
+  {
+   "name": "Show the help and the changelog",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Kotaemon web app",
+    "Help screen",
+    "GitHub",
+    "Chat user"
+   ],
+   "arrows": [
+    {
+     "from": "Kotaemon web app",
+     "to": "Help screen",
+     "data": "Page built at start",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/main.py:121",
+     "has": "HelpPage(self)"
+    },
+    {
+     "from": "Help screen",
+     "to": "GitHub",
+     "data": "Release notes of the installed version",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/help.py:25",
+     "has": "requests.get"
+    },
+    {
+     "from": "Help screen",
+     "to": "GitHub",
+     "data": "Documents missing on disk",
+     "kind": "chiama",
+     "cite": "libs/ktem/ktem/pages/help.py:15",
+     "has": "requests.get"
+    },
+    {
+     "from": "Help screen",
+     "to": "Chat user",
+     "data": "Changelog of the version",
+     "kind": "trasferisce",
+     "cite": "libs/ktem/ktem/pages/help.py:118",
+     "has": "Changelogs"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Help tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Help screen",
+     "what": "About page, guide and changelog"
+    }
+   ]
+  },
+  {
+   "name": "Export a pipeline and try it in PromptUI",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Kotaemon command line",
+    "PromptUI page",
+    "PromptUI run files"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Kotaemon command line",
+     "data": "Path of the pipeline class",
+     "kind": "attiva",
+     "cite": "libs/kotaemon/kotaemon/cli.py:35",
+     "has": "def export"
+    },
+    {
+     "from": "Kotaemon command line",
+     "to": "Kotaemon command line",
+     "data": "YAML configuration of the pipeline",
+     "kind": "trasforma",
+     "cite": "libs/kotaemon/kotaemon/cli.py:45",
+     "has": "export_pipeline_to_config"
+    },
+    {
+     "from": "Kotaemon command line",
+     "to": "PromptUI page",
+     "data": "Page built from the YAML file",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/cli.py:109",
+     "has": "build_from_dict"
+    },
+    {
+     "from": "PromptUI page",
+     "to": "PromptUI run files",
+     "data": "Parameters of the run",
+     "kind": "scrive",
+     "cite": "libs/kotaemon/kotaemon/contribs/promptui/ui/pipeline.py:182",
+     "has": "pickle.dump"
+    },
+    {
+     "from": "PromptUI run files",
+     "to": "PromptUI page",
+     "data": "Earlier runs",
+     "kind": "legge",
+     "cite": "libs/kotaemon/kotaemon/contribs/promptui/ui/pipeline.py:136",
+     "has": "pickle.load"
+    },
+    {
+     "from": "PromptUI page",
+     "to": "Developer",
+     "data": "Excel file",
+     "kind": "trasferisce",
+     "cite": "libs/kotaemon/kotaemon/contribs/promptui/ui/pipeline.py:238",
+     "has": "export("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "kotaemon promptui export and run"
+    }
+   ],
+   "effects": [
+    {
+     "node": "PromptUI run files",
+     "what": "Runs kept for the comparison"
+    },
+    {
+     "node": "Developer",
+     "what": "Excel file with the logs"
+    }
+   ]
+  },
+  {
+   "name": "Start a project from the template",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Developer",
+    "Kotaemon command line",
+    "GitHub",
+    "Project template"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Kotaemon command line",
+     "data": "Name of the template",
+     "kind": "attiva",
+     "cite": "libs/kotaemon/kotaemon/cli.py:173",
+     "has": "def start_project"
+    },
+    {
+     "from": "Kotaemon command line",
+     "to": "GitHub",
+     "data": "Repository cloned by cookiecutter",
+     "kind": "chiama",
+     "cite": "libs/kotaemon/kotaemon/cli.py:184",
+     "has": "cookiecutter git@github.com"
+    },
+    {
+     "from": "Project template",
+     "to": "Kotaemon command line",
+     "data": "Folder of the template",
+     "kind": "legge",
+     "cite": "libs/kotaemon/kotaemon/cli.py:185",
+     "has": "templates/"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "kotaemon start-project"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer",
+     "what": "New project folder"
+    }
+   ]
+  },
+  {
+   "name": "Release a new version on GitHub",
    "area": "esercizio",
    "types": [
     "devops"
@@ -374,37 +4462,487 @@
    "nodes": [
     "Github Actions",
     "Build and test automation",
-    "Document indexing"
+    "GitHub"
    ],
    "arrows": [
     {
      "from": "Github Actions",
      "to": "Build and test automation",
+     "data": "Push on main",
      "kind": "attiva",
-     "data": "Synchronize the workspace from its lock",
-     "cite": ".github/workflows/unit-test.yaml:93",
-     "has": "uv sync --frozen --no-cache"
+     "cite": ".github/workflows/auto-bump-and-release.yaml:6",
+     "has": "main"
     },
     {
      "from": "Build and test automation",
-     "to": "Document indexing",
-     "kind": "chiama",
-     "data": "Run the core library test suite",
-     "cite": ".github/workflows/unit-test.yaml:114",
-     "has": "pytest"
+     "to": "GitHub",
+     "data": "Next version tag",
+     "kind": "invia",
+     "cite": ".github/workflows/auto-bump-and-release.yaml:18",
+     "has": "github-tag-action"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Build and test automation",
+     "data": "Zip of app, settings and scripts",
+     "kind": "trasforma",
+     "cite": ".github/workflows/auto-bump-and-release.yaml:43",
+     "has": "zip -r"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GitHub",
+     "data": "Release with the zip",
+     "kind": "invia",
+     "cite": ".github/workflows/auto-bump-and-release.yaml:46",
+     "has": "action-gh-release"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GitHub",
+     "data": "Branch latest moved to the tag",
+     "kind": "invia",
+     "cite": ".github/workflows/auto-bump-and-release.yaml:62",
+     "has": "git push"
     }
    ],
    "entries": [
     {
      "node": "Github Actions",
      "kind": "evento del repository",
-     "what": "Run CI on a repository event"
+     "what": "Push on main"
     }
    ],
    "effects": [
     {
-     "node": "Build and test automation",
-     "what": "Core test result produced"
+     "node": "GitHub",
+     "what": "Tag, release with kotaemon-app.zip and branch latest"
+    }
+   ]
+  },
+  {
+   "name": "Publish the Docker images",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test automation",
+    "Docker image",
+    "PyPI",
+    "Ollama",
+    "GitHub Container Registry",
+    "GitHub",
+    "PyTorch package index",
+    "PaddlePaddle package index"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "data": "Release created",
+     "kind": "attiva",
+     "cite": ".github/workflows/build-push-docker.yaml:6",
+     "has": "created"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Docker image",
+     "data": "Target of the matrix",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-push-docker.yaml:104",
+     "has": "matrix.target"
+    },
+    {
+     "from": "Docker image",
+     "to": "GitHub",
+     "data": "PDF.js archive of its releases",
+     "kind": "chiama",
+     "cite": "scripts/download_pdfjs.sh:33",
+     "has": "curl -L"
+    },
+    {
+     "from": "Docker image",
+     "to": "PyPI",
+     "data": "Locked packages",
+     "kind": "chiama",
+     "cite": "Dockerfile:49",
+     "has": "uv sync"
+    },
+    {
+     "from": "Docker image",
+     "to": "GitHub",
+     "data": "Fork of the Adobe PDF Services SDK",
+     "kind": "chiama",
+     "cite": "Dockerfile:50",
+     "has": "github.com/niallcm"
+    },
+    {
+     "from": "Docker image",
+     "to": "PyTorch package index",
+     "data": "PyTorch for the CPU, from the full target on",
+     "kind": "chiama",
+     "cite": "Dockerfile:77",
+     "has": "download.pytorch.org"
+    },
+    {
+     "from": "Docker image",
+     "to": "PaddlePaddle package index",
+     "data": "PaddlePaddle for the GPU, only in the paddle target, which the workflow does not publish",
+     "kind": "chiama",
+     "cite": "Dockerfile:110",
+     "has": "paddlepaddle.org.cn"
+    },
+    {
+     "from": "Docker image",
+     "to": "Ollama",
+     "data": "Installer, for the ollama target",
+     "kind": "chiama",
+     "cite": "Dockerfile:119",
+     "has": "ollama.com/install.sh"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GitHub Container Registry",
+     "data": "Image of each target",
+     "kind": "invia",
+     "cite": ".github/workflows/build-push-docker.yaml:99",
+     "has": "push: true"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Release created or version tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub Container Registry",
+     "what": "Images lite, full and ollama for amd64 and arm64"
+    }
+   ]
+  },
+  {
+   "name": "Start the container in the right mode",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Docker image",
+    "Demo sign-in wrapper",
+    "Single sign-on wrapper",
+    "Ollama",
+    "Kotaemon web app"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Docker image",
+     "data": "Environment variables",
+     "kind": "attiva",
+     "cite": "Dockerfile:56",
+     "has": "ENTRYPOINT"
+    },
+    {
+     "from": "Docker image",
+     "to": "Demo sign-in wrapper",
+     "data": "KH_DEMO_MODE is true",
+     "kind": "attiva",
+     "cite": "launch.sh:14",
+     "has": "sso_app_demo"
+    },
+    {
+     "from": "Docker image",
+     "to": "Single sign-on wrapper",
+     "data": "KH_SSO_ENABLED is true",
+     "kind": "attiva",
+     "cite": "launch.sh:18",
+     "has": "sso_app"
+    },
+    {
+     "from": "Docker image",
+     "to": "Ollama",
+     "data": "Local model server beside the app",
+     "kind": "attiva",
+     "cite": "launch.sh:20",
+     "has": "ollama serve"
+    },
+    {
+     "from": "Docker image",
+     "to": "Kotaemon web app",
+     "data": "Ordinary start",
+     "kind": "attiva",
+     "cite": "launch.sh:21",
+     "has": "app.py"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "docker run of the image"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Kotaemon web app",
+     "what": "App on port 7860"
+    }
+   ]
+  },
+  {
+   "name": "Run the app on Fly.io",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Flyio",
+    "Docker image"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Flyio",
+     "data": "Application kotaemon",
+     "kind": "invia",
+     "cite": "fly.toml:6",
+     "has": "app"
+    },
+    {
+     "from": "Flyio",
+     "to": "Docker image",
+     "data": "Built from the Dockerfile, port 7860",
+     "kind": "attiva",
+     "cite": "fly.toml:16",
+     "has": "7860"
+    },
+    {
+     "from": "Flyio",
+     "to": "Docker image",
+     "data": "Volume with the data of the app",
+     "kind": "trasferisce",
+     "cite": "fly.toml:12",
+     "has": "ktem_app_data"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Deployment with fly.toml"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Flyio",
+     "what": "App reached over HTTPS, data on a volume"
+    }
+   ]
+  },
+  {
+   "name": "Install and start the app on a computer",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Chat user",
+    "Desktop installers",
+    "Anaconda repository",
+    "GitHub",
+    "Local model server",
+    "Kotaemon web app",
+    "7-Zip site"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Desktop installers",
+     "data": "Script of the system",
+     "kind": "attiva",
+     "cite": "scripts/run_linux.sh:205",
+     "has": "install_miniconda"
+    },
+    {
+     "from": "Desktop installers",
+     "to": "7-Zip site",
+     "data": "Installer of 7-Zip, only on Windows",
+     "kind": "chiama",
+     "cite": "scripts/run_windows.bat:72",
+     "has": "curl -Lk"
+    },
+    {
+     "from": "Desktop installers",
+     "to": "GitHub",
+     "data": "Portable Git, only on Windows",
+     "kind": "chiama",
+     "cite": "scripts/run_windows.bat:103",
+     "has": "curl -Lk"
+    },
+    {
+     "from": "Desktop installers",
+     "to": "Anaconda repository",
+     "data": "Miniconda installer",
+     "kind": "chiama",
+     "cite": "scripts/run_linux.sh:31",
+     "has": "curl"
+    },
+    {
+     "from": "Desktop installers",
+     "to": "GitHub",
+     "data": "Packages of the released version",
+     "kind": "chiama",
+     "cite": "scripts/run_linux.sh:115",
+     "has": "git+https://github.com"
+    },
+    {
+     "from": "Desktop installers",
+     "to": "GitHub",
+     "data": "PDF.js archive of mozilla/pdf.js",
+     "kind": "chiama",
+     "cite": "scripts/run_linux.sh:161",
+     "has": "curl -L"
+    },
+    {
+     "from": "Desktop installers",
+     "to": "Local model server",
+     "data": "Model of LOCAL_MODEL, if any",
+     "kind": "attiva",
+     "cite": "scripts/run_linux.sh:143",
+     "has": "serve_local.py"
+    },
+    {
+     "from": "Desktop installers",
+     "to": "Kotaemon web app",
+     "data": "Start of app.py",
+     "kind": "attiva",
+     "cite": "scripts/run_linux.sh:174",
+     "has": "app.py"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "comando",
+     "what": "run_linux.sh, run_macos.sh or run_windows.bat"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Kotaemon web app",
+     "what": "App open in the browser"
+    }
+   ]
+  },
+  {
+   "name": "Add the file id to the vectors of an older installation",
+   "area": "esercizio",
+   "types": [
+    "dati",
+    "operativo"
+   ],
+   "nodes": [
+    "Developer",
+    "Chroma metadata migration",
+    "Indexed file record",
+    "Chroma vector store"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Chroma metadata migration",
+     "data": "Folder of Chroma and address of SQLite",
+     "kind": "attiva",
+     "cite": "scripts/migrate/migrate_chroma_db.py:192",
+     "has": "main(chrome_db_dir"
+    },
+    {
+     "from": "Indexed file record",
+     "to": "Chroma metadata migration",
+     "data": "Files and their vector ids",
+     "kind": "legge",
+     "cite": "scripts/migrate/migrate_chroma_db.py:142",
+     "has": "resource[\"Index\"]"
+    },
+    {
+     "from": "Chroma vector store",
+     "to": "Chroma metadata migration",
+     "data": "Metadata of the vectors",
+     "kind": "legge",
+     "cite": "scripts/migrate/migrate_chroma_db.py:153",
+     "has": "chroma_db_collection.get"
+    },
+    {
+     "from": "Chroma metadata migration",
+     "to": "Chroma vector store",
+     "data": "Metadata with file_id",
+     "kind": "scrive",
+     "cite": "scripts/migrate/migrate_chroma_db.py:154",
+     "has": "batch.update"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "migrate_chroma_db.py"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chroma vector store",
+     "what": "Vectors with file_id in their metadata"
+    }
+   ]
+  },
+  {
+   "name": "Generate the documentation",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Documentation site",
+    "Retrieval and answer orchestration"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Documentation site",
+     "data": "Configuration of the site",
+     "kind": "attiva",
+     "cite": "mkdocs.yml:3",
+     "has": "site_name"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Documentation site",
+     "data": "Docstrings of libs/kotaemon",
+     "kind": "legge",
+     "cite": "mkdocs.yml:76",
+     "has": "libs/kotaemon/kotaemon"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "mkdocs build"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Documentation site",
+     "what": "Guides and API reference"
     }
    ]
   }
@@ -412,7 +4950,7 @@
  "areas": [
   {
    "name": "accesso e identità",
-   "present": false
+   "present": true
   },
   {
    "name": "funzioni principali",
@@ -428,7 +4966,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
@@ -436,7 +4974,7 @@
   },
   {
    "name": "amministrazione",
-   "present": false
+   "present": true
   },
   {
    "name": "esercizio",
@@ -458,16 +4996,42 @@
    "path": "libs/ktem",
    "manifest": "libs/ktem/pyproject.toml",
    "kind": "python-project"
+  },
+  {
+   "path": "docs",
+   "manifest": "doc_env_reqs.txt",
+   "kind": "source-tree"
+  },
+  {
+   "path": "templates/project-default/{{cookiecutter.project_name}}",
+   "manifest": "templates/project-default/{{cookiecutter.project_name}}/setup.py",
+   "kind": "python-project"
   }
  ],
  "gaps": [
   {
-   "what": "Production account and provider configuration",
-   "why": "This case covers conventional local setup and configurable retrieval/model interfaces. Optional SSO and hosted vendor setup are outside these flows."
+   "what": "Which model provider an installation really contacts",
+   "why": "flowsettings.py:105-317 only seeds the pools from the environment; the models, their addresses and the default then live in the SQLite tables and an administrator changes them in the Resources tab. The map draws every provider the seeds and the vendor lists name."
   },
   {
-   "what": "Optional indexing and deployment variants",
-   "why": "Graph retrieval, remote search, optional OCR and SSO are enabled or configured separately. The map shows the default local store topology."
+   "what": "Where the Fly.io file and the public demo are deployed from",
+   "why": "fly.toml:6 names the application, but no workflow and no script runs flyctl, and mkdocs.yml:32 only links a Hugging Face space: a search of .github, scripts and docs finds no command for either."
+  },
+  {
+   "what": "The publication of the documentation site",
+   "why": "pyproject.toml gives cinnamon.github.io/kotaemon as its address, but none of the five workflows builds or publishes it."
+  },
+  {
+   "what": "The readers and stores with no flow of their own: Docling, PaddleOCR, Unstructured, Mathpix, OCR server, Elasticsearch, Qdrant and Milvus",
+   "why": "Docling, PaddleOCR and Unstructured run inside the process and follow the flow Index uploaded documents; the others are classes of the library that no option of the app selects."
+  },
+  {
+   "what": "The port on which a person reaches the llama.cpp server of scripts/serve_local.py",
+   "why": "docs/local_model.md:72 tells to write port 8000 in the model, while scripts/serve_local.py:31 starts the server on 31415 and flowsettings.py seeds no model for it: the two sources disagree and only a run shows which address answers."
+  },
+  {
+   "what": "Whether a release made by the release workflow starts the image workflow",
+   "why": "build-push-docker.yaml:4-11 waits for a created release or a version tag, and auto-bump-and-release.yaml:20 and :50 make both with GITHUB_TOKEN, whose events GitHub does not normally turn into new runs. The repository holds no other token and no dispatch call, so the runs on GitHub have to be read."
   }
  ]
 }
