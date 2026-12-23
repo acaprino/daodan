@@ -1161,7 +1161,8 @@
         ".github/workflows/cicd.yaml:101"
       ],
       "reads": [
-        "normcap/system/info.py:203"
+        "normcap/system/info.py:203",
+        "normcap/system/info.py:364"
       ],
       "note": "Parent folder of tessdata, used only outside packaged builds and only when it holds *.traineddata files."
     },
@@ -1373,6 +1374,366 @@
         ".github/workflows/cicd.yaml:333"
       ],
       "note": "Repository secrets for the upload of the Windows packages."
+    },
+    {
+      "key": "WEBGO_FTP_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:333"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:333"
+      ]
+    },
+    {
+      "key": "WEBGO_FTP_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:334"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:334"
+      ]
+    },
+    {
+      "key": "WEBGO_FTP_PASS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:335"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:335"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:119",
+        ".github/workflows/cicd.yaml:184",
+        ".github/workflows/cicd.yaml:225",
+        ".github/workflows/cicd.yaml:262",
+        ".github/workflows/cicd.yaml:323",
+        ".github/workflows/cicd.yaml:395"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:119",
+        ".github/workflows/cicd.yaml:184",
+        ".github/workflows/cicd.yaml:225",
+        ".github/workflows/cicd.yaml:262",
+        ".github/workflows/cicd.yaml:323",
+        ".github/workflows/cicd.yaml:395"
+      ]
+    },
+    {
+      "key": "XDG_SESSION_TYPE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:76"
+      ],
+      "reads": [
+        "normcap/system/info.py:110",
+        "normcap/system/info.py:286",
+        "normcap/logger_config.py:29",
+        "bundle/deps.py:44"
+      ]
+    },
+    {
+      "key": "WAYLAND_DISPLAY",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:111"
+      ],
+      "reads": [
+        "normcap/system/info.py:111",
+        "normcap/system/info.py:287",
+        "normcap/logger_config.py:30",
+        "bundle/deps.py:45"
+      ]
+    },
+    {
+      "key": "XDG_CURRENT_DESKTOP",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:119"
+      ],
+      "reads": [
+        "normcap/system/info.py:119",
+        "normcap/system/info.py:219",
+        "normcap/system/info.py:251",
+        "normcap/system/info.py:265",
+        "normcap/system/info.py:316"
+      ]
+    },
+    {
+      "key": "DESKTOP_SESSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:120"
+      ],
+      "reads": [
+        "normcap/system/info.py:120",
+        "normcap/system/info.py:233",
+        "normcap/system/info.py:266"
+      ]
+    },
+    {
+      "key": "KDE_FULL_SESSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:118"
+      ],
+      "reads": [
+        "normcap/system/info.py:118",
+        "normcap/system/info.py:234",
+        "normcap/system/info.py:264"
+      ]
+    },
+    {
+      "key": "GNOME_DESKTOP_SESSION_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:121"
+      ],
+      "reads": [
+        "normcap/system/info.py:121",
+        "normcap/system/info.py:220",
+        "normcap/system/info.py:267",
+        "normcap/system/info.py:315"
+      ]
+    },
+    {
+      "key": "HYPRLAND_INSTANCE_SIGNATURE",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:122"
+      ],
+      "reads": [
+        "normcap/system/info.py:122"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:40"
+      ],
+      "reads": [
+        "normcap/system/info.py:40"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:33"
+      ],
+      "reads": [
+        "normcap/system/info.py:33"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:35"
+      ],
+      "reads": [
+        "normcap/system/info.py:35"
+      ]
+    },
+    {
+      "key": "APPIMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:100"
+      ],
+      "reads": [
+        "normcap/system/info.py:100"
+      ]
+    },
+    {
+      "key": "FLATPAK_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:243"
+      ],
+      "reads": [
+        "normcap/system/info.py:243"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:135"
+      ],
+      "reads": [
+        "normcap/environment.py:29"
+      ]
+    },
+    {
+      "key": "LD_PRELOAD",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/environment.py:44"
+      ],
+      "reads": [
+        "normcap/environment.py:44"
+      ]
+    },
+    {
+      "key": "XCURSOR_SIZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/environment.py:14"
+      ],
+      "reads": [
+        "normcap/environment.py:14"
+      ]
+    },
+    {
+      "key": "QT_QPA_PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:78",
+        ".env.test:5"
+      ],
+      "reads": [
+        "normcap/environment.py:19"
+      ]
+    },
+    {
+      "key": "LD_LIBRARY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "pyproject.toml:356"
+      ],
+      "reads": [
+        "normcap/system/info.py:365"
+      ]
+    },
+    {
+      "key": "APP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:366"
+      ],
+      "reads": [
+        "normcap/system/info.py:366"
+      ]
+    },
+    {
+      "key": "DESKTOP_STARTUP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:367"
+      ],
+      "reads": [
+        "normcap/system/info.py:367"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/tests_gui/test_downloader.py:11"
+      ],
+      "reads": [
+        "tests/tests_gui/test_downloader.py:11",
+        "tests/tests_gui/test_update_check.py:13",
+        "tests/tests_gui/test_update_check.py:39",
+        "tests/tests_gui/test_update_check.py:72",
+        "tests/tests_screenshot/test_handlers/test_dbus_portal.py:13",
+        "tests/tests_screenshot/test_handlers/test_dbus_portal.py:40"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:76"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:76",
+        ".github/workflows/cicd.yaml:77",
+        ".github/workflows/cicd.yaml:78"
+      ]
+    },
+    {
+      "key": "SOURCE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:169"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:175"
+      ]
+    },
+    {
+      "key": "TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/draft-release/action.yaml:36"
+      ],
+      "reads": [
+        ".github/actions/draft-release/action.yaml:47",
+        ".github/actions/draft-release/action.yaml:48",
+        ".github/actions/draft-release/action.yaml:54",
+        ".github/actions/draft-release/action.yaml:66"
+      ]
+    },
+    {
+      "key": "TITLE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/draft-release/action.yaml:37"
+      ],
+      "reads": [
+        ".github/actions/draft-release/action.yaml:55"
+      ]
+    },
+    {
+      "key": "BODY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/draft-release/action.yaml:38"
+      ],
+      "reads": [
+        ".github/actions/draft-release/action.yaml:43"
+      ]
+    },
+    {
+      "key": "PRERELEASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/draft-release/action.yaml:39"
+      ],
+      "reads": [
+        ".github/actions/draft-release/action.yaml:51"
+      ]
+    },
+    {
+      "key": "ARTIFACTS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/draft-release/action.yaml:40"
+      ],
+      "reads": [
+        ".github/actions/draft-release/action.yaml:64"
+      ]
+    },
+    {
+      "key": "WORKFLOW_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/action-updater.yaml:21",
+        ".github/workflows/action-updater.yaml:26"
+      ],
+      "reads": [
+        ".github/workflows/action-updater.yaml:21",
+        ".github/workflows/action-updater.yaml:26"
+      ]
     }
   ],
   "gaps": [
