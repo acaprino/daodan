@@ -10369,7 +10369,7 @@
    "effects": [
     {
      "node": "Audit record",
-     "what": "the change is recorded"
+     "what": "The change can be recorded when auditing is enabled. The package implements the write."
     }
    ],
    "arrows": [
@@ -10384,10 +10384,10 @@
     {
      "from": "Album record",
      "to": "Audit record",
-     "data": "old and new values",
+     "data": "The album opts into the Auditable trait. With auditing enabled, the configured database driver handles the audit event.",
      "kind": "scrive",
      "cite": "app/Models/Album.php:63",
-     "has": "use Auditable"
+     "has": "use Auditable;"
     }
    ]
   },
@@ -11359,6 +11359,10 @@
   {
    "what": "the Docker image and the AWS Lambda function",
    "why": "they live in other repositories"
+  },
+  {
+   "what": "Audit write performed by the external trait",
+   "why": "The album opts in at app/Models/Album.php:63. The audit switch and database driver are in config/audit.php:10 and :159. The vendor implementation is not part of this checkout."
   }
  ]
 }
