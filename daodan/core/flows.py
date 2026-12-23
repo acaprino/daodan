@@ -1588,7 +1588,9 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         all_modules_of = _file_modules_from(manifest, module_graph)
         modules_of = all_modules_of if declared_profiles else {}
         form_routes, proto_accesses, store_declarations, proto_gaps = protocol_stores.collect(
-            facts, store, view, asking, ruled_callees, all_modules_of
+            facts, store, view, asking, ruled_callees, all_modules_of,
+            manifest=manifest, apps=apps, entries_list=entries,
+            observed_offered=observed_offered, source_gaps=source_gaps,
         )
         route_calls.extend(form_routes)
         accesses.extend(proto_accesses)
@@ -1608,11 +1610,39 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
 
     edges = [{"type": "chiama", "origin": "diretto", **call}
              for call in calls]
+    static_store_edges: dict[tuple[str, str, str, str], list[dict]] = defaultdict(list)
+    observed_store_seen: set[tuple[str, str, str, str, str]] = set()
     for access in accesses:
+        if access.get("origin") == "osservato":
+            continue
         store_node = f"store:{access['store']}/{access['key']}"
         ends = (access["symbol"], store_node) if access["link"] == "scrive" else (store_node, access["symbol"])
-        edges.append({"from": ends[0], "to": ends[1], "type": access["link"], "origin": "dedotto",
-                      **{k: access[k] for k in ("site", "confidence", "resolver", "conflict", "rule") if k in access}})
+        edge = {"from": ends[0], "to": ends[1], "type": access["link"], "origin": "dedotto",
+                **{k: access[k] for k in ("site", "confidence", "resolver", "conflict", "rule") if k in access}}
+        edges.append(edge)
+        if not edge_view.uncertainty(edge):
+            static_store_edges[(access["symbol"], access["link"], access["store"], access["key"])].append(edge)
+    for access in accesses:
+        if access.get("origin") != "osservato":
+            continue
+        match_key = (access["symbol"], access["link"], access["store"], access["key"])
+        existing = static_store_edges.get(match_key)
+        if existing:
+            for edge in existing:
+                edge["confidence"] = edge_view.OBSERVED
+                edge["grades"] = ["confirmed", edge_view.OBSERVED]
+            continue
+        obs_key = (*match_key, access.get("site") or "")
+        if obs_key in observed_store_seen:
+            continue
+        observed_store_seen.add(obs_key)
+        store_node = f"store:{access['store']}/{access['key']}"
+        ends = (access["symbol"], store_node) if access["link"] == "scrive" else (store_node, access["symbol"])
+        edges.append({
+            "from": ends[0], "to": ends[1], "type": access["link"], "origin": "osservato",
+            "confidence": edge_view.OBSERVED, "grades": [edge_view.OBSERVED],
+            **{k: access[k] for k in ("site", "resolver") if k in access},
+        })
     route_edges: list[dict] = []
     # Count answered requests before expanding profiles and collapsing equivalent presentation edges.
     linked_calls = 0
@@ -1687,6 +1717,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         if edge.get("rule"):  # the same link given twice keeps the rule one of the two came from
             kept["rule"] = True
     store_types = {"sql": "database"} if any(name.startswith("sql/") for name in stores) else {}
+    if any(name.startswith("files/") for name in stores):
+        store_types["files"] = "filesystem"
     store_types.update({rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")})
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
             **({"passive": reports} if reports else {}),
@@ -1774,10 +1806,12 @@ def _links_stamp(manifest: Path, *, premap=True) -> list:
     if premap:  # the pre-map's record, the entry points', and the stack step's: its services are the links' external nodes
         from daodan.core import entry_points
         from daodan.core import observed_entries
+        from daodan.core import protocol_stores
         from daodan.core import technologies
         from daodan.core.premap import path
         files += (path(manifest), entry_points.path(manifest), technologies.path(manifest),
-                  manifest.with_name(observed_entries.FILE))
+                  manifest.with_name(observed_entries.FILE),
+                  manifest.with_name(protocol_stores.OBSERVED_STORES_FILE))
     stamp = []
     for path in files:
         try:

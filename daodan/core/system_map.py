@@ -330,7 +330,7 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
     module_files = None
     out = {}
     for record in records:
-        problems, absent, whole, symbols, others = [], [], set(), set(), set()
+        problems, absent, whole, dirs, symbols, others = [], [], set(), set(), set(), set()
         for member in record["members"]:
             if member.startswith("store:"):
                 if member[6:] in links["stores"]:
@@ -348,6 +348,7 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
             elif not (found := members[member])["resolved"]:
                 problems.append(f"member {member}: {found['reason']}")
             elif found["kind"] == "directory":
+                dirs.add(found["path"])
                 whole.update(f for f in headers if inside(f, found["path"]))
             elif found["kind"] == "symbol":
                 symbols.add((found["path"], found["symbol"]))
@@ -364,8 +365,8 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
             report["reason"] = "; ".join(problems)
         elif absent:
             report["unlinked"] = sorted(absent)
-        out[record["id"]] = {"report": report, "record": record, "whole": whole, "symbols": symbols, "others": others,
-                             "resolved_evidence": evidence}
+        out[record["id"]] = {"report": report, "record": record, "whole": whole, "dirs": dirs, "symbols": symbols,
+                             "others": others, "resolved_evidence": evidence}
     for ident, item in out.items():  # `inside` climbs towards the whole system, never back to the node
         at, seen = item["record"].get("inside"), set()
         while at in out and at != ident and at not in seen:
@@ -415,6 +416,10 @@ def _owns(item: dict, endpoint: str, store_declarations: dict[str, list[str]] | 
             memory_key = endpoint.removeprefix("store:memory/")
             return any(memory_key == f"{p}/{s}" or memory_key.startswith(f"{p}/{s}.")
                        for p, s in item["symbols"])
+        if endpoint.startswith("store:files/"):
+            file_key = endpoint.removeprefix("store:files/")
+            if file_key in item["whole"] or any(inside(file_key, d) for d in item.get("dirs", ())):
+                return True
         if store_declarations and _owns_declared_store(item, endpoint[6:], store_declarations):
             return True
         return False
@@ -554,6 +559,8 @@ def _effect_store_proved(
     stores = {m[6:] for m in node_rec["members"] if m.startswith("store:")}
     stores |= {v for v in proved_via if v.startswith("memory/")
                and any(v == f"memory/{p}/{s}" or v.startswith(f"memory/{p}/{s}.") for p, s in item["symbols"])}
+    stores |= {v for v in proved_via if v.startswith("files/")
+               and (v[6:] in item["whole"] or any(inside(v[6:], d) for d in item.get("dirs", ())))}
     if store_declarations:
         stores |= {v for v in proved_via if _owns_declared_store(item, v, store_declarations)}
     if not stores:

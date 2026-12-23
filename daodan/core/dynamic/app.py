@@ -797,7 +797,9 @@ EXPLORATION = {
                                        "controls": {"type": "array", "items": {"$ref": "#/$defs/seen"}}}},
             "server_node": _TEXT, "server_python": _TEXT,
             "requests": {"type": "array", "items": {"type": "object", "required": ["method", "url"], "properties": {
-                "method": _TEXT, "url": _TEXT, "path": _TEXT}}},
+                "method": _TEXT, "url": _TEXT, "path": _TEXT, "cookies_set": _TEXTS}}},
+            "client_stores": {"type": "array", "items": {"type": "object", "required": ["store", "link", "key"],
+                                                         "properties": {"store": _TEXT, "link": _TEXT, "key": _TEXT}}},
             "calls": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {
                 "name": _TEXT, "line": _LINE, "source": {"type": ["string", "null"]}, "url": _TEXT}}},
             "handler": {"type": "object", "required": ["name", "url", "line"], "properties": {
@@ -805,6 +807,7 @@ EXPLORATION = {
                 "start": {"type": "object", "properties": {"line": _LINE, "column": _LINE}}}},
             # each site meets the recorder's contract or is left out (`_join_control_calls`): one cannot void a file
             "server_sites": {"type": "array", "items": {"type": "object"}},
+            "server_protocol": {"type": "array", "items": {"type": "object"}},
             "revealed": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
         "seen": {"type": "object", "required": ["role", "name", "occurrence"], "additionalProperties": False,
                  "properties": {"role": _TEXT, "name": _TEXT, "occurrence": {"type": "integer", "minimum": 0}}},
@@ -828,6 +831,37 @@ def _exploration(back: Path, number: int) -> dict | None:
                             "kind": "output_withheld", "detail": "A request response code is unavailable."})
                     if type(request.get("failed")) is not bool:
                         request.pop("failed", None)
+                    if "cookies_set" in request:
+                        clean_cookies = [
+                            name.strip() for name in request.get("cookies_set") or ()
+                            if isinstance(name, str) and 1 <= len(name.strip()) <= 128 and "=" not in name
+                        ]
+                        if clean_cookies:
+                            request["cookies_set"] = list(dict.fromkeys(clean_cookies))
+                        else:
+                            request.pop("cookies_set", None)
+                if "client_stores" in control:
+                    clean_stores = [
+                        {"store": item["store"], "link": item["link"], "key": item["key"].strip()}
+                        for item in control.get("client_stores") or ()
+                        if isinstance(item, dict)
+                        and item.get("store") in ("localStorage", "sessionStorage", "cookies")
+                        and item.get("link") in ("scrive", "legge")
+                        and isinstance(item.get("key"), str) and 1 <= len(item["key"].strip()) <= 128
+                    ]
+                    if clean_stores:
+                        control["client_stores"] = clean_stores
+                    else:
+                        control.pop("client_stores", None)
+                if "server_protocol" in control:
+                    clean_proto = [
+                        ev for ev in control.get("server_protocol") or ()
+                        if dynamic.well_formed_protocol_event(ev)
+                    ]
+                    if clean_proto:
+                        control["server_protocol"] = clean_proto
+                    else:
+                        control.pop("server_protocol", None)
             code = page.get("status")
             if "status" in page and not (isinstance(code, int) and 100 <= code <= 599):
                 del page["status"]

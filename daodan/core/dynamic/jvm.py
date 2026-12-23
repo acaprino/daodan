@@ -85,7 +85,7 @@ from daodan.core.indexers import jvm
 from daodan.core.paths import inside
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-record-jvm", "1", ("java", "kotlin")
+NAME, VERSION, LANGUAGES = "dynamic-record-jvm", "2", ("java", "kotlin")
 ASM = ("org.ow2.asm:asm:9.11.1", "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c")
 RECORD = Path(__file__).resolve().parent / "jvm_record"
 AGENT = f"{preparation.IN}/dynamic-jvm"  # the agent's sources and ASM, and the jars built from them, in the container
@@ -112,6 +112,9 @@ NO_JVM = "/tmp/daodan-no-jvm"
 TESTS = re.compile(r"^\s*import\s+(?:static\s+)?(?:org\.junit|junit\.framework|org\.testng|kotlin\.test|io\.kotest"
                    r"|org\.spockframework|spock\.lang)\b", re.M)
 SOURCES = (".java", ".kt")
+# CPUs and memory: JVMs in the container receive `container.shape` via `-XX:ActiveProcessorCount=$DAODAN_CPUS` and tool
+# worker caps (`indexers/jvm.py` `run`, `daodan-workers`), with container memory at least `MEMORY` (`container.granted`).
+# A JVM or build killed by the cgroup memory limit before `LIMIT` arrives as a `tests_killed` gap naming the GB limit.
 MEMORY = 4 * 2**30
 LIMIT = 3600  # the seconds one build's tests may take
 JDK_PACKAGES = ("java.", "javax.", "jdk.", "sun.", "com.sun.")
@@ -315,6 +318,8 @@ def _shaped(row) -> bool:
         return row_of(row["call"], (int, int))
     if "outside" in row:
         return type(row["outside"]) is int
+    if "sql" in row:
+        return row_of(row["sql"], (str, str, int, str)) and row["sql"][2] > 0 and bool(row["sql"][3])
     return "skipped" not in row or (isinstance(row["skipped"], str) and isinstance(row.get("why"), str))
 
 
@@ -332,9 +337,12 @@ def read(folder: Path) -> dict:
     synthetic too and is a callee itself.
     """
     merged, skipped, classes, jvms = {}, {}, set(), 0
+    sql_rows: dict[tuple, dict] = {}
     for path in sorted(Path(folder).glob("*.jsonl")):
         methods, sites_of, places, calls, outside = {}, collections.defaultdict(list), {}, \
             collections.defaultdict(set), set()
+        class_where: dict[str, tuple] = {}
+        pending_sql: list[tuple[str, str, int, str]] = []
         jvms += 1
         try:
             lines = dynamic.recorded(path, "replace").splitlines()
@@ -350,6 +358,7 @@ def read(folder: Path) -> dict:
                 continue  # the line a JVM was writing when it was killed, or a class's map no compiler writes
             if "class" in row:
                 classes.add(row["class"])
+                class_where[row["class"]] = (where, row["from"])
                 for identity, name, desc, access, line in row["methods"]:
                     package, source, mapped = where(line)
                     body = bool(access & SYNTHETIC) and "lambda$" in name
@@ -364,8 +373,22 @@ def read(folder: Path) -> dict:
                 calls[row["call"][0]].add(row["call"][1])
             elif "outside" in row:
                 outside.add(row["outside"])
+            elif "sql" in row:
+                pending_sql.append(tuple(row["sql"]))
             elif "skipped" in row:
                 skipped[row["skipped"]] = row["why"]
+        for cls_name, method_name, raw_line, masked_sql in pending_sql:
+            found_cls = class_where.get(cls_name)
+            if found_cls is None:
+                continue
+            cls_mapper, cls_from = found_cls
+            package, source, mapped_line = cls_mapper(raw_line)
+            if source and mapped_line > 0:
+                key = (cls_name, method_name, package, source, mapped_line, cls_from, masked_sql)
+                sql_rows.setdefault(key, {
+                    "class": cls_name, "method": method_name, "package": package,
+                    "source": source, "line": mapped_line, "from": cls_from, "sql": masked_sql,
+                })
 
         def ends(site: int, seen: frozenset) -> tuple[list[int], bool]:
             found, out = [], site in outside
@@ -400,7 +423,8 @@ def read(folder: Path) -> dict:
     sites = [{**entry, "callees": [entry["callees"][key] for key in sorted(entry["callees"])]}
              for _key, entry in sorted(merged.items())]
     return {"sites": sites, "classes": sorted(classes),
-            "skipped": [{"class": name, "why": why} for name, why in sorted(skipped.items())], "jvms": jvms}
+            "skipped": [{"class": name, "why": why} for name, why in sorted(skipped.items())], "jvms": jvms,
+            **({"sql": [sql_rows[k] for k in sorted(sql_rows)]} if sql_rows else {})}
 
 
 def _forwarded(name: str, sites: list[tuple[int, str]]) -> list[int]:
@@ -523,6 +547,41 @@ def place(observed: dict, root: str, sources: list[str], text) -> tuple[list[dic
                    - sum(unplaced.values()), "ambiguous": {"count": len(ambiguous),
                                                            "examples": sorted(set(ambiguous))[:EXAMPLES]},
                    "unplaced": dict(sorted(unplaced.items()))}
+
+
+def place_protocol(observed: dict, root: str, sources: list[str], text) -> list[dict]:
+    """Map observed JDBC `sql` rows to snapshot files under `root`."""
+    raw_sql = observed.get("sql") or ()
+    if not raw_sql:
+        return []
+    files = [rel for rel in sources if inside(rel, root)]
+    packages: dict[str, str] = {}
+
+    def where(package: str, source: str, origin: str) -> str | None:
+        named = []
+        for rel in files:
+            if posixpath.basename(rel) == source:
+                if rel not in packages:
+                    found = PACKAGE.search(text(rel) or "")
+                    packages[rel] = found.group(1) if found else ""
+                if packages[rel] == package.replace("/", "."):
+                    named.append(rel)
+        if len(named) > 1:
+            parts = origin.split("/")
+            module = "/".join(parts[:next((at for at, part in enumerate(parts) if part in ("target", "build")),
+                                          len(parts))])
+            named = [rel for rel in named if inside(rel, posixpath.join(root, module) if module else root)] or named
+        return named[0] if len(named) == 1 else None
+
+    held: dict[tuple[str, int, str], dict] = {}
+    for item in raw_sql:
+        rel = where(item["package"], item["source"], item["from"])
+        if rel is None or item["line"] <= 0:
+            continue
+        ev = {"kind": "sql", "file": rel, "line": item["line"], "sql": item["sql"]}
+        if dynamic.well_formed_protocol_event(ev):
+            held.setdefault((rel, item["line"], item["sql"]), ev)
+    return [held[k] for k in sorted(held)]
 
 
 def _text(path: Path) -> str:
@@ -680,10 +739,15 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                                     f"not rewrite them ({first['class']}: {first['why'][:200]})"})
         attempt["observed"] = observed
         attempt["sites"], attempt["said"] = place(observed, run["root"], planned.get("sources") or [], text)
+        attempt["protocol_events"] = place_protocol(observed, run["root"], planned.get("sources") or [], text)
     # Where a folder's tests ran, the other build's attempt there says nothing of what they call.
     done = {item["root"] for item in attempts if ran(item) and not item["script"]}
     attempts = [item for item in attempts if item["root"] not in done or item["script"] or ran(item)]
     sites = [site for item in attempts for site in item.get("sites", ())]
+    protocol_events = list({
+        json.dumps(ev, sort_keys=True): ev
+        for item in attempts for ev in item.get("protocol_events", ())
+    }.values())
     entries = [item["entry"] for item in attempts if "entry" in item]
     gaps = [gap for item in attempts for gap in item["gaps"]]
     stopped = [item["stopped"] for item in attempts if "stopped" in item]
@@ -720,4 +784,5 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     equivalent = [index for index, run in enumerate(runs) if run["root"] in completed
                   and run["tool"] != completed[run["root"]] and not run.get("script")]
     return {"state": "ran", "sites": sites, "runs": entries, "gaps": gaps, "facts": facts,
+            **({"protocol_events": protocol_events} if protocol_events else {}),
             **({"equivalent_completed": equivalent} if equivalent else {})}

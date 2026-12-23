@@ -208,8 +208,9 @@ applies two checks.
 2. **Evidence for the effects.** Each effect must pass `_effect_store_proved`. An unlinked effect fails.
    An effect with store members needs a proved arrow on the paths through at least one of those stores; an internal
    node whose `members` name a non-local value symbol (`path::name`) also owns its deduced
-   `store:memory/<path>/<qualified_name>` store, and an internal node owning a `.sql` DDL file (or `path::table`
-   declaration) owns the `store:sql/<table>` stores declared there by `CREATE TABLE` or `CREATE VIEW`. An internal
+   `store:memory/<path>/<qualified_name>` store, an internal node owning a `.sql` DDL file (or `path::table`
+   declaration) owns the `store:sql/<table>` stores declared there by `CREATE TABLE` or `CREATE VIEW`, and an internal
+   node owning a file or directory member owns the `store:files/<path>` stores inside it. An internal
    database or entity without a proved store fails this check.
 
 **Example.** The shop map defines an internal `entità` node «Duplicate request cache» with member

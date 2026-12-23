@@ -418,6 +418,23 @@ def sites(folder: Path, run: int | None = None, pattern: str | None = None) -> l
     return merged(found)
 
 
+def protocol_events(folder: Path, run: int | None = None, pattern: str | None = None) -> list[dict]:
+    """Validated runtime protocol events (`sql`, `file`) across recorder output files in `folder`."""
+    held: dict[str, dict] = {}
+    for path in sorted(Path(folder).glob(pattern or f"observed-{'*' if run is None else run}-*.json")):
+        try:
+            data = dynamic.decoded(dynamic.recorded(path))
+        except (OSError, ValueError):
+            continue
+        listed = data.get("protocol_events") if isinstance(data, dict) else None
+        if not isinstance(listed, list):
+            continue
+        for item in listed:
+            if dynamic.well_formed_protocol_event(item):
+                held.setdefault(json.dumps(item, sort_keys=True), item)
+    return [held[k] for k in sorted(held)]
+
+
 def merged(found: list[dict]) -> list[dict]:
     """Each site of well-formed `found` once, with every callee seen there, in the order of their places."""
     held: dict = {}
@@ -616,4 +633,6 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                               result.get("memory", MEMORY))
         entries.append(entry)
         gaps += own
-    return {"state": "ran", "sites": sites(back), "runs": entries, "gaps": gaps}
+    events = protocol_events(back)
+    return {"state": "ran", "sites": sites(back), "runs": entries, "gaps": gaps,
+            **({"protocol_events": events} if events else {})}

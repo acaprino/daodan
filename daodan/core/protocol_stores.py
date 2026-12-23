@@ -9,11 +9,14 @@ from __future__ import annotations
 from collections import defaultdict
 import json
 from pathlib import Path
+import posixpath
 
-from daodan.core import code_graph, edge_view, entries, flows, semantic_store
+from daodan.core import code_graph, edge_view, entries, flows, observed_entries, semantic_store
 from daodan.core.languages import markup, sql
 from daodan.core.link_types import REST
+from daodan.core.snapshot_store import logical_digest
 
+OBSERVED_STORES_FILE = "observed-stores.json"
 _DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "protocol-stores.json"
 _CATALOG = json.loads(_DATA_PATH.read_text(encoding="utf-8"))
 
@@ -269,6 +272,7 @@ def _resolve_sql_records(
             "store": "sql",
             "key": final_key,
             "site": row["site"],
+            **({"origin": row["origin"]} if row.get("origin") else {}),
             **({"resolver": row["resolver"]} if row.get("resolver") else {}),
         }
         accesses.append(access)
@@ -279,8 +283,275 @@ def _resolve_sql_records(
     return accesses, sorted_decls, gaps
 
 
+def _safe_rel(value) -> bool:
+    if not isinstance(value, str) or not value or value.startswith(("/", "\\")) or "\x00" in value:
+        return False
+    norm = posixpath.normpath(value.replace("\\", "/"))
+    return norm not in (".", "..") and not norm.startswith("../")
+
+
+def _valid_protocol_event(ev) -> bool:
+    if not isinstance(ev, dict) or not _safe_rel(ev.get("file")):
+        return False
+    line = ev.get("line")
+    if type(line) is not int or line < 1:
+        return False
+    ev_kind = ev.get("kind")
+    if ev_kind == "sql":
+        query = ev.get("sql")
+        return isinstance(query, str) and 1 <= len(query) <= 4096
+    if ev_kind == "file":
+        return ev.get("link") in ("scrive", "legge") and _safe_rel(ev.get("target"))
+    return False
+
+
+def _read_observed_stores(
+    manifest: Path | None, digest: str, source_gaps: list[dict] | None,
+) -> list[tuple[str | None, dict]]:
+    if manifest is None:
+        return []
+    path = Path(manifest).with_name(OBSERVED_STORES_FILE)
+    if not path.is_file():
+        return []
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        observers = raw.get("observers") if isinstance(raw, dict) else None
+        if not isinstance(observers, dict):
+            raise ValueError("missing observers")
+    except (OSError, ValueError, TypeError):
+        if source_gaps is not None:
+            source_gaps.append({
+                "kind": "observations_unreadable",
+                "source": OBSERVED_STORES_FILE,
+                "detail": "Could not validate runtime protocol observations against the snapshot.",
+                "remedy": "Repeat dynamic observation in the container.",
+            })
+        return []
+    if raw.get("digest") != digest:
+        if source_gaps is not None:
+            source_gaps.append({
+                "kind": "observations_stale",
+                "source": OBSERVED_STORES_FILE,
+                "count": len(observers),
+                "detail": "Excluded runtime protocol observations from a different snapshot.",
+                "remedy": "Repeat dynamic observation on this revision in the container.",
+            })
+        return []
+    found: list[tuple[str | None, dict]] = []
+    for obs in observers.values():
+        if not isinstance(obs, dict):
+            continue
+        res = obs.get("resolver") if isinstance(obs.get("resolver"), str) else None
+        for ev in obs.get("events") or ():
+            if _valid_protocol_event(ev):
+                found.append((res, ev))
+    return found
+
+
+def _control_source(
+    ctrl: dict, facts, snapshot_files: set[str], folder: str, fallbacks: list[tuple[str, str]],
+) -> tuple[str | None, str | None]:
+    caught = ctrl.get("handler") or {}
+    if caught.get("line"):
+        place = observed_entries._project(caught.get("source") or caught.get("url"), snapshot_files, folder)
+        if place:
+            at = {
+                "file": place,
+                "line": caught["line"],
+                "name": caught.get("name"),
+                **({"start": caught["start"]} if caught.get("start") else {}),
+            }
+            fn_decl = flows._handler_at(facts, at)
+            if fn_decl is not None:
+                anonymous = fn_decl["name"] == "(anonymous)"
+                sym = fn_decl["id"] if anonymous else facts.node(fn_decl["id"])
+                return sym, f"{place}:{fn_decl['line']}"
+    for ran in ctrl.get("calls") or ():
+        if ran.get("line"):
+            place = observed_entries._project(ran.get("source"), snapshot_files, folder)
+            if place:
+                holder = facts.enclosing(place, ran["line"])
+                sym = (facts.node(holder["id"]) if holder else None) or f"{place}::{flows.MODULE}"
+                return sym, f"{place}:{holder['line'] if holder else ran['line']}"
+    return fallbacks[0] if fallbacks else (None, None)
+
+
+def _collect_observed_protocols(
+    manifest: Path | None,
+    facts,
+    store,
+    asking: str,
+    ruled_callees: set[str],
+    apps: list[dict],
+    entries_list: list[dict],
+    observed_offered: list[dict],
+    source_gaps: list[dict] | None,
+    sql_pending: list[dict],
+) -> list[dict]:
+    snapshot_files = set(store.iter_paths())
+    runtime_events = _read_observed_stores(manifest, logical_digest(store), source_gaps)
+    observed_accesses: list[dict] = []
+
+    screen_entries: list[tuple[bool, tuple, dict]] = []
+    for item in entries_list:
+        if isinstance(item.get("schema"), str) and item.get("symbol") and item.get("site"):
+            skey = REST.key(flows.ANY_SERVICE, "GET", item["schema"])
+            if skey:
+                screen_entries.append((bool(item.get("page")), skey, item))
+
+    def match_screen(path_text: str) -> dict | None:
+        skey = REST.key(asking, "GET", path_text) if path_text else None
+        if skey is None:
+            return None
+        met = [
+            ((is_page, grade), item)
+            for is_page, target_key, item in screen_entries
+            if (grade := REST.meet(skey, target_key)) is not None
+        ]
+        return max(met, key=lambda pair: pair[0])[1] if met else None
+
+    for app_row in apps or ():
+        declared = str(app_row.get("declared_in") or "")
+        manifest_file = declared.partition("#")[0]
+        folder = posixpath.dirname(manifest_file)
+        manifest_fb = (f"{manifest_file}::{flows.MODULE}", manifest_file) if manifest_file in snapshot_files else None
+        for screen in app_row.get("pages") or ():
+            screen_url = str(screen.get("url") or "")
+            screen_path = observed_entries._path(screen_url) if screen_url else ""
+            page_entry = match_screen(screen_path)
+            fallbacks = [
+                pair for pair in (
+                    (page_entry["symbol"], page_entry["site"]) if page_entry else None,
+                    manifest_fb,
+                ) if pair
+            ]
+            for ctrl in observed_entries._walk(screen.get("controls") or []):
+                if ctrl.get("state") != "pressed":
+                    continue
+                for ev in ctrl.get("server_protocol") or ():
+                    if _valid_protocol_event(ev):
+                        runtime_events.append(("explore-interval", ev))
+                client_items = ctrl.get("client_stores") or ()
+                if client_items:
+                    src_sym, src_site = _control_source(ctrl, facts, snapshot_files, folder, fallbacks)
+                    src_file = src_site.rsplit(":", 1)[0] if src_site else ""
+                    if src_sym and src_site and not semantic_store._is_test_path(src_file) and src_sym not in ruled_callees:
+                        for cs in client_items:
+                            if not isinstance(cs, dict):
+                                continue
+                            st_name = cs.get("store")
+                            lk_name = cs.get("link")
+                            ky_val = cs.get("key")
+                            if (
+                                st_name in ("localStorage", "sessionStorage", "cookies")
+                                and lk_name in ("scrive", "legge")
+                                and isinstance(ky_val, str)
+                                and 1 <= len(ky_val.strip()) <= 128
+                            ):
+                                observed_accesses.append({
+                                    "symbol": src_sym,
+                                    "link": lk_name,
+                                    "store": st_name,
+                                    "key": ky_val.strip(),
+                                    "site": src_site,
+                                    "origin": "osservato",
+                                    "resolver": "explore",
+                                })
+                if observed_offered:
+                    for req in ctrl.get("requests") or ():
+                        if not isinstance(req, dict):
+                            continue
+                        cnames = [
+                            nm.strip() for nm in (req.get("cookies_set") or ())
+                            if isinstance(nm, str) and 1 <= len(nm.strip()) <= 128 and "=" not in nm
+                        ]
+                        if not cnames:
+                            continue
+                        rkey = REST.key(asking, req.get("method"), req.get("path") or req.get("url"))
+                        if rkey is None:
+                            continue
+                        for _call, matched in flows.join(REST, [{"key": rkey}], observed_offered):
+                            if len(matched) != 1:
+                                continue
+                            target = matched[0]
+                            tfile = target["site"].rsplit(":", 1)[0]
+                            if semantic_store._is_test_path(tfile) or target["symbol"] in ruled_callees:
+                                continue
+                            for cname in cnames:
+                                observed_accesses.append({
+                                    "symbol": target["symbol"],
+                                    "link": "scrive",
+                                    "store": "cookies",
+                                    "key": cname,
+                                    "site": target["site"],
+                                    "origin": "osservato",
+                                    "resolver": "explore",
+                                })
+
+    if runtime_events:
+        written_files = {
+            posixpath.normpath(ev["target"].replace("\\", "/"))
+            for _res, ev in runtime_events
+            if ev.get("kind") == "file" and ev.get("link") == "scrive"
+        }
+        code_files = {
+            decl["file"] for decl in facts.declarations.values()
+            if isinstance(decl.get("file"), str)
+        }
+        for obs_res, ev in runtime_events:
+            ev_file = posixpath.normpath(ev["file"].replace("\\", "/"))
+            if ev_file not in snapshot_files or semantic_store._is_test_path(ev_file):
+                continue
+            caller = _enclosing_sql_owner(facts, ev_file, ev["line"])
+            if caller in ruled_callees:
+                continue
+            site = f"{ev_file}:{ev['line']}"
+            if ev.get("kind") == "sql":
+                rows, _dyn, _failed = sql.statement_tables(ev["sql"])
+                for item in rows:
+                    sql_pending.append({
+                        "file": ev_file,
+                        "symbol": caller,
+                        "site": site,
+                        "link": str(item["link"]),
+                        "schema": str(item["schema"]),
+                        "table": str(item["table"]),
+                        "raw": str(item["raw"]),
+                        "ddl": False,
+                        "resolver": obs_res,
+                        "origin": "osservato",
+                    })
+            elif ev.get("kind") == "file":
+                target_rel = posixpath.normpath(ev["target"].replace("\\", "/"))
+                if semantic_store._is_test_path(target_rel):
+                    continue
+                if ev["link"] == "legge" and target_rel in code_files and target_rel not in written_files:
+                    continue
+                observed_accesses.append({
+                    "symbol": caller,
+                    "link": ev["link"],
+                    "store": "files",
+                    "key": target_rel,
+                    "site": site,
+                    "origin": "osservato",
+                    **({"resolver": obs_res} if obs_res else {}),
+                })
+    return observed_accesses
+
+
 def collect(
-    facts, store, view: dict, asking: str, ruled_callees: set[str], modules_of: dict[str, str],
+    facts,
+    store,
+    view: dict,
+    asking: str,
+    ruled_callees: set[str],
+    modules_of: dict[str, str],
+    *,
+    manifest: Path | None = None,
+    apps: list[dict] = (),
+    entries_list: list[dict] = (),
+    observed_offered: list[dict] = (),
+    source_gaps: list[dict] | None = None,
 ) -> tuple[list[dict], list[dict], dict[str, list[str]], list[dict]]:
     """Collect HTML5 form routes, W3C Web Storage / RFC 6265 cookie accesses, and ANSI SQL table links."""
     form_routes, gaps = _collect_forms(facts, store, asking)
@@ -378,7 +649,12 @@ def collect(
                     "resolver": resolver,
                 })
 
+    observed_direct = _collect_observed_protocols(
+        manifest, facts, store, asking, ruled_callees, list(apps), list(entries_list),
+        list(observed_offered), source_gaps, sql_pending,
+    )
     sql_accesses, store_declarations, sql_gaps = _resolve_sql_records(sql_pending, modules_of)
     accesses.extend(sql_accesses)
+    accesses.extend(observed_direct)
     gaps.extend(sql_gaps)
     return form_routes, accesses, store_declarations, gaps

@@ -61,6 +61,10 @@ public final class Agent {
 
     public static class Transformer implements ClassFileTransformer {
         private static final String RECORDER = "daodan/record/Recorder";
+        private static final byte[] JAVA_SQL_MARKER = {'j', 'a', 'v', 'a', '/', 's', 'q', 'l', '/'};
+        private static final Set<String> JDBC_SQL_METHODS = new HashSet<>(Arrays.asList(
+            "prepareStatement", "prepareCall", "execute", "executeQuery",
+            "executeUpdate", "executeLargeUpdate", "addBatch"));
         private static final Set<String> REFLECTIVE = new HashSet<>(Arrays.asList(
             "java/lang/reflect/Method.invoke", "java/lang/reflect/Constructor.newInstance",
             "java/lang/invoke/MethodHandle.invoke", "java/lang/invoke/MethodHandle.invokeExact",
@@ -90,10 +94,20 @@ public final class Agent {
         public byte[] transform(ClassLoader loader, String name, Class<?> redefined, ProtectionDomain domain,
                                 byte[] bytes) {
             try {
+                if (name == null) {
+                    return null;
+                }
                 CodeSource source = domain == null ? null : domain.getCodeSource();
                 String from = source == null || source.getLocation() == null ? "" : source.getLocation().toString();
-                if (name == null || !from.startsWith(root)) {
-                    return null;
+                if (!from.startsWith(root)) {
+                    if (loader == null || isIgnoredExternal(name) || !containsJavaSql(bytes)) {
+                        return null;
+                    }
+                    try {
+                        return rewriteJdbcExternal(bytes);
+                    } catch (Throwable ignored) {
+                        return null;
+                    }
                 }
                 synchronized (this) {
                     try {
@@ -106,6 +120,76 @@ public final class Agent {
                 System.err.println("DAODAN_RECORD_ERROR " + error);
             }
             return null;
+        }
+
+        private static boolean isIgnoredExternal(String name) {
+            return name.startsWith("java/") || name.startsWith("javax/") || name.startsWith("jdk/")
+                || name.startsWith("sun/") || name.startsWith("com/sun/")
+                || name.startsWith("daodan/") || name.startsWith("org/objectweb/asm/");
+        }
+
+        private static boolean containsJavaSql(byte[] bytes) {
+            if (bytes == null || bytes.length < JAVA_SQL_MARKER.length) {
+                return false;
+            }
+            int limit = bytes.length - JAVA_SQL_MARKER.length;
+            outer:
+            for (int at = 0; at <= limit; at++) {
+                if (bytes[at] != JAVA_SQL_MARKER[0]) {
+                    continue;
+                }
+                for (int k = 1; k < JAVA_SQL_MARKER.length; k++) {
+                    if (bytes[at + k] != JAVA_SQL_MARKER[k]) {
+                        continue outer;
+                    }
+                }
+                return true;
+            }
+            return false;
+        }
+
+        private static boolean isJdbcSqlEntry(int access, String methodName, String desc) {
+            return (access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) == 0
+                && JDBC_SQL_METHODS.contains(methodName)
+                && desc != null && desc.startsWith("(Ljava/lang/String;");
+        }
+
+        private static byte[] rewriteJdbcExternal(byte[] bytes) {
+            ClassReader reader = new ClassReader(bytes);
+            final boolean[] matched = {false};
+            reader.accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public MethodVisitor visitMethod(int access, String methodName, String desc, String signature,
+                                                 String[] exceptions) {
+                    if (isJdbcSqlEntry(access, methodName, desc)) {
+                        matched[0] = true;
+                    }
+                    return null;
+                }
+            }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            if (!matched[0]) {
+                return null;
+            }
+            ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+            reader.accept(new ClassVisitor(Opcodes.ASM9, writer) {
+                @Override
+                public MethodVisitor visitMethod(int access, String methodName, String desc, String signature,
+                                                 String[] exceptions) {
+                    MethodVisitor next = super.visitMethod(access, methodName, desc, signature, exceptions);
+                    if (!isJdbcSqlEntry(access, methodName, desc)) {
+                        return next;
+                    }
+                    return new MethodVisitor(Opcodes.ASM9, next) {
+                        @Override
+                        public void visitCode() {
+                            super.visitCode();
+                            super.visitVarInsn(Opcodes.ALOAD, 1);
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, RECORDER, "sql", "(Ljava/lang/String;)V", false);
+                        }
+                    };
+                }
+            }, 0);
+            return writer.toByteArray();
         }
 
         private int sig(String key) {
@@ -238,6 +322,10 @@ public final class Agent {
                         super.visitCode();
                         push(id);
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, RECORDER, "enter", "(I)V", false);
+                        if (isJdbcSqlEntry(access, name, desc)) {
+                            super.visitVarInsn(Opcodes.ALOAD, 1);
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, RECORDER, "sql", "(Ljava/lang/String;)V", false);
+                        }
                     }
 
                     @Override
