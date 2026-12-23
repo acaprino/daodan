@@ -1758,7 +1758,7 @@ optional. Selecting the driver for this start still leaves the next visit and th
 of other folders unchanged.
 
 **Protocol fixed on 23 December 2026.** Test a single extra in the existing
-[prepared Python environment](../../docs/adr/2026-12-21-share-the-prepared-python-environment-within-each-module.md).
+[prepared Python environment](../../docs/adr/2026-12-23-share-the-prepared-python-environment-within-each-module.md).
 The pinned Paperless backend declares [webserver](https://github.com/paperless-ngx/paperless-ngx/blob/c3fa454ffad47388277823f90ea48e1abd17b7a0/pyproject.toml#L94-L96).
 Its [image build](https://github.com/paperless-ngx/paperless-ngx/blob/c3fa454ffad47388277823f90ea48e1abd17b7a0/Dockerfile#L195-L196)
 exports all extras. Mealie declares [pgsql](https://github.com/mealie-recipes/mealie/blob/04ba6b722075d9d5428c8310027cded2d42969ae/pyproject.toml#L56-L59).
@@ -1927,7 +1927,7 @@ stopped before its tests with unavailable coverage options.
 [Harlequin 12](https://modal.com/apps/alfio-caprino/main/ap-A3aVPYRydcytVMcXrCBhbQ)
 was unavailable for selection. Neither established a frozen setting conflict.
 
-**Decision.** Keep the existing [lock policy](../../docs/adr/2026-12-21-share-the-prepared-python-environment-within-each-module.md)
+**Decision.** Keep the existing [lock policy](../../docs/adr/2026-12-23-share-the-prepared-python-environment-within-each-module.md)
 for the `uv sync --locked` commands Daodan generates. Exclude the inherited variable
 from those invocations. Leave the original start, CI steps and the application environment
 alone. With the pinned uv the inherited setting [prevented the test server from starting](https://modal.com/apps/alfio-caprino/main/ap-Mgcg33mJQIIKkhh8muObQt).

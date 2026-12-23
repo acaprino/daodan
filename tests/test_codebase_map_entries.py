@@ -50,6 +50,15 @@ class ResidualTests(unittest.TestCase):
         found = [{"reader": "attributo", "shape": "onClick", "site": "v.tsx:4", "symbol": "v.tsx::save", "label": "Salva"}]
         self.assertEqual(entries.shapes(found)[0]["example"], {"site": "v.tsx:4", "symbol": "v.tsx::save", "label": "Salva"})
 
+    def test_test_files_neither_enter_residual_candidates_nor_hide_uncalled_product_roots(self):
+        with_tests = {"edges": [
+            *LINKS["edges"],
+            edge("tests/a.test.ts::suite", "g.ts::show", "chiama", "tests/a.test.ts:4"),
+            edge("test_pay.py::test_charge", "d.ts::pay", "chiama", "test_pay.py:6"),
+            edge("store:db/orders", "tests/a.test.ts::suite", "legge", "tests/a.test.ts:5"),
+        ]}
+        self.assertEqual(entries.residual(with_tests), entries.residual(LINKS))
+
 
 def snapshot_of(work: Path, sources: dict[str, str] | Path) -> Path:
     """The manifest of a fixture: a folder copied, or files written, then committed."""
@@ -314,7 +323,10 @@ class LabelTests(unittest.TestCase):
         def read(grammar: str, node_type: str, source: str):
             node, data = self.first(grammar, node_type, source)
             return entries._string(node, data, grammar, exact=True)
-        cases = [("python", "string", 'g("/orders")', "/orders"), ("python", "string", 'g(f"/o/{x}")', None),
+        cases = [("python", "string", 'g("/orders")', "/orders"), ("python", "string", 'g(f"/o/{x}")', "/o/${}"),
+                 ("python", "string", 'g(f"/o/{x}/{y}/p")', "/o/${}/${}/p"),
+                 ("python", "string", 'g(f"/o/{h(f\'/in/{a}\')}/p")', "/o/${}/p"),
+                 ("python", "string", 'g(f"/o/a\\n{x}")', None), ("python", "string", 'g(f"")', None),
                  ("python", "string", 'g("")', None), ("python", "string", 'g("a\\nb")', None),
                  ("python", "string", 'g(r"a\\d")', "a\\d"),
                  *[(grammar, "string", 'g("/orders")', "/orders") for grammar in ("javascript", "typescript", "tsx")],
@@ -332,6 +344,9 @@ class LabelTests(unittest.TestCase):
                  ("go", "interpreted_string_literal", 'package a\nfunc f() { g("/orders") }', "/orders"),
                  ("go", "raw_string_literal", "package a\nfunc f() { g(`/orders`) }", "/orders"),
                  ("csharp", "string_literal", 'class A { void F() { G("/orders"); } }', "/orders"),
+                 ("csharp", "interpolated_string_expression", 'class A { void F(int x) { G($"/o/{x}"); } }', "/o/${}"),
+                 ("csharp", "interpolated_string_expression", 'class A { void F(int x, int y) { G($"/o/{x}/{y}/p"); } }', "/o/${}/${}/p"),
+                 ("csharp", "interpolated_string_expression", 'class A { void F(int x) { G($"a\\n{x}"); } }', None),
                  ("rust", "string_literal", 'fn f() { g("/orders"); }', "/orders"),
                  ("c", "string_literal", 'void f() { g("/orders"); }', "/orders"),
                  ("cpp", "string_literal", 'void f() { g("/orders"); }', "/orders")]

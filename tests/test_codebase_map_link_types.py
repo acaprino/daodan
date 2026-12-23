@@ -60,6 +60,8 @@ def link_trees() -> dict[str, ast.AST]:
     flows = ast.parse((CORE / "flows.py").read_text(encoding="utf-8"))
     functions = {node.name: node for node in flows.body if isinstance(node, ast.FunctionDef)}
     return {"link_types.py": ast.parse((CORE / "link_types.py").read_text(encoding="utf-8")),
+            "memory_stores.py": ast.parse((CORE / "memory_stores.py").read_text(encoding="utf-8")),
+            "protocol_stores.py": ast.parse((CORE / "protocol_stores.py").read_text(encoding="utf-8")),
             **{f"flows.{name}": functions[name] for name in LINK_FUNCTIONS}}
 
 

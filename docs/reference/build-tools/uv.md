@@ -69,7 +69,7 @@ UV_PROJECT_ENVIRONMENT=/daodan/state/venvs/<key> /usr/bin/env -u UV_FROZEN uv sy
 ```
 
 **Example.** Cedar starts with `UV_FROZEN=1`. Only the three commands above
-clear that setting for [lock validation](../../adr/2026-12-21-share-the-prepared-python-environment-within-each-module.md).
+clear that setting for [lock validation](../../adr/2026-12-23-share-the-prepared-python-environment-within-each-module.md).
 The application still receives it.
 
 Step 2, on the host, with `--no-config --cache-dir <Daodan's shared cache>/uv`:

@@ -353,6 +353,35 @@ test('what a step wrote is read when its page is on screen, and again when a ste
   assert.deepEqual([now().entries, now().unlinked], [null, null]);
 });
 
+test('the change set and the problems are asked when their list is in view, and another commit takes the place of the first', async () => {
+  const held: Record<string, (value: unknown) => void> = {};
+  const changes = (base: string) => ({ commit: 'c', base, bases: [], files: [], total: 0, cause: null });
+  const { model, sources, now, asked } = setup({ '/api/app/changes': call => new Promise(answer => { held[call.query.get('base') ?? ''] = answer; }),
+    '/api/findings': () => ({ findings: [], gaps: [] }) }, { ...DEFAULTS, screen: 'code', runId: 'r1' });
+  model.start();
+  sources[0].send('app', ready);
+  await turn();
+  assert.deepEqual([asked('/api/app/changes').length, asked('/api/findings').length], [0, 1]);  // no comparison until it is asked for
+  model.showCode('changes');
+  model.showCode('changes');
+  await turn();
+  assert.deepEqual([asked('/api/app/changes').length, now().changesLoading], [1, true]);
+  model.showChange('a.ts');
+  model.compareWith('b1');
+  await turn();
+  held['b1'](changes('b1'));
+  held['']?.(changes('parent'));  // the first answer comes last, and is dropped
+  await turn();
+  assert.deepEqual([now().changes!.base, now().changesLoading, now().changeFile], ['b1', false, '']);
+  model.showCode('problems');  // a review can have ended: read again
+  await turn();
+  assert.equal(asked('/api/findings').length, 2);
+  model.openCode('a.ts', 3);  // a place in the code is read among the files
+  assert.deepEqual([now().kept.codeMode, now().kept.codeFile, now().kept.codeLine], ['files', 'a.ts', 3]);
+  sources[0].send('app', none);
+  assert.deepEqual([now().changes, now().findings, now().changeBase], [null, null, '']);
+});
+
 test('an answer for a run no longer in view changes nothing of the one that is', async () => {
   const graphs: ((found: unknown) => void)[] = [], premaps: ((found: unknown) => void)[] = [];
   const { model, sources, now } = setup({

@@ -44,6 +44,7 @@ from daodan.core import modules  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.paths import holders, inside, outermost  # noqa: E402
 from daodan.core import python_manifests  # noqa: E402
+from daodan.core import test_runners  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
@@ -371,7 +372,9 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
             for item in items:
                 prior = match(item)
                 if facet == "tests" and prior and item.get("source") == "ci":
-                    if prior.get("argv") and item.get("argv") != prior["argv"]:
+                    if (prior.get("argv") and item.get("argv") != prior["argv"]) or (
+                            item.get("runner") == test_runners.RUST_RUNNER
+                            and test_runners.cargo_target(item.get("argv") or (), item.get("root") or ".") is not None):
                         prior = None  # a different invocation has its own setup, even in the same slot
                     elif prior.get("declared_in") and item.get("declared_in"):
                         suite_sites[item["declared_in"]] = prior["declared_in"]

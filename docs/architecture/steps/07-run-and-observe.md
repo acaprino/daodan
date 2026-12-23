@@ -148,6 +148,10 @@ can affect timed assertions. Daodan keeps the recorded calls and does not repeat
 5. **Join** (`dynamic.join`). Each observed call is placed on the snapshot's reference at the same position and
    saved by `code_graph.write_observed` with confidence `observed`. Project destinations retain their
    declaration IDs during deduplication, including same-named lambdas at different positions in one file.
+
+   **Example.** A shop test monkeypatches `payments.charge` with `fake_charge` in `tests/test_payments.py`. Daodan
+   records the run without marking a conflict on the proven product link to `gateway.charge`, so the checkout flow
+   stays `verified`.
    A language's outcome is `observed`, or why not:
    `no-observer`, `no-static-graph`, `not-run`, `unavailable`, `failed`, `not-observed`.
 6. **Stage tests** (`dynamic._stage_tests`, `runner.stage_tests`): a Dockerfile stage the CI builds by name is built

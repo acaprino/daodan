@@ -181,7 +181,9 @@ node to another, with the data that passes), an area from a closed list (`system
 | `ui_ux` | user interface and experience |
 
 An arrow between two nodes with code is **proved** by the flow links: a link from a member of the first node to a
-member of the second, or a write and a read of the same store key. It then asserts only what those links say. An
+member of the second, a write and a read of the same store key, or a synchronous `chiama` link in the opposite
+direction when the arrow returns data (`trasferisce`). It then asserts only what those links say
+([ADR](../adr/2026-12-23-prove-call-returns-unambiguous-scopes-and-runtime-wrappers.md)). An
 arrow with an end without code is **declared**: it names its kind and cites a `path:line`. An arrow that nothing
 supports is **refused** with the reason. How links are found is in [flows-and-links.md](flows-and-links.md).
 
@@ -204,8 +206,22 @@ applies two checks.
    When entries and effects are disjoint, an input may have only precise, proved `legge` arrows into
    these paths. Removing all such inputs must leave the paths connected.
 2. **Evidence for the effects.** Each effect must pass `_effect_store_proved`. An unlinked effect fails.
-   An effect with store members needs a proved arrow on the paths through at least one of those stores.
-   An internal database or entity without a store fails this check.
+   An effect with store members needs a proved arrow on the paths through at least one of those stores; an internal
+   node whose `members` name a non-local value symbol (`path::name`) also owns its deduced
+   `store:memory/<path>/<qualified_name>` store, an internal node owning a `.sql` DDL file (or `path::table`
+   declaration) owns the `store:sql/<table>` stores declared there by `CREATE TABLE` or `CREATE VIEW`, and an internal
+   node owning a file or directory member owns the `store:files/<path>` stores inside it. An internal
+   database or entity without a proved store fails this check.
+
+**Example.** The shop map defines an internal `entità` node «Duplicate request cache» with member
+`payments/Controller.java::cache`, while «Payments API» owns `payments/Controller.java`. Because the controller checks
+and updates that field, Daodan proves both `legge` and `scrive` through
+`store:memory/payments/Controller.java/Controller.cache` and marks the flow's reachability `verified`.
+
+**Example.** The shop map defines an internal `database` node «Orders DB» with member `db/schema.sql`, where
+`CREATE TABLE orders` is declared, and «Orders API» runs `INSERT INTO orders ...` through a standard database cursor.
+Daodan links both through `store:sql/orders`, proves the arrow `Orders API → Orders DB` (`scrive`) and marks the flow's
+reachability `verified`.
 
 Passing both checks gives `verified`. The flow's overall `status` is separate. For example, an extra refused
 arrow can leave it `incomplete` even when reachability is `verified`. Whether a particular order was saved
@@ -240,7 +256,12 @@ Rules the code enforces:
   refused.
 - A `trasforma` arrow starts and ends on the same node.
 - `stessa informazione` and `trasforma` arrows are always declared: no link between two nodes proves them.
-- A write and a read of the same store key by two nodes prove `trasferisce` between them.
+- A write and a read of the same store key by two nodes, or a synchronous `chiama` link from the second node to the
+  first, prove `trasferisce` between them.
+
+**Example.** Checkout calls the payments API and uses its HTTP reply to update the screen. Daodan proves the return
+arrow from the payments API back to checkout as `trasferisce` from that synchronous call, while refusing a `chiama`
+arrow in the reverse direction.
 
 When a view shows a flow, each step is matched to the drawn edge that carries it: same visible ends, a kind that
 corresponds to the verb, same profile and same site. A `chiama` step matches a `calls` relation, `scrive` matches

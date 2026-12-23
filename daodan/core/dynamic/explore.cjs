@@ -485,6 +485,117 @@ async function explore(ready, out, name, seeds, pilot, running) {
   }
 }
 
+function cookieNameOf(rawHeader) {
+  const first = String(rawHeader || '').split(';', 1)[0];
+  const eq = first.indexOf('=');
+  if (eq <= 0) return '';
+  const name = first.slice(0, eq).trim();
+  return name.length > 0 && name.length <= 128
+    && /^[\x21\x23-\x27\x2a\x2b\x2d\x2e\x30-\x39\x41-\x5a\x5e-\x7a\x7c\x7e]+$/.test(name)
+    ? name : '';
+}
+
+function installStorageProbe() {
+  const sym = Symbol.for('daodan.store_keys');
+  if (window[sym]) return;
+  const seen = new Set(), items = [];
+  const push = (store, link, rawKey) => {
+    if (items.length >= 64 || typeof rawKey !== 'string') return;
+    const key = rawKey.trim();
+    if (!key || key.length > 128) return;
+    const tag = `${store}\0${link}\0${key}`;
+    if (seen.has(tag)) return;
+    seen.add(tag);
+    items.push({ store, link, key });
+  };
+  const storeOf = target => {
+    try {
+      if (target === window.localStorage) return 'localStorage';
+      if (target === window.sessionStorage) return 'sessionStorage';
+    } catch {}
+    return null;
+  };
+  if (typeof Storage === 'function' && Storage.prototype) {
+    const origGet = Storage.prototype.getItem;
+    const origSet = Storage.prototype.setItem;
+    const origRemove = Storage.prototype.removeItem;
+    if (typeof origGet === 'function') {
+      Storage.prototype.getItem = function (key) {
+        const st = storeOf(this);
+        if (st && arguments.length > 0) push(st, 'legge', String(key));
+        return origGet.apply(this, arguments);
+      };
+    }
+    if (typeof origSet === 'function') {
+      Storage.prototype.setItem = function (key) {
+        const st = storeOf(this);
+        if (st && arguments.length > 0) push(st, 'scrive', String(key));
+        return origSet.apply(this, arguments);
+      };
+    }
+    if (typeof origRemove === 'function') {
+      Storage.prototype.removeItem = function (key) {
+        const st = storeOf(this);
+        if (st && arguments.length > 0) push(st, 'scrive', String(key));
+        return origRemove.apply(this, arguments);
+      };
+    }
+  }
+  if (typeof Document === 'function' && Document.prototype) {
+    const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
+    if (desc && typeof desc.set === 'function') {
+      Object.defineProperty(Document.prototype, 'cookie', {
+        ...desc,
+        set(val) {
+          const head = String(val ?? '').split(';', 1)[0];
+          const eq = head.indexOf('=');
+          if (eq > 0) push('cookies', 'scrive', head.slice(0, eq));
+          return desc.set.call(this, val);
+        },
+      });
+    }
+  }
+  if (typeof CookieStore === 'function' && CookieStore.prototype) {
+    const keyFromArg = arg => (typeof arg === 'string' ? arg : arg && typeof arg.name === 'string' ? arg.name : '');
+    for (const [method, link] of [['get', 'legge'], ['set', 'scrive'], ['delete', 'scrive']]) {
+      const orig = CookieStore.prototype[method];
+      if (typeof orig === 'function') {
+        CookieStore.prototype[method] = function (first) {
+          const name = keyFromArg(first);
+          if (name) push('cookies', link, name);
+          return orig.apply(this, arguments);
+        };
+      }
+    }
+  }
+  Object.defineProperty(window, sym, {
+    value: () => { seen.clear(); return items.splice(0); },
+    configurable: false,
+    enumerable: false,
+  });
+}
+
+const VALID_CLIENT_STORES = new Set(['localStorage', 'sessionStorage', 'cookies']);
+const VALID_STORE_LINKS = new Set(['scrive', 'legge']);
+async function drainStorageKeys(page, origin) {
+  if (!page || typeof page.evaluate !== 'function' || !ownScript(page.url(), origin)) return [];
+  const raw = await page.evaluate(() => window[Symbol.for('daodan.store_keys')]?.() || []).catch(() => []);
+  if (!Array.isArray(raw)) return [];
+  const clean = [], seen = new Set();
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const { store, link, key } = item;
+    if (!VALID_CLIENT_STORES.has(store) || !VALID_STORE_LINKS.has(link) || typeof key !== 'string') continue;
+    const trimmed = key.trim();
+    if (!trimmed || trimmed.length > 128) continue;
+    const tag = `${store}\0${link}\0${trimmed}`;
+    if (seen.has(tag)) continue;
+    seen.add(tag);
+    clean.push({ store, link, key: trimmed });
+  }
+  return clean;
+}
+
 // One sequence per exploration. A new page owns its listeners, so a late event from a closed
 // page cannot enter another visit. Only one press runs at a time in each page.
 function pressJournal(origin) {
@@ -507,7 +618,15 @@ function pressJournal(origin) {
     });
     page.on('response', response => {
       const row = requests?.get(response.request());
-      if (row) row.status = response.status();
+      if (!row) return;
+      row.status = response.status();
+      if (ownScript(response.url(), origin)) {
+        const rawSetCookie = (typeof response.headers === 'function' ? response.headers() : {})['set-cookie'];
+        if (rawSetCookie) {
+          const names = [...new Set(String(rawSetCookie).split('\n').map(cookieNameOf).filter(Boolean))];
+          if (names.length) row.cookies_set = names;
+        }
+      }
     });
     page.on('requestfailed', request => {
       const row = requests?.get(request);
@@ -551,6 +670,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       const { context, page, counted } = tab.session = await pilot.visit();
       visits.opened += 1;
       tab.page = page;
+      if (typeof page.addInitScript === 'function') await page.addInitScript(installStorageProbe).catch(() => {});
       tab.wall = loginWall.observe(page, origin);
       const cdp = tab.cdp = await context.newCDPSession(page);
       const scripts = new Map(); // a call frame's `url` is empty in recent Chromium: its script's url comes from `scriptParsed`
@@ -674,6 +794,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           const measure = async (entry, from, dispatch, guided = false) => {
             Object.assign(state, { dialogs: [], popups: [], frame: null });
             tab.wall.forget();
+            await drainStorageKeys(page, origin);
             for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.setEventListenerBreakpoint', { eventName });
             await cdp.send('Profiler.takePreciseCoverage');
             const { hit } = await tab.press(recorder, entry, async () => {
@@ -687,10 +808,12 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
               return delivered;
             }, guided && gaps);
             if (!hit) return null;
+            const clientStores = await drainStorageKeys(page, origin);
             const after = await ran(cdp, read, origin, unmapped);
             const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
             const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
             Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls,
+              ...(clientStores.length ? { client_stores: clientStores } : {}),
               effect: !landed ? 'left_app' : landed !== from ? 'navigated' : 'same_page',
               ...(landed && landed !== from ? { navigated: reported(landed) } : {}),
               ...(!landed ? { left_the_app: reported(page.url()) || true } : {}),
@@ -873,4 +996,4 @@ if (require.main === module) {
     : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running), hide))
     .then(() => process.exit(0), error => { console.error('DRIVER FAILED', hide(error && error.stack || error)); process.exit(1); });
 }
-module.exports = { explore, pressJournal, browserPilot, controlsOf, where, originOf, scriptReader };
+module.exports = { explore, pressJournal, browserPilot, controlsOf, where, originOf, scriptReader, cookieNameOf, installStorageProbe };

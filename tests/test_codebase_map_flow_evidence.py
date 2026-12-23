@@ -64,6 +64,26 @@ def test_an_exact_observation_disagreeing_with_scip_rechecks_the_saved_flow(tmp_
     assert system_map.load(manifest, RULES)["flows"][0]["reachability"] == "verified"
 
 
+def test_a_test_file_double_monkeypatched_into_product_code_does_not_flag_a_conflict(tmp_path):
+    _, manifest = write_project(tmp_path, {**FILES, "tests/test_controls.py": "def fake_save(key): pass\n"})
+    with code_graph.Snapshot(manifest) as snap:
+        save, = snap.connection.execute("SELECT id FROM sem_declarations WHERE name='save'").fetchone()
+    static_store(manifest, {("controls.py", 3, "fn"): save})
+    assert system_map.record(manifest, RULES, ordinary_map())["flows"][0]["reachability"] == "verified"
+    with code_graph.Snapshot(manifest) as snap:
+        out = edge_store.default_edge_store(manifest)
+        static, _, _ = edge_store.read_edge_store(out, snap.store)
+        line, = snap.connection.execute("SELECT l0 FROM sem_declarations WHERE name='fake_save'").fetchone()
+        line0, col = snap.connection.execute(
+            "SELECT l0,c0 FROM sem_references WHERE file='controls.py' AND last_name='fn' AND kind='call'").fetchone()
+        sites = [{"file": "controls.py", "line": line0 - 1, "column": col, "name": "fn", "role": "call",
+                  "callees": [{"kind": "project", "name": "fake_save", "file": "tests/test_controls.py", "line": line - 1}]}]
+        rows, facts = dynamic.join(snap, "python", sites, static, observer)
+        assert facts["conflicts"]["count"] == 0
+        code_graph.write_observed(snap, out, "python", rows, {"resolver": "fixture", **facts})
+    assert system_map.load(manifest, RULES)["flows"][0]["reachability"] == "verified"
+
+
 def test_an_old_callee_based_write_survives_exact_evidence(tmp_path):
     _, manifest = write_project(tmp_path, FILES)
     static_store(manifest)

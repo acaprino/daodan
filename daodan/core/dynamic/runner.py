@@ -327,13 +327,14 @@ def build_scripts(
     own: dict | None = None,
     *,
     extra_prepare: Sequence[str] = (),
+    extra_after_prepare: Sequence[str] = (),
     extra_execute: Sequence[str] = (),
     per_process: Callable[[int, int, dict, dict], dict] | None = None,
 ) -> tuple[str, str]:
     """Generate container `(prepare, execute)` shell scripts for `planned['apps']`.
 
     Defaults to `app.cjs` (`DRIVER`) with zero browser or UI assumptions. Callers can inject
-    optional `extra_prepare`, `extra_execute`, and `per_process(idx, number, one, own)`
+    optional `extra_prepare`, `extra_after_prepare`, `extra_execute`, and `per_process(idx, number, one, own)`
     overrides (keys: `driver`, `more`, `pre_lines`, `app_env`, `extra_timeout`).
     """
     own = own or {"setup": [], "lines": [], "jvm": []}
@@ -350,7 +351,7 @@ def build_scripts(
         *tc["lines"], *runtime.get("lines", ()), *extra_prepare, "cd /work || exit 70",
         *(["echo 'DAODAN-PREPARE dependencies'"] if restores or corepack or own["lines"] else []),
         *restores, *corepack, *own["lines"],
-        *(["echo 'DAODAN-PREPARE jvm'"] if own["jvm"] else []), *own["jvm"], *after_prepare,
+        *(["echo 'DAODAN-PREPARE jvm'"] if own["jvm"] else []), *own["jvm"], *after_prepare, *extra_after_prepare,
     ]
     technologies = [line for technology in preparation.TECHNOLOGIES.values()
                     for line in preparation.base.execute_lines(technology, planned["apps"])]

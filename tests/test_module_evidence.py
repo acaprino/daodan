@@ -68,21 +68,21 @@ def test_each_ci_job_has_daodan_s_verdict_on_it_and_on_its_steps():
 
 
 def test_a_job_daodan_runs_with_no_test_it_reads_is_marked_and_the_planner_says_so():
-    """A CI step tests with a command no reader knows (`python manage.py test`): the job is not lost in silence."""
+    """A CI step tests with a command no reader knows (`cargo llvm-cov --workspace`): the job is not lost in silence."""
     step = {"daodanUbuntu": True}
     doc = {"jobs": {
-        "django": {"daodanUbuntu": True, "steps": [{**step, "run": "python manage.py test"}]},
+        "llvm": {"daodanUbuntu": True, "steps": [{**step, "run": "cargo llvm-cov --workspace"}]},
         "unit": {"daodanUbuntu": True, "steps": [{**step, "run": "pytest"}]},
-        "mac": {"daodanUbuntu": False, "steps": [{"daodanUbuntu": False, "run": "python manage.py test"}]},
-        "guarded": {"daodanUbuntu": None, "if": "x", "steps": [{"daodanUbuntu": None, "run": "python manage.py test"}]},
+        "mac": {"daodanUbuntu": False, "steps": [{"daodanUbuntu": False, "run": "cargo llvm-cov --workspace"}]},
+        "guarded": {"daodanUbuntu": None, "if": "x", "steps": [{"daodanUbuntu": None, "run": "cargo llvm-cov --workspace"}]},
         "actions": {"daodanUbuntu": True, "steps": [{**step, "uses": "actions/deploy@v1"}]}}}
     facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
                                       lambda _: None)
     assert {job["declared_in"].rpartition(".")[2]: job.get("tests") for job in facts["ci_jobs"]} == {
-        "django": False, "unit": None, "mac": None, "guarded": None, "actions": None}
+        "llvm": False, "unit": None, "mac": None, "guarded": None, "actions": None}
     assert [test["runner"] for test in facts["tests"]] == ["pytest"] and gaps == []  # a fact of the job, no gap
-    gitlab = {"django": {"script": ["python manage.py test"]}, "unit": {"script": ["pytest"]},
-              "nightly": {"script": ["python manage.py test"], "rules": [{"if": "$X"}]}}
+    gitlab = {"llvm": {"script": ["cargo llvm-cov --workspace"]}, "unit": {"script": ["pytest"]},
+              "nightly": {"script": ["cargo llvm-cov --workspace"], "rules": [{"if": "$X"}]}}
     facts, _ = renovate._workflows(
         {"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(gitlab)}\n", "stderr": ""}, lambda _: None)
     assert [job.get("tests") for job in facts["ci_jobs"]] == [False, None, None]
@@ -90,6 +90,52 @@ def test_a_job_daodan_runs_with_no_test_it_reads_is_marked_and_the_planner_says_
     assert module_commands._ci({"ci_jobs": jobs}, {}, lambda _rel: None, {})["text"].endswith(
         f" {WORKFLOW}#jobs.test yes steps yes ? yes untested\n {WORKFLOW}#jobs.mac no steps no\n")
     assert "untested: no FOUND test, read its steps." in module_commands.CONTROL
+
+
+def test_django_test_and_targeted_cargo_test_ci_commands_are_read_without_multiplying_workspace_runs():
+    from daodan.core.premap import python_tests
+
+    assert python_tests.runner(["python", "manage.py", "test"]) == ("django test", [])
+    assert python_tests.runner(["python3.12", "-Wa", "netbox/manage.py", "test", "netbox/", "--parallel"]) == (
+        "django test", ["netbox/", "--parallel"])
+    assert python_tests.runner(["uv", "run", "--frozen", "./manage.py", "test", "--parallel", "auto"]) == (
+        "django test", ["--parallel", "auto"])
+    assert python_tests.runner(["coverage", "run", "--omit=*/tests/*", "--source=hc", "manage.py", "test"]) == (
+        "django test", [])
+    assert python_tests.runner(["django-admin", "test", "apps"]) == ("django test", ["apps"])
+    assert python_tests.runner(["python", "-m", "django", "test", "--noinput"]) == ("django test", ["--noinput"])
+    for non_test in (["python", "manage.py", "migrate"], ["python", "manage.py", "runserver"],
+                     ["python", "other.py", "test"], ["coverage", "run", "manage.py", "check"]):
+        assert python_tests.runner(non_test) == (None, [])
+
+    step = {"daodanUbuntu": True}
+    django_doc = {"jobs": {"coverage": {"daodanUbuntu": True, "steps": [
+        {**step, "run": "sudo apt-get update -qq && sudo apt-get install -y libcurl4-openssl-dev"},
+        {**step, "run": "coverage run --source=hc manage.py test"},
+    ]}, "matrix": {"daodanUbuntu": True, "steps": [{**step, "run": "python manage.py test"}]}}}
+    django_facts, django_gaps = renovate._workflows(
+        {"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(django_doc)}\n", "stderr": ""}, lambda _: None)
+    assert django_gaps == []
+    assert [(t["runner"], t["argv"]) for t in django_facts["tests"]] == [
+        ("django test", ["coverage", "run", "--source=hc", "manage.py", "test"])]
+    assert all(job.get("tests") is not False for job in django_facts["ci_jobs"])
+    assert [p["name"] for p in django_facts["packages"] if not p.get("optional")] == ["libcurl4-openssl-dev"]
+
+    release_wf = ".github/workflows/release.yml"
+    release_doc = {"jobs": {"linux": {"daodanUbuntu": True, "steps": [
+        {**step, "run": "cargo test --release"},
+        {**step, "run": "cargo test --features sqlite"},
+    ]}}}
+    ci_doc = {"jobs": {"test": {"daodanUbuntu": None, "steps": [
+        {"daodanUbuntu": None, "run": "cargo test"},
+        {"daodanUbuntu": None, "run": "cargo test -p alacritty_terminal --no-default-features"},
+    ]}}}
+    cargo_out = f"{release_wf}\n{json.dumps(release_doc)}\n{WORKFLOW}\n{json.dumps(ci_doc)}\n"
+    cargo_facts, _ = renovate._workflows({"returncode": 0, "stdout": cargo_out, "stderr": ""}, lambda _: None)
+    assert [t["argv"] for t in cargo_facts["tests"]] == [
+        ["cargo", "test", "--release"],
+        ["cargo", "test", "-p", "alacritty_terminal", "--no-default-features"],
+    ]
 
 
 def test_the_ci_files_are_whole_with_their_verdicts_and_what_does_not_fit_is_listed_and_named():

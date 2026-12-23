@@ -55,7 +55,8 @@ A step of a workflow or a line of GitLab's pipeline whose command starts, as its
 the dynamic step declares (`dynamic.observers()`: their `RUNNERS` and `RUNNER`; a package manager runs a package's
 scripts, which `npm_tests` reads) and that runs no `tests` entry already stated is a `tests` entry of its own,
 `{root, runner, argv, declared_in, source: "ci"}`: the step's folder, the runner, the command's words, the step
-(`<workflow>#jobs.<id>.steps.<n>`, `<pipeline>#<job>.<key>.<n>`); one per folder and runner, the first. Its steps
+(`<workflow>#jobs.<id>.steps.<n>`, `<pipeline>#<job>.<key>.<n>`); one per folder and runner (and per package,
+manifest or exclusion target for `cargo test`), the first. Its steps
 before it and its variables are `ci_steps` like those of any entry.
 
 GitHub's @actions/expressions evaluates Linux guards on Ubuntu setup steps in Kiri. The Bash grammar gives the
@@ -93,7 +94,7 @@ from daodan.core.premap.module_graph import declared_image
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v9",
+    "ci-prerequisites-v10",
     "workflow-triggers-v4",
     "yarn-origins-v5",
     "cargo-renamed-crates-v1",
@@ -509,8 +510,6 @@ def _runner(command: list[str], runners) -> str | None:
     if not command or _composed(command):
         return None
     words = npm_tests._program(command)
-    if words[:2] in (["uv", "run"], ["poetry", "run"]):
-        words = words[2:]
     python, _ = python_tests.runner(words)
     if python:
         return python
@@ -632,6 +631,10 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
             for sets, runner, command in invocations:
                 if entry["runner"] != runner:
                     continue
+                if runner == test_runners.RUST_RUNNER and (
+                        test_runners.cargo_target(entry.get("argv") or (), root)
+                        != test_runners.cargo_target(command, cwd)):
+                    continue
                 targets = [posixpath.normpath(posixpath.join(cwd, arg)) for arg in command[1:]
                            if runner == "pytest" and "/" in arg and not arg.startswith("-")]
                 if not targets or any(_inside(path, root) for path in targets):
@@ -659,18 +662,30 @@ def _runners() -> tuple[str, ...]:
                         key=lambda name: (-len(name.split()), name)))
 
 
+def _test_slot(cwd: str, runner: str | None, argv=()) -> tuple:
+    norm = posixpath.normpath(cwd or ".")
+    target = test_runners.cargo_target(argv, norm) if runner == test_runners.RUST_RUNNER else None
+    return norm, runner, target
+
+
 def _declared(here: str, script: str, cwd: str, tests: list[dict], read, runners: list[str]) -> dict | None:
     """The `tests` entry a CI step's shell `script` run from `cwd` declares (the module's docstring), None where it
     runs an entry of `tests` (`_tests_of`), starts no runner of `runners` or one `tests` holds for `cwd`."""
-    if cwd is None or "${{" in script or _tests_of(script, cwd, tests, read):
+    if cwd is None or "${{" in script:
         return None
-    held = {(posixpath.normpath(entry.get("root") or "."), entry.get("runner")) for entry in tests}
+    held = {_test_slot(entry.get("root") or ".", entry.get("runner"), entry.get("argv") or ()) for entry in tests}
+    candidates = []
     for _, command in compose.assigned(script):
         runner = _runner(command, runners)
         if runner is not None:
-            return None if (cwd, runner) in held else {"root": cwd, "runner": runner, "argv": command,
-                                                       "declared_in": here, "source": "ci"}
-    return None
+            if _test_slot(cwd, runner, command) in held or _tests_of(shlex.join(command), cwd, tests, read):
+                continue
+            candidates.append((runner, command))
+    if not candidates or (not any(r == test_runners.RUST_RUNNER for r, _ in candidates)
+                          and _tests_of(script, cwd, tests, read)):
+        return None
+    runner, command = candidates[0]
+    return {"root": cwd, "runner": runner, "argv": command, "declared_in": here, "source": "ci"}
 
 
 def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolved: bool | None = None) -> list[dict]:
@@ -957,7 +972,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
     exports before the tests and those the commands that run the entry set, `_test_env`), `computed` naming those whose
     value the shell computes. A job
     Daodan runs whose shell steps run no entry is a fact (`wrapped`): what it runs may test with a command no reader
-    knows (`python manage.py test`, a wrapper), and the `ci_jobs` facet says so (`tests` false). It offers the APT
+    knows (`cargo llvm-cov`, a wrapper), and the `ci_jobs` facet says so (`tests` false). It offers the APT
     packages it installs by folder (`_unlinked`) and, while the project has tests, names them (`_wrapped`): the tests
     may run without them."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):

@@ -143,12 +143,23 @@ def merge_sites(old: list[dict], new: list[dict]) -> list[dict]:
     return [{**site, "callees": list(callees.values())} for site, callees in sites.values()]
 
 
+def merge_protocol_events(old: list[dict], new: list[dict]) -> list[dict]:
+    if not old:
+        return list(new)
+    if not new:
+        return list(old)
+    merged = {json.dumps(item, sort_keys=True): item for item in (*old, *new)}
+    return [merged[k] for k in sorted(merged)]
+
+
 def save(path: Path, expected: str, tests: list, outcomes: dict, at: str, sites: list, attempt: int,
-         ui_gaps: list) -> None:
+         ui_gaps: list, protocol_events: list | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     cache = {"key": expected, "tests": tests, "outcomes": outcomes, "at": at, "attempt": attempt, "ui_gaps": ui_gaps}
     # Completed commands only need their summary. Keep raw observations across an incomplete batch until the
     # retry can join the union on the original static graph, including evidence from a timed-out process.
     if not all(finished(test) for test in tests):
         cache.update(sites=sites)
+        if protocol_events:
+            cache.update(protocol_events=protocol_events)
     _write_json_atomic(path, cache)

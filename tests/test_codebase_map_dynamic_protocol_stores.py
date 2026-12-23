@@ -1,0 +1,499 @@
+"""Tests for runtime standard-protocol boundary probes and `flows.link_facts` / `system_map.verify` joining (4b)."""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+TESTS = Path(__file__).resolve().parent
+CORE = TESTS.parent / "daodan" / "core"
+sys.path.insert(0, str(TESTS))
+
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import observed_entries  # noqa: E402
+from daodan.core import system_map  # noqa: E402
+from daodan.core.dynamic import app as dynamic_app  # noqa: E402
+from daodan.core.dynamic import jvm as dynamic_jvm  # noqa: E402
+from daodan.core.dynamic import python as dynamic_python  # noqa: E402
+from daodan.core.dynamic import python_record  # noqa: E402
+from daodan.core.entry_points import noir  # noqa: E402
+from daodan.core.snapshot_store import logical_digest, open_snapshot  # noqa: E402
+from test_codebase_map_dynamic_jvm import PUBLIC, loaded, recording  # noqa: E402
+from test_codebase_map_manifest_entries import noir_route  # noqa: E402
+from test_codebase_map_memory_stores import (  # noqa: E402
+    DEFINITION,
+    PY_PREFIX,
+    READ,
+    _write_indexed_project,
+)
+
+
+def _write_noir_routes(manifest: Path, endpoints: list[dict]) -> None:
+    entry_points.write(
+        manifest,
+        sources=(noir,),
+        runner=lambda _commands: [
+            {"root": "/work", "returncode": 0, "stdout": json.dumps({"endpoints": endpoints}), "stderr": ""}
+        ],
+    )
+
+
+class SqlMaskingAndPep249StructuralTests(unittest.TestCase):
+    def test_mask_sql_strips_all_literals_and_comments_while_preserving_table_identifiers(self):
+        query = (
+            'SELECT "b"."id" FROM "public"."bookmarks_bookmark" "b" '
+            'JOIN "auth_user" ON "b"."owner_id" = "auth_user"."id" '
+            "WHERE \"b\".\"token\" = 'CANARY_SINGLE_1' "
+            "AND \"b\".\"alt\" = E'CANARY_ESCAPED_\\'2' "
+            'AND "b"."dqs" = "CANARY_DQS_EQ_3" '
+            'AND "b"."role" IN ("CANARY_DQS_IN_4", \'CANARY_IN_5\') '
+            'AND "b"."note" LIKE "CANARY_DQS_LIKE_6" '
+            "AND \"b\".\"body\" = $tag$CANARY_DOLLAR_7$tag$ "
+            "AND \"b\".\"raw\" = $$CANARY_DOLLAR_8$$ "
+            "AND \"b\".\" pin\" = 987654 -- CANARY_LINE_COMMENT_9\n"
+            "/* CANARY_BLOCK_COMMENT_10 */"
+        )
+        masked = python_record.mask_sql(query)
+        self.assertNotIn("CANARY_", masked)
+        self.assertNotIn("987654", masked)
+        from daodan.core.languages import sql
+        rows, dyn_tbl, failed = sql.statement_tables(masked)
+        self.assertFalse(dyn_tbl)
+        self.assertFalse(failed)
+        self.assertEqual(
+            {(row["link"], row["schema"], row["table"]) for row in rows},
+            {("legge", "public", "bookmarks_bookmark"), ("legge", "", "auth_user")},
+        )
+
+    def test_mask_sql_strips_double_quoted_values_inside_insert_values(self):
+        insert_sql = 'INSERT INTO `accounts` (`email`, `secret`) VALUES ("CANARY_VAL_A", \'CANARY_VAL_B\')'
+        masked = python_record.mask_sql(insert_sql)
+        self.assertNotIn("CANARY_", masked)
+        from daodan.core.languages import sql
+        rows, _dyn, _failed = sql.statement_tables(masked)
+        self.assertEqual([(r["link"], r["table"]) for r in rows], [("scrive", "accounts")])
+
+    def test_pep249_structural_check_accepts_cursors_wrappers_connections_and_rejects_non_db_objects(self):
+        from unittest.mock import MagicMock
+
+        class FakeCursor:
+            def execute(self, sql, params=()):
+                return None
+
+            def fetchone(self):
+                return None
+
+            def fetchall(self):
+                return []
+
+        class FakeCursorWrapper:
+            def __init__(self):
+                self.cursor = FakeCursor()
+
+        class FakeConnection:
+            def execute(self, sql):
+                return None
+
+            def commit(self):
+                return None
+
+            def rollback(self):
+                return None
+
+        class TaskExecutor:
+            def execute(self, job):
+                return job
+
+        self.assertTrue(python_record.is_db_target(FakeCursor()))
+        self.assertTrue(python_record.is_db_target(FakeCursorWrapper()))
+        self.assertTrue(python_record.is_db_target(FakeConnection()))
+        self.assertFalse(python_record.is_db_target(FakeCursor))
+        self.assertFalse(python_record.is_db_target(TaskExecutor()))
+        self.assertFalse(python_record.is_db_target(MagicMock()))
+
+    @unittest.skipIf(not hasattr(sys, "monitoring"), "python_record requires sys.monitoring (Python 3.12+)")
+    def test_live_python_recorder_captures_pep249_sql_and_persistent_files_without_leaking_secrets(self):
+        work = Path(tempfile.mkdtemp(prefix="py-record-4b-")).resolve()
+        self.addCleanup(shutil.rmtree, work, True)
+        project = work / "project"
+        ext = work / "ext"
+        site_dir = work / "site"
+        out_dir = work / "out"
+        (project / "data").mkdir(parents=True)
+        ext.mkdir()
+        out_dir.mkdir()
+
+        (ext / "orm_driver.py").write_text(
+            "class WrappedCursor:\n"
+            "    def __init__(self, inner):\n"
+            "        self.cursor = inner\n"
+            "    def execute(self, sql, params=()):\n"
+            "        return self.cursor.execute(sql, params)\n",
+            encoding="utf-8",
+        )
+        (project / "helper_mod.py").write_text("VALUE = 1\n", encoding="utf-8")
+        (project / "service.py").write_text(
+            "import sqlite3\n"
+            "import tempfile\n"
+            "import helper_mod\n"
+            "import orm_driver\n\n"
+            "def run_workflow():\n"
+            "    conn = sqlite3.connect(':memory:')\n"
+            "    conn.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, secret TEXT)')\n"
+            "    wrapped = orm_driver.WrappedCursor(conn.cursor())\n"
+            "    wrapped.execute(\"INSERT INTO orders (id, secret) VALUES (77, 'CANARY_SQL_LIVE_1')\")\n"
+            "    q = 'SELECT id FROM orders WHERE secret = \"CANARY_SQL_LIVE_2\"'\n"
+            "    conn.cursor().execute(q)\n"
+            "    with open('data/export.json', 'w', encoding='utf-8') as handle:\n"
+            "        handle.write('CANARY_FILE_CONTENT_3')\n"
+            "    with open('data/export.json', 'r', encoding='utf-8') as handle:\n"
+            "        _ = handle.read()\n"
+            "    with tempfile.NamedTemporaryFile('w', delete=True) as tmp:\n"
+            "        tmp.write('ephemeral')\n"
+            "    return helper_mod.VALUE\n\n"
+            "if __name__ == '__main__':\n"
+            "    run_workflow()\n",
+            encoding="utf-8",
+        )
+        subprocess.run([sys.executable, str(CORE / "dynamic" / "python_record.py"), "site", str(site_dir)], check=True)
+        env = {
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join([str(site_dir), str(ext)]),
+            "DYN_ROOT": str(project),
+            "DYN_OUT": str(out_dir / "observed-0-%p.json"),
+        }
+        done = subprocess.run([sys.executable, "service.py"], cwd=project, env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        files = list(out_dir.glob("observed-0-*.json"))
+        self.assertEqual(len(files), 1)
+        raw_text = files[0].read_text(encoding="utf-8")
+        self.assertNotIn("CANARY_", raw_text)
+        events = dynamic_python.protocol_events(out_dir)
+        file_events = [(ev["file"], ev["link"], ev["target"]) for ev in events if ev["kind"] == "file"]
+        self.assertIn(("service.py", "scrive", "data/export.json"), file_events)
+        self.assertIn(("service.py", "legge", "data/export.json"), file_events)
+        self.assertFalse(any("helper_mod.py" in ev.get("target", "") for ev in events if ev["kind"] == "file"))
+        sql_events = [ev for ev in events if ev["kind"] == "sql"]
+        self.assertGreaterEqual(len(sql_events), 2)
+
+
+class JvmProtocolRecordingTests(unittest.TestCase):
+    def test_jvm_read_and_place_protocol_map_smap_lines_and_reject_forged_rows(self):
+        work = Path(tempfile.mkdtemp(prefix="jvm-proto-4b-")).resolve()
+        self.addCleanup(shutil.rmtree, work, True)
+        smap = (
+            "SMAP\nRepo.kt\nKotlin\n*S Kotlin\n*F\n+ 1 Repo.kt\nfx/RepoKt\n"
+            "+ 2 Queries.kt\nfx/db/QueriesKt\n*L\n1#1,10:1\n5#2,3:20\n*E\n"
+        )
+        recording(
+            work,
+            "1-1.jsonl",
+            loaded("fx/RepoKt", "Repo.kt", [[1, "load", "()V", PUBLIC, 4]], [], smap=smap),
+            {"sql": ["fx/RepoKt", "load", 21, "SELECT id FROM ledger_entries WHERE amount > 0"]},
+            {"sql": ["fx/Unknown", "load", 4, "SELECT id FROM ignored_table"]},
+            {"sql": ["fx/RepoKt", "load", 0, "SELECT id FROM bad_line"]},
+            {"sql": ["fx/RepoKt", "load", 4, ""]},
+            {"sql": ["fx/RepoKt", "load"]},
+        )
+        observed = dynamic_jvm.read(work)
+        self.assertEqual(
+            observed.get("sql"),
+            [{
+                "class": "fx/RepoKt",
+                "method": "load",
+                "package": "fx/db",
+                "source": "QueriesKt" if False else "Queries.kt",
+                "line": 6,
+                "from": "target/classes/",
+                "sql": "SELECT id FROM ledger_entries WHERE amount > 0",
+            }],
+        )
+        sources = {"src/main/kotlin/fx/db/Queries.kt": "package fx.db\n\nfun query() = 1\n\n\nfun active() = 2\n"}
+        placed = dynamic_jvm.place_protocol(observed, "", sorted(sources), sources.get)
+        self.assertEqual(
+            placed,
+            [{
+                "kind": "sql",
+                "file": "src/main/kotlin/fx/db/Queries.kt",
+                "line": 6,
+                "sql": "SELECT id FROM ledger_entries WHERE amount > 0",
+            }],
+        )
+
+
+class FlowsAndSystemMapObservedProtocolJoinTests(unittest.TestCase):
+    SQLITE_EXEC = "scip-python python python-stdlib 3.12 sqlite3/Cursor#execute()."
+
+    SOURCES = {
+        "db/schema.sql": (
+            "CREATE TABLE users (\n"
+            "    id INTEGER PRIMARY KEY,\n"
+            "    username TEXT NOT NULL\n"
+            ");\n"
+        ),
+        "app/repo.py": (
+            "def add_user(cur, username):\n"
+            "    cur.execute(\"INSERT INTO users (username) VALUES (?)\", (username,))\n\n"
+            "def query_by_orm(orm_session):\n"
+            "    return orm_session.all()\n\n"
+            "def write_backup(payload):\n"
+            "    return len(payload)\n\n"
+            "def read_backup():\n"
+            "    return 'ok'\n"
+        ),
+        "app/auth.py": (
+            "def login_route():\n"
+            "    return 'signed-in'\n"
+        ),
+        "app/ui.py": (
+            "def on_login_click():\n"
+            "    return None\n"
+        ),
+        "tests/test_repo.py": (
+            "def test_seed():\n"
+            "    return None\n"
+        ),
+    }
+
+    OCCURRENCES = {
+        "app/repo.py": [
+            ("def add_user", "add_user", 1, "`app.repo`/add_user().", DEFINITION),
+            ("def add_user", "cur", 1, "`app.repo`/add_user().(cur)", DEFINITION),
+            ("def add_user", "username", 1, "`app.repo`/add_user().(username)", DEFINITION),
+            ("cur.execute(\"INSERT INTO users", "cur", 1, "`app.repo`/add_user().(cur)", READ),
+            ("cur.execute(\"INSERT INTO users", "execute", 1, SQLITE_EXEC, READ),
+            ("def query_by_orm", "query_by_orm", 1, "`app.repo`/query_by_orm().", DEFINITION),
+            ("def write_backup", "write_backup", 1, "`app.repo`/write_backup().", DEFINITION),
+            ("def read_backup", "read_backup", 1, "`app.repo`/read_backup().", DEFINITION),
+        ],
+        "app/auth.py": [
+            ("def login_route", "login_route", 1, "`app.auth`/login_route().", DEFINITION),
+        ],
+        "app/ui.py": [
+            ("def on_login_click", "on_login_click", 1, "`app.ui`/on_login_click().", DEFINITION),
+        ],
+        "tests/test_repo.py": [
+            ("def test_seed", "test_seed", 1, "`tests.test_repo`/test_seed().", DEFINITION),
+        ],
+    }
+
+    def test_observed_sql_files_cookies_and_web_storage_join_and_upgrade_static_stores(self):
+        work = Path(tempfile.mkdtemp(prefix="flows-4b-")).resolve()
+        self.addCleanup(shutil.rmtree, work, True)
+        manifest = _write_indexed_project(work, "python", self.SOURCES, self.OCCURRENCES, PY_PREFIX)
+        _write_noir_routes(manifest, [
+            noir_route("/api/login", "POST", "app/auth.py", "login_route", 1),
+        ])
+        with open_snapshot(manifest) as snap_store:
+            digest = logical_digest(snap_store)
+
+        dynamic.record_protocol_stores(
+            manifest,
+            digest,
+            "dynamic-record-python",
+            "dynamic-record-python@2+2",
+            "2026-12-23T11:00:00Z",
+            [
+                # Matches static add_user -> sql/users: must upgrade in place rather than duplicate!
+                {"kind": "sql", "file": "app/repo.py", "line": 2, "sql": "INSERT INTO users (username) VALUES ('')"},
+                # Runtime-only ORM query -> new osservato edge on the same canonical store:sql/users!
+                {"kind": "sql", "file": "app/repo.py", "line": 5, "sql": 'SELECT "id", "username" FROM "users" WHERE "id" = 0'},
+                # Persistent data file write & read:
+                {"kind": "file", "file": "app/repo.py", "line": 8, "link": "scrive", "target": "data/backups/full.zip"},
+                {"kind": "file", "file": "app/repo.py", "line": 11, "link": "legge", "target": "data/backups/full.zip"},
+                # Read-only open of a code file: must be excluded!
+                {"kind": "file", "file": "app/repo.py", "line": 11, "link": "legge", "target": "app/auth.py"},
+                # Test caller: must be excluded!
+                {"kind": "sql", "file": "tests/test_repo.py", "line": 2, "sql": "DELETE FROM users"},
+                {"kind": "file", "file": "tests/test_repo.py", "line": 2, "link": "scrive", "target": "data/backups/test.zip"},
+            ],
+        )
+
+        observed_entries.write(
+            manifest,
+            [{
+                "root": ".",
+                "digest": digest,
+                "declared_in": "pyproject.toml",
+                "pages": [{
+                    "url": "http://127.0.0.1:8000/login",
+                    "controls": [{
+                        "role": "button",
+                        "name": "Sign in",
+                        "state": "pressed",
+                        "occurrence": 0,
+                        "handler": {
+                            "name": "on_login_click",
+                            "url": "http://127.0.0.1:8000/app/ui.py",
+                            "source": "/app/ui.py",
+                            "line": 1,
+                            "start": {"line": 1, "column": 0},
+                        },
+                        "client_stores": [
+                            {"store": "localStorage", "link": "scrive", "key": "ui.theme"},
+                            {"store": "sessionStorage", "link": "legge", "key": "login.redirect"},
+                            {"store": "cookies", "link": "scrive", "key": "client_pref"},
+                        ],
+                        "requests": [{
+                            "method": "POST",
+                            "url": "http://127.0.0.1:8000/api/login",
+                            "path": "/api/login",
+                            "status": 200,
+                            "cookies_set": ["shop_session"],
+                        }],
+                    }],
+                }],
+            }],
+        )
+
+        links = flows.link_facts(manifest, [])
+
+        self.assertEqual(
+            links["stores"],
+            {
+                "cookies/client_pref": {"writes": ["app/ui.py::on_login_click"], "reads": []},
+                "cookies/shop_session": {"writes": ["app/auth.py::login_route"], "reads": []},
+                "files/data/backups/full.zip": {
+                    "writes": ["app/repo.py::write_backup"],
+                    "reads": ["app/repo.py::read_backup"],
+                },
+                "localStorage/ui.theme": {"writes": ["app/ui.py::on_login_click"], "reads": []},
+                "sessionStorage/login.redirect": {"writes": [], "reads": ["app/ui.py::on_login_click"]},
+                "sql/users": {
+                    "writes": ["app/repo.py::add_user", "db/schema.sql::<module>"],
+                    "reads": ["app/repo.py::query_by_orm"],
+                },
+            },
+        )
+        self.assertEqual(links["store_types"].get("sql"), "database")
+        self.assertEqual(links["store_types"].get("files"), "filesystem")
+
+        add_user_edges = [
+            e for e in links["edges"]
+            if e["from"] == "app/repo.py::add_user" and e["to"] == "store:sql/users"
+        ]
+        self.assertEqual(len(add_user_edges), 1)
+        self.assertEqual(add_user_edges[0]["grades"], ["confirmed", "observed"])
+        self.assertEqual(edge_view.generators(add_user_edges[0]), ["analysis", "run"])
+
+        orm_edges = [
+            e for e in links["edges"]
+            if e["from"] == "store:sql/users" and e["to"] == "app/repo.py::query_by_orm"
+        ]
+        self.assertEqual(len(orm_edges), 1)
+        self.assertEqual(orm_edges[0]["origin"], "osservato")
+        self.assertEqual(edge_view.generators(orm_edges[0]), ["run"])
+
+        # Verify system_map directory/file ownership on store:files/* and DDL ownership on store:sql/*
+        (work / "data" / "backups").mkdir(parents=True, exist_ok=True)
+        (work / "data" / "backups" / ".keep").write_text("", encoding="utf-8")
+        # Re-snapshot with `data/backups` directory present so directory member resolves in snapshot
+        manifest2 = _write_indexed_project(
+            work / "with_dir",
+            "python",
+            {**self.SOURCES, "data/backups/.keep": ""},
+            self.OCCURRENCES,
+            PY_PREFIX,
+        )
+        with open_snapshot(manifest2) as snap_store2:
+            digest2 = logical_digest(snap_store2)
+        dynamic.record_protocol_stores(
+            manifest2,
+            digest2,
+            "dynamic-record-python",
+            "dynamic-record-python@2+2",
+            "2026-12-23T11:00:00Z",
+            [
+                {"kind": "file", "file": "app/repo.py", "line": 8, "link": "scrive", "target": "data/backups/full.zip"},
+                {"kind": "file", "file": "app/repo.py", "line": 11, "link": "legge", "target": "data/backups/full.zip"},
+            ],
+        )
+        links2 = flows.link_facts(manifest2, [])
+        proposal = system_map.validate({
+            "scope": ["operazioni"],
+            "nodes": [
+                {"name": "Backup Writer", "type": "servizio o API", "members": ["app/repo.py::write_backup"]},
+                {"name": "Backup Archive", "type": "filesystem", "members": ["data/backups"]},
+            ],
+            "flows": [{
+                "name": "Esportazione archivio di backup",
+                "area": "operazioni",
+                "types": ["operativo"],
+                "nodes": ["Backup Writer", "Backup Archive"],
+                "entries": ["Backup Writer"],
+                "effects": ["Backup Archive"],
+                "arrows": [{"from": "Backup Writer", "to": "Backup Archive", "data": "archivio zip"}],
+            }],
+        })
+        verified = system_map.verify(manifest2, links2, proposal)["flows"][0]
+        self.assertEqual((verified["status"], verified["reachability"]), ("accepted", "verified"))
+        self.assertEqual(verified["arrows"][0]["via"], ["files/data/backups/full.zip"])
+
+    def test_stale_observed_stores_and_untrusted_exploration_values_are_rejected(self):
+        work = Path(tempfile.mkdtemp(prefix="flows-4b-stale-")).resolve()
+        self.addCleanup(shutil.rmtree, work, True)
+        manifest = _write_indexed_project(work, "python", self.SOURCES, self.OCCURRENCES, PY_PREFIX)
+        dynamic.record_protocol_stores(
+            manifest,
+            "stale-digest-000",
+            "dynamic-record-python",
+            "dynamic-record-python@2+2",
+            "2026-12-23T11:00:00Z",
+            [{"kind": "sql", "file": "app/repo.py", "line": 5, "sql": "SELECT id FROM ghost_table"}],
+        )
+        links = flows.link_facts(manifest, [])
+        self.assertNotIn("sql/ghost_table", links["stores"])
+        self.assertTrue(any(g["kind"] == "observations_stale" and g["source"] == "observed-stores.json"
+                            for g in links["source_gaps"]))
+
+        # Verify app._exploration drops any forged `cookies_set` entry containing `=` (a leaked value)
+        exp_dir = work / "exp"
+        exp_dir.mkdir()
+        (exp_dir / "explore-0.json").write_text(
+            json.dumps({
+                "pages": [{
+                    "url": "http://127.0.0.1:8000/",
+                    "controls": [{
+                        "role": "button",
+                        "name": "Go",
+                        "state": "pressed",
+                        "requests": [{
+                            "method": "POST",
+                            "url": "http://127.0.0.1:8000/api/login",
+                            "status": 200,
+                            "cookies_set": ["valid_cookie", "bad=CANARY_VALUE", ""],
+                        }],
+                        "client_stores": [
+                            {"store": "localStorage", "link": "scrive", "key": "good.key"},
+                            {"store": "unknownStore", "link": "scrive", "key": "bad.key"},
+                        ],
+                        "server_protocol": [
+                            {"kind": "file", "file": "../escape.py", "line": 1, "link": "scrive", "target": "a"},
+                            {"kind": "sql", "file": "app/repo.py", "line": 2, "sql": "SELECT id FROM users"},
+                        ],
+                    }],
+                }],
+                "totals": {"pages": 1, "controls": 1, "pressed": 1, "skipped": 0, "failed": 0},
+            }),
+            encoding="utf-8",
+        )
+        cleaned = dynamic_app._exploration(exp_dir, 0)
+        ctrl = cleaned["pages"][0]["controls"][0]
+        self.assertEqual(ctrl["requests"][0]["cookies_set"], ["valid_cookie"])
+        self.assertEqual(ctrl["client_stores"], [{"store": "localStorage", "link": "scrive", "key": "good.key"}])
+        self.assertEqual(
+            ctrl["server_protocol"],
+            [{"kind": "sql", "file": "app/repo.py", "line": 2, "sql": "SELECT id FROM users"}],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

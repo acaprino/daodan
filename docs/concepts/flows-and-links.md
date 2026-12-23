@@ -168,16 +168,53 @@ each emitter to each listener of the same name on the other side of the bridge.
 ### How a link is assembled from two ends
 
 1. **The offering end.** Routes come from step 6's record (service `*`) and from `offre` rules. A store's writers come
-   from `scrive` rules.
+   from `scrive` rules, from deduced shared in-memory containers (`daodan/core/memory_stores.py`), from static
+   standard-protocol boundaries (`daodan/core/protocol_stores.py` and `daodan/data/protocol-stores.json`: ANSI SQL
+   `CREATE TABLE`, `INSERT`, `UPDATE`, `DELETE` and `MERGE` statements in `.sql` files or standard-library database calls
+   parsed by `sqlglot`, W3C Web Storage `Storage.setItem` / `removeItem`, and standard HTTP cookie setters), and from
+   observed runtime protocol boundaries recorded in the container (`run_and_observe`: masked PEP 249 and JDBC SQL
+   queries, persistent project file writes observed via `sys.addaudithook("open")`, W3C `Storage` / `CookieStore` /
+   `document.cookie` key writes in `explore.cjs`, and `Set-Cookie` names on matched declared routes).
 2. **The asking end.** The call-resolution engine resolves a call down to a function listed in
    `daodan/data/http-clients.json` (`fetch`, the functions of `requests`, and so on); that table says which argument
    holds the URL and where the method is read. A project function that wraps such a client is *proven* a wrapper from
-   the engine's data, not from its name (`daodan/core/http_wrappers.py`), and its callers then ask too. `rotta` and
-   `legge` rules add the rest. See the
-   [ADR](../adr/2026-11-27-list-http-client-functions-in-a-data-table.md).
+   the engine's data, not from its name (`daodan/core/http_wrappers.py`), and its callers then ask too. WHATWG HTML5
+   `<form action method>` and submit `<button|input formaction formmethod>` elements read from the markup syntax tree
+   (`daodan/core/languages/markup.py`) also ask for `GET` or `POST` routes. Constant folding (`Facts.literal`) resolves
+   constant template holes, `+` of constant strings, single-assignment string-keyed entries on a resolved project object
+   or map, and unanimous URL constants declared in `premap.json` environments or ConfigMaps. Standard-protocol static
+   and runtime readers add `legge` links on `store:sql/<table>`, `store:files/<path>`, `store:localStorage/<key>`,
+   `store:sessionStorage/<key>` and `store:cookies/<key>`, while shared in-memory containers whose non-local
+   `project-value` symbol is both mutated and read across product callables add `scrive` and `legge` links on
+   `store:memory/<file>/<qualified_name>`. When a runtime observation hits the same `(symbol, link, store, key)` already
+   proven statically, the link stays one edge upgraded to `grades: ["confirmed", "observed"]`. `rotta` and `legge` rules
+   add the rest. See the [HTTP client table ADR](../adr/2026-11-27-list-http-client-functions-in-a-data-table.md),
+   the [shared in-memory store ADR](../adr/2026-12-23-deduce-shared-in-memory-stores-from-non-local-scip-project-values.md),
+   the [standard protocol boundaries ADR](../adr/2026-12-23-link-standard-protocol-boundaries-from-html-sql-and-stdlib-scip-tables.md)
+   and the [runtime protocol frontiers ADR](../adr/2026-12-23-observe-standard-runtime-protocol-frontiers-in-existing-recorders.md).
 3. **The join.** `link_types.join` finds the best matches for each request. One match gives a link. When several
    tie, deployment profiles can select one link per profile. An unresolved tie leaves a gap with `candidates`
    (`route ...: several handlers`). No match leaves a gap with the reason `route ...: no handler`.
+
+**Example.** In the shop's payments service, a module map or controller field `processedRequests` caches recent request
+IDs: `submitPayment` checks `processedRequests.get(requestId)` and later runs `processedRequests.put(requestId, reply)`.
+Daodan resolves both sites to the same non-local SCIP `project-value` symbol and links `submitPayment` to
+`store:memory/<file>/<qualified_name>` with `legge` and `scrive`, without naming the cache library or requiring a rule.
+
+**Example.** The shop's checkout template contains `<form action="/orders/{{ order.id }}/cancel" method="post">`, while
+its preferences script calls `localStorage.setItem("shop.currency", chosen)` and `db/schema.sql` declares
+`CREATE TABLE orders (...)` read by `cursor.execute("SELECT id FROM orders WHERE id = ?", (order_id,))`. Daodan links
+the template to `POST /orders/{}/cancel`, records `scrive` on `store:localStorage/shop.currency` without storing
+`chosen`, and joins the schema and query on `store:sql/orders`. A server template helper such as
+`action="{% url 'orders:cancel' %}"` cannot be resolved from HTML alone and becomes an explicit gap instead of matching
+`/{}`.
+
+**Example.** During `run_and_observe`, the shop's ORM builds a query at run time in `orders/repo.py` and passes it to a
+PEP 249 cursor, writes an invoice archive to `data/exports/invoice.zip`, and answers `POST /login` with
+`Set-Cookie: shop_session=secret-token; HttpOnly`. Daodan strips every literal value in memory before writing the trace,
+parses the masked SQL skeleton with `sqlglot` to link `orders/repo.py` to `store:sql/orders` (`origin: "osservato"`),
+records `scrive` on `store:files/data/exports/invoice.zip`, and links the `POST /login` handler to
+`store:cookies/shop_session` without ever storing `secret-token`.
 
 The links are computed when step 8 assembles the graph, and cached beside the snapshot as `flow-links.json`. See
 [08 · Graph assembly](../architecture/steps/08-assemble-graph.md). Beside `edges` and `gaps`, `undecided` lists the

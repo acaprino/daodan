@@ -184,6 +184,35 @@ def _config_entries(profile_row: dict[str, Any]) -> list[tuple[str, str, str]]:
     return entries
 
 
+def config_constants(profiles: list[dict[str, Any]]) -> dict[str, str]:
+    """Return unanimous string or URL-path constants declared across `profiles` (`configmaps` / `environment`)."""
+    if not profiles:
+        return {}
+    by_key: dict[str, set[str]] = defaultdict(set)
+    for row in profiles:
+        for key, value, _site in _config_entries(row):
+            by_key[key].add(value)
+    out: dict[str, str] = {}
+    for key, values in by_key.items():
+        if len(values) == 1:
+            out[key] = next(iter(values))
+            continue
+        paths: set[str] = set()
+        for val in values:
+            if "://" not in val:
+                paths.clear()
+                break
+            scheme, rest = val.split("://", 1)
+            if scheme.lower() not in ("http", "https") or "/" not in rest:
+                paths.clear()
+                break
+            url_path = "/" + rest.split("/", 1)[1].split("?", 1)[0].split("#", 1)[0]
+            paths.add(url_path)
+        if len(paths) == 1:
+            out[key] = f"http://${{}}{next(iter(paths))}"
+    return out
+
+
 def file_string_literals(facts, rel: str) -> frozenset[str]:
     """String literal contents in `rel` read from its tree-sitter syntax tree."""
     from daodan.core import entries

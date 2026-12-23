@@ -105,12 +105,17 @@ async function interval(recorder, dispatch, entry, gaps) {
   finally { closing = await recorder?.mark(); }
   const complete = mark => mark?.ok === true && !mark.unanswered && Array.isArray(mark.sites);
   const recorded = complete(opening) && complete(closing);
-  if (hit && recorded && closing.sites.length) {
-    entry.server_sites = closing.sites;
-    if (closing.node) entry.server_node = closing.node;
-    if (closing.python) entry.server_python = closing.python;
-  } else if (hit && recorded && gaps) {
-    entry.server_sites = [];
+  if (hit && recorded) {
+    if (Array.isArray(closing.protocol_events) && closing.protocol_events.length) {
+      entry.server_protocol = closing.protocol_events;
+    }
+    if (closing.sites.length) {
+      entry.server_sites = closing.sites;
+      if (closing.node) entry.server_node = closing.node;
+      if (closing.python) entry.server_python = closing.python;
+    } else if (gaps) {
+      entry.server_sites = [];
+    }
   } else if (hit && gaps) {
     gaps.push({ kind: 'call_tree_not_recorded',
       detail: 'No complete interval with recorded calls for the guided press of "' + entry.name + '".' });
@@ -449,7 +454,7 @@ function makeRecorder(running, dir) {
     return files.sort();
   };
   const mergeSites = files => {
-    const merged = new Map();
+    const merged = new Map(), protocol = new Map();
     let nodeVersion = null, pythonVersion = null;
     for (const file of files) {
       let data;
@@ -463,9 +468,13 @@ function makeRecorder(running, dir) {
         if (!entry) { entry = { ...site, role, callees: new Map() }; merged.set(key, entry); }
         for (const callee of site.callees || []) entry.callees.set(JSON.stringify(callee), callee);
       }
+      for (const ev of data.protocol_events || []) {
+        if (ev && typeof ev === 'object') protocol.set(JSON.stringify(ev), ev);
+      }
     }
     return {
       sites: [...merged.values()].map(entry => ({ ...entry, callees: [...entry.callees.values()] })),
+      ...(protocol.size ? { protocol_events: [...protocol.values()] } : {}),
       ...(nodeVersion ? { node: nodeVersion } : {}),
       ...(pythonVersion ? { python: pythonVersion } : {}),
     };
@@ -547,7 +556,7 @@ async function serve(argv) {
         if (!asked) { socket.destroy(); return; }
         turn = turn.then(async () => {
           const said = recorder ? await recorder.mark() : { ok: false, sites: [] };
-          socket.end(`${JSON.stringify({ id: asked[1], ...said, ...(asked[2] && said.ok ? { sites: [] } : {}) })}\n`);
+          socket.end(`${JSON.stringify({ id: asked[1], ...said, ...(asked[2] && said.ok ? { sites: [], protocol_events: [] } : {}) })}\n`);
         }).catch(() => socket.destroy());
       });
     });

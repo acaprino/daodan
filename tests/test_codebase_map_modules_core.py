@@ -583,6 +583,50 @@ def test_absence_reasons_and_validation(tmp_path):
     assert any(g["kind"] == "modules_unreadable" for g in graph["gaps"])
 
 
+def test_resolve_members_unambiguous_nested_scopes_and_non_local_bindings(tmp_path):
+    project = tmp_path / "proj"
+    write_tree(project, {
+        "app/service.py": (
+            'PUBLIC_KEY = "pem"\n'
+            "\n"
+            "def create_app():\n"
+            "    local_secret = 42\n"
+            "    def verify_token(tok):\n"
+            "        return tok\n"
+            "    return verify_token\n"
+            "\n"
+            "def first():\n"
+            "    def dup():\n"
+            "        return 1\n"
+            "    return dup\n"
+            "\n"
+            "def second():\n"
+            "    def dup():\n"
+            "        return 2\n"
+            "    return dup\n"
+            "\n"
+            "class Repo:\n"
+            '    table_name = "users"\n'
+        ),
+    })
+    manifest = snap(project, tmp_path / "out" / "manifest.sqlite")
+    resolved = {
+        item["symbol"] if item["resolved"] else item["id"]: item
+        for item in modules.resolve_members(manifest, [
+            "app/service.py::verify_token",
+            "app/service.py::dup",
+            "app/service.py::PUBLIC_KEY",
+            "app/service.py::table_name",
+            "app/service.py::local_secret",
+        ])
+    }
+    assert resolved["create_app.verify_token"]["id"] == "app/service.py::create_app.verify_token"
+    assert resolved["PUBLIC_KEY"]["start_line"] == 1
+    assert resolved["Repo.table_name"]["id"] == "app/service.py::Repo.table_name"
+    assert "ambiguous" in resolved["app/service.py::dup"]["reason"]
+    assert "not in the snapshot" in resolved["app/service.py::local_secret"]["reason"]
+
+
 def test_deterministic_and_bound_to_snapshot_bytes(tmp_path):
     project = tmp_path / "proj"
     write_tree(project, {**ECOSYSTEMS["npm"][0], **SESSIONS})

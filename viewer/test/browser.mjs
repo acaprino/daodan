@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
   askRequests, stopAskRequests, sourceRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
-  releaseRequests, respond, run, selectRequests, stream, viewRequests, visualJsonRequests,
+  releaseRequests, respond, REVIEW, run, selectRequests, stream, viewRequests, visualJsonRequests,
 } from './serve.mjs';
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
@@ -52,13 +52,15 @@ try {
 
   {  // The App.
     const bar = page.getByRole('toolbar', { name: 'Daodan', exact: true });
-    const tab = name => bar.getByRole('button', { name: new RegExp(`^${name}`) });
+    const views = page.getByRole('navigation', { name: 'Viste', exact: true });
+    const tab = name => views.getByRole('button', { name: new RegExp(`^${name}`) });
     const screen = name => page.getByRole('main', { name, exact: true }).waitFor();
     const panel = stepPanel;
     const wrong = text => main.getByRole('alert').filter({ hasText: text });  // what a field, or the server, says is wrong
     const serve = patch => page.evaluate(state => window.setServerState(state), patch);
     await stage('Repository').waitFor();
     assert.equal(await page.title(), 'Daodan · Analisi');
+    await page.getByRole('button', { name: 'Espandi la barra laterale' }).waitFor();  // the places start as icons
     // Light, dark and the system's theme are commands, and the choice is kept.
     await page.keyboard.press('Control+k');
     await palette.getByRole('option', { name: 'Tema scuro' }).waitFor();
@@ -74,15 +76,13 @@ try {
     await palette.waitFor();
     await page.keyboard.press('Escape');
     await palette.waitFor({ state: 'detached' });
-    // The frame: the screens in the bar, no sidebar, the context in the status row, the service and the keys at the foot.
-    const expectedScreens = ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Esplorazione', 'Motore'];
-    assert.deepEqual((await bar.getByRole('button').allInnerTexts()).slice(0, expectedScreens.length), expectedScreens);
+    // The frame: the places in the sidebar, the context in the row at the top, the service and the keys at the foot.
+    for (const name of ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Modifiche', 'Problemi', 'Esplorazione', 'Motore']) await tab(name).waitFor();
     assert.equal(await tab('Analisi').getAttribute('aria-current'), 'page');
     await page.evaluate(() => document.fonts.ready);
-    const beside = (await tab('Motore').boundingBox()).x;  // before there is a graph to count
-    assert.equal(await page.getByRole('navigation').count(), 0);
+    const beside = (await tab('Motore').boundingBox()).y;  // before there is a graph to count
     await line('Contesto pronto').waitFor();
-    const where = line('Analisi completata').getByText(`demo/shop · main · ${'1'.repeat(12)} · run demo`, { exact: true });
+    const where = line('Analisi completata').getByText('demo/shop', { exact: true });  // its branch and commit are on a wider window, and on the repository's step
     await where.waitFor();
     assert.ok(await selectable(where));
     const foot = page.getByRole('contentinfo');
@@ -195,7 +195,7 @@ try {
     assert.match(await keys(), /Ctrl\s*F[\s\S]*Cerca in questa vista[\s\S]*F6[\s\S]*Regione successiva/);
     mode.premapDelay = 0;
     await foot.getByText(/ · 2 gruppi nel grafo$/).waitFor();
-    assert.equal((await tab('Motore').boundingBox()).x, beside);  // a count that comes moves no tab
+    assert.equal((await tab('Motore').boundingBox()).y, beside);  // a count that comes moves no tab
     // Choosing a step shows it, and its title takes the focus. Going back loses nothing written; the context in use, to read and copy, is there.
     for (const name of ['Chiamate', 'Grafo finale', 'Repository']) {
       await stage(name).click();
@@ -373,13 +373,13 @@ try {
     await stage('Moduli').press('Enter');
     await panel('Moduli').waitFor();
     await onTitle('Moduli');
-    // The screens are places: by a press, by the arrows and Enter, by their commands.
+    // The screens are places: by a press, by Tab and Enter, by their commands.
     await tab('Grafo').click();
     await screen('Grafo');
     assert.deepEqual([await tab('Grafo').getAttribute('aria-current'), await tab('Analisi').getAttribute('aria-current')], ['page', null]);
-    assert.equal((await tab('Motore').boundingBox()).x, beside);  // nor does the choice of one
+    assert.equal((await tab('Motore').boundingBox()).y, beside);  // nor does the choice of one
     assert.ok(await focused(tab('Grafo')));  // a tab keeps the focus; a command takes it to the content
-    await tab('Grafo').press('ArrowLeft');
+    await tab('Grafo').press('Shift+Tab');
     await page.waitForFunction(() => document.activeElement?.textContent === 'Analisi');
     await page.keyboard.press('Enter');
     await screen('Analisi');
@@ -407,7 +407,7 @@ try {
     await page.keyboard.press('F6');
     assert.ok(await inMain());
     await page.keyboard.press('Shift+F6');
-    assert.ok(await tab('Analisi').evaluate(el => el.closest('header').contains(document.activeElement)));
+    assert.ok(await tab('Analisi').evaluate(el => el.closest('nav').contains(document.activeElement)));
     await page.getByRole('link', { name: 'Vai al contenuto' }).press('Enter');
     await onContent();
     // A server that cannot be reached is said on every screen, until it answers.
@@ -441,23 +441,22 @@ try {
     await branch.and(page.locator(':enabled')).waitFor();
     await onContent();  // the button has gone
     await forward('Continua').waitFor();
-    // A narrow window: the screens are at the foot, and the path is a disclosure above the step.
+    // A narrow window: the places are a rail, then a drawer, and the path is a disclosure above the step.
     await page.setViewportSize({ width: 700, height: 820 });
-    const views = page.getByRole('toolbar', { name: 'Viste', exact: true });  // under the bar, then at the foot
-    await views.getByRole('button', { name: /^Analisi/ }).waitFor();
-    assert.deepEqual([await tab('Analisi').count(), await fits()], [0, true]);
+    await tab('Analisi').waitFor();
+    assert.ok(await fits());
     const pathButton = main.getByRole('button', { name: /^Percorso di analisi/ });
     await pathButton.click();
     await stage('Repository').waitFor();
     await pathButton.click();
     assert.ok(await fits());
     await page.setViewportSize({ width: 390, height: 820 });
-    const mobileViews = page.getByRole('navigation', { name: 'Viste', exact: true });
-    await mobileViews.getByRole('button', { name: /^Motore/ }).click();
+    const menu = page.getByRole('button', { name: 'Apri il menu', exact: true });
+    const pick = async name => { await menu.click(); const open = page.getByRole('dialog', { name: 'Viste' }); await open.getByRole('button', { name: new RegExp(`^${name}`) }).click(); await open.waitFor({ state: 'detached' }); };
+    await pick('Motore');
     await screen('Motore');
-    assert.equal(await tab('Analisi').count(), 0);
     assert.ok(await fits());
-    await mobileViews.getByRole('button', { name: /^Analisi/ }).click();
+    await pick('Analisi');
     await panel('Repository').waitFor();
     await main.getByText('Scelta della repository', { exact: true }).waitFor();
     assert.ok(await fits());
@@ -496,7 +495,7 @@ try {
 
   // ticket 21: the run and the synthesis
   {
-    const tab = name => page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
+    const tab = name => page.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
     const screen = name => page.getByRole('main', { name, exact: true }).waitFor();
     const run = stepPanel('Chiamate'), synthesis = stepPanel('Grafo finale');
     const button = (where, name) => where.getByRole('button', { name, exact: true });
@@ -984,7 +983,7 @@ try {
   }
   // ticket 22: the graph
   {
-    const tab = name => page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
+    const tab = name => page.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
     const panel = main.getByRole('region', { name: 'Grafo del codice', exact: true });
     const canvas = panel.getByRole('group', { name: 'Grafo interattivo', exact: true });
     const thing = name => canvas.getByRole('button', { name: new RegExp(`^${name},`) });
@@ -1300,7 +1299,9 @@ try {
     await thing('Client').waitFor();
     // The code: the files as a tree, the text of the one chosen, and its outline, each symbol a way to its line.
     await tab('Codice').click();
-    const code = page.getByRole('main', { name: 'Codice', exact: true });
+    const screen = name => page.getByRole('main', { name, exact: true }).waitFor();
+    const code = page.getByRole('main');  // one screen, whose name is that of the place: the files, the changes, the problems
+    await screen('Codice');
     await code.getByText('Scegli un file', { exact: true }).waitFor();
     await code.getByRole('searchbox', { name: 'Cerca un file', exact: true }).fill('main');
     await code.getByRole('treeitem', { name: /main\.ts/ }).click();
@@ -1310,6 +1311,44 @@ try {
     await detail('Struttura').getByRole('button', { name: /^refund/ }).click();
     await code.getByText('src/main.ts:8', { exact: true }).waitFor();
     assert.deepEqual(sourceRequests, ['src/main.ts']);  // another line of the same file asks nothing
+    // What changed since another commit: a file at a time, ticked as it is read, and the other commit chosen. 
+    await tab('Modifiche').click();
+    await screen('Modifiche');
+    const changed = code.getByRole('list', { name: 'File modificati', exact: true });
+    await changed.getByRole('button', { name: /^main\.ts/ }).waitFor();
+    await code.getByText('000000000000 → 111111111111', { exact: true }).waitFor();
+    await code.getByText('await store.save(order);').waitFor();
+    await code.getByRole('checkbox').press(' ');
+    await code.getByText('5 file modificati · 1 letti', { exact: true }).waitFor();
+    await changed.getByRole('button', { name: /^package-lock/ }).click();
+    await code.getByText('La modifica è troppo lunga per essere mostrata qui.').waitFor();
+    mode.changesCause = 'Git refused the comparison: no route to host';
+    await code.getByRole('combobox', { name: 'Confronta con' }).click();
+    await page.getByRole('option', { name: /^Analizzato/ }).click();
+    await code.getByText(/no route to host/).waitFor();
+    mode.changesCause = null;
+    await button(code, 'Riprova').click();
+    await changed.getByRole('button', { name: /^util\.ts/ }).click();
+    await button(code, 'Leggi il file intero').click();
+    await code.getByRole('treeitem', { name: /util\.ts/ }).waitFor();
+    // The problems of the review and of the dependencies, the worst first: each opens its file at its line and says what is known of it.
+    mode.findings = REVIEW;
+    await tab('Problemi').click();
+    await screen('Problemi');
+    await code.getByRole('list', { name: 'Critici', exact: true }).getByRole('button', { name: /^Il pagamento si ripete/ }).click();
+    await code.getByText('src/main.ts:3', { exact: true }).first().waitFor();
+    await detail('Problema').getByText('Passa l’id dell’ordine come chiave di idempotenza.').waitFor();
+    await code.getByRole('button', { name: /^lib-ciao 20\.1\.7: pacchetto malevolo.*20 avvisi/ }).waitFor();
+    await code.getByText('1 parte non controllata').waitFor();
+    await page.keyboard.press('Escape');
+    // Left and come back to, the screen is as it was.
+    await tab('Panoramica').click();
+    await overview.getByRole('button', { name: /^3 problemi dalla review.*1 critico, 1 medio, 1 lieve/ }).waitFor();
+    await tab('Problemi').click();
+    await code.getByRole('list', { name: 'Critici', exact: true }).waitFor();
+    await tab('Codice').click();
+    await code.getByRole('treeitem', { name: /main\.ts/ }).waitFor();
+    mode.findings = { findings: [], gaps: [] };
     await tab('Grafo').click();
     await thing('Client').waitFor();
     // Renamed node shows original analysis name in details and «Modifiche a mano», matches both names in search, and restores it via release (T2.D.13).
@@ -2219,10 +2258,8 @@ try {
   await page.keyboard.press('Shift+F6');
   assert.ok(await nav.evaluate(el => el.closest('aside').contains(document.activeElement)));
   // The rail is the person's choice, and from 620 to 850 the frame's.
-  const head = page.locator('[data-slot="sidebar-row"]').filter({ hasText: /^Mappa\s*8/ });
   const smaller = page.getByRole('button', { name: 'Comprimi la barra laterale' });
   assert.ok((await smaller.boundingBox()).y < (await whole.boundingBox()).y);
-  await head.waitFor();
   await smaller.click();
   await page.getByRole('button', { name: 'Espandi la barra laterale' }).waitFor();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="Mappa"]').getBoundingClientRect().width < 100);
@@ -2522,7 +2559,7 @@ try {
   // In a browser the map opens in a tab of its own, with no way back; in a window the two pages take each other's place.
   const says = "Torna all'analisi";
   await page.goto('http://daodan.test/app/?token=test');
-  await page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name: /^Grafo/ }).click();
+  await page.getByRole('navigation', { name: 'Viste' }).getByRole('button', { name: /^Grafo/ }).click();
   const [popup] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'Apri l’esploratore', exact: true }).click()]);
   await popup.getByRole('main', { name: 'Mappa', exact: true }).waitFor();
   assert.deepEqual([new URL(page.url()).pathname, popup.url(), await popup.getByRole('button', { name: says }).count()], ['/app/', 'http://daodan.test/?token=test&run=demo', 0]);
@@ -2582,10 +2619,11 @@ try {
       await win.getByRole('main', { name: 'Grafo', exact: true }).waitFor();  // the screen it was left on
     };
     await win.goto('http://daodan.test/app/?token=test');
-    await bar.getByRole('button', { name: /^Analisi/ }).waitFor();
+    const places = win.getByRole('navigation', { name: 'Viste' });
+    await places.getByRole('button', { name: /^Analisi/ }).waitFor();
     assert.deepEqual(await buttons(), ['Riduci a icona', 'Ingrandisci', 'Chiudi']);
     await until(async () => (await told()).at(-1) === 'Daodan · Analisi', 'the title of the App');
-    await bar.getByRole('button', { name: /^Grafo/ }).click();
+    await places.getByRole('button', { name: /^Grafo/ }).click();
     await toMap();
     assert.deepEqual(await buttons(), ['Riduci a icona', 'Ingrandisci', 'Chiudi']);
     await until(async () => (await told()).at(-1) === 'Daodan · Mappa', 'the title of the map');

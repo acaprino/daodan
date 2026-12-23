@@ -156,6 +156,24 @@ def test_a_wrapper_import_error_retains_the_exit_and_the_cause_without_claiming_
     assert gap["kind"] == "tests_not_started" and log in gap["detail"]
 
 
+def test_django_test_requires_a_unittest_summary_on_nonzero_exit_and_passes_on_zero():
+    test = {"root": ".", "runner": "django test", "argv": ["python", "manage.py", "test"],
+            "declared_in": ".github/workflows/tests.yml#jobs.test.steps.5", "source": "ci"}
+    inv = observer.invocation(test)
+    assert inv == {"argv": ["python", "manage.py", "test"], "script": True}
+    run = {**test, **inv}
+    setup_err, [gap] = observer._outcome(
+        run, {"exit": "1 1", "python": "3.12.3 1"}, "django.core.exceptions.ImproperlyConfigured: SECRET_KEY", 1, "ended")
+    assert setup_err["state"] == "not_started" and gap["kind"] == "tests_not_started"
+    failed, [fail_gap] = observer._outcome(
+        run, {"exit": "1 4", "python": "3.12.3 1"}, "Ran 18 tests in 0.412s\n\nFAILED (failures=2)\n", 1, "ended")
+    assert failed["state"] == "ran" and fail_gap["kind"] == "tests_failed"
+    assert "some tests failed" in fail_gap["detail"]
+    passed, ok_gaps = observer._outcome(
+        run, {"exit": "0 3", "python": "3.12.3 1"}, "Ran 18 tests in 0.390s\n\nOK\n", 1, "ended")
+    assert passed["state"] == "ran" and ok_gaps == []
+
+
 @pytest.mark.parametrize("summary, processes, verified", [
     ("Ran 1 test in 0.020s\n\nFAILED (errors=1)", 1, True),
     ("Ran 20 tests in 2.150s\r\n\r\nFAILED (failures=1)\r\n", 1, True),

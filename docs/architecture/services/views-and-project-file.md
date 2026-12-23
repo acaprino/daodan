@@ -170,10 +170,12 @@ App, through `/api/app/map`.
 - `system_brief.brief` composes, without a model, what the steps already produced. `fit` cuts the brief to what is
   left of `LIMIT` (31 800 characters of JSON) after the other keys of the answer.
 - `system_map.record` validates a proposal (`validate`), verifies it on the links (`_verify`), merges it into the
-  recorded map and writes `system-map.json`. An arrow between two internal nodes is proved by a link or by a write
-  and a read of one store key, or refused; an arrow with an end that is not internal, or of kind
+  recorded map and writes `system-map.json`. An arrow between two internal nodes is proved by a link, by a write
+  and a read of one store key, or by a synchronous `chiama` link in the opposite direction returning `trasferisce`,
+  or refused; an arrow with an end that is not internal, or of kind
   `stessa informazione` (same information) or `trasforma` (transforms), is declared and cites an existing
-  `path:line`.
+  `path:line`. `module_records._member` resolves exact symbol names, unambiguous nested scope suffixes, and module- or
+  class-scope bindings and properties.
 - `system_map.load` answers the recorded map with the project's declared records (`codebase-system-map.json`) over
   it, verified again on the current snapshot.
 - `system_levels.view(system, flow, levels, links)` shows each node at the first requested nature it has.

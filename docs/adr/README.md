@@ -127,7 +127,7 @@ reasons live here.
 | 2026-12-21 | [Leave a refused answer open and go on with the map](2026-12-21-leave-a-refused-answer-open-and-go-on-with-the-map.md) | Accepted |
 | 2026-12-21 | [Preserve technical module identity across nested builds](2026-12-21-preserve-technical-module-identity-across-nested-builds.md) | Accepted |
 | 2026-12-21 | [Separate call declarations from implementation evidence](2026-12-21-separate-call-declarations-from-implementation-evidence.md) | Accepted |
-| 2026-12-21 | [Share the prepared Python environment within each module](2026-12-21-share-the-prepared-python-environment-within-each-module.md) | Accepted |
+| 2026-12-23 | [Share the prepared Python environment within each module](2026-12-23-share-the-prepared-python-environment-within-each-module.md) | Accepted |
 | 2026-12-21 | [Stop native actions when the window changes](2026-12-21-stop-native-actions-when-the-window-changes.md) | Accepted |
 
 ### Build tools
@@ -210,6 +210,10 @@ reasons live here.
 | 2026-12-21 | [Follow a line shift only when one correspondence is possible](2026-12-21-follow-a-line-shift-only-when-one-correspondence-is-possible.md) | Accepted |
 | 2026-12-22 | [Keep the reference registers separate from execution](2026-12-22-keep-reference-registers-separate-from-execution.md) | Accepted |
 | 2026-12-23 | [Keep store reads beside the directed flow](2026-12-23-keep-store-reads-beside-the-directed-flow.md) | Accepted |
+| 2026-12-23 | [Prove call-return arrows, unambiguous member scopes, interpolated strings and runtime wrappers](2026-12-23-prove-call-returns-unambiguous-scopes-and-runtime-wrappers.md) | Accepted |
+| 2026-12-23 | [Deduce shared in-memory stores from non-local SCIP project values](2026-12-23-deduce-shared-in-memory-stores-from-non-local-scip-project-values.md) | Accepted |
+| 2026-12-23 | [Link standard protocol boundaries from HTML5 forms, SQL ASTs and standard-library SCIP tables](2026-12-23-link-standard-protocol-boundaries-from-html-sql-and-stdlib-scip-tables.md) | Accepted |
+| 2026-12-23 | [Observe standard runtime protocol frontiers in existing recorders](2026-12-23-observe-standard-runtime-protocol-frontiers-in-existing-recorders.md) | Accepted |
 
 ### Review
 
@@ -231,3 +235,4 @@ reasons live here.
 | 2026-12-19 | [Compute a review's flow units in the bind and give each job its cut links, by default with a bound map](2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md) | Accepted |
 | 2026-12-19 | [Select reviewers from dependency consumers](2026-12-19-select-reviewers-from-dependency-consumers.md) | Accepted |
 | 2026-12-22 | [Give layers, placement and redraw one reviewer](2026-12-22-give-layers-placement-and-redraw-one-reviewer.md) | Accepted |
+| 2026-12-23 | [Compare the analysed commit on request](2026-12-23-compare-the-analysed-commit-on-request.md) | Accepted |

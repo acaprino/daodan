@@ -30,3 +30,7 @@ def test_write_coverage_distinguishes_writers_and_reopens_pages_on_the_same_snap
     links["edges"].append(edge(root, "job.py::other"))
     with patch.object(traces.flows, "cached_links", return_value=("snap2", links)):
         assert traces.orphan_effects(manifest, [])["reached"] == 3
+    links["edges"].append({"from": "tests/test_orders.py::test_seed", "to": "store:db/orders",
+                           "type": "scrive", "site": "tests/test_orders.py:8", "origin": "dedotto"})
+    with patch.object(traces.flows, "cached_links", return_value=("snap3", links)):
+        assert traces.orphan_effects(manifest, [])["writes"] == 5

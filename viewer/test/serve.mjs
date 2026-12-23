@@ -26,7 +26,22 @@ envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lu
 
 // What the fixture server does next, so that a test can make a route fail or wait.
 export const engineRequests = [], askRequests = [], stopAskRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [] };
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [], findings: { findings: [], gaps: [] }, changesCause: null };
+// What a review keeps, and two commits compared, as `ui_findings` and `commit_changes.py` answer them.
+export const REVIEW = { findings: [
+  { file: 'src/main.ts', line: 3, severity: 'Critical', title: 'Il pagamento si ripete se la risposta si perde', premise: 'charge() non porta una chiave di idempotenza.',
+    trigger: 'La rete cade dopo che il servizio ha incassato.', evidence: 'store.save riceve l’ordine senza chiave.', example: 'Il cliente preme due volte e paga due volte.',
+    fix: 'Passa l’id dell’ordine come chiave di idempotenza.', confidence: 'alta', request: 1 },
+  { file: 'src/lib/util.ts', line: 8, severity: 'Medium', title: 'Il totale arrotonda ogni riga', premise: 'La somma perde i centesimi.', request: 1 },
+  { severity: 'Low', title: 'Manca una prova del rimborso parziale', request: 1 }], gaps: ['server/orders.ts non letto'] };
+const patch = (from, to) => `@@ -1,4 +1,5 @@\n export function charge(order: Order) {\n-  ${from}\n+  ${to}\n+  audit(order.id);\n }\n `;
+const bases = [{ commit: '0'.repeat(40), kind: 'parent', committed_at: null }, { commit: 'b'.repeat(40), kind: 'analysed', committed_at: '2026-12-01T10:00:00+00:00' }];
+const changesOf = base => ({ commit: '1'.repeat(40), base: base ?? bases[0].commit, bases, total: 5, cause: mode.changesCause, files: mode.changesCause ? [] : [
+  { path: 'src/main.ts', status: 'modified', patch: patch('return store.save(order);', 'await store.save(order);') },
+  { path: 'src/lib/util.ts', status: 'renamed', old_path: 'src/util.ts', patch: patch('return total;', 'return round(total);') },
+  { path: 'src/new.ts', status: 'added', patch: '@@ -0,0 +1,2 @@\n+export const VAT = 0.22;\n+export const CURRENCY = \'EUR\';' },
+  { path: 'src/old.ts', status: 'deleted', patch: '@@ -1 +0,0 @@\n-export const VAT = 0.2;' },
+  { path: 'package-lock.json', status: 'modified', patch: '', omitted: 'size' }] });
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 const passive = { coverage: 'complete', counts: { Medium: 1 }, alert_without_entry: 0 };
 const alerts = [{ name: 'Anti-clickjacking Header', rule: '10020-1', method: 'GET', risk: 'Medium', url: '/' }];
@@ -425,6 +440,8 @@ export const respond = async route => {
           calls: [{ source: `${file}::charge`, target: 'file:server/store.ts', status: 'observed', evidence: [{ path: file.slice(5), line: 5 }] }] }
       : { file: 'child', symbols: [{ id: 'child::save', name: 'save', lines: [1, 5] }], calls: [] } });
   }
+  if (path === '/api/findings') return route.fulfill({ json: mode.findings });
+  if (path === '/api/app/changes') return route.fulfill({ json: changesOf(url.searchParams.get('base')) });
   if (path === '/api/app/source') {
     const file = url.searchParams.get('file');
     sourceRequests.push(file);

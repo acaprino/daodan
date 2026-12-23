@@ -659,6 +659,25 @@ def _needs_browser(planned: dict) -> bool:
     return any(_app_explore(planned, one) for one in planned.get("apps") or ())
 
 
+def _playwright_verify_runs(planned: dict) -> list[dict]:
+    """Playwright verification suites across non-image planned starts (`playwright_prepare.cjs` inputs)."""
+    runs = []
+    for one in planned.get("apps") or ():
+        if one.get("image"):
+            continue
+        for test in one.get("verify") or ():
+            if test.get("runner") != "playwright":
+                continue
+            args = list(test.get("browser_args") or ())
+            runs.append({
+                "index": len(runs),
+                "root": test.get("root") or one["root"],
+                "args": args,
+                "projects": [value for flag, value in zip(args, args[1:]) if flag == "--project"],
+            })
+    return runs
+
+
 def _recorded(one: dict) -> str | None:
     """Which interval call recorder wraps an explored app: `javascript` for non-Bun Node, `python` for Python."""
     if one.get("pilot"):
@@ -731,11 +750,17 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
             "extra_timeout": EXPLORE,
         }
 
+    verify_browsers = _playwright_verify_runs(planned)
     return runner.build_scripts(
         planned,
         restores,
         own,
         extra_prepare=_browser_prepare(recorders) if need_browser else (),
+        extra_after_prepare=(
+            [f"{T}/node/bin/node {IN}/{javascript.PLAYWRIGHT_PREPARE.name}"
+             f" {shlex.quote(json.dumps(verify_browsers))} >&2"]
+            if verify_browsers else ()
+        ),
         extra_execute=[f"export DAODAN_PLAYWRIGHT={T}/npm/lib/node_modules/playwright-core"] if need_browser else (),
         per_process=per_process,
     )
@@ -772,7 +797,9 @@ EXPLORATION = {
                                        "controls": {"type": "array", "items": {"$ref": "#/$defs/seen"}}}},
             "server_node": _TEXT, "server_python": _TEXT,
             "requests": {"type": "array", "items": {"type": "object", "required": ["method", "url"], "properties": {
-                "method": _TEXT, "url": _TEXT, "path": _TEXT}}},
+                "method": _TEXT, "url": _TEXT, "path": _TEXT, "cookies_set": _TEXTS}}},
+            "client_stores": {"type": "array", "items": {"type": "object", "required": ["store", "link", "key"],
+                                                         "properties": {"store": _TEXT, "link": _TEXT, "key": _TEXT}}},
             "calls": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {
                 "name": _TEXT, "line": _LINE, "source": {"type": ["string", "null"]}, "url": _TEXT}}},
             "handler": {"type": "object", "required": ["name", "url", "line"], "properties": {
@@ -780,6 +807,7 @@ EXPLORATION = {
                 "start": {"type": "object", "properties": {"line": _LINE, "column": _LINE}}}},
             # each site meets the recorder's contract or is left out (`_join_control_calls`): one cannot void a file
             "server_sites": {"type": "array", "items": {"type": "object"}},
+            "server_protocol": {"type": "array", "items": {"type": "object"}},
             "revealed": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
         "seen": {"type": "object", "required": ["role", "name", "occurrence"], "additionalProperties": False,
                  "properties": {"role": _TEXT, "name": _TEXT, "occurrence": {"type": "integer", "minimum": 0}}},
@@ -803,6 +831,37 @@ def _exploration(back: Path, number: int) -> dict | None:
                             "kind": "output_withheld", "detail": "A request response code is unavailable."})
                     if type(request.get("failed")) is not bool:
                         request.pop("failed", None)
+                    if "cookies_set" in request:
+                        clean_cookies = [
+                            name.strip() for name in request.get("cookies_set") or ()
+                            if isinstance(name, str) and 1 <= len(name.strip()) <= 128 and "=" not in name
+                        ]
+                        if clean_cookies:
+                            request["cookies_set"] = list(dict.fromkeys(clean_cookies))
+                        else:
+                            request.pop("cookies_set", None)
+                if "client_stores" in control:
+                    clean_stores = [
+                        {"store": item["store"], "link": item["link"], "key": item["key"].strip()}
+                        for item in control.get("client_stores") or ()
+                        if isinstance(item, dict)
+                        and item.get("store") in ("localStorage", "sessionStorage", "cookies")
+                        and item.get("link") in ("scrive", "legge")
+                        and isinstance(item.get("key"), str) and 1 <= len(item["key"].strip()) <= 128
+                    ]
+                    if clean_stores:
+                        control["client_stores"] = clean_stores
+                    else:
+                        control.pop("client_stores", None)
+                if "server_protocol" in control:
+                    clean_proto = [
+                        ev for ev in control.get("server_protocol") or ()
+                        if dynamic.well_formed_protocol_event(ev)
+                    ]
+                    if clean_proto:
+                        control["server_protocol"] = clean_proto
+                    else:
+                        control.pop("server_protocol", None)
             code = page.get("status")
             if "status" in page and not (isinstance(code, int) and 100 <= code <= 599):
                 del page["status"]
@@ -868,29 +927,37 @@ def _ordinary_outputs(run_plan: dict) -> list[str]:
 
 def _browser_run_options(run_plan: dict) -> dict:
     need_browser = _needs_browser(run_plan)
+    verify_browsers = bool(_playwright_verify_runs(run_plan))
     recorders = {_recorded(one) for one in run_plan["apps"] if _app_explore(run_plan, one)} - {None}
 
     windows = any(_window_recorded(one) for one in run_plan["apps"])
 
     def browser_inputs() -> dict:
-        python = ({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER}
-                  if "python" in recorders or windows else {})
+        extra = {
+            **({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER}
+               if "python" in recorders or windows else {}),
+            **({f"{IN}/{javascript.PLAYWRIGHT_PREPARE.name}": javascript.PLAYWRIGHT_PREPARE}
+               if verify_browsers else {}),
+        }
         if not need_browser:
-            return python
+            return extra
         return {
             **{f"{IN}/{path.name}": path for path in DRIVERS},
             f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER),
             **({f"{IN}/{javascript.RECORDER.name}": javascript.RECORDER} if "javascript" in recorders else {}),
-            **python,
+            **extra,
         }
 
     return {
         "inputs": browser_inputs,
         "env": {"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if need_browser else {},
-        "registries": javascript.ARCHIVES if need_browser else (),
+        "registries": tuple(dict.fromkeys([
+            *(javascript.ARCHIVES if need_browser else ()),
+            *(javascript.BROWSER_HOSTS if verify_browsers else ()),
+        ])),
         "extra_timeout": (EXPLORE if need_browser else 0) + (READY if windows else 0)
         + (WINDOW_PRESS if any(_window_pressed(run_plan, one) for one in run_plan["apps"]) else 0),
-        "keep_root": need_browser,
+        "keep_root": need_browser or verify_browsers,
         **({"outputs": {OUT: _ordinary_outputs(run_plan)}}
            if run_plan.get("passive_requested") or run_plan.get("_private") else {}),
         **({"replay_execution": False} if run_plan.get("passive_requested") else {}),
@@ -1169,7 +1236,8 @@ def explore(
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
     for path in (Path(__file__), Path(runner.__file__), Path(runner.container.__file__), Path(module_runtime.__file__),
                  *prep_files,
-                 *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, runner.WINDOW_TK, javascript.RECORDER, python_tests.RECORDER,
+                 *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, runner.WINDOW_TK, javascript.RECORDER,
+                 javascript.PLAYWRIGHT_PREPARE, python_tests.RECORDER,
                  runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     secret_hashes = {}

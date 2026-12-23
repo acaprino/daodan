@@ -87,10 +87,20 @@ def _declarations(tests, selected):
 def tests(record: dict, one: dict, project: Path | str | None = None, choices=None) -> list[dict]:
     """Verify only selected suites. Standalone pilots can explicitly request all checks with choices=None."""
     from daodan.core import dynamic
-    from daodan.core.dynamic import jvm
+    from daodan.core.dynamic import javascript, jvm
 
     root = posixpath.normpath(one["root"] or ".")
     jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
+    resolved_project = Path(project).resolve() if project is not None else None
+
+    def read_project(rel: str) -> str | None:
+        if resolved_project is None:
+            return None
+        try:
+            result = confinement.read_source(resolved_project, resolved_project / rel, 2**20)
+        except (OSError, ValueError):
+            return None
+        return result[1].decode("utf-8", errors="replace") if result else None
 
     selected = {}
     for choice in choices or ():
@@ -124,9 +134,14 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
         script = path.partition("package.json#scripts.")[2]
         if not argv and script:
             argv = ["npm", "run", script]
+        browser_args = (
+            javascript._browser_args({"root": root, "declared_in": path, "argv": test.get("argv")}, read_project)
+            if test.get("runner") == "playwright" else []
+        )
         row = {"root": root, "path": path, "runner": test.get("runner"), "argv": argv,
                **({"deps": test["deps"]} if test.get("deps") else {}),
-               **({"script": script} if script and not test.get("argv") else {})}
+               **({"script": script} if script and not test.get("argv") else {}),
+               **({"browser_args": browser_args} if browser_args else {})}
         found.setdefault(tuple(argv) if argv else (None, path), row)
     if project is not None:
         for run in _conventional_tests({**record, "tests": declarations}, one, Path(project)):

@@ -1,9 +1,12 @@
 // What the page draws from: one object, a new one at each change. `repository.ts`, `plan.ts`, `path.ts`, `notices.ts` and `graph.ts` read it.
 import type { FlowDetail, FlowSummary, ViewGap } from '../src/projection.ts';
+import type { Changes } from './changes.ts';
 import type { CommandDraft, EnvDrafts, Picks } from './commands.ts';
 import type { Reply } from './egress.ts';
 import type { Graph } from './graph.ts';
+import type { Findings } from './problems.ts';
 import type { FieldEntry, ObjectHistory, Project, RecordKind, Records } from './project.ts';
+import type { SecurityReport } from './security.ts';
 import type { AppState, Checked, Context, Engine, HarnessCatalog, ModelCatalog, Pass, RunEvent } from './server.ts';
 import type { Kept } from './storage.ts';
 
@@ -79,6 +82,12 @@ export type Snapshot = Readonly<{
   pathPage: PathPage | null;
   symbols: Symbols | null;
   source: Source | null;
+  findings: Findings | null; findingsError: string;  // what the reviews of this run kept
+  security: SecurityReport | null; securityError: string;  // the dependency check on the local catalog, asked by the list of the problems
+  problem: string;  // the problem chosen in that list, by its key
+  changes: Changes | null; changesError: string; changesLoading: boolean;
+  changeBase: string;  // the commit the person compares with; empty, the one before
+  changeFile: string; changeReviewed: readonly string[];  // the changed file in view, and those ticked as read
   codeAsked: number;  // counts the times a place in the code was asked: the same line asked again is brought back in sight
   events: readonly RunEvent[];
   engineDraft: EngineDraft | null; engineSaid: string; engineSaidAt: number; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];

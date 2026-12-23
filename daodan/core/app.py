@@ -59,6 +59,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import app_view  # noqa: E402
 from daodan.core import commands  # noqa: E402
+from daodan.core import commit_changes  # noqa: E402
 from daodan.core import confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
 from daodan.core.dynamic import ui_dialogue  # noqa: E402
@@ -670,6 +671,17 @@ class App:
         numbered = "".join(block["source"] for block in packet["files"][0]["blocks"]).split("\n")[:-1]
         lines = [line.partition(": ")[2] for line in numbered]
         return {"file": file, "text": "\n".join(lines), "lines": len(lines)}
+
+    def changes(self, query: dict) -> dict:
+        """What changed between the commit `base` (the parent when none is asked) and the analysed one
+        (`commit_changes.changes`); a project file opened without its checkout has no commits to compare."""
+        with self._lock:
+            service, context = self.service, self.context
+        if context is None:
+            raise ValueError("no repository is selected")
+        if service is None:
+            raise ValueError("the changes are read from a checkout: an opened project file has none")
+        return commit_changes.changes(context["path"], self.work, query.get("base"))
 
     def _overlay(self, envelope: dict, state: dict) -> tuple:
         """Apply manual edits from the selected project file's head onto `envelope`, cached by `(project_uuid, head)`."""
@@ -1554,7 +1566,7 @@ class App:
                   "/data/visual.json": visual_route, "/api/app/state": self.state, "/api/app/answer": self.answer,
                   "/api/app/security": self.security,
                   "/api/app/paths": self.paths, "/api/app/premap": self.premap, "/api/app/graph": self.graph, "/api/app/symbols": self.symbols,
-                  "/api/app/source": self.source,
+                  "/api/app/source": self.source, "/api/app/changes": self.changes,
                   "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
                   "/api/app/flow": self.flow, "/api/app/project/history": self.project_history,
                   "/api/app/project/logs": self.project_logs,

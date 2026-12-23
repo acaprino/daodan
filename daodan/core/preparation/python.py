@@ -210,7 +210,10 @@ RESTORES = {
 }
 
 
-PYTHON_PROGRAMS = ("python", "python3", "pip3", *(runner for runner in PYTHON_RUNNERS if runner != "tox"))
+PYTHON_PROGRAMS = (
+    "python", "python3", "pip3", "django-admin",
+    *(runner for runner in PYTHON_RUNNERS if runner != "tox" and " " not in runner),
+)
 # The newest final CPython of uv's list on stdin (`uv python list --output-format json`, `PrintData` in uv's
 # `crates/uv/src/commands/python/list.rs`), which uv has already filtered by the specifier; none is said as
 # `DAODAN-MISSING` with its cause. uv lists pre-releases with every request, so a final release is one whose
@@ -253,8 +256,16 @@ def newest(_tool: str, ranges: list[str], said: str, mise: str, *, named=None) -
                   f" | python3 -I -c {shlex.quote(NEWEST)} {shlex.quote(said)} {' '.join(requests)}")
 
 
-def used(one: dict) -> bool:
+def _direct(one: dict) -> bool:
     return one.get("family") == "python" or any(invocations(one, name) for name in (*RESTORES, *PYTHON_PROGRAMS))
+
+
+def _playwright_verify(one: dict) -> bool:
+    return not one.get("image") and any(run.get("runner") == "playwright" for run in one.get("verify") or ())
+
+
+def used(one: dict) -> bool:
+    return _direct(one) or _playwright_verify(one)
 
 
 def family(entry: dict, _record: dict) -> str | None:
@@ -554,20 +565,27 @@ def plan(
         return {}
     files = perimeter_files(project)
     held = python_environments(files)
-    resolved: list[tuple[dict, str, str | None]] = []
+    resolved: list[tuple[dict, str, str | None, bool]] = []
     required: set[tuple[str, str]] = set()
     marked = any(posixpath.basename(rel) in PYTHON for rel in files)
     for one in py_apps:
         root = posixpath.normpath(one.get("root") or ".")
+        direct = _direct(one)
         env = python_environment(held, root)
+        if not direct:
+            if env is None and len(held) == 1:
+                env = next(iter(held))
+            if env is not None:
+                resolved.append((one, env, held[env], False))
+            continue
         installs_itself = any((step.get("cwd") or ".") == root and next(_installers(step["run"]), None)
                               for step in (planned.get("beside") or {}).get("steps", ()) if step.get("run"))
         if env is None:
             # A script without a manifest still needs a private environment for selected pip installs.
             if installs_itself:
-                resolved.append((one, root, None))
+                resolved.append((one, root, None, True))
             continue
-        resolved.append((one, env, held[env]))
+        resolved.append((one, env, held[env], True))
         # With requirements files of other names alone, the project's own step says which of them a suite needs.
         if "verify" in one and (marked or not installs_itself):
             required.add((held[env], env))
@@ -579,24 +597,30 @@ def plan(
     test_setup: list[tuple[str, str]] = []
     checks_map: dict[str, str] = {}
     interpreters: dict[str, str] = {}
+    module_setup: dict[str, str] = {}
+    aux_roots = {one["root"] for one, _, _, direct in resolved if not direct}
     empty = set()
     extras: dict[str, set[str]] = {}
     target_log = restore_log()
-    for one, env, manager in resolved:
+    for one, env, manager, direct in resolved:
         python_bin = python_interpreter(env, manager or "pip", "/work")
-        interpreters[one["root"]] = python_bin
-        for check in one.get("verify") or ():
-            if deps := check.get("deps"):
-                test_setup.extend(suite_installs(env, manager, deps, python_bin))
-        if manager is None:
-            empty.add(env)
-            checks_map[one["root"]] = f"test -x {python_bin}"
-            continue
-        if "verify" in one:
-            marker = failure_marker(manager, env)
-            checks_map[one["root"]] = f"test ! -f {marker} && test -x {python_bin}"
-        if one.get("extras") and packaged(project, env):
-            extras.setdefault(env, set()).update(one["extras"])
+        module_setup[one["root"]] = activate(python_bin, folder(env))
+        if direct:
+            interpreters[one["root"]] = python_bin
+            for check in one.get("verify") or ():
+                if deps := check.get("deps"):
+                    test_setup.extend(suite_installs(env, manager, deps, python_bin))
+            if manager is None:
+                empty.add(env)
+                checks_map[one["root"]] = f"test -x {python_bin}"
+                continue
+            if "verify" in one:
+                marker = failure_marker(manager, env)
+                checks_map[one["root"]] = f"test ! -f {marker} && test -x {python_bin}"
+            if one.get("extras") and packaged(project, env):
+                extras.setdefault(env, set()).update(one["extras"])
+        elif env not in aux_roots:
+            interpreters.setdefault(env, python_bin)
         folders = restores.setdefault(manager, [])
         if env not in folders:
             folders.append(env)
@@ -638,7 +662,7 @@ def plan(
     )
     declaring: dict[str, set[str]] = {}  # the environments that declare each distribution of SOURCE_BUILDS
     for one in planned.get("source_builds") or ():
-        for _, env, _ in resolved:
+        for _, env, _, _ in resolved:
             if inside(folder_of(one["declared_in"].split("#", 1)[0]), env):
                 declaring.setdefault(one["name"], set()).add(env)
     built = sorted(declaring)
@@ -662,7 +686,7 @@ def plan(
         "needs": needs,
         "lines": [f"mkdir -p {VENVS}", *restore_lines, *installs],
         "hosts": hosts,
-        "module_setup": {root: activate(python, folder(root)) for root, python in interpreters.items()},
+        "module_setup": module_setup,
         "checks": checks_map,
         "interpreters": interpreters,
     }

@@ -27,7 +27,7 @@ from daodan.core.premap import command_nodes, python_tests
 
 NAME, VERSION, RANK = "tox", preparation.tox.VERSION, "model"
 # the second: a parse error said by its line, never its text (`build_units.parse_error`)
-CACHE_KEYS = ("locked-uv-and-tox-models-v6", "tox-parse-errors-by-line-v1")
+CACHE_KEYS = ("locked-uv-and-tox-models-v6", "tox-parse-errors-by-line-v1", "tox-django-runner-v1")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 # tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)

@@ -5,7 +5,7 @@
       "cache": ["~/.cache/daodan/grammars"],
       "prepare": [
         "cd viewer && npm ci",
-        "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+        "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
       ],
       "checks": [
         "cd viewer && npm run typecheck",
@@ -16,7 +16,7 @@
         "cd viewer && npx --no sigrid-check pipeline",
         "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_module_taxonomy.py tests/test_module_discovery_readers.py tests/test_premap_ownership.py tests/references/test_reference.py tests/references/test_real_references.py tests/references/test_case_pages.py tests/references/test_project_files.py tests/references/test_verify_corpus.py -q",
         "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_codebase_map_resolve_edges.py tests/test_review_dependencies.py tests/test_senior_review_roster.py tests/test_codebase_map_plan.py tests/test_codebase_map_graph_consistency.py tests/test_box_runnable.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_css_stage.py tests/test_module_evidence.py --deselect tests/test_codebase_map_plan.py::test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_preselects_other_folders -q",
-        "\"$RUNNER_TEMP/venv/bin/pytest\" --noconftest tests/test_security.py tests/test_security_sources.py tests/test_security_transport.py tests/test_versions.py tests/test_codebase_map_project_file.py tests/test_senior_review_composition.py::CatalogTest tests/test_senior_review_composition.py::BindTest -m \"not security_integration\" -q"
+        "\"$RUNNER_TEMP/venv/bin/pytest\" --noconftest tests/test_commit_changes.py tests/test_security.py tests/test_security_sources.py tests/test_security_transport.py tests/test_versions.py tests/test_codebase_map_project_file.py tests/test_senior_review_composition.py::CatalogTest tests/test_senior_review_composition.py::BindTest -m \"not security_integration\" -q"
       ]
     },
     "windows": {

@@ -108,6 +108,7 @@ STAGES = "stages"  # the stages the CI builds by name (`runner.stage_tests`): it
 RUNS = "dynamic-runs"  # beside the manifest: each observer's container record, logs and observation files
 OFFERED = "offered.json"  # in RUNS: every observer's alternatives and the app's (`offered`), at every run of the step
 BASE = "base.json"  # in RUNS: the base plan, what the project's declarations preselect (`base`), beside OFFERED
+OBSERVED_STORES = "observed-stores.json"  # beside the manifest: runtime SQL and file events from test observers
 EXAMPLES = 20
 TESTS = ("ran", "timeout", "killed", "not_started", "no_tests")  # how a run's tests ended; the first three ran
 RUN_COMMANDS = ("none", "preselected", "chosen")  # what `run` runs: nothing, each slot's preselection, the person's
@@ -191,6 +192,61 @@ def well_formed(site) -> bool:
     return (isinstance(site, dict) and all(isinstance(site.get(key), str) for key in ("file", "name", "role"))
             and all(type(site.get(key)) is int for key in ("line", "column"))
             and isinstance(site.get("callees"), list) and all(_callee_formed(callee) for callee in site["callees"]))
+
+
+def _safe_rel_path(value) -> bool:
+    if not isinstance(value, str) or not value or value.startswith(("/", "\\")) or "\x00" in value:
+        return False
+    norm = posixpath.normpath(value.replace("\\", "/"))
+    return norm not in (".", "..") and not norm.startswith("../")
+
+
+def well_formed_protocol_event(item) -> bool:
+    """Whether an untrusted recorder's runtime protocol event (`sql` or `file`) meets the schema."""
+    if not isinstance(item, dict) or not _safe_rel_path(item.get("file")):
+        return False
+    line = item.get("line")
+    if type(line) is not int or line < 1:
+        return False
+    kind = item.get("kind")
+    if kind == "sql":
+        sql_text = item.get("sql")
+        return isinstance(sql_text, str) and 1 <= len(sql_text) <= 4096
+    if kind == "file":
+        return item.get("link") in ("scrive", "legge") and _safe_rel_path(item.get("target"))
+    return False
+
+
+def record_protocol_stores(
+    manifest: Path, digest: str, analyzer: str, resolver_name: str, at: str, events: list[dict],
+) -> None:
+    """Persist one observer's runtime protocol events beside `manifest` bound to snapshot `digest`."""
+    from daodan.core.run_store import _write_json_atomic
+
+    dest = Path(manifest).with_name(OBSERVED_STORES)
+    clean = []
+    seen: set[str] = set()
+    for item in events or ():
+        if well_formed_protocol_event(item):
+            key = json.dumps(item, sort_keys=True)
+            if key not in seen:
+                seen.add(key)
+                clean.append(item)
+    try:
+        raw = json.loads(dest.read_text(encoding="utf-8"))
+        observers = dict(raw["observers"]) if (
+            isinstance(raw, dict) and raw.get("digest") == digest and isinstance(raw.get("observers"), dict)
+        ) else {}
+    except (OSError, ValueError, TypeError):
+        observers = {}
+    if clean:
+        observers[analyzer] = {"resolver": resolver_name, "at": at, "events": clean}
+    else:
+        observers.pop(analyzer, None)
+    if observers:
+        _write_json_atomic(dest, {"digest": digest, "observers": observers})
+    else:
+        dest.unlink(missing_ok=True)
 
 
 PRECEDENCE = ("user", "assistant", "ci")  # who states a command (its `by`, else its `source`), the first wins
@@ -706,6 +762,7 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
     calls the snapshot lists no reference for), `joined` references, `agree`, `wider`, `mocked`, `conflicts`
     and `files`, the ones a run executed against the ones with calls that none did.
     """
+    from daodan.core import semantic_store
     from daodan.core.edge_store import OBSERVED
     name = resolver(observer)
     at = _index_sites(snapshot, [(None, sites)], (language,)).get(language, {})
@@ -727,8 +784,17 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
         packages = {(row.get("external") or {}).get("package") or "external"
                     for row in proven[identity] if row["verdict"] == "external"}
         reached = {end["target_id"] for end in ends if end["verdict"] == "project-callable"}
-        conflict = bool(targets and not targets & reached) or bool(
-            not targets and packages and any(end["verdict"] != "external" for end in ends))
+        checkout_rel = snapshot.checkout.get(rel, rel)
+        # A test double defined inside a test file and monkeypatched into non-test product code during a test run
+        # does not refute the static analyzer's proven product destination.
+        test_double = (not semantic_store._is_test_path(checkout_rel)
+                       and all(end["verdict"] != "external"
+                               and semantic_store._is_test_path((end["target_id"] or end["symbol"]).split("::", 1)[0])
+                               for end in ends))
+        conflict = not test_double and (
+            bool(targets and not targets & reached)
+            or bool(not targets and packages and any(end["verdict"] != "external" for end in ends))
+        )
         if conflict:
             site = f"{snapshot.checkout.get(rel, rel)}:{span[0]} {callee_name}".rstrip()
             conflicts.append({"site": site, "proven": sorted(targets) or sorted(packages),
@@ -1529,8 +1595,10 @@ def _batch_result(results: list) -> dict:
         else:
             gaps.append({"kind": "tests_not_started", "detail": result["cause"]})
     if ran:
+        events = [ev for result in ran for ev in (result.get("protocol_events") or ())]
         return {"state": "ran", "runs": [run for result in ran for run in result["runs"]],
-                "sites": [site for result in ran for site in result["sites"]], "gaps": gaps}
+                "sites": [site for result in ran for site in result["sites"]], "gaps": gaps,
+                **({"protocol_events": events} if events else {})}
     return {**valid[0], "gaps": gaps} if valid else results[0]
 
 
@@ -1836,9 +1904,14 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                          remedy="see the gaps of the run", languages=wanted)
                 continue
             sites = execution_cache.merge_sites(cached.get("sites", []), result.get("sites") or [])
+            protocol_events = execution_cache.merge_protocol_events(
+                cached.get("protocol_events", []), result.get("protocol_events") or [],
+            )
             bus.progress(STEP, number, len(waiting), analyzer=entry, phase="join",
                          message=f"{entry}: {len(sites)} observed sites to place")
             at = datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+            from daodan.core.snapshot_store import logical_digest
+            record_protocol_stores(manifest, logical_digest(snapshot.store), entry, name, at, protocol_events)
             for language in wanted:
                 rows, facts = join(snapshot, language, sites, edges, module)
                 facts = {"resolver": name, "at": at, "tests": combined_tests or attempt_tests, **facts}
@@ -1850,7 +1923,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                     continue
                 outcomes[language] = _outcome(code_graph.write_observed(snapshot, store, language, rows, facts))
             execution_cache.save(cache_file, expected, tests, {language: outcomes[language] for language in wanted},
-                                 at, sites, cached.get("attempt", 0) + 1, control_gaps)
+                                 at, sites, cached.get("attempt", 0) + 1, control_gaps, protocol_events)
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)
             bus.emit("analyzer.finished", f"{entry}: {told}", step=STEP, analyzer=entry, languages=wanted)
         found[APP] = offered(None, record)
