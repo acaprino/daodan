@@ -67,11 +67,9 @@
         "flask",
         "jinja2",
         "requests",
-        "urllib3",
         "pyjwt",
         "cryptography",
         "gunicorn",
-        "google-auth",
         "opentelemetry",
         "google-cloud-trace",
         "bootstrap-material-design",
@@ -111,7 +109,6 @@
         "python",
         "uv",
         "flask",
-        "jinja2",
         "sqlalchemy",
         "psycopg2",
         "bcrypt",
@@ -119,12 +116,7 @@
         "pyjwt",
         "cryptography",
         "pycryptodome",
-        "rsa",
-        "requests",
-        "urllib3",
         "gunicorn",
-        "google-auth",
-        "grpcio",
         "google-cloud-trace",
         "opentelemetry",
         "postgresql",
@@ -136,9 +128,7 @@
         "docker",
         "kubernetes",
         "kustomize",
-        "skaffold",
-        "click",
-        "jinja"
+        "skaffold"
       ],
       "runnable": true,
       "description": "Flask REST service that creates user accounts and signs the JWT at login, backed by accounts-db.",
@@ -166,20 +156,13 @@
         "python",
         "uv",
         "flask",
-        "jinja2",
         "sqlalchemy",
         "psycopg2",
-        "bcrypt",
         "bleach",
         "pyjwt",
         "cryptography",
         "pycryptodome",
-        "rsa",
-        "requests",
-        "urllib3",
         "gunicorn",
-        "google-auth",
-        "grpcio",
         "google-cloud-trace",
         "opentelemetry",
         "postgresql",
@@ -191,9 +174,7 @@
         "docker",
         "kubernetes",
         "kustomize",
-        "skaffold",
-        "click",
-        "jinja"
+        "skaffold"
       ],
       "runnable": true,
       "description": "Flask REST service that stores and lists each user's payment contacts in accounts-db.",
@@ -263,7 +244,6 @@
         "postgresql",
         "guava",
         "jackson",
-        "lettuce",
         "java-jwt",
         "jib",
         "junit",
@@ -312,7 +292,6 @@
         "postgresql",
         "guava",
         "jackson",
-        "lettuce",
         "java-jwt",
         "jib",
         "junit",
@@ -361,7 +340,6 @@
         "postgresql",
         "guava",
         "jackson",
-        "lettuce",
         "java-jwt",
         "jib",
         "junit",
@@ -440,11 +418,8 @@
         "postgresql",
         "guava",
         "jackson",
-        "lettuce",
         "java-jwt",
         "jib",
-        "junit",
-        "mockito",
         "checkstyle",
         "jacoco",
         "bash",
@@ -575,6 +550,28 @@
       "category": "support",
       "kind": "config",
       "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline",
+      "tool": "terraform",
+      "manifest": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf",
+      "lockfile": null,
+      "languages": [
+        "hcl"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "terraform",
+        "gcp.cloudbuild",
+        "cloud-deploy",
+        "gcp.gcs"
+      ],
+      "runnable": false,
+      "description": "Terraform child module that creates, for one service, its Cloud Build trigger, its Cloud Deploy delivery pipeline, the buckets for the Skaffold cache and the release sources, and the service account.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -650,6 +647,27 @@
     },
     {
       "from": "bank-of-anthos",
+      "to": "balancereader",
+      "kind": "config",
+      "declared_in": "src/ledger/skaffold.yaml:25",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "ledgerwriter",
+      "kind": "config",
+      "declared_in": "src/ledger/skaffold.yaml:28",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "transactionhistory",
+      "kind": "config",
+      "declared_in": "src/ledger/skaffold.yaml:31",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "bank-of-anthos",
       "to": ".github/workflows/ui-tests",
       "kind": "config",
       "declared_in": "skaffold-e2e.yaml:21",
@@ -659,31 +677,31 @@
       "from": "frontend",
       "to": "userservice",
       "kind": "http",
-      "declared_in": "src/frontend/frontend.py:664"
+      "declared_in": "src/frontend/frontend.py:445"
     },
     {
       "from": "frontend",
       "to": "contacts",
       "kind": "http",
-      "declared_in": "src/frontend/frontend.py:672"
+      "declared_in": "src/frontend/frontend.py:130"
     },
     {
       "from": "frontend",
       "to": "balancereader",
       "kind": "http",
-      "declared_in": "src/frontend/frontend.py:666"
+      "declared_in": "src/frontend/frontend.py:118"
     },
     {
       "from": "frontend",
       "to": "ledgerwriter",
       "kind": "http",
-      "declared_in": "src/frontend/frontend.py:662"
+      "declared_in": "src/frontend/frontend.py:334"
     },
     {
       "from": "frontend",
       "to": "transactionhistory",
       "kind": "http",
-      "declared_in": "src/frontend/frontend.py:668"
+      "declared_in": "src/frontend/frontend.py:124"
     },
     {
       "from": "frontend",
@@ -696,13 +714,13 @@
       "from": "ledgerwriter",
       "to": "balancereader",
       "kind": "http",
-      "declared_in": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:86"
+      "declared_in": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:215"
     },
     {
       "from": "loadgenerator",
       "to": "frontend",
       "kind": "http",
-      "declared_in": "src/loadgenerator/Dockerfile:49"
+      "declared_in": "src/loadgenerator/locustfile.py:140"
     },
     {
       "from": ".github/workflows/ui-tests",
@@ -715,43 +733,204 @@
       "from": "userservice",
       "to": "accounts-db",
       "kind": "database",
-      "declared_in": "src/accounts/userservice/userservice.py:245",
+      "declared_in": "src/accounts/userservice/db.py:65",
       "via": "sql"
     },
     {
       "from": "contacts",
       "to": "accounts-db",
       "kind": "database",
-      "declared_in": "src/accounts/contacts/contacts.py:220",
+      "declared_in": "src/accounts/contacts/db.py:59",
       "via": "sql"
     },
     {
       "from": "balancereader",
       "to": "ledger-db",
       "kind": "database",
-      "declared_in": "kubernetes-manifests/ledger-db.yaml:21",
+      "declared_in": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/TransactionRepository.java:36",
       "via": "sql"
     },
     {
       "from": "ledgerwriter",
       "to": "ledger-db",
       "kind": "database",
-      "declared_in": "kubernetes-manifests/ledger-db.yaml:21",
+      "declared_in": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:171",
       "via": "sql"
     },
     {
       "from": "transactionhistory",
       "to": "ledger-db",
       "kind": "database",
-      "declared_in": "kubernetes-manifests/ledger-db.yaml:21",
+      "declared_in": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionRepository.java:42",
       "via": "sql"
     },
     {
       "from": "ledgermonolith",
       "to": "ledger-db",
-      "kind": "database",
+      "kind": "assets",
       "declared_in": "src/ledgermonolith/scripts/build-artifacts.sh:49",
-      "via": "sql"
+      "via": "initdb scripts copied to Cloud Storage"
+    },
+    {
+      "from": "iac/tf-multienv-cicd-anthos-autopilot",
+      "to": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline",
+      "kind": "dependency",
+      "declared_in": "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:17",
+      "via": "local module source"
+    },
+    {
+      "from": "contacts",
+      "to": "accounts-db",
+      "kind": "config",
+      "declared_in": "src/accounts/contacts/skaffold.yaml:24",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "userservice",
+      "to": "accounts-db",
+      "kind": "config",
+      "declared_in": "src/accounts/userservice/skaffold.yaml:24",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "balancereader",
+      "to": "ledger-db",
+      "kind": "config",
+      "declared_in": "src/ledger/balancereader/skaffold.yaml:24",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "ledgerwriter",
+      "to": "ledger-db",
+      "kind": "config",
+      "declared_in": "src/ledger/ledgerwriter/skaffold.yaml:24",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "transactionhistory",
+      "to": "ledger-db",
+      "kind": "config",
+      "declared_in": "src/ledger/transactionhistory/skaffold.yaml:24",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "frontend",
+      "to": ".github/workflows/ui-tests",
+      "kind": "config",
+      "declared_in": "src/frontend/skaffold.yaml:21",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "contacts",
+      "to": ".github/workflows/ui-tests",
+      "kind": "config",
+      "declared_in": "src/accounts/contacts/skaffold.yaml:21",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "userservice",
+      "to": ".github/workflows/ui-tests",
+      "kind": "config",
+      "declared_in": "src/accounts/userservice/skaffold.yaml:21",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "balancereader",
+      "to": ".github/workflows/ui-tests",
+      "kind": "config",
+      "declared_in": "src/ledger/balancereader/skaffold.yaml:21",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "ledgerwriter",
+      "to": ".github/workflows/ui-tests",
+      "kind": "config",
+      "declared_in": "src/ledger/ledgerwriter/skaffold.yaml:21",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": "transactionhistory",
+      "to": ".github/workflows/ui-tests",
+      "kind": "config",
+      "declared_in": "src/ledger/transactionhistory/skaffold.yaml:21",
+      "via": "skaffold-requires"
+    },
+    {
+      "from": ".github/workflows/ui-tests",
+      "to": "frontend",
+      "kind": "tests",
+      "declared_in": ".github/workflows/ui-tests/run_for_env.sh:36",
+      "via": "cypress run"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "iac/tf-anthos-gke",
+      "kind": "tests",
+      "declared_in": ".github/workflows/terraform-validate-ci.yaml:37",
+      "via": "terraform validate"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "iac/tf-multienv-cicd-anthos-autopilot",
+      "kind": "tests",
+      "declared_in": ".github/workflows/terraform-validate-ci.yaml:38",
+      "via": "terraform validate"
+    },
+    {
+      "from": "iac/tf-anthos-gke",
+      "to": "bank-of-anthos",
+      "kind": "config",
+      "declared_in": "iac/tf-anthos-gke/terraform.tfvars:23",
+      "via": "Config Sync policy_dir"
+    },
+    {
+      "from": "iac/tf-multienv-cicd-anthos-autopilot",
+      "to": "bank-of-anthos",
+      "kind": "config",
+      "declared_in": "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:172",
+      "via": "Cloud Build trigger filename"
+    },
+    {
+      "from": "iac/tf-multienv-cicd-anthos-autopilot",
+      "to": "frontend",
+      "kind": "config",
+      "declared_in": "iac/tf-multienv-cicd-anthos-autopilot/locals.tf:16",
+      "via": "service list of the delivery pipelines"
+    },
+    {
+      "from": "iac/tf-multienv-cicd-anthos-autopilot",
+      "to": "contacts",
+      "kind": "config",
+      "declared_in": "iac/tf-multienv-cicd-anthos-autopilot/locals.tf:16",
+      "via": "service list of the delivery pipelines"
+    },
+    {
+      "from": "iac/tf-multienv-cicd-anthos-autopilot",
+      "to": "userservice",
+      "kind": "config",
+      "declared_in": "iac/tf-multienv-cicd-anthos-autopilot/locals.tf:16",
+      "via": "service list of the delivery pipelines"
+    },
+    {
+      "from": "iac/tf-multienv-cicd-anthos-autopilot",
+      "to": "balancereader",
+      "kind": "config",
+      "declared_in": "iac/tf-multienv-cicd-anthos-autopilot/locals.tf:16",
+      "via": "service list of the delivery pipelines"
+    },
+    {
+      "from": "iac/tf-multienv-cicd-anthos-autopilot",
+      "to": "ledgerwriter",
+      "kind": "config",
+      "declared_in": "iac/tf-multienv-cicd-anthos-autopilot/locals.tf:16",
+      "via": "service list of the delivery pipelines"
+    },
+    {
+      "from": "iac/tf-multienv-cicd-anthos-autopilot",
+      "to": "transactionhistory",
+      "kind": "config",
+      "declared_in": "iac/tf-multienv-cicd-anthos-autopilot/locals.tf:16",
+      "via": "service list of the delivery pipelines"
     }
   ],
   "externals": [
@@ -893,12 +1072,15 @@
       "registry": "gcp.sql",
       "type": "database",
       "declared_in": [
-        "src/components/cloud-sql/kustomization.yaml",
-        "extras/cloudsql/README.md"
+        "iac/tf-multienv-cicd-anthos-autopilot/env-staging.tf:77",
+        "iac/tf-multienv-cicd-anthos-autopilot/env-production.tf:77",
+        "src/components/cloud-sql/cloud-sql-proxy/add-container.yaml:26"
       ],
       "used_by": [
         "src/components/cloud-sql/accounts-db.yaml",
-        "src/components/cloud-sql/ledger-db.yaml"
+        "src/components/cloud-sql/ledger-db.yaml",
+        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml",
+        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml"
       ]
     },
     {
@@ -928,6 +1110,7 @@
       ]
     },
     {
+      "registry": "googlefonts",
       "name": "Google Fonts",
       "type": "servizio o API",
       "url": "https://fonts.googleapis.com",
@@ -988,6 +1171,7 @@
       ]
     },
     {
+      "registry": "maven-central",
       "name": "Maven Central",
       "type": "servizio o API",
       "url": "https://repo.maven.apache.org/maven2",
@@ -1000,6 +1184,138 @@
         "src/ledger/ledgerwriter/pom.xml",
         "src/ledger/transactionhistory/pom.xml",
         "src/ledgermonolith/pom.xml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com",
+      "declared_in": [
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:21",
+        "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:163",
+        "iac/tf-anthos-gke/terraform.tfvars:20"
+      ],
+      "used_by": [
+        "docs/releasing/make-release.sh",
+        ".github/workflows/make-release.yaml",
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf",
+        "iac/tf-multienv-cicd-anthos-autopilot/env-production.tf",
+        "iac/tf-anthos-gke/boa.tf"
+      ]
+    },
+    {
+      "name": "Cloud Deploy",
+      "type": "servizio o API",
+      "declared_in": [
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:16",
+        "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:43",
+        "src/frontend/cloudbuild.yaml:40"
+      ],
+      "used_by": [
+        "src/frontend/cloudbuild.yaml",
+        "src/accounts/cloudbuild.yaml",
+        "src/ledger/cloudbuild.yaml"
+      ]
+    },
+    {
+      "registry": "slack",
+      "type": "servizio o API",
+      "declared_in": [
+        "extras/prometheus/oss/alertmanagerconfig.yaml:28",
+        "extras/prometheus/gmp/alertmanager.yaml:23"
+      ],
+      "used_by": [
+        "extras/prometheus/oss/alertmanagerconfig.yaml",
+        "extras/prometheus/gmp/alertmanager.yaml"
+      ]
+    },
+    {
+      "registry": "prometheus",
+      "type": "servizio o API",
+      "declared_in": [
+        "extras/prometheus/oss/probes.yaml:15",
+        "extras/prometheus/oss/rules.yaml:15"
+      ],
+      "used_by": [
+        "extras/prometheus/oss/probes.yaml",
+        "extras/prometheus/oss/rules.yaml",
+        "extras/prometheus/gmp/probes.yaml",
+        "extras/prometheus/gmp/rules.yaml"
+      ]
+    },
+    {
+      "registry": "pypi",
+      "type": "servizio o API",
+      "url": "https://pypi.org/simple",
+      "declared_in": [
+        "src/frontend/uv.lock:8",
+        "src/accounts/userservice/uv.lock:8",
+        "src/accounts/contacts/uv.lock:8",
+        "src/loadgenerator/uv.lock:8"
+      ],
+      "used_by": [
+        "src/frontend/Dockerfile",
+        "src/accounts/userservice/Dockerfile",
+        "src/accounts/contacts/Dockerfile",
+        "src/loadgenerator/Dockerfile"
+      ]
+    },
+    {
+      "registry": "gcp.containerregistry",
+      "type": "servizio o API",
+      "url": "https://gcr.io",
+      "declared_in": [
+        ".github/cloudbuild/ci-pr.yaml:42",
+        "src/frontend/cloudbuild.yaml:18",
+        "src/accounts/cloudbuild.yaml:19",
+        "src/ledger/cloudbuild.yaml:19",
+        "src/components/cloud-sql/cloud-sql-proxy/add-container.yaml:26"
+      ],
+      "used_by": [
+        ".github/cloudbuild/ci-pr.yaml",
+        "src/frontend/cloudbuild.yaml",
+        "src/accounts/cloudbuild.yaml",
+        "src/ledger/cloudbuild.yaml",
+        "src/components/cloud-sql/cloud-sql-proxy/add-container.yaml"
+      ]
+    },
+    {
+      "name": "Terraform Registry",
+      "type": "servizio o API",
+      "url": "https://registry.terraform.io",
+      "declared_in": [
+        "iac/tf-anthos-gke/providers.tf:21",
+        "iac/tf-anthos-gke/gke.tf:18",
+        "iac/tf-multienv-cicd-anthos-autopilot/main.tf:22",
+        "iac/tf-multienv-cicd-anthos-autopilot/network.tf:17"
+      ],
+      "used_by": [
+        "iac/tf-anthos-gke/providers.tf",
+        "iac/tf-anthos-gke/gke.tf",
+        "iac/tf-multienv-cicd-anthos-autopilot/main.tf",
+        "iac/tf-multienv-cicd-anthos-autopilot/network.tf"
+      ]
+    },
+    {
+      "name": "PostgreSQL apt repository",
+      "type": "servizio o API",
+      "url": "http://apt.postgresql.org/pub/repos/apt",
+      "declared_in": [
+        "src/ledgermonolith/init/install-script.sh:183"
+      ],
+      "used_by": [
+        "src/ledgermonolith/init/install-script.sh"
+      ]
+    },
+    {
+      "name": "OpenJDK downloads",
+      "type": "servizio o API",
+      "url": "https://download.java.net",
+      "declared_in": [
+        "src/ledgermonolith/init/install-script.sh:95"
+      ],
+      "used_by": [
+        "src/ledgermonolith/init/install-script.sh"
       ]
     }
   ],
@@ -1086,7 +1402,7 @@
         "path": "/consent",
         "handler": "src/frontend/frontend.py::consent",
         "at": "src/frontend/frontend.py:517",
-        "auth": "JWT token cookie"
+        "auth": "JWT token cookie read but not verified"
       },
       {
         "module": "frontend",
@@ -1492,6 +1808,12 @@
         "symbol": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java::LedgerReader.startWithCallback",
         "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java:85",
         "interval": "POLL_MS (default 100ms)"
+      },
+      {
+        "module": "bank-of-anthos",
+        "symbol": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py::reconcile_backend_nodes",
+        "at": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:61",
+        "trigger": "replica count change of the accounts-db PostgreSQL StatefulSet (optional extra)"
       }
     ],
     "lifecycle": [
@@ -1529,7 +1851,7 @@
     "test": [
       {
         "module": "userservice",
-        "at": "src/accounts/userservice/tests/test_userservice.py:1",
+        "at": "src/accounts/userservice/tests/test_userservice.py:39",
         "runner": "pytest"
       },
       {
@@ -1539,7 +1861,7 @@
       },
       {
         "module": "contacts",
-        "at": "src/accounts/contacts/tests/test_contacts.py:1",
+        "at": "src/accounts/contacts/tests/test_contacts.py:46",
         "runner": "pytest"
       },
       {
@@ -1559,7 +1881,7 @@
       },
       {
         "module": "ledgerwriter",
-        "at": "src/ledger/ledgerwriter/src/test/java/anthos/samples/bankofanthos/ledgerwriter/TransactionValidatorTest.java:1",
+        "at": "src/ledger/ledgerwriter/src/test/java/anthos/samples/bankofanthos/ledgerwriter/TransactionValidatorTest.java:36",
         "runner": "junit5"
       },
       {
@@ -1574,7 +1896,7 @@
       },
       {
         "module": ".github/workflows/ui-tests",
-        "at": ".github/workflows/ui-tests/cypress/integration/login_spec.js:42",
+        "at": ".github/workflows/ui-tests/cypress/integration/login_spec.js:22",
         "runner": "cypress"
       },
       {
@@ -1584,12 +1906,12 @@
       },
       {
         "module": ".github/workflows/ui-tests",
-        "at": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:20",
+        "at": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:55",
         "runner": "cypress"
       },
       {
         "module": ".github/workflows/ui-tests",
-        "at": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:20",
+        "at": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:56",
         "runner": "cypress"
       }
     ],
@@ -2254,6 +2576,54 @@
       "path": "/healthy",
       "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.liveness",
       "kind": "k8s startupProbe"
+    },
+    {
+      "caller": "extras/prometheus/oss/probes.yaml:32",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/frontend/frontend.py::root",
+      "kind": "prometheus probe"
+    },
+    {
+      "caller": "extras/prometheus/oss/probes.yaml:51",
+      "module": "userservice",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/accounts/userservice/userservice.py::readiness",
+      "kind": "prometheus probe"
+    },
+    {
+      "caller": "extras/prometheus/oss/probes.yaml:70",
+      "module": "balancereader",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.readiness",
+      "kind": "prometheus probe"
+    },
+    {
+      "caller": "extras/prometheus/oss/probes.yaml:89",
+      "module": "contacts",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/accounts/contacts/contacts.py::ready",
+      "kind": "prometheus probe"
+    },
+    {
+      "caller": "extras/prometheus/oss/probes.yaml:108",
+      "module": "ledgerwriter",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.readiness",
+      "kind": "prometheus probe"
+    },
+    {
+      "caller": "extras/prometheus/oss/probes.yaml:127",
+      "module": "transactionhistory",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.readiness",
+      "kind": "prometheus probe"
     }
   ],
   "external_calls": [
@@ -2448,6 +2818,178 @@
       "caller": ".github/workflows/ui-tests/Dockerfile:12",
       "to": "docker-hub",
       "what": "pulls cypress/included:13.17.0 base image at build"
+    },
+    {
+      "caller": "src/frontend/cloudbuild.yaml:40",
+      "to": "Cloud Deploy",
+      "what": "creates a Cloud Deploy release from the built images"
+    },
+    {
+      "caller": "src/accounts/cloudbuild.yaml:45",
+      "to": "Cloud Deploy",
+      "what": "creates a Cloud Deploy release from the built images"
+    },
+    {
+      "caller": "src/ledger/cloudbuild.yaml:42",
+      "to": "Cloud Deploy",
+      "what": "creates a Cloud Deploy release from the built images"
+    },
+    {
+      "caller": "src/frontend/cloudbuild.yaml:17",
+      "to": "gcp.gcs",
+      "what": "downloads the Skaffold build cache"
+    },
+    {
+      "caller": "src/frontend/cloudbuild.yaml:27",
+      "to": "gcp.gcs",
+      "what": "uploads the Skaffold build cache"
+    },
+    {
+      "caller": "src/accounts/cloudbuild.yaml:18",
+      "to": "gcp.gcs",
+      "what": "downloads the Skaffold build cache"
+    },
+    {
+      "caller": "src/accounts/cloudbuild.yaml:30",
+      "to": "gcp.gcs",
+      "what": "uploads the Skaffold build cache"
+    },
+    {
+      "caller": "src/ledger/cloudbuild.yaml:18",
+      "to": "gcp.gcs",
+      "what": "downloads the Skaffold build cache"
+    },
+    {
+      "caller": "src/ledger/cloudbuild.yaml:30",
+      "to": "gcp.gcs",
+      "what": "uploads the Skaffold build cache"
+    },
+    {
+      "caller": "docs/releasing/make-release.sh:117",
+      "to": "github",
+      "what": "pushes the release branch, then the version tag"
+    },
+    {
+      "caller": ".github/workflows/make-release.yaml:109",
+      "to": "github",
+      "what": "opens the release pull request with gh pr create"
+    },
+    {
+      "caller": "iac/tf-anthos-gke/boa.tf:24",
+      "to": "github",
+      "what": "kubectl applies the JWT secret manifest from raw.githubusercontent.com at the release branch"
+    },
+    {
+      "caller": "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:57",
+      "to": "gcp.sql",
+      "what": "psql runs the schema script of the init job through the Cloud SQL proxy"
+    },
+    {
+      "caller": "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:57",
+      "to": "gcp.sql",
+      "what": "psql runs the schema script of the init job through the Cloud SQL proxy"
+    },
+    {
+      "caller": "src/ledgermonolith/init/install-script.sh:197",
+      "to": "gcp.gce",
+      "what": "VM startup script reads the optional install-component metadata"
+    },
+    {
+      "caller": "src/accounts/userservice/Dockerfile:16",
+      "to": "docker-hub",
+      "what": "pulls python:3.14.7-slim base image at build"
+    },
+    {
+      "caller": "src/accounts/userservice/Dockerfile:17",
+      "to": "GitHub Container Registry",
+      "what": "pulls ghcr.io/astral-sh/uv:latest at build"
+    },
+    {
+      "caller": "src/accounts/contacts/Dockerfile:16",
+      "to": "docker-hub",
+      "what": "pulls python:3.14.7-slim base image at build"
+    },
+    {
+      "caller": "src/accounts/contacts/Dockerfile:17",
+      "to": "GitHub Container Registry",
+      "what": "pulls ghcr.io/astral-sh/uv:latest at build"
+    },
+    {
+      "caller": "src/loadgenerator/Dockerfile:16",
+      "to": "docker-hub",
+      "what": "pulls python:3.14.7-slim base image at build"
+    },
+    {
+      "caller": "src/loadgenerator/Dockerfile:17",
+      "to": "GitHub Container Registry",
+      "what": "pulls ghcr.io/astral-sh/uv:latest at build"
+    },
+    {
+      "caller": "src/ledger/ledger-db/Dockerfile:15",
+      "to": "docker-hub",
+      "what": "pulls postgres:16.15-alpine base image at build"
+    },
+    {
+      "caller": "src/ledger/ledgerwriter/pom.xml:174",
+      "to": "docker-hub",
+      "what": "Jib pulls eclipse-temurin:17.0.4.1_1-jre-alpine base image at build"
+    },
+    {
+      "caller": "src/ledger/transactionhistory/pom.xml:184",
+      "to": "docker-hub",
+      "what": "Jib pulls eclipse-temurin:17.0.4.1_1-jre-alpine base image at build"
+    },
+    {
+      "caller": "src/ledgermonolith/pom.xml:158",
+      "to": "docker-hub",
+      "what": "Jib pulls eclipse-temurin:17.0.4.1_1-jre-alpine base image at build"
+    },
+    {
+      "caller": "extras/prometheus/oss/alertmanagerconfig.yaml:28",
+      "to": "slack",
+      "what": "Alertmanager posts availability alerts to the configured webhook"
+    },
+    {
+      "caller": "src/frontend/Dockerfile:26",
+      "to": "pypi",
+      "what": "uv sync installs the locked Python packages in the image build"
+    },
+    {
+      "caller": "src/accounts/userservice/Dockerfile:26",
+      "to": "pypi",
+      "what": "uv sync installs the locked Python packages in the image build"
+    },
+    {
+      "caller": "src/accounts/contacts/Dockerfile:26",
+      "to": "pypi",
+      "what": "uv sync installs the locked Python packages in the image build"
+    },
+    {
+      "caller": "src/loadgenerator/Dockerfile:26",
+      "to": "pypi",
+      "what": "uv sync installs the locked Python packages in the image build"
+    },
+    {
+      "caller": "src/components/cloud-sql/cloud-sql-proxy/add-container.yaml:26",
+      "to": "gcp.containerregistry",
+      "what": "pulls the Cloud SQL proxy sidecar image"
+    },
+    {
+      "caller": ".github/cloudbuild/ci-pr.yaml:42",
+      "to": "gcp.containerregistry",
+      "what": "pulls the Skaffold image that runs the build steps"
+    },
+    {
+      "caller": "src/ledgermonolith/init/install-script.sh:195",
+      "to": "PostgreSQL apt repository",
+      "method": "GET",
+      "what": "apt installs the PostgreSQL client when the monolith VM boots"
+    },
+    {
+      "caller": "src/ledgermonolith/init/install-script.sh:95",
+      "to": "OpenJDK downloads",
+      "method": "GET",
+      "what": "wget downloads the JDK 17 archive when the monolith VM boots"
     }
   ],
   "stores": {
@@ -2510,12 +3052,10 @@
         "src/ledger/ledger-db/initdb/0_init_tables.sql:15",
         "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/Transaction.java:39",
         "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/Transaction.java:38",
-        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/Transaction.java:35",
-        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/Transaction.java:39"
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/Transaction.java:35"
       ],
       "writes": [
         "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction",
-        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction",
         "src/ledger/ledger-db/initdb/1_create_transactions.sh:46"
       ],
       "reads": [
@@ -2524,7 +3064,20 @@
         "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/TransactionRepository.java::TransactionRepository.latestTransactionId",
         "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionRepository.java::TransactionRepository.findForAccount",
         "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionRepository.java::TransactionRepository.findLatest",
-        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionRepository.java::TransactionRepository.latestTransactionId",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionRepository.java::TransactionRepository.latestTransactionId"
+      ]
+    },
+    "ledgermonolith-postgresql/TRANSACTIONS": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table in the database that the install script creates on the monolith VM",
+      "declared_in": [
+        "src/ledgermonolith/init/install-script.sh:64",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/Transaction.java:39"
+      ],
+      "writes": [
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction"
+      ],
+      "reads": [
         "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionRepository.java::TransactionRepository.findBalance",
         "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionRepository.java::TransactionRepository.findForAccount",
         "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionRepository.java::TransactionRepository.findLatest",
@@ -3010,9 +3563,7 @@
     },
     {
       "key": "EXTRA_LATENCY_MILLIS",
-      "declared_in": [
-        "src/ledger/transactionhistory/k8s/base/transactionhistory.yaml:65"
-      ],
+      "declared_in": [],
       "reads": [
         "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:55",
         "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:66"
@@ -3152,27 +3703,15 @@
       "class": "address_from_environment"
     },
     {
-      "what": "frontend /home fans out balance, history, and contacts HTTP GET calls concurrently through TracedThreadPoolExecutor.submit -> ApiCall.make_call (src/frontend/frontend.py:145 -> src/frontend/traced_thread_pool_executor.py:34 -> src/frontend/api_call.py:45)",
-      "class": "dynamic_dispatch"
-    },
-    {
-      "what": "LedgerReader in balancereader, transactionhistory, and ledgermonolith invokes a registered lambda callback (callback.processTransaction) from a background polling thread (LedgerReader.java:135)",
-      "class": "callback"
-    },
-    {
-      "what": "frontend.py calls url_for('login', ...) and url_for('consent', ...) for redirects (lines 390, 395, 401, 459, 474, 509, 598); those endpoint names belong to the POST handlers, while the browser follows the HTTP 302 redirect with GET to login_page and consent_page",
-      "class": "reverse_routing"
-    },
-    {
       "what": "GET /version on all 7 services and GET /whereami on frontend have no caller in the repository",
       "class": "no_caller_in_repository"
     },
     {
-      "what": "ledgermonolith GET /version, GET /ready, and GET /healthy have no Kubernetes probe or in-repo caller because ledgermonolith runs as a systemd service on a GCE VM",
+      "what": "ledgermonolith GET /version, GET /ready and GET /healthy: no manifest or script probes them. The monolith runs as a systemd service on a GCE VM (src/ledgermonolith/init/install-script.sh:133), and a search for the three paths finds probes only in the manifests of the Kubernetes services",
       "class": "no_caller_in_repository"
     },
     {
-      "what": "frontend.py:541 posts id_token and state to a runtime redirect_uri query parameter validated against ALLOWED_OAUTH_REDIRECT_URI; the external OAuth/Apigee server lives outside the repository",
+      "what": "src/frontend/frontend.py:541 posts the JWT and the state to redirect_uri. GET /login compares that parameter with ALLOWED_OAUTH_REDIRECT_URI (line 394), but GET and POST /consent take it from the query without the comparison (lines 486 and 524), so the target is whatever the request says; the OAuth server is outside the repository",
       "class": "dynamic_url"
     },
     {
@@ -3180,36 +3719,36 @@
       "class": "note"
     },
     {
-      "what": "userservice and contacts pyproject.toml list transitive dependencies alongside direct imports, and all four Java pom.xml files declare lettuce-core despite no Redis client usage in Java source",
+      "what": "dependencies declared and imported by no source file, left out of technologies: lettuce-core in the four Java poms, junit and mockito in src/ledgermonolith/pom.xml (it has no src/test), and the transitive packages listed in the userservice, contacts and frontend pyproject.toml. Whether a framework loads one of them at run time is not established",
       "class": "unused_or_transitive_dependency"
     },
     {
-      "what": "src/frontend/templates/shared/html_head.html:15 and platform_banner.html:2 check template variable platform_name while frontend.py passes platform and platform_display_name",
+      "what": "src/frontend/templates/shared/html_head.html:15 and platform_banner.html:2 test platform_name, which frontend.py never passes (it passes platform and platform_display_name). An undefined Jinja variable is not none, so the banner and the platform stylesheets are always rendered, also when ENV_PLATFORM is unset",
       "class": "note"
     },
     {
-      "what": "src/ledgermonolith/init/ledgermonolith.env values were not read (only variable names were listed)",
-      "class": "environment_file"
-    },
-    {
-      "what": "extras/jwt/jwt-secret.yaml, extras/cloudsql/kubernetes-manifests/jwt-secret.yaml, and iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml contain RSA key material and were not opened",
+      "what": "extras/jwt/jwt-secret.yaml, extras/cloudsql/kubernetes-manifests/jwt-secret.yaml, and iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml contain RSA key material; only the places and the key names are recorded, never a value",
       "class": "secret_file_unopened"
-    },
-    {
-      "what": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py is a standalone optional Kopf operator with no package manifest or integration in the main deployment",
-      "class": "optional_extra"
-    },
-    {
-      "what": "Kubernetes manifests embed literal demo passwords and database credentials in ConfigMaps (kubernetes-manifests/config.yaml:42, accounts-db.yaml:17,19, ledger-db.yaml:18,20); those lines were masked and omitted",
-      "class": "secret_in_source"
     },
     {
       "what": "Spring Boot Actuator is on the classpath of all four Java services (pom.xml), adding framework-managed actuator endpoints not declared in controller source",
       "class": "framework_callback"
     },
     {
-      "what": "observing all flows requires live PostgreSQL instances, RSA key files, Kubernetes/GKE or GCE metadata, and optional Cloud Trace/Stackdriver and Apigee OAuth endpoints",
+      "what": "the statements above are read from the source. Not run: the token exchange with a real OAuth client, trace and metric export to Google Cloud, the Cloud Deploy rollouts and the monolith VM, which need Google Cloud credentials and services outside the repository",
       "class": "needs_live_service"
+    },
+    {
+      "what": "src/ledgermonolith/scripts/build-artifacts.sh:49 copies $CWD/../../ledger-db/initdb, that is src/ledger-db/initdb, which does not exist: the scripts are in src/ledger/ledger-db/initdb. The script therefore cannot upload the monolith's schema; whether the bucket already holds an older copy is not known",
+      "class": "missing_file"
+    },
+    {
+      "what": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:19 names each delivery pipeline var.service, for example accounts/contacts, while src/accounts/cloudbuild.yaml:49 and src/ledger/cloudbuild.yaml:46 release to $_SERVICE, for example contacts (cloud-build-trigger.tf:32, locals.tf:17). Only frontend has the same name on both sides; whether the other pipelines were created with another name is not in the repository",
+      "class": "note"
+    },
+    {
+      "what": "extras/ is optional and has no build unit. Represented here: the Prometheus probes and alerts and the pgpool operator. Not enumerated: apigee, asm-multicluster, backup, cloudshell, cloudsql, cloudsql-multicluster, istio, metrics-dashboard, the postgres-hpa autoscalers and the two tls folders",
+      "class": "not_enumerated"
     }
   ]
 }

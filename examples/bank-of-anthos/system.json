@@ -3,7 +3,7 @@
   "root": "bank-of-anthos-db35fea9-git",
   "scope": "sistema",
   "commit": "db35fea9fd090150e2398106aadb475576f80d94",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Bank of Anthos",
@@ -285,11 +285,8 @@
       "name": "Accounts database seeder",
       "type": "funzionalità",
       "inside": "Accounts database",
-      "members": [
-        "src/accounts/accounts-db/initdb/1-load-testdata.sh",
-        "src/accounts/accounts-db/initdb/1-load-testdata.sql"
-      ],
-      "what": "PostgreSQL container init script that inserts demo users and mutual/external contacts when USE_DEMO_DATA is True.",
+      "members": ["src/accounts/accounts-db/initdb/1-load-testdata.sh", "src/accounts/accounts-db/initdb/1-load-testdata.sql", "src/accounts/accounts-db/k8s/components/init-db-job"],
+      "what": "PostgreSQL container init script that inserts demo users and mutual/external contacts when USE_DEMO_DATA is True, and the job that does the same on Cloud SQL.",
       "proof": [
         {"at": "src/accounts/accounts-db/Dockerfile:18", "has": "COPY initdb/0-accounts-schema.sql initdb/1-load-testdata.sh /docker-entrypoint-initdb.d/"},
         {"at": "src/accounts/accounts-db/initdb/1-load-testdata.sh:62", "has": "create_accounts() {"}
@@ -467,7 +464,6 @@
         "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/Transaction.java",
         "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/Transaction.java",
         "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/Transaction.java",
-        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/Transaction.java",
         "store:ledger-db/TRANSACTIONS"
       ],
       "what": "Immutable ledger entry recording source account, destination account, routing numbers, amount in cents, and timestamp.",
@@ -480,10 +476,8 @@
       "name": "Ledger database seeder",
       "type": "funzionalità",
       "inside": "Ledger database",
-      "members": [
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh"
-      ],
-      "what": "PostgreSQL container init script generating biweekly deposits and random payments for demo accounts when USE_DEMO_DATA is True.",
+      "members": ["src/ledger/ledger-db/initdb/1_create_transactions.sh", "src/ledger/ledger-db/k8s/components/init-db-job"],
+      "what": "Init script that generates biweekly deposits and random payments for the demo accounts unless USE_DEMO_DATA is empty (the guard skips only an empty value), and the job that runs the same seeding on Cloud SQL.",
       "proof": [
         {"at": "src/ledger/ledger-db/Dockerfile:21", "has": "COPY initdb/0_init_tables.sql initdb/1_create_transactions.sh /docker-entrypoint-initdb.d/"},
         {"at": "src/ledger/ledger-db/initdb/1_create_transactions.sh:52", "has": "create_transactions() {"}
@@ -547,6 +541,18 @@
       ]
     },
     {
+      "name": "Monolith ledger database",
+      "type": "database",
+      "inside": "Ledger monolith",
+      "on": ["Google Compute"],
+      "members": ["src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/Transaction.java", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionRepository.java", "store:ledgermonolith-postgresql/TRANSACTIONS"],
+      "what": "PostgreSQL database that the install script creates on the monolith VM, with its own copy of the TRANSACTIONS table, separate from ledger-db.",
+      "proof": [
+        {"at": "src/ledgermonolith/init/install-script.sh:50", "has": "apt-install postgresql-${POSTGRES_VERSION}"},
+        {"at": "src/ledgermonolith/init/install-script.sh:64", "has": "CREATE DATABASE ${POSTGRES_DB}"}
+      ]
+    },
+    {
       "name": "Load generator",
       "type": "altro",
       "inside": "Bank of Anthos",
@@ -590,13 +596,46 @@
         "src/frontend/cloudbuild.yaml",
         "src/ledger/cloudbuild.yaml",
         "src/ledger/skaffold.yaml",
-        "src/ledger/components",
-        "iac"
+        "src/ledger/components"
       ],
-      "what": "Build, test, release, Kustomize, Skaffold, Cloud Build, and Terraform automation for deploying Bank of Anthos.",
+      "what": "Build, test, release, Kustomize, Skaffold and Cloud Build automation for deploying Bank of Anthos.",
       "proof": [
         {"at": "skaffold.yaml:17", "has": "name: bank-of-anthos"},
         {"at": ".github/cloudbuild/ci-pr.yaml:46", "has": "skaffold build --file-output=/workspace/artifacts.json"}
+      ]
+    },
+    {
+      "name": "Infrastructure definitions",
+      "type": "altro",
+      "inside": "Bank of Anthos",
+      "members": ["iac"],
+      "what": "Terraform root modules and Config Sync overlays that create the clusters, Cloud SQL, the registry and the delivery pipelines, and keep the base configuration of each cluster in sync.",
+      "proof": [
+        {"at": "iac/tf-multienv-cicd-anthos-autopilot/env-production.tf:24", "has": "module \"gke_production\""},
+        {"at": "iac/tf-anthos-gke/gke.tf:17", "has": "module \"gke\""}
+      ]
+    },
+    {
+      "name": "Availability monitoring",
+      "type": "altro",
+      "inside": "Bank of Anthos",
+      "members": ["extras/prometheus"],
+      "what": "Optional Prometheus probes, alert rules and Alertmanager configuration that watch the reachability of the services.",
+      "proof": [
+        {"at": "extras/prometheus/oss/probes.yaml:16", "has": "kind: Probe"},
+        {"at": "extras/prometheus/oss/rules.yaml:16", "has": "kind: PrometheusRule"}
+      ]
+    },
+    {
+      "name": "Pgpool operator",
+      "type": "altro",
+      "inside": "Bank of Anthos",
+      "on": ["Google Kubernetes"],
+      "members": ["extras/postgres-hpa/helm-postgres-ha/pgpool-operator", "extras/postgres-hpa/kubernetes-manifests/pgpool-operator.yaml"],
+      "what": "Optional Kopf operator that keeps the backend list of Pgpool equal to the replicas of the accounts PostgreSQL StatefulSet.",
+      "proof": [
+        {"at": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:61", "has": "@kopf.on.update(kind=\"StatefulSet\""},
+        {"at": "extras/postgres-hpa/kubernetes-manifests/pgpool-operator.yaml:177", "has": "name: pgpool-operator"}
       ]
     },
     {
@@ -637,7 +676,7 @@
         ".github/workflows/make-release.yaml:18",
         "Makefile:40"
       ],
-      "what": "Developer or operator who triggers manual releases, deploys the monolith, or validates Terraform configurations.",
+      "what": "Developer or operator who triggers manual releases, deploys the monolith, provisions the infrastructure, seeds the Cloud SQL databases or validates Terraform configurations.",
       "proof": [
         {"at": ".github/workflows/make-release.yaml:18", "has": "workflow_dispatch:"},
         {"at": "Makefile:40", "has": "monolith: check-env"}
@@ -826,6 +865,7 @@
       "name": "Google Fonts",
       "type": "servizio o API",
       "position": "external",
+      "registry": "googlefonts",
       "family": "provider",
       "role": "public CDN serving Roboto typography and Material Icons",
       "mode": "browser HTTPS stylesheet requests",
@@ -852,6 +892,75 @@
       "what": "jQuery CDN delivering jquery-3.2.1.slim.min.js to the browser.",
       "proof": [
         {"at": "src/frontend/templates/shared/scripts.html:2", "has": "https://code.jquery.com/jquery-3.2.1.slim.min.js"}
+      ]
+    },
+    {
+      "name": "Cloud SQL",
+      "type": "database",
+      "position": "external",
+      "registry": "gcp.sql",
+      "family": "provider",
+      "role": "managed PostgreSQL of the staging and production environments",
+      "mode": "PostgreSQL protocol through the Cloud SQL proxy sidecar on 127.0.0.1:5432",
+      "evidence": ["iac/tf-multienv-cicd-anthos-autopilot/env-staging.tf:77", "iac/tf-multienv-cicd-anthos-autopilot/env-production.tf:77", "src/components/cloud-sql/cloud-sql-proxy/add-container.yaml:26"],
+      "what": "Google Cloud SQL instances that replace the accounts-db and ledger-db containers in the staging and production overlays.",
+      "proof": [
+        {"at": "iac/tf-multienv-cicd-anthos-autopilot/env-production.tf:77", "has": "module \"cloudsql_production\""},
+        {"at": "src/components/cloud-sql/cloud-sql-proxy/add-container.yaml:27", "has": "name: cloud-sql-proxy"}
+      ]
+    },
+    {
+      "name": "Cloud Deploy",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "staged rollout of each service to staging and production",
+      "mode": "gcloud deploy releases create from Cloud Build",
+      "evidence": [
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:16",
+        "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:43",
+        "src/frontend/cloudbuild.yaml:40",
+        "src/accounts/cloudbuild.yaml:45",
+        "src/ledger/cloudbuild.yaml:42"
+      ],
+      "what": "Google Cloud Deploy pipelines with the staging and production targets, one for each service.",
+      "proof": [
+        {"at": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:16", "has": "google_clouddeploy_delivery_pipeline"},
+        {"at": "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:43", "has": "google_clouddeploy_target"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source hosting, release branches and tags, pull requests",
+      "mode": "git push, gh CLI, repository events and Config Sync over HTTPS",
+      "evidence": [
+        "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:21",
+        "docs/releasing/make-release.sh:117",
+        ".github/workflows/make-release.yaml:109",
+        "iac/tf-anthos-gke/terraform.tfvars:20"
+      ],
+      "what": "GitHub repository whose events start the pipelines, that receives the releases and that Config Sync reads.",
+      "proof": [
+        {"at": "docs/releasing/make-release.sh:117", "has": "git push --set-upstream origin"},
+        {"at": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:21", "has": "github {"}
+      ]
+    },
+    {
+      "name": "Slack",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "slack",
+      "family": "piattaforma di integrazione",
+      "role": "channel that receives the availability alerts",
+      "mode": "Alertmanager incoming webhook",
+      "evidence": ["extras/prometheus/oss/alertmanagerconfig.yaml:28", "extras/prometheus/gmp/alertmanager.yaml:23"],
+      "what": "Slack workspace that receives fired and resolved availability alerts.",
+      "proof": [
+        {"at": "extras/prometheus/oss/alertmanagerconfig.yaml:28", "has": "slackConfigs:"}
       ]
     }
   ],
@@ -887,6 +996,32 @@
       ]
     },
     {
+      "name": "Rejection of a registration",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Sign-up screen",
+        "User registration API",
+        "User"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Sign-up screen", "data": "registration form fields", "kind": "attiva", "cite": "src/frontend/templates/signup.html:39", "has": "action=\"/signup\""},
+        {"from": "Sign-up screen", "to": "User registration API", "data": "new user form payload", "kind": "chiama", "cite": "src/frontend/frontend.py:587", "has": "requests.post(url=app.config[\"USERSERVICE_URI\"]"},
+        {"from": "User registration API", "to": "User registration API", "data": "check of the required fields, the username format and the repeated credential", "kind": "trasforma", "cite": "src/accounts/userservice/userservice.py:157", "has": "raise UserWarning('username must contain 2-15 alphanumeric characters or underscores')"},
+        {"from": "User", "to": "User registration API", "data": "user that already has the username", "kind": "legge", "cite": "src/accounts/userservice/userservice.py:92", "has": "users_db.get_user(req['username'])"},
+        {"from": "User registration API", "to": "Sign-up screen", "data": "400 answer for invalid data or 409 answer for a username already taken", "kind": "invia", "cite": "src/accounts/userservice/userservice.py:127", "has": "return str(err), 409"},
+        {"from": "Sign-up screen", "to": "Bank customer", "data": "redirect to /login with the message that the account was not created", "kind": "invia", "cite": "src/frontend/frontend.py:599", "has": "msg='Error: Account creation failed'"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "submits a sign-up form that the user service refuses"}
+      ],
+      "effects": [
+        {"node": "Bank customer", "kind": "riceve", "what": "sees on the sign-in page that the account was not created"},
+        {"node": "User registration API", "kind": "usa", "what": "no user row is written"}
+      ]
+    },
+    {
       "name": "Customer sign-in",
       "area": "accesso e identità",
       "types": ["funzionale"],
@@ -909,6 +1044,31 @@
       ],
       "effects": [
         {"node": "Session cookies", "kind": "scrive", "what": "signed JWT token cookie set and customer redirected to /home"}
+      ]
+    },
+    {
+      "name": "Rejection of a sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Sign-in screen",
+        "Authentication API",
+        "User"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Sign-in screen", "data": "username and credential typed in the form", "kind": "attiva", "cite": "src/frontend/templates/login.html:56", "has": "action=\"/login\""},
+        {"from": "Sign-in screen", "to": "Authentication API", "data": "username and credential to check", "kind": "chiama", "cite": "src/frontend/frontend.py:445", "has": "requests.get(url=app.config[\"LOGIN_URI\"]"},
+        {"from": "User", "to": "Authentication API", "data": "stored user record, or none", "kind": "legge", "cite": "src/accounts/userservice/userservice.py:181", "has": "users_db.get_user(username)"},
+        {"from": "Authentication API", "to": "Sign-in screen", "data": "404 answer for an unknown user or 401 answer for a wrong credential", "kind": "invia", "cite": "src/accounts/userservice/userservice.py:209", "has": "return str(err), 401"},
+        {"from": "Sign-in screen", "to": "Bank customer", "data": "redirect to /login with the message Login Failed", "kind": "invia", "cite": "src/frontend/frontend.py:475", "has": "msg='Login Failed'"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "submits an unknown username or a wrong credential"}
+      ],
+      "effects": [
+        {"node": "Bank customer", "kind": "riceve", "what": "is sent back to the sign-in page"},
+        {"node": "Authentication API", "kind": "usa", "what": "no token is issued and no cookie is set"}
       ]
     },
     {
@@ -1016,13 +1176,40 @@
         {"from": "Transaction", "to": "Transaction history cache", "data": "recent account transactions on cache miss", "kind": "legge", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:70", "has": "dbRepo.findForAccount(accountId,"},
         {"from": "Transaction history cache", "to": "Transaction history API", "data": "cached transaction deque", "kind": "legge", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:185", "has": "Deque<Transaction> historyList = cache.get(accountId);"},
         {"from": "Account overview screen", "to": "Contacts API", "data": "authenticated GET /contacts/{username}", "kind": "chiama", "cite": "src/frontend/frontend.py:130", "has": "url=f'{app.config[\"CONTACTS_URI\"]}/{username}'"},
-        {"from": "Contact", "to": "Contacts API", "data": "saved contacts for username", "kind": "legge", "cite": "src/accounts/contacts/contacts.py:83", "has": "contacts_list = contacts_db.get_contacts(username)"}
+        {"from": "Contact", "to": "Contacts API", "data": "saved contacts for username", "kind": "legge", "cite": "src/accounts/contacts/contacts.py:83", "has": "contacts_list = contacts_db.get_contacts(username)"},
+        {"from": "Account overview screen", "to": "Account overview screen", "data": "contact labels joined to the transactions", "kind": "trasforma", "cite": "src/frontend/frontend.py:154", "has": "_populate_contact_labels(account_id"}
       ],
       "entries": [
         {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "opens the checking account dashboard on / or /home"}
       ],
       "effects": [
         {"node": "Account overview screen", "kind": "usa", "what": "renders balance, labeled transaction history, and contact dropdowns"}
+      ]
+    },
+    {
+      "name": "Account overview with a backend that does not answer",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Account overview screen",
+        "Balance API",
+        "Transaction history API",
+        "Contacts API"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Account overview screen", "data": "page request for /home", "kind": "attiva", "cite": "src/frontend/frontend.py:96", "has": "@app.route(\"/home\")"},
+        {"from": "Account overview screen", "to": "Balance API", "data": "balance within the request timeout", "kind": "chiama", "cite": "src/frontend/frontend.py:118", "has": "url=f'{app.config[\"BALANCES_URI\"]}/{account_id}'"},
+        {"from": "Account overview screen", "to": "Transaction history API", "data": "transaction list within the request timeout", "kind": "chiama", "cite": "src/frontend/frontend.py:124", "has": "url=f'{app.config[\"HISTORY_URI\"]}/{account_id}'"},
+        {"from": "Account overview screen", "to": "Contacts API", "data": "contact list within the request timeout", "kind": "chiama", "cite": "src/frontend/frontend.py:130", "has": "url=f'{app.config[\"CONTACTS_URI\"]}/{username}'"},
+        {"from": "Account overview screen", "to": "Account overview screen", "data": "connection error or timeout logged, and the value left empty", "kind": "trasforma", "cite": "src/frontend/api_call.py:48", "has": "except (RequestException, ValueError) as err:"},
+        {"from": "Account overview screen", "to": "Bank customer", "data": "page with the values that arrived, and an error in place of the missing transactions", "kind": "invia", "cite": "src/frontend/templates/index.html:134", "has": "Error: Could Not Load Transactions"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "opens the account page while a backend service is down"}
+      ],
+      "effects": [
+        {"node": "Bank customer", "kind": "riceve", "what": "sees the page with a placeholder for the balance or an error for the transactions"}
       ]
     },
     {
@@ -1105,20 +1292,20 @@
         "Account overview screen",
         "Monolith ledger API",
         "Monolith ledger cache",
-        "Transaction"
+        "Monolith ledger database"
       ],
       "arrows": [
         {"from": "Account overview screen", "to": "Monolith ledger API", "data": "authenticated POST /transactions routed via ledgermonolith config", "kind": "chiama", "cite": "src/ledgermonolith/config.yaml:31", "has": "TRANSACTIONS_API_ADDR: \"ledgermonolith-service"},
         {"from": "Monolith ledger cache", "to": "Monolith ledger API", "data": "duplicate request UUID check", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:248", "has": "this.ledgerWriterCache.asMap().containsKey(transaction.getRequestUuid())"},
         {"from": "Monolith ledger cache", "to": "Monolith ledger API", "data": "local cached balance for sender funds check", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:302", "has": "AccountInfo info = ledgerReaderCache.get(accountId);"},
-        {"from": "Monolith ledger API", "to": "Transaction", "data": "validated transaction row", "kind": "scrive", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:267", "has": "transactionRepository.save(transaction);"},
+        {"from": "Monolith ledger API", "to": "Monolith ledger database", "data": "validated transaction row", "kind": "scrive", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:267", "has": "transactionRepository.save(transaction);"},
         {"from": "Monolith ledger API", "to": "Monolith ledger cache", "data": "processed request UUID and transaction ID", "kind": "scrive", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:268", "has": "this.ledgerWriterCache.put(transaction.getRequestUuid(),"}
       ],
       "entries": [
         {"node": "Account overview screen", "kind": "rotta", "what": "posts transaction to monolith POST /transactions"}
       ],
       "effects": [
-        {"node": "Transaction", "kind": "scrive", "what": "transaction saved to monolith PostgreSQL ledger"},
+        {"node": "Monolith ledger database", "kind": "scrive", "what": "transaction saved to monolith PostgreSQL ledger"},
         {"node": "Monolith ledger cache", "kind": "scrive", "what": "request UUID cached for deduplication"}
       ]
     },
@@ -1130,11 +1317,11 @@
         "Account overview screen",
         "Monolith ledger API",
         "Monolith ledger cache",
-        "Transaction"
+        "Monolith ledger database"
       ],
       "arrows": [
         {"from": "Account overview screen", "to": "Monolith ledger API", "data": "GET /balances/{accountId} and GET /transactions/{accountId} via ledgermonolith config", "kind": "chiama", "cite": "src/ledgermonolith/config.yaml:32", "has": "BALANCES_API_ADDR: \"ledgermonolith-service"},
-        {"from": "Transaction", "to": "Monolith ledger cache", "data": "balance sum and recent account transactions on cache miss", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:70", "has": "Long balance = dbRepo.findBalance(accountId, localRoutingNum);"},
+        {"from": "Monolith ledger database", "to": "Monolith ledger cache", "data": "balance sum and recent account transactions on cache miss", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:70", "has": "Long balance = dbRepo.findBalance(accountId, localRoutingNum);"},
         {"from": "Monolith ledger cache", "to": "Monolith ledger API", "data": "cached AccountInfo with balance and transaction deque", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:339", "has": "AccountInfo info = ledgerReaderCache.get(accountId);"}
       ],
       "entries": [
@@ -1188,13 +1375,9 @@
       "name": "Monolith cache polling from ledger",
       "area": "esercizio",
       "types": ["operativo", "tecnico"],
-      "nodes": [
-        "Transaction",
-        "Monolith ledger poller",
-        "Monolith ledger cache"
-      ],
+      "nodes": ["Monolith ledger database", "Monolith ledger poller", "Monolith ledger cache"],
       "arrows": [
-        {"from": "Transaction", "to": "Monolith ledger poller", "data": "latest transaction ID and new transactions since startingId", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java:132", "has": "Iterable<Transaction> transactionList = dbRepo.findLatest(startingId);"},
+        {"from": "Monolith ledger database", "to": "Monolith ledger poller", "data": "latest transaction ID and new transactions since startingId", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java:132", "has": "Iterable<Transaction> transactionList = dbRepo.findLatest(startingId);"},
         {"from": "Monolith ledger poller", "to": "Monolith ledger cache", "data": "updated AccountInfo with new balance and transaction list", "kind": "scrive", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:178", "has": "this.ledgerReaderCache.put(accountId, info);"}
       ],
       "entries": [
@@ -1244,7 +1427,7 @@
         {"node": "Google Kubernetes", "kind": "avvio di un processo", "what": "starts ledger-db container with empty data volume"}
       ],
       "effects": [
-        {"node": "Transaction", "kind": "scrive", "what": "demo transaction history seeded for demo accounts"}
+        {"node": "Transaction", "kind": "scrive", "what": "demo transaction history seeded for demo accounts unless USE_DEMO_DATA is empty"}
       ]
     },
     {
@@ -1264,9 +1447,9 @@
         {"from": "Google Kubernetes", "to": "Frontend health and metadata routes", "data": "HTTP liveness and readiness probe GET /ready", "kind": "chiama", "cite": "kubernetes-manifests/frontend.yaml:107", "has": "path: /ready"},
         {"from": "Google Kubernetes", "to": "User service probes", "data": "HTTP readiness probe GET /ready", "kind": "chiama", "cite": "kubernetes-manifests/userservice.yaml:91", "has": "path: /ready"},
         {"from": "Google Kubernetes", "to": "Contacts service probes", "data": "HTTP readiness probe GET /ready", "kind": "chiama", "cite": "kubernetes-manifests/contacts.yaml:84", "has": "path: /ready"},
-        {"from": "Google Kubernetes", "to": "Balance API", "data": "HTTP readiness GET /ready and liveness GET /healthy", "kind": "chiama", "cite": "kubernetes-manifests/balance-reader.yaml:95", "has": "path: /healthy"},
+        {"from": "Google Kubernetes", "to": "Balance API", "data": "HTTP readiness GET /ready and liveness GET /healthy, which fails when the ledger polling thread has died", "kind": "chiama", "cite": "kubernetes-manifests/balance-reader.yaml:95", "has": "path: /healthy"},
         {"from": "Google Kubernetes", "to": "Transaction write API", "data": "HTTP startup and readiness probe GET /ready", "kind": "chiama", "cite": "kubernetes-manifests/ledger-writer.yaml:94", "has": "path: /ready"},
-        {"from": "Google Kubernetes", "to": "Transaction history API", "data": "HTTP readiness GET /ready and liveness GET /healthy", "kind": "chiama", "cite": "kubernetes-manifests/transaction-history.yaml:99", "has": "path: /healthy"}
+        {"from": "Google Kubernetes", "to": "Transaction history API", "data": "HTTP readiness GET /ready and liveness GET /healthy, which fails when the ledger polling thread has died", "kind": "chiama", "cite": "kubernetes-manifests/transaction-history.yaml:99", "has": "path: /healthy"}
       ],
       "entries": [
         {"node": "Google Kubernetes", "kind": "orario", "what": "kubelet periodically probes each service container"}
@@ -1409,6 +1592,7 @@
       "area": "esercizio",
       "types": ["devops"],
       "nodes": [
+        "GitHub",
         "Cloud Build",
         "Delivery pipeline",
         "Cloud Storage",
@@ -1416,6 +1600,7 @@
         "Google Kubernetes"
       ],
       "arrows": [
+        {"from": "GitHub", "to": "Cloud Build", "data": "pull request event", "kind": "attiva", "cite": "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:167", "has": "pull_request {"},
         {"from": "Cloud Build", "to": "Delivery pipeline", "data": "PR trigger running license check, Skaffold build, unit tests, and deploy", "kind": "attiva", "cite": ".github/cloudbuild/ci-pr.yaml:46", "has": "skaffold build --file-output=/workspace/artifacts.json"},
         {"from": "Cloud Storage", "to": "Delivery pipeline", "data": "cached Skaffold build layer archive", "kind": "legge", "cite": ".github/cloudbuild/ci-pr.yaml:40", "has": "args: ['storage', 'cp', $_CACHE_URI, '/workspace/cache']"},
         {"from": "Delivery pipeline", "to": "Cloud Artifact Registry", "data": "built microservice and database images", "kind": "scrive", "cite": ".github/cloudbuild/ci-pr.yaml:46", "has": "--default-repo=$CONTAINER_REGISTRY"},
@@ -1423,7 +1608,7 @@
         {"from": "Delivery pipeline", "to": "Google Kubernetes", "data": "ephemeral PR namespace deployment and teardown", "kind": "chiama", "cite": ".github/cloudbuild/ci-pr.yaml:69", "has": "skaffold deploy --namespace=$NAMESPACE"}
       ],
       "entries": [
-        {"node": "Cloud Build", "kind": "evento del repository", "what": "triggers ci-pr.yaml on pull request"}
+        {"node": "GitHub", "kind": "evento del repository", "what": "a pull request is opened or updated"}
       ],
       "effects": [
         {"node": "Cloud Artifact Registry", "kind": "scrive", "what": "PR container images pushed"},
@@ -1438,18 +1623,23 @@
         "Maintainer",
         "Github Actions",
         "Delivery pipeline",
-        "Cloud Artifact Registry"
+        "Cloud Artifact Registry",
+        "GitHub"
       ],
       "arrows": [
         {"from": "Maintainer", "to": "Github Actions", "data": "workflow_dispatch with release version and repo_prefix", "kind": "attiva", "cite": ".github/workflows/make-release.yaml:18", "has": "workflow_dispatch:"},
         {"from": "Github Actions", "to": "Delivery pipeline", "data": "execution of docs/releasing/make-release.sh", "kind": "chiama", "cite": ".github/workflows/make-release.yaml:93", "has": "bash ./docs/releasing/make-release.sh"},
-        {"from": "Delivery pipeline", "to": "Cloud Artifact Registry", "data": "tagged release container images built by Skaffold", "kind": "scrive", "cite": "docs/releasing/make-release.sh:81", "has": "skaffold build --file-output=\"artifacts.json\""}
+        {"from": "Delivery pipeline", "to": "Cloud Artifact Registry", "data": "tagged release container images built by Skaffold", "kind": "scrive", "cite": "docs/releasing/make-release.sh:81", "has": "skaffold build --file-output=\"artifacts.json\""},
+        {"from": "Delivery pipeline", "to": "Delivery pipeline", "data": "release manifests rendered with the new image tags and version", "kind": "trasforma", "cite": "docs/releasing/make-release.sh:89", "has": "skaffold render --build-artifacts=\"artifacts.json\""},
+        {"from": "Delivery pipeline", "to": "GitHub", "data": "release branch and version tag", "kind": "trasferisce", "cite": "docs/releasing/make-release.sh:117", "has": "git push --set-upstream origin \"release/${NEW_VERSION}\""},
+        {"from": "Github Actions", "to": "GitHub", "data": "release pull request towards main", "kind": "chiama", "cite": ".github/workflows/make-release.yaml:109", "has": "gh pr create"}
       ],
       "entries": [
         {"node": "Maintainer", "kind": "comando", "what": "dispatches Manual Release Builder workflow"}
       ],
       "effects": [
-        {"node": "Cloud Artifact Registry", "kind": "scrive", "what": "versioned release images pushed and release manifests committed"}
+        {"node": "Cloud Artifact Registry", "kind": "scrive", "what": "versioned release images pushed"},
+        {"node": "GitHub", "kind": "scrive", "what": "release branch with the rendered manifests, version tag and open pull request"}
       ]
     },
     {
@@ -1461,13 +1651,18 @@
         "Delivery pipeline",
         "Cloud Storage",
         "Google Compute",
-        "Ledger monolith"
+        "Ledger monolith",
+        "Monolith ledger database",
+        "Google Kubernetes"
       ],
       "arrows": [
         {"from": "Maintainer", "to": "Delivery pipeline", "data": "make monolith target with PROJECT_ID and ZONE", "kind": "attiva", "cite": "Makefile:40", "has": "monolith: check-env"},
-        {"from": "Delivery pipeline", "to": "Cloud Storage", "data": "packaged ledgermonolith.jar, init scripts, and ledger-db initdb files", "kind": "scrive", "cite": "src/ledgermonolith/scripts/build-artifacts.sh:44", "has": "gcloud storage cp $CWD/../target/ledgermonolith-1.0.jar"},
+        {"from": "Delivery pipeline", "to": "Cloud Storage", "data": "packaged ledgermonolith.jar, environment file and install script", "kind": "scrive", "cite": "src/ledgermonolith/scripts/build-artifacts.sh:44", "has": "gcloud storage cp $CWD/../target/ledgermonolith-1.0.jar"},
         {"from": "Delivery pipeline", "to": "Google Compute", "data": "GCE VM creation with install-script.sh startup script", "kind": "chiama", "cite": "src/ledgermonolith/scripts/deploy-monolith.sh:60", "has": "gcloud compute instances create ledgermonolith-service"},
-        {"from": "Cloud Storage", "to": "Ledger monolith", "data": "monolith JAR, env config, and database init scripts pulled on VM boot", "kind": "legge", "cite": "src/ledgermonolith/init/install-script.sh:168", "has": "gcloud storage cp --recursive gs://${GCS_PATH}/* ${MONOLITH_DIR}"}
+        {"from": "Cloud Storage", "to": "Ledger monolith", "data": "monolith JAR, env config, and database init scripts pulled on VM boot", "kind": "legge", "cite": "src/ledgermonolith/init/install-script.sh:168", "has": "gcloud storage cp --recursive gs://${GCS_PATH}/* ${MONOLITH_DIR}"},
+        {"from": "Ledger monolith", "to": "Monolith ledger database", "data": "database created and filled with the SQL and shell scripts found in the bucket", "kind": "scrive", "cite": "src/ledgermonolith/init/install-script.sh:67", "has": "sudo -u postgres psql -d ${POSTGRES_DB} -f"},
+        {"from": "Google Compute", "to": "Ledger monolith", "data": "systemd start of the ledger service", "kind": "attiva", "cite": "src/ledgermonolith/init/install-script.sh:133", "has": "systemctl start ${MONOLITH_SERVICE}"},
+        {"from": "Delivery pipeline", "to": "Google Kubernetes", "data": "service addresses that send the frontend to the monolith, and the other services", "kind": "trasferisce", "cite": "Makefile:51", "has": "kubectl apply -f src/ledgermonolith/config.yaml"}
       ],
       "entries": [
         {"node": "Maintainer", "kind": "comando", "what": "runs make monolith"}
@@ -1477,47 +1672,340 @@
       ]
     },
     {
-      "name": "Terraform configuration validation",
+      "name": "Deployment of the released images",
       "area": "esercizio",
       "types": ["devops"],
       "nodes": [
         "Maintainer",
-        "Github Actions",
-        "Delivery pipeline"
+        "Google Kubernetes",
+        "Delivery pipeline",
+        "Cloud Artifact Registry"
       ],
       "arrows": [
+        {"from": "Maintainer", "to": "Google Kubernetes", "data": "Autopilot cluster creation", "kind": "attiva", "cite": "README.md:72", "has": "gcloud container clusters create-auto bank-of-anthos"},
+        {"from": "Maintainer", "to": "Delivery pipeline", "data": "apply of the release manifests", "kind": "attiva", "cite": "README.md:83", "has": "kubectl apply -f ./kubernetes-manifests"},
+        {"from": "Delivery pipeline", "to": "Google Kubernetes", "data": "workloads, services and configuration of the last release", "kind": "trasferisce", "cite": "kubernetes-manifests/frontend.yaml:38", "has": "kind: Deployment"},
+        {"from": "Cloud Artifact Registry", "to": "Google Kubernetes", "data": "released images named in the manifests", "kind": "legge", "cite": "kubernetes-manifests/frontend.yaml:104", "has": "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/frontend"},
+        {"from": "Google Kubernetes", "to": "Maintainer", "data": "external address of the frontend", "kind": "trasferisce", "cite": "README.md:110", "has": "kubectl get service frontend"}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "comando", "what": "follows the quick start of the README"}
+      ],
+      "effects": [
+        {"node": "Google Kubernetes", "kind": "usa", "what": "the whole bank runs from the images of the last release"}
+      ]
+    },
+    {
+      "name": "Development loop on a cluster",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "Delivery pipeline",
+        "Cloud Artifact Registry",
+        "Google Kubernetes"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "Delivery pipeline", "data": "make deploy-continuous with PROJECT_ID and ZONE", "kind": "attiva", "cite": "Makefile:32", "has": "deploy-continuous: check-env"},
+        {"from": "Delivery pipeline", "to": "Cloud Artifact Registry", "data": "images rebuilt by Skaffold at each change of the source", "kind": "scrive", "cite": "Makefile:34", "has": "skaffold dev --default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos"},
+        {"from": "Delivery pipeline", "to": "Google Kubernetes", "data": "development overlay of each service, which the command dev switches on", "kind": "trasferisce", "cite": "src/frontend/skaffold.yaml:52", "has": "k8s/overlays/development"}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "comando", "what": "runs make deploy-continuous"}
+      ],
+      "effects": [
+        {"node": "Google Kubernetes", "kind": "usa", "what": "the bank runs the source under work until the command stops"}
+      ]
+    },
+    {
+      "name": "Terraform configuration validation",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Maintainer", "Github Actions", "Infrastructure definitions"],
+      "arrows": [
         {"from": "Maintainer", "to": "Github Actions", "data": "push or pull request touching iac/ Terraform samples", "kind": "attiva", "cite": ".github/workflows/terraform-validate-ci.yaml:21", "has": "'iac/tf-anthos-gke/**'"},
-        {"from": "Github Actions", "to": "Delivery pipeline", "data": "terraform init -backend=false and terraform validate", "kind": "chiama", "cite": ".github/workflows/terraform-validate-ci.yaml:48", "has": "terraform validate"}
+        {"from": "Github Actions", "to": "Infrastructure definitions", "data": "terraform init -backend=false and terraform validate", "kind": "chiama", "cite": ".github/workflows/terraform-validate-ci.yaml:48", "has": "terraform validate"}
       ],
       "entries": [
         {"node": "Maintainer", "kind": "evento del repository", "what": "pushes or opens PR on iac/ Terraform files"}
       ],
       "effects": [
-        {"node": "Delivery pipeline", "kind": "usa", "what": "validates both Terraform sample configurations"}
+        {"node": "Infrastructure definitions", "kind": "usa", "what": "validates both Terraform sample configurations"}
       ]
     },
     {
       "name": "Transaction data consistency across ledger and caches",
       "area": "esercizio",
       "types": ["dati"],
-      "nodes": [
-        "Transaction",
-        "Balance cache",
-        "Transaction history cache",
-        "Monolith ledger cache"
-      ],
+      "nodes": ["Transaction", "Balance cache", "Transaction history cache"],
       "arrows": [
         {"from": "Transaction", "to": "Balance cache", "data": "account balance derived from TRANSACTIONS rows", "kind": "stessa informazione", "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:62", "has": "dbRepo.findBalance(accountId, localRoutingNum)"},
-        {"from": "Transaction", "to": "Transaction history cache", "data": "recent account transactions mirrored from TRANSACTIONS rows", "kind": "stessa informazione", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:70", "has": "dbRepo.findForAccount(accountId,"},
-        {"from": "Transaction", "to": "Monolith ledger cache", "data": "combined AccountInfo mirrored from TRANSACTIONS rows", "kind": "stessa informazione", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:70", "has": "Long balance = dbRepo.findBalance(accountId, localRoutingNum);"}
+        {"from": "Transaction", "to": "Transaction history cache", "data": "recent account transactions mirrored from TRANSACTIONS rows", "kind": "stessa informazione", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:70", "has": "dbRepo.findForAccount(accountId,"}
       ],
       "entries": [
         {"node": "Transaction", "kind": "cambio di un dato", "what": "new transaction committed to ledger-db"}
       ],
       "effects": [
         {"node": "Balance cache", "kind": "scrive", "what": "balance cache reflects committed ledger state"},
-        {"node": "Transaction history cache", "kind": "scrive", "what": "history cache reflects committed ledger state"},
-        {"node": "Monolith ledger cache", "kind": "scrive", "what": "monolith cache reflects committed ledger state"}
+        {"node": "Transaction history cache", "kind": "scrive", "what": "history cache reflects committed ledger state"}
+      ]
+    },
+    {
+      "name": "Refusal of requests without a valid session",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Account overview screen",
+        "Session cookies",
+        "Sign-in screen"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Account overview screen", "data": "request for /home, /payment or /deposit", "kind": "attiva", "cite": "src/frontend/frontend.py:96", "has": "@app.route(\"/home\")"},
+        {"from": "Session cookies", "to": "Account overview screen", "data": "token cookie that is missing, expired or not signed with the bank's key", "kind": "legge", "cite": "src/frontend/frontend.py:101", "has": "request.cookies.get("},
+        {"from": "Account overview screen", "to": "Account overview screen", "data": "RS256 signature and expiry check that refuses the token", "kind": "trasforma", "cite": "src/frontend/frontend.py:629", "has": "jwt.decode(algorithms='RS256'"},
+        {"from": "Account overview screen", "to": "Sign-in screen", "data": "redirect of the page request to GET /login", "kind": "chiama", "cite": "src/frontend/frontend.py:105", "has": "return redirect(url_for('login_page'"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "opens a page or submits a form without a valid session"}
+      ],
+      "effects": [
+        {"node": "Sign-in screen", "kind": "usa", "what": "shows the login form instead of the account page"},
+        {"node": "Account overview screen", "kind": "usa", "what": "POST /payment and POST /deposit answer 401 and send nothing to the ledger"}
+      ]
+    },
+    {
+      "name": "Rejection of an invalid payment or deposit",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Account overview screen",
+        "Transaction write API",
+        "Duplicate transaction cache",
+        "Balance API",
+        "Contacts API"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Account overview screen", "data": "payment or deposit form with an amount, an account and a request UUID", "kind": "attiva", "cite": "src/frontend/frontend.py:203", "has": "@app.route('/payment', methods=['POST'])"},
+        {"from": "Account overview screen", "to": "Contacts API", "data": "new contact that the form asks to save, before the transaction", "kind": "chiama", "cite": "src/frontend/frontend.py:364", "has": "requests.post(url=url"},
+        {"from": "Contacts API", "to": "Contacts API", "data": "check of the contact: valid numbers and label, not the own account, no duplicate", "kind": "trasforma", "cite": "src/accounts/contacts/contacts.py:184", "has": "raise ValueError(\"account already exists as a contact\")"},
+        {"from": "Contacts API", "to": "Account overview screen", "data": "400 or 409 answer with the reason, which stops the payment", "kind": "invia", "cite": "src/accounts/contacts/contacts.py:146", "has": "return str(err), 409"},
+        {"from": "Account overview screen", "to": "Transaction write API", "data": "authenticated POST /transactions", "kind": "chiama", "cite": "src/frontend/frontend.py:334", "has": "requests.post(url=app.config[\"TRANSACTIONS_URI\"]"},
+        {"from": "Duplicate transaction cache", "to": "Transaction write API", "data": "request UUID already processed", "kind": "legge", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:150", "has": "this.cache.asMap().containsKey("},
+        {"from": "Transaction write API", "to": "Transaction write API", "data": "check of account format, sender, recipient and positive amount", "kind": "trasforma", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:156", "has": "transactionValidator.validateTransaction("},
+        {"from": "Transaction write API", "to": "Balance API", "data": "sender balance request for an internal payment", "kind": "chiama", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:215", "has": "restTemplate.exchange("},
+        {"from": "Transaction write API", "to": "Account overview screen", "data": "400 answer with the reason: duplicate, invalid details or insufficient balance", "kind": "invia", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:186", "has": "return new ResponseEntity<>(e.getMessage()"},
+        {"from": "Account overview screen", "to": "Bank customer", "data": "redirect to /home with the failure message", "kind": "invia", "cite": "src/frontend/frontend.py:251", "has": "msg = 'Payment failed: {}'.format(str(warn))"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "submits a payment or deposit that the ledger writer refuses"}
+      ],
+      "effects": [
+        {"node": "Bank customer", "kind": "riceve", "what": "sees the reason of the failure on the account page"},
+        {"node": "Transaction write API", "kind": "usa", "what": "no row is written to the ledger"}
+      ]
+    },
+    {
+      "name": "Service delivery to staging and production",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "GitHub",
+        "Cloud Build",
+        "Cloud Storage",
+        "Cloud Artifact Registry",
+        "Cloud Deploy",
+        "Google Kubernetes",
+        "End-to-end UI tests"
+      ],
+      "arrows": [
+        {"from": "GitHub", "to": "Cloud Build", "data": "push to the synced branch that touches the service or the shared components", "kind": "attiva", "cite": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:29", "has": "included_files = [\"src/${var.service}/**\""},
+        {"from": "Cloud Storage", "to": "Cloud Build", "data": "Skaffold build cache", "kind": "legge", "cite": "src/frontend/cloudbuild.yaml:17", "has": "args: ['storage', 'cp', $_CACHE_URI, '/workspace/cache']"},
+        {"from": "Cloud Build", "to": "Cloud Artifact Registry", "data": "image of the service built by Skaffold", "kind": "scrive", "cite": "src/frontend/cloudbuild.yaml:23", "has": "--default-repo=$_CONTAINER_REGISTRY"},
+        {"from": "Cloud Build", "to": "Cloud Storage", "data": "updated build cache", "kind": "scrive", "cite": "src/frontend/cloudbuild.yaml:27", "has": "args: ['storage', 'cp', '/workspace/$_CACHE',  $_CACHE_URI]"},
+        {"from": "Cloud Build", "to": "Cloud Deploy", "data": "release with the built images and the service's Skaffold file", "kind": "chiama", "cite": "src/frontend/cloudbuild.yaml:44", "has": "--delivery-pipeline=$_TEAM"},
+        {"from": "Cloud Deploy", "to": "Google Kubernetes", "data": "rendered manifests of the staging or production profile", "kind": "trasferisce", "cite": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:25", "has": "target_id = stages.value.name"},
+        {"from": "Cloud Deploy", "to": "End-to-end UI tests", "data": "verification after the production rollout", "kind": "attiva", "cite": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:28", "has": "verify = stages.value.name == \"production\""},
+        {"from": "End-to-end UI tests", "to": "Cloud Storage", "data": "screenshots of the failed tests", "kind": "scrive", "cite": ".github/workflows/ui-tests/run_for_env.sh:42", "has": "gcloud storage cp -r /e2e/cypress/screenshots"}
+      ],
+      "entries": [
+        {"node": "GitHub", "kind": "evento del repository", "what": "push on the branch the trigger follows"}
+      ],
+      "effects": [
+        {"node": "Google Kubernetes", "kind": "usa", "what": "the new version of the service runs in the target environment"},
+        {"node": "Cloud Deploy", "kind": "scrive", "what": "release recorded with its rollouts"}
+      ]
+    },
+    {
+      "name": "Cloud SQL schema and demo data seeding",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Maintainer",
+        "Accounts database seeder",
+        "Ledger database seeder",
+        "Cloud SQL"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "Accounts database seeder", "data": "skaffold run of the accounts init job profile", "kind": "attiva", "cite": "docs/ci-cd-pipeline.md:145", "has": "skaffold run --profile=init-db-staging --module=accounts-db"},
+        {"from": "Maintainer", "to": "Ledger database seeder", "data": "skaffold run of the ledger init job profile", "kind": "attiva", "cite": "docs/ci-cd-pipeline.md:146", "has": "skaffold run --profile=init-db-staging --module=ledger-db"},
+        {"from": "Accounts database seeder", "to": "Cloud SQL", "data": "users and contacts schema and demo rows through the proxy", "kind": "scrive", "cite": "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:57", "has": "psql --host=${HOST}"},
+        {"from": "Ledger database seeder", "to": "Cloud SQL", "data": "TRANSACTIONS schema and demo rows through the proxy", "kind": "scrive", "cite": "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:57", "has": "psql --host=${HOST}"}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "comando", "what": "runs the init-db profile of the two databases"}
+      ],
+      "effects": [
+        {"node": "Cloud SQL", "kind": "scrive", "what": "staging or production databases hold the schema and the demo data"}
+      ]
+    },
+    {
+      "name": "Service access to Cloud SQL through the proxy sidecar",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": [
+        "User service",
+        "Cloud SQL",
+        "Contacts service",
+        "Balance reader",
+        "Ledger writer",
+        "Transaction history"
+      ],
+      "arrows": [
+        {"from": "User service", "to": "Cloud SQL", "data": "users table over the local proxy port", "kind": "usa", "cite": "src/accounts/userservice/k8s/overlays/production/kustomization.yaml:21", "has": "components/cloud-sql"},
+        {"from": "Contacts service", "to": "Cloud SQL", "data": "contacts table over the local proxy port", "kind": "usa", "cite": "src/accounts/contacts/k8s/overlays/production/kustomization.yaml:21", "has": "components/cloud-sql"},
+        {"from": "Balance reader", "to": "Cloud SQL", "data": "balance sums and new transactions over the local proxy port", "kind": "usa", "cite": "src/ledger/balancereader/k8s/overlays/production/kustomization.yaml:21", "has": "components/cloud-sql"},
+        {"from": "Ledger writer", "to": "Cloud SQL", "data": "new transaction rows over the local proxy port", "kind": "usa", "cite": "src/ledger/ledgerwriter/k8s/overlays/production/kustomization.yaml:21", "has": "components/cloud-sql"},
+        {"from": "Transaction history", "to": "Cloud SQL", "data": "account history and new transactions over the local proxy port", "kind": "usa", "cite": "src/ledger/transactionhistory/k8s/overlays/production/kustomization.yaml:21", "has": "components/cloud-sql"}
+      ],
+      "entries": [
+        {"node": "User service", "kind": "avvio di un processo", "what": "starts with the cloud-sql-proxy container added by the staging or production overlay"},
+        {"node": "Contacts service", "kind": "avvio di un processo", "what": "starts with the cloud-sql-proxy container added by the staging or production overlay"},
+        {"node": "Balance reader", "kind": "avvio di un processo", "what": "starts with the cloud-sql-proxy container added by the staging or production overlay"},
+        {"node": "Ledger writer", "kind": "avvio di un processo", "what": "starts with the cloud-sql-proxy container added by the staging or production overlay"},
+        {"node": "Transaction history", "kind": "avvio di un processo", "what": "starts with the cloud-sql-proxy container added by the staging or production overlay"}
+      ],
+      "effects": [
+        {"node": "Cloud SQL", "kind": "usa", "what": "holds the accounts and ledger data in place of the database containers"}
+      ]
+    },
+    {
+      "name": "Multi-environment infrastructure provisioning",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "Infrastructure definitions",
+        "Google Kubernetes",
+        "Cloud SQL",
+        "Cloud Artifact Registry",
+        "Cloud Build",
+        "Cloud Deploy",
+        "Cloud Storage",
+        "GitHub"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "Infrastructure definitions", "data": "terraform init and terraform apply with the project variables", "kind": "attiva", "cite": "docs/ci-cd-pipeline.md:131", "has": "terraform apply"},
+        {"from": "Infrastructure definitions", "to": "Google Kubernetes", "data": "development, staging and production Autopilot clusters", "kind": "attiva", "cite": "iac/tf-multienv-cicd-anthos-autopilot/env-production.tf:24", "has": "module \"gke_production\""},
+        {"from": "Infrastructure definitions", "to": "Cloud SQL", "data": "staging and production PostgreSQL instances", "kind": "attiva", "cite": "iac/tf-multienv-cicd-anthos-autopilot/env-production.tf:77", "has": "module \"cloudsql_production\""},
+        {"from": "Infrastructure definitions", "to": "Cloud Artifact Registry", "data": "docker repository of the application", "kind": "attiva", "cite": "iac/tf-multienv-cicd-anthos-autopilot/artifact-registry.tf:16", "has": "google_artifact_registry_repository"},
+        {"from": "Infrastructure definitions", "to": "Cloud Build", "data": "pull request trigger and one push trigger for each service", "kind": "attiva", "cite": "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:159", "has": "google_cloudbuild_trigger"},
+        {"from": "Infrastructure definitions", "to": "Cloud Deploy", "data": "delivery pipeline of each service with its targets", "kind": "attiva", "cite": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:16", "has": "google_clouddeploy_delivery_pipeline"},
+        {"from": "Infrastructure definitions", "to": "Cloud Storage", "data": "buckets for the build cache, the release sources and the delivery artifacts", "kind": "attiva", "cite": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-storage.tf:16", "has": "google_storage_bucket"},
+        {"from": "GitHub", "to": "Google Kubernetes", "data": "base configuration of the environment pulled by Config Sync", "kind": "trasferisce", "cite": "iac/tf-multienv-cicd-anthos-autopilot/env-production.tf:146", "has": "sync_repo   = local.sync_repo_url"}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "comando", "what": "runs terraform apply in iac/tf-multienv-cicd-anthos-autopilot"}
+      ],
+      "effects": [
+        {"node": "Google Kubernetes", "kind": "usa", "what": "three clusters joined to the fleet, with service mesh and configuration in sync"},
+        {"node": "Cloud Build", "kind": "attiva", "what": "pipelines ready for pushes and pull requests"}
+      ]
+    },
+    {
+      "name": "Single-cluster demo provisioning",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "Infrastructure definitions",
+        "Google Kubernetes",
+        "GitHub"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "Infrastructure definitions", "data": "terraform apply of the single-cluster sample", "kind": "attiva", "cite": "iac/tf-anthos-gke/README.md:26", "has": "terraform apply"},
+        {"from": "Infrastructure definitions", "to": "Google Kubernetes", "data": "cluster with Config Management and Service Mesh, JWT secret and Istio ingress", "kind": "attiva", "cite": "iac/tf-anthos-gke/gke.tf:17", "has": "module \"gke\""},
+        {"from": "GitHub", "to": "Google Kubernetes", "data": "released manifests of kubernetes-manifests pulled by Config Sync", "kind": "trasferisce", "cite": "iac/tf-anthos-gke/acm.tf:27", "has": "policy_dir    = var.policy_dir"}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "comando", "what": "runs terraform apply in iac/tf-anthos-gke"}
+      ],
+      "effects": [
+        {"node": "Google Kubernetes", "kind": "usa", "what": "Bank of Anthos runs at the released version named by sync_branch"}
+      ]
+    },
+    {
+      "name": "Service outage alerting to Slack",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Availability monitoring",
+        "Sign-in screen",
+        "User service probes",
+        "Balance API",
+        "Contacts service probes",
+        "Transaction write API",
+        "Transaction history API",
+        "Slack"
+      ],
+      "arrows": [
+        {"from": "Availability monitoring", "to": "Sign-in screen", "data": "HTTP probe of the site root every 60 seconds", "kind": "chiama", "cite": "extras/prometheus/oss/probes.yaml:32", "has": "frontend:80"},
+        {"from": "Availability monitoring", "to": "User service probes", "data": "HTTP probe every 60 seconds", "kind": "chiama", "cite": "extras/prometheus/oss/probes.yaml:51", "has": "userservice:8080/ready"},
+        {"from": "Availability monitoring", "to": "Balance API", "data": "HTTP probe every 60 seconds", "kind": "chiama", "cite": "extras/prometheus/oss/probes.yaml:70", "has": "balancereader:8080/ready"},
+        {"from": "Availability monitoring", "to": "Contacts service probes", "data": "HTTP probe every 60 seconds", "kind": "chiama", "cite": "extras/prometheus/oss/probes.yaml:89", "has": "contacts:8080/ready"},
+        {"from": "Availability monitoring", "to": "Transaction write API", "data": "HTTP probe every 60 seconds", "kind": "chiama", "cite": "extras/prometheus/oss/probes.yaml:108", "has": "ledgerwriter:8080/ready"},
+        {"from": "Availability monitoring", "to": "Transaction history API", "data": "HTTP probe every 60 seconds", "kind": "chiama", "cite": "extras/prometheus/oss/probes.yaml:127", "has": "transactionhistory:8080/ready"},
+        {"from": "Availability monitoring", "to": "Availability monitoring", "data": "failed probe for one minute turned into an alert with its severity", "kind": "trasforma", "cite": "extras/prometheus/oss/rules.yaml:25", "has": "probe_success{app=\"bank-of-anthos\",job=\"balancereader\"} == 0"},
+        {"from": "Availability monitoring", "to": "Slack", "data": "fired and resolved alerts grouped by service", "kind": "invia", "cite": "extras/prometheus/oss/alertmanagerconfig.yaml:28", "has": "slackConfigs:"}
+      ],
+      "entries": [
+        {"node": "Availability monitoring", "kind": "orario", "what": "probes run every 60 seconds"}
+      ],
+      "effects": [
+        {"node": "Slack", "kind": "riceve", "what": "message that names the unreachable service and its severity"}
+      ]
+    },
+    {
+      "name": "Pgpool backend list reconciliation",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Google Kubernetes", "Pgpool operator"],
+      "arrows": [
+        {"from": "Google Kubernetes", "to": "Pgpool operator", "data": "change of the replica count of the accounts PostgreSQL StatefulSet", "kind": "attiva", "cite": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:61", "has": "@kopf.on.update(kind=\"StatefulSet\""},
+        {"from": "Pgpool operator", "to": "Pgpool operator", "data": "replica count turned into the list of backend hosts", "kind": "trasforma", "cite": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:69", "has": "hosts = ["},
+        {"from": "Pgpool operator", "to": "Google Kubernetes", "data": "Pgpool deployment patched with the new PGPOOL_BACKEND_NODES", "kind": "scrive", "cite": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:87", "has": "api.patch_namespaced_deployment("}
+      ],
+      "entries": [
+        {"node": "Google Kubernetes", "kind": "cambio di un dato", "what": "the autoscaler changes the replicas of accounts-db-postgresql"}
+      ],
+      "effects": [
+        {"node": "Google Kubernetes", "kind": "usa", "what": "Pgpool restarts and routes queries to the current replicas"}
+      ]
+    },
+    {
+      "name": "Monolith transaction data consistency across database and cache",
+      "area": "esercizio",
+      "types": ["dati"],
+      "nodes": ["Monolith ledger database", "Monolith ledger cache"],
+      "arrows": [
+        {"from": "Monolith ledger database", "to": "Monolith ledger cache", "data": "combined AccountInfo mirrored from TRANSACTIONS rows", "kind": "stessa informazione", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:70", "has": "Long balance = dbRepo.findBalance(accountId, localRoutingNum);"}
+      ],
+      "entries": [
+        {"node": "Monolith ledger database", "kind": "cambio di un dato", "what": "new transaction committed to the monolith database"}
+      ],
+      "effects": [
+        {"node": "Monolith ledger cache", "kind": "scrive", "what": "monolith cache reflects the committed rows"}
       ]
     }
   ],
@@ -1544,28 +2032,20 @@
   ],
   "gaps": [
     {
-      "what": "docs/ folder (except docs/releasing/make-release.sh)",
-      "why": "Documentation, architecture diagrams, and guides, not runtime source code."
+      "what": "docs/ folder (except docs/releasing/make-release.sh and docs/ci-cd-pipeline.md)",
+      "why": "Architecture diagrams and guides, read for the commands and as evidence of two operator flows, not mapped as nodes."
     },
     {
-      "what": "extras/ folder",
-      "why": "Optional deployment add-ons (Cloud SQL, Istio, ASM, Apigee, Prometheus, Postgres HPA, Backup, TLS, Cloud Shell tutorial, and sample JWT secret manifest) not part of the default deployment."
+      "what": "extras/ folder except the Prometheus monitoring and the Pgpool operator",
+      "why": "Optional variants of the same deployment, not mapped: apigee, asm-multicluster, backup, cloudshell, cloudsql and cloudsql-multicluster, istio, metrics-dashboard, the postgres-hpa autoscalers, tls-domain-managedcerts and tls-ip-selfsigned. Each is a set of manifests or a guide that no build, workflow or script of the main deployment applies."
     },
     {
       "what": ".mvn/ folder and .github/ community/bot configs",
       "why": "Maven wrapper tooling and GitHub repository metadata (CODEOWNERS, issue/PR templates, Renovate, auto-approve, license header lint)."
     },
     {
-      "what": "Cloud SQL managed database mode",
-      "why": "Optional production/staging overlay replaces in-cluster PostgreSQL StatefulSets with Google Cloud SQL via cloud-sql-proxy sidecars (src/components/cloud-sql/ and extras/cloudsql/); not active in the default development manifests."
-    },
-    {
-      "what": "Cloud Deploy delivery pipelines",
-      "why": "src/frontend/cloudbuild.yaml, src/accounts/cloudbuild.yaml, and src/ledger/cloudbuild.yaml trigger gcloud deploy releases create, whose target clusters and promotion rules are provisioned by iac/tf-multienv-cicd-anthos-autopilot/ rather than run locally."
-    },
-    {
-      "what": "PGPool Kubernetes operator (extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py)",
-      "why": "Standalone optional Kopf operator under extras/ with no manifest or build wiring in the main system."
+      "what": "Promotion from staging to production in Cloud Deploy",
+      "why": "The pipelines declare the two targets in order (iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:20), but no file runs or documents the promotion: who starts it, and whether an approval is needed, is not in the repository."
     },
     {
       "what": "No database migration tool",
@@ -1573,7 +2053,11 @@
     },
     {
       "what": "No password reset, profile editing, or user deletion",
-      "why": "User service only implements POST /users and GET /login; dati dell'utente, comunicazioni, and amministrazione areas are absent."
+      "why": "User service only implements POST /users and GET /login; the user data, communications and administration areas are absent."
+    },
+    {
+      "what": "Schema source of the monolith database",
+      "why": "src/ledgermonolith/scripts/build-artifacts.sh:49 uploads from src/ledger-db/initdb, a folder that does not exist (the scripts are in src/ledger/ledger-db/initdb). What the default bucket holds, and so whether a new VM gets the TRANSACTIONS table, can only be seen by running it."
     }
   ]
 }
