@@ -1012,6 +1012,7 @@ def run_processes(
         others = restored(project, run_plan)
         runtime = restored_node.get("runtime") or {}
         others["node"] = runtime
+        others["steps"] = node_runtime.scoped_steps(others["steps"], runtime.get("scopes") or {})
         if report:
             for one in runnable_apps:
                 root = posixpath.normpath(one["root"] or ".")

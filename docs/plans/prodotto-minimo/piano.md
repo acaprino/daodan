@@ -2575,6 +2575,15 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Esito | Fatta il 21 dicembre 2026. Un solo calcolo dell’ambiente di esecuzione per suite selezionate, CI collegata e avvii. Resta separata la preparazione con sole wheel per l’indice. Chiusi anche i casi su intervalli Python, manifesti e condizioni CI. [Prove](../../../benchmarks/minimum-product/w3.md#python-environments) |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
+**Esempio.** La cassa di Cedar e il magazzino richiedono due versioni diverse di Node.
+La CI prepara i dati della cassa nella sua cartella. Daodan usa lì la stessa versione
+che servirà per i test e per l’avvio.
+
+**Controllo del 23 dicembre, giro 92.** I [passi selezionati della CI](../../../benchmarks/module-runtime/README.md#the-ci-shell-in-the-module-environment)
+vedono gli strumenti della propria cartella anche nella preparazione prima dell’avvio.
+Risolti tre errori su QBit e uno su ConvertX. I 360 e 561 test dei due progetti restano verdi,
+come i 775 di Mealie. Il controllo con due versioni di Node e pnpm passa in Kiri.
+
 **Obiettivo.** Chiudere il rilievo F4 della deep review: l'ambiente del modulo è uno solo.
 
 **File da avere davanti** (esistono su `develop`):

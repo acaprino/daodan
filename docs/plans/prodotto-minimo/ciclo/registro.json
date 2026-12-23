@@ -2296,7 +2296,11 @@
     "benchmarks/module-runtime/README.md",
     "tests/test_findings_selection.py",
     "benchmarks/module-runtime/suite_environments.json",
-    "benchmarks/module-runtime/selected_command.py"
+    "benchmarks/module-runtime/selected_command.py",
+    "daodan/core/preparation/node.py",
+    "daodan/core/dynamic/runner.py",
+    "tests/test_codebase_map_dynamic_app.py",
+    "docs/reference/build-tools/families/node.md"
    ],
    "madre": null,
    "storia": [
@@ -2317,6 +2321,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Su due progetti le fonti della CI offerte passano da 0 a 3 su 3. Con scelta esplicita Wger ripete 2.512 test con 36 saltati. Bakerydemo resta bloccato al ripristino delle dipendenze."
+    },
+    {
+     "giro": 92,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "I passi selezionati della CI usano gli strumenti della cartella preparata per l’avvio. Kiri conferma Node e pnpm diversi su due moduli. Le impostazioni esplicite e le altre cartelle restano invariate."
     }
    ]
   },
@@ -3110,6 +3120,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Tre build completate. Solo Healthchecks supera anche la suite e risponde. NormCap registra una pressione ma due test falliscono. Paperless risponde senza avere avviato i test scelti. Pilota invariato."
+    },
+    {
+     "giro": 92,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Quattro errori di preparazione della CI rimossi su QBit e ConvertX. Con Mealie restano verdi 1.696 test. I comandi di Vitest espliciti e gli script del gestore restano scelte distinte."
     }
    ]
   },
@@ -7276,6 +7292,18 @@
    "testa": "d3e5844554c14d68794566bc3c5f6f624026497b",
    "eseguite": [
     "D19.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 92,
+   "data": "2026-12-23",
+   "testa": "9449a89564332fa5ba616b619c3f46b97bb1d5d4",
+   "eseguite": [
+    "D07.5",
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

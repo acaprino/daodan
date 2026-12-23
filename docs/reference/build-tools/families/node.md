@@ -102,6 +102,14 @@ specific release the declaration allows
   `module_environment_failed` gap.
 - A request mise cannot install, and a range no release satisfies, is a `toolchain_unavailable` gap.
 
+**Example.** Cedar prepares stock data with Bun before the shop starts. A second folder
+uses a different Bun release. Each selected CI step sees the tools of its own folder.
+
+The app runner gives each CI shell the [prepared tools](../../../../benchmarks/module-runtime/README.md#the-ci-shell-in-the-module-environment)
+for the exact working directory of that step. A missing scope, a conflicting toolchain
+or an explicit step setting for `PATH`, `COREPACK_HOME` or `COREPACK_DEFAULT_TO_LATEST`
+leaves the shell unchanged. A step in the repository root cannot borrow a child folder's tools.
+
 scip-typescript always runs on Daodan's Node, whatever Node the project states. The TypeScript analyzer installs the
 project's Node only for a whole or partial version.
 

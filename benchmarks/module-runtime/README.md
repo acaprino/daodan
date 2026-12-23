@@ -1532,3 +1532,72 @@ All three builds ran. One visit met all three conditions. NormCap again failed t
 missing-binary test. This time the Windows warning check also found an empty log.
 The two visits do not isolate the cause of the difference.
 
+
+
+### The CI shell in the module environment
+
+**Example.** Cedar's shop uses one version of Node and its warehouse uses another.
+Their CI jobs write the versions to a file before the tests. Each suite must find
+the same pair of Node and pnpm versions when it reads that file.
+
+**23 December 2026.** QBit and Mealie used `9f28661cc` with the selected build benchmark. ConvertX used `9449a8956`.
+The product code was identical. Both QBit and ConvertX had Bun in the test
+process but their CI preparation shells reported `bun: command not found`.
+Require two projects showing this difference, no remaining missing command on the
+same steps and no lost passing suite. Keep Mealie as a pnpm control. Use
+[`selected_command.py`](selected_command.py) with the arguments below.
+
+| Selection | Before | After | Tests in each visit | Response |
+| --- | --- | --- | ---: | --- |
+| `qbitwebui app 17 --check 4 --execute` | [3 failed CI steps](https://modal.com/apps/alfio-caprino/main/ap-F5edgGNQ75129dB28tBV20) | [0](https://modal.com/apps/alfio-caprino/main/ap-DBN9wfst7r39B4FHRpvoXA) | 360 passed on Bun 1.3.2 | 404 |
+| `convertx app 24 --check 1 --execute` | [1 failed CI step](https://modal.com/apps/alfio-caprino/main/ap-Mz7vegP5OdlPYJGAn9Jkup) | [0](https://modal.com/apps/alfio-caprino/main/ap-y3hwb8e43YB8Xp4QDgk8K1) | 561 passed on Bun 1.4.5 | 302 |
+| `mealie app 52 --check 10 --execute` | [0 failed CI steps](https://modal.com/apps/alfio-caprino/main/ap-CDGrPUUPoQBDaoZ2bwS9G8) | [0](https://modal.com/apps/alfio-caprino/main/ap-Ni9m9Xt2matl1SU3aaQ7Qj) | 775 passed on pnpm 12.20.0 | 200 |
+
+The app runner uses [the folder's existing tool setup](../../daodan/core/preparation/node.py)
+in each selected CI shell. An explicit step setting for PATH or Corepack, a conflicting
+toolchain or a folder with no matching environment leaves the step unchanged. Package
+installation records keep their separate handling. The [two-folder check](../../tests/test_codebase_map_dynamic_app.py)
+[failed](https://modal.com/apps/alfio-caprino/main/ap-0FRgsovhxWJbjcH4qfK2dt) and then
+[passed in Kiri](https://modal.com/apps/alfio-caprino/main/ap-Wo3xNXd7SVducamQk8oRqf)
+on Node 20.19.0 with pnpm 8.15.9 and Node 22.14.0 with pnpm 9.15.9.
+
+Both Bun cases still report skipped lifecycle scripts. Mealie retains two reports of
+a skipped CI step and a separate restore failure under `tests/e2e`. An HTTP response
+alone cannot verify that the page works. [BetterDiscord Installer](https://modal.com/apps/alfio-caprino/main/ap-xx5tdo8He03Ypprq3MB9Rg)
+with `app 29 --check 4 --execute` stopped before execution because the pre-map
+had no version for the requested Bun start.
+
+**Example.** Cedar declares `vitest run` inside its test script. Selecting the script
+lets the package manager set up its local tools. Selecting the two words directly asks
+the shell to find Vitest on its own.
+
+The [direct selection on QBit](https://modal.com/apps/alfio-caprino/main/ap-04rPyxeh07gNxwLPabeg99)
+(`--check 5`) and [the one on Mealie](https://modal.com/apps/alfio-caprino/main/ap-hNHBVpqLNePZteR0aruu2t)
+(`--check 45`) both exited 127 before Vitest started. The table uses separate selections
+of the CI invocations `bun run test` and `pnpm test:ci`. Both worked even before the fix.
+The change preserves what the person selected and adds no directory from the project
+to the shell's search path.
+
+
+
+The [first regression run](https://modal.com/apps/alfio-caprino/main/ap-WaHjh7HWfStzUWNEEfL2g9)
+caught a direct dependency on the Node specialist in the app runner. Step 7 now uses the
+existing runtime interface. [472 tests passed](https://modal.com/apps/alfio-caprino/main/ap-sGbdN0GfB00mAAU3xhZxlA)
+and 28 Kiri cases were skipped. The two-folder test above ran separately with Kiri.
+
+
+
+**Example.** Cedar runs a command that briefly starts a preview server and then exits
+successfully. A plain command can complete. A web service must keep answering. A single
+response before exit leaves that requirement unmet.
+
+The [additional Kiri checks](https://modal.com/apps/alfio-caprino/main/ap-kEb8CbtePOZ5IVseAzhFHa)
+passed 36 cases and exposed a missing web requirement in the catalog test. Its limited
+source list omits UI discovery. On Solid Hacker News, the [control](https://modal.com/apps/alfio-caprino/main/ap-qChnPRqjtL0WwtENym1CSH)
+saw an HTTP 200 before Rollup stopped. A second visit saw only exit zero and correctly
+reported a completed command. The test now supplies a web target for both catalog cases
+under the [existing readiness rule](../../docs/adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md).
+[Solid](https://modal.com/apps/alfio-caprino/main/ap-Cdcwqdwxy1754mf6v86sR2) retained the
+Rollup error and no verified launch even without a response. [Spring Petclinic](https://modal.com/apps/alfio-caprino/main/ap-dc3olF24eFmnOAXbY0SG6h)
+was ready in 7 seconds with HTTP 200. This fixture supplies a test target and measures no UI discovery.
+

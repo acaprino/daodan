@@ -746,6 +746,24 @@ def prefix(scope: dict) -> str:
     return path
 
 
+def scoped_steps(steps: list[dict], scopes: dict) -> list[dict]:
+    """Expose the same tools in each selected CI shell as in its folder's restore and start."""
+    if not scopes:
+        return steps
+    bound = []
+    for step in steps:
+        scope = scopes.get(posixpath.normpath(step.get("cwd") or "."), {})
+        explicit = {"PATH", "COREPACK_HOME", "COREPACK_DEFAULT_TO_LATEST"}.intersection(step.get("env") or {})
+        if not step.get("run") or step.get("packages") or explicit or scope.get("conflict"):
+            bound.append(step)
+            continue
+        if env := prefix(scope):
+            # Each step has its own shell. The restore's exports do not survive into it.
+            step = {**step, "run": f"export {env.rstrip()}\n{step['run']}"}
+        bound.append(step)
+    return bound
+
+
 def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
     """Wrap `line` in `scope`'s isolated Node/Corepack environment and failure marker."""
     if scope.get("conflict"):

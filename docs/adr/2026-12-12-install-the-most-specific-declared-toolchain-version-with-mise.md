@@ -89,6 +89,8 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
 
 ## Evidence
 
+- [Per-folder CI steps, tests and starts](../../benchmarks/module-runtime/README.md#the-ci-shell-in-the-module-environment)
+  with two versions each of Node, pnpm and Bun.
 - [Pre-map tools survey](../research/stack-project-model-tools.md), §1.2 and §2.4
 - [Mise](../reference/build-tools/mise.md)
 - [`daodan/core/preparation/__init__.py`](../../daodan/core/preparation/__init__.py) (`EXACT`, `NAME`, `is_range`,

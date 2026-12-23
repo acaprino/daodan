@@ -311,6 +311,19 @@ def test_an_image_tag_installs_nothing_in_its_node_scope_and_the_same_name_in_a_
     assert any(" install node@lts " in line for line in runtime["lines"])
 
 
+def test_ci_steps_use_only_their_folders_prepared_tools_without_overwriting_explicit_settings():
+    scope = {"bin": "/tools/version/bin", "pnpm": {"version": "9.15.9"}}
+    scopes = {"web": scope, "admin": {**scope, "conflict": True}}
+    step = {"cwd": "./web", "run": "bun install\npnpm run build", "shell": "bash"}
+    untouched = [{"cwd": "web", "packages": ["libfoo"]}, {"run": "node tool.js"},
+                 {**step, "cwd": "admin"}, {**step, "cwd": "web/other"},
+                 *({**step, "env": {key: "explicit"}} for key in ("PATH", "COREPACK_HOME", "COREPACK_DEFAULT_TO_LATEST"))]
+    bound, *others = preparation.node.scoped_steps([step, *untouched], scopes)
+    assert bound == {**step, "run": "export " + preparation.node.prefix(scope).rstrip() + "\n" + step["run"]}
+    assert others == untouched
+    assert step["run"] == "bun install\npnpm run build"
+
+
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "toolchains": [], "units": []}
@@ -326,6 +339,7 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
             f"{root}/.node-version": f"{node}\n",
             f"{root}/verify.cjs": (
                 f"const assert = require('node:assert/strict'); assert.equal(process.version, 'v{node}');\n"
+                f"assert.equal(require('node:fs').readFileSync('ci-tools', 'utf8').trim(), 'v{node}\\n{pnpm}');\n"
                 f"assert.ok(process.env.npm_config_user_agent.startsWith('pnpm/{pnpm} '));\n"
                 "require('node:child_process').execFileSync('mise', ['--version']);\n"
                 "require('node:fs').writeFileSync('verified', 'yes');\n"
@@ -337,6 +351,10 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
         })
         record["starts"].append(start(root, "start", runner="pnpm", port=port))
         record["tests"].append({"root": root, "runner": "node:test", "declared_in": f"{root}/package.json#scripts.test"})
+        record.setdefault("ci_steps", []).append({
+            "declared_in": f"ci.yml#jobs.{root}.steps.1", "tests": f"{root}/package.json#scripts.test",
+            "cwd": root, "run": "node --version > ci-tools\npnpm --version >> ci-tools",
+        })
         lts = "lts/iron" if root == "legacy" else "lts/*"
         files[f"{root}/.nvmrc"] = lts
         files[f"{root}/Dockerfile"] = "FROM node:lts-alpine\n"
@@ -376,8 +394,11 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     if name == "spring-petclinic":
         sources = (premap.jvm_files, premap.renovate, premap.maven)
     record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
-    planned = app.plan(record, project=project, verify=True)
+    # The smoke test expects a web service. Its limited source list has no UI discovery.
+    ui = {"state": "ran", "targets": [{"root": ".", "surface": "web"}]}
+    planned = app.plan(record, project=project, verify=True, ui_record=ui)
     assert planned["apps"], planned["gaps"]
+    assert all(one.get("requires_http") for one in planned["apps"])
     if name == "solid-hackernews":
         assert planned["roots"] == [""], record["gaps"]
     seen = app.observe(project, planned, tmp_path / "runs")
