@@ -94,9 +94,13 @@
     { "name": "libpnet", "unit": "bandwhich", "evidence": "Cargo.toml#L39" }
   ],
   "services": [
-    { "name": "DNS", "kind": "dns", "evidence": "src/network/dns/resolver.rs#L41" },
+    { "name": "DNS server", "kind": "dns", "evidence": "src/network/dns/resolver.rs#L41" },
     { "name": "GitHub", "kind": "api", "evidence": ".github/workflows/release.yaml#L33" },
-    { "name": "crates.io", "kind": "registry", "evidence": ".github/workflows/publish-crate.yaml#L28" }
+    { "name": "crates.io", "kind": "registry", "evidence": ".github/workflows/publish-crate.yaml#L28" },
+    { "name": "Npcap distribution server", "kind": "http", "evidence": "build.rs#L70" },
+    { "name": "Npcap OEM installer host", "kind": "http", "evidence": ".github/workflows/ci.yaml#L168" },
+    { "name": "Github Actions", "kind": "ci", "evidence": ".github/workflows/ci.yaml#L2" },
+    { "name": "Dependabot", "kind": "ci", "evidence": ".github/dependabot.yml#L3" }
   ],
   "needs": {
     "container": true,
@@ -107,7 +111,8 @@
     "Cargo.toml defines an opt-in ui_test feature (default = []) that gates all 30 ratatui UI snapshot tests in src/tests/cases/ui.rs via #[cfg(feature = \"ui_test\")] in src/tests/cases/mod.rs:3.",
     "[dev-dependencies] fetches packet-builder 0.7.0 from a git branch (https://github.com/cyqsimon/packet_builder.git, branch patch-pnet-0.35, locked to 9911566055bba746a4d9b8189e3657ac818beb4d in Cargo.lock).",
     "OS socket-to-process resolution uses platform-gated dependencies (procfs on Linux/Android, regex + lsof subprocess on macOS/FreeBSD, netstat2 + sysinfo on Windows), and regex is declared both as a macOS/FreeBSD runtime dependency and as a cross-platform dev-dependency.",
-    "resolv-conf 0.7.6 is declared in [dependencies] (Cargo.toml:42) even though reverse DNS lookups are implemented via hickory-resolver.",
+    "--show-dns filters only IPv4: Sniffer::handle_v4 drops segments of remote port 53 (src/network/sniffer.rs:205) and handle_v6 has no such check, so DNS queries over IPv6 are always counted.",
+    "resolv-conf 0.7.6 (Cargo.toml:42) and pnet_macros_support 0.35.0 (Cargo.toml:40) are declared in [dependencies], but no file of src/ and not build.rs names them; reverse DNS lookups go through hickory-resolver.",
     "src/display/components/snapshots/ and src/tests/cases/snapshots/ contain 73 generated insta .snap snapshot baselines, and rustfmt.toml is an empty tracked file.",
     "Cross.toml passes BANDWHICH_GEN_DIR into cross containers so cross-compiled release builds write generated completions and man pages to the workflow's assets directory."
   ],

@@ -60,6 +60,8 @@
         "packet-builder",
         "cargo-test",
         "cross",
+        "sccache",
+        "npcap",
         "github.actions"
       ],
       "runnable": true,
@@ -97,30 +99,35 @@
       ]
     },
     {
+      "name": "Npcap OEM installer host",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        ".github/workflows/ci.yaml:166",
+        ".github/workflows/ci.yaml:168"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yaml"
+      ]
+    },
+    {
       "registry": "github",
       "type": "servizio o API",
       "url": "https://api.github.com/repos/imsnif/bandwhich/pulls",
       "declared_in": [
         ".github/workflows/release.yaml:33",
         ".github/workflows/release.yaml:150",
-        ".github/workflows/require-changelog-for-PRs.yml:20"
+        ".github/workflows/require-changelog-for-PRs.yml:20",
+        "Cargo.toml:63",
+        "Cargo.lock:2047",
+        ".github/workflows/ci.yaml:139",
+        ".github/workflows/release.yaml:119"
       ],
       "used_by": [
         ".github/workflows/release.yaml",
-        ".github/workflows/require-changelog-for-PRs.yml"
-      ]
-    },
-    {
-      "name": "GitHub (packet-builder git dev-dependency)",
-      "registry": "github",
-      "type": "servizio o API",
-      "url": "https://github.com/cyqsimon/packet_builder.git",
-      "declared_in": [
-        "Cargo.toml:63",
-        "Cargo.lock"
-      ],
-      "used_by": [
-        "Cargo.toml"
+        ".github/workflows/require-changelog-for-PRs.yml",
+        "Cargo.toml",
+        ".github/workflows/ci.yaml"
       ]
     },
     {
@@ -145,10 +152,24 @@
       "type": "servizio o API",
       "url": null,
       "declared_in": [
-        ".github/workflows/publish-crate.yaml:28"
+        ".github/workflows/publish-crate.yaml:28",
+        "Cargo.lock:8"
       ],
       "used_by": [
-        ".github/workflows/publish-crate.yaml"
+        ".github/workflows/publish-crate.yaml",
+        "Cargo.lock"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        ".github/dependabot.yml:3",
+        ".github/dependabot.yml:12"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
       ]
     },
     {
@@ -283,17 +304,33 @@
       {
         "module": "bandwhich",
         "at": ".github/workflows/release.yaml:18",
-        "what": "draft GitHub release on vX.Y.Z tags: builds stripped binaries plus completions and man page across 10 targets and uploads archives"
+        "what": "draft GitHub release on vX.Y.Z tags or by hand: builds stripped binaries plus completions and man page across 10 targets and uploads archives"
       },
       {
         "module": "bandwhich",
         "at": ".github/workflows/publish-crate.yaml:8",
-        "what": "publishes bandwhich to crates.io when a GitHub release is published"
+        "what": "publishes bandwhich to crates.io when a stable GitHub release is published (type released, not prereleases) or by hand"
       },
       {
         "module": "bandwhich",
         "at": ".github/workflows/require-changelog-for-PRs.yml:3",
         "what": "checks non-Dependabot pull requests for a matching CHANGELOG.md entry referencing the PR number and submitter"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "bandwhich",
+        "what": "Dependabot updates of the Cargo dependencies, grouped in one pull request",
+        "at": ".github/dependabot.yml:6",
+        "every": "monthly",
+        "runs_in": "Dependabot"
+      },
+      {
+        "module": "bandwhich",
+        "what": "Dependabot updates of the GitHub Actions, grouped in one pull request",
+        "at": ".github/dependabot.yml:15",
+        "every": "monthly",
+        "runs_in": "Dependabot"
       }
     ]
   },
@@ -327,6 +364,15 @@
     {
       "kind": "http",
       "method": "GET",
+      "url": null,
+      "caller": ".github/workflows/ci.yaml",
+      "at": ".github/workflows/ci.yaml:168",
+      "note": "Windows CI jobs download the Npcap OEM installer from the address kept in the repository secret NPCAP_OEM_URL",
+      "to": "Npcap OEM installer host"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
       "url": "https://api.github.com/repos/imsnif/bandwhich/pulls/${PR_NUMBER}",
       "caller": ".github/workflows/require-changelog-for-PRs.yml",
       "at": ".github/workflows/require-changelog-for-PRs.yml:20",
@@ -335,8 +381,7 @@
     },
     {
       "kind": "http",
-      "method": "POST",
-      "url": "https://api.github.com/repos/imsnif/bandwhich/releases",
+      "url": null,
       "caller": ".github/workflows/release.yaml",
       "at": ".github/workflows/release.yaml:33",
       "note": "creates a draft GitHub release via actions/create-release@v1",
@@ -344,7 +389,6 @@
     },
     {
       "kind": "http",
-      "method": "POST",
       "url": "${{ needs.create-release.outputs.upload_url }}",
       "caller": ".github/workflows/release.yaml",
       "at": ".github/workflows/release.yaml:150",
@@ -353,21 +397,44 @@
     },
     {
       "kind": "http",
-      "method": "PUT",
-      "url": "https://crates.io/api/v1/crates/new",
+      "url": null,
       "caller": ".github/workflows/publish-crate.yaml",
       "at": ".github/workflows/publish-crate.yaml:28",
       "note": "publishes the bandwhich crate via katyo/publish-crates@v2",
       "to": "crates.io"
+    },
+    {
+      "kind": "git",
+      "url": "https://github.com/cross-rs/cross.git",
+      "caller": ".github/workflows/ci.yaml",
+      "at": ".github/workflows/ci.yaml:139",
+      "note": "installs cross from its git repository at revision 085092c for the Android and ARM Linux targets, via taiki-e/cache-cargo-install-action@v3",
+      "to": "GitHub"
+    },
+    {
+      "kind": "git",
+      "url": "https://github.com/cross-rs/cross.git",
+      "caller": ".github/workflows/release.yaml",
+      "at": ".github/workflows/release.yaml:119",
+      "note": "installs cross from its git repository at revision 085092c for the Android and ARM Linux targets, via taiki-e/cache-cargo-install-action@v3",
+      "to": "GitHub"
     }
   ],
   "stores": {
-    "Debug log file": {
+    "Log file": {
       "kind": "filesystem",
       "path_note": "user-specified path passed via --log-to <LOG_TO>, opened with create_new(true)",
       "declared_in": "src/main.rs:45",
       "writes": [
-        "src/main.rs:50"
+        "src/main.rs:50",
+        "src/os/shared.rs:132",
+        "src/os/shared.rs:157",
+        "src/os/lsof_utils.rs:126",
+        "src/os/lsof_utils.rs:130",
+        "src/os/lsof_utils.rs:134",
+        "src/display/ui_state.rs:170",
+        "src/display/ui_state.rs:174",
+        "src/display/ui_state.rs:177"
       ],
       "reads": []
     },
@@ -394,9 +461,20 @@
         "src/network/dns/client.rs:84"
       ]
     },
+    "Reverse DNS lookup queue": {
+      "kind": "memory",
+      "path_note": "Tokio mpsc channel of up to CHANNEL_SIZE=1000 batches of remote IPs, from the display thread to the resolver thread; a batch is dropped when the channel is full",
+      "declared_in": "src/network/dns/client.rs:33",
+      "writes": [
+        "src/network/dns/client.rs:79"
+      ],
+      "reads": [
+        "src/network/dns/client.rs:42"
+      ]
+    },
     "UI rolling history": {
       "kind": "memory",
-      "path_note": "VecDeque<UtilizationData> of up to RECALL_LENGTH=5 seconds (or cumulative totals with --total-utilization) inside UIState",
+      "path_note": "VecDeque<UtilizationData> of the last RECALL_LENGTH=5 samples, one per display tick, inside UIState; with --total-utilization the averages are also added to the cumulative maps of src/display/ui_state.rs:94-96",
       "declared_in": "src/display/ui_state.rs:93",
       "writes": [
         "src/display/ui_state.rs:107"
@@ -417,7 +495,7 @@
         ".github/workflows/release.yaml:137"
       ]
     },
-    "Windows Npcap SDK cache": {
+    "Npcap SDK cache": {
       "kind": "filesystem",
       "path_note": "target/npcap-sdk-1.13.zip cache and extracted OUT_DIR/npcap_sdk/Packet.lib on Windows builds",
       "declared_in": "build.rs:56",
@@ -492,6 +570,17 @@
       "keys": [
         "BANDWHICH_GEN_DIR"
       ]
+    },
+    {
+      "name": "Dependabot",
+      "at": ".github/dependabot.yml:2",
+      "keys": [
+        "package-ecosystem",
+        "directory",
+        "schedule",
+        "open-pull-requests-limit",
+        "groups"
+      ]
     }
   ],
   "gaps": [
@@ -500,16 +589,20 @@
       "why": "bandwhich is a native terminal utility; its entry points are the CLI, crossterm keyboard/resize events, SIGINT, and libpnet datalink packet streams"
     },
     {
-      "what": "UI snapshot tests are excluded by default",
-      "why": "src/tests/cases/mod.rs:3 gates pub mod ui behind #[cfg(feature = \"ui_test\")], which is not enabled in Cargo.toml default features"
-    },
-    {
       "what": "individual #[test] and #[rstest] functions are counted per module",
       "why": "54 tests across 4 modules (1 display_bandwidth, 10 macOS/FreeBSD lsof_utils, 13 raw_mode, 30 ui_test)"
     },
     {
-      "what": "OS socket-lookup modules are mutually exclusive by target OS",
-      "why": "src/os/mod.rs:1-11 compiles linux.rs on Linux/Android, lsof.rs and lsof_utils.rs on macOS/FreeBSD, and windows.rs on Windows"
+      "what": "why resolv-conf and pnet_macros_support are direct dependencies",
+      "why": "Cargo.toml:40 and Cargo.toml:42 declare them, but no use or path in src/ or build.rs names pnet_macros_support or resolv_conf; Cargo.lock:1176 and Cargo.lock:2273 show that hickory-resolver and pnet_packet already bring the same versions; no comment says why they are declared here, and CHANGELOG.md:126 and CHANGELOG.md:138 speak of fixes in the parsing of resolv.conf without naming a crate, and the checkout has a single commit, so its history cannot tell"
+    },
+    {
+      "what": "address of the Npcap OEM installer host",
+      "why": ".github/workflows/ci.yaml:166 reads it from the repository secret NPCAP_OEM_URL; no other file names the host"
+    },
+    {
+      "what": "container images in which cross builds and tests the Android and ARM Linux targets",
+      "why": "Cross.toml holds only the passthrough of BANDWHICH_GEN_DIR (Cross.toml:1-2) and names no image; the images are those of cross at revision 085092c (.github/workflows/ci.yaml:140, .github/workflows/release.yaml:120), which is not in this repository"
     }
   ]
 }

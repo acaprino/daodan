@@ -7,16 +7,17 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 80 di 238** · in corso 17 · da iniziare 141 · aggiornato il 23/12/2026 alle 09:22, ora italiana
+**Chiusi 81 di 238** · in corso 16 · da iniziare 141 · aggiornato il 23/12/2026 alle 09:22, ora italiana
 
 ## Chiusi
 
-In tutto 23703 voci aggiunte, 6808 corrette e 1891 rimosse. Una voce sostituita con una più precisa conta
+In tutto 23756 voci aggiunte, 6847 corrette e 1907 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 84 | 58 | 28 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 09:22 |
+| [bandwhich](../../examples/bandwhich/) | 53 | 39 | 16 | 9 → 17 | 23 → 39 | 3 → 3 | 12 → 11 | 23/12 09:22 |
 | [monitorcontrol](../../examples/monitorcontrol/) | 82 | 42 | 6 | 16 → 27 | 5 → 7 | 0 → 0 | 19 → 20 | 23/12 09:21 |
 | [icecubesapp](../../examples/icecubesapp/) | 313 | 68 | 20 | 22 → 66 | 34 → 50 | 0 → 0 | 25 → 23 | 23/12 09:21 |
 | [otel-demo](../../examples/otel-demo/) | 236 | 208 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 09:20 |
@@ -99,7 +100,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[actual](../../examples/actual/), [anything-llm](../../examples/anything-llm/), [bandwhich](../../examples/bandwhich/), [bookstack](../../examples/bookstack/), [dokploy](../../examples/dokploy/), [files-winui](../../examples/files-winui/), [fyne-lib](../../examples/fyne-lib/), [jellyfin](../../examples/jellyfin/), [mantine](../../examples/mantine/), [mattermost-mobile](../../examples/mattermost-mobile/), [mealie](../../examples/mealie/), [memos](../../examples/memos/), [microblog](../../examples/microblog/), [navidrome](../../examples/navidrome/), [plausible](../../examples/plausible/), [polar](../../examples/polar/), [subtitleedit](../../examples/subtitleedit/)
+[actual](../../examples/actual/), [anything-llm](../../examples/anything-llm/), [bookstack](../../examples/bookstack/), [dokploy](../../examples/dokploy/), [files-winui](../../examples/files-winui/), [fyne-lib](../../examples/fyne-lib/), [jellyfin](../../examples/jellyfin/), [mantine](../../examples/mantine/), [mattermost-mobile](../../examples/mattermost-mobile/), [mealie](../../examples/mealie/), [memos](../../examples/memos/), [microblog](../../examples/microblog/), [navidrome](../../examples/navidrome/), [plausible](../../examples/plausible/), [polar](../../examples/polar/), [subtitleedit](../../examples/subtitleedit/)
 
 ## Da iniziare
 
