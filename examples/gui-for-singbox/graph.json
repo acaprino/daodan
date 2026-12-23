@@ -7,7 +7,7 @@
       "root": ".",
       "tool": "go",
       "manifest": "go.mod",
-      "lockfile": null,
+      "lockfile": "go.sum",
       "languages": [
         "go",
         "json",
@@ -16,13 +16,24 @@
       "technologies": [
         "go",
         "wails",
-        "systray"
+        "systray",
+        "golang-x-sys",
+        "gopsutil",
+        "geoip2-golang",
+        "pkg-browser",
+        "yaml-v3",
+        "github.actions"
       ],
       "toolchains": [
         {
           "tool": "go",
           "version": "1.27.3",
           "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "wails",
+          "version": "latest",
+          "declared_in": ".github/workflows/release.yml:49"
         }
       ],
       "runnable": true,
@@ -59,7 +70,15 @@
         "eslint",
         "less",
         "oxlint",
-        "typescript"
+        "typescript",
+        "croner",
+        "prismjs",
+        "vue-draggable-plus",
+        "yaml",
+        "oxfmt",
+        "vue-tsc",
+        "nodejs",
+        "pnpm"
       ],
       "runnable": true,
       "description": "Vue 3 and Vite interface of GUI.for.SingBox for profiles, subscriptions, rulesets, plugins and the core, shown in the Wails webview.",
@@ -67,6 +86,18 @@
       "kind": "app",
       "surfaces": [
         "webview"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "latest",
+          "declared_in": ".github/workflows/release.yml:26"
+        },
+        {
+          "tool": "pnpm",
+          "version": "latest",
+          "declared_in": ".github/workflows/release.yml:23"
+        }
       ]
     }
   ],
@@ -81,9 +112,23 @@
     {
       "from": "frontend",
       "to": "guiforcores",
-      "kind": "dependency",
-      "at": "frontend/src/bridge/io.ts:1",
+      "kind": "ipc",
+      "at": "frontend/src/bridge/io.ts:9",
       "via": "wails-binding"
+    },
+    {
+      "from": "guiforcores",
+      "to": "frontend",
+      "kind": "ipc",
+      "at": "main.go:105",
+      "via": "wails-events"
+    },
+    {
+      "from": "frontend",
+      "to": "guiforcores",
+      "kind": "codegen",
+      "at": "wails.json:9",
+      "via": "wails-generated-bindings"
     }
   ],
   "externals": [
@@ -93,6 +138,10 @@
       "declared_in": [
         "bridge/tray.go:13",
         "bridge/tray.go:26"
+      ],
+      "used_by": [
+        "bridge/tray.go::CreateTray",
+        "bridge/tray.go:106"
       ]
     },
     {
@@ -100,9 +149,152 @@
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/release.yml:33",
-        ".github/workflows/release.yml:50"
+        ".github/workflows/release.yml:50",
+        ".github/workflows/rolling-release.yml:18",
+        ".github/workflows/winget.yml:16"
       ],
-      "registry": "github.actions"
+      "registry": "github.actions",
+      "used_by": [
+        ".github/workflows/release.yml",
+        ".github/workflows/rolling-release.yml",
+        ".github/workflows/winget.yml"
+      ]
+    },
+    {
+      "name": "sing-box core",
+      "type": "servizio o API",
+      "declared_in": [
+        "frontend/src/constant/kernel.ts:19",
+        "frontend/src/api/kernel.ts:72"
+      ],
+      "used_by": [
+        "frontend/src/stores/kernelApi.ts:276",
+        "frontend/src/api/request.ts:63",
+        "frontend/src/api/websocket.ts:31"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "declared_in": [
+        "frontend/src/hooks/useCoreBranch.ts:34",
+        "frontend/src/constant/app.ts:143",
+        "frontend/src/stores/rulesets.ts:190",
+        ".github/workflows/release.yml:179",
+        ".github/workflows/rolling-release.yml:55"
+      ],
+      "used_by": [
+        "frontend/src/hooks/useCoreBranch.ts:81",
+        "frontend/src/stores/app.ts:196",
+        "frontend/src/stores/plugins.ts:700",
+        "frontend/src/stores/rulesets.ts:189",
+        ".github/workflows/release.yml",
+        ".github/workflows/rolling-release.yml",
+        "frontend/src/hooks/useCoreBranch.ts:109",
+        "frontend/src/hooks/useCoreBranch.ts:175",
+        "frontend/src/stores/app.ts:149",
+        "frontend/src/views/SettingsView/components/components/PersonalizationSettings.vue:60",
+        ".github/workflows/winget.yml"
+      ],
+      "registry": "github"
+    },
+    {
+      "name": "Subscription server",
+      "type": "servizio o API",
+      "declared_in": [
+        "frontend/src/stores/subscribes.ts:102"
+      ],
+      "used_by": [
+        "frontend/src/stores/subscribes.ts:100"
+      ]
+    },
+    {
+      "name": "Rule set server",
+      "type": "servizio o API",
+      "declared_in": [
+        "frontend/src/stores/rulesets.ts:88"
+      ],
+      "used_by": [
+        "frontend/src/stores/rulesets.ts:88",
+        "frontend/src/stores/rulesets.ts:128",
+        "frontend/src/views/RulesetsView/components/RulesetHub.vue:159"
+      ]
+    },
+    {
+      "name": "Plugin code server",
+      "type": "servizio o API",
+      "declared_in": [
+        "frontend/src/stores/plugins.ts:566"
+      ],
+      "used_by": [
+        "frontend/src/stores/plugins.ts:566",
+        "frontend/src/views/PluginsView/components/PluginChangelog.vue:28"
+      ]
+    },
+    {
+      "name": "jsDelivr",
+      "type": "servizio o API",
+      "declared_in": [
+        "frontend/src/constant/profile.ts:461",
+        "frontend/src/constant/profile.ts:472",
+        "frontend/src/constant/profile.ts:483",
+        "frontend/src/constant/profile.ts:494",
+        "frontend/src/constant/profile.ts:505",
+        "frontend/src/constant/profile.ts:516"
+      ],
+      "used_by": [
+        "frontend/src/utils/generator.ts:524"
+      ],
+      "registry": "jsdelivr"
+    },
+    {
+      "name": "Connection test site",
+      "type": "servizio o API",
+      "declared_in": [
+        "frontend/src/constant/app.ts:193"
+      ],
+      "used_by": [
+        "frontend/src/views/SettingsView/components/components/NetworkSettings.vue:32",
+        "frontend/src/views/SubscribesView/components/SubscribeForm.vue:80",
+        "frontend/src/views/HomeView/components/GroupsController.vue:134"
+      ]
+    },
+    {
+      "name": "Operating system proxy and DNS settings",
+      "type": "dispositivo",
+      "declared_in": [
+        "bridge/system_proxy.go:50",
+        "bridge/system_proxy.go:302"
+      ],
+      "used_by": [
+        "bridge/system_proxy.go::runSystemProxyCommand"
+      ]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "declared_in": [
+        "main.go:40",
+        "main.go:96",
+        "frontend/src/utils/helper.ts:231"
+      ],
+      "used_by": [
+        "main.go::main",
+        "frontend/src/utils/helper.ts",
+        "frontend/src/bridge/app.ts:86",
+        "bridge/exec.go::Exec",
+        "bridge/bridge.go:304"
+      ]
+    },
+    {
+      "name": "WinGet",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/winget.yml:34"
+      ],
+      "used_by": [
+        ".github/workflows/winget.yml:32"
+      ]
     }
   ],
   "entry_points": {
@@ -166,6 +358,117 @@
         "module": "frontend",
         "at": "frontend/src/hooks/useAppLifecycle.ts:45",
         "what": "Handles the native before-exit event"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/hooks/useAppLifecycle.ts:54",
+        "what": "Handles the Quit item of the macOS menu"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/utils/tray.ts:55",
+        "what": "Runs the action of the clicked tray item"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/bridge/exec.ts:57",
+        "what": "Receives the output lines of a background process"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/bridge/exec.ts:61",
+        "what": "Learns that a background process has ended"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/bridge/net.ts:150",
+        "what": "Receives the progress of a download or upload"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/bridge/net.ts:233",
+        "what": "Receives the parts of a streamed HTTP answer"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/bridge/server.ts:66",
+        "what": "Passes a request of the plugin HTTP server to its handler"
+      },
+      {
+        "module": "guiforcores",
+        "at": "bridge/server.go:172",
+        "what": "Receives the answer of the plugin to an HTTP request"
+      },
+      {
+        "module": "guiforcores",
+        "at": "bridge/net.go:46",
+        "what": "Cancels an HTTP request"
+      },
+      {
+        "module": "guiforcores",
+        "at": "bridge/net.go:272",
+        "what": "Cancels a download"
+      },
+      {
+        "module": "guiforcores",
+        "at": "bridge/net.go:368",
+        "what": "Cancels an upload"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/stores/kernelApi.ts:468",
+        "what": "Marks that the core needs a restart after its profile changes"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/stores/kernelApi.ts:474",
+        "what": "Marks that the core needs a restart after a subscription in use changes"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/stores/kernelApi.ts:485",
+        "what": "Marks that the core needs a restart after all subscriptions are updated"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/stores/kernelApi.ts:507",
+        "what": "Marks that the core needs a restart after a rule set in use changes"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/stores/kernelApi.ts:518",
+        "what": "Marks that the core needs a restart after all rule sets are updated"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "frontend",
+        "at": "frontend/src/stores/scheduledtasks.ts:22",
+        "what": "Cron jobs of the enabled user tasks, created at startup while the application is open"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/stores/scheduledtasks.ts:127",
+        "what": "Cron job of a task when it is added"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/stores/scheduledtasks.ts:166",
+        "what": "Cron job of a task registered again after a change"
+      }
+    ],
+    "workflow": [
+      {
+        "at": ".github/workflows/release.yml:6",
+        "what": "Builds and publishes a release when a version tag is pushed"
+      },
+      {
+        "at": ".github/workflows/rolling-release.yml:7",
+        "what": "Rebuilds the rolling release of the interface on a push to main, or by hand"
+      },
+      {
+        "at": ".github/workflows/winget.yml:4",
+        "what": "Publishes a release to WinGet, started by hand"
       }
     ]
   },
@@ -175,14 +478,387 @@
       "path": "ReadFile",
       "caller": "frontend/src/bridge/io.ts:21",
       "handler": "bridge/io.go:89",
-      "what": "Wails file bridge for loading local UI settings."
+      "what": "Reads a text or binary file, whole or by range.",
+      "module": "guiforcores"
     },
     {
       "method": "INVOKE",
       "path": "WriteFile",
       "caller": "frontend/src/bridge/io.ts:9",
       "handler": "bridge/io.go:24",
-      "what": "Wails file bridge for persisting local UI settings."
+      "what": "Writes a text or binary file.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "AbsolutePath",
+      "caller": "frontend/src/bridge/io.ts:69",
+      "handler": "bridge/io.go:251",
+      "what": "Resolves a path against the data or application folder.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "CloseMMDB",
+      "caller": "frontend/src/bridge/mmdb.ts:24",
+      "handler": "bridge/mmdb.go:49",
+      "what": "Closes a MaxMind database opened by a plugin.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "CopyFile",
+      "caller": "frontend/src/bridge/io.ts:45",
+      "handler": "bridge/io.go:162",
+      "what": "Copies a file.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Download",
+      "caller": "frontend/src/bridge/net.ts:269",
+      "handler": "bridge/net.go:258",
+      "what": "Downloads a URL to a file with progress, cancel and SHA256 check.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Exec",
+      "caller": "frontend/src/bridge/exec.ts:28",
+      "handler": "bridge/exec.go:23",
+      "what": "Runs a program and returns its output.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ExecBackground",
+      "caller": "frontend/src/bridge/exec.ts:45",
+      "handler": "bridge/exec.go:58",
+      "what": "Starts a program in the background with pid file, log file and end event.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ExitApp",
+      "caller": "frontend/src/bridge/app.ts:17",
+      "handler": "bridge/bridge.go:90",
+      "what": "Ends the application.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "FileExists",
+      "caller": "frontend/src/bridge/io.ts:53",
+      "handler": "bridge/io.go:423",
+      "what": "Says whether a file exists.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "FileSHA256",
+      "caller": "frontend/src/bridge/io.ts:61",
+      "handler": "bridge/io.go:440",
+      "what": "Computes the SHA256 of a file.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetEnv",
+      "caller": "frontend/src/bridge/app.ts:30",
+      "handler": "bridge/bridge.go:111",
+      "what": "Returns the application environment, or one variable of the process.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetInterfaces",
+      "caller": "frontend/src/bridge/app.ts:74",
+      "handler": "bridge/bridge.go:130",
+      "what": "Lists the network interfaces.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetSystemProxy",
+      "caller": "frontend/src/bridge/app.ts:36",
+      "handler": "bridge/system_proxy.go:17",
+      "what": "Reads the proxy of the operating system.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "GetSystemProxyBypass",
+      "caller": "frontend/src/bridge/app.ts:66",
+      "handler": "bridge/system_proxy.go:83",
+      "what": "Reads the proxy bypass list of the operating system.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "IsStartup",
+      "caller": "frontend/src/bridge/app.ts:33",
+      "handler": "bridge/bridge.go:82",
+      "what": "Says whether the interface loads for the first time since launch.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "KillProcess",
+      "caller": "frontend/src/bridge/exec.ts:88",
+      "handler": "bridge/exec.go:225",
+      "what": "Ends a process, by force after a time limit.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ListServer",
+      "caller": "frontend/src/bridge/server.ts:107",
+      "handler": "bridge/server.go:139",
+      "what": "Lists the HTTP servers opened by plugins.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "MakeDir",
+      "caller": "frontend/src/bridge/io.ts:77",
+      "handler": "bridge/io.go:194",
+      "what": "Creates a folder.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "MoveFile",
+      "caller": "frontend/src/bridge/io.ts:29",
+      "handler": "bridge/io.go:133",
+      "what": "Moves or renames a file.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "OpenDir",
+      "caller": "frontend/src/bridge/io.ts:99",
+      "handler": "bridge/io.go:227",
+      "what": "Opens a folder in the file manager.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "OpenMMDB",
+      "caller": "frontend/src/bridge/mmdb.ts:13",
+      "handler": "bridge/mmdb.go:23",
+      "what": "Opens a MaxMind database for a plugin.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "OpenURI",
+      "caller": "frontend/src/bridge/io.ts:107",
+      "handler": "bridge/io.go:240",
+      "what": "Opens a file or address with its default program.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ProcessInfo",
+      "caller": "frontend/src/bridge/exec.ts:72",
+      "handler": "bridge/exec.go:160",
+      "what": "Returns the name of a process.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ProcessMemory",
+      "caller": "frontend/src/bridge/exec.ts:80",
+      "handler": "bridge/exec.go:201",
+      "what": "Returns the memory used by a process.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "QueryMMDB",
+      "caller": "frontend/src/bridge/mmdb.ts:32",
+      "handler": "bridge/mmdb.go:79",
+      "what": "Looks up an address in an open MaxMind database.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ReadDir",
+      "caller": "frontend/src/bridge/io.ts:85",
+      "handler": "bridge/io.go:206",
+      "what": "Lists a folder.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "RemoveFile",
+      "caller": "frontend/src/bridge/io.ts:37",
+      "handler": "bridge/io.go:150",
+      "what": "Removes a file or folder.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Requests",
+      "caller": "frontend/src/bridge/net.ts:191",
+      "handler": "bridge/net.go:23",
+      "what": "Sends an HTTP request, also with a streamed answer.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "RestartApp",
+      "caller": "frontend/src/bridge/app.ts:11",
+      "handler": "bridge/bridge.go:96",
+      "what": "Starts a new instance, elevated on request, and exits.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SetSystemDNS",
+      "caller": "frontend/src/bridge/app.ts:58",
+      "handler": "bridge/system_proxy.go:64",
+      "what": "Sets the DNS servers on macOS and Linux.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "SetSystemProxy",
+      "caller": "frontend/src/bridge/app.ts:50",
+      "handler": "bridge/system_proxy.go:39",
+      "what": "Sets or clears the proxy of the operating system.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "ShowMainWindow",
+      "caller": "frontend/src/bridge/app.ts:19",
+      "handler": "bridge/bridge.go:147",
+      "what": "Shows the main window.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "StartServer",
+      "caller": "frontend/src/bridge/server.ts:61",
+      "handler": "bridge/server.go:36",
+      "what": "Opens an HTTP server for a plugin.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "StopServer",
+      "caller": "frontend/src/bridge/server.ts:98",
+      "handler": "bridge/server.go:116",
+      "what": "Closes the HTTP server of a plugin.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "TcpPing",
+      "caller": "frontend/src/bridge/net.ts:282",
+      "handler": "bridge/net.go:174",
+      "what": "Measures the time of a TCP connection.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "TcpRequest",
+      "caller": "frontend/src/bridge/net.ts:288",
+      "handler": "bridge/net.go:188",
+      "what": "Sends data over TCP and returns the answer.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "UdpRequest",
+      "caller": "frontend/src/bridge/net.ts:294",
+      "handler": "bridge/net.go:226",
+      "what": "Sends data over UDP and returns the answer.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "UnzipGZFile",
+      "caller": "frontend/src/bridge/io.ts:123",
+      "handler": "bridge/io.go:373",
+      "what": "Unpacks a gz file.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "UnzipTarGZFile",
+      "caller": "frontend/src/bridge/io.ts:131",
+      "handler": "bridge/io.go:312",
+      "what": "Unpacks a tar.gz archive.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "UnzipZIPFile",
+      "caller": "frontend/src/bridge/io.ts:115",
+      "handler": "bridge/io.go:259",
+      "what": "Unpacks a zip archive.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "UpdateTray",
+      "caller": "frontend/src/bridge/app.ts:21",
+      "handler": "bridge/tray.go:37",
+      "what": "Changes the icon, title and tooltip of the tray.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "UpdateTrayAndMenus",
+      "caller": "frontend/src/bridge/app.ts:25",
+      "handler": "bridge/tray.go:47",
+      "what": "Changes the tray and its menu together.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "UpdateTrayMenus",
+      "caller": "frontend/src/bridge/app.ts:23",
+      "handler": "bridge/tray.go:42",
+      "what": "Changes the menu of the tray.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "INVOKE",
+      "path": "Upload",
+      "caller": "frontend/src/bridge/net.ts:268",
+      "handler": "bridge/net.go:326",
+      "what": "Uploads a file with progress and cancel.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "ANY",
+      "path": "/",
+      "literal": "\"/\"",
+      "at": "bridge/server.go:97",
+      "handler": "bridge/server.go::handleHttpRequest",
+      "what": "Plugin HTTP server: every request is passed to the plugin that opened it.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "GET",
+      "path": "options.StaticRoute",
+      "literal": "options.StaticRoute",
+      "at": "bridge/server.go:56",
+      "handler": "bridge/server.go::handleFileDownload",
+      "what": "Plugin HTTP server: static files, by default under /static/, when the plugin gives a folder.",
+      "module": "guiforcores"
+    },
+    {
+      "method": "POST",
+      "path": "options.UploadRoute",
+      "literal": "options.UploadRoute",
+      "at": "bridge/server.go:72",
+      "handler": "bridge/server.go::handleFileUpload",
+      "what": "Plugin HTTP server: uploads by POST or PUT, by default on /upload, when the plugin gives a folder.",
+      "module": "guiforcores"
     }
   ],
   "external_calls": [
@@ -192,6 +868,314 @@
       "at": "bridge/tray.go:12",
       "kind": "platform tray",
       "operation": "Initialize the system tray"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:123",
+      "method": "GET",
+      "path": "/version",
+      "what": "waits until the core answers after the start"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:124",
+      "method": "GET",
+      "path": "/configs",
+      "what": "reads mode and options of the running core"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:125",
+      "method": "PATCH",
+      "path": "/configs",
+      "what": "changes the routing mode"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:126",
+      "method": "GET",
+      "path": "/proxies",
+      "what": "lists proxies and groups"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:130",
+      "method": "PUT",
+      "path": "/proxies/{group}",
+      "what": "selects a proxy in a group"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:140",
+      "method": "GET",
+      "path": "/proxies/{name}/delay",
+      "what": "measures the delay of a proxy through the Go host"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:127",
+      "method": "GET",
+      "path": "/connections",
+      "what": "lists the open connections"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:128",
+      "method": "DELETE",
+      "path": "/connections/{id}",
+      "what": "closes a connection"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:93",
+      "method": "WS",
+      "path": "/logs",
+      "what": "live logs channel"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:94",
+      "method": "WS",
+      "path": "/memory",
+      "what": "live memory channel"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:95",
+      "method": "WS",
+      "path": "/traffic",
+      "what": "live traffic channel"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "frontend/src/api/kernel.ts:96",
+      "method": "WS",
+      "path": "/connections",
+      "what": "live connections channel"
+    },
+    {
+      "to": "sing-box core",
+      "caller": "bridge/exec.go:115",
+      "method": "EXEC",
+      "path": "sing-box",
+      "what": "starts the core process"
+    },
+    {
+      "to": "GitHub",
+      "caller": "frontend/src/hooks/useCoreBranch.ts:81",
+      "method": "GET",
+      "path": "/repos/SagerNet/sing-box/releases",
+      "what": "finds the archive of the stable or alpha core"
+    },
+    {
+      "to": "GitHub",
+      "caller": "frontend/src/hooks/useCoreBranch.ts:175",
+      "method": "GET",
+      "path": "/repos/SagerNet/sing-box/releases",
+      "what": "compares the installed core with the latest one"
+    },
+    {
+      "to": "GitHub",
+      "caller": "frontend/src/hooks/useCoreBranch.ts:109",
+      "method": "GET",
+      "path": "browser_download_url",
+      "what": "downloads the core archive"
+    },
+    {
+      "to": "GitHub",
+      "caller": "frontend/src/stores/app.ts:196",
+      "method": "GET",
+      "path": "VITE_APP_VERSION_API",
+      "what": "reads the latest release of the application"
+    },
+    {
+      "to": "GitHub",
+      "caller": "frontend/src/stores/app.ts:149",
+      "method": "GET",
+      "path": "browser_download_url",
+      "what": "downloads the update of the application"
+    },
+    {
+      "to": "GitHub",
+      "caller": "frontend/src/stores/plugins.ts:700",
+      "method": "GET",
+      "path": "/repos/GUI-for-Cores/Plugin-Hub/contents/plugins",
+      "what": "reads the default plugin lists"
+    },
+    {
+      "to": "GitHub",
+      "caller": "frontend/src/stores/rulesets.ts:189",
+      "method": "GET",
+      "path": "/GUI-for-Cores/Ruleset-Hub/releases/download/latest/sing-full.json",
+      "what": "reads the rule set hub"
+    },
+    {
+      "to": "GitHub",
+      "caller": "frontend/src/views/SettingsView/components/components/PersonalizationSettings.vue:60",
+      "method": "GET",
+      "path": "VITE_APP_LOCALES_URL/{locale}.json",
+      "what": "downloads an interface language"
+    },
+    {
+      "to": "GitHub",
+      "caller": ".github/workflows/release.yml:179",
+      "method": "ACTION",
+      "path": "releases",
+      "what": "publishes the archives of a version"
+    },
+    {
+      "to": "GitHub",
+      "caller": ".github/workflows/rolling-release.yml:55",
+      "method": "ACTION",
+      "path": "releases/rolling-release",
+      "what": "replaces the rolling release of the interface"
+    },
+    {
+      "to": "Subscription server",
+      "caller": "frontend/src/stores/subscribes.ts:100",
+      "method": "GET, POST, DELETE, PUT, HEAD or PATCH",
+      "path": "subscription address",
+      "what": "downloads the proxies of a subscription with the method chosen in its form, GET by default"
+    },
+    {
+      "to": "Connection test site",
+      "caller": "frontend/src/views/SettingsView/components/components/NetworkSettings.vue:32",
+      "method": "GET",
+      "path": "/generate_204",
+      "what": "tests the request proxy"
+    },
+    {
+      "to": "Connection test site",
+      "caller": "frontend/src/views/SubscribesView/components/SubscribeForm.vue:80",
+      "method": "GET",
+      "path": "/generate_204",
+      "what": "tests the proxy of a subscription"
+    },
+    {
+      "to": "Operating system proxy and DNS settings",
+      "caller": "bridge/system_proxy.go:50",
+      "method": "EXEC",
+      "path": "reg, networksetup, gsettings, kwriteconfig",
+      "what": "sets or clears the system proxy"
+    },
+    {
+      "to": "Operating system proxy and DNS settings",
+      "caller": "bridge/system_proxy.go:70",
+      "method": "EXEC",
+      "path": "networksetup, nmcli",
+      "what": "sets the DNS servers on macOS and Linux"
+    },
+    {
+      "to": "WinGet",
+      "caller": ".github/workflows/winget.yml:32",
+      "method": "ACTION",
+      "path": "manifest submission",
+      "what": "publishes the Windows archives"
+    },
+    {
+      "to": "Rule set server",
+      "caller": "frontend/src/stores/rulesets.ts:88",
+      "method": "GET",
+      "path": "rule set address",
+      "what": "reads a source rule set"
+    },
+    {
+      "to": "Rule set server",
+      "caller": "frontend/src/stores/rulesets.ts:128",
+      "method": "GET",
+      "path": "rule set address",
+      "what": "downloads a binary rule set"
+    },
+    {
+      "to": "Rule set server",
+      "caller": "frontend/src/views/RulesetsView/components/RulesetHub.vue:159",
+      "method": "GET",
+      "path": "rule set address",
+      "what": "previews a rule set of the hub"
+    },
+    {
+      "to": "Plugin code server",
+      "caller": "frontend/src/stores/plugins.ts:566",
+      "method": "GET",
+      "path": "plugin address",
+      "what": "reads the code of a plugin, then compares its SHA256"
+    },
+    {
+      "to": "Plugin code server",
+      "caller": "frontend/src/views/PluginsView/components/PluginChangelog.vue:28",
+      "method": "GET",
+      "path": "plugin address",
+      "what": "reads the published code to show the differences"
+    },
+    {
+      "to": "GitHub",
+      "caller": ".github/workflows/rolling-release.yml:47",
+      "method": "GET",
+      "path": "releases/download/rolling-release/version.txt",
+      "what": "reads the commit of the previous rolling release"
+    },
+    {
+      "to": "GitHub",
+      "caller": ".github/workflows/winget.yml:27",
+      "method": "GET",
+      "path": "latest release",
+      "what": "finds the tag to publish when none is given"
+    },
+    {
+      "to": "Desktop computer",
+      "caller": "frontend/src/utils/helper.ts:231",
+      "method": "EXEC",
+      "path": "SchTasks /Create",
+      "what": "starts the application at login on Windows"
+    },
+    {
+      "to": "Desktop computer",
+      "caller": "frontend/src/utils/helper.ts:238",
+      "method": "EXEC",
+      "path": "launchctl load",
+      "what": "starts the application at login on macOS"
+    },
+    {
+      "to": "Desktop computer",
+      "caller": "frontend/src/utils/helper.ts:60",
+      "method": "EXEC",
+      "path": "reg add or delete",
+      "what": "turns the administrator mode on or off on Windows"
+    },
+    {
+      "to": "Desktop computer",
+      "caller": "frontend/src/utils/helper.ts:87",
+      "method": "EXEC",
+      "path": "pkexec setcap",
+      "what": "gives the core its network capabilities on Linux"
+    },
+    {
+      "to": "Desktop computer",
+      "caller": "frontend/src/utils/helper.ts:123",
+      "method": "EXEC",
+      "path": "osascript",
+      "what": "runs a command as administrator on macOS"
+    },
+    {
+      "to": "Desktop computer",
+      "caller": "frontend/src/stores/app.ts:171",
+      "method": "EXEC",
+      "path": "xattr -rd",
+      "what": "clears the quarantine mark of the updated application on macOS"
+    },
+    {
+      "to": "Desktop computer",
+      "caller": "bridge/bridge.go:304",
+      "method": "EXEC",
+      "path": "expand.exe",
+      "what": "unpacks a WebView2 runtime placed in the data folder"
+    },
+    {
+      "to": "Desktop computer",
+      "caller": "frontend/src/bridge/app.ts:86",
+      "method": "NOTIFY",
+      "path": "notification",
+      "what": "shows the result of a scheduled task or the error of a plugin menu"
     }
   ],
   "stores": {
@@ -200,11 +1184,237 @@
       "declared_in": "frontend/src/constant/app.ts:18",
       "reads": [
         "frontend/src/stores/appSettings.ts:135",
-        "bridge/io.go:94"
+        "bridge/io.go:94",
+        "bridge/bridge.go:359"
       ],
       "writes": [
         "frontend/src/stores/appSettings.ts:131",
+        "frontend/src/stores/appSettings.ts:156",
         "bridge/io.go:81"
+      ]
+    },
+    "data/profiles.yaml": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/app.ts:20",
+      "reads": [
+        "frontend/src/stores/profiles.ts:18"
+      ],
+      "writes": [
+        "frontend/src/stores/profiles.ts:25"
+      ]
+    },
+    "data/subscribes.yaml": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/app.ts:22",
+      "reads": [
+        "frontend/src/stores/subscribes.ts:29"
+      ],
+      "writes": [
+        "frontend/src/stores/subscribes.ts:37"
+      ]
+    },
+    "data/subscribes/<id>.json": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/stores/subscribes.ts:268",
+      "reads": [
+        "frontend/src/utils/generator.ts:176",
+        "frontend/src/stores/subscribes.ts:91",
+        "frontend/src/views/SubscribesView/components/ProxiesView.vue:206",
+        "frontend/src/views/SubscribesView/components/ProxiesEditor.vue:49"
+      ],
+      "writes": [
+        "frontend/src/stores/subscribes.ts:198",
+        "frontend/src/views/SubscribesView/components/ProxiesView.vue:140",
+        "frontend/src/views/SubscribesView/components/ProxiesEditor.vue:37"
+      ]
+    },
+    "data/rulesets.yaml": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/app.ts:24",
+      "reads": [
+        "frontend/src/stores/rulesets.ts:25"
+      ],
+      "writes": [
+        "frontend/src/stores/rulesets.ts:36"
+      ]
+    },
+    "data/rulesets/<file>": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/utils/helper.ts:295",
+      "reads": [
+        "frontend/src/utils/helper.ts:314",
+        "frontend/src/stores/rulesets.ts:94",
+        "frontend/src/views/RulesetsView/components/RulesetView.vue:49"
+      ],
+      "writes": [
+        "frontend/src/stores/rulesets.ts:120",
+        "frontend/src/stores/rulesets.ts:126",
+        "frontend/src/stores/rulesets.ts:128",
+        "frontend/src/utils/helper.ts:332",
+        "frontend/src/views/RulesetsView/components/RulesetView.vue:34",
+        "frontend/src/views/RulesetsView/index.vue:122"
+      ]
+    },
+    "data/.cache/ruleset-list.json": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/app.ts:32",
+      "reads": [
+        "frontend/src/stores/rulesets.ts:30"
+      ],
+      "writes": [
+        "frontend/src/stores/rulesets.ts:193"
+      ]
+    },
+    "data/plugins.yaml": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/app.ts:26",
+      "reads": [
+        "frontend/src/stores/plugins.ts:113"
+      ],
+      "writes": [
+        "frontend/src/stores/plugins.ts:446"
+      ]
+    },
+    "plugin source files": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/stores/plugins.ts:621",
+      "reads": [
+        "frontend/src/stores/plugins.ts:233",
+        "frontend/src/views/PluginsView/components/PluginView.vue:81",
+        "frontend/src/views/PluginsView/components/PluginChangelog.vue:25"
+      ],
+      "writes": [
+        "frontend/src/stores/plugins.ts:621",
+        "frontend/src/views/PluginsView/components/PluginView.vue:34"
+      ]
+    },
+    "data/.cache/plugin-list.json": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/app.ts:30",
+      "reads": [
+        "frontend/src/stores/plugins.ts:116"
+      ],
+      "writes": [
+        "frontend/src/stores/plugins.ts:734"
+      ]
+    },
+    "data/scheduledtasks.yaml": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/app.ts:28",
+      "reads": [
+        "frontend/src/stores/scheduledtasks.ts:17"
+      ],
+      "writes": [
+        "frontend/src/stores/scheduledtasks.ts:121"
+      ]
+    },
+    "data/sing-box/config.json": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/kernel.ts:22",
+      "reads": [
+        "frontend/src/stores/kernelApi.ts:99"
+      ],
+      "writes": [
+        "frontend/src/utils/generator.ts:524"
+      ]
+    },
+    "data/sing-box/pid.txt": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/kernel.ts:20",
+      "reads": [
+        "frontend/src/stores/kernelApi.ts:259"
+      ],
+      "writes": [
+        "bridge/exec.go:122",
+        "bridge/exec.go:146",
+        "frontend/src/stores/kernelApi.ts:329"
+      ]
+    },
+    "data/sing-box/sing-box.log": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/kernel.ts:21",
+      "reads": [
+        "frontend/src/stores/kernelApi.ts:282"
+      ],
+      "writes": [
+        "bridge/exec.go:98"
+      ]
+    },
+    "data/locales/<language>.json": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/app.ts:16",
+      "reads": [
+        "frontend/src/lang/index.ts:25",
+        "frontend/src/stores/app.ts:85"
+      ],
+      "writes": [
+        "frontend/src/views/SettingsView/components/components/PersonalizationSettings.vue:60"
+      ]
+    },
+    "data/rolling-release": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/app.ts:34",
+      "reads": [
+        "bridge/utils.go:199"
+      ],
+      "writes": [
+        "frontend/src/stores/app.ts:168",
+        "frontend/src/stores/app.ts:179"
+      ]
+    },
+    "data/sing-box/<core binary>": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/hooks/useCoreBranch.ts:125",
+      "reads": [
+        "frontend/src/stores/kernelApi.ts:276",
+        "frontend/src/hooks/useCoreBranch.ts:160"
+      ],
+      "writes": [
+        "frontend/src/hooks/useCoreBranch.ts:125",
+        "frontend/src/hooks/useCoreBranch.ts:130",
+        "frontend/src/hooks/useCoreBranch.ts:135",
+        "frontend/src/hooks/useCoreBranch.ts:217"
+      ]
+    },
+    "data/sing-box/cache.db": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/kernel.ts:23",
+      "reads": [],
+      "writes": [
+        "frontend/src/views/SettingsView/components/components/BranchDetail.vue:47",
+        "frontend/src/views/SettingsView/components/components/BranchDetail.vue:49"
+      ]
+    },
+    "data/.cache/icons and data/.cache/imgs": {
+      "kind": "filesystem",
+      "declared_in": "bridge/bridge.go:319",
+      "reads": [
+        "bridge/tray.go:91"
+      ],
+      "writes": [
+        "bridge/bridge.go:351"
+      ]
+    },
+    "data/.cache/<downloaded archive>": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/hooks/useCoreBranch.ts:99",
+      "reads": [
+        "bridge/io.go:265"
+      ],
+      "writes": [
+        "bridge/net.go:306",
+        "frontend/src/hooks/useCoreBranch.ts:139",
+        "frontend/src/stores/app.ts:178"
+      ]
+    },
+    "data/WebView2": {
+      "kind": "filesystem",
+      "declared_in": "bridge/bridge.go:258",
+      "reads": [
+        "bridge/bridge.go:281"
+      ],
+      "writes": [
+        "bridge/bridge.go:304"
       ]
     }
   },
@@ -243,17 +1453,65 @@
     },
     {
       "at": ".github/workflows/rolling-release.yml:37",
-      "what": "Standalone rolling frontend asset build"
+      "what": "Build of the interface alone for the rolling release"
+    },
+    {
+      "at": "frontend/.env:1",
+      "what": "VITE_APP_* build variables: title, version, project, update and language addresses, Telegram links"
+    },
+    {
+      "at": "bridge/bridge.go:186",
+      "what": "Command line option that sets the data folder"
+    },
+    {
+      "at": "bridge/bridge.go:187",
+      "what": "Command line option that keeps the data beside the program"
+    },
+    {
+      "at": "bridge/bridge.go:188",
+      "what": "Command line option with the pid of the instance to wait for"
+    },
+    {
+      "at": "bridge/bridge.go:190",
+      "what": "Command line option for the state of the window at start"
+    },
+    {
+      "at": "bridge/bridge.go:226",
+      "what": "Base of the default data folder on Linux"
+    },
+    {
+      "at": "bridge/utils.go:37",
+      "what": "Proxy variables of the environment, used when a request names no proxy"
+    },
+    {
+      "at": "bridge/types.go:99",
+      "what": "Options of data/user.yaml read by the Go host: GPU policy, content protection, size, instances, rolling release, title bar"
+    },
+    {
+      "at": "frontend/src/api/kernel.ts:72",
+      "what": "Address of the Clash API, taken from the profile"
     }
   ],
   "gaps": [
     {
-      "what": "No public HTTP routing recorded for the desktop shell.",
-      "why": "Vue Router handles local hash routes and the bridges described here are Wails IPC."
+      "what": "IPC methods that no screen or store calls: CloseMMDB, FileSHA256, ListServer, OpenMMDB, QueryMMDB, StopServer, StartServer, TcpPing, TcpRequest, UdpRequest, UnzipGZFile, UpdateTray, UpdateTrayMenus, Upload",
+      "why": "They are reached only through window.Plugins (frontend/src/assets/globalMethods.ts:12), so their callers are plugins, which are not in the repository; the caller of the route is the TypeScript wrapper."
     },
     {
-      "what": "External core configuration and networking behavior.",
-      "why": "The case is scoped to the app shell, locally stored UI settings and development/build commands."
+      "what": "Address, port and paths of the plugin HTTP server",
+      "why": "bridge/server.go:36 receives them from the plugin that opens it. The defaults /static/ and /upload are in frontend/src/bridge/server.ts:53 and :56; no port is declared."
+    },
+    {
+      "what": "Addresses chosen by the user or by a plugin",
+      "why": "Subscription, rule set, plugin source, GitHub mirror and test addresses are settings; the externals list only the defaults written in the code."
+    },
+    {
+      "what": "The generated folder frontend/src/bridge/wailsjs has its own runtime/package.json and is not a module",
+      "why": "It is written by Wails, frontend/package.json does not depend on it, no workspace lists it and the interface reaches it through the alias of frontend/vite.config.ts:18."
+    },
+    {
+      "what": "Reader and writer of data/sing-box/cache.db, and writer of data/rolling-release",
+      "why": "The generated configuration names cache.db (frontend/src/utils/generator.ts:522), so the core, which is not in the repository, writes it; the application only removes it. No file of the checkout fills data/rolling-release: the interface opens the folder (AdvancedSettings.vue:16) and removes it."
     }
   ]
 }
