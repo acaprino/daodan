@@ -477,6 +477,17 @@
         ".github/workflows/gitleaks.yml:14",
         ".github/workflows/stale-issues.yml:8"
       ]
+    },
+    {
+      "name": "Custom geolocation download server",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/build-geo.js:22"
+      ],
+      "used_by": [
+        "scripts/build-geo.js:47",
+        "scripts/build-geo.js:55"
+      ]
     }
   ],
   "entry_points": {
@@ -5258,11 +5269,11 @@
       "what": "every relational query; replicas of DATABASE_REPLICA_URL for reads"
     },
     {
-      "caller": "src/lib/clickhouse.ts:56",
+      "caller": "src/lib/clickhouse.ts:721",
       "to": "clickhouse",
       "method": null,
       "path": null,
-      "what": "analytics queries and inserts, where CLICKHOUSE_URL is set"
+      "what": "Run analytics queries on a configured ClickHouse client."
     },
     {
       "caller": "src/lib/redis.ts:17",
@@ -5276,7 +5287,35 @@
       "to": "apache_kafka",
       "method": null,
       "path": null,
-      "what": "messages of the topics event, event_data, session_data, session_link, session_replay and heatmap_event"
+      "what": "Send accumulated messages for event, event_data, session_data, session_link, session_replay or heatmap_event if the next accepted message would exceed the batch limit."
+    },
+    {
+      "caller": "src/lib/kafka.ts:128",
+      "to": "apache_kafka",
+      "method": null,
+      "path": null,
+      "what": "Send the remaining Kafka batch if it still contains messages."
+    },
+    {
+      "caller": "src/lib/clickhouse.ts:737",
+      "to": "clickhouse",
+      "method": null,
+      "path": null,
+      "what": "Insert rows into the target ClickHouse table on a configured client."
+    },
+    {
+      "caller": "scripts/build-geo.js:47",
+      "to": "Custom geolocation download server",
+      "method": "GET",
+      "path": "from GEO_DATABASE_URL",
+      "what": "Stream the configured compressed archive."
+    },
+    {
+      "caller": "scripts/build-geo.js:55",
+      "to": "Custom geolocation download server",
+      "method": "GET",
+      "path": "from GEO_DATABASE_URL",
+      "what": "Download a configured .mmdb directly and follow 301 or 302 responses."
     }
   ],
   "stores": {
@@ -7601,11 +7640,11 @@
   ],
   "gaps": [
     {
-      "what": "The routes and pages are files: no line writes a path, so every entry carries the method's name as its literal.",
+      "what": "Next derives paths from files. Route handlers declare HTTP methods, while page components are identified by their file location and export.",
       "class": "file_based_routing"
     },
     {
-      "what": "Every page reaches the API through useApi, which adds /api or API_URL and the base path, and through useUpdateQuery (POST) and useDeleteQuery (DELETE): the joined caller is the line that writes the path.",
+      "what": "The joined caller often supplies the path to useApi, useUpdateQuery (POST) or useDeleteQuery (DELETE). In src/lib/api-url.ts:34–44, absolute URLs pass through unchanged and app routes bypass the configured API URL.",
       "class": "wrapper_call"
     },
     {

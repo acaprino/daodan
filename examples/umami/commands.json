@@ -770,7 +770,22 @@
       "declared_in": "package.json:22",
       "has": "start-docker",
       "in_daodan": "not measured",
-      "what": "An alias of start:docker."
+      "what": "An alias of start:docker.",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "scripts/check-db.js:47"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "scripts/check-db.js:16"
+          }
+        ]
+      },
+      "note": "The container runs scripts/check-db.js before the tracker update. The database prerequisites apply unless SKIP_DB_CHECK bypasses the check at scripts/check-db.js:11."
     },
     {
       "kind": "starts",
@@ -1290,6 +1305,39 @@
             "install"
           ],
           "declared_in": ".github/workflows/ci.yml:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "lint:i18n"
+          ],
+          "declared_in": ".github/workflows/ci.yml:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "openapi:generate"
+          ],
+          "declared_in": ".github/workflows/ci.yml:33"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "openapi:check",
+            "--explicit"
+          ],
+          "declared_in": ".github/workflows/ci.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "check:api:client"
+          ],
+          "declared_in": ".github/workflows/ci.yml:35"
         }
       ],
       "in_daodan": "not measured",
@@ -1954,7 +2002,22 @@
       "has": "node scripts/check-db.js",
       "inside": "scripts/start-docker.sh",
       "in_daodan": "not measured",
-      "what": "The database check at the container's start."
+      "what": "The database check at the container's start.",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "scripts/check-db.js:47"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "scripts/check-db.js:16"
+          }
+        ]
+      },
+      "note": "The container runs scripts/check-db.js before the tracker update. The database prerequisites apply unless SKIP_DB_CHECK bypasses the check at scripts/check-db.js:11."
     },
     {
       "kind": "prepares",
@@ -2679,7 +2742,10 @@
         "starts",
         "builds"
       ],
-      "read_in": "next.config.ts:16",
+      "read_in": [
+        "next.config.ts:16",
+        "src/lib/config.ts:21"
+      ],
       "required": false,
       "feature": "hosted cloud behaviour",
       "default_in": "next.config.ts:16",
@@ -2805,7 +2871,10 @@
         "starts",
         "builds"
       ],
-      "read_in": "next.config.ts:23",
+      "read_in": [
+        "next.config.ts:23",
+        "src/lib/config.ts:28"
+      ],
       "required": false,
       "default_in": "next.config.ts:23",
       "set_in": [],
@@ -2955,7 +3024,10 @@
         "starts",
         "builds"
       ],
-      "read_in": "scripts/postbuild.js:5",
+      "read_in": [
+        "scripts/postbuild.js:5",
+        "src/lib/config.ts:27"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3671,7 +3743,18 @@
       "read_in": "src/app/(main)/websites/[websiteId]/(reports)/retention/Retention.test.tsx:40",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/app/(main)/websites/[websiteId]/(reports)/retention/Retention.test.tsx:41",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/app/(main)/websites/[websiteId]/(reports)/retention/Retention.test.tsx:45",
+          "how": "variable"
+        }
+      ],
       "what": "The time zone of the process, which one unit test changes and restores."
     },
     {
@@ -3880,7 +3963,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Reuses the data of the last run."
+      "what": "Reuse the previous data only when API_SKIP_SEED is enabled and the seed file exists."
     },
     {
       "name": "API_ALLOW_DESTRUCTIVE",
@@ -4198,7 +4281,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/cd.yml:41",
+      "read_in": [
+        ".github/workflows/cd.yml:41",
+        ".github/workflows/stale-issues.yml:24"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4312,10 +4398,10 @@
         ".github/workflows/cd.yml:103",
         ".github/workflows/cd.yml:104"
       ],
-      "required": false,
+      "required": true,
       "default_in": null,
       "set_in": [],
-      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+      "what": "GitHub Actions provides the path for the unguarded shell redirections that set release step outputs."
     },
     {
       "name": "RUNNER_TEMP",

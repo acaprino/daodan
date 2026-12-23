@@ -3217,6 +3217,30 @@
      "has": "model Share"
     }
    ]
+  },
+  {
+   "name": "Custom geolocation download server",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": null,
+   "family": "provider",
+   "role": "Operator-selected geolocation download endpoint",
+   "mode": "build time, when overridden by the operator",
+   "what": "A custom location can supply either an archive or a direct database file. Its host is not fixed.",
+   "evidence": [
+    "scripts/build-geo.js:22",
+    "scripts/build-geo.js:55"
+   ],
+   "proof": [
+    {
+     "at": "scripts/build-geo.js:22",
+     "has": "process.env.GEO_DATABASE_URL"
+    },
+    {
+     "at": "scripts/build-geo.js:55",
+     "has": "https.get(url"
+    }
+   ]
   }
  ],
  "flows": [
@@ -5738,6 +5762,22 @@
      "kind": "legge",
      "cite": "src/app/api/websites/[websiteId]/metrics/route.ts:56",
      "has": "getSessionMetrics"
+    },
+    {
+     "from": "Traffic API",
+     "to": "Traffic API",
+     "kind": "trasforma",
+     "cite": "src/app/api/websites/[websiteId]/active/route.ts:18",
+     "has": "canViewWebsiteSection",
+     "data": "Require access to overview or realtime. Reject unauthorized requests, otherwise query active visitors."
+    },
+    {
+     "from": "Traffic API",
+     "to": "Overview",
+     "kind": "trasferisce",
+     "cite": "src/app/api/websites/[websiteId]/active/route.ts:24",
+     "has": "json(visitors)",
+     "data": "Return active visitors for the requested website."
     }
    ]
   },
@@ -6364,11 +6404,19 @@
    "arrows": [
     {
      "from": "Journeys",
-     "to": "Reports API",
-     "data": "steps and period",
-     "kind": "chiama",
+     "to": "Journeys",
+     "kind": "trasforma",
+     "data": "Select journeys and pass the period and steps.",
      "cite": "src/components/hooks/queries/useJourneyQuery.ts:11",
-     "has": "'journeys'"
+     "has": "useAnalyticsQuery<JourneyResult[]>"
+    },
+    {
+     "from": "Journeys",
+     "to": "Reports API",
+     "data": "GET the selected website report with the current query parameters.",
+     "kind": "chiama",
+     "cite": "src/components/hooks/queries/useAnalyticsQuery.ts:33",
+     "has": "queryFn: () => get("
     },
     {
      "from": "Event",
@@ -6377,6 +6425,22 @@
      "kind": "legge",
      "cite": "src/app/api/websites/[websiteId]/journeys/route.ts:17",
      "has": "getJourney(websiteId"
+    },
+    {
+     "from": "Reports API",
+     "to": "Journeys",
+     "kind": "invia",
+     "data": "Return visitor paths for the website and filters.",
+     "cite": "src/app/api/websites/[websiteId]/journeys/route.ts:17",
+     "has": "return json(await getJourney("
+    },
+    {
+     "from": "Journeys",
+     "to": "Journeys",
+     "kind": "trasforma",
+     "data": "Render the path columns derived from the query result.",
+     "cite": "src/app/(main)/websites/[websiteId]/(reports)/journeys/Journey.tsx:166",
+     "has": "columns.map("
     }
    ]
   },
@@ -6635,6 +6699,14 @@
      "kind": "legge",
      "cite": "src/app/api/websites/[websiteId]/performance/stats/route.ts:18",
      "has": "getPerformanceStats(websiteId"
+    },
+    {
+     "from": "Reports API",
+     "to": "Reports API",
+     "kind": "trasforma",
+     "cite": "src/app/api/websites/[websiteId]/performance/stats/route.ts:15",
+     "has": "canViewWebsiteSection",
+     "data": "Reject requests without access to the performance section. Apply the website filters when computing performance statistics."
     }
    ]
   },
@@ -6702,7 +6774,7 @@
    "effects": [
     {
      "node": "Replays",
-     "what": "The visit is played."
+     "what": "The replay player receives the events for playback after a successful load."
     }
    ],
    "arrows": [
@@ -6721,6 +6793,46 @@
      "kind": "legge",
      "cite": "src/app/api/websites/[websiteId]/replays/[replayId]/route.ts:94",
      "has": "getReplayChunks(websiteId"
+    },
+    {
+     "from": "Replays and heatmaps API",
+     "to": "Replays and heatmaps API",
+     "kind": "trasforma",
+     "data": "Merge chunk events and restore split fragments.",
+     "cite": "src/app/api/websites/[websiteId]/replays/[replayId]/route.ts:95",
+     "has": "restoreReplayEventFragments("
+    },
+    {
+     "from": "Replays and heatmaps API",
+     "to": "Replays",
+     "kind": "invia",
+     "data": "Return restored events and replay metadata to the caller.",
+     "cite": "src/app/api/websites/[websiteId]/replays/[replayId]/route.ts:102",
+     "has": "return json({"
+    },
+    {
+     "from": "Replays",
+     "to": "Replays",
+     "kind": "trasforma",
+     "data": "Render the player with the returned events.",
+     "cite": "src/app/(main)/websites/[websiteId]/replays/[replayId]/ReplayPlayback.tsx:200",
+     "has": "<ReplayPlayer events={replay.events}"
+    },
+    {
+     "from": "Replays and heatmaps API",
+     "to": "Replays and heatmaps API",
+     "kind": "trasforma",
+     "cite": "src/app/api/websites/[websiteId]/replays/[replayId]/route.ts:90",
+     "has": "canViewAuthenticatedWebsite",
+     "data": "Deny access unless the authenticated user may view the website."
+    },
+    {
+     "from": "Replays and heatmaps API",
+     "to": "Replays and heatmaps API",
+     "kind": "trasforma",
+     "cite": "src/app/api/websites/[websiteId]/replays/[replayId]/route.ts:96",
+     "has": "mergeReplayEvents",
+     "data": "Honor the time, chunk and event limits when merging recorded chunks. Restore fragments for the JSON response."
     }
    ]
   },
@@ -7498,6 +7610,14 @@
      "kind": "scrive",
      "cite": "src/app/api/websites/[websiteId]/shares/route.ts:67",
      "has": "createShare({"
+    },
+    {
+     "from": "Shares API",
+     "to": "Shares API",
+     "kind": "trasforma",
+     "cite": "src/app/api/websites/[websiteId]/shares/route.ts:61",
+     "has": "canUpdateWebsite",
+     "data": "Require website update permission before creating and returning a share."
     }
    ]
   },
@@ -7937,17 +8057,25 @@
     },
     {
      "node": "Cached record",
-     "what": "The copy is dropped."
+     "what": "When Redis is enabled the affected old and new slugs are invalidated."
     }
    ],
    "arrows": [
     {
      "from": "Links",
+     "to": "Links",
+     "kind": "trasforma",
+     "data": "Submit the form data to the mutation selected at line 37.",
+     "cite": "src/app/(main)/links/LinkEditForm.tsx:51",
+     "has": "await mutateAsync(data"
+    },
+    {
+     "from": "Links",
      "to": "Links API",
-     "data": "name, destination and slug",
+     "data": "POST the edited link fields and parameters to the selected link path.",
      "kind": "chiama",
-     "cite": "src/app/(main)/links/LinkEditForm.tsx:37",
-     "has": "`/links/${linkId}`"
+     "cite": "src/components/hooks/queries/useUpdateQuery.ts:9",
+     "has": "post(path,"
     },
     {
      "from": "Links API",
@@ -7958,9 +8086,25 @@
      "has": "updateLink(linkId"
     },
     {
-     "from": "Links API",
+     "from": "Link",
+     "to": "Link",
+     "kind": "trasforma",
+     "data": "Persist changes to the link.",
+     "cite": "src/queries/prisma/link.ts:77",
+     "has": "prisma.client.link.update("
+    },
+    {
+     "from": "Link",
+     "to": "Link",
+     "kind": "trasforma",
+     "data": "Skip cache invalidation when Redis is disabled.",
+     "cite": "src/queries/prisma/link.ts:70",
+     "has": "if (!redis.enabled) return"
+    },
+    {
+     "from": "Link",
      "to": "Cached record",
-     "data": "cached link removed",
+     "data": "Delete the affected cache entries if Redis is enabled.",
      "kind": "scrive",
      "cite": "src/queries/prisma/link.ts:72",
      "has": "redis.client.del(`link:${slug}`)"
@@ -8291,11 +8435,19 @@
    "arrows": [
     {
      "from": "Pixels",
-     "to": "Pixels API",
-     "data": "name of the share",
-     "kind": "chiama",
+     "to": "Pixels",
+     "kind": "trasforma",
+     "data": "Configure the shares path for this pixel.",
      "cite": "src/app/(main)/pixels/[pixelId]/PixelShareForm.tsx:47",
-     "has": "/pixels/${pixelId}/shares"
+     "has": "createPath"
+    },
+    {
+     "from": "Pixels",
+     "to": "Pixels API",
+     "data": "POST the share name to the pixel-specific creation URL.",
+     "kind": "chiama",
+     "cite": "src/components/share/SimpleShareCreateForm.tsx:35",
+     "has": "await post(createPath,"
     },
     {
      "from": "Pixels API",
@@ -9302,6 +9454,14 @@
      "kind": "chiama",
      "cite": "src/lib/mcp/dispatch.ts:39",
      "has": "websites/[websiteId]/stats/route"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP server",
+     "kind": "trasforma",
+     "cite": "packages/mcp/src/lib/tool.ts:89",
+     "has": "definition.handler(args, context)",
+     "data": "Run the selected tool, log the outcome and convert an exception into a structured error response."
     }
    ]
   },
@@ -9328,11 +9488,11 @@
    "effects": [
     {
      "node": "Traffic API",
-     "what": "The analytics of the named server are read."
+     "what": "With a self-hosted target, analytics come from that instance."
     },
     {
      "node": "Umami Cloud",
-     "what": "The analytics of the hosted service are read."
+     "what": "With the hosted target selected instead, analytics come from Umami Cloud."
     }
    ],
    "arrows": [
@@ -9346,6 +9506,14 @@
     },
     {
      "from": "MCP server",
+     "to": "MCP server",
+     "kind": "trasforma",
+     "data": "Prefer the full API URL. Otherwise normalize UMAMI_URL and append /api if needed (lines 40–44).",
+     "cite": "packages/mcp/src/stdio.ts:27",
+     "has": "env.UMAMI_API_URL"
+    },
+    {
+     "from": "MCP server",
      "to": "API client",
      "data": "read of the analytics",
      "kind": "chiama",
@@ -9354,19 +9522,35 @@
     },
     {
      "from": "API client",
+     "to": "API client",
+     "kind": "trasforma",
+     "data": "Use the default hosted URL if no base URL is provided.",
+     "cite": "packages/api-client/src/client.ts:57",
+     "has": "DEFAULT_BASE_URL"
+    },
+    {
+     "from": "API client",
      "to": "Traffic API",
-     "data": "request to the self-hosted server",
+     "data": "Send the request to the self-hosted API at the configured base URL.",
      "kind": "chiama",
-     "cite": "packages/mcp/src/stdio.ts:44",
-     "has": "/api`"
+     "cite": "packages/api-client/src/http.ts:179",
+     "has": "await fetchImpl(request.url, init)"
     },
     {
      "from": "API client",
      "to": "Umami Cloud",
-     "data": "request to the hosted API",
+     "data": "Send the request to the hosted API when the client uses its default base URL.",
      "kind": "chiama",
-     "cite": "packages/api-client/src/client.ts:57",
-     "has": "DEFAULT_BASE_URL"
+     "cite": "packages/api-client/src/http.ts:179",
+     "has": "await fetchImpl(request.url, init)"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP server",
+     "kind": "trasforma",
+     "cite": "packages/mcp/src/lib/tool.ts:89",
+     "has": "definition.handler(args, context)",
+     "data": "Run the selected tool, log the outcome and convert an exception into a structured error response."
     }
    ]
   },
@@ -10076,7 +10260,8 @@
     "Build scripts",
     "MaxMind",
     "GitHub",
-    "Geolocation database"
+    "Geolocation database",
+    "Custom geolocation download server"
    ],
    "entries": [
     {
@@ -10123,6 +10308,22 @@
      "kind": "scrive",
      "cite": "scripts/build-geo.js:95",
      "has": "fs.createWriteStream(filename)"
+    },
+    {
+     "from": "Build scripts",
+     "to": "Custom geolocation download server",
+     "kind": "chiama",
+     "cite": "scripts/build-geo.js:55",
+     "has": "https.get(url",
+     "data": "Fetch a custom direct .mmdb file following 301 and 302 redirects. Compressed URLs use the archive handler instead."
+    },
+    {
+     "from": "Build scripts",
+     "to": "Geolocation database",
+     "kind": "scrive",
+     "cite": "scripts/build-geo.js:67",
+     "has": "res.pipe(fileStream)",
+     "data": "Stream the direct file to geo/ under the original basename."
     }
    ]
   },
@@ -10544,6 +10745,14 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/cd.yml:118",
      "has": "Build and push to Docker Hub"
+    },
+    {
+     "from": "Workflows",
+     "to": "Workflows",
+     "kind": "trasforma",
+     "cite": ".github/workflows/cd.yml:119",
+     "has": "if: github.repository",
+     "data": "Publish the image to GHCR. Only the official repository also runs the Docker Hub publication step."
     }
    ]
   },
@@ -10825,10 +11034,18 @@
     {
      "from": "Maintainer",
      "to": "Build scripts",
-     "data": "new version of the package",
+     "data": "Start the component version update and bundle command.",
      "kind": "attiva",
      "cite": "package.json:27",
      "has": "bump-components.js"
+    },
+    {
+     "from": "npm",
+     "to": "Build scripts",
+     "data": "newest published version",
+     "kind": "legge",
+     "cite": "scripts/bump-components.js:39",
+     "has": "npm view"
     },
     {
      "from": "Build scripts",
@@ -10839,12 +11056,20 @@
      "has": "fs.writeFileSync(packageFile"
     },
     {
-     "from": "npm",
-     "to": "Build scripts",
-     "data": "newest published version",
-     "kind": "legge",
-     "cite": "scripts/bump-components.js:39",
-     "has": "npm view"
+     "from": "Build scripts",
+     "to": "Component package",
+     "kind": "scrive",
+     "data": "After the version script succeeds, run tsup to build the components.",
+     "cite": "package.json:27",
+     "has": "tsup"
+    },
+    {
+     "from": "Component package",
+     "to": "Component package",
+     "kind": "trasforma",
+     "data": "Use dist as the output directory.",
+     "cite": "tsup.config.js:6",
+     "has": "outDir:"
     }
    ]
   },
@@ -10914,6 +11139,99 @@
      "kind": "trasferisce",
      "cite": "app.json:7",
      "has": "heroku-postgresql"
+    }
+   ]
+  },
+  {
+   "name": "List the shares of a website",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Shares API",
+    "Share"
+   ],
+   "entries": [
+    {
+     "node": "Shares API",
+     "kind": "rotta",
+     "what": "A signed-in caller requests the website shares."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Shares API",
+     "to": "Shares API",
+     "kind": "trasforma",
+     "cite": "src/app/api/websites/[websiteId]/shares/route.ts:29",
+     "has": "canViewAuthenticatedWebsite",
+     "data": "Reject the request if the caller cannot view this website."
+    },
+    {
+     "from": "Share",
+     "to": "Shares API",
+     "kind": "legge",
+     "cite": "src/app/api/websites/[websiteId]/shares/route.ts:33",
+     "has": "getSharesByEntityId",
+     "data": "Retrieve the requested page of shares by website ID."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shares API",
+     "what": "The endpoint returns the matching shares as JSON or denies access."
+    }
+   ]
+  },
+  {
+   "name": "List accessible websites with MCP",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP server",
+    "API client"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "comando",
+     "what": "An assistant invokes the website listing tool."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP server",
+     "kind": "chiama",
+     "cite": "packages/mcp/src/lib/tool.ts:89",
+     "has": "definition.handler(args, context)",
+     "data": "Dispatch the tool with its arguments and context."
+    },
+    {
+     "from": "MCP server",
+     "to": "API client",
+     "kind": "chiama",
+     "cite": "packages/mcp/src/tools/websites.ts:25",
+     "has": "client.listWebsites",
+     "data": "Request personal and team websites with a bounded page size."
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP server",
+     "kind": "trasforma",
+     "cite": "packages/mcp/src/tools/websites.ts:33",
+     "has": "result.data.map",
+     "data": "Map the website data for the caller."
+    }
+   ],
+   "effects": [
+    {
+     "node": "MCP server",
+     "what": "The assistant receives the requested page of websites or a tool error."
     }
    ]
   }
