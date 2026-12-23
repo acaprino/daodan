@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63382 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63383 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [linkding](../../examples/linkding/) | 81 | 32 | 1 | 26 → 28 | 81 → 81 | 12 → 12 | 23 → 25 | 23/12 12:21 |
 | [koel](../../examples/koel/) | 478 | 75 | 9 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:21 |
 | [halloy](../../examples/halloy/) | 27 | 2 | 0 | 23 → 23 | 38 → 38 | 6 → 6 | 16 → 17 | 23/12 12:21 |
 | [eshop](../../examples/eshop/) | 26 | 12 | 3 | 39 → 40 | 62 → 64 | 2 → 2 | 76 → 77 | 23/12 12:21 |
@@ -104,7 +105,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [pdfsam](../../examples/pdfsam/) | 41 | 3 | 11 | 20 → 20 | 40 → 40 | 1 → 1 | 25 → 26 | 23/12 12:11 |
 | [openfga](../../examples/openfga/) | 234 | 8 | 1 | 26 → 27 | 38 → 38 | 4 → 4 | 22 → 22 | 23/12 12:11 |
 | [nowinandroid](../../examples/nowinandroid/) | 16 | 38 | 0 | 23 → 23 | 37 → 37 | 2 → 2 | 27 → 28 | 23/12 12:11 |
-| [linkding](../../examples/linkding/) | 80 | 32 | 1 | 26 → 28 | 81 → 81 | 12 → 12 | 23 → 24 | 23/12 12:11 |
 | [ionic-react-conference](../../examples/ionic-react-conference/) | 11 | 3 | 0 | 4 → 6 | 23 → 23 | 0 → 0 | 7 → 9 | 23/12 12:11 |
 | [got](../../examples/got/) | 285 | 4 | 3 | 19 → 21 | 8 → 9 | 1 → 1 | 17 → 15 | 23/12 12:11 |
 | [gin](../../examples/gin/) | 26 | 4 | 2 | 17 → 17 | 7 → 8 | 1 → 1 | 22 → 21 | 23/12 12:11 |

@@ -3906,6 +3906,10 @@
     {
       "what": "The exact point where the OpenID Connect backend creates or updates an account.",
       "why": "bookmarks/settings/base.py:217 selects the local username callback. The authentication backend supplied by the dependency performs the account lookup and creation outside the checkout."
+    },
+    {
+      "what": "Postgres as an independent flow step",
+      "why": "Postgres is a host for 1 node(s) through the on field, including Database. The flows already refer to the hosted nodes. A second call to the host itself is not established by bookmarks/settings/base.py:273."
     }
   ]
 }
