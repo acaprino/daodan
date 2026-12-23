@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63285 voci aggiunte, 16396 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63285 voci aggiunte, 16397 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [ardalis-cleanarchitecture](../../examples/ardalis-cleanarchitecture/) | 136 | 156 | 20 | 52 → 56 | 61 → 96 | 3 → 4 | 52 → 59 | 23/12 12:08 |
 | [apache-answer](../../examples/apache-answer/) | 573 | 95 | 31 | 23 → 81 | 43 → 41 | 5 → 7 | 16 → 20 | 23/12 12:08 |
 | [actual](../../examples/actual/) | 316 | 157 | 35 | 99 → 139 | 169 → 214 | 16 → 25 | 68 → 78 | 23/12 12:08 |
 | [sqlmodel](../../examples/sqlmodel/) | 147 | 8 | 3 | 4 → 8 | 15 → 29 | 3 → 3 | 2 → 4 | 23/12 12:07 |
@@ -256,7 +257,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [fiber-go-template](../../examples/fiber-go-template/) | 47 | 69 | 8 | 21 → 24 | 25 → 29 | 0 → 0 | 40 → 46 | 23/12 11:46 |
 | [express](../../examples/express/) | 141 | 52 | 35 | 18 → 43 | 39 → 42 | 1 → 1 | 18 → 25 | 23/12 11:46 |
 | [dialect](../../examples/dialect/) | 99 | 46 | 10 | 23 → 48 | 17 → 23 | 0 → 0 | 14 → 16 | 23/12 11:46 |
-| [ardalis-cleanarchitecture](../../examples/ardalis-cleanarchitecture/) | 136 | 155 | 20 | 52 → 56 | 61 → 96 | 3 → 4 | 52 → 59 | 23/12 11:46 |
 | [chalk](../../examples/chalk/) | 27 | 28 | 6 | 7 → 10 | 3 → 7 | 0 → 0 | 14 → 16 | 23/12 11:45 |
 
 ## In corso

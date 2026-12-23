@@ -3896,7 +3896,7 @@
         ".github/workflows/repro-bug.yml:263"
       ],
       "required": true,
-      "default_in": ".github/workflows/repro-bug.yml:42",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
