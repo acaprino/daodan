@@ -398,7 +398,8 @@
       "used_by": [
         "release/deploy.py",
         "docs/upload-stable.sh",
-        "docs/upload-archive.sh"
+        "docs/upload-archive.sh",
+        "release/release.py"
       ]
     },
     {
@@ -3356,7 +3357,11 @@
         "docs/src/config.toml:16"
       ],
       "reads": [
-        "docs/scripts/api-render.py:11"
+        "docs/scripts/api-render.py:11",
+        "docs/src/config.toml:16",
+        "docs/src/layouts/_default/baseof.html:44",
+        "docs/src/layouts/partials/edit-on-github.html:1",
+        "docs/src/layouts/partials/outdated.html:1"
       ]
     },
     {
@@ -3367,7 +3372,8 @@
       "reads": [
         "release/build.py:55",
         "release/deploy.py:11",
-        "release/deploy-microsoft-store.py:24"
+        "release/deploy-microsoft-store.py:24",
+        "release/build.py:85"
       ]
     },
     {
@@ -3494,6 +3500,141 @@
       ],
       "reads": [
         "examples/addons/io-write-flow-file.py:23"
+      ]
+    },
+    {
+      "key": "PYTEST_CURRENT_TEST",
+      "kind": "environment variable",
+      "declared_in": [
+        "mitmproxy/log.py:73"
+      ],
+      "reads": [
+        "mitmproxy/log.py:73",
+        "mitmproxy/log.py:81",
+        "mitmproxy/utils/asyncio_utils.py:46"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "web/src/js/ducks/store.ts:39"
+      ],
+      "reads": [
+        "web/src/js/ducks/store.ts:39"
+      ]
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:65",
+        ".github/workflows/main.yml:177"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:65",
+        ".github/workflows/main.yml:177"
+      ]
+    },
+    {
+      "key": "APPLE_CERTIFICATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:104"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:104"
+      ]
+    },
+    {
+      "key": "APPLE_CERTIFICATE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:105"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:105"
+      ]
+    },
+    {
+      "key": "APPLE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:113"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:113"
+      ]
+    },
+    {
+      "key": "APPLE_APP_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:114"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:114"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:265"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:265"
+      ]
+    },
+    {
+      "key": "GH_PUSH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:27"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:271",
+        ".github/workflows/release.yml:35"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:271"
+      ]
+    },
+    {
+      "key": "LANG",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/scripts/clirecording/Dockerfile:4"
+      ],
+      "reads": [
+        "mitmproxy/tools/console/master.py:216"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/mitmproxy/script/test_concurrent.py:26"
+      ],
+      "reads": [
+        "test/mitmproxy/script/test_concurrent.py:26"
+      ]
+    },
+    {
+      "key": "TZ",
+      "kind": "environment variable",
+      "declared_in": [
+        "web/setup-global-jest.js:2"
+      ],
+      "reads": [
+        "web/setup-global-jest.js:2"
       ]
     }
   ],
