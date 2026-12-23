@@ -3,7 +3,7 @@
  "commit": "c3fa454ffad47388277823f90ea48e1abd17b7a0",
  "root": "stack-paperless-ngx-c3fa454f",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {"name": "Paperless-ngx", "type": "altro", "members": ["."], "what": "A self-hosted document management system: it takes in scanned and digital documents, reads their text, files them and makes them searchable.", "proof": [{"at": "pyproject.toml:2", "has": "name = \"paperless-ngx\""}]},
   {"name": "Web app", "type": "applicazione", "inside": "Paperless-ngx", "members": ["src-ui"], "on": ["Browser"], "what": "The Angular single-page application in which people browse, edit and administer their documents.", "proof": [{"at": "src-ui/src/main.ts:125", "has": "bootstrapApplication(AppComponent"}]},
@@ -60,10 +60,10 @@
   {"name": "Status web socket", "type": "servizio o API", "inside": "Web server", "members": ["src/paperless/consumers.py", "src/paperless/asgi.py"], "what": "Pushes progress, changed and deleted documents and bulk results to the open web apps.", "routes": ["WS /ws/status/"], "proof": [{"at": "src/paperless/urls.py:430", "has": "StatusConsumer"}]},
   {"name": "API documentation", "type": "schermata", "inside": "Web server", "members": ["src/documents/schema.py"], "on": ["Browser"], "what": "The OpenAPI schema and its Swagger page.", "routes": ["GET /api/schema/", "GET /api/schema/view/"], "proof": [{"at": "src/paperless/urls.py:286", "has": "SpectacularSwaggerView"}]},
   {"name": "Admin site", "type": "schermata", "inside": "Web server", "members": ["src/documents/admin.py", "src/paperless/admin.py", "src/paperless_mail/admin.py"], "on": ["Browser"], "what": "The Django administration pages over documents, attributes, users and mail objects.", "routes": ["GET /admin/"], "proof": [{"at": "src/paperless/urls.py:303", "has": "admin.site.urls"}]},
-  {"name": "Log files", "type": "filesystem", "inside": "Web server", "members": ["src/paperless/settings/__init__.py::LOGGING_DIR"], "what": "The rotating logs paperless.log, mail.log and celery.log.", "proof": [{"at": "src/paperless/settings/__init__.py:661", "has": "paperless.log"}]},
+  {"name": "Log files", "type": "filesystem", "inside": "Web server", "members": ["src/paperless/settings/__init__.py::LOGGING_DIR", "store:data/log"], "what": "The rotating logs paperless.log, mail.log and celery.log.", "proof": [{"at": "src/paperless/settings/__init__.py:661", "has": "paperless.log"}]},
   {"name": "Compiled web app", "type": "filesystem", "inside": "Web server", "members": ["src/paperless/settings/__init__.py::STATIC_ROOT"], "what": "The static files, among them the built web app, that WhiteNoise serves.", "proof": [{"at": "src/paperless/settings/__init__.py:66", "has": "STATIC_ROOT"}]},
   {"name": "Consumer", "type": "servizio o API", "inside": "Paperless-ngx", "members": ["src/documents/management/commands/document_consumer.py", "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-consumer", "scripts/paperless-consumer.service"], "what": "The process that watches the consumption folder and queues every new file.", "proof": [{"at": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-consumer/run:16", "has": "document_consumer"}]},
-  {"name": "Consumption folder", "type": "filesystem", "inside": "Consumer", "members": ["src/paperless/settings/__init__.py::CONSUMPTION_DIR"], "what": "The folder in which a person or a scanner drops files to be taken in.", "proof": [{"at": "src/paperless/settings/__init__.py:119", "has": "CONSUMPTION_DIR"}]},
+  {"name": "Consumption folder", "type": "filesystem", "inside": "Consumer", "members": ["src/paperless/settings/__init__.py::CONSUMPTION_DIR", "store:consume"], "what": "The folder in which a person or a scanner drops files to be taken in.", "proof": [{"at": "src/paperless/settings/__init__.py:119", "has": "CONSUMPTION_DIR"}]},
   {"name": "Task worker", "type": "servizio o API", "inside": "Paperless-ngx", "members": ["src/documents/tasks.py", "src/paperless/celery.py", "src/documents/bulk_operations.py", "src/paperless_mail/tasks.py", "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-worker", "scripts/paperless-task-queue.service"], "what": "The Celery worker that runs every background task.", "proof": [{"at": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-worker/run:8", "has": "--app paperless worker"}]},
   {"name": "Document consumption", "type": "coda", "inside": "Task worker", "members": ["src/documents/tasks.py::consume_file", "src/documents/consumer.py"], "what": "Takes in one file: checks, barcodes, workflows, parsing, storing and indexing.", "proof": [{"at": "src/documents/tasks.py:185", "has": "def consume_file"}]},
   {"name": "Barcode reading", "type": "funzionalità", "inside": "Document consumption", "members": ["src/documents/barcodes.py"], "what": "Reads barcodes: separator pages, archive serial numbers and tags; splits a scan into documents.", "proof": [{"at": "src/documents/tasks.py:211", "has": "BarcodePlugin"}]},
@@ -90,17 +90,17 @@
   {"name": "Share link bundle build", "type": "coda", "inside": "Task worker", "members": ["src/documents/tasks.py::build_share_link_bundle", "src/documents/tasks.py::cleanup_expired_share_link_bundles"], "what": "Builds the ZIP of a share link bundle and deletes the expired ones.", "proof": [{"at": "src/documents/tasks.py:871", "has": "def build_share_link_bundle"}]},
   {"name": "Session cleanup", "type": "coda", "inside": "Task worker", "members": ["src/documents/tasks.py::clear_expired_sessions"], "what": "Deletes expired sessions from the database.", "proof": [{"at": "src/documents/tasks.py:985", "has": "def clear_expired_sessions"}]},
   {"name": "Task tracking", "type": "funzionalità", "inside": "Task worker", "members": ["src/documents/signals/handlers.py::before_task_publish_handler", "src/documents/signals/handlers.py::task_prerun_handler", "src/documents/signals/handlers.py::task_postrun_handler", "src/documents/signals/handlers.py::task_failure_handler", "src/documents/signals/handlers.py::task_revoked_handler"], "what": "Keeps a record of every tracked task from its publication to its end.", "proof": [{"at": "src/documents/signals/handlers.py:1174", "has": "def before_task_publish_handler"}]},
-  {"name": "Originals", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::ORIGINALS_DIR"], "what": "The original files of the documents.", "proof": [{"at": "src/paperless/settings/__init__.py:69", "has": "ORIGINALS_DIR"}]},
-  {"name": "Archive versions", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::ARCHIVE_DIR"], "what": "The PDF/A versions with a text layer.", "proof": [{"at": "src/paperless/settings/__init__.py:70", "has": "ARCHIVE_DIR"}]},
-  {"name": "Thumbnails", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::THUMBNAIL_DIR"], "what": "The images of the first page.", "proof": [{"at": "src/paperless/settings/__init__.py:71", "has": "THUMBNAIL_DIR"}]},
-  {"name": "Share link bundle files", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::SHARE_LINK_BUNDLE_DIR"], "what": "The ZIP files of the share link bundles.", "proof": [{"at": "src/paperless/settings/__init__.py:72", "has": "SHARE_LINK_BUNDLE_DIR"}]},
-  {"name": "Trash folder", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::EMPTY_TRASH_DIR"], "what": "An optional folder that receives the originals of documents deleted for good.", "proof": [{"at": "src/paperless/settings/__init__.py:77", "has": "EMPTY_TRASH_DIR"}]},
-  {"name": "Scratch folder", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::SCRATCH_DIR"], "what": "Temporary files: uploads, mail attachments and work in progress.", "proof": [{"at": "src/paperless/settings/__init__.py:125", "has": "SCRATCH_DIR"}]},
-  {"name": "Media lock", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::MEDIA_LOCK"], "what": "The lock file held while files of the media folder move.", "proof": [{"at": "src/paperless/settings/__init__.py:85", "has": "media.lock"}]},
-  {"name": "Search index", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::INDEX_DIR", "src/documents/search"], "what": "The Tantivy full-text index.", "proof": [{"at": "src/paperless/settings/__init__.py:86", "has": "INDEX_DIR"}]},
-  {"name": "Classifier model", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::MODEL_FILE"], "what": "The trained model in a signed file.", "proof": [{"at": "src/paperless/settings/__init__.py:94", "has": "classification_model.pickle"}]},
-  {"name": "LLM index", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::LLM_INDEX_DIR", "src/paperless_ai/vector_store.py", "src/paperless_ai/tables.py"], "what": "The vector index of document chunks in an SQLite file.", "proof": [{"at": "src/paperless/settings/__init__.py:107", "has": "LLM_INDEX_DIR"}]},
-  {"name": "Model cache", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless_ai/embedding.py::get_embedding_model"], "what": "The embedding models downloaded from Hugging Face.", "proof": [{"at": "src/paperless_ai/embedding.py:69", "has": "hf_cache"}]},
+  {"name": "Originals", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::ORIGINALS_DIR", "store:media/originals"], "what": "The original files of the documents.", "proof": [{"at": "src/paperless/settings/__init__.py:69", "has": "ORIGINALS_DIR"}]},
+  {"name": "Archive versions", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::ARCHIVE_DIR", "store:media/archive"], "what": "The PDF/A versions with a text layer.", "proof": [{"at": "src/paperless/settings/__init__.py:70", "has": "ARCHIVE_DIR"}]},
+  {"name": "Thumbnails", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::THUMBNAIL_DIR", "store:media/thumbnails"], "what": "The images of the first page.", "proof": [{"at": "src/paperless/settings/__init__.py:71", "has": "THUMBNAIL_DIR"}]},
+  {"name": "Share link bundle files", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::SHARE_LINK_BUNDLE_DIR", "store:media/share_link_bundles"], "what": "The ZIP files of the share link bundles.", "proof": [{"at": "src/paperless/settings/__init__.py:72", "has": "SHARE_LINK_BUNDLE_DIR"}]},
+  {"name": "Trash folder", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::EMPTY_TRASH_DIR", "store:trash folder"], "what": "An optional folder that receives the originals of documents deleted for good.", "proof": [{"at": "src/paperless/settings/__init__.py:77", "has": "EMPTY_TRASH_DIR"}]},
+  {"name": "Scratch folder", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::SCRATCH_DIR", "store:scratch"], "what": "Temporary files: uploads, mail attachments and work in progress.", "proof": [{"at": "src/paperless/settings/__init__.py:125", "has": "SCRATCH_DIR"}]},
+  {"name": "Media lock", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::MEDIA_LOCK", "store:media/media.lock"], "what": "The lock file held while files of the media folder move.", "proof": [{"at": "src/paperless/settings/__init__.py:85", "has": "media.lock"}]},
+  {"name": "Search index", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::INDEX_DIR", "src/documents/search", "store:data/index"], "what": "The Tantivy full-text index.", "proof": [{"at": "src/paperless/settings/__init__.py:86", "has": "INDEX_DIR"}]},
+  {"name": "Classifier model", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::MODEL_FILE", "store:data/classification_model.pickle"], "what": "The trained model in a signed file.", "proof": [{"at": "src/paperless/settings/__init__.py:94", "has": "classification_model.pickle"}]},
+  {"name": "LLM index", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless/settings/__init__.py::LLM_INDEX_DIR", "src/paperless_ai/vector_store.py", "src/paperless_ai/tables.py", "store:data/llm_index"], "what": "The vector index of document chunks in an SQLite file.", "proof": [{"at": "src/paperless/settings/__init__.py:107", "has": "LLM_INDEX_DIR"}]},
+  {"name": "Model cache", "type": "filesystem", "inside": "Task worker", "members": ["src/paperless_ai/embedding.py::get_embedding_model", "store:data/hf_cache"], "what": "The embedding models downloaded from Hugging Face.", "proof": [{"at": "src/paperless_ai/embedding.py:69", "has": "hf_cache"}]},
   {"name": "Scheduler", "type": "servizio o API", "inside": "Paperless-ngx", "members": ["src/paperless/settings/custom.py::parse_beat_schedule", "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-scheduler", "scripts/paperless-scheduler.service"], "what": "Celery beat, which publishes the nine scheduled tasks.", "proof": [{"at": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-scheduler/run:8", "has": "--app paperless beat"}]},
   {"name": "Check all e-mail accounts", "type": "lavoro a orario", "inside": "Scheduler", "members": ["src/paperless_mail/tasks.py::process_mail_accounts"], "what": "Starts the mail fetching, by default every ten minutes.", "proof": [{"at": "src/paperless/settings/custom.py:81", "has": "Check all e-mail accounts"}]},
   {"name": "Train the classifier", "type": "lavoro a orario", "inside": "Scheduler", "members": ["src/documents/tasks.py::train_classifier"], "what": "Starts the training of the classifier, by default hourly.", "proof": [{"at": "src/paperless/settings/custom.py:92", "has": "Train the classifier"}]},
@@ -111,14 +111,14 @@
   {"name": "Rebuild LLM index", "type": "lavoro a orario", "inside": "Scheduler", "members": ["src/documents/tasks.py::llmindex_index"], "what": "Starts the update of the LLM index, by default daily.", "proof": [{"at": "src/paperless/settings/custom.py:147", "has": "Rebuild LLM index"}]},
   {"name": "Cleanup expired share link bundles", "type": "lavoro a orario", "inside": "Scheduler", "members": ["src/documents/tasks.py::cleanup_expired_share_link_bundles"], "what": "Starts the deletion of expired bundles, by default daily.", "proof": [{"at": "src/paperless/settings/custom.py:158", "has": "Cleanup expired share link bundles"}]},
   {"name": "Clear expired sessions", "type": "lavoro a orario", "inside": "Scheduler", "members": ["src/documents/tasks.py::clear_expired_sessions"], "what": "Starts the cleanup of sessions, by default daily.", "proof": [{"at": "src/paperless/settings/custom.py:169", "has": "Clear expired sessions"}]},
-  {"name": "Beat schedule file", "type": "filesystem", "inside": "Scheduler", "members": ["src/paperless/settings/__init__.py::CELERY_BEAT_SCHEDULE_FILENAME"], "what": "When each scheduled task last ran.", "proof": [{"at": "src/paperless/settings/__init__.py:753", "has": "celerybeat-schedule.db"}]},
+  {"name": "Beat schedule file", "type": "filesystem", "inside": "Scheduler", "members": ["src/paperless/settings/__init__.py::CELERY_BEAT_SCHEDULE_FILENAME", "store:data/celerybeat-schedule.db"], "what": "When each scheduled task last ran.", "proof": [{"at": "src/paperless/settings/__init__.py:753", "has": "celerybeat-schedule.db"}]},
   {"name": "Flower", "type": "schermata", "inside": "Paperless-ngx", "members": ["docker/rootfs/etc/s6-overlay/s6-rc.d/svc-flower"], "on": ["Browser"], "what": "The optional monitoring page of the Celery workers.", "proof": [{"at": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-flower/run:24", "has": "--app paperless flower"}]},
   {"name": "Management commands", "type": "funzionalità", "inside": "Paperless-ngx", "members": ["src/documents/management", "src/paperless_mail/management", "docker/rootfs/usr/local/bin", "docker/management_script.sh", "docker/install_management_commands.sh"], "what": "The commands that an operator runs on the server.", "proof": [{"at": "docker/management_script.sh:9", "has": "manage.py management_command"}]},
   {"name": "Document export", "type": "funzionalità", "inside": "Management commands", "members": ["src/documents/management/commands/document_exporter.py", "src/documents/export"], "what": "Writes every document and the whole database content into a folder or a ZIP.", "proof": [{"at": "src/documents/management/commands/document_exporter.py:334", "has": "def dump"}]},
   {"name": "Document import", "type": "funzionalità", "inside": "Management commands", "members": ["src/documents/management/commands/document_importer.py"], "what": "Loads an export into an empty installation.", "proof": [{"at": "src/documents/management/commands/document_importer.py:468", "has": "def handle"}]},
   {"name": "Maintenance commands", "type": "funzionalità", "inside": "Management commands", "members": ["src/documents/management/commands/document_index.py", "src/documents/management/commands/document_llmindex.py", "src/documents/management/commands/document_retagger.py", "src/documents/management/commands/document_renamer.py", "src/documents/management/commands/document_archiver.py", "src/documents/management/commands/document_thumbnails.py", "src/documents/management/commands/document_fuzzy_match.py", "src/documents/management/commands/document_sanity_checker.py", "src/documents/management/commands/document_create_classifier.py", "src/documents/management/commands/convert_mariadb_uuid.py", "src/documents/management/commands/prune_audit_logs.py", "src/paperless_mail/management/commands/mail_fetcher.py"], "what": "Rebuild indexes, re-apply tags, rename files, remake archives and thumbnails, find duplicates, check the stores, train the classifier, fetch mail.", "proof": [{"at": "src/documents/management/commands/document_index.py:93", "has": "get_backend().rebuild"}]},
   {"name": "Superuser creation", "type": "funzionalità", "inside": "Management commands", "members": ["src/documents/management/commands/manage_superuser.py", "docker/rootfs/etc/s6-overlay/s6-rc.d/init-superuser"], "what": "Creates the first administrator from environment variables.", "proof": [{"at": "src/documents/management/commands/manage_superuser.py:28", "has": "def handle"}]},
-  {"name": "Export folder", "type": "filesystem", "inside": "Management commands", "members": ["docker/rootfs/etc/s6-overlay/s6-rc.d/init-folders/run"], "what": "The folder in which the container writes exports.", "proof": [{"at": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-folders/run:6", "has": "/usr/src/paperless/export"}]},
+  {"name": "Export folder", "type": "filesystem", "inside": "Management commands", "members": ["docker/rootfs/etc/s6-overlay/s6-rc.d/init-folders/run", "store:export"], "what": "The folder in which the container writes exports.", "proof": [{"at": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-folders/run:6", "has": "/usr/src/paperless/export"}]},
   {"name": "Database", "type": "database", "inside": "Paperless-ngx", "members": ["src/documents/models.py", "src/paperless/models.py", "src/paperless_mail/models.py", "src/documents/migrations", "src/paperless/migrations", "src/paperless_mail/migrations", "src/paperless/settings/custom.py::parse_db_settings"], "on": ["Postgres", "MariaDB", "SQLite"], "what": "The relational database, on one of three engines chosen by configuration.", "proof": [{"at": "src/paperless/settings/custom.py:244", "has": "match engine"}]},
   {"name": "Document", "type": "entità", "inside": "Database", "members": ["src/documents/models.py::Document", "src-ui/src/app/data/document.ts", "store:db/documents_document"], "on": ["Database"], "what": "A filed document, or a version of one, with its text and the names of its files.", "proof": [{"at": "src/documents/models.py:216", "has": "class Document("}]},
   {"name": "Tag", "type": "entità", "inside": "Database", "members": ["src/documents/models.py::Tag", "src-ui/src/app/data/tag.ts", "store:db/documents_tag"], "on": ["Database"], "what": "A label of documents, which can have a parent.", "proof": [{"at": "src/documents/models.py:106", "has": "class Tag("}]},
@@ -138,8 +138,8 @@
   {"name": "Mail account", "type": "entità", "inside": "Database", "members": ["src/paperless_mail/models.py::MailAccount", "src-ui/src/app/data/mail-account.ts", "store:db/paperless_mail_mailaccount"], "on": ["Database"], "what": "A mailbox to read, with its credentials.", "proof": [{"at": "src/paperless_mail/models.py:8", "has": "class MailAccount("}]},
   {"name": "Mail rule", "type": "entità", "inside": "Database", "members": ["src/paperless_mail/models.py::MailRule", "src-ui/src/app/data/mail-rule.ts", "store:db/paperless_mail_mailrule"], "on": ["Database"], "what": "Which mails of an account to take and what to do with them.", "proof": [{"at": "src/paperless_mail/models.py:87", "has": "class MailRule("}]},
   {"name": "Processed mail", "type": "entità", "inside": "Database", "members": ["src/paperless_mail/models.py::ProcessedMail", "src-ui/src/app/data/processed-mail.ts", "store:db/paperless_mail_processedmail"], "on": ["Database"], "what": "A mail already handled by a rule, with its outcome.", "proof": [{"at": "src/paperless_mail/models.py:316", "has": "class ProcessedMail("}]},
-  {"name": "Application settings", "type": "entità", "inside": "Database", "members": ["src/paperless/models.py::ApplicationConfiguration", "src-ui/src/app/data/paperless-config.ts", "store:db/paperless_applicationconfiguration"], "on": ["Database"], "what": "The single row of configuration that overrides the environment.", "proof": [{"at": "src/paperless/models.py:109", "has": "class ApplicationConfiguration("}]},
-  {"name": "User account", "type": "entità", "inside": "Database", "members": ["src/paperless/serialisers.py::UserSerializer", "src/paperless/serialisers.py::GroupSerializer", "src-ui/src/app/data/user.ts", "src-ui/src/app/data/group.ts", "store:db/auth_user", "store:db/auth_group"], "on": ["Database"], "what": "A person who signs in, with groups and permissions.", "proof": [{"at": "src/paperless/serialisers.py:80", "has": "class UserSerializer"}]},
+  {"name": "Application settings", "type": "entità", "inside": "Database", "members": ["src/paperless/models.py::ApplicationConfiguration", "src-ui/src/app/data/paperless-config.ts", "store:db/paperless_applicationconfiguration", "store:media/logo"], "on": ["Database"], "what": "The single row of configuration that overrides the environment.", "proof": [{"at": "src/paperless/models.py:109", "has": "class ApplicationConfiguration("}]},
+  {"name": "User account", "type": "entità", "inside": "Database", "members": ["src/paperless/serialisers.py::UserSerializer", "src/paperless/serialisers.py::GroupSerializer", "src-ui/src/app/data/user.ts", "src-ui/src/app/data/group.ts", "store:db/auth_user", "store:db/auth_group", "store:db/guardian_objectpermission", "store:db/mfa_authenticator", "store:db/socialaccount_socialaccount"], "on": ["Database"], "what": "A person who signs in, with groups and permissions.", "proof": [{"at": "src/paperless/serialisers.py:80", "has": "class UserSerializer"}]},
   {"name": "API token", "type": "entità", "inside": "Database", "members": ["src/paperless/views.py::GenerateAuthTokenView", "store:db/authtoken_token"], "on": ["Database"], "what": "The token with which a client signs in to the API.", "proof": [{"at": "src/paperless/views.py:397", "has": "Token.objects.create"}]},
   {"name": "Session", "type": "entità", "inside": "Database", "members": ["src/paperless/settings/__init__.py::SESSION_ENGINE", "store:db/django_session"], "on": ["Database"], "what": "A signed-in browser, kept in the cache and in the database.", "proof": [{"at": "src/paperless/settings/__init__.py:392", "has": "cached_db"}]},
   {"name": "Audit log entry", "type": "entità", "inside": "Database", "members": ["src/documents/views.py::DocumentViewSet", "src-ui/src/app/data/auditlog-entry.ts", "store:db/auditlog_logentry"], "on": ["Database"], "what": "Who changed what on a document.", "proof": [{"at": "src/documents/views.py:2053", "has": "LogEntry.objects.get_for_object"}]},
@@ -185,7 +185,10 @@
   {"name": "Codecov", "registry": "codecov", "type": "servizio o API", "position": "external", "family": "provider", "role": "test results and coverage reports", "mode": "upload from the workflows", "evidence": [".github/workflows/ci-backend.yml:140"], "what": "It collects coverage.", "proof": [{"at": ".github/workflows/ci-backend.yml:140", "has": "codecov/codecov-action"}]},
   {"name": "Crowdin", "registry": "crowdin", "type": "servizio o API", "position": "external", "family": "piattaforma di integrazione", "role": "source of the translations", "mode": "two-way synchronisation from a workflow", "evidence": [".github/workflows/crowdin.yml:25", "crowdin.yml"], "what": "The translation platform.", "proof": [{"at": ".github/workflows/crowdin.yml:25", "has": "crowdin/github-action"}]},
   {"name": "Github Pages", "registry": "github.pages", "type": "servizio o API", "position": "external", "family": "provider", "role": "host of the documentation site", "mode": "deployment from a workflow", "evidence": [".github/workflows/ci-docs.yml:115"], "what": "It serves the documentation.", "proof": [{"at": ".github/workflows/ci-docs.yml:115", "has": "actions/deploy-pages"}]},
-  {"name": "GitHub CodeQL", "registry": "github.codeql", "type": "servizio o API", "position": "external", "family": "provider", "role": "code scanning", "mode": "workflow action", "evidence": [".github/workflows/codeql-analysis.yml:42"], "what": "It scans the code for defects.", "proof": [{"at": ".github/workflows/codeql-analysis.yml:42", "has": "github/codeql-action/init"}]}
+  {"name": "GitHub CodeQL", "registry": "github.codeql", "type": "servizio o API", "position": "external", "family": "provider", "role": "code scanning", "mode": "workflow action", "evidence": [".github/workflows/codeql-analysis.yml:42"], "what": "It scans the code for defects.", "proof": [{"at": ".github/workflows/codeql-analysis.yml:42", "has": "github/codeql-action/init"}]},
+  {"name": "Semgrep", "type": "servizio o API", "position": "external", "family": "provider", "role": "rules of the static analysis", "mode": "semgrep scan in a workflow", "evidence": [".github/workflows/ci-static-analysis.yml:46"], "what": "It gives the rules of the scan that the static analysis runs.", "proof": [{"at": ".github/workflows/ci-static-analysis.yml:46", "has": "semgrep scan --config auto"}]},
+  {"name": "Debian APT repositories", "type": "servizio o API", "position": "external", "family": "provider", "role": "packages of the OCR languages", "mode": "apt-get", "evidence": ["docker/rootfs/etc/s6-overlay/s6-rc.d/init-tesseract-langs/run:45"], "what": "Where the container takes the Tesseract languages that are not in the image.", "proof": [{"at": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-tesseract-langs/run:45", "has": "apt-get --quiet --assume-yes install"}]},
+  {"name": "Consumption scripts", "type": "filesystem", "position": "external", "evidence": ["src/documents/consumer.py:320", "src/documents/consumer.py:389"], "what": "The script files of an installation that run before and after a document is consumed.", "proof": [{"at": "src/paperless/settings/__init__.py:1009", "has": "PAPERLESS_PRE_CONSUME_SCRIPT"}, {"at": "src/paperless/settings/__init__.py:1010", "has": "PAPERLESS_POST_CONSUME_SCRIPT"}]}
  ],
  "flows": [
   {"name": "Document upload", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "App frame", "Document upload API", "Scratch folder", "Valkey", "Document consumption", "Document", "Originals", "Archive versions", "Thumbnails", "Search index", "Status web socket"], "entries": [{"node": "App frame", "kind": "controllo dell'interfaccia", "what": "Upload button or dropped files"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "a filed document"}, {"node": "App frame", "kind": "valore mostrato", "what": "the progress of the upload"}],
@@ -215,19 +218,23 @@
     {"from": "Document consumption", "to": "Originals", "data": "the original file", "kind": "scrive", "cite": "src/documents/consumer.py:714", "has": "self._write("},
     {"from": "Document consumption", "to": "Consumption folder", "data": "the removal of the taken file", "kind": "scrive", "cite": "src/documents/consumer.py:774", "has": "original_file.unlink()"}
    ]},
-  {"name": "Scan splitting by barcode", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Document consumption", "Barcode reading", "Valkey"], "entries": [{"node": "Document consumption", "kind": "messaggio", "what": "a consumption task"}], "effects": [{"node": "Valkey", "kind": "evento emesso", "what": "one new task per document of the scan"}],
+  {"name": "Scan splitting by barcode", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Document consumption", "Barcode reading", "Valkey", "Scratch folder"], "entries": [{"node": "Document consumption", "kind": "messaggio", "what": "a consumption task"}], "effects": [{"node": "Valkey", "kind": "evento emesso", "what": "one new task per document of the scan"}],
    "arrows": [
     {"from": "Document consumption", "to": "Barcode reading", "data": "the scanned file", "kind": "chiama", "cite": "src/documents/tasks.py:211", "has": "BarcodePlugin"},
+    {"from": "Barcode reading", "to": "Scratch folder", "data": "one PDF per document of the scan", "kind": "scrive", "cite": "src/documents/barcodes.py:213", "has": "copy_file_with_basic_stats"},
     {"from": "Barcode reading", "to": "Valkey", "data": "a consumption task per part", "kind": "trasferisce", "cite": "src/documents/barcodes.py:215", "has": "consume_file.apply_async"},
     {"from": "Valkey", "to": "Document consumption", "data": "each part", "kind": "attiva", "cite": "src/documents/tasks.py:184", "has": "@shared_task"}
    ]},
-  {"name": "Scheduled mail import", "area": "integrazioni esterne", "types": ["funzionale", "operativo"], "nodes": ["Scheduler", "Check all e-mail accounts", "Valkey", "Mail fetching", "Mail account", "IMAP server", "Scratch folder", "Document consumption", "Processed mail"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "every ten minutes by default"}], "effects": [{"node": "Processed mail", "kind": "cambio di stato", "what": "the mail is recorded as processed"}, {"node": "Document consumption", "kind": "evento emesso", "what": "one consumption per attachment"}],
+  {"name": "Scheduled mail import", "area": "integrazioni esterne", "types": ["funzionale", "operativo"], "nodes": ["Scheduler", "Check all e-mail accounts", "Valkey", "Mail fetching", "Mail account", "IMAP server", "Scratch folder", "Document consumption", "Processed mail", "Mail rule"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "every ten minutes by default"}], "effects": [{"node": "Processed mail", "kind": "cambio di stato", "what": "the mail is recorded as processed"}, {"node": "Document consumption", "kind": "evento emesso", "what": "one consumption per attachment"}],
    "arrows": [
     {"from": "Scheduler", "to": "Check all e-mail accounts", "data": "the due time", "kind": "attiva", "cite": "src/paperless/settings/custom.py:84", "has": "*/10 * * * *"},
     {"from": "Check all e-mail accounts", "to": "Valkey", "data": "a mail task", "kind": "trasferisce", "cite": "src/paperless/settings/custom.py:85", "has": "process_mail_accounts"},
     {"from": "Valkey", "to": "Mail fetching", "data": "the mail task", "kind": "attiva", "cite": "src/paperless_mail/tasks.py:22", "has": "@shared_task"},
     {"from": "Mail account", "to": "Mail fetching", "data": "the accounts", "kind": "legge", "cite": "src/paperless_mail/tasks.py:35", "has": "MailAccount.objects.all()"},
+    {"from": "Mail rule", "to": "Mail fetching", "data": "the rules of the account", "kind": "legge", "cite": "src/paperless_mail/mail.py:717", "has": "account.rules.order_by"},
+    {"from": "Processed mail", "to": "Mail fetching", "data": "the mails already handled", "kind": "legge", "cite": "src/paperless_mail/mail.py:807", "has": "ProcessedMail.objects.filter"},
     {"from": "Mail fetching", "to": "IMAP server", "data": "the search of a rule", "kind": "chiama", "cite": "src/paperless_mail/mail.py:829", "has": "M.fetch("},
+    {"from": "Mail fetching", "to": "Mail fetching", "data": "an encrypted mail into a readable one, when decryption is on", "kind": "trasforma", "cite": "src/paperless_mail/preprocessor.py:65", "has": "self._gpg.decrypt("},
     {"from": "Mail fetching", "to": "Scratch folder", "data": "the attachments or the whole mail", "kind": "scrive", "cite": "src/paperless_mail/mail.py:1064", "has": "SCRATCH_DIR"},
     {"from": "Mail fetching", "to": "Valkey", "data": "consumption tasks and the mail action after them", "kind": "trasferisce", "cite": "src/paperless_mail/mail.py:378", "has": "chord("},
     {"from": "Valkey", "to": "Document consumption", "data": "each attachment", "kind": "attiva", "cite": "src/documents/tasks.py:184", "has": "@shared_task"},
@@ -241,8 +248,9 @@
     {"from": "Mail API", "to": "Valkey", "data": "a mail task for the account", "kind": "trasferisce", "cite": "src/paperless_mail/views.py:173", "has": "process_mail_accounts.apply_async"},
     {"from": "Valkey", "to": "Mail fetching", "data": "the mail task", "kind": "attiva", "cite": "src/paperless_mail/tasks.py:22", "has": "@shared_task"}
    ]},
-  {"name": "Gmail account connection", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["User", "Mail Settings", "Configuration API", "Gmail", "Mail API", "Mail account"], "entries": [{"node": "Mail Settings", "kind": "controllo dell'interfaccia", "what": "Connect Gmail Account"}], "effects": [{"node": "Mail account", "kind": "cambio di stato", "what": "a connected mailbox"}],
+  {"name": "Gmail account connection", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["User", "Mail Settings", "Configuration API", "Gmail", "Mail API", "Mail account", "App frame"], "entries": [{"node": "Mail Settings", "kind": "controllo dell'interfaccia", "what": "Connect Gmail Account"}, {"node": "App frame", "kind": "avvio di un processo", "what": "the web app opens and asks for the settings"}], "effects": [{"node": "Mail account", "kind": "cambio di stato", "what": "a connected mailbox"}],
    "arrows": [
+    {"from": "App frame", "to": "Configuration API", "data": "the request of the settings", "kind": "chiama", "cite": "src-ui/src/app/services/settings.service.ts:359", "has": "this.http.get<UiSettings>(this.baseUrl)"},
     {"from": "Configuration API", "to": "Mail Settings", "data": "the authorization address", "kind": "trasferisce", "cite": "src/documents/views.py:4245", "has": "gmail_oauth_url"},
     {"from": "User", "to": "Mail Settings", "data": "the choice to connect", "kind": "attiva", "cite": "src-ui/src/app/components/manage/mail/mail.component.html:17", "has": "gmailOAuthUrl"},
     {"from": "Mail Settings", "to": "Gmail", "data": "the authorization request", "kind": "chiama", "cite": "src-ui/src/app/components/manage/mail/mail.component.html:17", "has": "[href]=\"gmailOAuthUrl\""},
@@ -250,9 +258,11 @@
     {"from": "Mail API", "to": "Gmail", "data": "the code, for the tokens", "kind": "chiama", "cite": "src/paperless_mail/views.py:306", "has": "get_gmail_access_token"},
     {"from": "Mail API", "to": "Mail account", "data": "the new account with its tokens", "kind": "scrive", "cite": "src/paperless_mail/views.py:333", "has": "update_or_create"}
    ]},
-  {"name": "Outlook account connection", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["User", "Mail Settings", "Microsoft Outlook", "Mail API", "Mail account"], "entries": [{"node": "Mail Settings", "kind": "controllo dell'interfaccia", "what": "Connect Outlook Account"}], "effects": [{"node": "Mail account", "kind": "cambio di stato", "what": "a connected mailbox"}],
+  {"name": "Outlook account connection", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["User", "Mail Settings", "Microsoft Outlook", "Mail API", "Mail account", "Configuration API", "App frame"], "entries": [{"node": "Mail Settings", "kind": "controllo dell'interfaccia", "what": "Connect Outlook Account"}, {"node": "App frame", "kind": "avvio di un processo", "what": "the web app opens and asks for the settings"}], "effects": [{"node": "Mail account", "kind": "cambio di stato", "what": "a connected mailbox"}],
    "arrows": [
-    {"from": "User", "to": "Mail Settings", "data": "the choice to connect", "kind": "attiva", "cite": "src-ui/src/app/components/manage/mail/mail.component.ts:79", "has": "OUTLOOK_OAUTH_URL"},
+    {"from": "App frame", "to": "Configuration API", "data": "the request of the settings", "kind": "chiama", "cite": "src-ui/src/app/services/settings.service.ts:359", "has": "this.http.get<UiSettings>(this.baseUrl)"},
+    {"from": "Configuration API", "to": "Mail Settings", "data": "the authorization address", "kind": "trasferisce", "cite": "src/documents/views.py:4248", "has": "outlook_oauth_url"},
+    {"from": "User", "to": "Mail Settings", "data": "the choice to connect", "kind": "attiva", "cite": "src-ui/src/app/components/manage/mail/mail.component.html:22", "has": "outlookOAuthUrl"},
     {"from": "Mail Settings", "to": "Microsoft Outlook", "data": "the authorization request", "kind": "chiama", "cite": "src-ui/src/app/components/manage/mail/mail.component.html:22", "has": "outlookOAuthUrl"},
     {"from": "Microsoft Outlook", "to": "Mail API", "data": "the authorization code", "kind": "chiama", "cite": "src/paperless/urls.py:272", "has": "OauthCallbackView"},
     {"from": "Mail API", "to": "Microsoft Outlook", "data": "the code, for the tokens", "kind": "chiama", "cite": "src/paperless_mail/views.py:320", "has": "get_outlook_access_token"},
@@ -293,20 +303,25 @@
    "arrows": [
     {"from": "User", "to": "Documents", "data": "filters and search terms", "kind": "attiva", "cite": "src-ui/src/app/app-routing.module.ts:45", "has": "DocumentListComponent"},
     {"from": "Documents", "to": "Documents API", "data": "the filters", "kind": "chiama", "cite": "src-ui/src/app/services/document-list-view.service.ts:357", "has": ".listFiltered("},
-    {"from": "Search index", "to": "Documents API", "data": "the search terms", "kind": "legge", "cite": "src/documents/views.py:2721", "has": "get_backend()"},
+    {"from": "Search index", "to": "Documents API", "data": "the identifiers of the matching documents", "kind": "legge", "cite": "src/documents/views.py:2655", "has": "backend.search_ids("},
     {"from": "Document", "to": "Documents API", "data": "the page of documents", "kind": "legge", "cite": "src/documents/views.py:2571", "has": "def list"}
+   ]},
+  {"name": "List state kept in the browser", "area": "funzioni principali", "types": ["tecnico"], "nodes": ["Documents", "Browser"], "entries": [{"node": "Documents", "kind": "cambio di un dato", "what": "a filter, a column or the order of the list changes"}], "effects": [{"node": "Documents", "kind": "valore mostrato", "what": "the same list after the page is loaded again"}],
+   "arrows": [
+    {"from": "Documents", "to": "Browser", "data": "filters, order and columns of the list", "kind": "scrive", "cite": "src-ui/src/app/services/document-list-view.service.ts:611", "has": "localStorage.setItem("},
+    {"from": "Browser", "to": "Documents", "data": "filters, order and columns of the list", "kind": "legge", "cite": "src-ui/src/app/services/document-list-view.service.ts:186", "has": "localStorage.getItem("}
    ]},
   {"name": "Global search", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Global search box", "Search API", "Search index"], "entries": [{"node": "Global search box", "kind": "controllo dell'interfaccia", "what": "typed text"}], "effects": [{"node": "Global search box", "kind": "valore mostrato", "what": "documents and objects found"}],
    "arrows": [
     {"from": "User", "to": "Global search box", "data": "the search terms", "kind": "attiva", "cite": "src-ui/src/app/components/app-frame/global-search/global-search.component.ts:138", "has": "globalSearch("},
     {"from": "Global search box", "to": "Search API", "data": "the search terms", "kind": "chiama", "cite": "src-ui/src/app/services/rest/search.service.ts:57", "has": "GlobalSearchResult"},
-    {"from": "Search index", "to": "Search API", "data": "the search terms", "kind": "legge", "cite": "src/documents/views.py:3756", "has": "search_ids"}
+    {"from": "Search index", "to": "Search API", "data": "the identifiers of the matching documents", "kind": "legge", "cite": "src/documents/views.py:3756", "has": "search_ids"}
    ]},
   {"name": "Search term completion", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Filter editor", "Search API", "Search index"], "entries": [{"node": "Filter editor", "kind": "controllo dell'interfaccia", "what": "typed text"}], "effects": [{"node": "Filter editor", "kind": "valore mostrato", "what": "the proposed terms"}],
    "arrows": [
     {"from": "User", "to": "Filter editor", "data": "the typed text", "kind": "attiva", "cite": "src-ui/src/app/components/document-list/filter-editor/filter-editor.component.ts:1441", "has": "autocomplete("},
     {"from": "Filter editor", "to": "Search API", "data": "the last word", "kind": "chiama", "cite": "src-ui/src/app/services/rest/search.service.ts:46", "has": "this.http.get"},
-    {"from": "Search index", "to": "Search API", "data": "the last word", "kind": "legge", "cite": "src/documents/views.py:3679", "has": "autocomplete("}
+    {"from": "Search index", "to": "Search API", "data": "the indexed terms that begin with the word", "kind": "legge", "cite": "src/documents/views.py:3679", "has": "autocomplete("}
    ]},
   {"name": "Document edit", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Document details", "Documents API", "Document", "Search index", "Workflow engine", "Valkey"], "entries": [{"node": "Document details", "kind": "controllo dell'interfaccia", "what": "Save"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "the new values"}],
    "arrows": [
@@ -320,9 +335,9 @@
   {"name": "Document file rename", "area": "funzioni principali", "types": ["tecnico"], "nodes": ["Document update", "Media lock", "Originals", "Archive versions", "Document"], "entries": [{"node": "Document update", "kind": "cambio di un dato", "what": "a document, its tags or a custom field value is saved"}], "effects": [{"node": "Originals", "kind": "cambio di stato", "what": "the file at its new path"}],
    "arrows": [
     {"from": "Document update", "to": "Media lock", "data": "the lock", "kind": "usa", "cite": "src/documents/signals/handlers.py:480", "has": "FileLock(settings.MEDIA_LOCK)"},
-    {"from": "Document update", "to": "Originals", "data": "the new file name", "kind": "scrive", "cite": "src/documents/signals/handlers.py:509", "has": "ORIGINALS_DIR"},
-    {"from": "Document update", "to": "Archive versions", "data": "the new file name", "kind": "scrive", "cite": "src/documents/signals/handlers.py:546", "has": "ARCHIVE_DIR"},
-    {"from": "Document update", "to": "Document", "data": "the new file names", "kind": "scrive", "cite": "src/documents/signals/handlers.py:585", "has": "update(**updates)"}
+    {"from": "Document update", "to": "Originals", "data": "the file, moved to its new path", "kind": "scrive", "cite": "src/documents/signals/handlers.py:596", "has": "shutil.move(old_source_path"},
+    {"from": "Document update", "to": "Archive versions", "data": "the file, moved to its new path", "kind": "scrive", "cite": "src/documents/signals/handlers.py:606", "has": "shutil.move(old_archive_path"},
+    {"from": "Document update", "to": "Document", "data": "the new file names", "kind": "scrive", "cite": "src/documents/signals/handlers.py:609", "has": "Document.global_objects.filter(pk=instance.pk).update("}
    ]},
   {"name": "Bulk edit", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Bulk editor", "Bulk operations API", "Valkey", "Bulk operations", "Document", "Search index", "Audit log entry"], "entries": [{"node": "Bulk editor", "kind": "controllo dell'interfaccia", "what": "a change on the selection"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "the new values on every document"}],
    "arrows": [
@@ -338,6 +353,7 @@
    "arrows": [
     {"from": "User", "to": "Document details", "data": "the page operations", "kind": "attiva", "cite": "src-ui/src/app/components/document-detail/document-detail.component.ts:1990", "has": "editPdfDocuments("},
     {"from": "Document details", "to": "Bulk operations API", "data": "the page operations", "kind": "chiama", "cite": "src-ui/src/app/services/rest/document.service.ts:419", "has": "edit_pdf"},
+    {"from": "User", "to": "Bulk editor", "data": "the documents to rotate or merge", "kind": "attiva", "cite": "src-ui/src/app/components/document-list/bulk-editor/bulk-editor.component.ts:1097", "has": "mergeDocuments("},
     {"from": "Bulk editor", "to": "Bulk operations API", "data": "the documents to rotate or merge", "kind": "chiama", "cite": "src-ui/src/app/services/rest/document.service.ts:392", "has": "'merge'"},
     {"from": "Bulk operations API", "to": "Valkey", "data": "a bulk task", "kind": "trasferisce", "cite": "src/documents/views.py:2992", "has": "execute_bulk_operation.apply_async"},
     {"from": "Valkey", "to": "Bulk operations", "data": "the bulk task", "kind": "attiva", "cite": "src/documents/bulk_operations.py:92", "has": "@shared_task"},
@@ -345,7 +361,7 @@
     {"from": "Bulk operations", "to": "Valkey", "data": "a consumption task for the new PDF", "kind": "trasferisce", "cite": "src/documents/bulk_edit.py:997", "has": "consume_file.apply_async"},
     {"from": "Valkey", "to": "Document consumption", "data": "the consumption task", "kind": "attiva", "cite": "src/documents/tasks.py:184", "has": "@shared_task"}
    ]},
-  {"name": "Document reprocess", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Bulk editor", "Bulk operations API", "Valkey", "Bulk operations", "Document reprocessing", "Document", "Search index"], "entries": [{"node": "Bulk editor", "kind": "controllo dell'interfaccia", "what": "Reprocess"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "text, archive and thumbnail made again"}],
+  {"name": "Document reprocess", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Bulk editor", "Bulk operations API", "Valkey", "Bulk operations", "Document reprocessing", "Document", "Search index", "Originals", "Archive versions", "Thumbnails"], "entries": [{"node": "Bulk editor", "kind": "controllo dell'interfaccia", "what": "Reprocess"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "text, archive and thumbnail made again"}],
    "arrows": [
     {"from": "User", "to": "Bulk editor", "data": "the selection", "kind": "attiva", "cite": "src-ui/src/app/components/document-list/bulk-editor/bulk-editor.component.ts:1022", "has": "reprocessDocuments("},
     {"from": "Bulk editor", "to": "Bulk operations API", "data": "the selection", "kind": "chiama", "cite": "src-ui/src/app/services/rest/document.service.ts:365", "has": "reprocess"},
@@ -353,7 +369,10 @@
     {"from": "Valkey", "to": "Bulk operations", "data": "the bulk task", "kind": "attiva", "cite": "src/documents/bulk_operations.py:92", "has": "@shared_task"},
     {"from": "Bulk operations", "to": "Valkey", "data": "a reprocess task per document", "kind": "trasferisce", "cite": "src/documents/bulk_edit.py:461", "has": "update_document_content_maybe_archive_file.apply_async"},
     {"from": "Valkey", "to": "Document reprocessing", "data": "the reprocess task", "kind": "attiva", "cite": "src/documents/tasks.py:372", "has": "@shared_task"},
+    {"from": "Originals", "to": "Document reprocessing", "data": "the original file", "kind": "legge", "cite": "src/documents/tasks.py:413", "has": "document.source_path"},
     {"from": "Document reprocessing", "to": "Document", "data": "the new text", "kind": "scrive", "cite": "src/documents/tasks.py:460", "has": "update("},
+    {"from": "Document reprocessing", "to": "Archive versions", "data": "the new archive PDF", "kind": "scrive", "cite": "src/documents/tasks.py:490", "has": "document.archive_path"},
+    {"from": "Document reprocessing", "to": "Thumbnails", "data": "the new thumbnail", "kind": "scrive", "cite": "src/documents/tasks.py:491", "has": "document.thumbnail_path"},
     {"from": "Document reprocessing", "to": "Search index", "data": "the new text", "kind": "scrive", "cite": "src/documents/tasks.py:499", "has": "add_or_update"}
    ]},
   {"name": "Document suggestions", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Document details", "Documents API", "Classifier model", "Valkey"], "entries": [{"node": "Document details", "kind": "controllo dell'interfaccia", "what": "Suggest"}], "effects": [{"node": "Document details", "kind": "valore mostrato", "what": "the proposed attributes and dates"}],
@@ -370,6 +389,8 @@
     {"from": "Document details", "to": "Documents API", "data": "the document", "kind": "chiama", "cite": "src-ui/src/app/services/rest/document.service.ts:459", "has": "ai_suggestions"},
     {"from": "Documents API", "to": "AI suggestions", "data": "the document", "kind": "chiama", "cite": "src/documents/views.py:1667", "has": "get_ai_document_classification"},
     {"from": "LLM index", "to": "AI suggestions", "data": "similar documents", "kind": "legge", "cite": "src/paperless_ai/indexing.py:706", "has": "read_store()"},
+    {"from": "AI suggestions", "to": "Openai", "data": "the text to compare, for its embedding", "kind": "chiama", "cite": "src/paperless_ai/indexing.py:714", "has": "retriever.retrieve(query_text)"},
+    {"from": "AI suggestions", "to": "Ollama", "data": "the text to compare, for its embedding", "kind": "chiama", "cite": "src/paperless_ai/indexing.py:714", "has": "retriever.retrieve(query_text)"},
     {"from": "AI suggestions", "to": "Openai", "data": "the prompt with the document text", "kind": "chiama", "cite": "src/paperless_ai/client.py:159", "has": "chat_with_tools"},
     {"from": "AI suggestions", "to": "Ollama", "data": "the prompt with the document text", "kind": "chiama", "cite": "src/paperless_ai/client.py:138", "has": "self.llm.chat("},
     {"from": "Documents API", "to": "Valkey", "data": "the suggestions", "kind": "scrive", "cite": "src/documents/views.py:1711", "has": "set_llm_suggestions_cache"}
@@ -379,8 +400,10 @@
     {"from": "User", "to": "Chat box", "data": "the question", "kind": "attiva", "cite": "src-ui/src/app/components/chat/chat/chat.component.ts:128", "has": "streamChat("},
     {"from": "Chat box", "to": "Chat API", "data": "the question", "kind": "chiama", "cite": "src-ui/src/app/services/chat.service.ts:65", "has": "documents/chat/"},
     {"from": "LLM index", "to": "Chat API", "data": "the nearest text chunks", "kind": "legge", "cite": "src/paperless_ai/chat.py:155", "has": "read_store()"},
-    {"from": "Chat API", "to": "Openai", "data": "the question with the chunks", "kind": "chiama", "cite": "src/paperless_ai/chat.py:185", "has": "AIClient()"},
-    {"from": "Chat API", "to": "Ollama", "data": "the question with the chunks", "kind": "chiama", "cite": "src/paperless_ai/chat.py:185", "has": "AIClient()"},
+    {"from": "Chat API", "to": "Openai", "data": "the question, for its embedding", "kind": "chiama", "cite": "src/paperless_ai/chat.py:169", "has": "retriever.retrieve(query_str)"},
+    {"from": "Chat API", "to": "Ollama", "data": "the question, for its embedding", "kind": "chiama", "cite": "src/paperless_ai/chat.py:169", "has": "retriever.retrieve(query_str)"},
+    {"from": "Chat API", "to": "Openai", "data": "the question with the chunks", "kind": "chiama", "cite": "src/paperless_ai/chat.py:207", "has": "response_synthesizer.synthesize("},
+    {"from": "Chat API", "to": "Ollama", "data": "the question with the chunks", "kind": "chiama", "cite": "src/paperless_ai/chat.py:207", "has": "response_synthesizer.synthesize("},
     {"from": "Chat API", "to": "Chat box", "data": "the streamed answer", "kind": "trasferisce", "cite": "src/documents/views.py:2477", "has": "StreamingHttpResponse"}
    ]},
   {"name": "Note on a document", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Document details", "Documents API", "Note", "Search index"], "entries": [{"node": "Document details", "kind": "controllo dell'interfaccia", "what": "Add note"}], "effects": [{"node": "Note", "kind": "cambio di stato", "what": "a new note"}],
@@ -405,11 +428,12 @@
     {"from": "Originals", "to": "Documents API", "data": "the original file", "kind": "legge", "cite": "src/documents/views.py:1435", "has": "serve_file("},
     {"from": "Archive versions", "to": "Documents API", "data": "the archive PDF", "kind": "legge", "cite": "src/documents/views.py:1435", "has": "serve_file("}
    ]},
-  {"name": "Bulk download", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Bulk editor", "Bulk download API", "Originals"], "entries": [{"node": "Bulk editor", "kind": "controllo dell'interfaccia", "what": "Download"}], "effects": [{"node": "Bulk editor", "kind": "valore restituito", "what": "a ZIP file"}],
+  {"name": "Bulk download", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Bulk editor", "Bulk download API", "Originals", "Archive versions"], "entries": [{"node": "Bulk editor", "kind": "controllo dell'interfaccia", "what": "Download"}], "effects": [{"node": "Bulk editor", "kind": "valore restituito", "what": "a ZIP file"}],
    "arrows": [
     {"from": "User", "to": "Bulk editor", "data": "the selection", "kind": "attiva", "cite": "src-ui/src/app/components/document-list/bulk-editor/bulk-editor.component.ts:994", "has": ".bulkDownload("},
     {"from": "Bulk editor", "to": "Bulk download API", "data": "the selection", "kind": "chiama", "cite": "src-ui/src/app/services/rest/document.service.ts:473", "has": "bulk_download"},
-    {"from": "Originals", "to": "Bulk download API", "data": "the files", "kind": "legge", "cite": "src/documents/bulk_download.py:77", "has": "def add_document"}
+    {"from": "Originals", "to": "Bulk download API", "data": "the files", "kind": "legge", "cite": "src/documents/bulk_download.py:78", "has": "doc.source_path"},
+    {"from": "Archive versions", "to": "Bulk download API", "data": "the archive PDFs", "kind": "legge", "cite": "src/documents/bulk_download.py:87", "has": "doc.archive_path"}
    ]},
   {"name": "E-mail of documents", "area": "comunicazioni", "types": ["funzionale"], "nodes": ["User", "Document details", "Documents API", "SMTP server"], "entries": [{"node": "Document details", "kind": "controllo dell'interfaccia", "what": "Email"}], "effects": [{"node": "SMTP server", "kind": "evento emesso", "what": "an e-mail"}],
    "arrows": [
@@ -423,32 +447,35 @@
     {"from": "Share links", "to": "Share links API", "data": "document, version and expiration", "kind": "chiama", "cite": "src-ui/src/app/services/rest/share-link.service.ts:27", "has": "this.http.post<ShareLink>"},
     {"from": "Share links API", "to": "Share link", "data": "the new link", "kind": "scrive", "cite": "src/documents/views.py:4664", "has": "class ShareLinkViewSet"}
    ]},
-  {"name": "Share link bundle creation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Bulk editor", "Share links API", "Share link bundle", "Valkey", "Share link bundle build", "Share link bundle files"], "entries": [{"node": "Bulk editor", "kind": "controllo dell'interfaccia", "what": "Create share link bundle"}], "effects": [{"node": "Share link bundle files", "kind": "cambio di stato", "what": "the ZIP is ready"}],
+  {"name": "Share link bundle creation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Bulk editor", "Share links API", "Share link bundle", "Valkey", "Share link bundle build", "Share link bundle files", "Originals"], "entries": [{"node": "Bulk editor", "kind": "controllo dell'interfaccia", "what": "Create share link bundle"}], "effects": [{"node": "Share link bundle files", "kind": "cambio di stato", "what": "the ZIP is ready"}],
    "arrows": [
     {"from": "User", "to": "Bulk editor", "data": "the selection", "kind": "attiva", "cite": "src-ui/src/app/components/document-list/bulk-editor/bulk-editor.component.ts:1186", "has": ".createBundle("},
     {"from": "Bulk editor", "to": "Share links API", "data": "the documents", "kind": "chiama", "cite": "src-ui/src/app/services/rest/share-link-bundle.service.ts:22", "has": "ShareLinkBundleSummary"},
     {"from": "Share links API", "to": "Share link bundle", "data": "the new bundle", "kind": "scrive", "cite": "src/documents/views.py:4774", "has": "serializer.save("},
     {"from": "Share links API", "to": "Valkey", "data": "a build task", "kind": "trasferisce", "cite": "src/documents/views.py:4793", "has": "build_share_link_bundle.apply_async"},
     {"from": "Valkey", "to": "Share link bundle build", "data": "the build task", "kind": "attiva", "cite": "src/documents/tasks.py:870", "has": "@shared_task"},
+    {"from": "Originals", "to": "Share link bundle build", "data": "the files of the documents", "kind": "legge", "cite": "src/documents/tasks.py:912", "has": "strategy.add_document(document)"},
     {"from": "Share link bundle build", "to": "Share link bundle files", "data": "the ZIP", "kind": "scrive", "cite": "src/documents/tasks.py:919", "has": "shutil.move"},
     {"from": "Share link bundle build", "to": "Share link bundle", "data": "the state and size", "kind": "scrive", "cite": "src/documents/tasks.py:926", "has": "bundle.save("}
    ]},
-  {"name": "Share link opening", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Link recipient", "Shared link page", "Share link", "Share link bundle", "Share link bundle files", "Originals"], "entries": [{"node": "Shared link page", "kind": "rotta", "what": "GET /share/{slug}"}], "effects": [{"node": "Link recipient", "kind": "valore restituito", "what": "the file"}],
+  {"name": "Share link opening", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Link recipient", "Shared link page", "Share link", "Share link bundle", "Share link bundle files", "Originals", "Archive versions"], "entries": [{"node": "Shared link page", "kind": "rotta", "what": "GET /share/{slug}"}], "effects": [{"node": "Link recipient", "kind": "valore restituito", "what": "the file"}],
    "arrows": [
     {"from": "Link recipient", "to": "Shared link page", "data": "the address", "kind": "chiama", "cite": "src/paperless/urls.py:301", "has": "share/"},
     {"from": "Share link", "to": "Shared link page", "data": "the link and its expiration", "kind": "legge", "cite": "src/documents/views.py:4845", "has": "ShareLink.objects.filter"},
     {"from": "Originals", "to": "Shared link page", "data": "the file", "kind": "legge", "cite": "src/documents/views.py:4853", "has": "serve_file("},
+    {"from": "Archive versions", "to": "Shared link page", "data": "the archive PDF, when the link asks for it", "kind": "legge", "cite": "src/documents/views.py:4855", "has": "use_archive=share_link.file_version"},
     {"from": "Share link bundle", "to": "Shared link page", "data": "the bundle and its state", "kind": "legge", "cite": "src/documents/views.py:4864", "has": "ShareLinkBundle.objects.filter"},
     {"from": "Share link bundle files", "to": "Shared link page", "data": "the ZIP", "kind": "legge", "cite": "src/documents/views.py:4896", "has": "FileResponse("}
    ]},
-  {"name": "Expired bundle cleanup", "area": "esercizio", "types": ["operativo"], "nodes": ["Scheduler", "Cleanup expired share link bundles", "Valkey", "Share link bundle build", "Share link bundle"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "daily at 02:00 by default"}], "effects": [{"node": "Share link bundle", "kind": "cambio di stato", "what": "expired bundles are gone"}],
+  {"name": "Expired bundle cleanup", "area": "esercizio", "types": ["operativo"], "nodes": ["Scheduler", "Cleanup expired share link bundles", "Valkey", "Share link bundle build", "Share link bundle", "Share link bundle files"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "daily at 02:00 by default"}], "effects": [{"node": "Share link bundle", "kind": "cambio di stato", "what": "expired bundles are gone"}],
    "arrows": [
     {"from": "Scheduler", "to": "Cleanup expired share link bundles", "data": "the due time", "kind": "attiva", "cite": "src/paperless/settings/custom.py:161", "has": "0 2 * * *"},
     {"from": "Cleanup expired share link bundles", "to": "Valkey", "data": "a cleanup task", "kind": "trasferisce", "cite": "src/paperless/settings/custom.py:162", "has": "cleanup_expired_share_link_bundles"},
     {"from": "Valkey", "to": "Share link bundle build", "data": "the cleanup task", "kind": "attiva", "cite": "src/documents/tasks.py:962", "has": "@shared_task"},
-    {"from": "Share link bundle build", "to": "Share link bundle", "data": "the deletion of expired bundles", "kind": "scrive", "cite": "src/documents/tasks.py:973", "has": "bundle.delete()"}
+    {"from": "Share link bundle build", "to": "Share link bundle", "data": "the deletion of expired bundles", "kind": "scrive", "cite": "src/documents/tasks.py:973", "has": "bundle.delete()"},
+    {"from": "Share link bundle build", "to": "Share link bundle files", "data": "the removal of the ZIP", "kind": "scrive", "cite": "src/documents/models.py:1309", "has": "self.absolute_file_path.unlink()"}
    ]},
-  {"name": "Document deletion", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Bulk editor", "Bulk operations API", "Valkey", "Bulk operations", "Document", "Search index", "Status web socket"], "entries": [{"node": "Bulk editor", "kind": "controllo dell'interfaccia", "what": "Delete"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "the documents are in the trash"}],
+  {"name": "Document deletion", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Bulk editor", "Bulk operations API", "Valkey", "Bulk operations", "Document", "Search index", "Status web socket", "Documents"], "entries": [{"node": "Bulk editor", "kind": "controllo dell'interfaccia", "what": "Delete"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "the documents are in the trash"}],
    "arrows": [
     {"from": "User", "to": "Bulk editor", "data": "the selection", "kind": "attiva", "cite": "src-ui/src/app/components/document-list/bulk-editor/bulk-editor.component.ts:979", "has": "deleteDocuments("},
     {"from": "Bulk editor", "to": "Bulk operations API", "data": "the selection", "kind": "chiama", "cite": "src-ui/src/app/services/rest/document.service.ts:355", "has": "'delete'"},
@@ -457,7 +484,8 @@
     {"from": "Bulk operations", "to": "Document", "data": "the mark of deletion", "kind": "scrive", "cite": "src/documents/bulk_edit.py:414", "has": "delete(transaction_id"},
     {"from": "Bulk operations", "to": "Search index", "data": "the removal", "kind": "scrive", "cite": "src/documents/bulk_edit.py:420", "has": "batch.remove(id)"},
     {"from": "Bulk operations", "to": "Valkey", "data": "the deleted documents", "kind": "trasferisce", "cite": "src/documents/bulk_edit.py:423", "has": "send_documents_deleted"},
-    {"from": "Valkey", "to": "Status web socket", "data": "the deleted documents", "kind": "attiva", "cite": "src/paperless/consumers.py:85", "has": "def documents_deleted"}
+    {"from": "Valkey", "to": "Status web socket", "data": "the deleted documents", "kind": "attiva", "cite": "src/paperless/consumers.py:85", "has": "def documents_deleted"},
+    {"from": "Status web socket", "to": "Documents", "data": "the notice, on which the list is loaded again", "kind": "trasferisce", "cite": "src/paperless/consumers.py:89", "has": "self.send(json.dumps(event))"}
    ]},
   {"name": "Trash restore", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Trash", "Trash API", "Document", "Search index"], "entries": [{"node": "Trash", "kind": "controllo dell'interfaccia", "what": "Restore"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "the documents are back"}],
    "arrows": [
@@ -477,12 +505,16 @@
     {"from": "Trash emptying", "to": "Thumbnails", "data": "the removal of the file", "kind": "scrive", "cite": "src/documents/signals/handlers.py:388", "has": "filename.unlink()"},
     {"from": "Trash emptying", "to": "Trash folder", "data": "the original, when the folder is set", "kind": "scrive", "cite": "src/documents/signals/handlers.py:365", "has": "shutil.move"}
    ]},
-  {"name": "Scheduled trash emptying", "area": "esercizio", "types": ["operativo"], "nodes": ["Scheduler", "Empty trash", "Valkey", "Trash emptying", "Document"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "daily at 01:00 by default"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "documents past the delay are gone"}],
+  {"name": "Scheduled trash emptying", "area": "esercizio", "types": ["operativo"], "nodes": ["Scheduler", "Empty trash", "Valkey", "Trash emptying", "Document", "Originals", "Archive versions", "Thumbnails", "Trash folder"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "daily at 01:00 by default"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "documents past the delay are gone"}],
    "arrows": [
     {"from": "Scheduler", "to": "Empty trash", "data": "the due time", "kind": "attiva", "cite": "src/paperless/settings/custom.py:128", "has": "0 1 * * *"},
     {"from": "Empty trash", "to": "Valkey", "data": "a trash task", "kind": "trasferisce", "cite": "src/paperless/settings/custom.py:129", "has": "empty_trash"},
     {"from": "Valkey", "to": "Trash emptying", "data": "the trash task", "kind": "attiva", "cite": "src/documents/tasks.py:517", "has": "@shared_task"},
-    {"from": "Trash emptying", "to": "Document", "data": "the final deletion", "kind": "scrive", "cite": "src/documents/tasks.py:536", "has": "documents.delete()"}
+    {"from": "Trash emptying", "to": "Document", "data": "the final deletion", "kind": "scrive", "cite": "src/documents/tasks.py:536", "has": "documents.delete()"},
+    {"from": "Trash emptying", "to": "Originals", "data": "the removal of the file", "kind": "scrive", "cite": "src/documents/signals/handlers.py:388", "has": "filename.unlink()"},
+    {"from": "Trash emptying", "to": "Archive versions", "data": "the removal of the file", "kind": "scrive", "cite": "src/documents/signals/handlers.py:388", "has": "filename.unlink()"},
+    {"from": "Trash emptying", "to": "Thumbnails", "data": "the removal of the file", "kind": "scrive", "cite": "src/documents/signals/handlers.py:388", "has": "filename.unlink()"},
+    {"from": "Trash emptying", "to": "Trash folder", "data": "the original, when the folder is set", "kind": "scrive", "cite": "src/documents/signals/handlers.py:365", "has": "shutil.move"}
    ]},
   {"name": "Workflow definition", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Workflows", "Workflows API", "Workflow"], "entries": [{"node": "Workflows", "kind": "controllo dell'interfaccia", "what": "Save of the workflow"}], "effects": [{"node": "Workflow", "kind": "cambio di stato", "what": "a stored workflow"}],
    "arrows": [
@@ -524,14 +556,16 @@
    "arrows": [
     {"from": "Workflow engine", "to": "SMTP server", "data": "the message, with the document when asked", "kind": "chiama", "cite": "src/documents/workflows/actions.py:192", "has": "send_email("}
    ]},
-  {"name": "Workflow AI suggestions", "area": "integrazioni esterne", "types": ["operativo"], "nodes": ["Workflow engine", "Valkey", "AI suggestions", "Openai", "Ollama", "Document", "Search index update"], "entries": [{"node": "Workflow engine", "kind": "cambio di un dato", "what": "an AI action runs"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "the suggested values"}],
+  {"name": "Workflow AI suggestions", "area": "integrazioni esterne", "types": ["operativo"], "nodes": ["Workflow engine", "Valkey", "AI suggestions", "Openai", "Ollama", "Document", "Search index update", "Search index"], "entries": [{"node": "Workflow engine", "kind": "cambio di un dato", "what": "an AI action runs"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "the suggested values"}],
    "arrows": [
     {"from": "Workflow engine", "to": "Valkey", "data": "a suggestion task", "kind": "trasferisce", "cite": "src/documents/signals/handlers.py:1019", "has": "apply_ai_suggestions.delay_on_commit"},
     {"from": "Valkey", "to": "AI suggestions", "data": "the suggestion task", "kind": "attiva", "cite": "src/documents/tasks.py:817", "has": "@shared_task"},
     {"from": "AI suggestions", "to": "Openai", "data": "the prompt with the document text", "kind": "chiama", "cite": "src/paperless_ai/client.py:159", "has": "chat_with_tools"},
     {"from": "AI suggestions", "to": "Ollama", "data": "the prompt with the document text", "kind": "chiama", "cite": "src/paperless_ai/client.py:138", "has": "self.llm.chat("},
     {"from": "AI suggestions", "to": "Document", "data": "the chosen fields", "kind": "scrive", "cite": "src/documents/workflows/ai.py:113", "has": "def apply_ai_suggestions_to_document"},
-    {"from": "AI suggestions", "to": "Search index update", "data": "the changed document", "kind": "attiva", "cite": "src/documents/tasks.py:849", "has": "index_document.delay"}
+    {"from": "AI suggestions", "to": "Valkey", "data": "an index task", "kind": "trasferisce", "cite": "src/documents/tasks.py:849", "has": "index_document.delay"},
+    {"from": "Valkey", "to": "Search index update", "data": "the index task", "kind": "attiva", "cite": "src/documents/tasks.py:94", "has": "@shared_task("},
+    {"from": "Search index update", "to": "Search index", "data": "the changed document", "kind": "scrive", "cite": "src/documents/tasks.py:123", "has": "add_or_update"}
    ]},
   {"name": "Attribute creation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Attributes", "Attributes API", "Tag", "Correspondent", "Document type", "Storage path", "Custom field"], "entries": [{"node": "Attributes", "kind": "controllo dell'interfaccia", "what": "Create"}], "effects": [{"node": "Tag", "kind": "cambio di stato", "what": "a new attribute"}],
    "arrows": [
@@ -596,17 +630,27 @@
     {"from": "Profile API", "to": "User account", "data": "the authenticator", "kind": "scrive", "cite": "src/paperless/views.py:337", "has": "totp_auth.TOTP.activate"},
     {"from": "Profile API", "to": "My Profile dialog", "data": "the recovery codes", "kind": "trasferisce", "cite": "src/paperless/views.py:353", "has": "recovery_codes"}
    ]},
+  {"name": "Two-factor deactivation", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["User", "My Profile dialog", "Profile API", "User account", "Administrator", "Users & Groups", "Users API"], "entries": [{"node": "My Profile dialog", "kind": "controllo dell'interfaccia", "what": "Disable Two-factor Authentication"}, {"node": "Users & Groups", "kind": "controllo dell'interfaccia", "what": "Disable Two-factor Authentication of a user"}], "effects": [{"node": "User account", "kind": "cambio di stato", "what": "the account no longer asks for a second factor"}],
+   "arrows": [
+    {"from": "User", "to": "My Profile dialog", "data": "the request", "kind": "attiva", "cite": "src-ui/src/app/components/common/profile-edit-dialog/profile-edit-dialog.component.ts:328", "has": ".deactivateTotp()"},
+    {"from": "My Profile dialog", "to": "Profile API", "data": "the request", "kind": "chiama", "cite": "src-ui/src/app/services/profile.service.ts:72", "has": "this.http.delete<boolean>("},
+    {"from": "Profile API", "to": "User account", "data": "the deletion of the authenticator", "kind": "scrive", "cite": "src/paperless/views.py:367", "has": "delete_and_cleanup(request, authenticator)"},
+    {"from": "Administrator", "to": "Users & Groups", "data": "the user", "kind": "attiva", "cite": "src-ui/src/app/components/common/edit-dialog/user-edit-dialog/user-edit-dialog.component.ts:129", "has": ".deactivateTotp("},
+    {"from": "Users & Groups", "to": "Users API", "data": "the user", "kind": "chiama", "cite": "src-ui/src/app/services/rest/user.service.ts:36", "has": "this.http.post<boolean>("},
+    {"from": "Users API", "to": "User account", "data": "the deletion of the authenticator", "kind": "scrive", "cite": "src/paperless/views.py:225", "has": "delete_and_cleanup(request, authenticator)"}
+   ]},
   {"name": "Processed mail deletion", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["User", "Mail Settings", "Mail API", "Processed mail"], "entries": [{"node": "Mail Settings", "kind": "controllo dell'interfaccia", "what": "delete in View Processed Mail"}], "effects": [{"node": "Processed mail", "kind": "cambio di stato", "what": "the mails can be fetched again"}],
    "arrows": [
     {"from": "User", "to": "Mail Settings", "data": "the processed mails", "kind": "attiva", "cite": "src-ui/src/app/components/manage/mail/processed-mail-dialog/processed-mail-dialog.component.ts:68", "has": "bulk_delete("},
     {"from": "Mail Settings", "to": "Mail API", "data": "the processed mails", "kind": "chiama", "cite": "src-ui/src/app/services/rest/processed-mail.service.ts:15", "has": "bulk_delete/"},
     {"from": "Mail API", "to": "Processed mail", "data": "the deletion", "kind": "scrive", "cite": "src/paperless_mail/views.py:241", "has": "mails.delete()"}
    ]},
-  {"name": "Index optimization schedule", "area": "esercizio", "types": ["operativo"], "nodes": ["Scheduler", "Optimize the index", "Valkey", "Task worker"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "daily at midnight by default"}], "effects": [{"node": "Task worker", "kind": "valore mostrato", "what": "a log line: the task does nothing any more"}],
+  {"name": "Index optimization schedule", "area": "esercizio", "types": ["operativo"], "nodes": ["Scheduler", "Optimize the index", "Valkey", "Task worker", "Beat schedule file"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "daily at midnight by default"}], "effects": [{"node": "Task worker", "kind": "valore mostrato", "what": "a log line: the task does nothing any more"}],
    "arrows": [
     {"from": "Scheduler", "to": "Optimize the index", "data": "the due time", "kind": "attiva", "cite": "src/paperless/settings/custom.py:106", "has": "0 0 * * *"},
     {"from": "Optimize the index", "to": "Valkey", "data": "an index task", "kind": "trasferisce", "cite": "src/paperless/settings/custom.py:107", "has": "index_optimize"},
-    {"from": "Valkey", "to": "Task worker", "data": "the index task", "kind": "attiva", "cite": "src/documents/tasks.py:87", "has": "@shared_task"}
+    {"from": "Valkey", "to": "Task worker", "data": "the index task", "kind": "attiva", "cite": "src/documents/tasks.py:87", "has": "@shared_task"},
+    {"from": "Scheduler", "to": "Beat schedule file", "data": "the time of the last run", "kind": "scrive", "cite": "src/paperless/settings/__init__.py:753", "has": "CELERY_BEAT_SCHEDULE_FILENAME"}
    ]},
   {"name": "Storage path deletion", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Attributes", "Attributes API", "Storage path", "Valkey", "Document update", "Search index"], "entries": [{"node": "Attributes", "kind": "controllo dell'interfaccia", "what": "Delete of a storage path"}], "effects": [{"node": "Search index", "kind": "cambio di stato", "what": "the documents without the storage path, their files renamed"}],
    "arrows": [
@@ -652,13 +696,13 @@
   {"name": "First registration", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["User", "Sign in", "Sign up", "Authentication", "User account"], "entries": [{"node": "Sign in", "kind": "controllo dell'interfaccia", "what": "the page opens on a fresh installation"}], "effects": [{"node": "User account", "kind": "cambio di stato", "what": "an administrator"}],
    "arrows": [
     {"from": "Sign in", "to": "Sign up", "data": "the redirect on a fresh installation", "kind": "trasferisce", "cite": "src/documents/templates/account/login.html:21", "has": "signup_url"},
-    {"from": "User", "to": "Sign up", "data": "name, e-mail and password", "kind": "attiva", "cite": "src/documents/templates/account/signup.html:5", "has": "sign up"},
+    {"from": "User", "to": "Sign up", "data": "name, e-mail and password", "kind": "attiva", "cite": "src/documents/templates/account/signup.html:43", "has": "type=\"submit\""},
     {"from": "Sign up", "to": "Authentication", "data": "name, e-mail and password", "kind": "chiama", "cite": "src/paperless/adapter.py:117", "has": "def save_user"},
     {"from": "Authentication", "to": "User account", "data": "the first account, made superuser", "kind": "scrive", "cite": "src/paperless/adapter.py:136", "has": "is_superuser = True"}
    ]},
   {"name": "Password reset by e-mail", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["User", "Password reset", "Authentication", "SMTP server"], "entries": [{"node": "Password reset", "kind": "controllo dell'interfaccia", "what": "the request of a reset"}], "effects": [{"node": "SMTP server", "kind": "evento emesso", "what": "an e-mail with the link"}],
    "arrows": [
-    {"from": "User", "to": "Password reset", "data": "the e-mail address", "kind": "attiva", "cite": "src/documents/templates/account/password_reset.html:5", "has": "reset password"},
+    {"from": "User", "to": "Password reset", "data": "the e-mail address", "kind": "attiva", "cite": "src/documents/templates/account/password_reset.html:21", "has": "type=\"submit\""},
     {"from": "Password reset", "to": "Authentication", "data": "the e-mail address", "kind": "chiama", "cite": "src/paperless/adapter.py:102", "has": "get_reset_password_from_key_url"},
     {"from": "Authentication", "to": "SMTP server", "data": "the reset link", "kind": "chiama", "cite": "src/paperless/settings/__init__.py:293", "has": "EMAIL_HOST"}
    ]},
@@ -677,7 +721,7 @@
    "arrows": [
     {"from": "User", "to": "My Profile dialog", "data": "name, e-mail, password", "kind": "attiva", "cite": "src-ui/src/app/components/common/profile-edit-dialog/profile-edit-dialog.component.ts:203", "has": ".update(profile)"},
     {"from": "My Profile dialog", "to": "Profile API", "data": "name, e-mail, password", "kind": "chiama", "cite": "src-ui/src/app/services/profile.service.ts:26", "has": "this.http.patch"},
-    {"from": "Profile API", "to": "User account", "data": "name, e-mail, password", "kind": "scrive", "cite": "src/paperless/views.py:258", "has": "def patch"}
+    {"from": "Profile API", "to": "User account", "data": "name, e-mail, password", "kind": "scrive", "cite": "src/paperless/views.py:270", "has": "user.save()"}
    ]},
   {"name": "Interface settings change", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["User", "Settings", "Configuration API", "Interface settings"], "entries": [{"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Save"}], "effects": [{"node": "Interface settings", "kind": "cambio di stato", "what": "the new settings"}],
    "arrows": [
@@ -685,11 +729,12 @@
     {"from": "Settings", "to": "Configuration API", "data": "the settings", "kind": "chiama", "cite": "src-ui/src/app/services/settings.service.ts:643", "has": "this.http.post(this.baseUrl"},
     {"from": "Configuration API", "to": "Interface settings", "data": "the settings", "kind": "scrive", "cite": "src/documents/views.py:4286", "has": "serializer.save(user"}
    ]},
-  {"name": "Web app start", "area": "accesso e identità", "types": ["tecnico"], "nodes": ["User", "Web app page", "Compiled web app", "App frame", "Configuration API", "Interface settings"], "entries": [{"node": "Web app page", "kind": "rotta", "what": "GET /"}], "effects": [{"node": "App frame", "kind": "valore mostrato", "what": "the web app with the person's settings"}],
+  {"name": "Web app start", "area": "accesso e identità", "types": ["tecnico"], "nodes": ["User", "Web app page", "Compiled web app", "App frame", "Configuration API", "Interface settings", "Browser"], "entries": [{"node": "Web app page", "kind": "rotta", "what": "GET /"}], "effects": [{"node": "App frame", "kind": "valore mostrato", "what": "the web app with the person's settings"}],
    "arrows": [
     {"from": "User", "to": "Web app page", "data": "the address", "kind": "chiama", "cite": "src/paperless/urls.py:423", "has": "login_required"},
     {"from": "Compiled web app", "to": "Web app page", "data": "scripts and styles", "kind": "legge", "cite": "src/documents/views.py:402", "has": "def get_context_data"},
-    {"from": "Web app page", "to": "App frame", "data": "the loaded web app", "kind": "attiva", "cite": "src-ui/src/main.ts:125", "has": "bootstrapApplication"},
+    {"from": "Web app page", "to": "Browser", "data": "the page with its scripts and styles", "kind": "trasferisce", "cite": "src/paperless/urls.py:423", "has": "IndexView.as_view()"},
+    {"from": "Browser", "to": "App frame", "data": "the loaded web app", "kind": "attiva", "cite": "src-ui/src/main.ts:125", "has": "bootstrapApplication(AppComponent"},
     {"from": "App frame", "to": "Configuration API", "data": "the request of user, settings and permissions", "kind": "chiama", "cite": "src-ui/src/app/services/settings.service.ts:359", "has": "this.http.get<UiSettings>"},
     {"from": "Interface settings", "to": "Configuration API", "data": "the settings", "kind": "legge", "cite": "src/documents/views.py:4209", "has": "ui_settings"}
    ]},
@@ -719,13 +764,15 @@
     {"from": "System status dialog", "to": "Tasks API", "data": "the task type", "kind": "chiama", "cite": "src-ui/src/app/services/tasks.service.ts:130", "has": "/run/"},
     {"from": "Tasks API", "to": "Valkey", "data": "the task", "kind": "trasferisce", "cite": "src/documents/views.py:4652", "has": "task_func.apply_async"}
    ]},
-  {"name": "System status", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "System status dialog", "System API", "Valkey", "Search index", "Database"], "entries": [{"node": "System status dialog", "kind": "controllo dell'interfaccia", "what": "Open System Status"}], "effects": [{"node": "System status dialog", "kind": "valore mostrato", "what": "the health of the parts"}],
+  {"name": "System status", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "System status dialog", "System API", "Valkey", "Search index", "Database", "Task worker", "Task"], "entries": [{"node": "System status dialog", "kind": "controllo dell'interfaccia", "what": "Open System Status"}], "effects": [{"node": "System status dialog", "kind": "valore mostrato", "what": "the health of the parts"}],
    "arrows": [
     {"from": "Administrator", "to": "System status dialog", "data": "the visit", "kind": "attiva", "cite": "src-ui/src/app/components/admin/settings/settings.component.ts:480", "has": "systemStatusService.get("},
     {"from": "System status dialog", "to": "System API", "data": "the request", "kind": "chiama", "cite": "src-ui/src/app/services/system-status.service.ts:16", "has": "this.http.get<SystemStatus>"},
     {"from": "System API", "to": "Database", "data": "the connection check", "kind": "usa", "cite": "src/documents/views.py:5319", "has": "ensure_connection"},
     {"from": "System API", "to": "Valkey", "data": "a ping", "kind": "chiama", "cite": "src/documents/views.py:5346", "has": "client.ping()"},
-    {"from": "Search index", "to": "System API", "data": "the age of the index", "kind": "legge", "cite": "src/documents/views.py:5392", "has": "get_backend()"}
+    {"from": "Search index", "to": "System API", "data": "the age of the index", "kind": "legge", "cite": "src/documents/views.py:5392", "has": "get_backend()"},
+    {"from": "System API", "to": "Task worker", "data": "a ping", "kind": "chiama", "cite": "src/documents/views.py:5360", "has": "inspect().ping()"},
+    {"from": "Task", "to": "System API", "data": "the last training, sanity check and LLM index update", "kind": "legge", "cite": "src/documents/views.py:5410", "has": "PaperlessTask.objects.filter"}
    ]},
   {"name": "Log view", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Logs", "System API", "Log files"], "entries": [{"node": "Logs", "kind": "controllo dell'interfaccia", "what": "the page opens"}], "effects": [{"node": "Logs", "kind": "valore mostrato", "what": "the lines"}],
    "arrows": [
@@ -738,6 +785,7 @@
     {"from": "App frame", "to": "System API", "data": "the request", "kind": "chiama", "cite": "src-ui/src/app/services/rest/remote-version.service.ts:18", "has": "this.http.get<AppRemoteVersion>"},
     {"from": "Valkey", "to": "System API", "data": "the cached version", "kind": "legge", "cite": "src/documents/views.py:4308", "has": "cache.get"},
     {"from": "System API", "to": "GitHub", "data": "the request of the newest release", "kind": "chiama", "cite": "src/documents/views.py:4311", "has": "httpx.get("},
+    {"from": "System API", "to": "Valkey", "data": "the found version", "kind": "scrive", "cite": "src/documents/views.py:4326", "has": "cache.set("},
     {"from": "App frame", "to": "User", "data": "the newer version", "kind": "trasferisce", "cite": "src-ui/src/app/components/app-frame/app-frame.component.html:388", "has": "appRemoteVersion().version"}
    ]},
   {"name": "Classifier training", "area": "esercizio", "types": ["operativo"], "nodes": ["Scheduler", "Train the classifier", "Valkey", "Classifier", "Document", "Classifier model"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "hourly by default"}], "effects": [{"node": "Classifier model", "kind": "cambio di stato", "what": "a newer model"}],
@@ -748,13 +796,15 @@
     {"from": "Document", "to": "Classifier", "data": "texts and their attributes", "kind": "legge", "cite": "src/documents/classifier.py:335", "has": "def train"},
     {"from": "Classifier", "to": "Classifier model", "data": "the model", "kind": "scrive", "cite": "src/documents/classifier.py:318", "has": "MODEL_FILE"}
    ]},
-  {"name": "Scheduled sanity check", "area": "esercizio", "types": ["operativo"], "nodes": ["Scheduler", "Perform sanity check", "Valkey", "Sanity check", "Document", "Originals", "Log files"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "weekly by default"}], "effects": [{"node": "Log files", "kind": "valore mostrato", "what": "the problems found"}],
+  {"name": "Scheduled sanity check", "area": "esercizio", "types": ["operativo"], "nodes": ["Scheduler", "Perform sanity check", "Valkey", "Sanity check", "Document", "Originals", "Log files", "Archive versions", "Thumbnails"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "weekly by default"}], "effects": [{"node": "Log files", "kind": "valore mostrato", "what": "the problems found"}],
    "arrows": [
     {"from": "Scheduler", "to": "Perform sanity check", "data": "the due time", "kind": "attiva", "cite": "src/paperless/settings/custom.py:117", "has": "30 0 * * sun"},
     {"from": "Perform sanity check", "to": "Valkey", "data": "a check task", "kind": "trasferisce", "cite": "src/paperless/settings/custom.py:118", "has": "sanity_check"},
     {"from": "Valkey", "to": "Sanity check", "data": "the check task", "kind": "attiva", "cite": "src/documents/tasks.py:284", "has": "@shared_task"},
     {"from": "Document", "to": "Sanity check", "data": "the records", "kind": "legge", "cite": "src/documents/sanity_checker.py:305", "has": "def check_sanity"},
-    {"from": "Originals", "to": "Sanity check", "data": "the files and their checksums", "kind": "legge", "cite": "src/documents/sanity_checker.py:215", "has": "def _check_original"},
+    {"from": "Originals", "to": "Sanity check", "data": "the files and their checksums", "kind": "legge", "cite": "src/documents/sanity_checker.py:229", "has": "compute_checksum(source_path)"},
+    {"from": "Archive versions", "to": "Sanity check", "data": "the files and their checksums", "kind": "legge", "cite": "src/documents/sanity_checker.py:260", "has": "doc.archive_path"},
+    {"from": "Thumbnails", "to": "Sanity check", "data": "whether the files can be read", "kind": "legge", "cite": "src/documents/sanity_checker.py:210", "has": "thumbnail_path.read_bytes()"},
     {"from": "Sanity check", "to": "Log files", "data": "the problems", "kind": "scrive", "cite": "src/documents/tasks.py:287", "has": "log_messages()"}
    ]},
   {"name": "LLM index rebuild", "area": "esercizio", "types": ["operativo"], "nodes": ["Scheduler", "Rebuild LLM index", "Valkey", "LLM index update", "Document", "LLM index", "Openai", "Ollama", "Hugging Face", "Model cache"], "entries": [{"node": "Scheduler", "kind": "orario", "what": "daily at 02:10 by default"}], "effects": [{"node": "LLM index", "kind": "cambio di stato", "what": "an index of the current texts"}],
@@ -776,12 +826,13 @@
     {"from": "Valkey", "to": "Session cleanup", "data": "the cleanup task", "kind": "attiva", "cite": "src/documents/tasks.py:984", "has": "@shared_task"},
     {"from": "Session cleanup", "to": "Session", "data": "the deletion of expired sessions", "kind": "scrive", "cite": "src/documents/tasks.py:993", "has": "delete()"}
    ]},
-  {"name": "Task record", "area": "esercizio", "types": ["tecnico"], "nodes": ["Valkey", "Task tracking", "Task", "Status web socket"], "entries": [{"node": "Task tracking", "kind": "messaggio", "what": "a task is published, starts or ends"}], "effects": [{"node": "Task", "kind": "cambio di stato", "what": "the state of the task"}],
+  {"name": "Task record", "area": "esercizio", "types": ["tecnico"], "nodes": ["Valkey", "Task tracking", "Task", "Status web socket", "App frame"], "entries": [{"node": "Task tracking", "kind": "messaggio", "what": "a task is published, starts or ends"}], "effects": [{"node": "Task", "kind": "cambio di stato", "what": "the state of the task"}],
    "arrows": [
     {"from": "Task tracking", "to": "Task", "data": "the pending task", "kind": "scrive", "cite": "src/documents/signals/handlers.py:1219", "has": "PaperlessTask.objects.get_or_create"},
     {"from": "Task tracking", "to": "Task", "data": "the started task", "kind": "scrive", "cite": "src/documents/signals/handlers.py:1246", "has": "PaperlessTask.objects.filter"},
     {"from": "Task tracking", "to": "Valkey", "data": "the result of a bulk operation", "kind": "trasferisce", "cite": "src/documents/signals/handlers.py:1260", "has": "group_send"},
-    {"from": "Valkey", "to": "Status web socket", "data": "the result of a bulk operation", "kind": "attiva", "cite": "src/paperless/consumers.py:97", "has": "def bulk_operation_status"}
+    {"from": "Valkey", "to": "Status web socket", "data": "the result of a bulk operation", "kind": "attiva", "cite": "src/paperless/consumers.py:97", "has": "def bulk_operation_status"},
+    {"from": "Status web socket", "to": "App frame", "data": "the result of a bulk operation", "kind": "trasferisce", "cite": "src/paperless/consumers.py:101", "has": "self.send(json.dumps(event))"}
    ]},
   {"name": "Document text copies", "area": "funzioni principali", "types": ["dati"], "nodes": ["Document", "Search index", "LLM index"], "entries": [{"node": "Document", "kind": "cambio di un dato", "what": "the text changes"}], "effects": [{"node": "Search index", "kind": "cambio di stato", "what": "the same text in the index"}],
    "arrows": [
@@ -792,20 +843,25 @@
    "arrows": [
     {"from": "Application settings", "to": "Application Configuration", "data": "the options, which override the environment", "kind": "stessa informazione", "cite": "src-ui/src/app/components/admin/config/config.component.ts:109", "has": ".getConfig()"}
    ]},
-  {"name": "Export of the whole archive", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Document export", "Media lock", "Database", "Export folder"], "entries": [{"node": "Document export", "kind": "comando", "what": "document_exporter"}], "effects": [{"node": "Export folder", "kind": "cambio di stato", "what": "a full export"}],
+  {"name": "Export of the whole archive", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Document export", "Media lock", "Database", "Export folder", "Originals", "Thumbnails", "Archive versions"], "entries": [{"node": "Document export", "kind": "comando", "what": "document_exporter"}], "effects": [{"node": "Export folder", "kind": "cambio di stato", "what": "a full export"}],
    "arrows": [
     {"from": "Operator", "to": "Document export", "data": "the target folder", "kind": "attiva", "cite": "docs/administration.md:286", "has": "document_exporter ../export"},
     {"from": "Document export", "to": "Media lock", "data": "the lock", "kind": "usa", "cite": "src/documents/management/commands/document_exporter.py:331", "has": "FileLock(settings.MEDIA_LOCK)"},
     {"from": "Database", "to": "Document export", "data": "every record", "kind": "legge", "cite": "src/documents/management/commands/document_exporter.py:370", "has": "Document.global_objects"},
+    {"from": "Originals", "to": "Document export", "data": "the original files", "kind": "legge", "cite": "src/documents/management/commands/document_exporter.py:587", "has": "document.source_path"},
+    {"from": "Thumbnails", "to": "Document export", "data": "the thumbnails", "kind": "legge", "cite": "src/documents/management/commands/document_exporter.py:590", "has": "document.thumbnail_path"},
+    {"from": "Archive versions", "to": "Document export", "data": "the archive PDFs", "kind": "legge", "cite": "src/documents/management/commands/document_exporter.py:596", "has": "document.archive_path"},
     {"from": "Document export", "to": "Export folder", "data": "manifest and files", "kind": "scrive", "cite": "src/documents/management/commands/document_exporter.py:332", "has": "self.dump(sink)"}
    ]},
-  {"name": "Import of an archive", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Document import", "Export folder", "Database", "Originals", "Archive versions", "Maintenance commands"], "entries": [{"node": "Document import", "kind": "comando", "what": "document_importer"}], "effects": [{"node": "Database", "kind": "cambio di stato", "what": "the imported archive"}],
+  {"name": "Import of an archive", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Document import", "Export folder", "Database", "Originals", "Archive versions", "Maintenance commands", "Thumbnails", "Share link bundle files"], "entries": [{"node": "Document import", "kind": "comando", "what": "document_importer"}], "effects": [{"node": "Database", "kind": "cambio di stato", "what": "the imported archive"}],
    "arrows": [
     {"from": "Operator", "to": "Document import", "data": "the folder of the export", "kind": "attiva", "cite": "src/documents/management/commands/document_importer.py:468", "has": "def handle"},
     {"from": "Export folder", "to": "Document import", "data": "the manifest", "kind": "legge", "cite": "src/documents/management/commands/document_importer.py:293", "has": "load_manifest_files"},
     {"from": "Document import", "to": "Database", "data": "every record", "kind": "scrive", "cite": "src/documents/management/commands/document_importer.py:375", "has": "load_data_to_database"},
     {"from": "Document import", "to": "Originals", "data": "the files", "kind": "scrive", "cite": "src/documents/management/commands/document_importer.py:671", "has": "document.source_path"},
     {"from": "Document import", "to": "Archive versions", "data": "the archive PDFs", "kind": "scrive", "cite": "src/documents/management/commands/document_importer.py:684", "has": "document.archive_path"},
+    {"from": "Document import", "to": "Thumbnails", "data": "the thumbnails", "kind": "scrive", "cite": "src/documents/management/commands/document_importer.py:676", "has": "document.thumbnail_path"},
+    {"from": "Document import", "to": "Share link bundle files", "data": "the ZIP files of the bundles", "kind": "scrive", "cite": "src/documents/management/commands/document_importer.py:703", "has": "bundle_target_path"},
     {"from": "Document import", "to": "Maintenance commands", "data": "the rebuild of the search index", "kind": "chiama", "cite": "src/documents/management/commands/document_importer.py:555", "has": "call_command("}
    ]},
   {"name": "Installation", "area": "esercizio", "types": ["devops"], "nodes": ["Operator", "Installer", "GitHub", "GitHub Container Registry", "Container image"], "entries": [{"node": "Installer", "kind": "comando", "what": "install-paperless-ngx.sh"}], "effects": [{"node": "Container image", "kind": "cambio di stato", "what": "a running installation"}],
@@ -815,13 +871,18 @@
     {"from": "Installer", "to": "GitHub Container Registry", "data": "the request of the image", "kind": "chiama", "cite": "install-paperless-ngx.sh:395", "has": "docker compose pull"},
     {"from": "Installer", "to": "Container image", "data": "the start", "kind": "attiva", "cite": "install-paperless-ngx.sh:407", "has": "docker compose up --detach"}
    ]},
-  {"name": "Container boot", "area": "esercizio", "types": ["tecnico"], "nodes": ["Container start", "Valkey", "Database", "Search index", "LLM index", "Superuser creation", "Web server", "Task worker", "Scheduler", "Consumer"], "entries": [{"node": "Container start", "kind": "avvio di un processo", "what": "/init of the image"}], "effects": [{"node": "Web server", "kind": "cambio di stato", "what": "the running services"}],
+  {"name": "Container boot", "area": "esercizio", "types": ["tecnico"], "nodes": ["Container start", "Valkey", "Database", "Search index", "LLM index", "Superuser creation", "Web server", "Task worker", "Scheduler", "Consumer", "Postgres", "MariaDB", "SQLite", "User account", "Debian APT repositories"], "entries": [{"node": "Container start", "kind": "avvio di un processo", "what": "/init of the image"}], "effects": [{"node": "Web server", "kind": "cambio di stato", "what": "the running services"}],
    "arrows": [
     {"from": "Container start", "to": "Valkey", "data": "a ping until it answers", "kind": "chiama", "cite": "docker/rootfs/usr/local/bin/wait-for-redis.py:42", "has": "client.ping()"},
+    {"from": "Container start", "to": "Postgres", "data": "a check until it answers, when it is the configured engine", "kind": "chiama", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run:42", "has": "pg_isready"},
+    {"from": "Container start", "to": "MariaDB", "data": "a check until it answers, when it is the configured engine", "kind": "chiama", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run:54", "has": "mariadb-admin"},
     {"from": "Container start", "to": "Database", "data": "the migrations", "kind": "scrive", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-migrations/run:14", "has": "migrate"},
+    {"from": "Database", "to": "SQLite", "data": "the database file, when no other engine is configured", "kind": "usa", "cite": "src/paperless/settings/custom.py:247", "has": "django.db.backends.sqlite3"},
     {"from": "Container start", "to": "Search index", "data": "the rebuild when needed", "kind": "scrive", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-search-index/run:9", "has": "document_index reindex --if-needed"},
     {"from": "Container start", "to": "LLM index", "data": "pending migrations", "kind": "scrive", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-llmindex-migrate/run:9", "has": "document_llmindex migrate"},
     {"from": "Container start", "to": "Superuser creation", "data": "the administrator of the environment", "kind": "chiama", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-superuser/run:11", "has": "manage_superuser"},
+    {"from": "Container start", "to": "Debian APT repositories", "data": "the packages of the configured OCR languages that are missing", "kind": "chiama", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-tesseract-langs/run:45", "has": "apt-get --quiet --assume-yes install"},
+    {"from": "Superuser creation", "to": "User account", "data": "the first administrator", "kind": "scrive", "cite": "src/documents/management/commands/manage_superuser.py:61", "has": "create_superuser("},
     {"from": "Container start", "to": "Task worker", "data": "the start", "kind": "attiva", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-worker/run:8", "has": "worker"},
     {"from": "Container start", "to": "Scheduler", "data": "the start", "kind": "attiva", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-scheduler/run:8", "has": "beat"},
     {"from": "Container start", "to": "Consumer", "data": "the start", "kind": "attiva", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-consumer/run:16", "has": "document_consumer"},
@@ -851,14 +912,16 @@
     {"from": "Github Actions", "to": "Continuous integration", "data": "the event", "kind": "attiva", "cite": ".github/workflows/ci-docker.yml:3", "has": "push"},
     {"from": "Continuous integration", "to": "Container image", "data": "the build", "kind": "usa", "cite": ".github/workflows/ci-docker.yml:136", "has": "docker/build-push-action"},
     {"from": "Continuous integration", "to": "GitHub Container Registry", "data": "the image", "kind": "trasferisce", "cite": ".github/workflows/ci-docker.yml:233", "has": "imagetools create"},
-    {"from": "Continuous integration", "to": "Docker Hub", "data": "a copy of the image", "kind": "trasferisce", "cite": ".github/workflows/ci-docker.yml:246", "has": "docker.io/paperlessngx"},
+    {"from": "Continuous integration", "to": "Docker Hub", "data": "a copy of the image", "kind": "trasferisce", "cite": ".github/workflows/ci-docker.yml:248", "has": "skopeo copy"},
     {"from": "Continuous integration", "to": "Quay", "data": "a copy of the image", "kind": "trasferisce", "cite": ".github/workflows/ci-docker.yml:259", "has": "skopeo copy"}
    ]},
   {"name": "Release publication", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Github Actions", "Continuous integration", "GitHub"], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "a version tag"}], "effects": [{"node": "GitHub", "kind": "evento emesso", "what": "a release"}],
    "arrows": [
     {"from": "Developer", "to": "Github Actions", "data": "a tag", "kind": "attiva", "cite": ".github/workflows/ci-release.yml:4", "has": "tags:"},
     {"from": "Github Actions", "to": "Continuous integration", "data": "the event", "kind": "attiva", "cite": ".github/workflows/ci-release.yml:30", "has": "build-release"},
-    {"from": "Continuous integration", "to": "GitHub", "data": "the release with its notes", "kind": "trasferisce", "cite": ".github/workflows/ci-release.yml:175", "has": "release-drafter"}
+    {"from": "Continuous integration", "to": "GitHub", "data": "the release with its notes", "kind": "trasferisce", "cite": ".github/workflows/ci-release.yml:175", "has": "release-drafter"},
+    {"from": "Continuous integration", "to": "GitHub", "data": "the release archive", "kind": "trasferisce", "cite": ".github/workflows/ci-release.yml:186", "has": "actions-upload-release-asset"},
+    {"from": "Continuous integration", "to": "GitHub", "data": "a branch with the new changelog, for a pull request", "kind": "trasferisce", "cite": ".github/workflows/ci-release.yml:253", "has": "git push origin"}
    ]},
   {"name": "Documentation publication", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Github Actions", "Continuous integration", "Documentation site", "Github Pages"], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push that changes the documentation"}], "effects": [{"node": "Github Pages", "kind": "evento emesso", "what": "the published site"}],
    "arrows": [
@@ -867,15 +930,267 @@
     {"from": "Continuous integration", "to": "Documentation site", "data": "the build", "kind": "usa", "cite": ".github/workflows/ci-docs.yml:96", "has": "zensical build"},
     {"from": "Continuous integration", "to": "Github Pages", "data": "the built site", "kind": "trasferisce", "cite": ".github/workflows/ci-docs.yml:115", "has": "deploy-pages"}
    ]},
-  {"name": "Translation download", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "Continuous integration", "Crowdin"], "entries": [{"node": "Github Actions", "kind": "orario", "what": "every twelve hours"}], "effects": [{"node": "Continuous integration", "kind": "valore restituito", "what": "the translated files"}],
+  {"name": "Translation download", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "Continuous integration", "Crowdin", "GitHub"], "entries": [{"node": "Github Actions", "kind": "orario", "what": "every twelve hours"}, {"node": "Github Actions", "kind": "evento del repository", "what": "push that changes the translation files"}], "effects": [{"node": "GitHub", "kind": "evento emesso", "what": "a pull request with the translated files"}],
    "arrows": [
     {"from": "Github Actions", "to": "Continuous integration", "data": "the schedule", "kind": "attiva", "cite": ".github/workflows/crowdin.yml:5", "has": "cron"},
-    {"from": "Continuous integration", "to": "Crowdin", "data": "the request of translations", "kind": "chiama", "cite": ".github/workflows/crowdin.yml:28", "has": "download_translations"}
+    {"from": "Continuous integration", "to": "Crowdin", "data": "the request of translations", "kind": "chiama", "cite": ".github/workflows/crowdin.yml:28", "has": "download_translations"},
+    {"from": "Continuous integration", "to": "GitHub", "data": "a branch with the translated files, for a pull request", "kind": "trasferisce", "cite": ".github/workflows/crowdin.yml:30", "has": "localization_branch_name"}
    ]},
-  {"name": "Code scan", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "Continuous integration", "GitHub CodeQL"], "entries": [{"node": "Github Actions", "kind": "orario", "what": "weekly"}], "effects": [{"node": "GitHub CodeQL", "kind": "valore restituito", "what": "the findings"}],
+  {"name": "Code scan", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "Continuous integration", "GitHub CodeQL", "Developer"], "entries": [{"node": "Github Actions", "kind": "orario", "what": "weekly"}, {"node": "Github Actions", "kind": "evento del repository", "what": "push or pull request"}], "effects": [{"node": "GitHub CodeQL", "kind": "valore restituito", "what": "the findings"}],
    "arrows": [
+    {"from": "Developer", "to": "Github Actions", "data": "a push", "kind": "attiva", "cite": ".github/workflows/codeql-analysis.yml:14", "has": "push:"},
     {"from": "Github Actions", "to": "Continuous integration", "data": "the schedule or a push", "kind": "attiva", "cite": ".github/workflows/codeql-analysis.yml:20", "has": "cron"},
     {"from": "Continuous integration", "to": "GitHub CodeQL", "data": "the code", "kind": "chiama", "cite": ".github/workflows/codeql-analysis.yml:50", "has": "codeql-action/analyze"}
+   ]},
+  {"name": "Text recognition of a scan", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Document consumption", "Document parsers", "OCR parser"], "entries": [{"node": "Document consumption", "kind": "messaggio", "what": "a PDF or an image is consumed"}], "effects": [{"node": "OCR parser", "kind": "valore restituito", "what": "the text and the archive PDF"}],
+   "arrows": [
+    {"from": "Document consumption", "to": "Document parsers", "data": "the kind of the file, to choose a parser", "kind": "chiama", "cite": "src/documents/consumer.py:468", "has": "get_parser_registry().get_parser_for_file("},
+    {"from": "Document parsers", "to": "OCR parser", "data": "the parser of PDFs and images", "kind": "usa", "cite": "src/paperless/parsers/registry.py:210", "has": "RasterisedDocumentParser"},
+    {"from": "Document consumption", "to": "OCR parser", "data": "the file", "kind": "chiama", "cite": "src/documents/consumer.py:541", "has": "document_parser.parse("},
+    {"from": "OCR parser", "to": "OCR parser", "data": "page images into text and an archive PDF", "kind": "trasforma", "cite": "src/paperless/parsers/tesseract.py:620", "has": "ocrmypdf.ocr("}
+   ]},
+  {"name": "Text file reading", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Document consumption", "Text parser"], "entries": [{"node": "Document consumption", "kind": "messaggio", "what": "a plain text file is consumed"}], "effects": [{"node": "Text parser", "kind": "valore restituito", "what": "the text and a thumbnail"}],
+   "arrows": [
+    {"from": "Document consumption", "to": "Text parser", "data": "the file", "kind": "chiama", "cite": "src/documents/consumer.py:541", "has": "document_parser.parse("},
+    {"from": "Text parser", "to": "Text parser", "data": "the first lines into a thumbnail", "kind": "trasforma", "cite": "src/paperless/parsers/text.py:227", "has": "def get_thumbnail"}
+   ]},
+  {"name": "Automatic matching of a new document", "area": "funzioni principali", "types": ["operativo"], "nodes": ["Classifier model", "Document consumption", "Correspondent", "Tag", "Document", "Document type", "Storage path"], "entries": [{"node": "Document consumption", "kind": "cambio di un dato", "what": "the document is stored"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "correspondent, type, tags and storage path are set"}],
+   "arrows": [
+    {"from": "Classifier model", "to": "Document consumption", "data": "the trained model", "kind": "legge", "cite": "src/documents/consumer.py:597", "has": "load_classifier()"},
+    {"from": "Correspondent", "to": "Document consumption", "data": "the correspondents and their matching rules", "kind": "legge", "cite": "src/documents/matching.py:61", "has": "Correspondent.objects.all()"},
+    {"from": "Document type", "to": "Document consumption", "data": "the document types and their matching rules", "kind": "legge", "cite": "src/documents/matching.py:90", "has": "DocumentType.objects.all()"},
+    {"from": "Tag", "to": "Document consumption", "data": "the tags and their matching rules", "kind": "legge", "cite": "src/documents/matching.py:118", "has": "Tag.objects.all()"},
+    {"from": "Storage path", "to": "Document consumption", "data": "the storage paths and their matching rules", "kind": "legge", "cite": "src/documents/matching.py:149", "has": "StoragePath.objects.all()"},
+    {"from": "Document consumption", "to": "Document", "data": "the matching correspondent", "kind": "scrive", "cite": "src/documents/signals/handlers.py:150", "has": "document.save("},
+    {"from": "Document consumption", "to": "Document", "data": "the matching document type", "kind": "scrive", "cite": "src/documents/signals/handlers.py:211", "has": "update_fields=(\"document_type\",)"},
+    {"from": "Document consumption", "to": "Document", "data": "the matching tags", "kind": "scrive", "cite": "src/documents/signals/handlers.py:276", "has": "add_nested_tags("},
+    {"from": "Document consumption", "to": "Document", "data": "the matching storage path", "kind": "scrive", "cite": "src/documents/signals/handlers.py:337", "has": "update_fields=(\"storage_path\",)"}
+   ]},
+  {"name": "Double-sided scan collation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Document consumption", "Double-sided collation", "Scratch folder", "Consumption folder", "Consumer"], "entries": [{"node": "Consumption folder", "kind": "cambio di un dato", "what": "a scan appears in the double-sided folder"}], "effects": [{"node": "Consumption folder", "kind": "cambio di stato", "what": "one PDF with the pages in order"}],
+   "arrows": [
+    {"from": "Document consumption", "to": "Double-sided collation", "data": "the scan", "kind": "chiama", "cite": "src/documents/tasks.py:210", "has": "CollatePlugin"},
+    {"from": "Double-sided collation", "to": "Scratch folder", "data": "the odd pages, kept until the even ones arrive", "kind": "scrive", "cite": "src/documents/double_sided.py:135", "has": "shutil.move(pdf_file, staging)"},
+    {"from": "Scratch folder", "to": "Double-sided collation", "data": "the odd pages", "kind": "legge", "cite": "src/documents/double_sided.py:91", "has": "Pdf.open(staging)"},
+    {"from": "Double-sided collation", "to": "Consumption folder", "data": "the joined PDF", "kind": "scrive", "cite": "src/documents/double_sided.py:120", "has": "pdf1.save(new_file)"},
+    {"from": "Consumption folder", "to": "Consumer", "data": "the joined PDF", "kind": "legge", "cite": "src/documents/management/commands/document_consumer.py:639", "has": "for changes in watch("}
+   ]},
+  {"name": "Barcode values of a document", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Document consumption", "Barcode reading", "Tag", "Barcode"], "entries": [{"node": "Document consumption", "kind": "messaggio", "what": "a consumption task"}], "effects": [{"node": "Barcode", "kind": "cambio di stato", "what": "the barcodes of the document"}, {"node": "Tag", "kind": "cambio di stato", "what": "the tags named by barcodes"}],
+   "arrows": [
+    {"from": "Document consumption", "to": "Barcode reading", "data": "the scanned file", "kind": "chiama", "cite": "src/documents/tasks.py:211", "has": "BarcodePlugin"},
+    {"from": "Barcode reading", "to": "Tag", "data": "a tag named by a barcode, when it is missing", "kind": "scrive", "cite": "src/documents/barcodes.py:373", "has": "Tag.objects.get_or_create"},
+    {"from": "Barcode reading", "to": "Document consumption", "data": "the archive serial number and the values read", "kind": "trasferisce", "cite": "src/documents/barcodes.py:251", "has": "self.metadata.barcodes"},
+    {"from": "Document consumption", "to": "Barcode", "data": "the values read, when they are to be kept", "kind": "scrive", "cite": "src/documents/consumer.py:1008", "has": "DocumentBarcode.objects.bulk_create"}
+   ]},
+  {"name": "Workflow before consumption", "area": "funzioni principali", "types": ["operativo"], "nodes": ["Document consumption", "Workflow engine", "Workflow"], "entries": [{"node": "Document consumption", "kind": "messaggio", "what": "a consumption task"}], "effects": [{"node": "Document consumption", "kind": "cambio di stato", "what": "the values that the document will get"}],
+   "arrows": [
+    {"from": "Document consumption", "to": "Workflow engine", "data": "the file and its source", "kind": "chiama", "cite": "src/documents/consumer.py:83", "has": "run_workflows("},
+    {"from": "Workflow", "to": "Workflow engine", "data": "the workflows of the trigger", "kind": "legge", "cite": "src/documents/signals/handlers.py:905", "has": "get_workflows_for_trigger"},
+    {"from": "Workflow engine", "to": "Document consumption", "data": "the values to apply and whether remote OCR is asked", "kind": "trasferisce", "cite": "src/documents/consumer.py:90", "has": "self.metadata.update(overrides)"}
+   ]},
+  {"name": "Scripts before and after consumption", "area": "funzioni principali", "types": ["operativo"], "nodes": ["Document consumption", "Consumption scripts"], "entries": [{"node": "Document consumption", "kind": "messaggio", "what": "a file is consumed and a script is configured"}], "effects": [{"node": "Consumption scripts", "kind": "evento emesso", "what": "the scripts of the installation run"}],
+   "arrows": [
+    {"from": "Document consumption", "to": "Consumption scripts", "data": "the paths of the file and the task, before it is read", "kind": "attiva", "cite": "src/documents/consumer.py:320", "has": "run_subprocess("},
+    {"from": "Document consumption", "to": "Consumption scripts", "data": "the filed document and its attributes", "kind": "attiva", "cite": "src/documents/consumer.py:389", "has": "run_subprocess("}
+   ]},
+  {"name": "Refresh of an open document", "area": "funzioni principali", "types": ["tecnico"], "nodes": ["Documents API", "Valkey", "Status web socket", "Document details"], "entries": [{"node": "Documents API", "kind": "cambio di un dato", "what": "a document is changed"}], "effects": [{"node": "Document details", "kind": "valore mostrato", "what": "the changed document"}],
+   "arrows": [
+    {"from": "Documents API", "to": "Valkey", "data": "the notice that the document changed", "kind": "trasferisce", "cite": "src/documents/signals/handlers.py:851", "has": "send_document_updated"},
+    {"from": "Valkey", "to": "Status web socket", "data": "the notice", "kind": "attiva", "cite": "src/paperless/consumers.py:91", "has": "def document_updated"},
+    {"from": "Status web socket", "to": "Document details", "data": "the notice, to those who may see the document", "kind": "trasferisce", "cite": "src/paperless/consumers.py:95", "has": "self.send(json.dumps(event))"}
+   ]},
+  {"name": "Embedding of a changed document", "area": "integrazioni esterne", "types": ["operativo"], "nodes": ["Documents API", "Valkey", "LLM index update", "Openai", "Ollama", "LLM index"], "entries": [{"node": "Documents API", "kind": "cambio di un dato", "what": "a document is changed and the LLM index is on"}], "effects": [{"node": "LLM index", "kind": "cambio di stato", "what": "the vectors of the new text"}],
+   "arrows": [
+    {"from": "Documents API", "to": "Valkey", "data": "an index task for the document", "kind": "trasferisce", "cite": "src/documents/signals/handlers.py:1493", "has": "update_document_in_llm_index.apply_async"},
+    {"from": "Valkey", "to": "LLM index update", "data": "the index task", "kind": "attiva", "cite": "src/documents/tasks.py:856", "has": "@shared_task"},
+    {"from": "LLM index update", "to": "Openai", "data": "text chunks, for embeddings", "kind": "chiama", "cite": "src/paperless_ai/embedding.py:53", "has": "OpenAILikeEmbedding("},
+    {"from": "LLM index update", "to": "Ollama", "data": "text chunks, for embeddings", "kind": "chiama", "cite": "src/paperless_ai/embedding.py:89", "has": "OllamaEmbedding("},
+    {"from": "LLM index update", "to": "LLM index", "data": "the chunks with their vectors", "kind": "scrive", "cite": "src/paperless_ai/indexing.py:547", "has": "store.upsert_document("}
+   ]},
+  {"name": "Similar documents", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Document details", "Documents", "Documents API", "Search index"], "entries": [{"node": "Document details", "kind": "controllo dell'interfaccia", "what": "More like this"}], "effects": [{"node": "Documents", "kind": "valore mostrato", "what": "the documents most like the open one"}],
+   "arrows": [
+    {"from": "User", "to": "Document details", "data": "the request", "kind": "attiva", "cite": "src-ui/src/app/components/document-detail/document-detail.component.html:62", "has": "moreLike()"},
+    {"from": "Document details", "to": "Documents", "data": "the document to compare with", "kind": "attiva", "cite": "src-ui/src/app/components/document-detail/document-detail.component.ts:1538", "has": "quickFilter("},
+    {"from": "Documents", "to": "Documents API", "data": "the document to compare with", "kind": "chiama", "cite": "src-ui/src/app/services/document-list-view.service.ts:357", "has": ".listFiltered("},
+    {"from": "Search index", "to": "Documents API", "data": "the identifiers of similar documents", "kind": "legge", "cite": "src/documents/views.py:2697", "has": "more_like_this_ids("}
+   ]},
+  {"name": "Document preview", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Documents", "Documents API", "Thumbnails", "Document details", "Archive versions", "Originals"], "entries": [{"node": "Documents", "kind": "controllo dell'interfaccia", "what": "the list with thumbnails"}, {"node": "Document details", "kind": "controllo dell'interfaccia", "what": "the page of a document"}], "effects": [{"node": "Documents", "kind": "valore mostrato", "what": "the thumbnails"}, {"node": "Document details", "kind": "valore mostrato", "what": "the pages of the document"}],
+   "arrows": [
+    {"from": "Documents", "to": "Documents API", "data": "the document, for its thumbnail", "kind": "chiama", "cite": "src-ui/src/app/components/document-list/document-card-small/document-card-small.component.ts:112", "has": "getThumbUrl("},
+    {"from": "Thumbnails", "to": "Documents API", "data": "the thumbnail", "kind": "legge", "cite": "src/documents/views.py:1840", "has": "file_doc.thumbnail_file"},
+    {"from": "Document details", "to": "Documents API", "data": "the version to show", "kind": "chiama", "cite": "src-ui/src/app/components/document-detail/document-detail.component.ts:1017", "has": "getPreviewUrl("},
+    {"from": "Archive versions", "to": "Documents API", "data": "the archive PDF", "kind": "legge", "cite": "src/documents/views.py:1812", "has": "serve_file("},
+    {"from": "Originals", "to": "Documents API", "data": "the original file, when there is no archive PDF", "kind": "legge", "cite": "src/documents/views.py:1812", "has": "serve_file("}
+   ]},
+  {"name": "PDF password removal", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Document details", "Bulk operations API", "Valkey", "Bulk operations", "Originals", "Scratch folder", "Document consumption"], "entries": [{"node": "Document details", "kind": "controllo dell'interfaccia", "what": "Remove password"}], "effects": [{"node": "Document consumption", "kind": "evento emesso", "what": "the readable PDF becomes a version or a document"}],
+   "arrows": [
+    {"from": "User", "to": "Document details", "data": "the password of the PDF", "kind": "attiva", "cite": "src-ui/src/app/components/document-detail/document-detail.component.ts:2049", "has": "removePasswordDocuments("},
+    {"from": "Document details", "to": "Bulk operations API", "data": "the document and the password of the PDF", "kind": "chiama", "cite": "src-ui/src/app/services/rest/document.service.ts:433", "has": "remove_password"},
+    {"from": "Bulk operations API", "to": "Valkey", "data": "a bulk task", "kind": "trasferisce", "cite": "src/documents/views.py:2992", "has": "execute_bulk_operation.apply_async"},
+    {"from": "Valkey", "to": "Bulk operations", "data": "the bulk task", "kind": "attiva", "cite": "src/documents/bulk_operations.py:92", "has": "@shared_task"},
+    {"from": "Originals", "to": "Bulk operations", "data": "the protected PDF", "kind": "legge", "cite": "src/documents/bulk_edit.py:1096", "has": "source_path"},
+    {"from": "Bulk operations", "to": "Scratch folder", "data": "the readable PDF", "kind": "scrive", "cite": "src/documents/bulk_edit.py:1106", "has": "pdf_ops.decrypt_pdf("},
+    {"from": "Bulk operations", "to": "Valkey", "data": "a consumption task for the readable PDF", "kind": "trasferisce", "cite": "src/documents/bulk_edit.py:1122", "has": "consume_file.apply_async("},
+    {"from": "Valkey", "to": "Document consumption", "data": "the consumption task", "kind": "attiva", "cite": "src/documents/tasks.py:184", "has": "@shared_task"}
+   ]},
+  {"name": "Saved view change", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Saved Views", "Saved views API", "Saved view"], "entries": [{"node": "Saved Views", "kind": "controllo dell'interfaccia", "what": "Save or Delete"}], "effects": [{"node": "Saved view", "kind": "cambio di stato", "what": "the changed or deleted views"}],
+   "arrows": [
+    {"from": "User", "to": "Saved Views", "data": "the changed views", "kind": "attiva", "cite": "src-ui/src/app/components/manage/saved-views/saved-views.component.ts:249", "has": "patchMany(changed)"},
+    {"from": "Saved Views", "to": "Saved views API", "data": "the changed views", "kind": "chiama", "cite": "src-ui/src/app/services/rest/abstract-paperless-service.ts:162", "has": "this.http.patch<T>"},
+    {"from": "Saved views API", "to": "Saved view", "data": "names, columns and page size", "kind": "scrive", "cite": "src/documents/views.py:2865", "has": "class SavedViewViewSet"}
+   ]},
+  {"name": "Mail account and rule definition", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["User", "Mail Settings", "Mail API", "Mail account", "Mail rule"], "entries": [{"node": "Mail Settings", "kind": "controllo dell'interfaccia", "what": "Add Account or Add Rule"}], "effects": [{"node": "Mail account", "kind": "cambio di stato", "what": "a mailbox to read"}, {"node": "Mail rule", "kind": "cambio di stato", "what": "a rule for its mails"}],
+   "arrows": [
+    {"from": "User", "to": "Mail Settings", "data": "the account or the rule", "kind": "attiva", "cite": "src-ui/src/app/components/common/edit-dialog/edit-dialog.component.ts:181", "has": "create("},
+    {"from": "Mail Settings", "to": "Mail API", "data": "the account or the rule", "kind": "chiama", "cite": "src-ui/src/app/services/rest/abstract-paperless-service.ts:147", "has": "this.http.post<T>"},
+    {"from": "Mail API", "to": "Mail account", "data": "the account", "kind": "scrive", "cite": "src/paperless_mail/views.py:83", "has": "class MailAccountViewSet"},
+    {"from": "Mail API", "to": "Mail rule", "data": "the rule", "kind": "scrive", "cite": "src/paperless_mail/views.py:245", "has": "class MailRuleViewSet"}
+   ]},
+  {"name": "Second factor at sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Authentication", "Two-Factor Authentication", "User", "Session", "Sign in"], "entries": [{"node": "Two-Factor Authentication", "kind": "controllo dell'interfaccia", "what": "Sign in"}, {"node": "Sign in", "kind": "controllo dell'interfaccia", "what": "Sign in"}], "effects": [{"node": "Session", "kind": "cambio di stato", "what": "a signed-in browser"}],
+   "arrows": [
+    {"from": "Sign in", "to": "Authentication", "data": "user name and password", "kind": "chiama", "cite": "src/paperless/adapter.py:73", "has": "def pre_authenticate"},
+    {"from": "Authentication", "to": "Two-Factor Authentication", "data": "the request of a code, for an account with a second factor", "kind": "trasferisce", "cite": "src/paperless/urls.py:414", "has": "allauth_mfa_views.authenticate"},
+    {"from": "User", "to": "Two-Factor Authentication", "data": "the code", "kind": "attiva", "cite": "src/documents/templates/mfa/authenticate.html:19", "has": "name=\"code\""},
+    {"from": "Two-Factor Authentication", "to": "Authentication", "data": "the code", "kind": "chiama", "cite": "src/paperless/urls.py:413", "has": "2fa/authenticate/"},
+    {"from": "Authentication", "to": "Session", "data": "the new session", "kind": "scrive", "cite": "src/paperless/settings/__init__.py:392", "has": "SESSION_ENGINE"}
+   ]},
+  {"name": "API call with a token", "area": "accesso e identità", "types": ["tecnico"], "nodes": ["API client", "Documents API", "Authentication", "API token", "Document"], "entries": [{"node": "Documents API", "kind": "rotta", "what": "GET /api/documents/"}], "effects": [{"node": "API client", "kind": "valore restituito", "what": "the documents that the owner of the token may see"}],
+   "arrows": [
+    {"from": "API client", "to": "Documents API", "data": "the request with the token", "kind": "chiama", "cite": "src/paperless/urls.py:77", "has": "UnifiedSearchViewSet"},
+    {"from": "Documents API", "to": "Authentication", "data": "the token of the request", "kind": "chiama", "cite": "src/paperless/settings/__init__.py:167", "has": "DEFAULT_AUTHENTICATION_CLASSES"},
+    {"from": "API token", "to": "Authentication", "data": "the owner of the token", "kind": "legge", "cite": "src/paperless/settings/__init__.py:169", "has": "TokenAuthentication"},
+    {"from": "Document", "to": "Documents API", "data": "the documents", "kind": "legge", "cite": "src/documents/views.py:2573", "has": "super().list(request)"}
+   ]},
+  {"name": "Automatic sign-in of a fixed account", "area": "accesso e identità", "types": ["tecnico"], "nodes": ["User", "Authentication", "User account", "Session"], "entries": [{"node": "Authentication", "kind": "rotta", "what": "any request, when PAPERLESS_AUTO_LOGIN_USERNAME is set"}], "effects": [{"node": "Session", "kind": "cambio di stato", "what": "a signed-in browser without a password"}],
+   "arrows": [
+    {"from": "User", "to": "Authentication", "data": "a request without a session", "kind": "chiama", "cite": "src/paperless/auth.py:17", "has": "def process_request"},
+    {"from": "User account", "to": "Authentication", "data": "the configured account", "kind": "legge", "cite": "src/paperless/auth.py:22", "has": "User.objects.get("},
+    {"from": "Authentication", "to": "Session", "data": "the new session", "kind": "scrive", "cite": "src/paperless/auth.py:26", "has": "auth.login("}
+   ]},
+  {"name": "Disconnection of a social account", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["User", "My Profile dialog", "Profile API", "User account"], "entries": [{"node": "My Profile dialog", "kind": "controllo dell'interfaccia", "what": "Disconnect"}], "effects": [{"node": "User account", "kind": "cambio di stato", "what": "the account of the provider no longer signs in"}],
+   "arrows": [
+    {"from": "User", "to": "My Profile dialog", "data": "the connected account", "kind": "attiva", "cite": "src-ui/src/app/components/common/profile-edit-dialog/profile-edit-dialog.component.html:79", "has": "disconnectSocialAccount("},
+    {"from": "My Profile dialog", "to": "Profile API", "data": "the connected account", "kind": "chiama", "cite": "src-ui/src/app/services/profile.service.ts:40", "has": "this.http.post<number>"},
+    {"from": "Profile API", "to": "User account", "data": "the deletion of the connection", "kind": "scrive", "cite": "src/paperless/views.py:517", "has": "account.delete()"}
+   ]},
+  {"name": "Document change in the admin site", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Admin site", "Document", "Search index"], "entries": [{"node": "Admin site", "kind": "rotta", "what": "the form of a document under /admin/"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "the new values"}],
+   "arrows": [
+    {"from": "Administrator", "to": "Admin site", "data": "the changed fields", "kind": "attiva", "cite": "src/paperless/urls.py:303", "has": "admin.site.urls"},
+    {"from": "Admin site", "to": "Document", "data": "the changed fields", "kind": "scrive", "cite": "src/documents/admin.py:119", "has": "super().save_model("},
+    {"from": "Admin site", "to": "Search index", "data": "the changed document", "kind": "scrive", "cite": "src/documents/admin.py:118", "has": "add_or_update(obj)"}
+   ]},
+  {"name": "API documentation view", "area": "amministrazione", "types": ["funzionale"], "nodes": ["User", "API documentation"], "entries": [{"node": "API documentation", "kind": "rotta", "what": "GET /api/schema/view/"}], "effects": [{"node": "API documentation", "kind": "valore mostrato", "what": "the operations of the API"}],
+   "arrows": [
+    {"from": "User", "to": "API documentation", "data": "the address", "kind": "chiama", "cite": "src/paperless/urls.py:286", "has": "SpectacularSwaggerView"}
+   ]},
+  {"name": "Unknown address", "area": "funzioni principali", "types": ["ui_ux"], "nodes": ["User", "Web app", "Not Found"], "entries": [{"node": "Web app", "kind": "rotta", "what": "an address that no page has"}], "effects": [{"node": "Not Found", "kind": "valore mostrato", "what": "the notice that the page does not exist"}],
+   "arrows": [
+    {"from": "User", "to": "Web app", "data": "the address", "kind": "chiama", "cite": "src-ui/src/app/app-routing.module.ts:336", "has": "path: '**'"},
+    {"from": "Web app", "to": "Not Found", "data": "the redirect to /404", "kind": "attiva", "cite": "src-ui/src/app/app-routing.module.ts:335", "has": "component: NotFoundComponent"}
+   ]},
+  {"name": "Worker monitoring", "area": "esercizio", "types": ["operativo"], "nodes": ["Container start", "Flower", "Task worker", "Valkey", "Operator"], "entries": [{"node": "Flower", "kind": "avvio di un processo", "what": "PAPERLESS_ENABLE_FLOWER is set"}, {"node": "Task worker", "kind": "cambio di un dato", "what": "a task starts or ends"}, {"node": "Operator", "kind": "controllo dell'interfaccia", "what": "the visit of the page of Flower"}], "effects": [{"node": "Flower", "kind": "valore mostrato", "what": "the running and finished tasks"}],
+   "arrows": [
+    {"from": "Container start", "to": "Flower", "data": "the start, when it is enabled", "kind": "attiva", "cite": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-flower/run:24", "has": "--app paperless flower"},
+    {"from": "Task worker", "to": "Valkey", "data": "the events of the tasks", "kind": "trasferisce", "cite": "src/paperless/settings/__init__.py:719", "has": "CELERY_WORKER_SEND_TASK_EVENTS"},
+    {"from": "Valkey", "to": "Flower", "data": "the events of the tasks", "kind": "legge", "cite": "src/paperless/settings/__init__.py:707", "has": "CELERY_BROKER_URL"},
+    {"from": "Operator", "to": "Flower", "data": "the visit", "kind": "attiva", "cite": "docs/advanced_usage.md:753", "has": "can be used"}
+   ]},
+  {"name": "Search index rebuild by command", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Management commands", "Maintenance commands", "Document", "Search index"], "entries": [{"node": "Management commands", "kind": "comando", "what": "document_index reindex"}], "effects": [{"node": "Search index", "kind": "cambio di stato", "what": "an index made again from the database"}],
+   "arrows": [
+    {"from": "Operator", "to": "Management commands", "data": "the command", "kind": "attiva", "cite": "docs/administration.md:256", "has": "docker compose exec webserver <command>"},
+    {"from": "Management commands", "to": "Maintenance commands", "data": "the command", "kind": "attiva", "cite": "docker/management_script.sh:9", "has": "management_command"},
+    {"from": "Document", "to": "Maintenance commands", "data": "the documents", "kind": "legge", "cite": "src/documents/management/commands/document_index.py:71", "has": "Document.objects.filter(root_document__isnull=True)"},
+    {"from": "Maintenance commands", "to": "Search index", "data": "every document", "kind": "scrive", "cite": "src/documents/management/commands/document_index.py:93", "has": "get_backend().rebuild("}
+   ]},
+  {"name": "Retagging by command", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Management commands", "Maintenance commands", "Classifier model", "Document"], "entries": [{"node": "Management commands", "kind": "comando", "what": "document_retagger"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "attributes given again to filed documents"}],
+   "arrows": [
+    {"from": "Operator", "to": "Management commands", "data": "which attributes to give again", "kind": "attiva", "cite": "docs/administration.md:256", "has": "docker compose exec webserver <command>"},
+    {"from": "Management commands", "to": "Maintenance commands", "data": "the command", "kind": "attiva", "cite": "docker/management_script.sh:9", "has": "management_command"},
+    {"from": "Classifier model", "to": "Maintenance commands", "data": "the trained model", "kind": "legge", "cite": "src/documents/management/commands/document_retagger.py:258", "has": "load_classifier()"},
+    {"from": "Maintenance commands", "to": "Document", "data": "the matching attributes", "kind": "scrive", "cite": "src/documents/management/commands/document_retagger.py:305", "has": "set_tags("}
+   ]},
+  {"name": "Archive and thumbnail regeneration by command", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Management commands", "Maintenance commands", "Document reprocessing", "Archive versions", "Thumbnails"], "entries": [{"node": "Management commands", "kind": "comando", "what": "document_archiver or document_thumbnails"}], "effects": [{"node": "Archive versions", "kind": "cambio di stato", "what": "new archive PDFs"}, {"node": "Thumbnails", "kind": "cambio di stato", "what": "new thumbnails"}],
+   "arrows": [
+    {"from": "Operator", "to": "Management commands", "data": "the command and the document", "kind": "attiva", "cite": "docs/administration.md:256", "has": "docker compose exec webserver <command>"},
+    {"from": "Management commands", "to": "Maintenance commands", "data": "the command", "kind": "attiva", "cite": "docker/management_script.sh:9", "has": "management_command"},
+    {"from": "Maintenance commands", "to": "Document reprocessing", "data": "the documents without an archive PDF", "kind": "chiama", "cite": "src/documents/management/commands/document_archiver.py:65", "has": "update_document_content_maybe_archive_file"},
+    {"from": "Document reprocessing", "to": "Archive versions", "data": "the new archive PDF", "kind": "scrive", "cite": "src/documents/tasks.py:490", "has": "document.archive_path"},
+    {"from": "Maintenance commands", "to": "Thumbnails", "data": "the new thumbnail", "kind": "scrive", "cite": "src/documents/management/commands/document_thumbnails.py:29", "has": "document.thumbnail_path"}
+   ]},
+  {"name": "Mail fetch by command", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Management commands", "Maintenance commands", "Mail fetching"], "entries": [{"node": "Management commands", "kind": "comando", "what": "mail_fetcher"}], "effects": [{"node": "Mail fetching", "kind": "cambio di stato", "what": "every account is read now"}],
+   "arrows": [
+    {"from": "Operator", "to": "Management commands", "data": "the command", "kind": "attiva", "cite": "docs/administration.md:256", "has": "exec webserver <command>"},
+    {"from": "Management commands", "to": "Maintenance commands", "data": "the command", "kind": "attiva", "cite": "docker/management_script.sh:9", "has": "manage.py management_command"},
+    {"from": "Maintenance commands", "to": "Mail fetching", "data": "the request to read every account", "kind": "chiama", "cite": "src/paperless_mail/management/commands/mail_fetcher.py:10", "has": "tasks.process_mail_accounts()"}
+   ]},
+  {"name": "File renaming by command", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Management commands", "Maintenance commands", "Document", "Document update", "Originals", "Archive versions"], "entries": [{"node": "Management commands", "kind": "comando", "what": "document_renamer"}], "effects": [{"node": "Originals", "kind": "cambio di stato", "what": "the files at the paths of the current rules"}],
+   "arrows": [
+    {"from": "Operator", "to": "Management commands", "data": "the command", "kind": "attiva", "cite": "docs/administration.md:256", "has": "exec webserver <command>"},
+    {"from": "Management commands", "to": "Maintenance commands", "data": "the command", "kind": "attiva", "cite": "docker/management_script.sh:9", "has": "manage.py management_command"},
+    {"from": "Document", "to": "Maintenance commands", "data": "every document", "kind": "legge", "cite": "src/documents/management/commands/document_renamer.py:14", "has": "Document.objects.all()"},
+    {"from": "Maintenance commands", "to": "Document update", "data": "each document, as if it had been saved", "kind": "attiva", "cite": "src/documents/management/commands/document_renamer.py:15", "has": "post_save.send("},
+    {"from": "Document update", "to": "Originals", "data": "the file, moved to its new path", "kind": "scrive", "cite": "src/documents/signals/handlers.py:596", "has": "shutil.move(old_source_path"},
+    {"from": "Document update", "to": "Archive versions", "data": "the file, moved to its new path", "kind": "scrive", "cite": "src/documents/signals/handlers.py:606", "has": "shutil.move(old_archive_path"}
+   ]},
+  {"name": "Duplicate search by command", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Management commands", "Maintenance commands", "Document"], "entries": [{"node": "Management commands", "kind": "comando", "what": "document_fuzzy_match"}], "effects": [{"node": "Document", "kind": "cambio di stato", "what": "the duplicates are in the trash, when the operator asked for it"}],
+   "arrows": [
+    {"from": "Operator", "to": "Management commands", "data": "the minimum likeness", "kind": "attiva", "cite": "docs/administration.md:256", "has": "exec webserver <command>"},
+    {"from": "Management commands", "to": "Maintenance commands", "data": "the command", "kind": "attiva", "cite": "docker/management_script.sh:9", "has": "manage.py management_command"},
+    {"from": "Document", "to": "Maintenance commands", "data": "the text of the documents", "kind": "legge", "cite": "src/documents/management/commands/document_fuzzy_match.py:184", "has": "Document.objects.only("},
+    {"from": "Maintenance commands", "to": "Document", "data": "the deletion of the duplicates, when asked and confirmed", "kind": "scrive", "cite": "src/documents/management/commands/document_fuzzy_match.py:250", "has": "delete()"}
+   ]},
+  {"name": "Audit log pruning by command", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Management commands", "Maintenance commands", "Audit log entry"], "entries": [{"node": "Management commands", "kind": "comando", "what": "prune_audit_logs"}], "effects": [{"node": "Audit log entry", "kind": "cambio di stato", "what": "entries of objects that no longer exist are gone"}],
+   "arrows": [
+    {"from": "Operator", "to": "Management commands", "data": "the command", "kind": "attiva", "cite": "docs/administration.md:256", "has": "exec webserver <command>"},
+    {"from": "Management commands", "to": "Maintenance commands", "data": "the command", "kind": "attiva", "cite": "docker/management_script.sh:9", "has": "manage.py management_command"},
+    {"from": "Audit log entry", "to": "Maintenance commands", "data": "every entry", "kind": "legge", "cite": "src/documents/management/commands/prune_audit_logs.py:18", "has": "LogEntry.objects.all()"},
+    {"from": "Maintenance commands", "to": "Audit log entry", "data": "the deletion of the entries without an object", "kind": "scrive", "cite": "src/documents/management/commands/prune_audit_logs.py:31", "has": "log_entry.delete()"}
+   ]},
+  {"name": "Share link bundle rebuild", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Share links", "Share links API", "Valkey", "Share link bundle build", "Share link bundle files"], "entries": [{"node": "Share links", "kind": "controllo dell'interfaccia", "what": "the retry of a bundle"}], "effects": [{"node": "Share link bundle files", "kind": "cambio di stato", "what": "a new ZIP"}],
+   "arrows": [
+    {"from": "User", "to": "Share links", "data": "the bundle", "kind": "attiva", "cite": "src-ui/src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts:196", "has": "rebuildBundle("},
+    {"from": "Share links", "to": "Share links API", "data": "the bundle", "kind": "chiama", "cite": "src-ui/src/app/services/rest/share-link-bundle.service.ts:29", "has": "this.http.post<ShareLinkBundleSummary>"},
+    {"from": "Share links API", "to": "Valkey", "data": "a build task", "kind": "trasferisce", "cite": "src/documents/views.py:4829", "has": "build_share_link_bundle.apply_async"},
+    {"from": "Valkey", "to": "Share link bundle build", "data": "the build task", "kind": "attiva", "cite": "src/documents/tasks.py:870", "has": "@shared_task"},
+    {"from": "Share link bundle build", "to": "Share link bundle files", "data": "the ZIP", "kind": "scrive", "cite": "src/documents/tasks.py:919", "has": "shutil.move"}
+   ]},
+  {"name": "Development environment start", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Development container", "Redis", "Gotenberg", "Tika"], "entries": [{"node": "Development container", "kind": "avvio di un processo", "what": "the folder is opened in VS Code"}], "effects": [{"node": "Development container", "kind": "cambio di stato", "what": "a shell with its services"}],
+   "arrows": [
+    {"from": "Developer", "to": "Development container", "data": "the opened folder", "kind": "attiva", "cite": ".devcontainer/devcontainer.json:3", "has": "dockerComposeFile"},
+    {"from": "Development container", "to": "Redis", "data": "the broker", "kind": "usa", "cite": ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml:53", "has": "PAPERLESS_REDIS"},
+    {"from": "Development container", "to": "Gotenberg", "data": "the conversion to PDF", "kind": "usa", "cite": ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml:55", "has": "PAPERLESS_TIKA_GOTENBERG_ENDPOINT"},
+    {"from": "Development container", "to": "Tika", "data": "the text extraction", "kind": "usa", "cite": ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml:56", "has": "PAPERLESS_TIKA_ENDPOINT"}
+   ]},
+  {"name": "Static analysis", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Github Actions", "Continuous integration", "GitHub", "Semgrep"], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push or pull request"}], "effects": [{"node": "GitHub", "kind": "evento emesso", "what": "the findings in code scanning"}],
+   "arrows": [
+    {"from": "Developer", "to": "Github Actions", "data": "a push", "kind": "attiva", "cite": ".github/workflows/ci-static-analysis.yml:3", "has": "push:"},
+    {"from": "Github Actions", "to": "Continuous integration", "data": "the event", "kind": "attiva", "cite": ".github/workflows/ci-static-analysis.yml:31", "has": "semgrep:"},
+    {"from": "Continuous integration", "to": "Semgrep", "data": "the request of the scan rules", "kind": "chiama", "cite": ".github/workflows/ci-static-analysis.yml:46", "has": "semgrep scan --config auto"},
+    {"from": "Continuous integration", "to": "GitHub", "data": "the findings of Semgrep", "kind": "trasferisce", "cite": ".github/workflows/ci-static-analysis.yml:48", "has": "upload-sarif"}
+   ]},
+  {"name": "Translation source update", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Github Actions", "Continuous integration", "GitHub"], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push to the development branch"}], "effects": [{"node": "GitHub", "kind": "evento emesso", "what": "a commit with the texts to translate"}],
+   "arrows": [
+    {"from": "Developer", "to": "Github Actions", "data": "a push", "kind": "attiva", "cite": ".github/workflows/translate-strings.yml:3", "has": "push:"},
+    {"from": "Github Actions", "to": "Continuous integration", "data": "the event", "kind": "attiva", "cite": ".github/workflows/translate-strings.yml:9", "has": "generate-translate-strings:"},
+    {"from": "Continuous integration", "to": "GitHub", "data": "a commit with the texts to translate", "kind": "trasferisce", "cite": ".github/workflows/translate-strings.yml:71", "has": "git-auto-commit-action"}
+   ]},
+  {"name": "Old image cleanup", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "Continuous integration", "GitHub Container Registry"], "entries": [{"node": "Github Actions", "kind": "orario", "what": "weekly"}], "effects": [{"node": "GitHub Container Registry", "kind": "cambio di stato", "what": "images without a branch or a tag are gone"}],
+   "arrows": [
+    {"from": "Github Actions", "to": "Continuous integration", "data": "the schedule", "kind": "attiva", "cite": ".github/workflows/cleanup-tags.yml:11", "has": "cron"},
+    {"from": "Continuous integration", "to": "GitHub Container Registry", "data": "the deletion of the images of closed branches", "kind": "scrive", "cite": ".github/workflows/cleanup-tags.yml:32", "has": "image-cleaner-action/ephemeral"},
+    {"from": "Continuous integration", "to": "GitHub Container Registry", "data": "the deletion of the images without a tag", "kind": "scrive", "cite": ".github/workflows/cleanup-tags.yml:59", "has": "image-cleaner-action/untagged"}
+   ]},
+  {"name": "Repository maintenance", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "Continuous integration", "GitHub"], "entries": [{"node": "Github Actions", "kind": "orario", "what": "daily at 03:00"}], "effects": [{"node": "GitHub", "kind": "cambio di stato", "what": "stale issues, pull requests and discussions are closed or locked"}],
+   "arrows": [
+    {"from": "Github Actions", "to": "Continuous integration", "data": "the schedule", "kind": "attiva", "cite": ".github/workflows/repo-maintenance.yml:4", "has": "cron"},
+    {"from": "Continuous integration", "to": "GitHub", "data": "the closing of stale issues and pull requests", "kind": "scrive", "cite": ".github/workflows/repo-maintenance.yml:17", "has": "actions/stale"},
+    {"from": "Continuous integration", "to": "GitHub", "data": "the lock of old threads", "kind": "scrive", "cite": ".github/workflows/repo-maintenance.yml:43", "has": "dessant/lock-threads"}
+   ]},
+  {"name": "Triage of issues and pull requests", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Github Actions", "Continuous integration", "GitHub"], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "an issue or a pull request is opened"}], "effects": [{"node": "GitHub", "kind": "cambio di stato", "what": "labels, a comment, and the closing of low-quality ones"}],
+   "arrows": [
+    {"from": "Developer", "to": "Github Actions", "data": "an issue or a pull request", "kind": "attiva", "cite": ".github/workflows/pr-bot.yml:3", "has": "pull_request_target"},
+    {"from": "Github Actions", "to": "Continuous integration", "data": "the event", "kind": "attiva", "cite": ".github/workflows/pr-bot.yml:25", "has": "pr-bot:"},
+    {"from": "Continuous integration", "to": "GitHub", "data": "the labels of the pull request", "kind": "scrive", "cite": ".github/workflows/pr-bot.yml:38", "has": "actions/labeler"},
+    {"from": "Continuous integration", "to": "GitHub", "data": "the closing of a rejected issue", "kind": "scrive", "cite": ".github/workflows/issue-bot.yml:98", "has": "github.rest.issues.update"}
    ]}
  ],
  "areas": [
@@ -900,7 +1215,7 @@
   {"what": "src/locale, src-ui/src/locale and src-ui/messages.xlf", "why": "generated and downloaded translations, owned by no node of their own"},
   {"what": "src/paperless_ai/prompts, base_model.py, matching.py and taxonomy.py", "why": "internals of the AI suggestions and of the chat, not separate nodes"},
   {"what": "the root files README.md, AGENTS.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, LICENSE, CODEOWNERS and the tool configurations (.pre-commit-config.yaml, .hadolint.yml, .codecov.yml, .editorconfig, .prettierrc.js, .yamlfmt, baselines, crowdin.yml, paperless-ngx.code-workspace)", "why": "documentation and tooling, not parts of the system"},
-  {"what": "scripts/post-consumption-example.sh and the pre- and post-consumption scripts", "why": "an example; the scripts that run belong to an installation"},
+  {"what": "what the scripts before and after consumption do", "why": "PAPERLESS_PRE_CONSUME_SCRIPT and PAPERLESS_POST_CONSUME_SCRIPT name programs of an installation; the repository has only an example, scripts/post-consumption-example.sh, which only docs/advanced_usage.md names"},
   {"what": "src-ui/README.md and __mocks__", "why": "documentation and test doubles"}
  ]
 }

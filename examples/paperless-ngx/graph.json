@@ -170,7 +170,7 @@
    "runnable": false,
    "description": "Tailwind manifest and configuration that produce the committed stylesheet of the mail-to-PDF template.",
    "category": "support",
-   "kind": "config",
+   "kind": "tooling",
    "surfaces": []
   }
  ],
@@ -183,7 +183,8 @@
    "via": "document.baseURI + 'api/' in production; http://localhost:8000/api/ in development",
    "declared_in": [
     "src-ui/src/environments/environment.prod.ts:7",
-    "src-ui/src/environments/environment.ts:9"
+    "src-ui/src/environments/environment.ts:9",
+    "src-ui/src/environments/environment.e2e.ts:5"
    ]
   },
   {
@@ -194,7 +195,8 @@
    "via": "webSocketBaseUrl + 'status/'",
    "declared_in": [
     "src-ui/src/environments/environment.prod.ts:14",
-    "src-ui/src/environments/environment.ts:16"
+    "src-ui/src/environments/environment.ts:16",
+    "src-ui/src/environments/environment.e2e.ts:12"
    ]
   },
   {
@@ -222,9 +224,9 @@
   {
    "from": "paperless-ngx",
    "to": "src/paperless_mail/templates",
-   "kind": "dependency",
+   "kind": "assets",
    "at": "src/paperless/parsers/mail.py:711",
-   "via": "output.css, the compiled stylesheet of the e-mail template, is committed",
+   "via": "the mail parser gives the committed output.css to Gotenberg with the page of the e-mail",
    "declared_in": [
     "src/paperless/parsers/mail.py:711"
    ]
@@ -241,7 +243,8 @@
     "pyproject.toml"
    ],
    "used_by": [
-    "src/paperless/settings/custom.py::parse_db_settings"
+    "src/paperless/settings/custom.py::parse_db_settings",
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run"
    ]
   },
   {
@@ -253,7 +256,8 @@
     "pyproject.toml"
    ],
    "used_by": [
-    "src/paperless/settings/custom.py::parse_db_settings"
+    "src/paperless/settings/custom.py::parse_db_settings",
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run"
    ]
   },
   {
@@ -368,7 +372,8 @@
     "pyproject.toml"
    ],
    "used_by": [
-    "src/paperless_mail/mail.py::get_mailbox"
+    "src/paperless_mail/mail.py::get_mailbox",
+    "src/paperless_mail/views.py::MailAccountViewSet.test"
    ]
   },
   {
@@ -439,7 +444,8 @@
    "registry": "github",
    "type": "servizio o API",
    "declared_in": [
-    "src/documents/views.py"
+    "src/documents/views.py",
+    ".github/workflows/ci-release.yml"
    ],
    "used_by": [
     "src/documents/views.py::RemoteVersionView"
@@ -521,6 +527,44 @@
    "used_by": [
     "src/paperless/adapter.py::CustomSocialAccountAdapter"
    ]
+  },
+  {
+   "name": "Authenticating proxy",
+   "type": "gateway",
+   "declared_in": [
+    "src/paperless/settings/__init__.py"
+   ],
+   "used_by": [
+    "src/paperless/auth.py::HttpRemoteUserMiddleware"
+   ]
+  },
+  {
+   "name": "Webhook receiver",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/paperless/settings/__init__.py"
+   ],
+   "used_by": [
+    "src/documents/workflows/webhooks.py::send_webhook"
+   ]
+  },
+  {
+   "name": "Semgrep",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/ci-static-analysis.yml"
+   ],
+   "used_by": []
+  },
+  {
+   "name": "Debian APT repositories",
+   "type": "servizio o API",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-tesseract-langs/run"
+   ],
+   "used_by": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-tesseract-langs/run"
+   ]
   }
  ],
  "entry_points": {
@@ -553,6 +597,14 @@
    {
     "module": "paperless-ngx",
     "method": "GET",
+    "path": "/api/auth/logout/",
+    "handler": "src/paperless/urls.py::allauth_account_views.logout",
+    "at": "src/paperless/urls.py:113",
+    "literal": "logout/"
+   },
+   {
+    "module": "paperless-ngx",
+    "method": "POST",
     "path": "/api/auth/logout/",
     "handler": "src/paperless/urls.py::allauth_account_views.logout",
     "at": "src/paperless/urls.py:113",
@@ -1986,6 +2038,14 @@
    },
    {
     "module": "paperless-ngx",
+    "method": "POST",
+    "path": "/accounts/logout/",
+    "handler": "src/paperless/urls.py::allauth_account_views.logout",
+    "at": "src/paperless/urls.py:347",
+    "literal": "logout/"
+   },
+   {
+    "module": "paperless-ngx",
     "method": "GET",
     "path": "/accounts/signup/",
     "handler": "src/paperless/urls.py::allauth_account_views.signup",
@@ -2909,6 +2969,11 @@
     "module": "paperless-ngx-ui",
     "symbol": "src-ui/e2e/backend.py::main",
     "how": "disposable server of the Playwright tests"
+   },
+   {
+    "module": "paperless-ngx",
+    "symbol": "docker/rootfs/usr/local/bin/deduplicate.py::deduplicate",
+    "how": "run by the image build on the collected static files (Dockerfile:243)"
    }
   ],
   "scheduled": [
@@ -2991,13 +3056,13 @@
    {
     "what": "repository maintenance",
     "at": ".github/workflows/repo-maintenance.yml:4",
-    "every": "0 3 * * *",
+    "every": "0 3 * * *, or by hand",
     "runs_in": "Github Actions"
    },
    {
     "what": "cleanup of image tags",
     "at": ".github/workflows/cleanup-tags.yml:11",
-    "every": "0 0 * * 0",
+    "every": "0 0 * * 0, or by hand",
     "runs_in": "Github Actions"
    },
    {
@@ -3005,6 +3070,27 @@
     "at": ".github/workflows/codeql-analysis.yml:20",
     "every": "28 13 * * 5",
     "runs_in": "Github Actions"
+   },
+   {
+    "module": "paperless-ngx-ui",
+    "what": "reload of the open log",
+    "symbol": "src-ui/src/app/components/admin/logs/logs.component.ts::reloadLogs",
+    "at": "src-ui/src/app/components/admin/logs/logs.component.ts:69",
+    "every": "5 seconds while the page is open and auto refresh is on"
+   },
+   {
+    "module": "paperless-ngx-ui",
+    "what": "reload of the task list",
+    "symbol": "src-ui/src/app/components/admin/tasks/tasks.component.ts::reloadPage",
+    "at": "src-ui/src/app/components/admin/tasks/tasks.component.ts:298",
+    "every": "5 seconds while the page is open and auto refresh is on"
+   },
+   {
+    "module": "paperless-ngx-ui",
+    "what": "reload of the share link bundles",
+    "symbol": "src-ui/src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts::triggerRefresh",
+    "at": "src-ui/src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts:132",
+    "every": "5 seconds while the list is open"
    }
   ],
   "watcher": [
@@ -3145,6 +3231,12 @@
     "what": "document_consumption_finished",
     "symbol": "src/documents/signals/handlers.py::add_or_update_document_in_llm_index",
     "at": "src/documents/apps.py:31"
+   },
+   {
+    "module": "paperless-ngx",
+    "what": "document_consumption_finished, connected once by a workflow that removes a password before the document is stored",
+    "symbol": "src/documents/workflows/actions.py::execute_password_removal_action",
+    "at": "src/documents/workflows/actions.py:330"
    },
    {
     "module": "paperless-ngx",
@@ -3347,36 +3439,72 @@
     "symbol": "src-ui/src/main.ts::initializeApp",
     "at": "src-ui/src/main.ts:138",
     "runs": "before the application starts: loads the settings"
+   },
+   {
+    "module": "paperless-ngx-ui",
+    "symbol": "src-ui/src/app/guards/permissions.guard.ts::PermissionsGuard",
+    "at": "src-ui/src/app/app-routing.module.ts:47",
+    "runs": "before a page opens: checks the permissions of its route"
+   },
+   {
+    "module": "paperless-ngx-ui",
+    "symbol": "src-ui/src/app/guards/dirty-doc.guard.ts::DirtyDocGuard",
+    "at": "src-ui/src/app/app-routing.module.ts:34",
+    "runs": "before the app frame closes: asks about unsaved documents"
+   },
+   {
+    "module": "paperless-ngx-ui",
+    "symbol": "src-ui/src/app/guards/dirty-saved-view.guard.ts::DirtySavedViewGuard",
+    "at": "src-ui/src/app/app-routing.module.ts:46",
+    "runs": "before the document list closes: asks about an unsaved view"
+   },
+   {
+    "module": "paperless-ngx-ui",
+    "symbol": "src-ui/src/app/guards/dirty-form.guard.ts::DirtyFormGuard",
+    "at": "src-ui/src/app/app-routing.module.ts:214",
+    "runs": "before the settings page closes: asks about unsaved settings"
+   },
+   {
+    "module": "paperless-ngx",
+    "symbol": "src/documents/consumer.py::ConsumerPlugin.run_pre_consume_script",
+    "at": "src/documents/consumer.py:320",
+    "runs": "when PAPERLESS_PRE_CONSUME_SCRIPT is set: the script of the installation, before a file is read"
+   },
+   {
+    "module": "paperless-ngx",
+    "symbol": "src/documents/consumer.py::ConsumerPlugin.run_post_consume_script",
+    "at": "src/documents/consumer.py:389",
+    "runs": "when PAPERLESS_POST_CONSUME_SCRIPT is set: the script of the installation, after a document is filed"
    }
   ],
   "event": [
    {
-    "what": "Backend Tests, on a push or a pull request",
+    "what": "Backend Tests, on a push or a pull request, or by hand",
     "at": ".github/workflows/ci-backend.yml:3",
     "runs_in": "Github Actions"
    },
    {
-    "what": "Frontend Tests, on a push or a pull request",
+    "what": "Frontend Tests, on a push or a pull request, or by hand",
     "at": ".github/workflows/ci-frontend.yml:3",
     "runs_in": "Github Actions"
    },
    {
-    "what": "Docker Build, on a push or a pull request",
+    "what": "Docker Build, on a push or a pull request, or by hand",
     "at": ".github/workflows/ci-docker.yml:3",
     "runs_in": "Github Actions"
    },
    {
-    "what": "Linting, on a push",
+    "what": "Lint, on a push or a pull request",
     "at": ".github/workflows/ci-lint.yml:3",
     "runs_in": "Github Actions"
    },
    {
-    "what": "static analysis, on a push",
+    "what": "Static Analysis, on a push or a pull request, or by hand",
     "at": ".github/workflows/ci-static-analysis.yml:3",
     "runs_in": "Github Actions"
    },
    {
-    "what": "Documentation, on a push or a pull request",
+    "what": "Documentation, on a push or a pull request, or by hand",
     "at": ".github/workflows/ci-docs.yml:3",
     "runs_in": "Github Actions"
    },
@@ -3391,13 +3519,28 @@
     "runs_in": "Github Actions"
    },
    {
-    "what": "Crowdin, on a push",
+    "what": "Crowdin, on a push, or by hand",
     "at": ".github/workflows/crowdin.yml:6",
     "runs_in": "Github Actions"
    },
    {
     "what": "project actions, on a pull request target",
     "at": ".github/workflows/project-actions.yml:3",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "CodeQL, on a push or a pull request",
+    "at": ".github/workflows/codeql-analysis.yml:14",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "Issue Bot, on a new issue",
+    "at": ".github/workflows/issue-bot.yml:3",
+    "runs_in": "Github Actions"
+   },
+   {
+    "what": "PR Bot, on a new pull request",
+    "at": ".github/workflows/pr-bot.yml:3",
     "runs_in": "Github Actions"
    }
   ],
@@ -3756,7 +3899,26 @@
    "resource": "src-ui/src/app/services/rest/document.service.ts:104",
    "used_by": [
     "src-ui/src/app/services/document-list-view.service.ts:357",
-    "src-ui/src/app/components/dashboard/widgets/saved-view-widget/saved-view-widget.component.ts:188"
+    "src-ui/src/app/components/dashboard/widgets/saved-view-widget/saved-view-widget.component.ts:188",
+    "src-ui/src/app/components/common/input/document-link/document-link.component.ts:126",
+    "src-ui/src/app/components/common/edit-dialog/storage-path-edit-dialog/storage-path-edit-dialog.component.ts:144",
+    "src-ui/src/app/services/rest/saved-view.service.ts:168"
+   ]
+  },
+  {
+   "caller": "src-ui/src/app/services/rest/abstract-paperless-service.ts:122",
+   "module": "paperless-ngx",
+   "method": "GET",
+   "path": "/api/documents/",
+   "handler": "src/documents/views.py::UnifiedSearchViewSet.list",
+   "from": "paperless-ngx-ui",
+   "resource": "src-ui/src/app/services/rest/document.service.ts:104",
+   "what": "the documents of a list of ids (getFew)",
+   "used_by": [
+    "src-ui/src/app/components/common/confirm-dialog/merge-as-versions-confirm-dialog/merge-as-versions-confirm-dialog.component.ts:47",
+    "src-ui/src/app/components/common/confirm-dialog/merge-confirm-dialog/merge-confirm-dialog.component.ts:51",
+    "src-ui/src/app/components/common/custom-field-display/custom-field-display.component.ts:117",
+    "src-ui/src/app/components/common/input/document-link/document-link.component.ts:105"
    ]
   },
   {
@@ -3780,7 +3942,10 @@
    "from": "paperless-ngx-ui",
    "used_by": [
     "src-ui/src/app/components/document-detail/document-detail.component.ts:585",
-    "src-ui/src/app/services/open-documents.service.ts:52"
+    "src-ui/src/app/services/open-documents.service.ts:52",
+    "src-ui/src/app/components/document-detail/document-detail.component.ts:1032",
+    "src-ui/src/app/components/document-detail/document-detail.component.ts:1311",
+    "src-ui/src/app/components/document-list/filter-editor/filter-editor.component.ts:559"
    ]
   },
   {
@@ -3789,7 +3954,11 @@
    "method": "GET",
    "path": "/api/documents/{id}/",
    "handler": "src/documents/views.py::DocumentViewSet.retrieve",
-   "from": "paperless-ngx-ui"
+   "from": "paperless-ngx-ui",
+   "used_by": [
+    "src-ui/src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.ts:148",
+    "src-ui/src/app/components/document-detail/document-version-dropdown/document-version-dropdown.component.ts:261"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/rest/document.service.ts:313",
@@ -3815,7 +3984,8 @@
     "src-ui/src/app/components/document-detail/document-detail.component.ts:564",
     "src-ui/src/app/components/document-detail/document-detail.component.ts:1059",
     "src-ui/src/app/components/document-detail/document-detail.component.ts:2176",
-    "src-ui/src/app/components/common/preview-popup/preview-popup.component.ts:108"
+    "src-ui/src/app/components/common/preview-popup/preview-popup.component.ts:108",
+    "src-ui/src/app/components/common/pdf-editor/pdf-editor.component.ts:60"
    ]
   },
   {
@@ -3825,7 +3995,14 @@
    "path": "/api/documents/{id}/thumb/",
    "handler": "src/documents/views.py::DocumentViewSet.thumb",
    "from": "paperless-ngx-ui",
-   "what": "builds the address of an image"
+   "what": "builds the address of an image",
+   "used_by": [
+    "src-ui/src/app/components/document-detail/document-detail.component.ts:582",
+    "src-ui/src/app/components/document-detail/document-detail.component.ts:1025",
+    "src-ui/src/app/components/document-list/document-card-large/document-card-large.component.ts:139",
+    "src-ui/src/app/components/document-list/document-card-small/document-card-small.component.ts:112",
+    "src-ui/src/app/components/common/confirm-dialog/rotate-confirm-dialog/rotate-confirm-dialog.component.html:15"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/rest/document.service.ts:248",
@@ -3837,7 +4014,11 @@
    "what": "builds the address of the file",
    "used_by": [
     "src-ui/src/app/components/document-detail/document-detail.component.ts:1646",
-    "src-ui/src/app/components/document-detail/document-detail.component.ts:2089"
+    "src-ui/src/app/components/document-detail/document-detail.component.ts:2089",
+    "src-ui/src/app/components/app-frame/global-search/global-search.component.ts:233",
+    "src-ui/src/app/components/dashboard/widgets/saved-view-widget/saved-view-widget.component.ts:317",
+    "src-ui/src/app/components/document-list/document-card-large/document-card-large.component.ts:143",
+    "src-ui/src/app/components/document-list/document-card-small/document-card-small.component.ts:116"
    ]
   },
   {
@@ -4081,7 +4262,8 @@
    "method": "GET",
    "path": "/api/documents/{id}/notes/",
    "handler": "src/documents/views.py::DocumentViewSet.notes",
-   "from": "paperless-ngx-ui"
+   "from": "paperless-ngx-ui",
+   "what": "no component calls it: the notes come with the document"
   },
   {
    "caller": "src-ui/src/app/services/rest/document-notes.service.ts:23",
@@ -4147,7 +4329,10 @@
    "path": "/api/share_links/",
    "handler": "src/documents/views.py::ShareLinkViewSet",
    "from": "paperless-ngx-ui",
-   "resource": "src-ui/src/app/services/rest/share-link.service.ts:12"
+   "resource": "src-ui/src/app/services/rest/share-link.service.ts:12",
+   "used_by": [
+    "src-ui/src/app/components/manage/share-links/share-link-list/share-link-list.component.ts:95"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/rest/share-link-bundle.service.ts:22",
@@ -4178,7 +4363,10 @@
    "path": "/api/share_link_bundles/",
    "handler": "src/documents/views.py::ShareLinkBundleViewSet",
    "from": "paperless-ngx-ui",
-   "resource": "src-ui/src/app/services/rest/share-link-bundle.service.ts:15"
+   "resource": "src-ui/src/app/services/rest/share-link-bundle.service.ts:15",
+   "used_by": [
+    "src-ui/src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts:100"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/rest/abstract-paperless-service.ts:152",
@@ -4251,7 +4439,10 @@
    "method": "GET",
    "path": "/api/remote_version/",
    "handler": "src/documents/views.py::RemoteVersionView.get",
-   "from": "paperless-ngx-ui"
+   "from": "paperless-ngx-ui",
+   "used_by": [
+    "src-ui/src/app/components/app-frame/app-frame.component.ts:546"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/settings.service.ts:359",
@@ -4259,7 +4450,12 @@
    "method": "GET",
    "path": "/api/ui_settings/",
    "handler": "src/documents/views.py::UiSettingsView.get",
-   "from": "paperless-ngx-ui"
+   "from": "paperless-ngx-ui",
+   "used_by": [
+    "src-ui/src/main.ts:138",
+    "src-ui/src/app/components/admin/config/config.component.ts:192",
+    "src-ui/src/app/components/admin/config/config.component.ts:219"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/settings.service.ts:643",
@@ -4323,7 +4519,10 @@
    "method": "GET",
    "path": "/api/profile/social_account_providers/",
    "handler": "src/paperless/views.py::SocialAccountProvidersView.get",
-   "from": "paperless-ngx-ui"
+   "from": "paperless-ngx-ui",
+   "used_by": [
+    "src-ui/src/app/components/common/profile-edit-dialog/profile-edit-dialog.component.ts:118"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/profile.service.ts:53",
@@ -4353,7 +4552,10 @@
    "method": "DELETE",
    "path": "/api/profile/totp/",
    "handler": "src/paperless/views.py::TOTPView.delete",
-   "from": "paperless-ngx-ui"
+   "from": "paperless-ngx-ui",
+   "used_by": [
+    "src-ui/src/app/components/common/profile-edit-dialog/profile-edit-dialog.component.ts:328"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/system-status.service.ts:16",
@@ -4439,7 +4641,11 @@
    "method": "GET",
    "path": "/api/tasks/status_counts/",
    "handler": "src/documents/views.py::TasksViewSet.status_counts",
-   "from": "paperless-ngx-ui"
+   "from": "paperless-ngx-ui",
+   "used_by": [
+    "src-ui/src/app/components/admin/tasks/tasks.component.ts:714",
+    "src-ui/src/app/services/tasks.service.ts:51"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/tasks.service.ts:98",
@@ -4524,7 +4730,10 @@
    "method": "POST",
    "path": "/api/users/{id}/deactivate_totp/",
    "handler": "src/paperless/views.py::UserViewSet.deactivate_totp",
-   "from": "paperless-ngx-ui"
+   "from": "paperless-ngx-ui",
+   "used_by": [
+    "src-ui/src/app/components/common/edit-dialog/user-edit-dialog/user-edit-dialog.component.ts:129"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/rest/mail-account.service.ts:46",
@@ -4566,7 +4775,10 @@
    "path": "/api/processed_mail/",
    "handler": "src/paperless_mail/views.py::ProcessedMailViewSet",
    "from": "paperless-ngx-ui",
-   "resource": "src-ui/src/app/services/rest/processed-mail.service.ts:11"
+   "resource": "src-ui/src/app/services/rest/processed-mail.service.ts:11",
+   "used_by": [
+    "src-ui/src/app/components/manage/mail/processed-mail-dialog/processed-mail-dialog.component.ts:59"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/rest/abstract-paperless-service.ts:69",
@@ -4578,7 +4790,8 @@
    "resource": "src-ui/src/app/services/rest/tag.service.ts:11",
    "used_by": [
     "src-ui/src/app/components/common/input/tags/tags.component.ts:79",
-    "src-ui/src/app/components/document-list/filter-editor/filter-editor.component.ts:1230"
+    "src-ui/src/app/components/document-list/filter-editor/filter-editor.component.ts:1230",
+    "src-ui/src/app/components/manage/document-attributes/management-list/management-list.component.ts:188"
    ]
   },
   {
@@ -4626,7 +4839,8 @@
    "from": "paperless-ngx-ui",
    "resource": "src-ui/src/app/services/rest/correspondent.service.ts:11",
    "used_by": [
-    "src-ui/src/app/components/document-list/filter-editor/filter-editor.component.ts:1242"
+    "src-ui/src/app/components/document-list/filter-editor/filter-editor.component.ts:1242",
+    "src-ui/src/app/components/manage/document-attributes/management-list/management-list.component.ts:188"
    ]
   },
   {
@@ -4674,7 +4888,8 @@
    "from": "paperless-ngx-ui",
    "resource": "src-ui/src/app/services/rest/document-type.service.ts:11",
    "used_by": [
-    "src-ui/src/app/components/document-list/filter-editor/filter-editor.component.ts:1254"
+    "src-ui/src/app/components/document-list/filter-editor/filter-editor.component.ts:1254",
+    "src-ui/src/app/components/manage/document-attributes/management-list/management-list.component.ts:188"
    ]
   },
   {
@@ -4722,7 +4937,8 @@
    "from": "paperless-ngx-ui",
    "resource": "src-ui/src/app/services/rest/storage-path.service.ts:12",
    "used_by": [
-    "src-ui/src/app/components/document-list/filter-editor/filter-editor.component.ts:1266"
+    "src-ui/src/app/components/document-list/filter-editor/filter-editor.component.ts:1266",
+    "src-ui/src/app/components/manage/document-attributes/management-list/management-list.component.ts:188"
    ]
   },
   {
@@ -4819,7 +5035,8 @@
    "from": "paperless-ngx-ui",
    "resource": "src-ui/src/app/services/rest/saved-view.service.ts:28",
    "used_by": [
-    "src-ui/src/app/components/dashboard/dashboard.component.ts:52"
+    "src-ui/src/app/components/dashboard/dashboard.component.ts:52",
+    "src-ui/src/app/components/manage/saved-views/saved-views.component.ts:110"
    ]
   },
   {
@@ -4866,7 +5083,12 @@
    "path": "/api/workflows/",
    "handler": "src/documents/views.py::WorkflowViewSet",
    "from": "paperless-ngx-ui",
-   "resource": "src-ui/src/app/services/rest/workflow.service.ts:12"
+   "resource": "src-ui/src/app/services/rest/workflow.service.ts:12",
+   "used_by": [
+    "src-ui/src/app/components/manage/workflows/workflows.component.ts:50",
+    "src-ui/src/app/components/document-detail/document-detail.component.ts:854",
+    "src-ui/src/app/components/document-list/bulk-editor/bulk-editor.component.ts:270"
+   ]
   },
   {
    "caller": "src-ui/src/app/services/rest/abstract-paperless-service.ts:147",
@@ -5146,7 +5368,37 @@
    "method": "GET",
    "path": "/accounts/logout/",
    "handler": "src/paperless/urls.py::allauth_account_views.logout",
-   "from": "paperless-ngx-ui"
+   "from": "paperless-ngx-ui",
+   "used_by": [
+    "src-ui/src/app/components/admin/users-groups/users-groups.component.ts:121",
+    "src-ui/src/app/components/common/profile-edit-dialog/profile-edit-dialog.component.ts:215"
+   ]
+  },
+  {
+   "caller": "src-ui/src/app/components/common/share-links-dialog/share-links-dialog.component.ts:77",
+   "module": "paperless-ngx",
+   "method": "GET",
+   "path": "/share/{slug}",
+   "handler": "src/documents/views.py::SharedLinkView.get",
+   "from": "paperless-ngx-ui",
+   "what": "builds the public address that a person copies",
+   "used_by": [
+    "src-ui/src/app/components/common/share-link-bundle-dialog/share-link-bundle-dialog.component.ts:86",
+    "src-ui/src/app/components/manage/share-links/share-link-bundle-list/share-link-bundle-list.component.ts:143",
+    "src-ui/src/app/components/manage/share-links/share-link-list/share-link-list.component.ts:128"
+   ]
+  },
+  {
+   "caller": "src-ui/src/app/components/common/logo/logo.component.ts:18",
+   "module": "paperless-ngx",
+   "method": "GET",
+   "path": "/logo/{filename}",
+   "handler": "src/documents/views.py::serve_logo",
+   "from": "paperless-ngx-ui",
+   "what": "builds the address of the logo that the configuration holds",
+   "used_by": [
+    "src-ui/src/app/components/app-frame/app-frame.component.ts:317"
+   ]
   },
   {
    "caller": "src/documents/templates/account/login.html:36",
@@ -5171,6 +5423,88 @@
    "path": "/accounts/password/reset/",
    "handler": "src/paperless/urls.py::allauth_account_views.password_reset",
    "from": "paperless-ngx"
+  },
+  {
+   "caller": "src/documents/templates/account/signup.html:43",
+   "module": "paperless-ngx",
+   "method": "POST",
+   "path": "/accounts/signup/",
+   "handler": "src/paperless/urls.py::allauth_account_views.signup",
+   "from": "paperless-ngx"
+  },
+  {
+   "caller": "src/documents/templates/account/password_reset.html:21",
+   "module": "paperless-ngx",
+   "method": "POST",
+   "path": "/accounts/password/reset/",
+   "handler": "src/paperless/urls.py::allauth_account_views.password_reset",
+   "from": "paperless-ngx"
+  },
+  {
+   "caller": "src/documents/templates/account/password_reset_from_key.html:28",
+   "module": "paperless-ngx",
+   "method": "POST",
+   "path": "/accounts/password/reset/key/{uidb36}-{key}/",
+   "handler": "src/paperless/urls.py::allauth_account_views.password_reset_from_key",
+   "from": "paperless-ngx"
+  },
+  {
+   "caller": "src/documents/templates/mfa/authenticate.html:23",
+   "module": "paperless-ngx",
+   "method": "POST",
+   "path": "/accounts/2fa/authenticate/",
+   "handler": "src/paperless/urls.py::allauth_mfa_views.authenticate",
+   "from": "paperless-ngx"
+  },
+  {
+   "caller": "src/documents/templates/mfa/authenticate.html:31",
+   "module": "paperless-ngx",
+   "method": "POST",
+   "path": "/accounts/logout/",
+   "handler": "src/paperless/urls.py::allauth_account_views.logout",
+   "from": "paperless-ngx",
+   "what": "the Cancel button of the second factor"
+  },
+  {
+   "caller": "src/documents/templates/socialaccount/signup.html:29",
+   "module": "paperless-ngx",
+   "method": "POST",
+   "path": "/accounts/3rdparty/signup/",
+   "handler": "src/paperless/urls.py::allauth_social_account_views.signup",
+   "from": "paperless-ngx"
+  },
+  {
+   "caller": "src/documents/templates/account/account_inactive.html:16",
+   "module": "paperless-ngx",
+   "method": "GET",
+   "path": "/accounts/login/",
+   "handler": "src/paperless/urls.py::allauth_account_views.login",
+   "from": "paperless-ngx",
+   "used_by": [
+    "src/documents/templates/account/signup.html:11",
+    "src/documents/templates/account/password_reset_from_key_done.html:14",
+    "src/documents/templates/socialaccount/authentication_error.html:10"
+   ]
+  },
+  {
+   "caller": "src/documents/templates/account/login.html:63",
+   "module": "paperless-ngx",
+   "method": "ANY",
+   "path": "/accounts/*",
+   "handler": "src/paperless/urls.py::build_provider_urlpatterns",
+   "from": "paperless-ngx",
+   "what": "sign-in with an identity provider",
+   "used_by": [
+    "src/documents/templates/account/signup.html:69"
+   ]
+  },
+  {
+   "caller": "src-ui/src/app/components/admin/settings/settings.component.html:31",
+   "module": "paperless-ngx",
+   "method": "ANY",
+   "path": "/admin/*",
+   "handler": "src/paperless/urls.py::admin.site.urls",
+   "from": "paperless-ngx-ui"
   }
  ],
  "external_calls": [
@@ -5250,7 +5584,7 @@
   {
    "caller": "src/paperless_mail/oauth.py:50",
    "to": "google.gmail",
-   "what": "the authorization address"
+   "what": "builds the authorization address that the browser opens; the server sends nothing here"
   },
   {
    "caller": "src/paperless_mail/oauth.py:72",
@@ -5265,7 +5599,7 @@
   {
    "caller": "src/paperless_mail/oauth.py:60",
    "to": "microsoft.outlook",
-   "what": "the authorization address"
+   "what": "builds the authorization address that the browser opens; the server sends nothing here"
   },
   {
    "caller": "src/paperless_mail/oauth.py:80",
@@ -5286,6 +5620,16 @@
    "caller": "src/paperless_mail/mail.py:238",
    "to": "IMAP server",
    "what": "sign-in with a password"
+  },
+  {
+   "caller": "src/paperless_mail/mail.py:241",
+   "to": "IMAP server",
+   "what": "sign-in with AUTH=PLAIN, when name or password is not ASCII"
+  },
+  {
+   "caller": "src/paperless_mail/mail.py:773",
+   "to": "IMAP server",
+   "what": "list of the folders, when the folder of a rule cannot be opened"
   },
   {
    "caller": "src/paperless_mail/mail.py:829",
@@ -5318,14 +5662,34 @@
    "what": "streamed answer, from Openai or Ollama by configuration"
   },
   {
-   "caller": "src/paperless_ai/embedding.py:53",
+   "caller": "src/paperless_ai/indexing.py:361",
    "to": "openai",
-   "what": "client of the embeddings"
+   "what": "embeddings of the texts of the documents, when the embedding backend is this one"
   },
   {
-   "caller": "src/paperless_ai/embedding.py:89",
+   "caller": "src/paperless_ai/indexing.py:361",
    "to": "ollama",
-   "what": "client of the embeddings"
+   "what": "embeddings of the texts of the documents, when the embedding backend is this one"
+  },
+  {
+   "caller": "src/paperless_ai/indexing.py:714",
+   "to": "openai",
+   "what": "embedding of the text to compare with the index, when the embedding backend is this one"
+  },
+  {
+   "caller": "src/paperless_ai/indexing.py:714",
+   "to": "ollama",
+   "what": "embedding of the text to compare with the index, when the embedding backend is this one"
+  },
+  {
+   "caller": "src/paperless_ai/chat.py:169",
+   "to": "openai",
+   "what": "embedding of the question of the chat, when the embedding backend is this one"
+  },
+  {
+   "caller": "src/paperless_ai/chat.py:169",
+   "to": "ollama",
+   "what": "embedding of the question of the chat, when the embedding backend is this one"
   },
   {
    "caller": "src/paperless_ai/embedding.py:74",
@@ -5336,6 +5700,31 @@
    "caller": "docker/rootfs/usr/local/bin/wait-for-redis.py:42",
    "to": "redis",
    "what": "ping before the services start"
+  },
+  {
+   "caller": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run:42",
+   "to": "postgresql",
+   "what": "readiness check before the services start"
+  },
+  {
+   "caller": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run:54",
+   "to": "mariadb",
+   "what": "ping before the services start"
+  },
+  {
+   "caller": "src/documents/views.py:5360",
+   "to": "redis",
+   "what": "ping of the Celery workers through the broker, for the system status"
+  },
+  {
+   "caller": "src/paperless_mail/views.py:162",
+   "to": "IMAP server",
+   "what": "connection test of a mail account"
+  },
+  {
+   "caller": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-tesseract-langs/run:45",
+   "to": "Debian APT repositories",
+   "what": "packages of the Tesseract languages that PAPERLESS_OCR_LANGUAGES names, when they are not installed"
   }
  ],
  "stores": {
@@ -5358,7 +5747,10 @@
     "src/documents/signals/handlers.py::update_filename_and_move_files",
     "src/documents/workflows/ai.py::apply_ai_suggestions_to_document",
     "src/documents/views.py::TrashView.post",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/management/commands/document_retagger.py::Command.handle",
+    "src/documents/management/commands/document_fuzzy_match.py::Command.handle",
+    "src/documents/management/commands/convert_mariadb_uuid.py::Command.convert_field"
    ],
    "reads": [
     "src/documents/views.py::DocumentViewSet",
@@ -5372,7 +5764,13 @@
     "src/documents/sanity_checker.py::check_sanity",
     "src/documents/classifier.py::DocumentClassifier.train",
     "src/documents/management/commands/document_exporter.py::Command.dump",
-    "src/paperless_ai/indexing.py::update_llm_index"
+    "src/paperless_ai/indexing.py::update_llm_index",
+    "src/documents/management/commands/document_retagger.py::Command.handle",
+    "src/documents/management/commands/document_renamer.py::Command.handle",
+    "src/documents/management/commands/document_archiver.py::Command.handle",
+    "src/documents/management/commands/document_thumbnails.py::Command.handle",
+    "src/documents/management/commands/document_fuzzy_match.py::Command.handle",
+    "src/documents/management/commands/document_index.py::Command.handle"
    ]
   },
   "db/documents_tag": {
@@ -5386,12 +5784,14 @@
     "src/documents/barcodes.py::BarcodePlugin.tags",
     "src/documents/management/commands/document_consumer.py::_tags_from_path",
     "src/documents/workflows/ai.py::resolve_tags",
-    "src/documents/views.py::BulkEditObjectsView.post"
+    "src/documents/views.py::BulkEditObjectsView.post",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/views.py::TagViewSet.list",
     "src/documents/signals/handlers.py::add_inbox_tags",
-    "src/documents/tasks.py::train_classifier"
+    "src/documents/tasks.py::train_classifier",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_correspondent": {
@@ -5404,11 +5804,13 @@
     "src/documents/views.py::CorrespondentViewSet",
     "src/paperless_mail/mail.py::MailAccountHandler._correspondent_from_name",
     "src/documents/workflows/ai.py::resolve_object",
-    "src/documents/views.py::BulkEditObjectsView.post"
+    "src/documents/views.py::BulkEditObjectsView.post",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/views.py::CorrespondentViewSet.list",
-    "src/documents/consumer.py::ConsumerPlugin.apply_overrides"
+    "src/documents/consumer.py::ConsumerPlugin.apply_overrides",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_documenttype": {
@@ -5420,11 +5822,13 @@
    "writes": [
     "src/documents/views.py::DocumentTypeViewSet",
     "src/documents/workflows/ai.py::resolve_object",
-    "src/documents/views.py::BulkEditObjectsView.post"
+    "src/documents/views.py::BulkEditObjectsView.post",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/views.py::DocumentTypeViewSet",
-    "src/documents/consumer.py::ConsumerPlugin.apply_overrides"
+    "src/documents/consumer.py::ConsumerPlugin.apply_overrides",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_storagepath": {
@@ -5435,12 +5839,13 @@
    ],
    "writes": [
     "src/documents/views.py::StoragePathViewSet",
-    "src/documents/workflows/ai.py::resolve_object",
-    "src/documents/views.py::BulkEditObjectsView.post"
+    "src/documents/views.py::BulkEditObjectsView.post",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/views.py::StoragePathViewSet",
-    "src/documents/file_handling.py::generate_filename"
+    "src/documents/file_handling.py::generate_filename",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_customfield": {
@@ -5450,11 +5855,13 @@
     "src/documents/models.py:1318"
    ],
    "writes": [
-    "src/documents/views.py::CustomFieldViewSet"
+    "src/documents/views.py::CustomFieldViewSet",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/views.py::CustomFieldViewSet",
-    "src/documents/consumer.py::ConsumerPlugin.apply_overrides"
+    "src/documents/consumer.py::ConsumerPlugin.apply_overrides",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_customfieldinstance": {
@@ -5469,11 +5876,13 @@
     "src/documents/bulk_edit.py::reflect_doclinks",
     "src/documents/workflows/mutations.py",
     "src/documents/signals/handlers.py::process_cf_select_update",
-    "src/documents/serialisers.py"
+    "src/documents/serialisers.py",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/tasks.py::check_scheduled_workflows",
-    "src/documents/bulk_operations.py::snapshot_field"
+    "src/documents/bulk_operations.py::snapshot_field",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_note": {
@@ -5483,7 +5892,8 @@
     "src/documents/models.py:1008"
    ],
    "writes": [
-    "src/documents/views.py::DocumentViewSet.notes"
+    "src/documents/views.py::DocumentViewSet.notes",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/views.py::DocumentViewSet.notes",
@@ -5498,7 +5908,8 @@
    ],
    "writes": [
     "src/documents/consumer.py::ConsumerPlugin._store_barcodes",
-    "src/documents/tasks.py::update_document_content_maybe_archive_file"
+    "src/documents/tasks.py::update_document_content_maybe_archive_file",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/management/commands/document_exporter.py::Command.dump"
@@ -5506,18 +5917,19 @@
   },
   "db/documents_savedview": {
    "node_type": "entità",
-   "kind": "relational table, with documents_savedviewfilterrule",
+   "kind": "relational table",
    "declared_in": [
-    "src/documents/models.py:626",
-    "src/documents/models.py:756"
+    "src/documents/models.py:626"
    ],
    "writes": [
     "src/documents/views.py::SavedViewViewSet",
     "src/documents/serialisers.py::SavedViewSerializer",
-    "src/documents/signals/handlers.py::cleanup_custom_field_deletion"
+    "src/documents/signals/handlers.py::cleanup_custom_field_deletion",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
-    "src/documents/views.py::SavedViewViewSet"
+    "src/documents/views.py::SavedViewViewSet",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_uisettings": {
@@ -5528,11 +5940,14 @@
    ],
    "writes": [
     "src/documents/views.py::UiSettingsView.post",
-    "src/documents/signals/handlers.py::cleanup_user_deletion"
+    "src/documents/signals/handlers.py::cleanup_user_deletion",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/serialisers.py::SavedViewSerializer"
    ],
    "reads": [
     "src/documents/views.py::UiSettingsView.get",
-    "src/paperless_ai/ai_classifier.py::get_llm_output_language"
+    "src/paperless_ai/ai_classifier.py::get_llm_output_language",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_paperlesstask": {
@@ -5561,12 +5976,14 @@
     "src/documents/models.py:1140"
    ],
    "writes": [
-    "src/documents/views.py::ShareLinkViewSet"
+    "src/documents/views.py::ShareLinkViewSet",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/views.py::ShareLinkViewSet",
     "src/documents/views.py::SharedLinkView.get",
-    "src/documents/views.py::DocumentViewSet.share_links"
+    "src/documents/views.py::DocumentViewSet.share_links",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_sharelinkbundle": {
@@ -5579,33 +5996,33 @@
     "src/documents/views.py::ShareLinkBundleViewSet.create",
     "src/documents/views.py::ShareLinkBundleViewSet.rebuild",
     "src/documents/tasks.py::build_share_link_bundle",
-    "src/documents/tasks.py::cleanup_expired_share_link_bundles"
+    "src/documents/tasks.py::cleanup_expired_share_link_bundles",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/views.py::ShareLinkBundleViewSet",
-    "src/documents/views.py::SharedLinkView.get"
+    "src/documents/views.py::SharedLinkView.get",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_workflow": {
    "node_type": "entità",
-   "kind": "relational tables of workflow, trigger, action, e-mail action and webhook action",
+   "kind": "relational tables of workflow, e-mail action and webhook action",
    "declared_in": [
-    "src/documents/models.py:1531",
+    "src/documents/models.py:2160",
     "src/documents/models.py:1758",
-    "src/documents/models.py:1795",
-    "src/documents/models.py:1845",
-    "src/documents/models.py:2160"
+    "src/documents/models.py:1795"
    ],
    "writes": [
     "src/documents/views.py::WorkflowViewSet",
-    "src/documents/views.py::WorkflowTriggerViewSet",
-    "src/documents/views.py::WorkflowActionViewSet",
-    "src/documents/serialisers.py::WorkflowSerializer"
+    "src/documents/serialisers.py::WorkflowSerializer",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/documents/signals/handlers.py::run_workflows",
     "src/documents/tasks.py::check_scheduled_workflows",
-    "src/documents/workflows/utils.py::get_workflows_for_trigger"
+    "src/documents/workflows/utils.py::get_workflows_for_trigger",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/documents_workflowrun": {
@@ -5630,11 +6047,13 @@
    "writes": [
     "src/paperless_mail/views.py::MailAccountViewSet",
     "src/paperless_mail/views.py::OauthCallbackView.get",
-    "src/paperless_mail/oauth.py::PaperlessMailOAuth2Manager.refresh_account_oauth_token"
+    "src/paperless_mail/oauth.py::PaperlessMailOAuth2Manager.refresh_account_oauth_token",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/paperless_mail/tasks.py::process_mail_accounts",
-    "src/paperless_mail/mail.py::apply_mail_action"
+    "src/paperless_mail/mail.py::apply_mail_action",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/paperless_mail_mailrule": {
@@ -5644,12 +6063,14 @@
     "src/paperless_mail/models.py:87"
    ],
    "writes": [
-    "src/paperless_mail/views.py::MailRuleViewSet"
+    "src/paperless_mail/views.py::MailRuleViewSet",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/paperless_mail/tasks.py::process_mail_accounts",
     "src/paperless_mail/mail.py::MailAccountHandler.handle_mail_account",
-    "src/paperless_mail/mail.py::apply_mail_action"
+    "src/paperless_mail/mail.py::apply_mail_action",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/paperless_mail_processedmail": {
@@ -5677,29 +6098,32 @@
    ],
    "writes": [
     "src/paperless/views.py::ApplicationConfigurationViewSet.perform_update",
-    "src/paperless/config.py"
+    "src/paperless/config.py",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/paperless/config.py",
-    "src/documents/views.py::serve_logo"
+    "src/documents/views.py::serve_logo",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/auth_user": {
    "node_type": "entità",
-   "kind": "relational table of Django, with auth_group",
+   "kind": "relational table of Django",
    "declared_in": [
     "src/paperless/settings/__init__.py:138"
    ],
    "writes": [
     "src/paperless/views.py::UserViewSet",
-    "src/paperless/views.py::GroupViewSet",
     "src/paperless/views.py::ProfileView.patch",
     "src/paperless/adapter.py::CustomAccountAdapter.save_user",
-    "src/documents/management/commands/manage_superuser.py::Command.handle"
+    "src/documents/management/commands/manage_superuser.py::Command.handle",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
    ],
    "reads": [
     "src/paperless/auth.py::AutoLoginMiddleware",
-    "src/paperless/views.py::UserViewSet"
+    "src/paperless/views.py::UserViewSet",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
    ]
   },
   "db/authtoken_token": {
@@ -5742,10 +6166,17 @@
     "src/documents/bulk_operations.py::execute_bulk_operation",
     "src/documents/tasks.py::update_document_content_maybe_archive_file",
     "src/documents/tasks.py::empty_trash",
-    "src/documents/consumer.py::ConsumerPlugin.run"
+    "src/documents/consumer.py::ConsumerPlugin.run",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/management/commands/prune_audit_logs.py::Command.handle",
+    "src/documents/bulk_edit.py::merge_as_versions",
+    "src/documents/views.py::DocumentViewSet.delete_version",
+    "src/documents/views.py::DocumentViewSet.update_version_label"
    ],
    "reads": [
-    "src/documents/views.py::DocumentViewSet.history"
+    "src/documents/views.py::DocumentViewSet.history",
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/management/commands/prune_audit_logs.py::Command.handle"
    ]
   },
   "redis/celery queue": {
@@ -5759,7 +6190,34 @@
     "src/documents/views.py::DocumentOperationPermissionMixin._queue_bulk_operation",
     "src/documents/management/commands/document_consumer.py::_consume_file",
     "src/paperless_mail/mail.py::queue_consumption_tasks",
-    "src/documents/workflows/actions.py::execute_webhook_action"
+    "src/documents/workflows/actions.py::execute_webhook_action",
+    "src/documents/views.py::DocumentViewSet.update_version",
+    "src/documents/views.py::StoragePathViewSet.destroy",
+    "src/documents/views.py::TasksViewSet.run",
+    "src/documents/views.py::ShareLinkBundleViewSet.create",
+    "src/documents/views.py::ShareLinkBundleViewSet.rebuild",
+    "src/documents/serialisers.py::StoragePathSerializer.update",
+    "src/documents/barcodes.py::BarcodePlugin.run",
+    "src/documents/bulk_edit.py::_finish_metadata_edit",
+    "src/documents/bulk_edit.py::reprocess",
+    "src/documents/bulk_edit.py::rotate",
+    "src/documents/bulk_edit.py::merge",
+    "src/documents/bulk_edit.py::merge_as_versions",
+    "src/documents/bulk_edit.py::split",
+    "src/documents/bulk_edit.py::delete_pages",
+    "src/documents/bulk_edit.py::edit_pdf",
+    "src/documents/bulk_edit.py::remove_password",
+    "src/documents/search/_backend.py::TantivyBackend.add_or_update",
+    "src/documents/search/_backend.py::TantivyBackend.remove",
+    "src/documents/signals/handlers.py::check_paths_and_prune_custom_fields",
+    "src/documents/signals/handlers.py::run_workflows",
+    "src/documents/signals/handlers.py::add_or_update_document_in_llm_index",
+    "src/documents/signals/handlers.py::delete_document_from_llm_index",
+    "src/documents/tasks.py::update_document_parent_tags",
+    "src/documents/tasks.py::apply_ai_suggestions",
+    "src/paperless/views.py::ApplicationConfigurationViewSet.perform_update",
+    "src/paperless_ai/indexing.py::queue_llm_index_update_if_needed",
+    "src/paperless_mail/views.py::MailAccountViewSet.process"
    ],
    "reads": [
     "src/paperless/celery.py"
@@ -5791,7 +6249,8 @@
     "src/documents/caching.py::set_metadata_cache",
     "src/documents/classifier.py::DocumentClassifier.train",
     "src/documents/views.py::RemoteVersionView.get",
-    "src/paperless_mail/tasks.py::process_mail_accounts"
+    "src/paperless_mail/tasks.py::process_mail_accounts",
+    "src/documents/conditionals.py::thumbnail_last_modified"
    ],
    "reads": [
     "src/documents/caching.py::get_suggestion_cache",
@@ -5830,7 +6289,8 @@
     "src/documents/views.py::serve_file",
     "src/documents/bulk_download.py::OriginalsOnlyStrategy.add_document",
     "src/documents/sanity_checker.py::_check_original",
-    "src/documents/mail.py::send_email"
+    "src/documents/mail.py::send_email",
+    "src/documents/management/commands/document_exporter.py::Command.copy_document_files"
    ]
   },
   "media/archive": {
@@ -5842,12 +6302,14 @@
    "writes": [
     "src/documents/consumer.py::ConsumerPlugin.run",
     "src/documents/tasks.py::update_document_content_maybe_archive_file",
-    "src/documents/signals/handlers.py::update_filename_and_move_files"
+    "src/documents/signals/handlers.py::update_filename_and_move_files",
+    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest"
    ],
    "reads": [
     "src/documents/views.py::serve_file",
     "src/documents/bulk_download.py::ArchiveOnlyStrategy.add_document",
-    "src/documents/sanity_checker.py::_check_archive"
+    "src/documents/sanity_checker.py::_check_archive",
+    "src/documents/management/commands/document_exporter.py::Command.copy_document_files"
    ]
   },
   "media/thumbnails": {
@@ -5858,11 +6320,14 @@
    ],
    "writes": [
     "src/documents/consumer.py::ConsumerPlugin.run",
-    "src/documents/tasks.py::update_document_content_maybe_archive_file"
+    "src/documents/tasks.py::update_document_content_maybe_archive_file",
+    "src/documents/management/commands/document_thumbnails.py::_process_document",
+    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest"
    ],
    "reads": [
     "src/documents/views.py::DocumentViewSet.thumb",
-    "src/documents/sanity_checker.py::_check_thumbnail"
+    "src/documents/sanity_checker.py::_check_thumbnail",
+    "src/documents/management/commands/document_exporter.py::Command.copy_document_files"
    ]
   },
   "media/share_link_bundles": {
@@ -5872,10 +6337,12 @@
     "src/paperless/settings/__init__.py:72"
    ],
    "writes": [
-    "src/documents/tasks.py::build_share_link_bundle"
+    "src/documents/tasks.py::build_share_link_bundle",
+    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest"
    ],
    "reads": [
-    "src/documents/views.py::SharedLinkView.get"
+    "src/documents/views.py::SharedLinkView.get",
+    "src/documents/management/commands/document_exporter.py::Command.copy_share_link_bundle_file"
    ]
   },
   "media/media.lock": {
@@ -5890,7 +6357,8 @@
     "src/documents/signals/handlers.py::cleanup_document_deletion",
     "src/documents/tasks.py::update_document_content_maybe_archive_file",
     "src/documents/mail.py::send_email",
-    "src/documents/management/commands/document_exporter.py::Command.handle"
+    "src/documents/management/commands/document_exporter.py::Command.handle",
+    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest"
    ],
    "reads": []
   },
@@ -5990,7 +6458,8 @@
     "src/paperless/settings/__init__.py:119"
    ],
    "writes": [
-    "src/documents/consumer.py::ConsumerPlugin.run"
+    "src/documents/consumer.py::ConsumerPlugin.run",
+    "src/documents/double_sided.py::CollatePlugin.run"
    ],
    "reads": [
     "src/documents/management/commands/document_consumer.py::Command._watch_directory"
@@ -6006,7 +6475,12 @@
     "src/documents/views.py::PostDocumentView.post",
     "src/paperless_mail/mail.py::MailAccountHandler._process_attachments",
     "src/paperless_mail/mail.py::MailAccountHandler._process_eml",
-    "src/documents/bulk_edit.py::merge"
+    "src/documents/bulk_edit.py::merge",
+    "src/documents/views.py::DocumentViewSet.update_version",
+    "src/documents/views.py::BulkDownloadView.post",
+    "src/documents/tasks.py::build_share_link_bundle",
+    "src/documents/barcodes.py::BarcodePlugin.run",
+    "src/documents/double_sided.py::CollatePlugin.run"
    ],
    "reads": [
     "src/documents/consumer.py::ConsumerPlugin.run"
@@ -6075,41 +6549,188 @@
     "src-ui/src/app/interceptors/csrf.interceptor.ts:23"
    ]
   },
-  "db/documents_savedviewfilterrule": {
+  "cookies/session": {
    "node_type": "entità",
-   "kind": "relational table, soft delete",
+   "kind": "cookie sessionid",
    "declared_in": [
-    "src/documents/models.py:626"
+    "src/paperless/settings/__init__.py:550"
+   ],
+   "writes": [
+    "src/paperless/auth.py::AutoLoginMiddleware"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:192"
+   ]
+  },
+  "browser/localStorage old settings": {
+   "node_type": "entità",
+   "kind": "localStorage of the browser: settings of an older version, moved to the database once",
+   "declared_in": [
+    "src-ui/src/app/data/ui-settings.ts"
    ],
    "writes": [],
-   "reads": []
+   "reads": [
+    "src-ui/src/app/services/settings.service.ts:658",
+    "src-ui/src/app/services/settings.service.ts:666"
+   ]
+  },
+  "GnuPG home": {
+   "node_type": "filesystem",
+   "kind": "optional folder with the keys that decrypt mails",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1160"
+   ],
+   "writes": [],
+   "reads": [
+    "src/paperless_mail/preprocessor.py::MailMessageDecryptor.run"
+   ]
+  },
+  "db/documents_savedviewfilterrule": {
+   "node_type": "entità",
+   "kind": "relational table",
+   "declared_in": [
+    "src/documents/models.py:756"
+   ],
+   "writes": [
+    "src/documents/serialisers.py::SavedViewSerializer",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+   ],
+   "reads": [
+    "src/documents/views.py::SavedViewViewSet",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
+   ]
   },
   "db/documents_workflowtrigger": {
    "node_type": "entità",
-   "kind": "relational table, soft delete",
+   "kind": "relational table",
    "declared_in": [
-    "src/documents/models.py:2160"
+    "src/documents/models.py:1531"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "src/documents/views.py::WorkflowTriggerViewSet",
+    "src/documents/serialisers.py::WorkflowSerializer.update_triggers_and_actions",
+    "src/documents/serialisers.py::WorkflowSerializer.prune_triggers_and_actions",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+   ],
+   "reads": [
+    "src/documents/views.py::WorkflowTriggerViewSet",
+    "src/documents/views.py::WorkflowViewSet",
+    "src/documents/workflows/utils.py::get_workflows_for_trigger",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
+   ]
   },
   "db/documents_workflowaction": {
    "node_type": "entità",
-   "kind": "relational table, soft delete",
+   "kind": "relational table",
    "declared_in": [
-    "src/documents/models.py:2160"
+    "src/documents/models.py:1845"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "src/documents/views.py::WorkflowActionViewSet",
+    "src/documents/serialisers.py::WorkflowSerializer.update_triggers_and_actions",
+    "src/documents/serialisers.py::WorkflowSerializer.prune_triggers_and_actions",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+   ],
+   "reads": [
+    "src/documents/views.py::WorkflowActionViewSet",
+    "src/documents/tasks.py::apply_ai_suggestions",
+    "src/documents/workflows/utils.py::get_workflows_for_trigger",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
+   ]
   },
   "db/auth_group": {
    "node_type": "entità",
-   "kind": "relational table, soft delete",
+   "kind": "relational table of Django",
    "declared_in": [
-    "src/paperless/serialisers.py:80"
+    "src/paperless/settings/__init__.py:138"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "src/paperless/views.py::GroupViewSet",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+   ],
+   "reads": [
+    "src/paperless/views.py::GroupViewSet",
+    "src/paperless/adapter.py::CustomAccountAdapter.save_user",
+    "src/paperless/signals.py::handle_social_account_updated",
+    "src/documents/views.py::GlobalSearchView.get",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
+   ]
+  },
+  "db/guardian_objectpermission": {
+   "node_type": "entità",
+   "kind": "relational tables of django-guardian, one for users and one for groups",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:152"
+   ],
+   "writes": [
+    "src/documents/permissions.py::set_permissions_for_objects",
+    "src/documents/workflows/mutations.py",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+   ],
+   "reads": [
+    "src/documents/permissions.py::permitted_object_ids",
+    "src/documents/permissions.py::get_permission_grantees",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
+   ]
+  },
+  "db/mfa_authenticator": {
+   "node_type": "entità",
+   "kind": "relational table of allauth",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:156"
+   ],
+   "writes": [
+    "src/paperless/views.py::TOTPView.post",
+    "src/paperless/views.py::TOTPView.delete",
+    "src/paperless/views.py::UserViewSet.deactivate_totp",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+   ],
+   "reads": [
+    "src/paperless/serialisers.py::PaperlessAuthTokenSerializer",
+    "src/paperless/views.py::TOTPView.delete",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
+   ]
+  },
+  "db/socialaccount_socialaccount": {
+   "node_type": "entità",
+   "kind": "relational table of allauth",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:155"
+   ],
+   "writes": [
+    "src/paperless/views.py::DisconnectSocialAccountView.post",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+   ],
+   "reads": [
+    "src/paperless/serialisers.py::SocialAccountSerializer",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
+   ]
+  },
+  "media/logo": {
+   "node_type": "filesystem",
+   "kind": "folder of the uploaded logo",
+   "declared_in": [
+    "src/paperless/models.py:220"
+   ],
+   "writes": [
+    "src/paperless/views.py::ApplicationConfigurationViewSet.perform_update"
+   ],
+   "reads": [
+    "src/documents/views.py::serve_logo"
+   ]
+  },
+  "export": {
+   "node_type": "filesystem",
+   "kind": "folder or ZIP that the operator names; the image prepares one",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-folders/run:6"
+   ],
+   "writes": [
+    "src/documents/management/commands/document_exporter.py::Command.handle"
+   ],
+   "reads": [
+    "src/documents/management/commands/document_importer.py::Command.handle"
+   ]
   }
  },
  "config": [
@@ -6128,7 +6749,13 @@
    "declared_in": [
     "docker/compose/docker-compose.postgres.yml:57",
     ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml:53",
-    "paperless.conf.example:6"
+    "paperless.conf.example:6",
+    "docker/compose/docker-compose.postgres-tika.yml:63",
+    "docker/compose/docker-compose.mariadb.yml:58",
+    "docker/compose/docker-compose.mariadb-tika.yml:64",
+    "docker/compose/docker-compose.sqlite.yml:44",
+    "docker/compose/docker-compose.sqlite-tika.yml:53",
+    "docker/compose/docker-compose.portainer.yml:57"
    ],
    "reads": [
     "src/paperless/settings/__init__.py:250",
@@ -6140,22 +6767,33 @@
    "declared_in": [
     "docker/compose/docker-compose.postgres.yml:59",
     "docker/compose/docker-compose.mariadb.yml:59",
-    "docker/compose/docker-compose.sqlite.yml:45"
+    "docker/compose/docker-compose.sqlite.yml:45",
+    "docker/compose/docker-compose.postgres-tika.yml:65",
+    "docker/compose/docker-compose.mariadb-tika.yml:65",
+    "docker/compose/docker-compose.sqlite-tika.yml:54",
+    "docker/compose/docker-compose.portainer.yml:59"
    ],
    "reads": [
     "src/paperless/settings/custom.py:233",
-    "src/paperless/settings/__init__.py:566"
+    "src/paperless/settings/__init__.py:566",
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run:60"
    ]
   },
   {
    "key": "PAPERLESS_DBHOST",
    "declared_in": [
     "docker/compose/docker-compose.postgres.yml:58",
-    "docker/compose/docker-compose.mariadb.yml:60"
+    "docker/compose/docker-compose.mariadb.yml:60",
+    "docker/compose/docker-compose.postgres-tika.yml:64",
+    "docker/compose/docker-compose.mariadb-tika.yml:66",
+    "docker/compose/docker-compose.portainer.yml:58"
    ],
    "reads": [
     "src/paperless/settings/custom.py:239",
-    "src/paperless/settings/custom.py:271"
+    "src/paperless/settings/custom.py:271",
+    "src/paperless/settings/custom.py:297",
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run:38",
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run:51"
    ]
   },
   {
@@ -6163,7 +6801,8 @@
    "declared_in": [
     "docker/compose/docker-compose.postgres-tika.yml:66",
     "docker/compose/docker-compose.mariadb-tika.yml:70",
-    "docker/compose/docker-compose.sqlite-tika.yml:55"
+    "docker/compose/docker-compose.sqlite-tika.yml:55",
+    ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml:54"
    ],
    "reads": [
     "src/paperless/settings/__init__.py:1049"
@@ -6172,7 +6811,10 @@
   {
    "key": "PAPERLESS_TIKA_ENDPOINT",
    "declared_in": [
-    "docker/compose/docker-compose.postgres-tika.yml:68"
+    "docker/compose/docker-compose.postgres-tika.yml:68",
+    "docker/compose/docker-compose.mariadb-tika.yml:72",
+    "docker/compose/docker-compose.sqlite-tika.yml:57",
+    ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml:56"
    ],
    "reads": [
     "src/paperless/settings/__init__.py:1050"
@@ -6181,7 +6823,10 @@
   {
    "key": "PAPERLESS_TIKA_GOTENBERG_ENDPOINT",
    "declared_in": [
-    "docker/compose/docker-compose.postgres-tika.yml:67"
+    "docker/compose/docker-compose.postgres-tika.yml:67",
+    "docker/compose/docker-compose.mariadb-tika.yml:71",
+    "docker/compose/docker-compose.sqlite-tika.yml:56",
+    ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml:55"
    ],
    "reads": [
     "src/paperless/settings/__init__.py:1052"
@@ -6221,6 +6866,119 @@
    ],
    "reads": [
     "src/paperless/settings/__init__.py:334"
+   ]
+  },
+  {
+   "key": "PAPERLESS_DBPORT",
+   "declared_in": [
+    "docker/compose/docker-compose.mariadb.yml:63",
+    "docker/compose/docker-compose.mariadb-tika.yml:69"
+   ],
+   "reads": [
+    "src/paperless/settings/custom.py:326",
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run:39",
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-wait-for-db/run:52"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMAIL_HOST",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:293"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:293"
+   ]
+  },
+  {
+   "key": "PAPERLESS_EMAIL_PORT",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:294"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:294"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_LLM_ENDPOINT",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1254"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1254"
+   ]
+  },
+  {
+   "key": "PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1235"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1235"
+   ]
+  },
+  {
+   "key": "PAPERLESS_REMOTE_OCR_ENDPOINT",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1214"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1214"
+   ]
+  },
+  {
+   "key": "PAPERLESS_URL",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:471"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:471"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OAUTH_CALLBACK_BASE_URL",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1175"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1175"
+   ]
+  },
+  {
+   "key": "PAPERLESS_GMAIL_OAUTH_CLIENT_ID",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1176"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1176"
+   ]
+  },
+  {
+   "key": "PAPERLESS_OUTLOOK_OAUTH_CLIENT_ID",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:1183"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:1183"
+   ]
+  },
+  {
+   "key": "PAPERLESS_PORT",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:8"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:8",
+    "scripts/paperless-webserver.service:21"
+   ]
+  },
+  {
+   "key": "PAPERLESS_BIND_ADDR",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:7"
+   ],
+   "reads": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:7",
+    "scripts/paperless-webserver.service:19"
    ]
   },
   {
@@ -6272,11 +7030,11 @@
    "class": "indirect_call"
   },
   {
-   "what": "getFew (GET with id__in) and get of AbstractPaperlessService are used by many components and are not enumerated per resource; used_by lists the main component callers, not all of them",
+   "what": "the 75 calls of listAll, which reads a whole resource, and the calls of getCached are not enumerated per component; used_by of the list routes names the main ones",
    "class": "not_enumerated"
   },
   {
-   "what": "the actions are the navigation links and the buttons that call the API; the web app's 108 component templates hold many more controls (dialogs, filters, inputs)",
+   "what": "the actions are the navigation links and the buttons that call the API; the web app's 109 component templates hold many more controls (dialogs, filters, inputs)",
    "class": "not_enumerated"
   },
   {
@@ -6284,11 +7042,7 @@
    "class": "not_enumerated"
   },
   {
-   "what": "config lists the keys that decide an external service and an address; every environment variable is in commands.json",
-   "class": "not_enumerated"
-  },
-  {
-   "what": "management commands write and read most stores; only import and export are listed as writers or readers",
+   "what": "config lists the keys that choose an external service or an address, and the client ids of the OAuth applications; every environment variable is in commands.json",
    "class": "not_enumerated"
   },
   {
@@ -6300,8 +7054,16 @@
    "class": "plugin"
   },
   {
-   "what": "src/paperless_mail/templates declares only Tailwind and no script: no file says how output.css is built from input.css",
+   "what": "src/paperless_mail/templates declares only Tailwind and no script: a search of the whole repository for tailwind and output.css finds no command, workflow or document that builds output.css from input.css",
    "class": "undeclared_build"
+  },
+  {
+   "what": "the packages that builds download (pypi.org, download.pytorch.org, the npm registry, the Debian mirrors and the GitHub releases of s6-overlay and jbig2enc, all in Dockerfile) are not listed as externals: the product does not call them",
+   "class": "not_enumerated"
+  },
+  {
+   "what": "the 10 redirects of old addresses in the web app router, the one of the empty path and the one of unknown paths to /404 are not pages; they are not listed",
+   "class": "not_enumerated"
   }
  ]
 }

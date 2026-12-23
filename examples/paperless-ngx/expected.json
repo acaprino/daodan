@@ -136,6 +136,11 @@
    "name": "Azure AI Document Intelligence",
    "kind": "ai",
    "evidence": "pyproject.toml#L20"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "src/documents/views.py#L4312"
   }
  ],
  "unknown": [
@@ -155,6 +160,8 @@
   "the AI back ends (OpenAI-like, Ollama, Hugging Face embeddings) and Azure AI Document Intelligence are reached only when PAPERLESS_AI_LLM_BACKEND or PAPERLESS_REMOTE_OCR_ENGINE select them",
   "pytest lives in the dependency group testing, and Jest runs through the Angular builder @angular-builders/jest",
   "social login through django-allauth names no provider in the repository: providers come from PAPERLESS_SOCIALACCOUNT_PROVIDERS at run time",
+  "GitHub is called at run time only by GET /api/remote_version/, which reads the newest release; the links to docs.paperless-ngx.com in the web app are not a service",
+  "src-ui/pnpm-workspace.yaml lists only \".\" and holds install settings: it adds no unit. .devcontainer/Dockerfile and zensical.toml are no units either: the first is a development image, the second configures the documentation that the root project builds",
   "only frameworks and services are measured; the other facets are in unknown"
  ],
  "cases": [
