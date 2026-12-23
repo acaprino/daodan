@@ -606,6 +606,14 @@
           "data": "Select the first remaining title if the active conversation is gone.",
           "cite": "chat/state.py:76",
           "has": "self.current_chat = list(self._chats.keys())[0]"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat session store",
+          "kind": "scrive",
+          "data": "Select the first available chat when the current name no longer exists.",
+          "cite": "chat/state.py:76",
+          "has": "self.current_chat = list(self._chats.keys())[0]"
         }
       ],
       "entries": [
@@ -618,7 +626,7 @@
       "effects": [
         {
           "node": "Chat session store",
-          "what": "selected chat is deleted and default Intros chat is recreated if none remain"
+          "what": "A missing name leaves state unchanged. After deletion the last empty list is replaced by the Intros chat. If the current chat no longer exists, select the first remaining chat."
         }
       ]
     },
