@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63385 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63386 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [wger](../../examples/wger/) | 103 | 48 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 52 | 23/12 12:21 |
 | [netnewswire](../../examples/netnewswire/) | 265 | 103 | 43 | 22 → 51 | 34 → 45 | 0 → 5 | 17 → 28 | 23/12 12:21 |
 | [mealie](../../examples/mealie/) | 379 | 107 | 14 | 126 → 152 | 71 → 108 | 5 → 10 | 39 → 46 | 23/12 12:21 |
 | [linkding](../../examples/linkding/) | 81 | 32 | 1 | 26 → 28 | 81 → 81 | 12 → 12 | 23 → 25 | 23/12 12:21 |
@@ -97,7 +98,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [elk](../../examples/elk/) | 120 | 47 | 13 | 44 → 104 | 37 → 49 | 1 → 6 | 51 → 58 | 23/12 12:12 |
 | [elia](../../examples/elia/) | 48 | 14 | 6 | 16 → 22 | 8 → 17 | 0 → 0 | 22 → 25 | 23/12 12:12 |
 | [auth0-go](../../examples/auth0-go/) | 2 | 6 | 0 | 18 → 18 | 38 → 38 | 0 → 0 | 33 → 35 | 23/12 12:12 |
-| [wger](../../examples/wger/) | 102 | 48 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 51 | 23/12 12:11 |
 | [supersonic](../../examples/supersonic/) | 18 | 6 | 1 | 24 → 24 | 55 → 56 | 1 → 1 | 22 → 23 | 23/12 12:11 |
 | [spring-boot-admin](../../examples/spring-boot-admin/) | 85 | 9 | 1 | 20 → 20 | 67 → 67 | 10 → 10 | 13 → 13 | 23/12 12:11 |
 | [screentogif](../../examples/screentogif/) | 54 | 28 | 10 | 21 → 24 | 13 → 23 | 0 → 0 | 27 → 29 | 23/12 12:11 |

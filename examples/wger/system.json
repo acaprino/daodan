@@ -9172,6 +9172,10 @@
   {
    "what": "AGENTS.md, AUTHORS.md, CHANGELOG.md, SECURITY.md, README.md and LICENSE.txt have no node",
    "why": "documentation"
+  },
+  {
+   "what": "SQLite as an independent flow step",
+   "why": "SQLite is a host for 1 node(s) through the on field, including Database. The flows already refer to the hosted nodes. A second call to the host itself is not established by settings/local_dev.py:111."
   }
  ]
 }
