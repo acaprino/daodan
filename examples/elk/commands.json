@@ -1966,7 +1966,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env.mock",
+          "at": ".env.mock:1",
           "how": "literal"
         }
       ],
@@ -2436,7 +2436,9 @@
         "Removal of a list",
         "Private conversations reading",
         "Push alerts change",
-        "Push notifications removal"
+        "Push notifications removal",
+        "Sign-in with a Mastodon account",
+        "Sign-in recovery after a revoked app"
       ],
       "what": "OAuth sign-in with the Mastodon server the user types: Elk registers as an app on that server, the user authorizes there, and Elk's server exchanges the code for the token. The account belongs to the Mastodon server."
     },
