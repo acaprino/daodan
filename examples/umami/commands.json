@@ -4299,6 +4299,45 @@
         }
       ],
       "what": "The branch a new branch is compared with in the secret scan."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/cd-cloud.yml:19",
+        ".github/workflows/cd.yml:103",
+        ".github/workflows/cd.yml:104"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/gitleaks.yml:28",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the temporary directory of the runner on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/gitleaks.yml:36",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to extend the executable search path on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 169 di 238** · in corso 69 · da iniziare 0 · terzo passaggio fatto su 16 · aggiornato il 23/12/2026 alle 11:47, ora italiana
+**Chiusi 169 di 238** · in corso 69 · da iniziare 0 · terzo passaggio fatto su 17 · aggiornato il 23/12/2026 alle 11:47, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 51009 voci aggiunte, 14575 corrette e 3878 rimosse. Una voce sostituita con una più precisa conta
+In tutto 51111 voci aggiunte, 14575 corrette e 3878 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [umami](../../examples/umami/) | 351 | 88 | 17 | 104 → 143 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 11:47 |
 | [ratatui-lib](../../examples/ratatui-lib/) | 656 | 132 | 15 | 3 → 34 | 13 → 118 | 1 → 1 | 3 → 22 | 23/12 11:47 |
 | [primer-react](../../examples/primer-react/) | 429 | 82 | 17 | 6 → 37 | 68 → 100 | 8 → 8 | 5 → 31 | 23/12 11:47 |
 | [owncast](../../examples/owncast/) | 287 | 110 | 33 | 123 → 150 | 115 → 149 | 0 → 9 | 55 → 51 | 23/12 11:47 |
@@ -168,7 +169,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [yaak](../../examples/yaak/) | 1044 | 198 | 34 | 24 → 94 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 08:55 |
 | [tududi](../../examples/tududi/) | 958 | 292 | 18 | 40 → 78 | 53 → 77 | 2 → 10 | 29 → 29 | 23/12 08:54 |
 | [karakeep](../../examples/karakeep/) | 1185 | 273 | 29 | 19 → 88 | 115 → 158 | 10 → 16 | 47 → 52 | 23/12 08:51 |
-| [umami](../../examples/umami/) | 249 | 88 | 17 | 104 → 143 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 08:50 |
 | [robot-shop](../../examples/robot-shop/) | 125 | 79 | 29 | 27 → 43 | 54 → 72 | 10 → 16 | 67 → 68 | 23/12 08:49 |
 | [flow-launcher](../../examples/flow-launcher/) | 531 | 86 | 38 | 9 → 61 | 41 → 67 | 15 → 19 | 8 → 26 | 23/12 08:49 |
 | [sharex](../../examples/sharex/) | 574 | 98 | 29 | 8 → 71 | 15 → 22 | 2 → 2 | 10 → 18 | 23/12 08:48 |

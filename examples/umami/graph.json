@@ -389,7 +389,8 @@
         "src/components/hooks/queries/useSearchConsoleQuery.ts:57",
         "src/app/(main)/App.tsx:54",
         "next.config.ts:204",
-        "packages/api-client/src/client.ts:57"
+        "packages/api-client/src/client.ts:57",
+        "packages/api-client/src/http.ts"
       ]
     },
     {
@@ -6580,6 +6581,1021 @@
       ],
       "reads": [
         "src/lib/detect.ts:96"
+      ]
+    },
+    {
+      "key": "DATABASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:10",
+        "docker-compose.yml:8",
+        "docker-compose.test.yml:34",
+        "podman/podman-compose.yml:10",
+        "podman/env.sample:5",
+        "Dockerfile:40",
+        "README.md:46"
+      ],
+      "reads": [
+        "src/lib/prisma.ts:869"
+      ]
+    },
+    {
+      "key": "DIRECT_DATABASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/check-db.js:74"
+      ],
+      "reads": [
+        "scripts/check-db.js:74"
+      ]
+    },
+    {
+      "key": "DATABASE_REPLICA_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/prisma.ts:882"
+      ],
+      "reads": [
+        "src/lib/prisma.ts:882"
+      ]
+    },
+    {
+      "key": "DATABASE_TYPE",
+      "kind": "environment variable",
+      "declared_in": [
+        "podman/podman-compose.yml:11",
+        "podman/env.sample:8"
+      ],
+      "reads": [
+        "scripts/check-env.js:21"
+      ]
+    },
+    {
+      "key": "APP_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:9",
+        "docker-compose.yml:10",
+        "docker-compose.test.yml:35",
+        "podman/podman-compose.yml:12",
+        "podman/env.sample:11",
+        "app.json:9",
+        "README.md:47"
+      ],
+      "reads": [
+        "src/lib/app-secret.ts:2"
+      ]
+    },
+    {
+      "key": "TWO_FACTOR_ENCRYPTION_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:12",
+        "docker-compose.test.yml:36"
+      ],
+      "reads": [
+        "src/lib/two-factor/crypto.ts:12"
+      ]
+    },
+    {
+      "key": "CLICKHOUSE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:103"
+      ],
+      "reads": [
+        "src/lib/clickhouse.ts:41"
+      ]
+    },
+    {
+      "key": "REDIS_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/redis.ts:109"
+      ],
+      "reads": [
+        "src/lib/redis.ts:109"
+      ]
+    },
+    {
+      "key": "KAFKA_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/kafka.ts:41"
+      ],
+      "reads": [
+        "src/lib/kafka.ts:41"
+      ]
+    },
+    {
+      "key": "KAFKA_BROKER",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/kafka.ts:42"
+      ],
+      "reads": [
+        "src/lib/kafka.ts:42"
+      ]
+    },
+    {
+      "key": "KAFKA_SASL_MECHANISM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/kafka.ts:44"
+      ],
+      "reads": [
+        "src/lib/kafka.ts:44"
+      ]
+    },
+    {
+      "key": "KAFKA_SSL_ALLOW_UNAUTHORIZED",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/kafka.ts:50"
+      ],
+      "reads": [
+        "src/lib/kafka.ts:50"
+      ]
+    },
+    {
+      "key": "KAFKA_MAX_MESSAGE_BYTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/kafka.ts:21"
+      ],
+      "reads": [
+        "src/lib/kafka.ts:21"
+      ]
+    },
+    {
+      "key": "API_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "podman/env.sample:16"
+      ],
+      "reads": [
+        "next.config.ts:14"
+      ]
+    },
+    {
+      "key": "BASE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:38"
+      ],
+      "reads": [
+        "next.config.ts:15"
+      ]
+    },
+    {
+      "key": "CLOUD_MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:16"
+      ],
+      "reads": [
+        "next.config.ts:16"
+      ]
+    },
+    {
+      "key": "CLOUD_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:17"
+      ],
+      "reads": [
+        "next.config.ts:17"
+      ]
+    },
+    {
+      "key": "COLLECT_API_ENDPOINT",
+      "kind": "environment variable",
+      "declared_in": [
+        "rollup.tracker.config.js:16"
+      ],
+      "reads": [
+        "rollup.tracker.config.js:16"
+      ]
+    },
+    {
+      "key": "COLLECT_API_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "rollup.tracker.config.js:15"
+      ],
+      "reads": [
+        "rollup.tracker.config.js:15"
+      ]
+    },
+    {
+      "key": "CORS_MAX_AGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:19"
+      ],
+      "reads": [
+        "next.config.ts:19"
+      ]
+    },
+    {
+      "key": "DEFAULT_CURRENCY",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:20"
+      ],
+      "reads": [
+        "next.config.ts:20"
+      ]
+    },
+    {
+      "key": "DEFAULT_LOCALE",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:21"
+      ],
+      "reads": [
+        "next.config.ts:21"
+      ]
+    },
+    {
+      "key": "FORCE_SSL",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:22"
+      ],
+      "reads": [
+        "next.config.ts:22"
+      ]
+    },
+    {
+      "key": "TRACKER_SCRIPT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:23"
+      ],
+      "reads": [
+        "next.config.ts:23"
+      ]
+    },
+    {
+      "key": "TRACKER_SCRIPT_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:24"
+      ],
+      "reads": [
+        "next.config.ts:24"
+      ]
+    },
+    {
+      "key": "UMAMI_SELF_TRACK",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:25"
+      ],
+      "reads": [
+        "next.config.ts:25"
+      ]
+    },
+    {
+      "key": "UMAMI_SELF_RECORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:26"
+      ],
+      "reads": [
+        "next.config.ts:26"
+      ]
+    },
+    {
+      "key": "ALLOWED_FRAME_URLS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/csp.ts:15"
+      ],
+      "reads": [
+        "src/lib/csp.ts:15"
+      ]
+    },
+    {
+      "key": "CLIENT_IP_HEADER",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/ip.ts:180"
+      ],
+      "reads": [
+        "src/lib/ip.ts:180"
+      ]
+    },
+    {
+      "key": "TRUSTED_PROXIES",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/ip.ts:73"
+      ],
+      "reads": [
+        "src/lib/ip.ts:73"
+      ]
+    },
+    {
+      "key": "DISABLE_BOT_CHECK",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:38"
+      ],
+      "reads": [
+        "src/app/api/send/route.ts:97"
+      ]
+    },
+    {
+      "key": "DISABLE_LOGIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/app/login/page.tsx:7"
+      ],
+      "reads": [
+        "src/app/login/page.tsx:7",
+        "docker/proxy.ts:78"
+      ]
+    },
+    {
+      "key": "DISABLE_TELEMETRY",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:39"
+      ],
+      "reads": [
+        "scripts/postbuild.js:5"
+      ]
+    },
+    {
+      "key": "DISABLE_UI",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/app/layout.tsx:21"
+      ],
+      "reads": [
+        "src/app/layout.tsx:21"
+      ]
+    },
+    {
+      "key": "DISABLE_UPDATES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:40"
+      ],
+      "reads": [
+        "src/lib/config.ts:29"
+      ]
+    },
+    {
+      "key": "ENABLE_CLIENT_SALT",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/collection-session.ts:109"
+      ],
+      "reads": [
+        "src/lib/collection-session.ts:109"
+      ]
+    },
+    {
+      "key": "ENABLE_TEST_CONSOLE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/app/(main)/console/[websiteId]/page.tsx:5"
+      ],
+      "reads": [
+        "src/app/(main)/console/[websiteId]/page.tsx:5"
+      ]
+    },
+    {
+      "key": "ERRORS_PER_MINUTE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/queries/sql/errors/store.ts:8"
+      ],
+      "reads": [
+        "src/queries/sql/errors/store.ts:8"
+      ]
+    },
+    {
+      "key": "FAVICON_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/config.ts:22"
+      ],
+      "reads": [
+        "src/lib/config.ts:22"
+      ]
+    },
+    {
+      "key": "FEATURE_FLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/flags.ts:8"
+      ],
+      "reads": [
+        "src/lib/flags.ts:8"
+      ]
+    },
+    {
+      "key": "GEOLITE_DB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/detect.ts:117"
+      ],
+      "reads": [
+        "src/lib/detect.ts:117"
+      ]
+    },
+    {
+      "key": "IGNORE_IP",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/detect.ts:151"
+      ],
+      "reads": [
+        "src/lib/detect.ts:151"
+      ]
+    },
+    {
+      "key": "LINKS_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/config.ts:23"
+      ],
+      "reads": [
+        "src/lib/config.ts:23"
+      ]
+    },
+    {
+      "key": "PIXELS_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/config.ts:24"
+      ],
+      "reads": [
+        "src/lib/config.ts:24"
+      ]
+    },
+    {
+      "key": "PRIVATE_MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/config.ts:25"
+      ],
+      "reads": [
+        "src/lib/config.ts:25"
+      ]
+    },
+    {
+      "key": "LOG_QUERY",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/prisma.ts:734"
+      ],
+      "reads": [
+        "src/lib/prisma.ts:734",
+        "src/lib/prisma.ts:883",
+        "src/lib/clickhouse.ts:715"
+      ]
+    },
+    {
+      "key": "MCP_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:41",
+        "packages/mcp/README.md:73"
+      ],
+      "reads": [
+        "src/app/mcp/route.ts:44"
+      ]
+    },
+    {
+      "key": "REMOVE_TRAILING_SLASH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/app/api/send/route.ts:170"
+      ],
+      "reads": [
+        "src/app/api/send/route.ts:170"
+      ]
+    },
+    {
+      "key": "SALT_ROTATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/collection-session.ts:106"
+      ],
+      "reads": [
+        "src/lib/collection-session.ts:106"
+      ]
+    },
+    {
+      "key": "SKIP_LOCATION_HEADERS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/detect.ts:95"
+      ],
+      "reads": [
+        "src/lib/detect.ts:95"
+      ]
+    },
+    {
+      "key": "USE_UUIDV7",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/crypto.ts:66"
+      ],
+      "reads": [
+        "src/lib/crypto.ts:66"
+      ]
+    },
+    {
+      "key": "PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:106"
+      ],
+      "reads": [
+        "scripts/start-env.js:5"
+      ]
+    },
+    {
+      "key": "HOSTNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:105",
+        "scripts/start-docker.sh:20"
+      ],
+      "reads": [
+        "scripts/start-env.js:6"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:55"
+      ],
+      "reads": [
+        "next.config.ts:11"
+      ]
+    },
+    {
+      "key": "NEXT_PHASE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/instrumentation.ts:6"
+      ],
+      "reads": [
+        "src/instrumentation.ts:6"
+      ]
+    },
+    {
+      "key": "NODE_OPTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:57"
+      ],
+      "reads": [
+        "Dockerfile:57"
+      ]
+    },
+    {
+      "key": "NODE_IMAGE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:7"
+      ],
+      "reads": [
+        "Dockerfile:7"
+      ]
+    },
+    {
+      "key": "PNPM_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:18"
+      ],
+      "reads": [
+        "Dockerfile:18"
+      ]
+    },
+    {
+      "key": "PRISMA_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:79"
+      ],
+      "reads": [
+        "Dockerfile:79"
+      ]
+    },
+    {
+      "key": "VERCEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:12"
+      ],
+      "reads": [
+        "next.config.ts:12"
+      ]
+    },
+    {
+      "key": "NETLIFY",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/seed-data.ts:99"
+      ],
+      "reads": [
+        "scripts/seed-data.ts:99"
+      ]
+    },
+    {
+      "key": "RAILWAY_ENVIRONMENT",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/seed-data.ts:99"
+      ],
+      "reads": [
+        "scripts/seed-data.ts:99"
+      ]
+    },
+    {
+      "key": "SKIP_BUILD_GEO",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:22",
+        "Dockerfile:43"
+      ],
+      "reads": [
+        "scripts/build-geo.js:9"
+      ]
+    },
+    {
+      "key": "BUILD_GEO",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-geo.js:14"
+      ],
+      "reads": [
+        "scripts/build-geo.js:14"
+      ]
+    },
+    {
+      "key": "GEO_DATABASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-geo.js:22"
+      ],
+      "reads": [
+        "scripts/build-geo.js:22"
+      ]
+    },
+    {
+      "key": "MAXMIND_LICENSE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-geo.js:29"
+      ],
+      "reads": [
+        "scripts/build-geo.js:29"
+      ]
+    },
+    {
+      "key": "SKIP_DB_CHECK",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:11"
+      ],
+      "reads": [
+        "scripts/check-db.js:11"
+      ]
+    },
+    {
+      "key": "SKIP_DB_MIGRATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/check-db.js:73"
+      ],
+      "reads": [
+        "scripts/check-db.js:73"
+      ]
+    },
+    {
+      "key": "OPENAPI_REQUIRE_EXPLICIT",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/check-openapi.ts:11"
+      ],
+      "reads": [
+        "scripts/check-openapi.ts:11"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "playwright.config.ts:10"
+      ],
+      "reads": [
+        "playwright.config.ts:10"
+      ]
+    },
+    {
+      "key": "TZ",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/app/(main)/websites/[websiteId]/(reports)/retention/Retention.test.tsx:40"
+      ],
+      "reads": [
+        "src/app/(main)/websites/[websiteId]/(reports)/retention/Retention.test.tsx:40"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:365"
+      ],
+      "reads": [
+        "playwright.config.ts:5"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_SKIP_WEB_SERVER",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:365"
+      ],
+      "reads": [
+        "playwright.config.ts:22"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_WEB_SERVER_COMMAND",
+      "kind": "environment variable",
+      "declared_in": [
+        "playwright.config.ts:25"
+      ],
+      "reads": [
+        "playwright.config.ts:25"
+      ]
+    },
+    {
+      "key": "UMAMI_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/e2e/helpers.ts:13"
+      ],
+      "reads": [
+        "tests/e2e/helpers.ts:13"
+      ]
+    },
+    {
+      "key": "UMAMI_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/e2e/helpers.ts:14"
+      ],
+      "reads": [
+        "tests/e2e/helpers.ts:14"
+      ]
+    },
+    {
+      "key": "UMAMI_USER_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/e2e/helpers.ts:15"
+      ],
+      "reads": [
+        "tests/e2e/helpers.ts:15"
+      ]
+    },
+    {
+      "key": "UMAMI_TEST_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:33"
+      ],
+      "reads": [
+        "scripts/test-api.ts:31"
+      ]
+    },
+    {
+      "key": "UMAMI_TEST_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:18"
+      ],
+      "reads": [
+        "docker-compose.test.yml:18"
+      ]
+    },
+    {
+      "key": "COMPOSE_PROJECT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:30"
+      ],
+      "reads": [
+        "scripts/test-api.ts:30"
+      ]
+    },
+    {
+      "key": "UMAMI_TEST_DB",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:374"
+      ],
+      "reads": [
+        "tests/api/seed/setup.ts:198"
+      ]
+    },
+    {
+      "key": "API_COVERAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:375"
+      ],
+      "reads": [
+        "tests/api/coverage/reporter.ts:20"
+      ]
+    },
+    {
+      "key": "API_SKIP_SEED",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/api/global-setup.ts:99"
+      ],
+      "reads": [
+        "tests/api/global-setup.ts:99"
+      ]
+    },
+    {
+      "key": "API_ALLOW_DESTRUCTIVE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/api/paths.ts:40"
+      ],
+      "reads": [
+        "tests/api/paths.ts:40"
+      ]
+    },
+    {
+      "key": "UMAMI_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/mcp/README.md:84"
+      ],
+      "reads": [
+        "packages/mcp/src/stdio.ts:28"
+      ]
+    },
+    {
+      "key": "UMAMI_API_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/mcp/README.md:95"
+      ],
+      "reads": [
+        "packages/mcp/src/stdio.ts:27"
+      ]
+    },
+    {
+      "key": "UMAMI_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/mcp/README.md:85"
+      ],
+      "reads": [
+        "packages/mcp/src/stdio.ts:29"
+      ]
+    },
+    {
+      "key": "UMAMI_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/mcp/README.md:107"
+      ],
+      "reads": [
+        "packages/mcp/src/stdio.ts:30"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:48",
+        ".github/workflows/cd-cloud.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:48"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:49",
+        ".github/workflows/cd-cloud.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:49"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:41",
+        ".github/workflows/stale-issues.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:41"
+      ]
+    },
+    {
+      "key": "GITLEAKS_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:32"
+      ]
+    },
+    {
+      "key": "GITLEAKS_SHA256",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:34"
+      ]
+    },
+    {
+      "key": "BASE_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:45"
+      ]
+    },
+    {
+      "key": "HEAD_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:41"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:50"
+      ]
+    },
+    {
+      "key": "DEFAULT_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:46"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-cloud.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/cd-cloud.yml:19",
+        ".github/workflows/cd.yml:103",
+        ".github/workflows/cd.yml:104"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:28"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:36"
       ]
     }
   ],
