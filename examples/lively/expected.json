@@ -218,7 +218,7 @@
       "manifest": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj",
       "source_roots": [
         "src/Lively/Lively.UI.WinUI",
-        "src/Lively/Lively.UI.Shared/ViewModels"
+        "src/Lively/Lively.UI.Shared"
       ],
       "depends_on": [
         "Lively.Common.Services",
@@ -347,6 +347,11 @@
   "toolchains": [
     {
       "tool": "dotnet",
+      "version": "net9.0;net472",
+      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj#TargetFrameworks"
+    },
+    {
+      "tool": "dotnet",
       "version": "netstandard2.0",
       "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#TargetFramework"
     },
@@ -378,7 +383,7 @@
       "scope": "runtime",
       "declared": "5.0.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj"
+      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj#L10"
     },
     {
       "unit": "Lively.Common.Services",
@@ -386,7 +391,7 @@
       "scope": "runtime",
       "declared": "2.2.1",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj"
+      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj#L11"
     },
     {
       "unit": "Lively.Common.Services",
@@ -394,7 +399,7 @@
       "scope": "runtime",
       "declared": "0.9.14",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj"
+      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj#L12"
     },
     {
       "unit": "Lively.Common",
@@ -402,7 +407,7 @@
       "scope": "runtime",
       "declared": "2.9.1",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#L9"
     },
     {
       "unit": "Lively.Common",
@@ -410,7 +415,7 @@
       "scope": "runtime",
       "declared": "10.0.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#L10"
     },
     {
       "unit": "Lively.Common",
@@ -418,7 +423,7 @@
       "scope": "runtime",
       "declared": "13.0.4",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#L11"
     },
     {
       "unit": "Lively.Common",
@@ -426,7 +431,7 @@
       "scope": "runtime",
       "declared": "14.0.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#L12"
     },
     {
       "unit": "Lively.Common",
@@ -434,7 +439,7 @@
       "scope": "runtime",
       "declared": "1.4.2",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#L13"
     },
     {
       "unit": "Lively.Common",
@@ -442,7 +447,7 @@
       "scope": "runtime",
       "declared": "10.0.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#L14"
     },
     {
       "unit": "Lively.Common",
@@ -450,7 +455,7 @@
       "scope": "runtime",
       "declared": "9.0.8",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#L17"
     },
     {
       "unit": "Lively.Common",
@@ -458,7 +463,7 @@
       "scope": "runtime",
       "declared": "10.0.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#L18"
     },
     {
       "unit": "Lively.Common",
@@ -466,7 +471,7 @@
       "scope": "runtime",
       "declared": "10.0.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#L19"
     },
     {
       "unit": "Lively.Common",
@@ -474,7 +479,7 @@
       "scope": "runtime",
       "declared": "1.3.0.5",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#L20"
     },
     {
       "unit": "Lively.Gallery.Client",
@@ -482,7 +487,7 @@
       "scope": "runtime",
       "declared": "0.1.6",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj"
+      "declared_in": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj#L11"
     },
     {
       "unit": "Lively.Gallery.Client",
@@ -490,7 +495,7 @@
       "scope": "runtime",
       "declared": "5.1.3",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj"
+      "declared_in": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj#L12"
     },
     {
       "unit": "Lively.Grpc.Client",
@@ -498,7 +503,7 @@
       "scope": "runtime",
       "declared": "3.1.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj"
+      "declared_in": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj#L9"
     },
     {
       "unit": "Lively.Grpc.Common",
@@ -506,7 +511,7 @@
       "scope": "runtime",
       "declared": "3.33.1",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj#L16"
     },
     {
       "unit": "Lively.Grpc.Common",
@@ -514,7 +519,7 @@
       "scope": "runtime",
       "declared": "2.46.6",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj#L17"
     },
     {
       "unit": "Lively.Grpc.Common",
@@ -522,7 +527,7 @@
       "scope": "runtime",
       "declared": "2.46.6",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj#L18"
     },
     {
       "unit": "Lively.Grpc.Common",
@@ -530,7 +535,7 @@
       "scope": "runtime",
       "declared": "2.71.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj#L19"
     },
     {
       "unit": "Lively.Grpc.Common",
@@ -538,7 +543,7 @@
       "scope": "build",
       "declared": "2.76.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj#L20"
     },
     {
       "unit": "Lively.Grpc.Common",
@@ -546,7 +551,7 @@
       "scope": "runtime",
       "declared": "4.6.1",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj#L24"
     },
     {
       "unit": "Lively.Grpc.Common",
@@ -554,7 +559,7 @@
       "scope": "runtime",
       "declared": "4.6.3",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj#L25"
     },
     {
       "unit": "Lively.Grpc.Common",
@@ -562,7 +567,7 @@
       "scope": "runtime",
       "declared": "6.1.2",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj#L26"
     },
     {
       "unit": "Lively.ML",
@@ -570,7 +575,7 @@
       "scope": "runtime",
       "declared": "1.23.2",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.ML/Lively.ML.csproj"
+      "declared_in": "src/Lively/Lively.ML/Lively.ML.csproj#L10"
     },
     {
       "unit": "Lively.ML",
@@ -578,7 +583,7 @@
       "scope": "runtime",
       "declared": "14.9.1",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.ML/Lively.ML.csproj"
+      "declared_in": "src/Lively/Lively.ML/Lively.ML.csproj#L11"
     },
     {
       "unit": "Lively.Models",
@@ -586,7 +591,7 @@
       "scope": "runtime",
       "declared": "13.0.4",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Models/Lively.Models.csproj"
+      "declared_in": "src/Lively/Lively.Models/Lively.Models.csproj#L9"
     },
     {
       "unit": "Lively.Models",
@@ -594,7 +599,7 @@
       "scope": "runtime",
       "declared": "8.4.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Models/Lively.Models.csproj"
+      "declared_in": "src/Lively/Lively.Models/Lively.Models.csproj#L10"
     },
     {
       "unit": "Lively.Models",
@@ -602,7 +607,7 @@
       "scope": "runtime",
       "declared": "4.3.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Models/Lively.Models.csproj"
+      "declared_in": "src/Lively/Lively.Models/Lively.Models.csproj#L11"
     },
     {
       "unit": "Lively.Player.CefSharp",
@@ -610,7 +615,7 @@
       "scope": "runtime",
       "declared": "141.0.110",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj"
+      "declared_in": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj#L146"
     },
     {
       "unit": "Lively.Player.CefSharp",
@@ -618,7 +623,7 @@
       "scope": "runtime",
       "declared": "2.9.1",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj"
+      "declared_in": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj#L149"
     },
     {
       "unit": "Lively.Player.Vlc",
@@ -626,7 +631,7 @@
       "scope": "runtime",
       "declared": "3.9.4",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj"
+      "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj#L101"
     },
     {
       "unit": "Lively.Player.Vlc",
@@ -634,7 +639,7 @@
       "scope": "runtime",
       "declared": "5.0.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj"
+      "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj#L104"
     },
     {
       "unit": "Lively.Player.Vlc",
@@ -642,7 +647,7 @@
       "scope": "runtime",
       "declared": "3.0.21",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj"
+      "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj#L107"
     },
     {
       "unit": "Lively.Player.WebView2",
@@ -650,7 +655,7 @@
       "scope": "runtime",
       "declared": "2.9.1",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj"
+      "declared_in": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj#L126"
     },
     {
       "unit": "Lively.Player.WebView2",
@@ -658,7 +663,7 @@
       "scope": "runtime",
       "declared": "1.0.3595.46",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj"
+      "declared_in": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj#L129"
     },
     {
       "unit": "Lively.Player.Wmf",
@@ -666,7 +671,7 @@
       "scope": "runtime",
       "declared": "13.0.3",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj"
+      "declared_in": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj#L123"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -674,7 +679,7 @@
       "scope": "runtime",
       "declared": "8.2.250402",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L128"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -682,7 +687,7 @@
       "scope": "runtime",
       "declared": "8.2.250402",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L129"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -690,7 +695,7 @@
       "scope": "runtime",
       "declared": "8.2.250402",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L130"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -698,7 +703,7 @@
       "scope": "runtime",
       "declared": "8.2.250402",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L131"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -706,7 +711,7 @@
       "scope": "runtime",
       "declared": "8.2.250402",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L132"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -714,7 +719,7 @@
       "scope": "runtime",
       "declared": "8.2.250402",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L133"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -722,7 +727,7 @@
       "scope": "runtime",
       "declared": "8.2.250402",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L134"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -730,7 +735,7 @@
       "scope": "runtime",
       "declared": "8.2.250402",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L135"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -738,7 +743,7 @@
       "scope": "runtime",
       "declared": "8.2.250402",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L136"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -746,7 +751,7 @@
       "scope": "runtime",
       "declared": "1.7.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L137"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -754,7 +759,7 @@
       "scope": "runtime",
       "declared": "1.3.2",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L138"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -762,7 +767,7 @@
       "scope": "runtime",
       "declared": "1.7.250606001",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L140"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -770,7 +775,7 @@
       "scope": "build",
       "declared": "10.0.26100.4948",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L141"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -778,7 +783,7 @@
       "scope": "runtime",
       "declared": "3.0.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L142"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -786,7 +791,7 @@
       "scope": "runtime",
       "declared": "6.0.3",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L143"
     },
     {
       "unit": "Lively.UI.WinUI",
@@ -794,7 +799,7 @@
       "scope": "runtime",
       "declared": "2.6.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L144"
     },
     {
       "unit": "Lively",
@@ -802,7 +807,7 @@
       "scope": "runtime",
       "declared": "3.1.0",
       "resolved": null,
-      "declared_in": "src/Lively/Lively/Lively.csproj"
+      "declared_in": "src/Lively/Lively/Lively.csproj#L58"
     },
     {
       "unit": "Lively",
@@ -810,7 +815,7 @@
       "scope": "runtime",
       "declared": "14.9.1",
       "resolved": null,
-      "declared_in": "src/Lively/Lively/Lively.csproj"
+      "declared_in": "src/Lively/Lively/Lively.csproj#L59"
     },
     {
       "unit": "Lively",
@@ -818,7 +823,7 @@
       "scope": "runtime",
       "declared": "6.0.6",
       "resolved": null,
-      "declared_in": "src/Lively/Lively/Lively.csproj"
+      "declared_in": "src/Lively/Lively/Lively.csproj#L60"
     },
     {
       "unit": "Lively",
@@ -826,7 +831,7 @@
       "scope": "runtime",
       "declared": "0.1.3",
       "resolved": null,
-      "declared_in": "src/Lively/Lively/Lively.csproj"
+      "declared_in": "src/Lively/Lively/Lively.csproj#L61"
     },
     {
       "unit": "Lively",
@@ -834,7 +839,7 @@
       "scope": "runtime",
       "declared": "2.0.1",
       "resolved": null,
-      "declared_in": "src/Lively/Lively/Lively.csproj"
+      "declared_in": "src/Lively/Lively/Lively.csproj#L62"
     },
     {
       "unit": "Lively",
@@ -842,7 +847,7 @@
       "scope": "runtime",
       "declared": "0.3.6",
       "resolved": null,
-      "declared_in": "src/Lively/Lively/Lively.csproj"
+      "declared_in": "src/Lively/Lively/Lively.csproj#L63"
     }
   ],
   "frameworks": [
@@ -854,17 +859,17 @@
     {
       "unit": "Lively.ML",
       "name": "ONNX Runtime",
-      "evidence": "src/Lively/Lively.ML/Lively.ML.csproj"
+      "evidence": "src/Lively/Lively.ML/DepthEstimate/MiDaS.cs#L29"
     },
     {
       "unit": "Lively.Player.CefSharp",
       "name": "CefSharp",
-      "evidence": "src/Lively/Lively.Player.CefSharp/Program.cs#L13"
+      "evidence": "src/Lively/Lively.Player.CefSharp/Form1.cs#L377"
     },
     {
       "unit": "Lively.Player.Vlc",
       "name": "LibVLCSharp",
-      "evidence": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj"
+      "evidence": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj#L101"
     },
     {
       "unit": "Lively.Player.WebView2",
@@ -890,6 +895,11 @@
       "unit": "Lively",
       "name": "gRPC named pipes",
       "evidence": "src/Lively/Lively/App.xaml.cs#L275"
+    },
+    {
+      "unit": "Lively.Common.Services",
+      "name": "NAudio",
+      "evidence": "src/Lively/Lively.Common.Services/NAudioVisualizerService.cs#L20"
     }
   ],
   "services": [
@@ -900,8 +910,38 @@
     },
     {
       "name": "Lively Gallery API",
+      "kind": "HTTP",
+      "evidence": "src/Lively/Lively.UI.WinUI/App.xaml.cs#L148"
+    },
+    {
+      "name": "Google OAuth",
       "kind": "HTTPS",
-      "evidence": "src/Lively/Lively.Gallery.Client/GalleryClient.cs#L211"
+      "evidence": "src/Lively/Lively.UI.WinUI/App.xaml.cs#L149"
+    },
+    {
+      "name": "GitHub OAuth",
+      "kind": "HTTPS",
+      "evidence": "src/Lively/Lively.UI.WinUI/App.xaml.cs#L150"
+    },
+    {
+      "name": "Youtube",
+      "kind": "HTTPS",
+      "evidence": "src/Lively/Lively.Player.WebView2/Form1.cs#L228"
+    },
+    {
+      "name": "Shadertoy",
+      "kind": "HTTPS",
+      "evidence": "src/Lively/Lively.Player.WebView2/Form1.cs#L213"
+    },
+    {
+      "name": "Lively website",
+      "kind": "HTTPS",
+      "evidence": "src/Lively/Lively.UI.WinUI/Views/Pages/AppUpdateView.xaml.cs#L72"
+    },
+    {
+      "name": "Microsoft WebView2 download",
+      "kind": "HTTPS",
+      "evidence": "src/Lively/Lively.UI.Shared/Helpers/WebViewUtil.cs#L16"
     }
   ],
   "needs": {
@@ -913,6 +953,10 @@
     "The WinUI project imports Lively.UI.Shared source and defaults to unpackaged output. MSIX release mode expects a separate prepared core build and platform publish profile.",
     "The solution mixes .NET 9 Windows targets, .NET 8, .NET Standard 2.0 and legacy .NET Framework 4.7.2.",
     "WinUI and the CLI helper call the already-running core over a local gRPC named pipe. Renderer control uses process stdin and status output rather than the public network.",
-    "GitHub update lookups are skipped by the update service in a packaged or debug build."
+    "GitHub update lookups are skipped by the update service in a packaged or debug build.",
+    "The core starts plugins/wmf/Lively.PlayerWmf.exe and Lively.Watchdog, while the projects build Lively.Player.Wmf and Lively.Utility.Watchdog: a renaming step is missing from the repository.",
+    "mpv.exe and vlc.exe are started from the staged plugins folder and are not in the repository. mpv is the default player of videos, gifs and pictures.",
+    "The gallery client uses plain HTTP, listens on 127.0.0.1:43821 during a sign-in, and its search needs a signed-in account. The sign-in buttons are visible only in a Debug build.",
+    "Script.iss is the older 32-bit installer script, version 2.0.7.2. Script_x64.iss declares 2.2.1.4 and the core project 2.2.1.5."
   ]
 }
