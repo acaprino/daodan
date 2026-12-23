@@ -5958,7 +5958,6 @@
         "tests"
       ],
       "read_in": [
-        "dev/docker_sqlserver_kerberos/docker-compose.yml:76",
         "dev/docker_sqlserver_kerberos/mssql/entrypoint.sh:59",
         "dev/docker_sqlserver_kerberos/mssql/entrypoint.sh:64"
       ],

@@ -450,7 +450,9 @@
         "apps/studio/src/lib/db/authentication/azure.ts",
         "apps/studio/src/lib/cloud/controllers/GenericController.ts::GenericController",
         "apps/studio/src/lib/cloud/controllers/QueryAuditsController.ts::QueryAuditsController",
-        "apps/studio/src/lib/cloud/controllers/AccessGrantsController.ts::AccessGrantsController"
+        "apps/studio/src/lib/cloud/controllers/AccessGrantsController.ts::AccessGrantsController",
+        "apps/studio/src/lib/cloud/controllers/QueriesController.ts:23",
+        "apps/studio/src/lib/cloud/controllers/ConnectionsController.ts:23"
       ]
     },
     {

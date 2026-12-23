@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 199 · aggiornato il 23/12/2026 alle 12:08, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 199 · aggiornato il 23/12/2026 alle 12:09, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [beekeeper-studio](../../examples/beekeeper-studio/) | 571 | 148 | 39 | 13 → 47 | 88 → 128 | 12 → 17 | 17 → 26 | 23/12 12:09 |
 | [bank-of-anthos](../../examples/bank-of-anthos/) | 345 | 96 | 53 | 26 → 41 | 69 → 141 | 9 → 50 | 50 → 47 | 23/12 12:08 |
 | [auto-dark-mode](../../examples/auto-dark-mode/) | 89 | 74 | 13 | 19 → 50 | 29 → 37 | 0 → 0 | 32 → 34 | 23/12 12:08 |
 | [ardalis-cleanarchitecture](../../examples/ardalis-cleanarchitecture/) | 136 | 156 | 20 | 52 → 56 | 61 → 96 | 3 → 4 | 52 → 59 | 23/12 12:08 |
@@ -128,7 +129,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [plausible](../../examples/plausible/) | 377 | 147 | 27 | 131 → 147 | 101 → 135 | 4 → 6 | 49 → 46 | 23/12 11:59 |
 | [mitmproxy](../../examples/mitmproxy/) | 538 | 119 | 28 | 11 → 51 | 33 → 86 | 2 → 17 | 25 → 36 | 23/12 11:59 |
 | [healthchecks](../../examples/healthchecks/) | 200 | 70 | 7 | 115 → 123 | 38 → 55 | 1 → 1 | 39 → 39 | 23/12 11:59 |
-| [beekeeper-studio](../../examples/beekeeper-studio/) | 571 | 148 | 39 | 13 → 47 | 88 → 128 | 12 → 17 | 17 → 26 | 23/12 11:59 |
 | [anything-llm](../../examples/anything-llm/) | 850 | 285 | 36 | 18 → 120 | 55 → 92 | 3 → 13 | 30 → 38 | 23/12 11:59 |
 | [polar](../../examples/polar/) | 2013 | 519 | 66 | 83 → 194 | 234 → 311 | 20 → 35 | 78 → 87 | 23/12 11:58 |
 | [pdfsam](../../examples/pdfsam/) | 41 | 3 | 11 | 20 → 20 | 40 → 40 | 1 → 1 | 25 → 26 | 23/12 11:58 |
