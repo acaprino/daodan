@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 208 · aggiornato il 23/12/2026 alle 12:10, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 209 · aggiornato il 23/12/2026 alle 12:10, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -28,6 +28,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [eshop](../../examples/eshop/) | 25 | 11 | 2 | 39 → 40 | 62 → 64 | 2 → 2 | 76 → 76 | 23/12 12:10 |
 | [epic-stack](../../examples/epic-stack/) | 37 | 7 | 1 | 46 → 46 | 48 → 49 | 4 → 4 | 64 → 65 | 23/12 12:10 |
 | [convertx](../../examples/convertx/) | 37 | 17 | 0 | 21 → 21 | 30 → 32 | 1 → 3 | 25 → 26 | 23/12 12:10 |
+| [android-architecture](../../examples/android-architecture/) | 9 | 3 | 0 | 16 → 16 | 10 → 10 | 0 → 0 | 19 → 21 | 23/12 12:10 |
 | [gin-vue-admin](../../examples/gin-vue-admin/) | 77 | 8 | 2 | 67 → 67 | 64 → 66 | 7 → 7 | 47 → 46 | 23/12 12:09 |
 | [eartrumpet](../../examples/eartrumpet/) | 255 | 35 | 11 | 6 → 46 | 12 → 33 | 1 → 3 | 7 → 21 | 23/12 12:09 |
 | [dokploy](../../examples/dokploy/) | 1097 | 265 | 226 | 18 → 102 | 93 → 129 | 12 → 22 | 29 → 38 | 23/12 12:09 |
@@ -198,7 +199,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 11:53 |
 | [geolibre](../../examples/geolibre/) | 1271 | 323 | 290 | 29 → 77 | 149 → 209 | 21 → 33 | 54 → 61 | 23/12 11:53 |
 | [auth0-go](../../examples/auth0-go/) | 2 | 5 | 0 | 18 → 18 | 38 → 38 | 0 → 0 | 33 → 35 | 23/12 11:53 |
-| [android-architecture](../../examples/android-architecture/) | 9 | 3 | 0 | 16 → 16 | 10 → 10 | 0 → 0 | 19 → 21 | 23/12 11:53 |
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 70 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 11:52 |
 | [graphiql](../../examples/graphiql/) | 273 | 184 | 20 | 21 → 67 | 148 → 158 | 5 → 7 | 54 → 69 | 23/12 11:52 |
 | [voting-app](../../examples/voting-app/) | 16 | 2 | 3 | 16 → 16 | 27 → 30 | 0 → 5 | 51 → 51 | 23/12 11:51 |
