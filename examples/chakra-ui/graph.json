@@ -2475,6 +2475,24 @@
         "apps/mcp/src/http.ts:21",
         "apps/mcp/src/http.ts:97"
       ]
+    },
+    {
+      "key": "SAGE_PAT",
+      "declared_in": [
+        ".github/workflows/release.yml:36",
+        ".github/workflows/issue-stale.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:36",
+        ".github/workflows/issue-stale.yml:20"
+      ]
+    },
+    {
+      "key": "DEV",
+      "declared_in": [],
+      "reads": [
+        "sandbox/react-router/app/root.tsx:74"
+      ]
     }
   ],
   "gaps": [

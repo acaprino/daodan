@@ -2757,6 +2757,25 @@
       "note": "started by hand, no workflow runs it; changesets ignores the package (.changeset/config.json:29); the path of the configuration is in doubt (gaps)",
       "what": "Releases the MCP server with release-it: version commit and tag, changelog section, GitHub release and npm publication.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build:tokens"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "\"postbuild\"",
+      "what": "Post-build hook generates type information from the React theme preset through the workspace CLI.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@chakra-ui/react",
+        "@chakra-ui/cli"
+      ]
     }
   ],
   "environment": [
