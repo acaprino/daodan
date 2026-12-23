@@ -4581,6 +4581,351 @@
       "reads": [
         "cmd/init.go:483"
       ]
+    },
+    {
+      "key": "LISTMONK_db__host",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yml:32",
+        "dev/docker-compose.yml:37"
+      ],
+      "reads": [
+        "tests/helpers.js:68"
+      ]
+    },
+    {
+      "key": "LISTMONK_db__port",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yml:33"
+      ],
+      "reads": [
+        "tests/helpers.js:69"
+      ]
+    },
+    {
+      "key": "LISTMONK_db__user",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yml:29",
+        "dev/docker-compose.yml:38"
+      ],
+      "reads": [
+        "tests/helpers.js:70"
+      ]
+    },
+    {
+      "key": "LISTMONK_db__password",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yml:30",
+        "dev/docker-compose.yml:39"
+      ],
+      "reads": [
+        "tests/helpers.js:74"
+      ]
+    },
+    {
+      "key": "LISTMONK_db__database",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yml:31",
+        "dev/docker-compose.yml:40"
+      ],
+      "reads": [
+        "tests/helpers.js:71"
+      ]
+    },
+    {
+      "key": "LISTMONK_VERSION",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/nightly.yml:97"
+      ],
+      "reads": [
+        "Makefile:5",
+        ".goreleaser-nightly.yml:4"
+      ]
+    },
+    {
+      "key": "SOURCE_DATE_EPOCH",
+      "kind": "environment",
+      "declared_in": [
+        "Makefile:7"
+      ],
+      "reads": [
+        "Makefile:7"
+      ]
+    },
+    {
+      "key": "DEV_CONFIG",
+      "kind": "environment",
+      "declared_in": [
+        "dev/docker-compose.yml:36"
+      ],
+      "reads": [
+        "Makefile:73",
+        "tests/helpers.js:8",
+        "tests/playwright.config.js:28"
+      ]
+    },
+    {
+      "key": "PUID",
+      "kind": "environment",
+      "declared_in": [
+        "docker-entrypoint.sh:5"
+      ],
+      "reads": [
+        "docker-entrypoint.sh:5"
+      ]
+    },
+    {
+      "key": "PGID",
+      "kind": "environment",
+      "declared_in": [
+        "docker-entrypoint.sh:6"
+      ],
+      "reads": [
+        "docker-entrypoint.sh:6"
+      ]
+    },
+    {
+      "key": "SYSTEMD_LISTMONK_ARGS",
+      "kind": "environment",
+      "declared_in": [
+        "listmonk@.service:15"
+      ],
+      "reads": [
+        "listmonk@.service:15"
+      ]
+    },
+    {
+      "key": "POSTGRES_USER",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yml:5",
+        "dev/docker-compose.yml:17"
+      ],
+      "reads": [
+        "docker-compose.yml:5",
+        "dev/docker-compose.yml:17"
+      ]
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yml:6",
+        "dev/docker-compose.yml:16"
+      ],
+      "reads": [
+        "docker-compose.yml:6",
+        "dev/docker-compose.yml:16"
+      ]
+    },
+    {
+      "key": "POSTGRES_DB",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yml:7",
+        "dev/docker-compose.yml:18"
+      ],
+      "reads": [
+        "docker-compose.yml:7",
+        "dev/docker-compose.yml:18"
+      ]
+    },
+    {
+      "key": "TZ",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yml:38"
+      ],
+      "reads": [
+        "docker-compose.yml:38"
+      ]
+    },
+    {
+      "key": "LISTMONK_URL",
+      "kind": "environment",
+      "declared_in": [
+        "tests/playwright.config.js:5"
+      ],
+      "reads": [
+        "tests/playwright.config.js:5",
+        "tests/helpers.js:5"
+      ]
+    },
+    {
+      "key": "LISTMONK_CONFIG",
+      "kind": "environment",
+      "declared_in": [
+        "tests/playwright.config.js:28"
+      ],
+      "reads": [
+        "tests/playwright.config.js:28",
+        "tests/helpers.js:8"
+      ]
+    },
+    {
+      "key": "MAILHOG_URL",
+      "kind": "environment",
+      "declared_in": [
+        "dev/docker-compose.yml:42"
+      ],
+      "reads": [
+        "tests/playwright.config.js:6",
+        "tests/helpers.js:6",
+        "tests/global-setup.js:12"
+      ]
+    },
+    {
+      "key": "MAILHOG_EXTERNAL",
+      "kind": "environment",
+      "declared_in": [
+        "dev/docker-compose.yml:41"
+      ],
+      "reads": [
+        "tests/playwright.config.js:21"
+      ]
+    },
+    {
+      "key": "MAILHOG",
+      "kind": "environment",
+      "declared_in": [
+        "tests/playwright.config.js:22"
+      ],
+      "reads": [
+        "tests/playwright.config.js:22"
+      ]
+    },
+    {
+      "key": "MAILHOG_SMTP_HOST",
+      "kind": "environment",
+      "declared_in": [
+        "dev/docker-compose.yml:43"
+      ],
+      "reads": [
+        "tests/helpers.js:14"
+      ]
+    },
+    {
+      "key": "MAILHOG_SMTP_PORT",
+      "kind": "environment",
+      "declared_in": [
+        "tests/helpers.js:15"
+      ],
+      "reads": [
+        "tests/helpers.js:15"
+      ]
+    },
+    {
+      "key": "CHROMIUM_PATH",
+      "kind": "environment",
+      "declared_in": [
+        "tests/browser.js:3"
+      ],
+      "reads": [
+        "tests/browser.js:3"
+      ]
+    },
+    {
+      "key": "PSQL_CONTAINER",
+      "kind": "environment",
+      "declared_in": [
+        "tests/helpers.js:76"
+      ],
+      "reads": [
+        "tests/helpers.js:76"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/nightly.yml:73"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/nightly.yml:73"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yml:41",
+        ".github/workflows/nightly.yml:74"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:41",
+        ".github/workflows/nightly.yml:74"
+      ]
+    },
+    {
+      "key": "LLM_API_KEY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/hodor-review.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/hodor-review.yml:27"
+      ]
+    },
+    {
+      "key": "HODOR_MODEL",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/hodor-review.yml:30"
+      ],
+      "reads": [
+        ".github/workflows/hodor-review.yml:30"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/github-pages.yml:69",
+        ".github/workflows/nightly.yml:143",
+        ".github/workflows/release.yml:64"
+      ],
+      "reads": [
+        ".github/workflows/github-pages.yml:69"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/nightly.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:33",
+        ".github/workflows/nightly.yml:36",
+        ".github/workflows/nightly.yml:92"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment",
+      "declared_in": [
+        "static/admin/assets/js/email-builder/vite.config.ts:8"
+      ],
+      "reads": [
+        "static/admin/assets/js/email-builder/vite.config.ts:8"
+      ]
+    },
+    {
+      "key": "TMPDIR",
+      "kind": "environment",
+      "declared_in": [
+        "internal/subimporter/importer_test.go:257"
+      ],
+      "reads": [
+        "internal/subimporter/importer_test.go:257"
+      ]
     }
   ],
   "gaps": [

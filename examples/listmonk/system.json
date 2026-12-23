@@ -3,7 +3,7 @@
  "root": "listmonk",
  "scope": "sistema",
  "commit": "14035ecb4d7381cfe8c02338d284e1c8f86fcde2",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "listmonk",
@@ -2991,10 +2991,10 @@
     {
      "from": "Campaign",
      "to": "Campaign dispatch engine",
-     "data": "running or due scheduled campaigns polled every 5 seconds",
+     "data": "Fetch campaigns to dispatch on a timer tick",
      "kind": "legge",
-     "cite": "internal/manager/manager.go:496",
-     "has": "scanCampaigns"
+     "cite": "internal/manager/manager.go:502",
+     "has": "m.nextCampaigns()"
     },
     {
      "from": "Subscriber",
@@ -3137,10 +3137,10 @@
     {
      "from": "Campaign dispatch engine",
      "to": "HTTP postback messenger",
-     "data": "transactional postback delivery when messenger is a postback backend",
+     "data": "Send the prepared HTTP postback request",
      "kind": "chiama",
-     "cite": "internal/messenger/postback/postback.go:97",
-     "has": "func (p *Postback) Push"
+     "cite": "internal/messenger/postback/postback.go:197",
+     "has": "p.c.Do(req)"
     }
    ],
    "entries": [
@@ -4463,6 +4463,14 @@
      "kind": "scrive",
      "cite": ".github/workflows/github-pages.yml:67",
      "has": "peaceiris/actions-gh-pages"
+    },
+    {
+     "from": "Nightly release workflow",
+     "to": "Deployment and build files",
+     "data": "make dist with the nightly version before the snapshot release.",
+     "kind": "chiama",
+     "cite": ".github/workflows/nightly.yml:95",
+     "has": "make dist"
     }
    ],
    "entries": [

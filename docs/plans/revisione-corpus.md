@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 223 di 238** · in corso 15 · da iniziare 0 · terzo passaggio fatto su 160 · aggiornato il 23/12/2026 alle 12:04, ora italiana
+**Chiusi 224 di 238** · in corso 14 · da iniziare 0 · terzo passaggio fatto su 160 · aggiornato il 23/12/2026 alle 12:04, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 61009 voci aggiunte, 16225 corrette e 4135 rimosse. Una voce sostituita con una più precisa conta
+In tutto 61075 voci aggiunte, 16233 corrette e 4136 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [listmonk](../../examples/listmonk/) | 66 | 8 | 1 | 28 → 28 | 44 → 51 | 12 → 12 | 30 → 30 | 23/12 12:04 |
 | [htop](../../examples/htop/) | 185 | 67 | 14 | 14 → 41 | 37 → 74 | 2 → 2 | 14 → 15 | 23/12 12:04 |
 | [halloy](../../examples/halloy/) | 26 | 2 | 0 | 23 → 23 | 38 → 38 | 6 → 6 | 16 → 16 | 23/12 12:04 |
 | [gin-vue-admin](../../examples/gin-vue-admin/) | 71 | 8 | 2 | 67 → 67 | 64 → 66 | 7 → 7 | 47 → 46 | 23/12 12:04 |
@@ -246,7 +247,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[axum](../../examples/axum/), [biff](../../examples/biff/), [ecopaste](../../examples/ecopaste/), [epic-stack](../../examples/epic-stack/), [eshop](../../examples/eshop/), [huginn](../../examples/huginn/), [listmonk](../../examples/listmonk/), [lldap](../../examples/lldap/), [neovide](../../examples/neovide/), [openfga](../../examples/openfga/), [pywebview-lib](../../examples/pywebview-lib/), [radix-themes](../../examples/radix-themes/), [requests](../../examples/requests/), [sqlmodel](../../examples/sqlmodel/), [wger](../../examples/wger/)
+[axum](../../examples/axum/), [biff](../../examples/biff/), [ecopaste](../../examples/ecopaste/), [epic-stack](../../examples/epic-stack/), [eshop](../../examples/eshop/), [huginn](../../examples/huginn/), [lldap](../../examples/lldap/), [neovide](../../examples/neovide/), [openfga](../../examples/openfga/), [pywebview-lib](../../examples/pywebview-lib/), [radix-themes](../../examples/radix-themes/), [requests](../../examples/requests/), [sqlmodel](../../examples/sqlmodel/), [wger](../../examples/wger/)
 
 ## Da iniziare
 
