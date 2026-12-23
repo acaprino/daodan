@@ -206,8 +206,14 @@ applies two checks.
    When entries and effects are disjoint, an input may have only precise, proved `legge` arrows into
    these paths. Removing all such inputs must leave the paths connected.
 2. **Evidence for the effects.** Each effect must pass `_effect_store_proved`. An unlinked effect fails.
-   An effect with store members needs a proved arrow on the paths through at least one of those stores.
-   An internal database or entity without a store fails this check.
+   An effect with store members needs a proved arrow on the paths through at least one of those stores; an internal
+   node whose `members` name a non-local value symbol (`path::name`) also owns its deduced
+   `store:memory/<path>/<qualified_name>` store. An internal database or entity without a proved store fails this check.
+
+**Example.** The shop map defines an internal `entità` node «Duplicate request cache» with member
+`payments/Controller.java::cache`, while «Payments API» owns `payments/Controller.java`. Because the controller checks
+and updates that field, Daodan proves both `legge` and `scrive` through
+`store:memory/payments/Controller.java/Controller.cache` and marks the flow's reachability `verified`.
 
 Passing both checks gives `verified`. The flow's overall `status` is separate. For example, an extra refused
 arrow can leave it `incomplete` even when reachability is `verified`. Whether a particular order was saved

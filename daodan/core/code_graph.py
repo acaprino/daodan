@@ -253,6 +253,19 @@ def package_name(symbol: str | dict) -> str:
     return f"{stated['manager']} {stated['package']}@{stated['version']}" if stated else "local"
 
 
+def non_local_value_symbol(key: str, detail: str = "") -> bool:
+    """Whether a SCIP symbol names a module/package variable or a type's field/property, never a local or parameter."""
+    if detail in ("parameter", "type", "module", "macro", "function", "method", "class"):
+        return False
+    parts = split_symbol(_global(key))
+    if parts is None:
+        return False
+    chain = descriptors(parts[4])
+    return bool(chain) and chain[-1][1] == "term" and not any(
+        kind in ("method", "parameter", "type-parameter") for _, kind in chain
+    )
+
+
 def node_kind(key: str, info: dict | None) -> str:
     """The index's own kind of a symbol: its SymbolInformation kind, else its last descriptor's suffix."""
     kind = KIND_OF.get((info or {}).get("kind", 0))
@@ -532,7 +545,35 @@ class Snapshot:
             if kind != "class" and classes.get(owner) == name:
                 self.constructs[identity] = owner
         self._tables: dict = {}
+        self._non_local_scopes: dict[str, set[str]] = {}
+        self._binding_scopes: dict[str, tuple[str, str, str]] = {}
+        for identity, rel, name, blob in self.connection.execute(
+                "SELECT id, file, name, payload FROM sem_declarations WHERE kind IN ('binding','property')"):
+            payload = _unpack(blob) or {}
+            self._binding_scopes[identity] = (
+                rel, str(payload.get("scope") or ""), str(payload.get("qualified_name") or name)
+            )
         return self
+
+    def is_non_local_binding(self, declaration_id: str) -> bool:
+        """Whether `declaration_id` is a module, namespace or class binding/property outside any function."""
+        entry = self._binding_scopes.get(declaration_id)
+        if entry is None:
+            return False
+        rel, scope_id, _qname = entry
+        if rel not in self._non_local_scopes:
+            by_id = {sid: self._unpack(blob) or {} for sid, blob in self.connection.execute(
+                "SELECT id, payload FROM sem_scopes WHERE file = ?", (rel,))}
+            allowed: set[str] = set()
+            for sid, item in by_id.items():
+                cur = item
+                while cur is not None and cur.get("kind") not in ("function", "parameters"):
+                    parent = cur.get("parent")
+                    cur = by_id.get(parent) if parent is not None else None
+                if cur is None:
+                    allowed.add(sid)
+            self._non_local_scopes[rel] = allowed
+        return scope_id in self._non_local_scopes[rel]
 
     def __exit__(self, *error):
         return self._context.__exit__(*error)
@@ -664,6 +705,7 @@ class End(NamedTuple):
     detail: str  # a value's kind, an external's package, a dead end's reason
     chain: tuple | _Hop = ()  # hop kinds, in order. Only internal memo entries use linked suffixes.
     binding: str | None = None  # a project value: the snapshot's binding declaration, when the index names it once
+    value: str | None = None  # a project value: its non-local declaration or Class.member, even when written again
 
 
 class Traversal:
@@ -765,7 +807,8 @@ class Traversal:
             for other in same:
                 sub_ends, sub_deps = yield other
                 deps.update(sub_deps)
-                found += [end._replace(chain=_prepend("same-range", end.chain), binding=None) for end in sub_ends]
+                found += [end._replace(chain=_prepend("same-range", end.chain), binding=None, value=None)
+                          for end in sub_ends]
             aliased = aliased or bool(same)
         if not any(end.cls in CALLABLE and end.chain in ((), ("rebinding",)) for end in found):
             for target, tag in self.hops.get(key, ()):
@@ -775,7 +818,8 @@ class Traversal:
                 if isinstance(target, str):
                     sub_ends, sub_deps = yield target
                     deps.update(sub_deps)
-                    found += [end._replace(chain=_prepend(tag, end.chain), binding=None) for end in sub_ends]
+                    found += [end._replace(chain=_prepend(tag, end.chain), binding=None, value=None)
+                              for end in sub_ends]
                 else:
                     rel, line, column = target
                     identity = self.snapshot.function_at(self.snapshot.rel.get(rel, rel), line, column)
@@ -784,16 +828,18 @@ class Traversal:
         if not places and not aliased:
             found.append(self._undefined(key, stated))
         elif not aliased:
-            found.append(End("project-value", key, None, node_kind(key, index.info.get(key)),
-                             binding=self._binding(key, places)))
+            detail = node_kind(key, index.info.get(key))
+            bound = self._binding(key, places)
+            found.append(End("project-value", key, None, detail,
+                             binding=bound, value=bound or self._value(key, detail, places)))
         # A member's implementations are where a call through it can run; a type's subtypes (SCIP's type
         # suffix `#`) are never the target of a reference to the type itself.
         if not key.endswith("#"):
             for other in sorted(index.implementers.get(key, ())):
                 sub_ends, sub_deps = yield other
                 deps.update(sub_deps)
-                found += [end._replace(chain=_prepend("implementation", end.chain), binding=None) for end in sub_ends
-                          if end.cls in CALLABLE]
+                found += [end._replace(chain=_prepend("implementation", end.chain), binding=None, value=None)
+                          for end in sub_ends if end.cls in CALLABLE]
         self.active.pop(key, None)
         for evicted in self._scoped_owners.pop(depth, ()):
             self._scoped_memo.pop(evicted, None)
@@ -807,6 +853,31 @@ class Traversal:
             self._scoped_memo[key] = (found, frozen_deps)
             self._scoped_owners.setdefault(owner, []).append(key)
         return found, frozen_deps
+
+    def _value(self, key: str, detail: str, places) -> str | None:
+        """The snapshot's non-local declaration of a project value, even when written more than once."""
+        if not places or not non_local_value_symbol(key, detail):
+            return None
+        targets: list[str] = []
+        for rel, defined in places:
+            snap_rel = self.snapshot.rel.get(rel, rel)
+            verdict, target = self.snapshot.grade(
+                snap_rel, defined.line, self.index.to_bytes(rel, defined.line, defined.start))
+            if verdict == "binding" and target and self.snapshot.is_non_local_binding(target):
+                targets.append(target)
+        distinct = list(dict.fromkeys(targets))
+        if distinct:
+            owners = {(self.snapshot._binding_scopes[t][0], self.snapshot._binding_scopes[t][2]) for t in distinct}
+            return distinct[0] if len(owners) == 1 else None
+        if len(places) == 1:
+            snap_rel = self.snapshot.rel.get(places[0][0], places[0][0])
+            if snap_rel in self.snapshot.inventory:
+                parts = split_symbol(_global(key))
+                chain = descriptors(parts[4]) if parts else []
+                qualified = ".".join(name for name, kind in chain if kind in ("type", "term"))
+                if qualified:
+                    return f"{snap_rel}::{qualified}"
+        return None
 
     def _binding(self, key: str, places) -> str | None:
         """The snapshot's binding declaration of a symbol the index defines once, at a binding, that nothing writes
@@ -1129,7 +1200,9 @@ def build(index: Index, snapshot: Snapshot, language: str, hops: dict, indexer: 
             for end in ends(position, [occurrence.key]):
                 edges.append({"from": source, "to": end.key, "symbol": occurrence.key,
                               "site": f"{rel}:{occurrence.line}", "kind": kind, "chain": list(end.chain),
-                              "end": end.cls, "target": end.target, **column})
+                              "end": end.cls, "target": end.target,
+                              **({"value": end.value} if kind == "unknown" and end.value else {}),
+                              **column})
     for rel in documents:
         nodes.setdefault(rel, {"id": rel, "kind": "module", "file": rel, "line": 1, "external": None})
     for edge in edges:
@@ -1265,14 +1338,17 @@ def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows:
                 continue
             edges += [row(place, end.cls, end.key, end.target, end.chain, end.detail,
                           doubts.get((site, end.key, end.chain)),
-                          **({"binding_id": end.binding} if end.binding else {})) for end in ends]
+                          **({"binding_id": end.binding} if end.binding else {}),
+                          **({"value_id": end.value} if end.value and end.value != end.binding else {}))
+                      for end in ends]
         for edge in graph["edges"]:
             if edge["kind"] == "unknown":
                 rel, line = edge["site"].rsplit(":", 1)
                 place = {"reference_id": None, "file": snapshot.rel.get(rel, rel), "kind": "unknown", "caller": None,
                          "l0": int(line), "c0": edge.get("column")}
                 edges.append(row(place, edge["end"], edge["to"], edge.get("target"), edge["chain"], "",
-                                 edge.get("uncertain"), **{"from": edge["from"]}))
+                                 edge.get("uncertain"), **{"from": edge["from"]},
+                                 **({"value_id": edge["value"]} if edge.get("value") else {})))
         for hole in graph["holes"]:
             if hole.get("by") == "refine":
                 rel, line = hole["site"].rsplit(":", 1)

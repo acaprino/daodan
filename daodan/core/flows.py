@@ -1365,6 +1365,10 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         observed_offered = _observed_route_targets(entries, routes_offered)
         external = _external_nodes(manifest, module_graph)
         ties = _package_services(manifest)
+        from daodan.core import memory_stores
+        ruled_callees = {rule["callee"] for rule in rules if "callee" in rule and "shape" not in rule
+                         and rule.get("link") in ("scrive", "legge", "offre", "ingresso")}
+        accesses.extend(memory_stores.collect(facts, view, ruled_callees, ties, ECOSYSTEMS))
         from daodan.core import profile_flows
         declared_profiles = profile_flows.load_profiles(manifest)
         modules_of = _file_modules_from(manifest, module_graph) if declared_profiles else {}
@@ -1522,7 +1526,8 @@ def _links_reader_digest() -> str:
                  SCRIPT_DIR / "entry_points" / "angular_templates.mjs", SCRIPT_DIR / "technologies.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
-                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "profile_flows.py", SCRIPT_DIR / "passive.py",
+                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "memory_stores.py",
+                 SCRIPT_DIR / "profile_flows.py", SCRIPT_DIR / "passive.py",
                  SCRIPT_DIR / "observed_entries.py",
                  SCRIPT_DIR.parent / "data" / "http-clients.json"):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
