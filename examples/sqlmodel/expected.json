@@ -348,7 +348,23 @@
       "evidence": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py#L23"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "PyPI",
+      "kind": "service",
+      "evidence": ".github/workflows/publish.yml#L43"
+    },
+    {
+      "name": "Cloudflare Pages",
+      "kind": "service",
+      "evidence": ".github/workflows/deploy-docs.yml#L68"
+    },
+    {
+      "name": "GitHub",
+      "kind": "service",
+      "evidence": ".github/workflows/create-draft-release.yml#L50"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The library and SQLite examples run without a server. Optional CI matrix entries explicitly start Compose database fixtures."

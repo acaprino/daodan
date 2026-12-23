@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "sqlmodel",
   "commit": "8debceb2d5bf1574b92c0d86199767d5efe7028c",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -223,21 +223,17 @@
         "./scripts/docs.py",
         "live"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        ".github/workflows/build-docs.yml:69",
-        "scripts/docs.py:100",
-        "scripts/docs.py:105"
-      ],
-      "why": "The build workflow invokes the same helper and the source declares the live subcommand.",
+      "source": "convention",
+      "grade": "dichiarato",
       "what": "Serves the documentation locally with live reload.",
       "in_daodan": "not measured",
       "surface": "web",
       "port": 8008,
       "port_in": "scripts/docs.py:105",
       "interface": "Documentation preview",
-      "note": "Requires the docs dependency group."
+      "note": "Requires the docs dependency group.",
+      "declared_in": "scripts/docs.py:100",
+      "has": "def live("
     },
     {
       "kind": "deploys",
@@ -299,6 +295,267 @@
       "has": "uv publish",
       "what": "Publish the Python distributions.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--locked",
+        "--no-dev",
+        "--group",
+        "github-actions"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-docs.yml:38",
+      "has": "uv sync --locked --no-dev --group github-actions",
+      "what": "Install dependencies of the deployment-status helper.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--locked"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pre-commit.yml:53",
+      "has": "uv sync --locked",
+      "what": "Install dependencies for the pre-commit job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/prepare_release.py",
+        "prepare"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/prepare-release.yml:51",
+      "has": "uv run python scripts/prepare_release.py prepare",
+      "what": "Generate the release version and notes for the release pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--locked",
+        "--no-dev",
+        "--group",
+        "github-actions"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/smokeshow.yml:30",
+      "has": "uv sync --locked --no-dev --group github-actions",
+      "what": "Install the helpers used to prepare the coverage preview.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--locked",
+        "--no-dev",
+        "--group",
+        "tests"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:151",
+      "has": "uv sync --locked --no-dev --group tests",
+      "what": "Install the test tools before combining coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-redistribute.yml:27",
+      "has": "pip install build",
+      "what": "Install the PEP 517 build frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "build",
+        "--sdist"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-redistribute.yml:29",
+      "has": "python -m build --sdist",
+      "what": "Build a source distribution to validate redistribution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "tar",
+        "xvf",
+        "sqlmodel*.tar.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-redistribute.yml:33",
+      "has": "tar xvf sqlmodel*.tar.gz",
+      "what": "Unpack the distribution inside dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "--group",
+        "tests",
+        "--editable",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-redistribute.yml:37",
+      "has": "pip install --group tests --editable .",
+      "what": "Install the unpacked distribution and test dependencies inside dist/sqlmodel*/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/test.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-redistribute.yml:41",
+      "has": "bash scripts/test.sh",
+      "what": "Run tests inside the unpacked source tree dist/sqlmodel*/.",
+      "in_daodan": "not measured",
+      "runner": "pytest"
+    },
+    {
+      "kind": "builds",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "pip",
+        "wheel",
+        "--no-deps",
+        "sqlmodel*.tar.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-redistribute.yml:45",
+      "has": "pip wheel --no-deps sqlmodel*.tar.gz",
+      "what": "Build a wheel in dist from the source archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:96",
+      "has": "mxschmitt/action-tmate@",
+      "what": "Open an actor-restricted tmate session for a manual test run when debug_enabled is true.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "action",
+        "action": "mxschmitt/action-tmate"
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "compose.yml:46",
+      "has": "adminer:",
+      "what": "Open Adminer for the optional debug profile on loopback.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "docker-compose",
+        "profile": "debug",
+        "service": "adminer"
+      },
+      "port": 18080,
+      "port_in": "compose.yml:50"
+    },
+    {
+      "kind": "starts",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/docs.py",
+        "serve"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "scripts/docs.py:122",
+      "has": "def serve(",
+      "what": "Serve the site directory after building the docs.",
+      "in_daodan": "not measured",
+      "port": 8008,
+      "port_in": "scripts/docs.py:137",
+      "interface": "Documentation preview",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "./scripts/docs.py",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build-docs.yml:69"
+        }
+      ]
     }
   ],
   "environment": [
@@ -316,7 +573,14 @@
       "used_for": [
         "tests"
       ],
-      "what": "Selects the test database engine. Defaults to SQLite. Use test fixture connection settings only."
+      "what": "Selects the test database engine. Defaults to SQLite. Use test fixture connection settings only.",
+      "set_in": [
+        {
+          "at": ".github/workflows/test.yml:77",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
     },
     {
       "name": "CLOUDFLARE_API_TOKEN",
@@ -355,8 +619,1023 @@
         "release"
       ],
       "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/create-draft-release.yml:43",
+        ".github/workflows/pre-commit.yml:62",
+        ".github/workflows/pre-commit.yml:64",
+        ".github/workflows/prepare-release.yml:57"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
+    },
+    {
+      "name": "GITHUB_BASE_REF",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/pre-commit.yml:56"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "GitHub Actions supplies the pull request base ref to the cited steps."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/prepare-release.yml:67"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "GitHub Actions supplies the identifier of this workflow run to the cited steps."
+    },
+    {
+      "name": "BASE_BRANCH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/bump-pre-commit-hooks.yml:62"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Input used by build or maintenance tooling in .github/workflows/bump-pre-commit-hooks.yml.",
+      "set_in": [
+        {
+          "at": ".github/workflows/bump-pre-commit-hooks.yml:45",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "BRANCH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/deploy-docs.yml:68"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Input used by release or delivery automation in .github/workflows/deploy-docs.yml.",
+      "set_in": [
+        {
+          "at": ".github/workflows/deploy-docs.yml:63",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "CAN_PUSH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/pre-commit.yml:24",
+        ".github/workflows/pre-commit.yml:35",
+        ".github/workflows/pre-commit.yml:68",
+        ".github/workflows/pre-commit.yml:71",
+        ".github/workflows/pre-commit.yml:86"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Input used by build or maintenance tooling in .github/workflows/pre-commit.yml.",
+      "set_in": [
+        {
+          "at": ".github/workflows/pre-commit.yml:8",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "CHECK_JINJA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/generate_select.py:59",
+        "tests/test_select_gen.py:11"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Input used by test fixtures and automated checks in scripts/generate_select.py."
+    },
+    {
+      "name": "COMMIT_SHA",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "scripts/deploy_docs_status.py:16"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/deploy-docs.yml:43",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/deploy-docs.yml:74",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/deploy-docs.yml:82",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "CONTEXT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/test.yml:110"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/test.yml:110",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "COVERAGE_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/test.yml:109"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/test.yml:109",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "DATABASE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/test.yml:104",
+        ".github/workflows/test.yml:119"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Input used by test fixtures and automated checks in .github/workflows/test.yml.",
+      "set_in": [
+        {
+          "at": ".github/workflows/test.yml:76",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "DEPLOY_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/deploy_docs_status.py:15"
+      ],
+      "default_in": "scripts/deploy_docs_status.py:15",
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/deploy-docs.yml:81",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "DYLD_FALLBACK_LIBRARY_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/docs.py:25"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Input used by application or CLI execution in scripts/docs.py."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/prepare-release.yml:63",
+        ".github/workflows/bump-pre-commit-hooks.yml:44",
+        ".github/workflows/create-draft-release.yml:46",
+        ".github/workflows/pre-commit.yml:73"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/prepare-release.yml:63",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/bump-pre-commit-hooks.yml:44",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/create-draft-release.yml:46",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/pre-commit.yml:73",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_CONTEXT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/publish.yml:27",
+        ".github/workflows/prepare-release.yml:35",
+        ".github/workflows/test-redistribute.yml:18",
+        ".github/workflows/bump-pre-commit-hooks.yml:22",
+        ".github/workflows/create-draft-release.yml:24",
+        ".github/workflows/pre-commit.yml:21",
+        ".github/workflows/pre-commit.yml:104",
+        ".github/workflows/issue-manager.yml:31",
+        ".github/workflows/deploy-docs.yml:24",
+        ".github/workflows/build-docs.yml:50"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Input used by release or delivery automation in .github/workflows/publish.yml.",
+      "set_in": [
+        {
+          "at": ".github/workflows/publish.yml:26",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/prepare-release.yml:34",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/test-redistribute.yml:17",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/bump-pre-commit-hooks.yml:21",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/create-draft-release.yml:23",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/pre-commit.yml:20",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/pre-commit.yml:103",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/issue-manager.yml:30",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/deploy-docs.yml:23",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/build-docs.yml:49",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_RUN_ATTEMPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/prepare-release.yml:67"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Input used by release or delivery automation in .github/workflows/prepare-release.yml."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/deploy-docs.yml:42",
+        ".github/workflows/deploy-docs.yml:73",
+        ".github/workflows/deploy-docs.yml:80"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/deploy-docs.yml:42",
+          "where": "ci",
+          "how": "secret"
+        },
+        {
+          "at": ".github/workflows/deploy-docs.yml:73",
+          "where": "ci",
+          "how": "secret"
+        },
+        {
+          "at": ".github/workflows/deploy-docs.yml:80",
+          "where": "ci",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "PREPARE_RELEASE_BUMP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/prepare_release.py:102"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Input used by release or delivery automation in scripts/prepare_release.py.",
+      "set_in": [
+        {
+          "at": ".github/workflows/prepare-release.yml:49",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "PREPARE_RELEASE_DATE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/prepare_release.py:134"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Input used by release or delivery automation in scripts/prepare_release.py.",
+      "set_in": [
+        {
+          "at": ".github/workflows/prepare-release.yml:50",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "PREPARE_RELEASE_RELEASE_NOTES_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/prepare_release.py:121",
+        "scripts/prepare_release.py:192",
+        ".github/workflows/prepare-release.yml:71"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Input used by release or delivery automation in scripts/prepare_release.py.",
+      "set_in": [
+        {
+          "at": ".github/workflows/prepare-release.yml:30",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/create-draft-release.yml:19",
+          "where": "ci",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "PREPARE_RELEASE_VERSION_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/prepare_release.py:109",
+        "scripts/prepare_release.py:164",
+        "scripts/prepare_release.py:181",
+        ".github/workflows/prepare-release.yml:71"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Input used by release or delivery automation in scripts/prepare_release.py.",
+      "set_in": [
+        {
+          "at": ".github/workflows/prepare-release.yml:29",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/create-draft-release.yml:18",
+          "where": "ci",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "PROJECT_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/deploy-docs.yml:68"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Input used by release or delivery automation in .github/workflows/deploy-docs.yml.",
+      "set_in": [
+        {
+          "at": ".github/workflows/deploy-docs.yml:62",
+          "where": "ci",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "RUN_ID",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "scripts/deploy_docs_status.py:17"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/deploy-docs.yml:44",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/deploy-docs.yml:75",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/deploy-docs.yml:83",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "SMOKESHOW_AUTH_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/smokeshow.yml:54"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/smokeshow.yml:54",
+          "where": "ci",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "SMOKESHOW_GITHUB_CONTEXT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/smokeshow.yml:51"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/smokeshow.yml:51",
+          "where": "ci",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "SMOKESHOW_GITHUB_COVERAGE_THRESHOLD",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/smokeshow.yml:50"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/smokeshow.yml:50",
+          "where": "ci",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "SMOKESHOW_GITHUB_PR_HEAD_SHA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/smokeshow.yml:53"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/smokeshow.yml:53",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "SMOKESHOW_GITHUB_STATUS_DESCRIPTION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/smokeshow.yml:49"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/smokeshow.yml:49",
+          "where": "ci",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "SMOKESHOW_GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/smokeshow.yml:52"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/smokeshow.yml:52",
+          "where": "ci",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "STATE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/deploy_docs_status.py:18"
+      ],
+      "default_in": "scripts/deploy_docs_status.py:18",
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/deploy-docs.yml:45",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/deploy-docs.yml:76",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/deploy-docs.yml:84",
+          "where": "ci",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "UV_NO_SYNC",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/test.yml:21"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/test.yml:21",
+          "where": "ci",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "UV_PYTHON",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/test.yml:74"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/test.yml:74",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "UV_RESOLUTION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/test.yml:75"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "set_in": [
+        {
+          "at": ".github/workflows/test.yml:75",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/prepare-release.yml:67",
+        ".github/workflows/prepare-release.yml:72",
+        ".github/workflows/prepare-release.yml:78",
+        ".github/workflows/prepare-release.yml:79",
+        ".github/workflows/create-draft-release.yml:50",
+        ".github/workflows/create-draft-release.yml:52"
+      ],
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Input used by release or delivery automation in .github/workflows/prepare-release.yml.",
+      "set_in": [
+        {
+          "at": ".github/workflows/prepare-release.yml:64",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/create-draft-release.yml:47",
+          "where": "ci",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": "compose.yml:6",
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test database password supplied to the container by Compose.",
+      "set_in": [
+        {
+          "at": "compose.yml:6",
+          "where": "compose",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": "compose.yml:19",
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test database password supplied to the container by Compose.",
+      "set_in": [
+        {
+          "at": "compose.yml:19",
+          "where": "compose",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "MYSQL_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": "compose.yml:21",
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test database password supplied to the container by Compose.",
+      "set_in": [
+        {
+          "at": "compose.yml:21",
+          "where": "compose",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "MARIADB_ROOT_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": "compose.yml:34",
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test database password supplied to the container by Compose.",
+      "set_in": [
+        {
+          "at": "compose.yml:34",
+          "where": "compose",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "MARIADB_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": "compose.yml:36",
+      "default_in": null,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test database password supplied to the container by Compose.",
+      "set_in": [
+        {
+          "at": "compose.yml:36",
+          "where": "compose",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "scripts/deploy_docs_status.py:13"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Repository whose pull requests and commit statuses are queried through PyGithub."
     }
   ],
   "logins": [],
-  "gaps": []
+  "gaps": [
+    {
+      "what": "Lint, pre-commit hooks, coverage reporting and issue management.",
+      "why": "The jobs in pre-commit, smokeshow, issue-manager, zizmor and guard-dependencies perform static checks, reporting or repository administration. Their dependency preparation is tracked separately.",
+      "class": "other_kind",
+      "unit": "sqlmodel"
+    },
+    {
+      "what": "Live credentials of the publication providers.",
+      "why": "The PyPI and Pages workflows rely on configured service accounts or trusted publishing. No application login is defined by the library.",
+      "class": "external_account_required",
+      "unit": "sqlmodel"
+    }
+  ]
 }
