@@ -3,7 +3,7 @@
  "root": "echo",
  "scope": "sistema",
  "commit": "59aacddc4a13904b8a80a76f1ec838c495b5feca",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Echo",
@@ -64,10 +64,22 @@
    ]
   },
   {
+   "name": "Registered route",
+   "type": "entità",
+   "inside": "Router",
+   "members": ["route.go::RouteInfo", "store:memory/router/tree"],
+   "what": "A route kept in memory by the DefaultRouter: method, path, name and parameters in its route list, and its handler, wrapped by the middleware of the route, in the radix tree.",
+   "proof": [
+    {"at": "route.go:61", "has": "type RouteInfo struct"},
+    {"at": "router.go:605", "has": "r.routes = append(r.routes, ri)"}
+   ]
+  },
+  {
    "name": "Request context and binding",
    "type": "funzionalità",
    "inside": "Core framework",
-   "members": ["context.go", "context_generic.go", "bind.go", "binder.go", "binder_generic.go", "json.go", "ip.go", "scheme.go"],
+   "members": ["context.go", "context_generic.go", "bind.go", "binder.go", "binder_generic.go", "json.go", "ip.go", "scheme.go",
+               "store:memory/context/values", "store:memory/bind/bindStructCache"],
    "what": "The per-request Context (parameters, query, form, cookies, values), binding of path, query, header and body data into structs or typed values, JSON serialization, and client IP and scheme extraction.",
    "proof": [
     {"at": "context.go:460", "has": "func (c *Context) Bind(i any) error"},
@@ -79,7 +91,7 @@
    "name": "Responses and errors",
    "type": "funzionalità",
    "inside": "Core framework",
-   "members": ["response.go", "renderer.go", "httperror.go", "rfc9457.go"],
+   "members": ["response.go", "renderer.go", "httperror.go", "rfc9457.go", "echo.go::DefaultHTTPErrorHandler"],
    "what": "The response writer wrapper, template rendering, HTTPError and the default and RFC 9457 problem-details error handlers.",
    "proof": [
     {"at": "response.go:19", "has": "type Response struct"},
@@ -121,7 +133,7 @@
    "type": "funzionalità",
    "inside": "Middleware library",
    "members": ["middleware/cors.go", "middleware/csrf.go", "middleware/secure.go", "middleware/body_limit.go",
-               "middleware/context_timeout.go", "middleware/rate_limiter.go", "middleware/redirect.go"],
+               "middleware/context_timeout.go", "middleware/rate_limiter.go", "middleware/redirect.go", "store:cookie/csrf"],
    "what": "CORS, CSRF tokens, security headers, body size limit, request timeout, per-visitor rate limiting and HTTPS or www redirects.",
    "proof": [
     {"at": "middleware/cors.go:137", "has": "func CORS(allowOrigins ...string) echo.MiddlewareFunc"},
@@ -133,7 +145,8 @@
    "name": "Visitor",
    "type": "entità",
    "inside": "Request guards",
-   "members": ["middleware/rate_limiter.go::Visitor", "middleware/rate_limiter.go::RateLimiterMemoryStore"],
+   "members": ["middleware/rate_limiter.go::Visitor", "middleware/rate_limiter.go::RateLimiterMemoryStore",
+               "store:memory/middleware/rate_limiter/visitors"],
    "what": "A client identifier (the real IP by default) with its token-bucket limiter and last-seen time, kept in the in-memory visitors map of the rate limiter.",
    "proof": [
     {"at": "middleware/rate_limiter.go:182", "has": "type Visitor struct"},
@@ -149,6 +162,17 @@
    "proof": [
     {"at": "middleware/proxy.go:234", "has": "func Proxy(balancer ProxyBalancer) echo.MiddlewareFunc"},
     {"at": "middleware/proxy.go:373", "has": "httputil.NewSingleHostReverseProxy(&targetURL)"}
+   ]
+  },
+  {
+   "name": "Proxy target",
+   "type": "entità",
+   "inside": "Reverse proxy",
+   "members": ["middleware/proxy.go::ProxyTarget", "store:memory/middleware/proxy/targets"],
+   "what": "An upstream target of a balancer: name, URL and metadata, kept in the in-memory list the random and round-robin balancers choose from.",
+   "proof": [
+    {"at": "middleware/proxy.go:91", "has": "type ProxyTarget struct"},
+    {"at": "middleware/proxy.go:156", "has": "b.targets = append(b.targets, target)"}
    ]
   },
   {
@@ -232,7 +256,7 @@
    "name": "Test fixtures",
    "type": "filesystem",
    "inside": "Test suite",
-   "members": ["_fixture", "middleware/testdata", "echotest/testdata"],
+   "members": ["_fixture", "middleware/testdata", "echotest/testdata", "store:files/_fixture"],
    "what": "Static files, images, a test TLS certificate and key, and JSON test data that the tests read from disk.",
    "proof": [
     {"at": "middleware/static_test.go:624", "has": "os.DirFS(\"../_fixture/dist\")"},
@@ -368,6 +392,41 @@
    "what": "Receives the coverage profile of the ubuntu job on the latest Go and checks the project and patch thresholds.",
    "proof": [{"at": ".github/workflows/ci.yml:95", "has": "uses: *codecov_action"}]
   }
+,
+  {
+   "name": "Go module proxy",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Go module and tool download",
+   "mode": "go install and module download of the go command",
+   "evidence": [".github/workflows/checks.yml:72", ".github/workflows/ci.yml:126", "Makefile:8"],
+   "what": "The server the go command downloads modules from: the workflows and make init install golint, staticcheck, govulncheck and benchstat through it.",
+   "proof": [{"at": ".github/workflows/ci.yml:126", "has": "go install golang.org/x/perf/cmd/benchstat@latest"}]
+  },
+  {
+   "name": "Go vulnerability database",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "published vulnerabilities of Go modules",
+   "mode": "queries of govulncheck in CI",
+   "evidence": [".github/workflows/checks.yml:84"],
+   "what": "The database govulncheck reads by default to find known vulnerabilities of the packages and their dependencies.",
+   "proof": [{"at": ".github/workflows/checks.yml:84", "has": "govulncheck ./..."}]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "altro",
+   "position": "external",
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "registry of the golang image",
+   "mode": "image pull by docker run",
+   "evidence": ["Makefile:32"],
+   "what": "Registry the golang image of make test_version is pulled from.",
+   "proof": [{"at": "Makefile:32", "has": "golang:$(goversion)"}]
+  }
  ],
 
  "flows": [
@@ -375,48 +434,171 @@
    "name": "Route registration",
    "area": "funzioni principali",
    "types": ["funzionale"],
-   "nodes": ["Host application", "Request dispatch", "Router"],
+   "nodes": ["Host application", "Request dispatch", "Router", "Registered route"],
    "arrows": [
-    {"from": "Host application", "to": "Request dispatch", "data": "method, path, handler and route middleware", "kind": "chiama", "cite": "echo.go:553", "has": "func (e *Echo) GET(path string, h HandlerFunc"},
-    {"from": "Request dispatch", "to": "Router", "data": "route to insert in the radix tree", "kind": "chiama", "cite": "echo.go:782", "has": "ri, err := e.router.Add(route)"}
+    {"from": "Host application", "to": "Request dispatch", "data": "method, path, handler and route middleware", "kind": "chiama", "cite": "echo.go:33", "has": "e.GET(\"/\", hello)"},
+    {"from": "Request dispatch", "to": "Router", "data": "route to add", "kind": "chiama", "cite": "echo.go:782", "has": "ri, err := e.router.Add(route)"},
+    {"from": "Router", "to": "Router", "data": "handler wrapped by the middleware of the route", "kind": "trasforma", "cite": "router.go:527", "has": "h := applyMiddleware(route.Handler, route.Middlewares...)"},
+    {"from": "Router", "to": "Registered route", "data": "handler of the method, under the parts of the path in the radix tree", "kind": "scrive", "cite": "router.go:566", "has": "r.insert(staticKind, treePath[:pathEnd], method, rm, paramMarkers)"},
+    {"from": "Router", "to": "Registered route", "data": "method, path, name and parameters in the route list", "kind": "scrive", "cite": "router.go:584", "has": "r.storeRouteInfo(ri)"}
    ],
    "entries": [{"node": "Host application", "kind": "avvio di un processo", "what": "the host program registers its routes before it starts the server"}],
-   "effects": [{"node": "Router", "kind": "cambio di stato", "what": "the route is stored in the tree and its RouteInfo returned"}]
+   "effects": [{"node": "Registered route", "kind": "cambio di stato", "what": "the route is stored in the tree and in the list, and its RouteInfo returned"}]
+  },
+  {
+   "name": "Route group registration",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Host application", "Router", "Request dispatch", "Registered route"],
+   "arrows": [
+    {"from": "Host application", "to": "Router", "data": "group prefix, group middleware and the routes of the group", "kind": "chiama", "cite": "echo.go:817", "has": "g.GET(\"/posts\", handler)"},
+    {"from": "Router", "to": "Router", "data": "route with the group's prefix and middleware in front of its own", "kind": "trasforma", "cite": "group.go:224", "has": "route.WithPrefix(g.prefix"},
+    {"from": "Router", "to": "Request dispatch", "data": "prefixed route, and the catch-all 404 routes of a group with middleware", "kind": "chiama", "cite": "group.go:225", "has": "return g.echo.add(groupRoute)"},
+    {"from": "Request dispatch", "to": "Router", "data": "route to add", "kind": "chiama", "cite": "echo.go:782", "has": "ri, err := e.router.Add(route)"},
+    {"from": "Router", "to": "Registered route", "data": "handler of the method, under the parts of the path in the radix tree", "kind": "scrive", "cite": "router.go:566", "has": "r.insert(staticKind, treePath[:pathEnd], method, rm, paramMarkers)"}
+   ],
+   "entries": [{"node": "Host application", "kind": "avvio di un processo", "what": "Echo.Group or Group.Group, then the route methods of the group"}],
+   "effects": [{"node": "Registered route", "kind": "cambio di stato", "what": "the routes of the group are registered; a group with middleware also gets 404 routes for its prefix, so its middleware runs on unknown paths"}]
+  },
+  {
+   "name": "Route removal",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Host application", "Router", "Registered route"],
+   "arrows": [
+    {"from": "Host application", "to": "Router", "data": "method and path of the route", "kind": "chiama", "cite": "router_concurrent.go:42", "has": "func (r *concurrentRouter) Remove(method string, path string) error"},
+    {"from": "Router", "to": "Registered route", "data": "route taken out of the list and its handler out of the tree", "kind": "scrive", "cite": "router.go:448", "has": "r.routes = append(r.routes[:rIndex], r.routes[rIndex+1:]...)"}
+   ],
+   "entries": [{"node": "Host application", "kind": "comando", "what": "Router.Remove; with the router of NewConcurrentRouter also while the server runs"}],
+   "effects": [{"node": "Registered route", "kind": "cambio di stato", "what": "the route no longer matches a request"}]
   },
   {
    "name": "HTTP request handling",
    "area": "funzioni principali",
    "types": ["funzionale"],
-   "nodes": ["API client", "HTTP server", "Request dispatch", "Router", "Host application", "Request context and binding", "Responses and errors"],
+   "nodes": ["API client", "HTTP server", "Request dispatch", "Router", "Registered route", "Host application", "Request context and binding", "Responses and errors"],
    "arrows": [
     {"from": "API client", "to": "HTTP server", "data": "HTTP request", "kind": "chiama", "cite": "server.go:164", "has": "server.Serve(listener)"},
     {"from": "HTTP server", "to": "Request dispatch", "data": "request and response writer", "kind": "chiama", "cite": "server.go:109", "has": "Handler:  h,"},
     {"from": "Request dispatch", "to": "Router", "data": "request path and method to match", "kind": "chiama", "cite": "echo.go:874", "has": "c.handler = e.router.Route(c)"},
+    {"from": "Registered route", "to": "Router", "data": "radix tree searched for the path", "kind": "legge", "cite": "router.go:942", "has": "r.tree // root as current node"},
+    {"from": "Router", "to": "Request dispatch", "data": "handler of the matched route, or the 404, 405 or OPTIONS handler", "kind": "trasferisce", "cite": "router.go:1203", "has": "return rHandler"},
+    {"from": "Request dispatch", "to": "Request dispatch", "data": "matched handler run inside the chain of the global middleware", "kind": "trasforma", "cite": "echo.go:875", "has": "err = e.chain(c)"},
     {"from": "Request dispatch", "to": "Host application", "data": "Context of the matched route", "kind": "chiama", "cite": "echo.go:430", "has": "return c.handler(c)"},
-    {"from": "Host application", "to": "Request context and binding", "data": "struct to fill from path, query, headers and body", "kind": "chiama", "cite": "context.go:460", "has": "func (c *Context) Bind(i any) error"},
+    {"from": "Host application", "to": "Request context and binding", "data": "status code and body of the response", "kind": "chiama", "cite": "echo.go:21", "has": "return c.String(http.StatusOK, \"Hello, World!\")"},
+    {"from": "Request context and binding", "to": "Responses and errors", "data": "content type, status and bytes to write", "kind": "chiama", "cite": "context.go:701", "has": "_, err = c.response.Write(b)"},
     {"from": "Request dispatch", "to": "Responses and errors", "data": "error returned by the chain", "kind": "chiama", "cite": "echo.go:881", "has": "e.HTTPErrorHandler(c, err)"},
-    {"from": "Responses and errors", "to": "API client", "data": "status code and JSON error body", "kind": "trasferisce", "cite": "echo.go:518", "has": "cErr = c.JSON(code, result)"}
+    {"from": "Responses and errors", "to": "API client", "data": "response of the handler", "kind": "trasferisce", "cite": "response.go:76", "has": "n, err = r.ResponseWriter.Write(b)"},
+    {"from": "Responses and errors", "to": "API client", "data": "status code and JSON error body", "kind": "trasferisce", "cite": "echo.go:518", "has": "cErr = c.JSON(code, result)"},
+    {"from": "Responses and errors", "to": "API client", "data": "application/problem+json body, when the host set ProblemDetailsHTTPErrorHandler", "kind": "trasferisce", "cite": "rfc9457.go:128", "has": "cErr = c.JSON(problem.Status, &problem)"}
    ],
    "entries": [{"node": "HTTP server", "kind": "rotta", "what": "any request on a route the host application registered"}],
    "effects": [{"node": "API client", "kind": "valore restituito", "what": "the handler's response, or the status and message of the error"}]
   },
   {
+   "name": "Virtual host dispatch",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Router", "Request dispatch"],
+   "arrows": [
+    {"from": "API client", "to": "Router", "data": "request with its Host header", "kind": "chiama", "cite": "vhost.go:13", "has": "vhosts[r.Host]"},
+    {"from": "Router", "to": "Request dispatch", "data": "request for the Echo instance of that host", "kind": "chiama", "cite": "vhost.go:14", "has": "vh.ServeHTTP(w, r)"},
+    {"from": "Router", "to": "Request dispatch", "data": "request of an unknown host, for the outer instance", "kind": "chiama", "cite": "vhost.go:17", "has": "e.serveHTTP(w, r)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "any request to a server whose handler comes from NewVirtualHostHandler"}],
+   "effects": [{"node": "Request dispatch", "kind": "cambio di stato", "what": "the request is handled by the instance of its host, or by the outer one"}]
+  },
+  {
+   "name": "Standard net/http handler wrapping",
+   "area": "funzioni principali",
+   "types": ["funzionale", "tecnico"],
+   "nodes": ["API client", "Request dispatch", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Request dispatch", "data": "request on a route whose handler comes from WrapHandler", "kind": "chiama", "cite": "echo.go:916", "has": "req := c.Request()"},
+    {"from": "Request dispatch", "to": "Request dispatch", "data": "route pattern and path values copied to the standard request", "kind": "trasforma", "cite": "echo.go:919", "has": "req.SetPathValue(p.Name, p.Value)"},
+    {"from": "Request dispatch", "to": "Host application", "data": "standard request and response writer for the http.Handler of the host", "kind": "chiama", "cite": "echo.go:922", "has": "h.ServeHTTP(c.Response(), req)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "a request on a route that the host gave a net/http handler"}],
+   "effects": [{"node": "Host application", "kind": "cambio di stato", "what": "the net/http handler runs and writes the response"}]
+  },
+  {
+   "name": "Request data binding and validation",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Host application", "Request context and binding", "API client"],
+   "arrows": [
+    {"from": "Host application", "to": "Request context and binding", "data": "struct to fill", "kind": "chiama", "cite": "context.go:461", "has": "return c.echo.Binder.Bind(c, i)"},
+    {"from": "API client", "to": "Request context and binding", "data": "path values, query parameters (GET, DELETE, HEAD and QUERY only) and body", "kind": "legge", "cite": "bind.go:138", "has": "bindPathAndQuery(c, target)"},
+    {"from": "API client", "to": "Request context and binding", "data": "JSON body", "kind": "legge", "cite": "json.go:56", "has": "buf.ReadFrom(c.Request().Body)"},
+    {"from": "Request context and binding", "to": "Host application", "data": "filled struct, or a 400 or 415 error", "kind": "trasferisce", "cite": "bind.go:150", "has": "return BindBody(c, target)"},
+    {"from": "Request context and binding", "to": "Host application", "data": "struct to check with the validator of the host", "kind": "chiama", "cite": "context.go:474", "has": "return c.echo.Validator.Validate(i)"}
+   ],
+   "entries": [{"node": "Host application", "kind": "comando", "what": "c.Bind and c.Validate in a handler"}],
+   "effects": [{"node": "Host application", "kind": "valore restituito", "what": "the struct filled from path, query and a JSON, XML or form body, or an error the error handler answers with"}]
+  },
+  {
+   "name": "Template rendering",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Host application", "Request context and binding", "Responses and errors", "API client"],
+   "arrows": [
+    {"from": "Host application", "to": "Request context and binding", "data": "status code, template name and data", "kind": "chiama", "cite": "context.go:500", "has": "func (c *Context) Render(code int, name string, data any)"},
+    {"from": "Request context and binding", "to": "Responses and errors", "data": "template name, data and a buffer", "kind": "chiama", "cite": "context.go:514", "has": "c.echo.Renderer.Render(c, buf, name, data)"},
+    {"from": "Responses and errors", "to": "Request context and binding", "data": "HTML written by the host's template", "kind": "trasferisce", "cite": "renderer.go:31", "has": "t.Template.ExecuteTemplate(w, name, data)"},
+    {"from": "Request context and binding", "to": "API client", "data": "HTML page", "kind": "trasferisce", "cite": "context.go:517", "has": "return c.HTMLBlob(code, buf.Bytes())"}
+   ],
+   "entries": [{"node": "Host application", "kind": "comando", "what": "c.Render in a handler"}],
+   "effects": [{"node": "API client", "kind": "valore restituito", "what": "the rendered page; without a registered renderer the handler gets ErrRendererNotRegistered"}]
+  },
+  {
+   "name": "Client IP and scheme resolution",
+   "area": "funzioni principali",
+   "types": ["funzionale", "tecnico"],
+   "nodes": ["API client", "Request context and binding", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Request context and binding", "data": "peer address, and the X-Forwarded-For or X-Real-IP header with the matching extractor", "kind": "legge", "cite": "ip.go:260", "has": "xffs := req.Header[HeaderXForwardedFor]"},
+    {"from": "API client", "to": "Request context and binding", "data": "X-Forwarded-Proto and the other scheme headers, only from a trusted peer", "kind": "legge", "cite": "scheme.go:76", "has": "if !isTrustedPeer(req.RemoteAddr, checker)"},
+    {"from": "Request context and binding", "to": "Host application", "data": "client IP from the extractor of the host, else the peer address", "kind": "trasferisce", "cite": "context.go:233", "has": "return c.echo.IPExtractor(c.request)"},
+    {"from": "Request context and binding", "to": "Host application", "data": "http or https", "kind": "trasferisce", "cite": "context.go:212", "has": "return extractScheme(c.request, defaultSchemeChecker)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "a request whose handler or middleware calls c.RealIP or c.Scheme"}],
+   "effects": [{"node": "Host application", "kind": "valore restituito", "what": "the IP and the scheme of the client; forwarded headers of an untrusted peer are ignored"}]
+  },
+  {
    "name": "Static file serving",
    "area": "funzioni principali",
    "types": ["funzionale"],
-   "nodes": ["API client", "Request dispatch", "Static files middleware", "Static files directory"],
+   "nodes": ["API client", "Request dispatch", "Static files directory", "Request context and binding"],
    "arrows": [
-    {"from": "API client", "to": "Request dispatch", "data": "GET under a static prefix", "kind": "chiama", "cite": "echo.go:701", "has": "func StaticDirectoryHandler(fileSystem fs.FS"},
-    {"from": "Static files directory", "to": "Request dispatch", "data": "file metadata and content", "kind": "legge", "cite": "echo.go:727", "has": "fs.Stat(fileSystem, name)"},
-    {"from": "Request dispatch", "to": "API client", "data": "file content or a redirect to the directory with a slash", "kind": "trasferisce", "cite": "echo.go:737", "has": "return fsFile(c, name, fileSystem)"},
-    {"from": "API client", "to": "Static files middleware", "data": "request for a path under the middleware root", "kind": "chiama", "cite": "middleware/static.go:183", "has": "func StaticWithConfig(config StaticConfig)"},
-    {"from": "Static files directory", "to": "Static files middleware", "data": "file or index file", "kind": "legge", "cite": "middleware/static.go:288", "has": "currentFS.Open(filePath)"}
+    {"from": "API client", "to": "Request dispatch", "data": "GET under a static prefix", "kind": "chiama", "cite": "echo.go:703", "has": "p := c.Param(\"*\")"},
+    {"from": "Static files directory", "to": "Request dispatch", "data": "file metadata", "kind": "legge", "cite": "echo.go:727", "has": "fs.Stat(fileSystem, name)"},
+    {"from": "Request dispatch", "to": "Request context and binding", "data": "clean file name inside the served file system", "kind": "chiama", "cite": "echo.go:737", "has": "return fsFile(c, name, fileSystem)"},
+    {"from": "Static files directory", "to": "Request context and binding", "data": "file content, or the index.html of a directory", "kind": "legge", "cite": "context.go:732", "has": "f, err := filesystem.Open(file)"},
+    {"from": "Request context and binding", "to": "API client", "data": "file content with range and cache headers", "kind": "trasferisce", "cite": "context.go:754", "has": "http.ServeContent(c.Response(), c.Request()"},
+    {"from": "Request dispatch", "to": "API client", "data": "redirect to the directory with a slash", "kind": "trasferisce", "cite": "echo.go:735", "has": "return c.Redirect(http.StatusMovedPermanently"},
+    {"from": "Request dispatch", "to": "API client", "data": "404 for a missing file", "kind": "trasferisce", "cite": "echo.go:729", "has": "return ErrNotFound"}
    ],
-   "entries": [
-    {"node": "Request dispatch", "kind": "rotta", "what": "GET on a route registered with Static, StaticFS, File or FileFS"},
-    {"node": "Static files middleware", "kind": "rotta", "what": "any request through the Static middleware"}
+   "entries": [{"node": "Request dispatch", "kind": "rotta", "what": "GET on a route registered with Static, StaticFS, File or FileFS"}],
+   "effects": [{"node": "API client", "kind": "valore restituito", "what": "the file, an index page, a redirect, or 404 for a missing file or an unclean path"}]
+  },
+  {
+   "name": "Static file serving by middleware",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Static files middleware", "Static files directory", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Static files middleware", "data": "request path", "kind": "chiama", "cite": "middleware/static.go:234", "has": "p := req.URL.Path"},
+    {"from": "Static files directory", "to": "Static files middleware", "data": "file or directory under the root", "kind": "legge", "cite": "middleware/static.go:288", "has": "currentFS.Open(filePath)"},
+    {"from": "Static files middleware", "to": "Host application", "data": "request with no matching file", "kind": "chiama", "cite": "middleware/static.go:296", "has": "err = next(c)"},
+    {"from": "Static files directory", "to": "Static files middleware", "data": "index file, in HTML5 mode after a 404 of the handler", "kind": "legge", "cite": "middleware/static.go:308", "has": "currentFS.Open(config.Index)"},
+    {"from": "Static files middleware", "to": "API client", "data": "file content", "kind": "trasferisce", "cite": "middleware/static.go:351", "has": "http.ServeContent(c.Response(), c.Request()"},
+    {"from": "Static files middleware", "to": "API client", "data": "HTML list of the directory, with Browse on", "kind": "trasferisce", "cite": "middleware/static.go:387", "has": "return t.Execute(res, data)"}
    ],
-   "effects": [{"node": "API client", "kind": "valore restituito", "what": "the file, an index page, or 404"}]
+   "entries": [{"node": "Static files middleware", "kind": "rotta", "what": "any request through the Static middleware"}],
+   "effects": [
+    {"node": "API client", "kind": "valore restituito", "what": "the file, the index file or a directory listing"},
+    {"node": "Host application", "kind": "cambio di stato", "what": "the next handler runs when no file matches"}
+   ]
   },
   {
    "name": "Request authentication",
@@ -424,43 +606,319 @@
    "types": ["funzionale"],
    "nodes": ["API client", "Authentication middleware", "Host application"],
    "arrows": [
-    {"from": "API client", "to": "Authentication middleware", "data": "Authorization header with Basic credentials or a key", "kind": "chiama", "cite": "middleware/basic_auth.go:120", "has": "c.Request().Header[echo.HeaderAuthorization]"},
-    {"from": "Authentication middleware", "to": "Host application", "data": "user and password, or key and its source", "kind": "chiama", "cite": "middleware/basic_auth.go:138", "has": "config.Validator(c, string(before), string(after))"},
-    {"from": "Authentication middleware", "to": "Host application", "data": "key extracted from header, query, form or cookie", "kind": "chiama", "cite": "middleware/key_auth.go:174", "has": "config.Validator(c, key, source)"},
-    {"from": "Authentication middleware", "to": "API client", "data": "401 Unauthorized", "kind": "trasferisce", "cite": "middleware/basic_auth.go:153", "has": "return echo.ErrUnauthorized"}
+    {"from": "API client", "to": "Authentication middleware", "data": "Authorization header with Basic credentials", "kind": "chiama", "cite": "middleware/basic_auth.go:120", "has": "c.Request().Header[echo.HeaderAuthorization]"},
+    {"from": "API client", "to": "Authentication middleware", "data": "key in a header, the query, a path parameter, a form field or a cookie", "kind": "chiama", "cite": "middleware/key_auth.go:168", "has": "keys, source, extrErr := extractor(c)"},
+    {"from": "Authentication middleware", "to": "Host application", "data": "user and password for the validator", "kind": "chiama", "cite": "middleware/basic_auth.go:138", "has": "config.Validator(c, string(before), string(after))"},
+    {"from": "Authentication middleware", "to": "Host application", "data": "key and its source for the validator", "kind": "chiama", "cite": "middleware/key_auth.go:174", "has": "config.Validator(c, key, source)"},
+    {"from": "Authentication middleware", "to": "Host application", "data": "request with the user and password accepted", "kind": "chiama", "cite": "middleware/basic_auth.go:142", "has": "return next(c)"},
+    {"from": "Authentication middleware", "to": "Host application", "data": "request with the key accepted", "kind": "chiama", "cite": "middleware/key_auth.go:183", "has": "return next(c)"},
+    {"from": "Authentication middleware", "to": "API client", "data": "401 Unauthorized with WWW-Authenticate", "kind": "trasferisce", "cite": "middleware/basic_auth.go:153", "has": "return echo.ErrUnauthorized"},
+    {"from": "Authentication middleware", "to": "API client", "data": "401 Unauthorized for a missing key", "kind": "trasferisce", "cite": "middleware/key_auth.go:200", "has": "return ErrKeyMissing.Wrap(err)"},
+    {"from": "Authentication middleware", "to": "API client", "data": "401 Unauthorized for a key the validator refuses", "kind": "trasferisce", "cite": "middleware/key_auth.go:202", "has": "return echo.ErrUnauthorized.Wrap(err)"}
    ],
    "entries": [{"node": "Authentication middleware", "kind": "rotta", "what": "a request on a route or group guarded by BasicAuth or KeyAuth"}],
-   "effects": [{"node": "API client", "kind": "valore restituito", "what": "401 when the validator refuses; otherwise the request goes on to the handler"}]
+   "effects": [
+    {"node": "API client", "kind": "valore restituito", "what": "401 when the validator refuses"},
+    {"node": "Host application", "kind": "cambio di stato", "what": "the handler runs when the validator accepts"}
+   ]
+  },
+  {
+   "name": "CSRF protection",
+   "area": "accesso e identità",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Request guards", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Request guards", "data": "Sec-Fetch-Site and Origin headers", "kind": "chiama", "cite": "middleware/csrf.go:274", "has": "Header.Get(echo.HeaderSecFetchSite)"},
+    {"from": "Request guards", "to": "API client", "data": "403 for a cross-site or same-site request that changes state, by its Sec-Fetch-Site header", "kind": "trasferisce", "cite": "middleware/csrf.go:313", "has": "cross-site request blocked by CSRF"},
+    {"from": "Request guards", "to": "Host application", "data": "request that is safe, of the same origin or of a trusted one, with no token check", "kind": "chiama", "cite": "middleware/csrf.go:180", "has": "return next(c)"},
+    {"from": "API client", "to": "Request guards", "data": "token cookie of an earlier response", "kind": "legge", "cite": "middleware/csrf.go:186", "has": "c.Cookie(config.CookieName)"},
+    {"from": "API client", "to": "Request guards", "data": "token sent back in a header, form field or query", "kind": "legge", "cite": "middleware/csrf.go:200", "has": "clientTokens, _, err := extractor(c)"},
+    {"from": "Request guards", "to": "API client", "data": "token cookie, new or renewed", "kind": "trasferisce", "cite": "middleware/csrf.go:245", "has": "c.SetCookie(cookie)"},
+    {"from": "Request guards", "to": "API client", "data": "403 for a wrong token, 400 for a missing one", "kind": "trasferisce", "cite": "middleware/csrf.go:225", "has": "return finalErr"},
+    {"from": "Request guards", "to": "Host application", "data": "request that passed the token check", "kind": "chiama", "cite": "middleware/csrf.go:253", "has": "return next(c)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "any request through the CSRF middleware; the token is checked when the browser sends no Sec-Fetch-Site header"}],
+   "effects": [
+    {"node": "API client", "kind": "valore restituito", "what": "a token cookie, or 403 for a cross-site request that changes state"},
+    {"node": "Host application", "kind": "cambio di stato", "what": "the handler runs with the token in the Context"}
+   ]
+  },
+  {
+   "name": "CORS check",
+   "area": "accesso e identità",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Request guards", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Request guards", "data": "Origin header", "kind": "chiama", "cite": "middleware/cors.go:200", "has": "origin := req.Header.Get(echo.HeaderOrigin)"},
+    {"from": "Request guards", "to": "Request guards", "data": "allowed origin, or none", "kind": "trasforma", "cite": "middleware/cors.go:226", "has": "allowOriginFunc(c, origin)"},
+    {"from": "Request guards", "to": "API client", "data": "204 with the allowed origin, methods and headers of a preflight", "kind": "trasferisce", "cite": "middleware/cors.go:285", "has": "return c.NoContent(http.StatusNoContent)"},
+    {"from": "Request guards", "to": "Host application", "data": "request with the Access-Control headers set on its response", "kind": "chiama", "cite": "middleware/cors.go:258", "has": "return next(c)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "any request through the CORS middleware"}],
+   "effects": [
+    {"node": "API client", "kind": "valore restituito", "what": "204 to a preflight; without the Access-Control headers when the origin is not allowed"},
+    {"node": "Host application", "kind": "cambio di stato", "what": "the handler runs for the other requests, also of an origin that is not allowed"}
+   ]
+  },
+  {
+   "name": "Security headers on responses",
+   "area": "accesso e identità",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Request guards", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Request guards", "data": "request, whose scheme decides on the HSTS header", "kind": "chiama", "cite": "middleware/secure.go:138", "has": "c.Scheme() == \"https\""},
+    {"from": "Request guards", "to": "API client", "data": "X-XSS-Protection, X-Content-Type-Options and X-Frame-Options headers, by default", "kind": "trasferisce", "cite": "middleware/secure.go:136", "has": "res.Header().Set(echo.HeaderXFrameOptions, config.XFrameOptions)"},
+    {"from": "Request guards", "to": "API client", "data": "Strict-Transport-Security header, only on HTTPS and with a maximum age set", "kind": "trasferisce", "cite": "middleware/secure.go:139", "has": "res.Header().Set(echo.HeaderStrictTransportSecurity, hstsValue)"},
+    {"from": "Request guards", "to": "API client", "data": "Content-Security-Policy and Referrer-Policy headers, when configured", "kind": "trasferisce", "cite": "middleware/secure.go:145", "has": "res.Header().Set(echo.HeaderContentSecurityPolicy, config.ContentSecurityPolicy)"},
+    {"from": "Request guards", "to": "Host application", "data": "request for the next handler", "kind": "chiama", "cite": "middleware/secure.go:151", "has": "return next(c)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "any request through the Secure middleware"}],
+   "effects": [
+    {"node": "API client", "kind": "valore restituito", "what": "the response carries the security headers"},
+    {"node": "Host application", "kind": "cambio di stato", "what": "the next handler runs"}
+   ]
   },
   {
    "name": "Request rate limiting",
    "area": "funzioni principali",
    "types": ["funzionale", "tecnico"],
-   "nodes": ["API client", "Request guards", "Visitor"],
+   "nodes": ["API client", "Request guards", "Visitor", "Host application"],
    "arrows": [
     {"from": "API client", "to": "Request guards", "data": "request identified by the real IP", "kind": "chiama", "cite": "middleware/rate_limiter.go:64", "has": "id := ctx.RealIP()"},
     {"from": "Visitor", "to": "Request guards", "data": "limiter of the identifier", "kind": "legge", "cite": "middleware/rate_limiter.go:273", "has": "limiter, exists := store.visitors[identifier]"},
     {"from": "Request guards", "to": "Visitor", "data": "new limiter and last-seen time", "kind": "scrive", "cite": "middleware/rate_limiter.go:277", "has": "store.visitors[identifier] = limiter"},
-    {"from": "Request guards", "to": "API client", "data": "429 Too Many Requests", "kind": "trasferisce", "cite": "middleware/rate_limiter.go:71", "has": "return ErrRateLimitExceeded.Wrap(err)"}
+    {"from": "Request guards", "to": "Visitor", "data": "removal of the visitors not seen for the expiry time", "kind": "scrive", "cite": "middleware/rate_limiter.go:310", "has": "delete(store.visitors, id)"},
+    {"from": "Request guards", "to": "Visitor", "data": "one token taken from the bucket", "kind": "scrive", "cite": "middleware/rate_limiter.go:284", "has": "limiter.AllowN(now, 1)"},
+    {"from": "Request guards", "to": "API client", "data": "429 Too Many Requests, with the X-RateLimit and Retry-After headers of the memory store", "kind": "trasferisce", "cite": "middleware/rate_limiter.go:71", "has": "return ErrRateLimitExceeded.Wrap(err)"},
+    {"from": "Request guards", "to": "Host application", "data": "request within the limit", "kind": "chiama", "cite": "middleware/rate_limiter.go:164", "has": "return next(c)"}
    ],
    "entries": [{"node": "Request guards", "kind": "rotta", "what": "a request through the RateLimiter middleware"}],
    "effects": [
-    {"node": "Visitor", "kind": "cambio di stato", "what": "the visitor's token bucket is consumed and stale visitors are removed"},
-    {"node": "API client", "kind": "valore restituito", "what": "429 when the bucket is empty"}
+    {"node": "Visitor", "kind": "cambio di stato", "what": "the visitor's token bucket is consumed; stale visitors are removed by a later request, with no timer"},
+    {"node": "API client", "kind": "valore restituito", "what": "429 with Retry-After when the bucket is empty"},
+    {"node": "Host application", "kind": "cambio di stato", "what": "the handler runs within the limit"}
    ]
+  },
+  {
+   "name": "Request body size limit",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Request guards", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Request guards", "data": "Content-Length of the request", "kind": "chiama", "cite": "middleware/body_limit.go:66", "has": "req.ContentLength > config.LimitBytes"},
+    {"from": "Request guards", "to": "API client", "data": "413 before the handler runs", "kind": "trasferisce", "cite": "middleware/body_limit.go:67", "has": "return echo.ErrStatusRequestEntityTooLarge"},
+    {"from": "Request guards", "to": "Host application", "data": "request with a body reader that stops at the limit", "kind": "chiama", "cite": "middleware/body_limit.go:74", "has": "return next(c)"},
+    {"from": "Request guards", "to": "Host application", "data": "413 error while the handler reads too long a body", "kind": "trasferisce", "cite": "middleware/body_limit.go:107", "has": "r.err = echo.ErrStatusRequestEntityTooLarge"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "a request through the BodyLimit middleware"}],
+   "effects": [
+    {"node": "API client", "kind": "valore restituito", "what": "413 when the declared length is over the limit"},
+    {"node": "Host application", "kind": "cambio di stato", "what": "the handler reads at most the allowed bytes"}
+   ]
+  },
+  {
+   "name": "Request timeout",
+   "area": "funzioni principali",
+   "types": ["funzionale", "tecnico"],
+   "nodes": ["API client", "Request guards", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Request guards", "data": "request and its context", "kind": "chiama", "cite": "middleware/context_timeout.go:60", "has": "context.WithTimeout(c.Request().Context(), config.Timeout)"},
+    {"from": "Request guards", "to": "Host application", "data": "request whose context ends at the timeout", "kind": "chiama", "cite": "middleware/context_timeout.go:65", "has": "err := next(c)"},
+    {"from": "Host application", "to": "Request guards", "data": "deadline error of a handler that follows its context", "kind": "trasferisce", "cite": "middleware/context_timeout.go:47", "has": "errors.Is(err, context.DeadlineExceeded)"},
+    {"from": "Request guards", "to": "API client", "data": "503 Service Unavailable", "kind": "trasferisce", "cite": "middleware/context_timeout.go:48", "has": "return echo.ErrServiceUnavailable.Wrap(err)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "a request through the ContextTimeout middleware"}],
+   "effects": [{"node": "API client", "kind": "valore restituito", "what": "503 when the handler returns the deadline error; a handler that ignores its context is not interrupted"}]
+  },
+  {
+   "name": "HTTPS and www redirect",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Request context and binding", "Request guards", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Request context and binding", "data": "TLS state and trusted scheme headers", "kind": "legge", "cite": "context.go:212", "has": "return extractScheme(c.request, defaultSchemeChecker)"},
+    {"from": "Request context and binding", "to": "Request guards", "data": "scheme of the request", "kind": "trasferisce", "cite": "middleware/redirect.go:136", "has": "req, scheme := c.Request(), c.Scheme()"},
+    {"from": "Request guards", "to": "API client", "data": "redirect to the same path on the wanted scheme and host", "kind": "trasferisce", "cite": "middleware/redirect.go:160", "has": "return c.Redirect(config.Code, target+escapeControlChars(uri))"},
+    {"from": "Request guards", "to": "Host application", "data": "request already on the wanted scheme and host", "kind": "chiama", "cite": "middleware/redirect.go:149", "has": "return next(c)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "a request through one of the five redirect middleware"}],
+   "effects": [
+    {"node": "API client", "kind": "valore restituito", "what": "301 by default to https, www or non-www"},
+    {"node": "Host application", "kind": "cambio di stato", "what": "the next handler runs when no redirect is needed"}
+   ]
+  },
+  {
+   "name": "Trailing slash handling before routing",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Rewriting and encoding middleware", "Request dispatch", "Router"],
+   "arrows": [
+    {"from": "API client", "to": "Rewriting and encoding middleware", "data": "request path with or without a final slash", "kind": "chiama", "cite": "middleware/slash.go:59", "has": "if !strings.HasSuffix(rawPath, \"/\")"},
+    {"from": "Rewriting and encoding middleware", "to": "API client", "data": "redirect to the other form of the path, when a redirect code is set", "kind": "trasferisce", "cite": "middleware/slash.go:69", "has": "return c.Redirect(config.RedirectCode, sanitizeURI(uri))"},
+    {"from": "Rewriting and encoding middleware", "to": "Rewriting and encoding middleware", "data": "slash added to the path, or removed by RemoveTrailingSlash", "kind": "trasforma", "cite": "middleware/slash.go:73", "has": "req.RequestURI = uri"},
+    {"from": "Rewriting and encoding middleware", "to": "Request dispatch", "data": "request with the changed path", "kind": "chiama", "cite": "middleware/slash.go:79", "has": "return next(c)"},
+    {"from": "Request dispatch", "to": "Router", "data": "new path to match", "kind": "chiama", "cite": "echo.go:436", "has": "c.handler = e.router.Route(c)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "a request to an instance that registered AddTrailingSlash or RemoveTrailingSlash with Echo.Pre"}],
+   "effects": [
+    {"node": "Router", "kind": "valore restituito", "what": "the route of the changed path is chosen"},
+    {"node": "API client", "kind": "valore restituito", "what": "the redirect, when a redirect code is set"}
+   ]
+  },
+  {
+   "name": "URL rewriting before routing",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Rewriting and encoding middleware", "Request dispatch", "Router"],
+   "arrows": [
+    {"from": "API client", "to": "Rewriting and encoding middleware", "data": "request path", "kind": "chiama", "cite": "middleware/rewrite.go:73", "has": "rewriteURL(config.RegexRules, c.Request(), isRouted(c))"},
+    {"from": "Rewriting and encoding middleware", "to": "Rewriting and encoding middleware", "data": "path changed by one rule that matches", "kind": "trasforma", "cite": "middleware/middleware.go:84", "has": "req.URL.Parse(replacer.Replace(v))"},
+    {"from": "Rewriting and encoding middleware", "to": "Request dispatch", "data": "rewritten request", "kind": "chiama", "cite": "middleware/rewrite.go:76", "has": "return next(c)"},
+    {"from": "Request dispatch", "to": "Router", "data": "new path to match", "kind": "chiama", "cite": "echo.go:436", "has": "c.handler = e.router.Route(c)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "a request to an instance that registered Rewrite with Echo.Pre"}],
+   "effects": [{"node": "Router", "kind": "valore restituito", "what": "the route of the rewritten path is chosen"}]
+  },
+  {
+   "name": "HTTP method override before routing",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Rewriting and encoding middleware", "Request dispatch", "Router"],
+   "arrows": [
+    {"from": "API client", "to": "Rewriting and encoding middleware", "data": "POST request with the X-HTTP-Method-Override header, or the form field or query parameter chosen by the host", "kind": "chiama", "cite": "middleware/method_override.go:71", "has": "m := config.Getter(c)"},
+    {"from": "Rewriting and encoding middleware", "to": "Rewriting and encoding middleware", "data": "method replaced, never by GET, HEAD, OPTIONS, TRACE or CONNECT", "kind": "trasforma", "cite": "middleware/method_override.go:73", "has": "req.Method = m"},
+    {"from": "Rewriting and encoding middleware", "to": "Request dispatch", "data": "request with the new method", "kind": "chiama", "cite": "middleware/method_override.go:76", "has": "return next(c)"},
+    {"from": "Request dispatch", "to": "Router", "data": "path and new method to match", "kind": "chiama", "cite": "echo.go:436", "has": "c.handler = e.router.Route(c)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "a request to an instance that registered MethodOverride with Echo.Pre"}],
+   "effects": [{"node": "Router", "kind": "valore restituito", "what": "the route of the new method is chosen"}]
+  },
+  {
+   "name": "Response compression",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Rewriting and encoding middleware", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Rewriting and encoding middleware", "data": "Accept-Encoding header", "kind": "chiama", "cite": "middleware/compress.go:96", "has": "acceptsGzip("},
+    {"from": "Rewriting and encoding middleware", "to": "Host application", "data": "request with a gzip response writer", "kind": "chiama", "cite": "middleware/compress.go:151", "has": "err := next(c)"},
+    {"from": "Host application", "to": "Rewriting and encoding middleware", "data": "response body", "kind": "trasferisce", "cite": "middleware/compress.go:187", "has": "n, err := w.buffer.Write(b)"},
+    {"from": "Rewriting and encoding middleware", "to": "API client", "data": "gzip body, once the minimum length is reached", "kind": "trasferisce", "cite": "middleware/compress.go:195", "has": "w.Writer.Write(w.buffer.Bytes())"},
+    {"from": "Rewriting and encoding middleware", "to": "API client", "data": "plain body below the minimum length", "kind": "trasferisce", "cite": "middleware/compress.go:143", "has": "grw.buffer.WriteTo(rw)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "a request through the Gzip middleware"}],
+   "effects": [{"node": "API client", "kind": "valore restituito", "what": "the compressed response, or the plain one when it is short, already encoded or not accepted as gzip"}]
+  },
+  {
+   "name": "Request body decompression",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Rewriting and encoding middleware", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Rewriting and encoding middleware", "data": "gzip body announced by Content-Encoding", "kind": "chiama", "cite": "middleware/decompress.go:86", "has": "isGzipContentEncoding("},
+    {"from": "Rewriting and encoding middleware", "to": "Rewriting and encoding middleware", "data": "body replaced by a reader that decompresses up to the size limit", "kind": "trasforma", "cite": "middleware/decompress.go:115", "has": "c.Request().Body = &limitedGzipReader{"},
+    {"from": "Rewriting and encoding middleware", "to": "Host application", "data": "request with the plain body", "kind": "chiama", "cite": "middleware/decompress.go:126", "has": "return next(c)"},
+    {"from": "Rewriting and encoding middleware", "to": "Host application", "data": "413 error when the decompressed body is over the limit", "kind": "trasferisce", "cite": "middleware/decompress.go:157", "has": "return 0, echo.ErrStatusRequestEntityTooLarge"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "a request through the Decompress middleware"}],
+   "effects": [{"node": "Host application", "kind": "valore restituito", "what": "the handler reads the decompressed body, 100 MB at most by default"}]
   },
   {
    "name": "Request forwarding to upstream",
    "area": "funzioni principali",
    "types": ["funzionale"],
-   "nodes": ["API client", "Reverse proxy", "Upstream servers"],
+   "nodes": ["API client", "Reverse proxy", "Proxy target", "Upstream servers"],
    "arrows": [
-    {"from": "API client", "to": "Reverse proxy", "data": "HTTP or WebSocket request", "kind": "chiama", "cite": "middleware/proxy.go:243", "has": "func ProxyWithConfig(config ProxyConfig) echo.MiddlewareFunc"},
+    {"from": "API client", "to": "Reverse proxy", "data": "HTTP or WebSocket request", "kind": "chiama", "cite": "middleware/proxy.go:285", "has": "req := c.Request()"},
+    {"from": "Proxy target", "to": "Reverse proxy", "data": "targets of the balancer, one for each attempt", "kind": "legge", "cite": "middleware/proxy.go:226", "has": "return b.targets[i], nil"},
+    {"from": "Reverse proxy", "to": "Reverse proxy", "data": "target chosen by the balancer", "kind": "trasforma", "cite": "middleware/proxy.go:316", "has": "tgt, err := config.Balancer.Next(c)"},
     {"from": "Reverse proxy", "to": "Upstream servers", "data": "request with X-Real-IP and X-Forwarded-Proto set", "kind": "chiama", "cite": "middleware/proxy.go:338", "has": "proxyHTTP(c, tgt, config, clientIP, scheme).ServeHTTP(res, req)"},
-    {"from": "Upstream servers", "to": "API client", "data": "upstream response relayed by the reverse proxy", "kind": "trasferisce", "cite": "middleware/proxy.go:373", "has": "httputil.NewSingleHostReverseProxy(&targetURL)"}
+    {"from": "Reverse proxy", "to": "Upstream servers", "data": "same request to the next target after a failed attempt, while retries are left", "kind": "chiama", "cite": "middleware/proxy.go:345", "has": "retry := retries > 0 && config.RetryFilter(c, err)"},
+    {"from": "Upstream servers", "to": "Reverse proxy", "data": "upstream response", "kind": "trasferisce", "cite": "middleware/proxy.go:439", "has": "return t.transport.RoundTrip(req)"},
+    {"from": "Reverse proxy", "to": "API client", "data": "response relayed to the client", "kind": "trasferisce", "cite": "middleware/proxy.go:425", "has": "proxy.ServeHTTP(w, r)"},
+    {"from": "Reverse proxy", "to": "API client", "data": "502 when no target is available or the last attempt fails, 499 when the client left", "kind": "trasferisce", "cite": "middleware/proxy.go:347", "has": "return config.ErrorHandler(c, err)"}
    ],
    "entries": [{"node": "Reverse proxy", "kind": "rotta", "what": "a request through the Proxy middleware"}],
    "effects": [{"node": "API client", "kind": "valore restituito", "what": "the upstream's response, or 502 when no target answers"}]
+  },
+  {
+   "name": "Upstream target change at run time",
+   "area": "funzioni principali",
+   "types": ["funzionale", "operativo"],
+   "nodes": ["Host application", "Reverse proxy", "Proxy target"],
+   "arrows": [
+    {"from": "Host application", "to": "Reverse proxy", "data": "target to add, or name of the target to remove", "kind": "chiama", "cite": "middleware/proxy.go:148", "has": "func (b *commonBalancer) AddTarget(target *ProxyTarget) bool"},
+    {"from": "Reverse proxy", "to": "Proxy target", "data": "new target, refused when its name is already there", "kind": "scrive", "cite": "middleware/proxy.go:156", "has": "b.targets = append(b.targets, target)"},
+    {"from": "Reverse proxy", "to": "Proxy target", "data": "target taken out of the list", "kind": "scrive", "cite": "middleware/proxy.go:168", "has": "b.targets = append(b.targets[:i], b.targets[i+1:]...)"}
+   ],
+   "entries": [{"node": "Host application", "kind": "comando", "what": "AddTarget or RemoveTarget of a balancer, under the lock the requests also take"}],
+   "effects": [{"node": "Proxy target", "kind": "cambio di stato", "what": "the next requests are balanced over the changed list"}]
+  },
+  {
+   "name": "Request logging",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["API client", "Logging and recovery middleware", "Host application", "Responses and errors"],
+   "arrows": [
+    {"from": "API client", "to": "Logging and recovery middleware", "data": "request", "kind": "chiama", "cite": "middleware/request_logger.go:274", "has": "req := c.Request()"},
+    {"from": "Logging and recovery middleware", "to": "Host application", "data": "request for the next handler", "kind": "chiama", "cite": "middleware/request_logger.go:280", "has": "err := next(c)"},
+    {"from": "Logging and recovery middleware", "to": "Responses and errors", "data": "error to answer before the status is logged", "kind": "chiama", "cite": "middleware/request_logger.go:284", "has": "c.Echo().HTTPErrorHandler(c, err)"},
+    {"from": "Responses and errors", "to": "Logging and recovery middleware", "data": "status and size of the response", "kind": "trasferisce", "cite": "middleware/request_logger.go:334", "has": "echo.ResolveResponseStatus(res, err)"},
+    {"from": "Logging and recovery middleware", "to": "Host application", "data": "method, URI, status, latency, host, sizes, user agent, IP and request ID, for the logger of the host", "kind": "invia", "cite": "middleware/request_logger.go:414", "has": "logger.LogAttrs(context.Background(), slog.LevelInfo, \"REQUEST\""}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "any request through RequestLogger; RequestLoggerWithConfig hands the values to a callback of the host instead"}],
+   "effects": [{"node": "Host application", "kind": "cambio di stato", "what": "one record for each request: JSON on standard output with the default logger, at error level when the handler failed"}]
+  },
+  {
+   "name": "Request ID assignment",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["API client", "Logging and recovery middleware", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Logging and recovery middleware", "data": "X-Request-Id header, when the client sends one", "kind": "chiama", "cite": "middleware/request_id.go:61", "has": "rid := req.Header.Get(config.TargetHeader)"},
+    {"from": "Logging and recovery middleware", "to": "Logging and recovery middleware", "data": "random ID of 32 characters when there is none", "kind": "trasforma", "cite": "middleware/request_id.go:63", "has": "rid = config.Generator()"},
+    {"from": "Logging and recovery middleware", "to": "API client", "data": "X-Request-Id header of the response", "kind": "trasferisce", "cite": "middleware/request_id.go:65", "has": "res.Header().Set(config.TargetHeader, rid)"},
+    {"from": "Logging and recovery middleware", "to": "Host application", "data": "ID for the callback of the host, when there is one", "kind": "chiama", "cite": "middleware/request_id.go:67", "has": "config.RequestIDHandler(c, rid)"},
+    {"from": "Logging and recovery middleware", "to": "Host application", "data": "request for the next handler", "kind": "chiama", "cite": "middleware/request_id.go:70", "has": "return next(c)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "any request through the RequestID middleware"}],
+   "effects": [
+    {"node": "API client", "kind": "valore restituito", "what": "the response carries the ID of the request"},
+    {"node": "Host application", "kind": "cambio di stato", "what": "the next handler runs"}
+   ]
+  },
+  {
+   "name": "Request and response body dump",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["API client", "Logging and recovery middleware", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Logging and recovery middleware", "data": "request body, copied up to 5 MB by default", "kind": "chiama", "cite": "middleware/body_dump.go:102", "has": "io.Copy(reqBuf, bodyReader)"},
+    {"from": "Logging and recovery middleware", "to": "Host application", "data": "request with its whole body still readable", "kind": "chiama", "cite": "middleware/body_dump.go:139", "has": "err := next(c)"},
+    {"from": "Host application", "to": "Logging and recovery middleware", "data": "response body", "kind": "trasferisce", "cite": "middleware/body_dump.go:154", "has": "return w.Writer.Write(b)"},
+    {"from": "Logging and recovery middleware", "to": "API client", "data": "whole response body, while a copy is kept up to the limit", "kind": "trasferisce", "cite": "middleware/body_dump.go:187", "has": "n, err = w.response.Write(b)"},
+    {"from": "Logging and recovery middleware", "to": "Host application", "data": "both bodies and the error, for the callback of the host", "kind": "chiama", "cite": "middleware/body_dump.go:142", "has": "config.Handler(c, reqBody, resBuf.Bytes(), err)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "any request through the BodyDump middleware"}],
+   "effects": [
+    {"node": "Host application", "kind": "cambio di stato", "what": "the callback of the host gets the two bodies"},
+    {"node": "API client", "kind": "valore restituito", "what": "the response is unchanged"}
+   ]
+  },
+  {
+   "name": "Panic recovery",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["API client", "Logging and recovery middleware", "Host application", "Request dispatch", "Responses and errors"],
+   "arrows": [
+    {"from": "API client", "to": "Logging and recovery middleware", "data": "request", "kind": "chiama", "cite": "middleware/recover.go:63", "has": "return func(c *echo.Context) (err error)"},
+    {"from": "Logging and recovery middleware", "to": "Host application", "data": "request for the next handler", "kind": "chiama", "cite": "middleware/recover.go:85", "has": "return next(c)"},
+    {"from": "Host application", "to": "Logging and recovery middleware", "data": "value of the panic", "kind": "trasferisce", "cite": "middleware/recover.go:69", "has": "r := recover()"},
+    {"from": "Logging and recovery middleware", "to": "Request dispatch", "data": "error with the stack trace", "kind": "trasferisce", "cite": "middleware/recover.go:80", "has": "&PanicStackError{Stack: stack[:length], Err: tmpErr}"},
+    {"from": "Request dispatch", "to": "Responses and errors", "data": "error returned by the chain", "kind": "chiama", "cite": "echo.go:881", "has": "e.HTTPErrorHandler(c, err)"},
+    {"from": "Responses and errors", "to": "API client", "data": "500 with a JSON message", "kind": "trasferisce", "cite": "echo.go:518", "has": "cErr = c.JSON(code, result)"}
+   ],
+   "entries": [{"node": "API client", "kind": "rotta", "what": "any request through the Recover middleware"}],
+   "effects": [{"node": "API client", "kind": "valore restituito", "what": "500 instead of a closed connection; http.ErrAbortHandler is raised again"}]
   },
   {
    "name": "HTTP server start",
@@ -469,10 +927,42 @@
    "nodes": ["Host application", "HTTP server", "TLS certificate files"],
    "arrows": [
     {"from": "Host application", "to": "HTTP server", "data": "address and the Echo handler", "kind": "attiva", "cite": "echo.go:910", "has": "return sc.Start(ctx, e)"},
-    {"from": "TLS certificate files", "to": "HTTP server", "data": "certificate and private key", "kind": "legge", "cite": "server.go:173", "has": "fs.ReadFile(certFilesystem, v)"}
+    {"from": "TLS certificate files", "to": "HTTP server", "data": "certificate and private key", "kind": "legge", "cite": "server.go:173", "has": "fs.ReadFile(certFilesystem, v)"},
+    {"from": "HTTP server", "to": "HTTP server", "data": "open listener, TCP by default, with TLS when it is configured", "kind": "trasforma", "cite": "server.go:123", "has": "Listen(ctx, listenerNetwork, sc.Address)"}
    ],
    "entries": [{"node": "Host application", "kind": "avvio di un processo", "what": "e.Start, StartConfig.Start or StartConfig.StartTLS"}],
-   "effects": [{"node": "HTTP server", "kind": "cambio di stato", "what": "listener open and banner logged; on SIGINT or SIGTERM a graceful shutdown of up to 10 seconds"}]
+   "effects": [{"node": "HTTP server", "kind": "cambio di stato", "what": "the listener is open, the banner and the address are logged and requests are served"}]
+  },
+  {
+   "name": "Graceful shutdown",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["Host application", "HTTP server"],
+   "arrows": [
+    {"from": "Host application", "to": "HTTP server", "data": "end of the start context, on SIGINT or SIGTERM with Echo.Start", "kind": "attiva", "cite": "server.go:182", "has": "<-shutdownCtx.Done()"},
+    {"from": "HTTP server", "to": "HTTP server", "data": "listener closed and open requests waited for, 10 seconds by default", "kind": "trasforma", "cite": "server.go:192", "has": "server.Shutdown(waitShutdownCtx)"},
+    {"from": "HTTP server", "to": "Host application", "data": "error when requests outlast the timeout", "kind": "chiama", "cite": "server.go:195", "has": "sc.OnShutdownError(err)"}
+   ],
+   "entries": [{"node": "Host application", "kind": "evento del sistema operativo", "what": "SIGINT or SIGTERM (echo.go:908), or the cancelled context of StartConfig.Start"}],
+   "effects": [
+    {"node": "HTTP server", "kind": "cambio di stato", "what": "the server is closed and Start returns"},
+    {"node": "Host application", "kind": "valore restituito", "what": "the error of a shutdown that did not finish in time"}
+   ]
+  },
+  {
+   "name": "Handler test with echotest",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["Host application", "Test helpers", "Request context and binding"],
+   "arrows": [
+    {"from": "Host application", "to": "Test helpers", "data": "ContextConfig with the request data, and the handler to test", "kind": "chiama", "cite": "echotest/context.go:167", "has": "func (conf ContextConfig) ServeWithHandler("},
+    {"from": "Test helpers", "to": "Request context and binding", "data": "request and response recorder", "kind": "chiama", "cite": "echotest/context.go:150", "has": "echo.NewContext(conf.Request, conf.Response, echo.New())"},
+    {"from": "Request context and binding", "to": "Test helpers", "data": "Context with the route and path values set", "kind": "trasferisce", "cite": "echotest/context.go:162", "has": "ec.InitializeRoute(conf.RouteInfo, &conf.PathValues)"},
+    {"from": "Test helpers", "to": "Host application", "data": "Context for the handler under test", "kind": "chiama", "cite": "echotest/context.go:178", "has": "err := handler(c)"},
+    {"from": "Test helpers", "to": "Host application", "data": "recorded response", "kind": "trasferisce", "cite": "echotest/context.go:182", "has": "return rec"}
+   ],
+   "entries": [{"node": "Host application", "kind": "comando", "what": "go test of a host application that uses echotest"}],
+   "effects": [{"node": "Host application", "kind": "valore restituito", "what": "the recorded status, headers and body, an error answered by the default error handler included"}]
   },
   {
    "name": "Test run in CI",
@@ -484,7 +974,7 @@
     {"from": "Github Actions", "to": "CI workflow", "data": "matrix job for one OS and Go version", "kind": "attiva", "cite": ".github/workflows/ci.yml:47", "has": "runs-on: ${{ matrix.os }}"},
     {"from": "CI workflow", "to": "Test suite", "data": "go test with race detector and coverage", "kind": "attiva", "cite": ".github/workflows/ci.yml:82", "has": "go test -race"},
     {"from": "Test suite", "to": "Core framework", "data": "requests served by a new Echo instance", "kind": "chiama", "cite": "echo_test.go:59", "has": "e := New()"},
-    {"from": "Test suite", "to": "Middleware library", "data": "middleware under test", "kind": "chiama", "cite": "middleware/basic_auth_test.go:188", "has": "mw := BasicAuthWithConfig("},
+    {"from": "Test suite", "to": "Middleware library", "data": "middleware under test", "kind": "chiama", "cite": "middleware/basic_auth_test.go:146", "has": "mw, err := config.ToMiddleware()"},
     {"from": "Test suite", "to": "Test helpers", "data": "context configuration with a JSON body", "kind": "chiama", "cite": "echotest/context_external_test.go:13", "has": "c := echotest.ContextConfig{"},
     {"from": "Test fixtures", "to": "Test suite", "data": "static files to serve", "kind": "legge", "cite": "middleware/static_test.go:624", "has": "os.DirFS(\"../_fixture/dist\")"},
     {"from": "CI workflow", "to": "Codecov", "data": "coverage profile", "kind": "trasferisce", "cite": ".github/workflows/ci.yml:95", "has": "uses: *codecov_action"}
@@ -499,11 +989,14 @@
    "name": "Benchmark comparison of a pull request",
    "area": "esercizio",
    "types": ["devops"],
-   "nodes": ["Contributor", "Github Actions", "CI workflow", "Test suite"],
+   "nodes": ["Contributor", "Github Actions", "CI workflow", "Go module proxy", "Test suite"],
    "arrows": [
     {"from": "Contributor", "to": "Github Actions", "data": "pull request on master", "kind": "attiva", "cite": ".github/workflows/ci.yml:7", "has": "pull_request:"},
     {"from": "Github Actions", "to": "CI workflow", "data": "benchmark job after the tests", "kind": "attiva", "cite": ".github/workflows/ci.yml:103", "has": "if: github.event_name == 'pull_request'"},
-    {"from": "CI workflow", "to": "Test suite", "data": "benchmarks of the base and of the new checkout", "kind": "attiva", "cite": ".github/workflows/ci.yml:138", "has": "go test -run=\"-\" -bench=\".*\" -benchtime=100ms -count=8 ./..."}
+    {"from": "CI workflow", "to": "Go module proxy", "data": "request for benchstat", "kind": "chiama", "cite": ".github/workflows/ci.yml:126", "has": "go install golang.org/x/perf/cmd/benchstat@latest"},
+    {"from": "CI workflow", "to": "Test suite", "data": "benchmarks of the base checkout", "kind": "attiva", "cite": ".github/workflows/ci.yml:133", "has": "go test -run=\"-\" -bench=\".*\" -benchtime=100ms -count=8 ./..."},
+    {"from": "CI workflow", "to": "Test suite", "data": "benchmarks of the new checkout", "kind": "attiva", "cite": ".github/workflows/ci.yml:138", "has": "go test -run=\"-\" -bench=\".*\" -benchtime=100ms -count=8 ./..."},
+    {"from": "CI workflow", "to": "CI workflow", "data": "table of the differences between the two results", "kind": "trasforma", "cite": ".github/workflows/ci.yml:142", "has": "benchstat previous/benchmark.txt new/benchmark.txt"}
    ],
    "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "pull_request on master"}],
    "effects": [{"node": "CI workflow", "kind": "valore restituito", "what": "benchstat table of the differences, advisory only"}]
@@ -512,12 +1005,14 @@
    "name": "Static analysis in CI",
    "area": "esercizio",
    "types": ["devops"],
-   "nodes": ["Contributor", "Github Actions", "Checks workflow", "Core framework", "Middleware library"],
+   "nodes": ["Contributor", "Github Actions", "Checks workflow", "Go module proxy", "Go vulnerability database", "Core framework", "Middleware library"],
    "arrows": [
     {"from": "Contributor", "to": "Github Actions", "data": "push or pull request on master", "kind": "attiva", "cite": ".github/workflows/checks.yml:4", "has": "push:"},
     {"from": "Github Actions", "to": "Checks workflow", "data": "check job on the latest Go", "kind": "attiva", "cite": ".github/workflows/checks.yml:35", "has": "runs-on: ubuntu-latest"},
+    {"from": "Checks workflow", "to": "Go module proxy", "data": "request for golint, staticcheck and govulncheck", "kind": "chiama", "cite": ".github/workflows/checks.yml:72", "has": "go install golang.org/x/lint/golint@latest"},
     {"from": "Checks workflow", "to": "Core framework", "data": "golint and staticcheck over all packages", "kind": "usa", "cite": ".github/workflows/checks.yml:78", "has": "staticcheck ./..."},
-    {"from": "Checks workflow", "to": "Middleware library", "data": "known vulnerabilities of the code and its dependencies", "kind": "usa", "cite": ".github/workflows/checks.yml:84", "has": "govulncheck ./..."}
+    {"from": "Checks workflow", "to": "Middleware library", "data": "golint and staticcheck over all packages", "kind": "usa", "cite": ".github/workflows/checks.yml:73", "has": "golint -set_exit_status ./..."},
+    {"from": "Go vulnerability database", "to": "Checks workflow", "data": "known vulnerabilities of the code and its dependencies", "kind": "legge", "cite": ".github/workflows/checks.yml:84", "has": "govulncheck ./..."}
    ],
    "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push or pull_request on master, or manual dispatch"}],
    "effects": [{"node": "Checks workflow", "kind": "valore restituito", "what": "pass or fail of lint, static analysis and vulnerability scan"}]
@@ -526,14 +1021,33 @@
    "name": "Local checks",
    "area": "esercizio",
    "types": ["devops"],
-   "nodes": ["Contributor", "Makefile", "Test suite", "Core framework"],
+   "nodes": ["Contributor", "Makefile", "Test suite", "Core framework", "Middleware library"],
    "arrows": [
     {"from": "Contributor", "to": "Makefile", "data": "make or make check", "kind": "attiva", "cite": "Makefile:5", "has": "check: lint vet race"},
-    {"from": "Makefile", "to": "Core framework", "data": "staticcheck, golint and go vet over the package list", "kind": "usa", "cite": "Makefile:12", "has": "@staticcheck ${PKG_LIST}"},
+    {"from": "Makefile", "to": "Core framework", "data": "staticcheck over the package list", "kind": "usa", "cite": "Makefile:12", "has": "@staticcheck ${PKG_LIST}"},
+    {"from": "Makefile", "to": "Middleware library", "data": "golint over the package list", "kind": "usa", "cite": "Makefile:13", "has": "@golint -set_exit_status ${PKG_LIST}"},
+    {"from": "Makefile", "to": "Core framework", "data": "go vet over the package list", "kind": "usa", "cite": "Makefile:16", "has": "@go vet ${PKG_LIST}"},
+    {"from": "Makefile", "to": "Test suite", "data": "go test with the race detector", "kind": "attiva", "cite": "Makefile:22", "has": "@go test -race ${PKG_LIST}"},
+    {"from": "Makefile", "to": "Test suite", "data": "go test in short mode, by make test", "kind": "attiva", "cite": "Makefile:19", "has": "@go test -short ${PKG_LIST}"}
+   ],
+   "entries": [{"node": "Makefile", "kind": "comando", "what": "make check (the default goal), make test or make race"}],
+   "effects": [{"node": "Makefile", "kind": "valore restituito", "what": "pass or fail of lint, vet and race tests"}]
+  },
+  {
+   "name": "Local checks in a Go container",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Contributor", "Makefile", "Docker Hub", "Go module proxy", "Core framework", "Test suite"],
+   "arrows": [
+    {"from": "Contributor", "to": "Makefile", "data": "make test_version, with a Go version", "kind": "attiva", "cite": "Makefile:31", "has": "test_version: ## Run tests inside Docker"},
+    {"from": "Makefile", "to": "Docker Hub", "data": "request for the golang image of that version", "kind": "chiama", "cite": "Makefile:32", "has": "golang:$(goversion)"},
+    {"from": "Makefile", "to": "Go module proxy", "data": "request for golint and staticcheck", "kind": "chiama", "cite": "Makefile:8", "has": "go install golang.org/x/lint/golint@latest"},
+    {"from": "Makefile", "to": "Core framework", "data": "staticcheck and golint over the package list", "kind": "usa", "cite": "Makefile:12", "has": "@staticcheck ${PKG_LIST}"},
+    {"from": "Makefile", "to": "Core framework", "data": "go vet over the package list", "kind": "usa", "cite": "Makefile:16", "has": "@go vet ${PKG_LIST}"},
     {"from": "Makefile", "to": "Test suite", "data": "go test with the race detector", "kind": "attiva", "cite": "Makefile:22", "has": "@go test -race ${PKG_LIST}"}
    ],
-   "entries": [{"node": "Makefile", "kind": "comando", "what": "make check (the default goal), make test, make race or make test_version"}],
-   "effects": [{"node": "Makefile", "kind": "valore restituito", "what": "pass or fail of lint, vet and race tests"}]
+   "entries": [{"node": "Makefile", "kind": "comando", "what": "make test_version, Go 1.25 by default"}],
+   "effects": [{"node": "Makefile", "kind": "valore restituito", "what": "pass or fail of make init check inside the container"}]
   }
  ],
 
@@ -553,12 +1067,12 @@
  ],
 
  "gaps": [
-  {"what": "No runnable example, demo or command is in the repository; the host application, its routes and handlers are outside it.", "why": "The func main in echo.go:24 is inside the package doc comment and README.md:149 runs `go run .` on an example program the repository does not hold."},
+  {"what": "No runnable example, demo or command is in the repository; the host application, its routes and handlers are outside it.", "why": "The func main in echo.go:24 is inside the package doc comment and README.md:148 runs `go run .` on an example program the repository does not hold."},
   {"what": "Documentation files (README.md, CHANGELOG.md, API_CHANGES_V5.md, ROADMAP.md, SECURITY.md, ADOPTERS.md, CLAUDE.md, LICENSE, llms.txt, llms-full.txt, middleware/DEVELOPMENT.md, .github/ISSUE_TEMPLATE.md, .github/SUPPORT.md), funding files (.github/FUNDING.yml, funding.json), logos (.github/assets) and editor and git settings (.editorconfig, .gitattributes, .gitignore) have no node of their own.", "why": "Documentation, metadata and repository settings, not code that runs."},
-  {"what": "The CSRF, CORS, secure-headers, body-limit, timeout, redirect, logging, recovery, body-dump, compression, rewrite, slash and method-override middleware have no flow of their own.", "why": "Each only changes headers or wraps the request on the way to the handler; their behaviour is part of HTTP request handling and none has an entry or store of its own besides the CSRF cookie, which the host's browser keeps."},
   {"what": "Request logs and the startup banner go to standard output through log/slog; there is no log store node.", "why": "echo.go:403 builds a JSON slog handler on os.Stdout; where the output goes is the host process's choice."},
-  {"what": "The Go module proxy that `go install ...@latest` and module download reach in CI, and the golang Docker image of `make test_version`, are not nodes.", "why": "No file of the project names a registry host; they are tool defaults (Makefile:32 names only the image golang:$(goversion))."},
+  {"what": "The hosts that serve the Go modules and the Go vulnerability database are not established.", "why": "No file sets GOPROXY or GOVULNDB: the go command and govulncheck use their defaults or the settings of the machine that runs them."},
+  {"what": "How a release is made has no flow.", "why": "The two workflows run on pushes and pull requests of master and by hand, and neither publishes; SECURITY.md:16 speaks of tagged releases and version.go:8 holds the version, but no script or workflow creates the tag."},
   {"what": ".golangci.yaml and codecov.yml settings: no flow runs golangci-lint.", "why": "No workflow or Makefile target calls golangci-lint; codecov.yml is read by the Codecov service, not by the project."},
-  {"what": "Test certificate and key under _fixture/certs were not opened.", "why": ".pem files are treated as secrets; only the test code that names them (server_test.go:289) was read."}
+  {"what": "The content of the test certificate and key under _fixture/certs is not described beyond the command that makes them (_fixture/certs/README.md:5).", "why": "A secret value is not read: only the header lines, that guide and the test code that names the files (server_test.go:289 and 293) were. Whether the pair matches and is still valid needs openssl or a run of the TLS tests."}
  ]
 }
