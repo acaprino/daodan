@@ -7699,8 +7699,8 @@
       "why": "The pipeline's comment says they are set in the pipeline settings of Buildkite."
     },
     {
-      "what": "k8s/secrets.yaml was not opened and belongs to no node.",
-      "why": "It is a file of secrets."
+      "what": "Credentials provisioned in the cluster",
+      "why": "The deployment refers to a Kubernetes Secret. The tracked template identifies the keys but cannot establish which credentials the operator provisions in the cluster."
     },
     {
       "what": "vendor/axoasset is a vendored copy of a third-party crate, patched in through [patch.crates-io] and outside the workspace; it is in packages and in no node.",

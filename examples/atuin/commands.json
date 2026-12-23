@@ -4233,7 +4233,7 @@
       ],
       "read_in": "Dockerfile:39",
       "required": false,
-      "default_in": "Dockerfile:39",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -7071,7 +7071,7 @@
       ],
       "read_in": ".github/workflows/publish-winget.yml:37",
       "required": true,
-      "default_in": ".github/workflows/publish-winget.yml:31",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -7195,22 +7195,6 @@
       "what": "Sync address the devcontainer feature writes."
     },
     {
-      "name": "CLAUDE_CODE_OAUTH_TOKEN",
-      "secret": true,
-      "units": [
-        "."
-      ],
-      "used_for": [
-        "prepares"
-      ],
-      "read_in": ".devcontainer/Dockerfile:52",
-      "required": false,
-      "feature": "Claude Code in the development container",
-      "default_in": null,
-      "set_in": [],
-      "what": "Sign-in of the agent of the development container, named only in a comment."
-    },
-    {
       "name": "POSTGRES_PASSWORD_FILE",
       "secret": false,
       "units": [],
@@ -7244,7 +7228,7 @@
         "docs/docs/self-hosting/docker.md:16"
       ],
       "required": false,
-      "default_in": "docs/docs/self-hosting/docker.md:13",
+      "default_in": null,
       "set_in": [
         {
           "where": "docs",
@@ -7397,6 +7381,425 @@
       "default_in": "vendor/axoasset/src/compression.rs:41",
       "set_in": [],
       "what": "Compression level of the vendored axoasset."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/devcontainer.yaml:31",
+        ".github/workflows/docker.yaml:40",
+        ".github/workflows/release.yml:155"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the runner file for environment updates in later steps."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/beta-release.yml:55",
+        ".github/workflows/beta-release.yml:64",
+        ".github/workflows/beta-release.yml:82",
+        ".github/workflows/beta-release.yml:83",
+        ".github/workflows/beta-release.yml:84",
+        ".github/workflows/beta-release.yml:159",
+        ".github/workflows/release.yml:83",
+        ".github/workflows/release.yml:186",
+        ".github/workflows/release.yml:187",
+        ".github/workflows/release.yml:188",
+        ".github/workflows/release.yml:233",
+        ".github/workflows/release.yml:234",
+        ".github/workflows/release.yml:235",
+        ".github/workflows/release.yml:282"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the runner supplies for step outputs."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:132",
+        ".github/workflows/release.yml:154"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the job uses to append directories to the runner search path."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:151",
+        ".github/workflows/release.yml:152",
+        ".github/workflows/release.yml:153",
+        ".github/workflows/release.yml:154",
+        ".github/workflows/release.yml:308",
+        ".github/workflows/release.yml:310"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary directory allocated to the job."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "units": [
+        "atuin-client",
+        "atuin-common",
+        "atuin-daemon"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "crates/atuin-client/src/ai_session/database.rs:5273",
+        "crates/atuin-common/src/harnesstools/codex/rehydrate.rs:867",
+        "crates/atuin-common/src/harnesstools/codex/session.rs:2064",
+        "crates/atuin-common/src/harnesstools/codex/session.rs:2734",
+        "crates/atuin-common/src/harnesstools/continuation/tests.rs:42",
+        "crates/atuin-common/src/harnesstools/grok/session.rs:1842",
+        "crates/atuin-common/src/harnesstools/session/pushed.rs:458",
+        "crates/atuin-common/src/harnesstools/sync/codex/tests.rs:17",
+        "crates/atuin-daemon/src/session_capture/mod.rs:4335"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Crate directory supplied by Cargo."
+    },
+    {
+      "name": "CARGO_PKG_NAME",
+      "secret": false,
+      "units": [
+        "atuin"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "crates/atuin/src/command/gen_completions.rs:70",
+        "crates/atuin/src/command/gen_completions.rs:73"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Package name supplied by Cargo during compilation."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "atuin-ai",
+        "atuin-client",
+        "atuin-common",
+        "atuin-daemon",
+        "atuin-domain",
+        "atuin-server",
+        "atuin"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "crates/atuin-ai/src/mcp.rs:251",
+        "crates/atuin-ai/src/resume_tui/render.rs:38",
+        "crates/atuin-ai/src/resume_tui/tests.rs:104",
+        "crates/atuin-ai/src/stream.rs:20",
+        "crates/atuin-client/src/api_client.rs:35",
+        "crates/atuin-client/src/auth.rs:19",
+        "crates/atuin-client/src/hub.rs:32",
+        "crates/atuin-client/src/settings.rs:1509",
+        "crates/atuin-client/src/settings.rs:1542",
+        "crates/atuin-common/src/docs.rs:9",
+        "crates/atuin-daemon/build.rs:14",
+        "crates/atuin-daemon/src/lib.rs:57",
+        "crates/atuin-domain/src/api.rs:12",
+        "crates/atuin-server/src/handlers/mod.rs:15",
+        "crates/atuin/src/command/client/update.rs:25",
+        "crates/atuin/src/main.rs:24",
+        "crates/atuin/src/main.rs:27",
+        "crates/atuin/tests/e2e_daemon.rs:109"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Package version supplied by Cargo during compilation."
+    },
+    {
+      "name": "CARGO_TARGET_TMPDIR",
+      "secret": false,
+      "units": [
+        "atuin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "crates/atuin/tests/common/ai.rs:116"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary directory Cargo provides for integration tests."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "atuin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "crates/atuin/tests/common/shell.rs:85"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home directory supplied by the operating system."
+    },
+    {
+      "name": "LOGNAME",
+      "secret": false,
+      "units": [
+        "atuin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "crates/atuin/tests/common/mod.rs:61"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Login name inherited by the process."
+    },
+    {
+      "name": "OUT_DIR",
+      "secret": false,
+      "units": [
+        "atuin-daemon",
+        "atuin-octavo"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "crates/atuin-daemon/build.rs:47",
+        "crates/atuin-daemon/src/grpc/ai/agent/pb.rs:703",
+        "crates/atuin-octavo/build.rs:16",
+        "crates/atuin-octavo/src/pb/threads.rs:997"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Location of output files produced by the Rust build."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "atuin-common",
+        "atuin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "crates/atuin-common/src/executable.rs:33",
+        "crates/atuin-common/src/harnesstools/mcp.rs:262",
+        "crates/atuin-common/src/harnesstools/opencode/mod.rs:195",
+        "crates/atuin-common/src/harnesstools/opencode/mod.rs:200",
+        "crates/atuin/tests/common/ai.rs:241",
+        "crates/atuin/tests/common/mod.rs:41",
+        "crates/atuin/tests/common/shell.rs:74",
+        "crates/atuin/tests/e2e_capture.rs:64",
+        "crates/atuin/tests/e2e_pty_proxy_init.rs:76"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Search path used when resolving executables."
+    },
+    {
+      "name": "PATHEXT",
+      "secret": false,
+      "units": [
+        "atuin-common"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates/atuin-common/src/executable.rs:64"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Executable suffixes considered on Windows."
+    },
+    {
+      "name": "PWD",
+      "secret": false,
+      "units": [
+        "atuin-ai",
+        "atuin-common",
+        "atuin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "crates/atuin-ai/src/commands/resume.rs:799",
+        "crates/atuin-common/src/utils.rs:118",
+        "crates/atuin/tests/common/ai.rs:376",
+        "crates/atuin/tests/e2e_ai_sessions.rs:184"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Working directory reported by the shell."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "units": [
+        "atuin-pty-proxy",
+        "atuin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "crates/atuin-pty-proxy/src/pty_proxy.rs:116",
+        "crates/atuin-pty-proxy/src/runtime.rs:83",
+        "crates/atuin-pty-proxy/src/runtime.rs:91",
+        "crates/atuin-pty-proxy/src/runtime.rs:207",
+        "crates/atuin/src/command/client/import.rs:81",
+        "crates/atuin/tests/common/pty.rs:96"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Shell executable selected by the user environment."
+    },
+    {
+      "name": "SHLVL",
+      "secret": false,
+      "units": [
+        "atuin"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates/atuin/src/command/client/doctor.rs:61"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Shell nesting depth read for diagnostics."
+    },
+    {
+      "name": "SSH_CONNECTION",
+      "secret": false,
+      "units": [
+        "atuin-ai"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates/atuin-ai/src/resume_tui/mod.rs:1071"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Connection information used to detect an SSH session."
+    },
+    {
+      "name": "SYSTEMD_EXEC_PID",
+      "secret": false,
+      "units": [
+        "atuin-daemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates/atuin-daemon/src/service/systemd/linux.rs:86"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Process identifier provided by the systemd service manager."
+    },
+    {
+      "name": "USER",
+      "secret": false,
+      "units": [
+        "atuin-common",
+        "atuin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "crates/atuin-common/src/shell.rs:103",
+        "crates/atuin/tests/common/mod.rs:60"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "User name from the process environment."
+    },
+    {
+      "name": "XPC_SERVICE_NAME",
+      "secret": false,
+      "units": [
+        "atuin-daemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates/atuin-daemon/src/service/backend/launchd/macos.rs:348"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Service identifier from the macOS launch environment."
     }
   ],
   "logins": [
@@ -7461,9 +7864,7 @@
         "env": [],
         "at": "crates/atuin/tests/common/ai.rs:205"
       },
-      "needed_for": [
-        "tests of atuin"
-      ],
+      "needed_for": [],
       "what": "The same form, with an account the end-to-end tests register on their in-process server, named after the temporary home."
     },
     {
@@ -7479,7 +7880,6 @@
         "at": "crates/atuin-server/tests/sync.rs:37"
       },
       "needed_for": [
-        "tests of atuin-server",
         "History sync"
       ],
       "what": "The session token of the Authorization: Token header, which the tests get by registering."
