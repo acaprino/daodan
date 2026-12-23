@@ -7,16 +7,17 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 140 di 238** · in corso 23 · da iniziare 75 · aggiornato il 23/12/2026 alle 10:52, ora italiana
+**Chiusi 141 di 238** · in corso 22 · da iniziare 75 · aggiornato il 23/12/2026 alle 10:52, ora italiana
 
 ## Chiusi
 
-In tutto 43036 voci aggiunte, 12252 corrette e 3292 rimosse. Una voce sostituita con una più precisa conta
+In tutto 43594 voci aggiunte, 12342 corrette e 3323 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [beekeeper-studio](../../examples/beekeeper-studio/) | 502 | 148 | 39 | 13 → 47 | 88 → 128 | 12 → 17 | 17 → 26 | 23/12 10:52 |
+| [apache-answer](../../examples/apache-answer/) | 558 | 90 | 31 | 23 → 81 | 43 → 41 | 5 → 7 | 16 → 20 | 23/12 10:52 |
 | [whisper-webui](../../examples/whisper-webui/) | 118 | 40 | 13 | 20 → 25 | 28 → 41 | 2 → 4 | 28 → 34 | 23/12 10:51 |
 | [vaadin-crm](../../examples/vaadin-crm/) | 69 | 28 | 5 | 12 → 14 | 9 → 11 | 0 → 0 | 11 → 18 | 23/12 10:51 |
 | [streamlit-llm-examples](../../examples/streamlit-llm-examples/) | 26 | 26 | 10 | 10 → 12 | 8 → 9 | 0 → 0 | 21 → 25 | 23/12 10:51 |
@@ -159,7 +160,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[apache-answer](../../examples/apache-answer/), [bank-of-anthos](../../examples/bank-of-anthos/), [betterdiscord-installer](../../examples/betterdiscord-installer/), [bluesky-social-app](../../examples/bluesky-social-app/), [bruno](../../examples/bruno/), [btop](../../examples/btop/), [echo](../../examples/echo/), [elk](../../examples/elk/), [ilspy](../../examples/ilspy/), [indicatif](../../examples/indicatif/), [ionic-conference](../../examples/ionic-conference/), [javapoet](../../examples/javapoet/), [nx-examples](../../examples/nx-examples/), [petclinic-microservices](../../examples/petclinic-microservices/), [qbitwebui](../../examples/qbitwebui/), [rn-template-obytes](../../examples/rn-template-obytes/), [semver](../../examples/semver/), [spotify-player](../../examples/spotify-player/), [tilt-example-microservices](../../examples/tilt-example-microservices/), [tiny-rdm](../../examples/tiny-rdm/), [vaultwarden](../../examples/vaultwarden/), [wallabag](../../examples/wallabag/), [zls](../../examples/zls/)
+[bank-of-anthos](../../examples/bank-of-anthos/), [betterdiscord-installer](../../examples/betterdiscord-installer/), [bluesky-social-app](../../examples/bluesky-social-app/), [bruno](../../examples/bruno/), [btop](../../examples/btop/), [echo](../../examples/echo/), [elk](../../examples/elk/), [ilspy](../../examples/ilspy/), [indicatif](../../examples/indicatif/), [ionic-conference](../../examples/ionic-conference/), [javapoet](../../examples/javapoet/), [nx-examples](../../examples/nx-examples/), [petclinic-microservices](../../examples/petclinic-microservices/), [qbitwebui](../../examples/qbitwebui/), [rn-template-obytes](../../examples/rn-template-obytes/), [semver](../../examples/semver/), [spotify-player](../../examples/spotify-player/), [tilt-example-microservices](../../examples/tilt-example-microservices/), [tiny-rdm](../../examples/tiny-rdm/), [vaultwarden](../../examples/vaultwarden/), [wallabag](../../examples/wallabag/), [zls](../../examples/zls/)
 
 ## Da iniziare
 

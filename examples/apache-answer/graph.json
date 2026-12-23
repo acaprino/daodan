@@ -65,7 +65,10 @@
         "gomock",
         "godotenv",
         "snowflake",
-        "docker"
+        "docker",
+        "docker-compose",
+        "goreleaser",
+        "golangcilint"
       ],
       "start": {
         "command": "/usr/bin/answer run -C /data/",
@@ -136,7 +139,7 @@
       "technologies": [
         "typescript",
         "react",
-        "react-router",
+        "reactrouterdom",
         "vite",
         "pnpm",
         "bootstrap",
@@ -154,7 +157,8 @@
         "prettier",
         "husky",
         "react-dom",
-        "lint-staged"
+        "lint-staged",
+        "commitlint"
       ],
       "start": {
         "command": "vite",
@@ -195,7 +199,7 @@
       "from": "answer-static",
       "to": "github.com/apache/answer",
       "kind": "http",
-      "declared_in": "ui/vite.config.mts:110",
+      "declared_in": "ui/src/utils/request.ts:56",
       "via": "http-client"
     },
     {
@@ -215,9 +219,9 @@
     {
       "from": "answer",
       "to": "github.com/apache/answer",
-      "kind": "config",
-      "declared_in": "charts/Chart.yaml:19",
-      "via": "deployment-chart"
+      "kind": "launches",
+      "declared_in": "charts/templates/deployment.yaml:51",
+      "via": "container-image"
     }
   ],
   "externals": [
@@ -345,15 +349,18 @@
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/build-binary-for-release.yml:54",
-        ".github/workflows/lint.yml:29"
+        "internal/cli/build.go:289",
+        "Makefile:19"
       ],
       "used_by": [
         ".github/workflows/build-binary-for-release.yml",
-        ".goreleaser.yaml"
+        ".goreleaser.yaml",
+        "internal/cli/build.go::resolveAnswerModuleReplacement",
+        "Makefile"
       ]
     },
     {
-      "name": "docker-hub",
+      "registry": "docker-hub",
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/build-image-for-release.yml:59",
@@ -362,6 +369,66 @@
       "used_by": [
         ".github/workflows/build-image-for-release.yml",
         ".github/workflows/build-image-for-test.yml"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/lint.yml:31",
+        ".github/workflows/check-asf-header.yml:41",
+        ".github/workflows/build-binary-for-release.yml:30"
+      ],
+      "used_by": [
+        ".github/workflows/lint.yml",
+        ".github/workflows/check-asf-header.yml",
+        ".github/workflows/build-binary-for-release.yml",
+        ".github/workflows/build-image-for-latest-release.yml",
+        ".github/workflows/build-image-for-manual.yml",
+        ".github/workflows/build-image-for-release.yml",
+        ".github/workflows/build-image-for-test.yml"
+      ]
+    },
+    {
+      "registry": "gitlab.ci",
+      "type": "servizio o API",
+      "declared_in": [
+        ".gitlab-ci.yml:29"
+      ],
+      "used_by": [
+        ".gitlab-ci.yml"
+      ]
+    },
+    {
+      "registry": "kubernetes",
+      "type": "servizio o API",
+      "declared_in": [
+        "charts/templates/deployment.yaml:19",
+        ".gitlab-ci.yml:34"
+      ],
+      "used_by": [
+        "charts/templates/deployment.yaml",
+        ".gitlab-ci.yml"
+      ]
+    },
+    {
+      "name": "Go module proxy",
+      "type": "servizio o API",
+      "declared_in": [
+        ".goreleaser.yaml:23"
+      ],
+      "used_by": [
+        ".goreleaser.yaml"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "script/check-asf-header.sh:29"
+      ],
+      "used_by": [
+        "script/check-asf-header.sh"
       ]
     }
   ],
@@ -834,6 +901,1588 @@
         "literal": "/installation/base-info",
         "handler": "internal/install/install_controller.go::InitBaseInfo",
         "at": "internal/install/install_server.go:72"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/language/config",
+        "literal": "/language/config",
+        "handler": "internal/controller/lang_controller.go::LangController.GetLangMapping",
+        "at": "internal/router/answer_api_router.go:145"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/language/options",
+        "literal": "/language/options",
+        "handler": "internal/controller/lang_controller.go::LangController.GetUserLangOptions",
+        "at": "internal/router/answer_api_router.go:146"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/siteinfo/legal",
+        "literal": "/siteinfo/legal",
+        "handler": "internal/controller/siteinfo_controller.go::SiteInfoController.GetSiteLegalInfo",
+        "at": "internal/router/answer_api_router.go:150"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user/action/record",
+        "literal": "/user/action/record",
+        "handler": "internal/controller/user_controller.go::UserController.ActionRecord",
+        "at": "internal/router/answer_api_router.go:154"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/user/email",
+        "literal": "/user/email",
+        "handler": "internal/controller/user_controller.go::UserController.UserChangeEmailVerify",
+        "at": "internal/router/answer_api_router.go:159"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/user/notification/unsubscribe",
+        "literal": "/user/notification/unsubscribe",
+        "handler": "internal/controller/user_controller.go::UserController.UserUnsubscribeNotification",
+        "at": "internal/router/answer_api_router.go:162"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/plugin/status",
+        "literal": "/plugin/status",
+        "handler": "internal/controller_admin/plugin_controller.go::PluginController.GetAllPluginStatus",
+        "at": "internal/router/answer_api_router.go:165"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/personal/user/info",
+        "literal": "/personal/user/info",
+        "handler": "internal/controller/user_controller.go::UserController.GetOtherUserInfoByUsername",
+        "at": "internal/router/answer_api_router.go:170"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user/ranking",
+        "literal": "/user/ranking",
+        "handler": "internal/controller/user_controller.go::UserController.UserRanking",
+        "at": "internal/router/answer_api_router.go:171"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user/staff",
+        "literal": "/user/staff",
+        "handler": "internal/controller/user_controller.go::UserController.UserStaff",
+        "at": "internal/router/answer_api_router.go:172"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/answer/info",
+        "literal": "/answer/info",
+        "handler": "internal/controller/answer_controller.go::AnswerController.GetAnswerInfo",
+        "at": "internal/router/answer_api_router.go:175"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/personal/answer/page",
+        "literal": "/personal/answer/page",
+        "handler": "internal/controller/question_controller.go::QuestionController.PersonalAnswerPage",
+        "at": "internal/router/answer_api_router.go:177"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/question/invite",
+        "literal": "/question/invite",
+        "handler": "internal/controller/question_controller.go::QuestionController.GetQuestionInviteUserInfo",
+        "at": "internal/router/answer_api_router.go:181"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/question/recommend/page",
+        "literal": "/question/recommend/page",
+        "handler": "internal/controller/question_controller.go::QuestionController.QuestionRecommendPage",
+        "at": "internal/router/answer_api_router.go:183"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/question/similar/tag",
+        "literal": "/question/similar/tag",
+        "handler": "internal/controller/question_controller.go::QuestionController.SimilarQuestion",
+        "at": "internal/router/answer_api_router.go:184"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/personal/qa/top",
+        "literal": "/personal/qa/top",
+        "handler": "internal/controller/question_controller.go::QuestionController.UserTop",
+        "at": "internal/router/answer_api_router.go:185"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/personal/question/page",
+        "literal": "/personal/question/page",
+        "handler": "internal/controller/question_controller.go::QuestionController.PersonalQuestionPage",
+        "at": "internal/router/answer_api_router.go:186"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/question/link",
+        "literal": "/question/link",
+        "handler": "internal/controller/question_controller.go::QuestionController.GetQuestionLink",
+        "at": "internal/router/answer_api_router.go:187"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/personal/comment/page",
+        "literal": "/personal/comment/page",
+        "handler": "internal/controller/comment_controller.go::CommentController.GetCommentPersonalWithPage",
+        "at": "internal/router/answer_api_router.go:191"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/comment",
+        "literal": "/comment",
+        "handler": "internal/controller/comment_controller.go::CommentController.GetComment",
+        "at": "internal/router/answer_api_router.go:192"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/tags/following",
+        "literal": "/tags/following",
+        "handler": "internal/controller/tag_controller.go::TagController.GetFollowingTags",
+        "at": "internal/router/answer_api_router.go:196"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/tag",
+        "literal": "/tag",
+        "handler": "internal/controller/tag_controller.go::TagController.GetTagInfo",
+        "at": "internal/router/answer_api_router.go:197"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/tags",
+        "literal": "/tags",
+        "handler": "internal/controller/tag_controller.go::TagController.GetTagsBySlugName",
+        "at": "internal/router/answer_api_router.go:198"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/tag/synonyms",
+        "literal": "/tag/synonyms",
+        "handler": "internal/controller/tag_controller.go::TagController.GetTagSynonyms",
+        "at": "internal/router/answer_api_router.go:199"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/search/desc",
+        "literal": "/search/desc",
+        "handler": "internal/controller/search_controller.go::SearchController.SearchDesc",
+        "at": "internal/router/answer_api_router.go:203"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/personal/rank/page",
+        "literal": "/personal/rank/page",
+        "handler": "internal/controller/rank_controller.go::RankController.GetRankPersonalWithPage",
+        "at": "internal/router/answer_api_router.go:206"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/meta/reaction",
+        "literal": "/meta/reaction",
+        "handler": "internal/controller/meta_controller.go::MetaController.GetReaction",
+        "at": "internal/router/answer_api_router.go:209"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/badge",
+        "literal": "/badge",
+        "handler": "internal/controller/badge_controller.go::BadgeController.GetBadgeInfo",
+        "at": "internal/router/answer_api_router.go:212"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/badge/awards/page",
+        "literal": "/badge/awards/page",
+        "handler": "internal/controller/badge_controller.go::BadgeController.GetBadgeAwardList",
+        "at": "internal/router/answer_api_router.go:213"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/badge/user/awards/recent",
+        "literal": "/badge/user/awards/recent",
+        "handler": "internal/controller/badge_controller.go::BadgeController.GetRecentBadgeAwardListByUsername",
+        "at": "internal/router/answer_api_router.go:214"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/badge/user/awards",
+        "literal": "/badge/user/awards",
+        "handler": "internal/controller/badge_controller.go::BadgeController.GetAllBadgeAwardListByUsername",
+        "at": "internal/router/answer_api_router.go:215"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/user/email/change/code",
+        "literal": "/user/email/change/code",
+        "handler": "internal/controller/user_controller.go::UserController.UserChangeEmailSendCode",
+        "at": "internal/router/answer_api_router.go:221",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/user/email/verification/send",
+        "literal": "/user/email/verification/send",
+        "handler": "internal/controller/user_controller.go::UserController.UserVerifyEmailSend",
+        "at": "internal/router/answer_api_router.go:222",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/revisions",
+        "literal": "/revisions",
+        "handler": "internal/controller/revision_controller.go::RevisionController.GetRevisionList",
+        "at": "internal/router/answer_api_router.go:227",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/revisions/unreviewed",
+        "literal": "/revisions/unreviewed",
+        "handler": "internal/controller/revision_controller.go::RevisionController.GetUnreviewedRevisionList",
+        "at": "internal/router/answer_api_router.go:228",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/revisions/audit",
+        "literal": "/revisions/audit",
+        "handler": "internal/controller/revision_controller.go::RevisionController.RevisionAudit",
+        "at": "internal/router/answer_api_router.go:229",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/revisions/edit/check",
+        "literal": "/revisions/edit/check",
+        "handler": "internal/controller/revision_controller.go::RevisionController.CheckCanUpdateRevision",
+        "at": "internal/router/answer_api_router.go:230",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/reviewing/type",
+        "literal": "/reviewing/type",
+        "handler": "internal/controller/revision_controller.go::RevisionController.GetReviewingType",
+        "at": "internal/router/answer_api_router.go:231",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "DELETE",
+        "path": "/answer/api/v1/comment",
+        "literal": "/comment",
+        "handler": "internal/controller/comment_controller.go::CommentController.RemoveComment",
+        "at": "internal/router/answer_api_router.go:235",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/comment",
+        "literal": "/comment",
+        "handler": "internal/controller/comment_controller.go::CommentController.UpdateComment",
+        "at": "internal/router/answer_api_router.go:236",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/report/unreviewed/post",
+        "literal": "/report/unreviewed/post",
+        "handler": "internal/controller/report_controller.go::ReportController.GetUnreviewedReportPostPage",
+        "at": "internal/router/answer_api_router.go:240",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/review/pending/post/page",
+        "literal": "/review/pending/post/page",
+        "handler": "internal/controller/review_controller.go::ReviewController.GetUnreviewedPostPage",
+        "at": "internal/router/answer_api_router.go:244",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/follow/tags",
+        "literal": "/follow/tags",
+        "handler": "internal/controller/follow_controller.go::FollowController.UpdateFollowTags",
+        "at": "internal/router/answer_api_router.go:253",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/question/tags",
+        "literal": "/question/tags",
+        "handler": "internal/controller/tag_controller.go::TagController.SearchTagLike",
+        "at": "internal/router/answer_api_router.go:256",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/tag",
+        "literal": "/tag",
+        "handler": "internal/controller/tag_controller.go::TagController.AddTag",
+        "at": "internal/router/answer_api_router.go:257",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/tag",
+        "literal": "/tag",
+        "handler": "internal/controller/tag_controller.go::TagController.UpdateTag",
+        "at": "internal/router/answer_api_router.go:258",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/tag/recover",
+        "literal": "/tag/recover",
+        "handler": "internal/controller/tag_controller.go::TagController.RecoverTag",
+        "at": "internal/router/answer_api_router.go:259",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "DELETE",
+        "path": "/answer/api/v1/tag",
+        "literal": "/tag",
+        "handler": "internal/controller/tag_controller.go::TagController.RemoveTag",
+        "at": "internal/router/answer_api_router.go:260",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/tag/synonym",
+        "literal": "/tag/synonym",
+        "handler": "internal/controller/tag_controller.go::TagController.UpdateTagSynonym",
+        "at": "internal/router/answer_api_router.go:261",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/tag/merge",
+        "literal": "/tag/merge",
+        "handler": "internal/controller/tag_controller.go::TagController.MergeTag",
+        "at": "internal/router/answer_api_router.go:262",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/personal/collection/page",
+        "literal": "/personal/collection/page",
+        "handler": "internal/controller/question_controller.go::QuestionController.PersonalCollectionPage",
+        "at": "internal/router/answer_api_router.go:266",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/question/answer",
+        "literal": "/question/answer",
+        "handler": "internal/controller/question_controller.go::QuestionController.AddQuestionByAnswer",
+        "at": "internal/router/answer_api_router.go:270",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/question/invite",
+        "literal": "/question/invite",
+        "handler": "internal/controller/question_controller.go::QuestionController.UpdateQuestionInviteUser",
+        "at": "internal/router/answer_api_router.go:272",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/question/status",
+        "literal": "/question/status",
+        "handler": "internal/controller/question_controller.go::QuestionController.CloseQuestion",
+        "at": "internal/router/answer_api_router.go:274",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/question/operation",
+        "literal": "/question/operation",
+        "handler": "internal/controller/question_controller.go::QuestionController.OperationQuestion",
+        "at": "internal/router/answer_api_router.go:275",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/question/reopen",
+        "literal": "/question/reopen",
+        "handler": "internal/controller/question_controller.go::QuestionController.ReopenQuestion",
+        "at": "internal/router/answer_api_router.go:276",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/question/similar",
+        "literal": "/question/similar",
+        "handler": "internal/controller/question_controller.go::QuestionController.GetSimilarQuestions",
+        "at": "internal/router/answer_api_router.go:277",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/question/recover",
+        "literal": "/question/recover",
+        "handler": "internal/controller/question_controller.go::QuestionController.QuestionRecover",
+        "at": "internal/router/answer_api_router.go:278",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/answer",
+        "literal": "/answer",
+        "handler": "internal/controller/answer_controller.go::AnswerController.UpdateAnswer",
+        "at": "internal/router/answer_api_router.go:282",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "DELETE",
+        "path": "/answer/api/v1/answer",
+        "literal": "/answer",
+        "handler": "internal/controller/answer_controller.go::AnswerController.RemoveAnswer",
+        "at": "internal/router/answer_api_router.go:284",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/answer/recover",
+        "literal": "/answer/recover",
+        "handler": "internal/controller/answer_controller.go::AnswerController.RecoverAnswer",
+        "at": "internal/router/answer_api_router.go:285",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/user/password",
+        "literal": "/user/password",
+        "handler": "internal/controller/user_controller.go::UserController.UserModifyPassWord",
+        "at": "internal/router/answer_api_router.go:288",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/user/info",
+        "literal": "/user/info",
+        "handler": "internal/controller/user_controller.go::UserController.UserUpdateInfo",
+        "at": "internal/router/answer_api_router.go:289",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/user/interface",
+        "literal": "/user/interface",
+        "handler": "internal/controller/user_controller.go::UserController.UserUpdateInterface",
+        "at": "internal/router/answer_api_router.go:290",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user/notification/config",
+        "literal": "/user/notification/config",
+        "handler": "internal/controller/user_controller.go::UserController.GetUserNotificationConfig",
+        "at": "internal/router/answer_api_router.go:291",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/user/notification/config",
+        "literal": "/user/notification/config",
+        "handler": "internal/controller/user_controller.go::UserController.UpdateUserNotificationConfig",
+        "at": "internal/router/answer_api_router.go:292",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user/info/search",
+        "literal": "/user/info/search",
+        "handler": "internal/controller/user_controller.go::UserController.SearchUserListByName",
+        "at": "internal/router/answer_api_router.go:293",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/personal/vote/page",
+        "literal": "/personal/vote/page",
+        "handler": "internal/controller/vote_controller.go::VoteController.UserVotes",
+        "at": "internal/router/answer_api_router.go:296",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/reasons",
+        "literal": "/reasons",
+        "handler": "internal/controller/reason_controller.go::ReasonController.Reasons",
+        "at": "internal/router/answer_api_router.go:299",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/permission",
+        "literal": "/permission",
+        "handler": "internal/controller/permission_controller.go::PermissionController.GetPermission",
+        "at": "internal/router/answer_api_router.go:302",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/notification/status",
+        "literal": "/notification/status",
+        "handler": "internal/controller/notification_controller.go::NotificationController.GetRedDot",
+        "at": "internal/router/answer_api_router.go:305",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/notification/status",
+        "literal": "/notification/status",
+        "handler": "internal/controller/notification_controller.go::NotificationController.ClearRedDot",
+        "at": "internal/router/answer_api_router.go:306",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/notification/read/state/all",
+        "literal": "/notification/read/state/all",
+        "handler": "internal/controller/notification_controller.go::NotificationController.ClearUnRead",
+        "at": "internal/router/answer_api_router.go:308",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/notification/read/state",
+        "literal": "/notification/read/state",
+        "handler": "internal/controller/notification_controller.go::NotificationController.ClearIDUnRead",
+        "at": "internal/router/answer_api_router.go:309",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/post/render",
+        "literal": "/post/render",
+        "handler": "internal/controller/upload_controller.go::UploadController.PostRender",
+        "at": "internal/router/answer_api_router.go:313",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/activity/timeline",
+        "literal": "/activity/timeline",
+        "handler": "internal/controller/activity_controller.go::ActivityController.GetObjectTimeline",
+        "at": "internal/router/answer_api_router.go:316",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/activity/timeline/detail",
+        "literal": "/activity/timeline/detail",
+        "handler": "internal/controller/activity_controller.go::ActivityController.GetObjectTimelineDetail",
+        "at": "internal/router/answer_api_router.go:317",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user/plugin/configs",
+        "literal": "/user/plugin/configs",
+        "handler": "internal/controller/user_plugin_controller.go::UserPluginController.GetUserPluginList",
+        "at": "internal/router/answer_api_router.go:320",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user/plugin/config",
+        "literal": "/user/plugin/config",
+        "handler": "internal/controller/user_plugin_controller.go::UserPluginController.GetUserPluginConfig",
+        "at": "internal/router/answer_api_router.go:321",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/user/plugin/config",
+        "literal": "/user/plugin/config",
+        "handler": "internal/controller/user_plugin_controller.go::UserPluginController.UpdatePluginUserConfig",
+        "at": "internal/router/answer_api_router.go:322",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/api/v1/meta/reaction",
+        "literal": "/meta/reaction",
+        "handler": "internal/controller/meta_controller.go::MetaController.AddOrUpdateReaction",
+        "at": "internal/router/answer_api_router.go:325",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/ai/conversation",
+        "literal": "/ai/conversation",
+        "handler": "internal/controller/ai_conversation_controller.go::AIConversationController.GetConversationDetail",
+        "at": "internal/router/answer_api_router.go:332",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/ai/conversation/vote",
+        "literal": "/ai/conversation/vote",
+        "handler": "internal/controller/ai_conversation_controller.go::AIConversationController.VoteRecord",
+        "at": "internal/router/answer_api_router.go:333",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/question/page",
+        "literal": "/question/page",
+        "handler": "internal/controller/question_controller.go::QuestionController.AdminQuestionPage",
+        "at": "internal/router/answer_api_router.go:337",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/question/status",
+        "literal": "/question/status",
+        "handler": "internal/controller/question_controller.go::QuestionController.AdminUpdateQuestionStatus",
+        "at": "internal/router/answer_api_router.go:338",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/answer/page",
+        "literal": "/answer/page",
+        "handler": "internal/controller/question_controller.go::QuestionController.AdminAnswerPage",
+        "at": "internal/router/answer_api_router.go:339",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/answer/status",
+        "literal": "/answer/status",
+        "handler": "internal/controller/answer_controller.go::AnswerController.AdminUpdateAnswerStatus",
+        "at": "internal/router/answer_api_router.go:340",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/users/page",
+        "literal": "/users/page",
+        "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.GetUserPage",
+        "at": "internal/router/answer_api_router.go:343",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/user/role",
+        "literal": "/user/role",
+        "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.UpdateUserRole",
+        "at": "internal/router/answer_api_router.go:345",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/user/activation",
+        "literal": "/user/activation",
+        "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.GetUserActivation",
+        "at": "internal/router/answer_api_router.go:346",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/admin/api/user/activation",
+        "literal": "/user/activation",
+        "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.SendUserActivation",
+        "at": "internal/router/answer_api_router.go:347",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/admin/api/user",
+        "literal": "/user",
+        "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.AddUser",
+        "at": "internal/router/answer_api_router.go:348",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/admin/api/users",
+        "literal": "/users",
+        "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.AddUsers",
+        "at": "internal/router/answer_api_router.go:349",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/user/password",
+        "literal": "/user/password",
+        "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.UpdateUserPassword",
+        "at": "internal/router/answer_api_router.go:350",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/user/profile",
+        "literal": "/user/profile",
+        "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.EditUserProfile",
+        "at": "internal/router/answer_api_router.go:351",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "DELETE",
+        "path": "/answer/admin/api/delete/permanently",
+        "literal": "/delete/permanently",
+        "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.DeletePermanently",
+        "at": "internal/router/answer_api_router.go:353",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/reasons",
+        "literal": "/reasons",
+        "handler": "internal/controller/reason_controller.go::ReasonController.Reasons",
+        "at": "internal/router/answer_api_router.go:356",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/language/options",
+        "literal": "/language/options",
+        "handler": "internal/controller/lang_controller.go::LangController.GetAdminLangOptions",
+        "at": "internal/router/answer_api_router.go:359",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/theme/options",
+        "literal": "/theme/options",
+        "handler": "internal/controller_admin/theme_controller.go::ThemeController.GetThemeOptions",
+        "at": "internal/router/answer_api_router.go:362",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/general",
+        "literal": "/siteinfo/general",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetGeneral",
+        "at": "internal/router/answer_api_router.go:365",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/general",
+        "literal": "/siteinfo/general",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateGeneral",
+        "at": "internal/router/answer_api_router.go:366",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/interface",
+        "literal": "/siteinfo/interface",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetInterface",
+        "at": "internal/router/answer_api_router.go:368",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/interface",
+        "literal": "/siteinfo/interface",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateInterface",
+        "at": "internal/router/answer_api_router.go:369",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/users-settings",
+        "literal": "/siteinfo/users-settings",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetUsersSettings",
+        "at": "internal/router/answer_api_router.go:370",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/users-settings",
+        "literal": "/siteinfo/users-settings",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateUsersSettings",
+        "at": "internal/router/answer_api_router.go:371",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/branding",
+        "literal": "/siteinfo/branding",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteBranding",
+        "at": "internal/router/answer_api_router.go:373",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/branding",
+        "literal": "/siteinfo/branding",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateBranding",
+        "at": "internal/router/answer_api_router.go:374",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/question",
+        "literal": "/siteinfo/question",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteQuestion",
+        "at": "internal/router/answer_api_router.go:376",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/question",
+        "literal": "/siteinfo/question",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteQuestion",
+        "at": "internal/router/answer_api_router.go:377",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/tag",
+        "literal": "/siteinfo/tag",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteTag",
+        "at": "internal/router/answer_api_router.go:378",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/tag",
+        "literal": "/siteinfo/tag",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteTag",
+        "at": "internal/router/answer_api_router.go:379",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/advanced",
+        "literal": "/siteinfo/advanced",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteAdvanced",
+        "at": "internal/router/answer_api_router.go:380",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/advanced",
+        "literal": "/siteinfo/advanced",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteAdvanced",
+        "at": "internal/router/answer_api_router.go:381",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/polices",
+        "literal": "/siteinfo/polices",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSitePolicies",
+        "at": "internal/router/answer_api_router.go:383",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/polices",
+        "literal": "/siteinfo/polices",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSitePolices",
+        "at": "internal/router/answer_api_router.go:384",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/security",
+        "literal": "/siteinfo/security",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteSecurity",
+        "at": "internal/router/answer_api_router.go:385",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/security",
+        "literal": "/siteinfo/security",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteSecurity",
+        "at": "internal/router/answer_api_router.go:386",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/seo",
+        "literal": "/siteinfo/seo",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSeo",
+        "at": "internal/router/answer_api_router.go:388",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/seo",
+        "literal": "/siteinfo/seo",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSeo",
+        "at": "internal/router/answer_api_router.go:389",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/login",
+        "literal": "/siteinfo/login",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteLogin",
+        "at": "internal/router/answer_api_router.go:390",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/login",
+        "literal": "/siteinfo/login",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteLogin",
+        "at": "internal/router/answer_api_router.go:391",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/custom-css-html",
+        "literal": "/siteinfo/custom-css-html",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteCustomCssHTML",
+        "at": "internal/router/answer_api_router.go:392",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/custom-css-html",
+        "literal": "/siteinfo/custom-css-html",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteCustomCssHTML",
+        "at": "internal/router/answer_api_router.go:393",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/theme",
+        "literal": "/siteinfo/theme",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteTheme",
+        "at": "internal/router/answer_api_router.go:394",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/theme",
+        "literal": "/siteinfo/theme",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.SaveSiteTheme",
+        "at": "internal/router/answer_api_router.go:395",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/siteinfo/users",
+        "literal": "/siteinfo/users",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteUsers",
+        "at": "internal/router/answer_api_router.go:396",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/siteinfo/users",
+        "literal": "/siteinfo/users",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteUsers",
+        "at": "internal/router/answer_api_router.go:397",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/setting/smtp",
+        "literal": "/setting/smtp",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSMTPConfig",
+        "at": "internal/router/answer_api_router.go:398",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/setting/privileges",
+        "literal": "/setting/privileges",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetPrivilegesConfig",
+        "at": "internal/router/answer_api_router.go:400",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/setting/privileges",
+        "literal": "/setting/privileges",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdatePrivilegesConfig",
+        "at": "internal/router/answer_api_router.go:401",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/roles",
+        "literal": "/roles",
+        "handler": "internal/controller_admin/role_controller.go::RoleController.GetRoleList",
+        "at": "internal/router/answer_api_router.go:407",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/plugins",
+        "literal": "/plugins",
+        "handler": "internal/controller_admin/plugin_controller.go::PluginController.GetPluginList",
+        "at": "internal/router/answer_api_router.go:410",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/plugin/config",
+        "literal": "/plugin/config",
+        "handler": "internal/controller_admin/plugin_controller.go::PluginController.GetPluginConfig",
+        "at": "internal/router/answer_api_router.go:412",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/plugin/config",
+        "literal": "/plugin/config",
+        "handler": "internal/controller_admin/plugin_controller.go::PluginController.UpdatePluginConfig",
+        "at": "internal/router/answer_api_router.go:413",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/badges",
+        "literal": "/badges",
+        "handler": "internal/controller_admin/badge_controller.go::BadgeController.GetBadgeList",
+        "at": "internal/router/answer_api_router.go:416",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/badge/status",
+        "literal": "/badge/status",
+        "handler": "internal/controller_admin/badge_controller.go::BadgeController.UpdateBadgeStatus",
+        "at": "internal/router/answer_api_router.go:417",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/api-key/all",
+        "literal": "/api-key/all",
+        "handler": "internal/controller_admin/e_api_key_controller.go::AdminAPIKeyController.GetAllAPIKeys",
+        "at": "internal/router/answer_api_router.go:420",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "PUT",
+        "path": "/answer/admin/api/api-key",
+        "literal": "/api-key",
+        "handler": "internal/controller_admin/e_api_key_controller.go::AdminAPIKeyController.UpdateAPIKey",
+        "at": "internal/router/answer_api_router.go:422",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "DELETE",
+        "path": "/answer/admin/api/api-key",
+        "literal": "/api-key",
+        "handler": "internal/controller_admin/e_api_key_controller.go::AdminAPIKeyController.DeleteAPIKey",
+        "at": "internal/router/answer_api_router.go:423",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/ai-config",
+        "literal": "/ai-config",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetAIConfig",
+        "at": "internal/router/answer_api_router.go:426",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/ai-provider",
+        "literal": "/ai-provider",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetAIProvider",
+        "at": "internal/router/answer_api_router.go:428",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/mcp-config",
+        "literal": "/mcp-config",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetMCPConfig",
+        "at": "internal/router/answer_api_router.go:432",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/ai/conversation/page",
+        "literal": "/ai/conversation/page",
+        "handler": "internal/controller_admin/ai_conversation_admin_controller.go::AIConversationAdminController.GetConversationList",
+        "at": "internal/router/answer_api_router.go:436",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/ai/conversation",
+        "literal": "/ai/conversation",
+        "handler": "internal/controller_admin/ai_conversation_admin_controller.go::AIConversationAdminController.GetConversationDetail",
+        "at": "internal/router/answer_api_router.go:437",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "DELETE",
+        "path": "/answer/admin/api/ai/conversation",
+        "literal": "/ai/conversation",
+        "handler": "internal/controller_admin/ai_conversation_admin_controller.go::AIConversationAdminController.DeleteConversation",
+        "at": "internal/router/answer_api_router.go:438",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/connector/info",
+        "literal": "/connector/info",
+        "handler": "internal/controller/connector_controller.go::ConnectorController.ConnectorsInfo",
+        "at": "internal/router/plugin_api_router.go:59"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/answer/api/v1/connector/binding/email",
+        "literal": "/connector/binding/email",
+        "handler": "internal/controller/connector_controller.go::ConnectorController.ExternalLoginBindingUserSendEmail",
+        "at": "internal/router/plugin_api_router.go:60"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user-center/agent",
+        "literal": "/user-center/agent",
+        "handler": "internal/controller/plugin_user_center_controller.go::UserCenterController.UserCenterAgent",
+        "at": "internal/router/plugin_api_router.go:63"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user-center/personal/branding",
+        "literal": "/user-center/personal/branding",
+        "handler": "internal/controller/plugin_user_center_controller.go::UserCenterController.UserCenterPersonalBranding",
+        "at": "internal/router/plugin_api_router.go:64"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user-center/login/redirect",
+        "literal": "UserCenterLoginRouter",
+        "handler": "internal/controller/plugin_user_center_controller.go::UserCenterController.UserCenterLoginRedirect",
+        "at": "internal/router/plugin_api_router.go:65"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user-center/sign-up/redirect",
+        "literal": "UserCenterSignUpRedirectRouter",
+        "handler": "internal/controller/plugin_user_center_controller.go::UserCenterController.UserCenterSignUpRedirect",
+        "at": "internal/router/plugin_api_router.go:66"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user-center/sign-up/callback",
+        "literal": "/user-center/sign-up/callback",
+        "handler": "internal/controller/plugin_user_center_controller.go::UserCenterController.UserCenterSignUpCallback",
+        "at": "internal/router/plugin_api_router.go:68"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/captcha/config",
+        "literal": "/captcha/config",
+        "handler": "internal/controller/plugin_captcha_controller.go::CaptchaController.GetCaptchaConfig",
+        "at": "internal/router/plugin_api_router.go:71"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/embed/config",
+        "literal": "/embed/config",
+        "handler": "internal/controller/embed_controller.go::EmbedController.GetEmbedConfig",
+        "at": "internal/router/plugin_api_router.go:72"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/render/config",
+        "literal": "/render/config",
+        "handler": "internal/controller/render_controller.go::RenderController.GetRenderConfig",
+        "at": "internal/router/plugin_api_router.go:73"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/sidebar/config",
+        "literal": "/sidebar/config",
+        "handler": "internal/controller/plugin_sidebar_controller.go::SidebarController.GetSidebarConfig",
+        "at": "internal/router/plugin_api_router.go:76"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/connector/user/info",
+        "literal": "/connector/user/info",
+        "handler": "internal/controller/connector_controller.go::ConnectorController.ConnectorsUserInfo",
+        "at": "internal/router/plugin_api_router.go:81",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "DELETE",
+        "path": "/answer/api/v1/connector/user/unbinding",
+        "literal": "/connector/user/unbinding",
+        "handler": "internal/controller/connector_controller.go::ConnectorController.ExternalLoginUnbinding",
+        "at": "internal/router/plugin_api_router.go:82",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/api/v1/user-center/user/settings",
+        "literal": "/user-center/user/settings",
+        "handler": "internal/controller/plugin_user_center_controller.go::UserCenterController.UserCenterUserSettings",
+        "at": "internal/router/plugin_api_router.go:84",
+        "auth": "Bearer"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/answer/admin/api/user-center/agent",
+        "literal": "/user-center/agent",
+        "handler": "internal/controller/plugin_user_center_controller.go::UserCenterController.UserCenterAdminFunctionAgent",
+        "at": "internal/router/plugin_api_router.go:88",
+        "auth": "Admin"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/sitemap/:page",
+        "literal": "/sitemap/:page",
+        "handler": "internal/controller/template_controller.go::TemplateController.SitemapPage",
+        "at": "internal/router/template_router.go:56"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/custom.css",
+        "literal": "/custom.css",
+        "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetCss",
+        "at": "internal/router/template_router.go:59"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/404",
+        "literal": "/404",
+        "handler": "internal/controller/template_controller.go::TemplateController.Page404",
+        "at": "internal/router/template_router.go:61"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/",
+        "literal": "/",
+        "handler": "internal/controller/template_controller.go::TemplateController.Index",
+        "at": "internal/router/template_router.go:67"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/questions",
+        "literal": "/questions",
+        "handler": "internal/controller/template_controller.go::TemplateController.QuestionList",
+        "at": "internal/router/template_router.go:68"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/questions/:id/:title",
+        "literal": "/questions/:id/:title",
+        "handler": "internal/controller/template_controller.go::TemplateController.QuestionInfo",
+        "at": "internal/router/template_router.go:70"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/questions/:id/:title/:answerid",
+        "literal": "/questions/:id/:title/:answerid",
+        "handler": "internal/controller/template_controller.go::TemplateController.QuestionInfo",
+        "at": "internal/router/template_router.go:71"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/tags",
+        "literal": "/tags",
+        "handler": "internal/controller/template_controller.go::TemplateController.TagList",
+        "at": "internal/router/template_router.go:72"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/tags/:tag",
+        "literal": "/tags/:tag",
+        "handler": "internal/controller/template_controller.go::TemplateController.TagInfo",
+        "at": "internal/router/template_router.go:73"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/users/:username",
+        "literal": "/users/:username",
+        "handler": "internal/controller/template_controller.go::TemplateController.UserInfo",
+        "at": "internal/router/template_router.go:74"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/installation/language/config",
+        "literal": "/installation/language/config",
+        "handler": "internal/install/install_controller.go::GetLangMapping",
+        "at": "internal/install/install_server.go:67"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/installation/language/options",
+        "literal": "/installation/language/options",
+        "handler": "internal/install/install_controller.go::LangOptions",
+        "at": "internal/install/install_server.go:68"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "POST",
+        "path": "/installation/config-file/check",
+        "literal": "/installation/config-file/check",
+        "handler": "internal/install/install_controller.go::CheckConfigFile",
+        "at": "internal/install/install_server.go:70"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/uploads/avatar/*filepath",
+        "literal": "AvatarSubPath",
+        "handler": "internal/router/static_router.go::StaticRouter.RegisterStaticRouter",
+        "at": "internal/router/static_router.go:47"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/uploads/avatar_thumb/*filepath",
+        "literal": "AvatarThumbSubPath",
+        "handler": "internal/router/static_router.go::StaticRouter.RegisterStaticRouter",
+        "at": "internal/router/static_router.go:48"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/uploads/post/*filepath",
+        "literal": "PostSubPath",
+        "handler": "internal/router/static_router.go::StaticRouter.RegisterStaticRouter",
+        "at": "internal/router/static_router.go:49"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/uploads/branding/*filepath",
+        "literal": "BrandingSubPath",
+        "handler": "internal/router/static_router.go::StaticRouter.RegisterStaticRouter",
+        "at": "internal/router/static_router.go:50"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/install",
+        "literal": "/install",
+        "handler": "internal/install/install_server.go::WebPage",
+        "at": "internal/install/install_server.go:65"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/50x",
+        "literal": "/50x",
+        "handler": "internal/install/install_server.go::WebPage",
+        "at": "internal/install/install_server.go:66"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/static/*filepath",
+        "literal": "/static",
+        "handler": "internal/router/ui.go::UIRouter.Register",
+        "at": "internal/router/ui.go:97"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/favicon.ico",
+        "literal": "/favicon.ico",
+        "handler": "internal/router/ui.go::UIRouter.Register",
+        "at": "internal/router/ui.go:109"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/manifest.json",
+        "literal": "/manifest.json",
+        "handler": "internal/controller/siteinfo_controller.go::SiteInfoController.GetManifestJson",
+        "at": "internal/router/ui.go:124"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "method": "GET",
+        "path": "/*",
+        "literal": "NoRoute",
+        "handler": "internal/router/ui.go::UIRouter.Register",
+        "at": "internal/router/ui.go:102"
       }
     ],
     "page": [
@@ -952,11 +2601,475 @@
         "at": "ui/src/router/routes.ts:545"
       },
       {
+        "module": "answer-static",
+        "template": "ui/src/pages/Questions/index.tsx",
+        "route": "/",
+        "at": "ui/src/router/routes.ts:68"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Questions/Ask/index.tsx",
+        "route": "/questions/add",
+        "at": "ui/src/router/routes.ts:83"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Questions/Ask/index.tsx",
+        "route": "/posts/:qid/edit",
+        "at": "ui/src/router/routes.ts:90"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Questions/EditAnswer/index.tsx",
+        "route": "/posts/:qid/:aid/edit",
+        "at": "ui/src/router/routes.ts:97"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Questions/Detail/index.tsx",
+        "route": "/questions/:qid/:slugPermalink",
+        "at": "ui/src/router/routes.ts:112"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Questions/Detail/index.tsx",
+        "route": "/questions/:qid/:slugPermalink/:aid",
+        "at": "ui/src/router/routes.ts:116"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Questions/Linked/index.tsx",
+        "route": "/questions/linked/:qid",
+        "at": "ui/src/router/routes.ts:120"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Questions/Linked/index.tsx",
+        "route": "/linked/:qid",
+        "at": "ui/src/router/routes.ts:127"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Tags/Create/index.tsx",
+        "route": "/tags/create",
+        "at": "ui/src/router/routes.ts:140"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Tags/Detail/index.tsx",
+        "route": "/tags/:tagName",
+        "at": "ui/src/router/routes.ts:147"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Tags/Detail/index.tsx",
+        "route": "/tags/:tagName/questions",
+        "at": "ui/src/router/routes.ts:151"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Tags/Info/index.tsx",
+        "route": "/tags/:tagName/info",
+        "at": "ui/src/router/routes.ts:155"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Tags/Edit/index.tsx",
+        "route": "/tags/:tagId/edit",
+        "at": "ui/src/router/routes.ts:159"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/index.tsx",
+        "route": "/users",
+        "at": "ui/src/router/routes.ts:167"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/Personal/index.tsx",
+        "route": "/users/:username/:tabName",
+        "at": "ui/src/router/routes.ts:175"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/Settings/Profile/index.tsx",
+        "route": "/users/settings",
+        "at": "ui/src/router/routes.ts:186"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/Settings/Profile/index.tsx",
+        "route": "/users/settings/profile",
+        "at": "ui/src/router/routes.ts:190"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/Settings/Notification/index.tsx",
+        "route": "/users/settings/notify",
+        "at": "ui/src/router/routes.ts:194"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/Settings/Account/index.tsx",
+        "route": "/users/settings/account",
+        "at": "ui/src/router/routes.ts:198"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/Settings/Interface/index.tsx",
+        "route": "/users/settings/interface",
+        "at": "ui/src/router/routes.ts:202"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/Settings/Plugins/index.tsx",
+        "route": "/users/settings/:slug_name",
+        "at": "ui/src/router/routes.ts:206"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Timeline/index.tsx",
+        "route": "/posts/:qid/timeline",
+        "at": "ui/src/router/routes.ts:216"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Timeline/index.tsx",
+        "route": "/posts/:qid/:aid/timeline",
+        "at": "ui/src/router/routes.ts:223"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Timeline/index.tsx",
+        "route": "/tags/:tid/timeline",
+        "at": "ui/src/router/routes.ts:230"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Badges/Detail/index.tsx",
+        "route": "/badges/:badge_id",
+        "at": "ui/src/router/routes.ts:246"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/Logout/index.tsx",
+        "route": "/users/logout",
+        "at": "ui/src/router/routes.ts:282"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/AccountForgot/index.tsx",
+        "route": "/users/account-recovery",
+        "at": "ui/src/router/routes.ts:289"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/ChangeEmail/index.tsx",
+        "route": "/users/change-email",
+        "at": "ui/src/router/routes.ts:296"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/PasswordReset/index.tsx",
+        "route": "/users/password-reset",
+        "at": "ui/src/router/routes.ts:300"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/ActiveEmail/index.tsx",
+        "route": "/users/account-activation",
+        "at": "ui/src/router/routes.ts:304"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/ActivationResult/index.tsx",
+        "route": "/users/account-activation/success",
+        "at": "ui/src/router/routes.ts:308"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/ActivationResult/index.tsx",
+        "route": "/users/account-activation/failed",
+        "at": "ui/src/router/routes.ts:315"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/ConfirmNewEmail/index.tsx",
+        "route": "/users/confirm-new-email",
+        "at": "ui/src/router/routes.ts:322"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/Suspended/index.tsx",
+        "route": "/users/account-suspended",
+        "at": "ui/src/router/routes.ts:326"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/OauthBindEmail/index.tsx",
+        "route": "/users/confirm-email",
+        "at": "ui/src/router/routes.ts:333"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/AuthCallback/index.tsx",
+        "route": "/users/auth-landing",
+        "at": "ui/src/router/routes.ts:337"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/index.tsx",
+        "route": "/admin",
+        "at": "ui/src/router/routes.ts:342"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Dashboard/index.tsx",
+        "route": "/admin",
+        "at": "ui/src/router/routes.ts:353"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Questions/index.tsx",
+        "route": "/admin/qa/questions",
+        "at": "ui/src/router/routes.ts:361"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Answers/index.tsx",
+        "route": "/admin/qa/answers",
+        "at": "ui/src/router/routes.ts:365"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/QaSettings/index.tsx",
+        "route": "/admin/qa/settings",
+        "at": "ui/src/router/routes.ts:369"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/TagsSettings/index.tsx",
+        "route": "/admin/tags/settings",
+        "at": "ui/src/router/routes.ts:373"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Security/index.tsx",
+        "route": "/admin/security",
+        "at": "ui/src/router/routes.ts:377"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Themes/index.tsx",
+        "route": "/admin/themes",
+        "at": "ui/src/router/routes.ts:381"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/CssAndHtml/index.tsx",
+        "route": "/admin/customize",
+        "at": "ui/src/router/routes.ts:385"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/General/index.tsx",
+        "route": "/admin/general",
+        "at": "ui/src/router/routes.ts:389"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Interface/index.tsx",
+        "route": "/admin/interface",
+        "at": "ui/src/router/routes.ts:393"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Users/index.tsx",
+        "route": "/admin/users",
+        "at": "ui/src/router/routes.ts:397"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/UsersSettings/index.tsx",
+        "route": "/admin/users/settings",
+        "at": "ui/src/router/routes.ts:401"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Branding/index.tsx",
+        "route": "/admin/branding",
+        "at": "ui/src/router/routes.ts:413"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Policies/index.tsx",
+        "route": "/admin/rules/policies",
+        "at": "ui/src/router/routes.ts:417"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Files/index.tsx",
+        "route": "/admin/files",
+        "at": "ui/src/router/routes.ts:421"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Seo/index.tsx",
+        "route": "/admin/seo",
+        "at": "ui/src/router/routes.ts:425"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Login/index.tsx",
+        "route": "/admin/login",
+        "at": "ui/src/router/routes.ts:429"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Privileges/index.tsx",
+        "route": "/admin/rules/privileges",
+        "at": "ui/src/router/routes.ts:433"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Plugins/Installed/index.tsx",
+        "route": "/admin/installed-plugins",
+        "at": "ui/src/router/routes.ts:437"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Plugins/Config/index.tsx",
+        "route": "/admin/:slug_name",
+        "at": "ui/src/router/routes.ts:441"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/Badges/index.tsx",
+        "route": "/admin/badges",
+        "at": "ui/src/router/routes.ts:445"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Admin/AiAssistant/index.tsx",
+        "route": "/admin/ai-assistant",
+        "at": "ui/src/router/routes.ts:449"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/UserCenter/Auth/index.tsx",
+        "route": "/user-center/auth",
+        "at": "ui/src/router/routes.ts:467"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/UserCenter/AuthFailed/index.tsx",
+        "route": "/user-center/auth-failed",
+        "at": "ui/src/router/routes.ts:475"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/404/index.tsx",
+        "route": "*",
+        "at": "ui/src/router/routes.ts:479"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/50X/index.tsx",
+        "route": "/50x",
+        "at": "ui/src/router/routes.ts:483"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/AiAssistant/index.tsx",
+        "route": "/ai-assistant/:id",
+        "at": "ui/src/router/routes.ts:498"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Legal/Tos/index.tsx",
+        "route": "/tos",
+        "at": "ui/src/router/routes.ts:523"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Legal/Privacy/index.tsx",
+        "route": "/privacy",
+        "at": "ui/src/router/routes.ts:527"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Users/Unsubscribe/index.tsx",
+        "route": "/users/unsubscribe",
+        "at": "ui/src/router/routes.ts:535"
+      },
+      {
+        "module": "answer-static",
+        "template": "ui/src/pages/Maintenance/index.tsx",
+        "route": "/maintenance",
+        "at": "ui/src/router/routes.ts:549"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "template": "ui/template/question.html",
+        "route": "/",
+        "rendered_by": "internal/controller/template_controller.go::TemplateController.Index",
+        "at": "internal/router/template_router.go:67"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "template": "ui/template/question.html",
+        "route": "/questions",
+        "rendered_by": "internal/controller/template_controller.go::TemplateController.QuestionList",
+        "at": "internal/router/template_router.go:68"
+      },
+      {
         "module": "github.com/apache/answer",
         "template": "ui/template/question-detail.html",
         "route": "/questions/:id",
         "rendered_by": "internal/controller/template_controller.go::TemplateController.QuestionInfo",
         "at": "internal/router/template_router.go:69"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "template": "ui/template/question-detail.html",
+        "route": "/questions/:id/:title",
+        "rendered_by": "internal/controller/template_controller.go::TemplateController.QuestionInfo",
+        "at": "internal/router/template_router.go:70"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "template": "ui/template/question-detail.html",
+        "route": "/questions/:id/:title/:answerid",
+        "rendered_by": "internal/controller/template_controller.go::TemplateController.QuestionInfo",
+        "at": "internal/router/template_router.go:71"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "template": "ui/template/tags.html",
+        "route": "/tags",
+        "rendered_by": "internal/controller/template_controller.go::TemplateController.TagList",
+        "at": "internal/router/template_router.go:72"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "template": "ui/template/tag-detail.html",
+        "route": "/tags/:tag",
+        "rendered_by": "internal/controller/template_controller.go::TemplateController.TagInfo",
+        "at": "internal/router/template_router.go:73"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "template": "ui/template/homepage.html",
+        "route": "/users/:username",
+        "rendered_by": "internal/controller/template_controller.go::TemplateController.UserInfo",
+        "at": "internal/router/template_router.go:74"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "template": "ui/template/404.html",
+        "route": "/404",
+        "rendered_by": "internal/controller/template_controller.go::TemplateController.Page404",
+        "at": "internal/router/template_router.go:61"
       }
     ],
     "main": [
@@ -1021,7 +3134,7 @@
         "module": "github.com/apache/answer",
         "name": "sitemap_cron",
         "schedule": "0 */1 * * *",
-        "handler": "internal/service/question_common/question.go::QuestionCommon.SitemapCron",
+        "handler": "internal/service/content/question_service.go::QuestionService.SitemapCron",
         "at": "internal/base/cron/cron.go:67"
       },
       {
@@ -1114,6 +3227,44 @@
         "module": "github.com/apache/answer",
         "in": "internal/service/notification/new_question_email_worker_test.go",
         "at": "internal/service/notification/new_question_email_worker_test.go:1"
+      }
+    ],
+    "mcp_tool": [
+      {
+        "module": "github.com/apache/answer",
+        "name": "get_questions",
+        "handler": "internal/controller/mcp_controller.go::MCPController.MCPQuestionsHandler",
+        "at": "internal/router/mcp_router.go:31"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "name": "get_answers_by_question_id",
+        "handler": "internal/controller/mcp_controller.go::MCPController.MCPAnswersHandler",
+        "at": "internal/router/mcp_router.go:32"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "name": "get_comments",
+        "handler": "internal/controller/mcp_controller.go::MCPController.MCPCommentsHandler",
+        "at": "internal/router/mcp_router.go:33"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "name": "get_tags",
+        "handler": "internal/controller/mcp_controller.go::MCPController.MCPTagsHandler",
+        "at": "internal/router/mcp_router.go:34"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "name": "get_tag_detail",
+        "handler": "internal/controller/mcp_controller.go::MCPController.MCPTagDetailsHandler",
+        "at": "internal/router/mcp_router.go:35"
+      },
+      {
+        "module": "github.com/apache/answer",
+        "name": "get_user",
+        "handler": "internal/controller/mcp_controller.go::MCPController.MCPUserDetailsHandler",
+        "at": "internal/router/mcp_router.go:36"
       }
     ]
   },
@@ -1488,6 +3639,1049 @@
       "method": "POST",
       "path": "/installation/base-info",
       "handler": "internal/install/install_controller.go::InitBaseInfo"
+    },
+    {
+      "caller": "ui/src/pages/Search/components/AiCard/index.tsx:78",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/api/v1/chat/completions",
+      "handler": "internal/controller/ai_controller.go::AIController.ChatCompletions"
+    },
+    {
+      "caller": "ui/src/plugins/builtin/SearchInfo/services.ts:32",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/search/desc",
+      "handler": "internal/controller/search_controller.go::SearchController.SearchDesc"
+    },
+    {
+      "caller": "ui/src/plugins/builtin/ThirdPartyConnector/services.ts:32",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/connector/info",
+      "handler": "internal/controller/connector_controller.go::ConnectorController.ConnectorsInfo"
+    },
+    {
+      "caller": "ui/src/services/admin/ai.ts:27",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/ai-config",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetAIConfig"
+    },
+    {
+      "caller": "ui/src/services/admin/ai.ts:31",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/ai-provider",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetAIProvider"
+    },
+    {
+      "caller": "ui/src/services/admin/ai.ts:55",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/ai/conversation",
+      "handler": "internal/controller_admin/ai_conversation_admin_controller.go::AIConversationAdminController.GetConversationDetail"
+    },
+    {
+      "caller": "ui/src/services/admin/ai.ts:70",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/ai/conversation/page",
+      "handler": "internal/controller_admin/ai_conversation_admin_controller.go::AIConversationAdminController.GetConversationList"
+    },
+    {
+      "caller": "ui/src/services/admin/ai.ts:84",
+      "module": "github.com/apache/answer",
+      "method": "DELETE",
+      "path": "/answer/admin/api/ai/conversation",
+      "handler": "internal/controller_admin/ai_conversation_admin_controller.go::AIConversationAdminController.DeleteConversation"
+    },
+    {
+      "caller": "ui/src/services/admin/answer.ts:29",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/answer/page",
+      "handler": "internal/controller/question_controller.go::QuestionController.AdminAnswerPage"
+    },
+    {
+      "caller": "ui/src/services/admin/answer.ts:46",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/answer/status",
+      "handler": "internal/controller/answer_controller.go::AnswerController.AdminUpdateAnswerStatus"
+    },
+    {
+      "caller": "ui/src/services/admin/apikeys.ts:26",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/api-key/all",
+      "handler": "internal/controller_admin/e_api_key_controller.go::AdminAPIKeyController.GetAllAPIKeys"
+    },
+    {
+      "caller": "ui/src/services/admin/apikeys.ts:44",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/api-key",
+      "handler": "internal/controller_admin/e_api_key_controller.go::AdminAPIKeyController.UpdateAPIKey"
+    },
+    {
+      "caller": "ui/src/services/admin/apikeys.ts:48",
+      "module": "github.com/apache/answer",
+      "method": "DELETE",
+      "path": "/answer/admin/api/api-key",
+      "handler": "internal/controller_admin/e_api_key_controller.go::AdminAPIKeyController.DeleteAPIKey"
+    },
+    {
+      "caller": "ui/src/services/admin/badges.ts:27",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/badges",
+      "handler": "internal/controller_admin/badge_controller.go::BadgeController.GetBadgeList"
+    },
+    {
+      "caller": "ui/src/services/admin/badges.ts:41",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/badge/status",
+      "handler": "internal/controller_admin/badge_controller.go::BadgeController.UpdateBadgeStatus"
+    },
+    {
+      "caller": "ui/src/services/admin/mcp.ts:30",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/mcp-config",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetMCPConfig"
+    },
+    {
+      "caller": "ui/src/services/admin/plugins.ts:49",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/plugins",
+      "handler": "internal/controller_admin/plugin_controller.go::PluginController.GetPluginList"
+    },
+    {
+      "caller": "ui/src/services/admin/plugins.ts:67",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/plugin/config",
+      "handler": "internal/controller_admin/plugin_controller.go::PluginController.GetPluginConfig"
+    },
+    {
+      "caller": "ui/src/services/admin/plugins.ts:81",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/plugin/config",
+      "handler": "internal/controller_admin/plugin_controller.go::PluginController.UpdatePluginConfig"
+    },
+    {
+      "caller": "ui/src/services/admin/question.ts:27",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/question/page",
+      "handler": "internal/controller/question_controller.go::QuestionController.AdminQuestionPage"
+    },
+    {
+      "caller": "ui/src/services/admin/question.ts:44",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/question/status",
+      "handler": "internal/controller/question_controller.go::QuestionController.AdminUpdateQuestionStatus"
+    },
+    {
+      "caller": "ui/src/services/admin/question.ts:52",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/question",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteQuestion"
+    },
+    {
+      "caller": "ui/src/services/admin/question.ts:57",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/question",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteQuestion"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:58",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/general",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetGeneral"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:72",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/general",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateGeneral"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:77",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/interface",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetInterface"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:90",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/interface",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateInterface"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:95",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/setting/smtp",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSMTPConfig"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:113",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/language/options",
+      "handler": "internal/controller/lang_controller.go::LangController.GetAdminLangOptions"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:118",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/branding",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteBranding"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:122",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/branding",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateBranding"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:126",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/advanced",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteAdvanced"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:130",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/advanced",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteAdvanced"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:134",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/seo",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSeo"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:138",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/seo",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSeo"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:143",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/theme",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteTheme"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:148",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/theme",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.SaveSiteTheme"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:153",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/custom-css-html",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteCustomCssHTML"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:158",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/custom-css-html",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteCustomCssHTML"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:163",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/login",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteLogin"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:168",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/login",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteLogin"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:172",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/users",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteUsers"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:176",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/users",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteUsers"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:181",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/setting/privileges",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetPrivilegesConfig"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:186",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/setting/privileges",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdatePrivilegesConfig"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:191",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/polices",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSitePolicies"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:196",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/polices",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSitePolices"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:201",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/security",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteSecurity"
+    },
+    {
+      "caller": "ui/src/services/admin/settings.ts:206",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/security",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteSecurity"
+    },
+    {
+      "caller": "ui/src/services/admin/tags.ts:24",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/tag",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetSiteTag"
+    },
+    {
+      "caller": "ui/src/services/admin/tags.ts:28",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/tag",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateSiteTag"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:27",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/user/status",
+      "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.UpdateUserStatus"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:31",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/users/page",
+      "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.GetUserPage"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:45",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/roles",
+      "handler": "internal/controller_admin/role_controller.go::RoleController.GetRoleList"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:49",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/user/role",
+      "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.UpdateUserRole"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:57",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/admin/api/user",
+      "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.AddUser"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:61",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/admin/api/users",
+      "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.AddUsers"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:68",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/user/password",
+      "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.UpdateUserPassword"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:77",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/user/profile",
+      "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.EditUserProfile"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:81",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/user/activation",
+      "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.GetUserActivation"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:92",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/admin/api/user/activation",
+      "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.SendUserActivation"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:99",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/siteinfo/users-settings",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.GetUsersSettings"
+    },
+    {
+      "caller": "ui/src/services/admin/users.ts:114",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/admin/api/siteinfo/users-settings",
+      "handler": "internal/controller_admin/siteinfo_controller.go::SiteInfoController.UpdateUsersSettings"
+    },
+    {
+      "caller": "ui/src/services/client/Oauth.ts:31",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/connector/user/info",
+      "handler": "internal/controller/connector_controller.go::ConnectorController.ConnectorsUserInfo"
+    },
+    {
+      "caller": "ui/src/services/client/Oauth.ts:43",
+      "module": "github.com/apache/answer",
+      "method": "DELETE",
+      "path": "/answer/api/v1/connector/user/unbinding",
+      "handler": "internal/controller/connector_controller.go::ConnectorController.ExternalLoginUnbinding"
+    },
+    {
+      "caller": "ui/src/services/client/activity.ts:26",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/api/v1/follow",
+      "handler": "internal/controller/follow_controller.go::FollowController.Follow"
+    },
+    {
+      "caller": "ui/src/services/client/ai.ts:33",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/ai/conversation",
+      "handler": "internal/controller/ai_conversation_controller.go::AIConversationController.GetConversationDetail"
+    },
+    {
+      "caller": "ui/src/services/client/badges.ts:42",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/badge",
+      "handler": "internal/controller/badge_controller.go::BadgeController.GetBadgeInfo"
+    },
+    {
+      "caller": "ui/src/services/client/badges.ts:58",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/badge/awards/page",
+      "handler": "internal/controller/badge_controller.go::BadgeController.GetBadgeAwardList"
+    },
+    {
+      "caller": "ui/src/services/client/badges.ts:80",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/badge/user/awards/recent",
+      "handler": "internal/controller/badge_controller.go::BadgeController.GetRecentBadgeAwardListByUsername"
+    },
+    {
+      "caller": "ui/src/services/client/legal.ts:26",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/siteinfo/legal",
+      "handler": "internal/controller/siteinfo_controller.go::SiteInfoController.GetSiteLegalInfo"
+    },
+    {
+      "caller": "ui/src/services/client/legal.ts:40",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/siteinfo/legal",
+      "handler": "internal/controller/siteinfo_controller.go::SiteInfoController.GetSiteLegalInfo"
+    },
+    {
+      "caller": "ui/src/services/client/notification.ts:46",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/notification/read/state",
+      "handler": "internal/controller/notification_controller.go::NotificationController.ClearIDUnRead"
+    },
+    {
+      "caller": "ui/src/services/client/notification.ts:64",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/notification/status",
+      "handler": "internal/controller/notification_controller.go::NotificationController.ClearRedDot"
+    },
+    {
+      "caller": "ui/src/services/client/notification.ts:70",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/notification/read/state/all",
+      "handler": "internal/controller/notification_controller.go::NotificationController.ClearUnRead"
+    },
+    {
+      "caller": "ui/src/services/client/personal.ts:27",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/personal/user/info",
+      "handler": "internal/controller/user_controller.go::UserController.GetOtherUserInfoByUsername"
+    },
+    {
+      "caller": "ui/src/services/client/personal.ts:56",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/personal/qa/top",
+      "handler": "internal/controller/question_controller.go::QuestionController.UserTop"
+    },
+    {
+      "caller": "ui/src/services/client/personal.ts:71",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/personal/answer/page",
+      "handler": "internal/controller/question_controller.go::QuestionController.PersonalAnswerPage"
+    },
+    {
+      "caller": "ui/src/services/client/personal.ts:74",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/personal/question/page",
+      "handler": "internal/controller/question_controller.go::QuestionController.PersonalQuestionPage"
+    },
+    {
+      "caller": "ui/src/services/client/personal.ts:78",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/personal/collection/page",
+      "handler": "internal/controller/question_controller.go::QuestionController.PersonalCollectionPage"
+    },
+    {
+      "caller": "ui/src/services/client/personal.ts:82",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/personal/comment/page",
+      "handler": "internal/controller/comment_controller.go::CommentController.GetCommentPersonalWithPage"
+    },
+    {
+      "caller": "ui/src/services/client/personal.ts:86",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/personal/rank/page",
+      "handler": "internal/controller/rank_controller.go::RankController.GetRankPersonalWithPage"
+    },
+    {
+      "caller": "ui/src/services/client/personal.ts:90",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/personal/vote/page",
+      "handler": "internal/controller/vote_controller.go::VoteController.UserVotes"
+    },
+    {
+      "caller": "ui/src/services/client/personal.ts:94",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/badge/user/awards",
+      "handler": "internal/controller/badge_controller.go::BadgeController.GetAllBadgeAwardListByUsername"
+    },
+    {
+      "caller": "ui/src/services/client/question.ts:39",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/question/recommend/page",
+      "handler": "internal/controller/question_controller.go::QuestionController.QuestionRecommendPage"
+    },
+    {
+      "caller": "ui/src/services/client/question.ts:61",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/question/page",
+      "handler": "internal/controller/question_controller.go::QuestionController.QuestionPage"
+    },
+    {
+      "caller": "ui/src/services/client/question.ts:77",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/question/similar/tag",
+      "handler": "internal/controller/question_controller.go::QuestionController.SimilarQuestion"
+    },
+    {
+      "caller": "ui/src/services/client/question.ts:91",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/question/invite",
+      "handler": "internal/controller/question_controller.go::QuestionController.GetQuestionInviteUserInfo"
+    },
+    {
+      "caller": "ui/src/services/client/question.ts:102",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/question/invite",
+      "handler": "internal/controller/question_controller.go::QuestionController.UpdateQuestionInviteUser"
+    },
+    {
+      "caller": "ui/src/services/client/question.ts:111",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/api/v1/answer/recover",
+      "handler": "internal/controller/answer_controller.go::AnswerController.RecoverAnswer"
+    },
+    {
+      "caller": "ui/src/services/client/question.ts:117",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/api/v1/question/recover",
+      "handler": "internal/controller/question_controller.go::QuestionController.QuestionRecover"
+    },
+    {
+      "caller": "ui/src/services/client/review.ts:26",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/revisions/unreviewed",
+      "handler": "internal/controller/revision_controller.go::RevisionController.GetUnreviewedRevisionList"
+    },
+    {
+      "caller": "ui/src/services/client/review.ts:31",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/reviewing/type",
+      "handler": "internal/controller/revision_controller.go::RevisionController.GetReviewingType"
+    },
+    {
+      "caller": "ui/src/services/client/review.ts:35",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/report/unreviewed/post",
+      "handler": "internal/controller/report_controller.go::ReportController.GetUnreviewedReportPostPage"
+    },
+    {
+      "caller": "ui/src/services/client/review.ts:45",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/review/pending/post/page",
+      "handler": "internal/controller/review_controller.go::ReviewController.GetUnreviewedPostPage"
+    },
+    {
+      "caller": "ui/src/services/client/revision.ts:23",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/revisions/edit/check",
+      "handler": "internal/controller/revision_controller.go::RevisionController.CheckCanUpdateRevision"
+    },
+    {
+      "caller": "ui/src/services/client/settings.ts:28",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/language/config",
+      "handler": "internal/controller/lang_controller.go::LangController.GetLangMapping"
+    },
+    {
+      "caller": "ui/src/services/client/settings.ts:32",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/language/options",
+      "handler": "internal/controller/lang_controller.go::LangController.GetUserLangOptions"
+    },
+    {
+      "caller": "ui/src/services/client/settings.ts:40",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/user/interface",
+      "handler": "internal/controller/user_controller.go::UserController.UserUpdateInterface"
+    },
+    {
+      "caller": "ui/src/services/client/settings.ts:45",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/user/notification/config",
+      "handler": "internal/controller/user_controller.go::UserController.GetUserNotificationConfig"
+    },
+    {
+      "caller": "ui/src/services/client/settings.ts:51",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/user/notification/config",
+      "handler": "internal/controller/user_controller.go::UserController.UpdateUserNotificationConfig"
+    },
+    {
+      "caller": "ui/src/services/client/settings.ts:56",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/user/plugin/configs",
+      "handler": "internal/controller/user_plugin_controller.go::UserPluginController.GetUserPluginList"
+    },
+    {
+      "caller": "ui/src/services/client/settings.ts:62",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/user/plugin/config",
+      "handler": "internal/controller/user_plugin_controller.go::UserPluginController.GetUserPluginConfig"
+    },
+    {
+      "caller": "ui/src/services/client/settings.ts:76",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/user/plugin/config",
+      "handler": "internal/controller/user_plugin_controller.go::UserPluginController.UpdatePluginUserConfig"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:27",
+      "module": "github.com/apache/answer",
+      "method": "DELETE",
+      "path": "/answer/api/v1/tag",
+      "handler": "internal/controller/tag_controller.go::TagController.RemoveTag"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:32",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/tag",
+      "handler": "internal/controller/tag_controller.go::TagController.UpdateTag"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:38",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/api/v1/tag/merge",
+      "handler": "internal/controller/tag_controller.go::TagController.MergeTag"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:46",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/tag/synonyms",
+      "handler": "internal/controller/tag_controller.go::TagController.GetTagSynonyms"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:55",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/tag/synonym",
+      "handler": "internal/controller/tag_controller.go::TagController.UpdateTagSynonym"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:61",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/tags/following",
+      "handler": "internal/controller/tag_controller.go::TagController.GetFollowingTags"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:75",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/tag",
+      "handler": "internal/controller/tag_controller.go::TagController.GetTagInfo"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:78",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/tag",
+      "handler": "internal/controller/tag_controller.go::TagController.GetTagInfo"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:92",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/follow/tags",
+      "handler": "internal/controller/follow_controller.go::FollowController.UpdateFollowTags"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:96",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/tags",
+      "handler": "internal/controller/tag_controller.go::TagController.GetTagsBySlugName"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:101",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/api/v1/tag",
+      "handler": "internal/controller/tag_controller.go::TagController.AddTag"
+    },
+    {
+      "caller": "ui/src/services/client/tag.ts:106",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/api/v1/tag/recover",
+      "handler": "internal/controller/tag_controller.go::TagController.RecoverTag"
+    },
+    {
+      "caller": "ui/src/services/client/timeline.ts:41",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/activity/timeline",
+      "handler": "internal/controller/activity_controller.go::ActivityController.GetObjectTimeline"
+    },
+    {
+      "caller": "ui/src/services/client/timeline.ts:52",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/activity/timeline/detail",
+      "handler": "internal/controller/activity_controller.go::ActivityController.GetObjectTimelineDetail"
+    },
+    {
+      "caller": "ui/src/services/client/user.ts:26",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/user/ranking",
+      "handler": "internal/controller/user_controller.go::UserController.UserRanking"
+    },
+    {
+      "caller": "ui/src/services/client/user.ts:35",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/user/info/search",
+      "handler": "internal/controller/user_controller.go::UserController.SearchUserListByName"
+    },
+    {
+      "caller": "ui/src/services/client/user.ts:84",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/permission",
+      "handler": "internal/controller/permission_controller.go::PermissionController.GetPermission"
+    },
+    {
+      "caller": "ui/src/services/client/user.ts:102",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/user/staff",
+      "handler": "internal/controller/user_controller.go::UserController.UserStaff"
+    },
+    {
+      "caller": "ui/src/services/common.ts:54",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/revisions",
+      "handler": "internal/controller/revision_controller.go::RevisionController.GetRevisionList"
+    },
+    {
+      "caller": "ui/src/services/common.ts:77",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/comment",
+      "handler": "internal/controller/comment_controller.go::CommentController.UpdateComment"
+    },
+    {
+      "caller": "ui/src/services/common.ts:81",
+      "module": "github.com/apache/answer",
+      "method": "DELETE",
+      "path": "/answer/api/v1/comment",
+      "handler": "internal/controller/comment_controller.go::CommentController.RemoveComment"
+    },
+    {
+      "caller": "ui/src/services/common.ts:97",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/meta/reaction",
+      "handler": "internal/controller/meta_controller.go::MetaController.GetReaction"
+    },
+    {
+      "caller": "ui/src/services/common.ts:103",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/question/tags",
+      "handler": "internal/controller/tag_controller.go::TagController.SearchTagLike"
+    },
+    {
+      "caller": "ui/src/services/common.ts:111",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/answer/info",
+      "handler": "internal/controller/answer_controller.go::AnswerController.GetAnswerInfo"
+    },
+    {
+      "caller": "ui/src/services/common.ts:121",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/answer",
+      "handler": "internal/controller/answer_controller.go::AnswerController.UpdateAnswer"
+    },
+    {
+      "caller": "ui/src/services/common.ts:182",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/user/action/record",
+      "handler": "internal/controller/user_controller.go::UserController.ActionRecord"
+    },
+    {
+      "caller": "ui/src/services/common.ts:211",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/question/link",
+      "handler": "internal/controller/question_controller.go::QuestionController.GetQuestionLink"
+    },
+    {
+      "caller": "ui/src/services/common.ts:269",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/reasons",
+      "handler": "internal/controller/reason_controller.go::ReasonController.Reasons"
+    },
+    {
+      "caller": "ui/src/services/common.ts:271",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/reasons",
+      "handler": "internal/controller/reason_controller.go::ReasonController.Reasons"
+    },
+    {
+      "caller": "ui/src/services/common.ts:300",
+      "module": "github.com/apache/answer",
+      "method": "DELETE",
+      "path": "/answer/api/v1/answer",
+      "handler": "internal/controller/answer_controller.go::AnswerController.RemoveAnswer"
+    },
+    {
+      "caller": "ui/src/services/common.ts:308",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/question/status",
+      "handler": "internal/controller/question_controller.go::QuestionController.CloseQuestion"
+    },
+    {
+      "caller": "ui/src/services/common.ts:312",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/api/v1/user/email/change/code",
+      "handler": "internal/controller/user_controller.go::UserController.UserChangeEmailSendCode"
+    },
+    {
+      "caller": "ui/src/services/common.ts:316",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/user/email",
+      "handler": "internal/controller/user_controller.go::UserController.UserChangeEmailVerify"
+    },
+    {
+      "caller": "ui/src/services/common.ts:324",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/question/reopen",
+      "handler": "internal/controller/question_controller.go::QuestionController.ReopenQuestion"
+    },
+    {
+      "caller": "ui/src/services/common.ts:333",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/api/v1/post/render",
+      "handler": "internal/controller/upload_controller.go::UploadController.PostRender"
+    },
+    {
+      "caller": "ui/src/services/common.ts:338",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/answer/api/v1/question/answer",
+      "handler": "internal/controller/question_controller.go::QuestionController.AddQuestionByAnswer"
+    },
+    {
+      "caller": "ui/src/services/common.ts:342",
+      "module": "github.com/apache/answer",
+      "method": "PUT",
+      "path": "/answer/api/v1/question/operation",
+      "handler": "internal/controller/question_controller.go::QuestionController.OperationQuestion"
+    },
+    {
+      "caller": "ui/src/services/common.ts:346",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/plugin/status",
+      "handler": "internal/controller_admin/plugin_controller.go::PluginController.GetAllPluginStatus"
+    },
+    {
+      "caller": "ui/src/services/common.ts:350",
+      "module": "github.com/apache/answer",
+      "method": "DELETE",
+      "path": "/answer/admin/api/delete/permanently",
+      "handler": "internal/controller_admin/user_backyard_controller.go::UserAdminController.DeletePermanently"
+    },
+    {
+      "caller": "ui/src/services/install/index.ts:23",
+      "module": "github.com/apache/answer",
+      "method": "POST",
+      "path": "/installation/config-file/check",
+      "handler": "internal/install/install_controller.go::CheckConfigFile"
+    },
+    {
+      "caller": "ui/src/services/install/index.ts:39",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/installation/language/options",
+      "handler": "internal/install/install_controller.go::LangOptions"
+    },
+    {
+      "caller": "ui/src/services/install/index.ts:43",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/installation/language/config",
+      "handler": "internal/install/install_controller.go::GetLangMapping"
+    },
+    {
+      "caller": "ui/src/services/user-center/index.ts:73",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/admin/api/user-center/agent",
+      "handler": "internal/controller/plugin_user_center_controller.go::UserCenterController.UserCenterAdminFunctionAgent"
+    },
+    {
+      "caller": "ui/src/services/user-center/index.ts:77",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/user-center/user/settings",
+      "handler": "internal/controller/plugin_user_center_controller.go::UserCenterController.UserCenterUserSettings"
+    },
+    {
+      "caller": "ui/src/services/user-center/index.ts:82",
+      "module": "github.com/apache/answer",
+      "method": "GET",
+      "path": "/answer/api/v1/user-center/personal/branding",
+      "handler": "internal/controller/plugin_user_center_controller.go::UserCenterController.UserCenterPersonalBranding"
     }
   ],
   "external_calls": [
@@ -1537,12 +4731,22 @@
       "what": "List or query models when Anthropic provider is configured"
     },
     {
-      "caller": "pkg/gravatar/gravatar.go:31",
-      "to": "gravatar",
-      "what": "Compute Gravatar avatar URLs from hashed user email addresses"
+      "caller": "internal/controller/ai_controller.go:503",
+      "to": "geminiai",
+      "what": "Stream chat completions through the OpenAI-compatible client when Gemini is the chosen provider"
     },
     {
-      "caller": "internal/service/dashboard/dashboard_service.go:267",
+      "caller": "internal/controller/ai_controller.go:503",
+      "to": "anthropic",
+      "what": "Stream chat completions through the OpenAI-compatible client when Anthropic is the chosen provider"
+    },
+    {
+      "caller": "pkg/gravatar/gravatar.go:34",
+      "to": "gravatar",
+      "what": "Compute the Gravatar avatar URL from the hashed user email address; the browser then loads the picture"
+    },
+    {
+      "caller": "internal/service/dashboard/dashboard_service.go:271",
       "to": "apache-answer-release",
       "what": "Fetch latest Apache Answer release version from answer.apache.org/data/latest.json"
     },
@@ -1560,6 +4764,41 @@
       "caller": ".github/workflows/build-image-for-release.yml:59",
       "to": "docker-hub",
       "what": "Push multi-arch apache/answer container images via docker buildx"
+    },
+    {
+      "caller": "internal/cli/build.go:289",
+      "to": "github",
+      "what": "Clone the Answer repository when a v2 build with plugins replaces the module"
+    },
+    {
+      "caller": ".github/workflows/lint.yml:49",
+      "to": "github.actions",
+      "what": "Run go mod tidy, golangci-lint and the uncommitted-changes check on each push and pull request"
+    },
+    {
+      "caller": ".gitlab-ci.yml:29",
+      "to": "gitlab.ci",
+      "what": "Deploy the Helm chart to the development cluster from the test branch"
+    },
+    {
+      "caller": ".goreleaser.yaml:28",
+      "to": "Go module proxy",
+      "what": "Download Go modules through goproxy.io during the release build"
+    },
+    {
+      "caller": "script/check-asf-header.sh:29",
+      "to": "GitHub Container Registry",
+      "what": "Pull the hawkeye image that writes the ASF license headers"
+    },
+    {
+      "caller": "Makefile:19",
+      "to": "github",
+      "what": "Download the golangci-lint install script from raw.githubusercontent.com"
+    },
+    {
+      "caller": "charts/templates/deployment.yaml:19",
+      "to": "kubernetes",
+      "what": "Deployment that runs the answer container, installed by Helm"
     }
   ],
   "stores": {
@@ -2055,6 +5294,216 @@
         "internal/repo/export/email_repo.go::emailRepo"
       ]
     },
+    "cache/user_visit": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/auth/auth.go:81"
+      ],
+      "writes": [
+        "internal/repo/auth/auth.go::authRepo.SetUserCacheInfo",
+        "internal/repo/auth/auth.go::authRepo.RemoveUserVisitCacheInfo"
+      ],
+      "reads": [
+        "internal/repo/auth/auth.go::authRepo.GetUserVisitCacheInfo"
+      ]
+    },
+    "cache/user_status": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/auth/auth.go:124"
+      ],
+      "writes": [
+        "internal/repo/auth/auth.go::authRepo.SetUserStatus",
+        "internal/repo/auth/auth.go::authRepo.RemoveUserStatus"
+      ],
+      "reads": [
+        "internal/repo/auth/auth.go::authRepo.GetUserStatus"
+      ]
+    },
+    "cache/admin_token": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/auth/auth.go:177"
+      ],
+      "writes": [
+        "internal/repo/auth/auth.go::authRepo.SetAdminUserCacheInfo",
+        "internal/repo/auth/auth.go::authRepo.RemoveAdminUserCacheInfo"
+      ],
+      "reads": [
+        "internal/repo/auth/auth.go::authRepo.GetAdminUserCacheInfo"
+      ]
+    },
+    "cache/user_token_mapping": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/auth/auth.go:207"
+      ],
+      "writes": [
+        "internal/repo/auth/auth.go::authRepo.AddUserTokenMapping",
+        "internal/repo/auth/auth.go::authRepo.RemoveUserTokens"
+      ],
+      "reads": [
+        "internal/repo/auth/auth.go::authRepo.RemoveUserTokens"
+      ]
+    },
+    "cache/captcha": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/captcha/captcha.go:92"
+      ],
+      "writes": [
+        "internal/repo/captcha/captcha.go::captchaRepo.SetCaptcha",
+        "internal/repo/captcha/captcha.go::captchaRepo.DelCaptcha"
+      ],
+      "reads": [
+        "internal/repo/captcha/captcha.go::captchaRepo.GetCaptcha"
+      ]
+    },
+    "cache/action_record": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/captcha/captcha.go:58"
+      ],
+      "writes": [
+        "internal/repo/captcha/captcha.go::captchaRepo.SetActionType",
+        "internal/repo/captcha/captcha.go::captchaRepo.DelActionType"
+      ],
+      "reads": [
+        "internal/repo/captcha/captcha.go::captchaRepo.GetActionType"
+      ]
+    },
+    "cache/connector_external_info": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/user_external_login/user_external_login_repo.go:122"
+      ],
+      "writes": [
+        "internal/repo/user_external_login/user_external_login_repo.go::userExternalLoginRepo.SetCacheUserExternalLoginInfo"
+      ],
+      "reads": [
+        "internal/repo/user_external_login/user_external_login_repo.go::userExternalLoginRepo.GetCacheUserExternalLoginInfo"
+      ]
+    },
+    "cache/connector_oauth_state": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/user_external_login/user_external_login_repo.go:144"
+      ],
+      "writes": [
+        "internal/repo/user_external_login/user_external_login_repo.go::userExternalLoginRepo.SetCacheOAuthState",
+        "internal/repo/user_external_login/user_external_login_repo.go::userExternalLoginRepo.DeleteCacheOAuthState"
+      ],
+      "reads": [
+        "internal/repo/user_external_login/user_external_login_repo.go::userExternalLoginRepo.GetCacheOAuthState"
+      ]
+    },
+    "cache/config": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/config/config_repo.go:69"
+      ],
+      "writes": [
+        "internal/repo/config/config_repo.go::configRepo.GetConfigByID",
+        "internal/repo/config/config_repo.go::configRepo.GetConfigByKey",
+        "internal/repo/config/config_repo.go::configRepo.UpdateConfig"
+      ],
+      "reads": [
+        "internal/repo/config/config_repo.go::configRepo.GetConfigByID",
+        "internal/repo/config/config_repo.go::configRepo.GetConfigByKey"
+      ]
+    },
+    "cache/site_info": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/site_info/siteinfo_repo.go:100"
+      ],
+      "writes": [
+        "internal/repo/site_info/siteinfo_repo.go::siteInfoRepo.setCache"
+      ],
+      "reads": [
+        "internal/repo/site_info/siteinfo_repo.go::siteInfoRepo.getCache"
+      ]
+    },
+    "cache/rate_limit": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/limit/limit.go:54"
+      ],
+      "writes": [
+        "internal/repo/limit/limit.go::LimitRepo.CheckAndRecord",
+        "internal/repo/limit/limit.go::LimitRepo.ClearRecord"
+      ],
+      "reads": [
+        "internal/repo/limit/limit.go::LimitRepo.CheckAndRecord"
+      ]
+    },
+    "cache/sitemap_question": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/repo/question/question_repo.go:388"
+      ],
+      "writes": [
+        "internal/repo/question/question_repo.go::questionRepo.SitemapQuestions"
+      ],
+      "reads": [
+        "internal/repo/question/question_repo.go::questionRepo.SitemapQuestions"
+      ]
+    },
+    "cache/new_question_notification_limit": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/service/notification/new_question_notification.go:168"
+      ],
+      "writes": [
+        "internal/service/notification/new_question_notification.go::ExternalNotificationService.checkSendNewQuestionNotificationEmailLimit"
+      ],
+      "reads": [
+        "internal/service/notification/new_question_notification.go::ExternalNotificationService.checkSendNewQuestionNotificationEmailLimit"
+      ]
+    },
+    "cache/red_dot": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/service/notification_common/notification.go:239"
+      ],
+      "writes": [
+        "internal/service/notification_common/notification.go::NotificationCommon.addRedDot",
+        "internal/service/notification_common/notification.go::NotificationCommon.DeleteRedDot",
+        "internal/service/notification_common/notification.go::NotificationCommon.AddBadgeAwardAlertCache",
+        "internal/service/notification_common/notification.go::NotificationCommon.RemoveBadgeAwardAlertCache"
+      ],
+      "reads": [
+        "internal/service/notification/notification_service.go::NotificationService.GetRedDot",
+        "internal/service/notification/notification_service.go::NotificationService.getBadgeAward"
+      ]
+    },
+    "cache/dashboard": {
+      "node_type": "entità",
+      "kind": "in-memory/file cache key",
+      "declared_in": [
+        "internal/service/dashboard/dashboard_service.go:169"
+      ],
+      "writes": [
+        "internal/service/dashboard/dashboard_service.go::dashboardService.setCache"
+      ],
+      "reads": [
+        "internal/service/dashboard/dashboard_service.go::dashboardService.getFromCache"
+      ]
+    },
     "fs/uploads": {
       "node_type": "filesystem",
       "kind": "local uploads directory",
@@ -2093,6 +5542,19 @@
       ],
       "reads": [
         "internal/base/conf/conf.go::ReadConfig"
+      ]
+    },
+    "fs/i18n": {
+      "node_type": "filesystem",
+      "kind": "translation bundles",
+      "declared_in": [
+        "configs/config.yaml:28"
+      ],
+      "writes": [
+        "internal/cli/install.go::InstallI18nBundle"
+      ],
+      "reads": [
+        "internal/base/translator/provider.go::NewTranslator"
       ]
     }
   },
@@ -2228,6 +5690,46 @@
       ]
     },
     {
+      "key": "LANGUAGE",
+      "declared_in": [
+        ".env.example:14",
+        "internal/install/install_from_env.go:73"
+      ],
+      "reads": [
+        "internal/install/install_from_env.go:73"
+      ]
+    },
+    {
+      "key": "SITE_NAME",
+      "declared_in": [
+        ".env.example:15",
+        "internal/install/install_from_env.go:74"
+      ],
+      "reads": [
+        "internal/install/install_from_env.go:74"
+      ]
+    },
+    {
+      "key": "SITE_URL",
+      "declared_in": [
+        ".env.example:16",
+        "internal/install/install_from_env.go:75"
+      ],
+      "reads": [
+        "internal/install/install_from_env.go:75"
+      ]
+    },
+    {
+      "key": "CONTACT_EMAIL",
+      "declared_in": [
+        ".env.example:17",
+        "internal/install/install_from_env.go:76"
+      ],
+      "reads": [
+        "internal/install/install_from_env.go:76"
+      ]
+    },
+    {
       "key": "ADMIN_NAME",
       "declared_in": [
         ".env.example:20",
@@ -2255,6 +5757,16 @@
       ],
       "reads": [
         "internal/install/install_from_env.go:79"
+      ]
+    },
+    {
+      "key": "EXTERNAL_CONTENT_DISPLAY",
+      "declared_in": [
+        ".env.example:25",
+        "internal/install/install_from_env.go:80"
+      ],
+      "reads": [
+        "internal/install/install_from_env.go:80"
       ]
     },
     {
@@ -2319,7 +5831,8 @@
         "plugin/plugin_test/plugin_main_test.go:75"
       ],
       "reads": [
-        "internal/repo/repo_test/repo_main_test.go:74"
+        "internal/repo/repo_test/repo_main_test.go:74",
+        "plugin/plugin_test/plugin_main_test.go:75"
       ]
     },
     {
@@ -2348,6 +5861,8 @@
       ],
       "reads": [
         "ui/vite.config.mts:111",
+        "ui/vite.config.mts:116",
+        "ui/vite.config.mts:121",
         "ui/src/utils/request.ts:39"
       ]
     },
@@ -2374,15 +5889,19 @@
   ],
   "gaps": [
     {
-      "what": "internal/router/answer_api_router.go registers 185 REST routes across 5 Gin groups (plus 18 plugin routes, 14 template/SEO routes, 5 static upload routes, 2 MCP routes, and 11 install routes); entry_points.route and routes enumerate the 55 primary endpoints and 53 joined UI-to-API callers rather than all secondary CRUD/admin settings sub-routes.",
-      "class": "large_surface_not_enumerated"
+      "what": "Some UI calls have no route in this repository: POST /answer/api/v1/user/notice/set (ui/src/services/common.ts:191), PUT /answer/admin/api/report and GET /answer/admin/api/reports/page (ui/src/services/admin/flag.ts:27,31), and the WeCom calls of ui/src/pages/UserCenter/Auth/components/WeCom/service.ts:33,38, whose server side is a user-center plugin of another repository. They are left out of routes.",
+      "class": "ui_call_without_route"
+    },
+    {
+      "what": "Two entries of ui/src/router/routes.ts name a page that has no file: /admin/users/:user_id with pages/Admin/UserOverview (line 405) and /403 with pages/403 (line 539). They are left out of entry_points.page.",
+      "class": "route_without_page"
+    },
+    {
+      "what": "The installation server repeats four paths of the main server with other handlers: GET /healthz, /static and / (internal/install/install_server.go:57,58,64) and every other path, sent to /50x (line 74). entry_points.route names those paths once, with the handler of the main server.",
+      "class": "same_path_on_two_servers"
     },
     {
       "what": "57 Go *_test.go files under internal/, pkg/, and plugin/ are represented by their main suites and representative unit test files in entry_points.test rather than enumerating every Test* function.",
-      "class": "large_surface_not_enumerated"
-    },
-    {
-      "what": "ui/src/router/routes.ts defines 88 React Router path routes (96 page entries, including nested admin/settings/auth sub-pages) and ui/template/ holds 17 template files (14 HTML + 3 XML); entry_points.page lists the 20 primary screen and SSR entry points.",
       "class": "large_surface_not_enumerated"
     },
     {

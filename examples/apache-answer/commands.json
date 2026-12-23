@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "apache-answer",
   "commit": "9e6ca4a01d2462491323dbe04cd14ec34303e503",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -32,7 +32,11 @@
         ]
       },
       "what": "Tidies Go module requirements and checksums in CI before linting.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:40",
+        ".goreleaser.yaml:28"
+      ]
     },
     {
       "kind": "prepares",
@@ -65,7 +69,11 @@
         ]
       },
       "what": "Installs swag, wire, and mockgen and runs go generate ./... and go mod tidy to regenerate Swagger docs, Wire DI wiring, and test mocks.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:53",
+        "AGENTS.md:11"
+      ]
     },
     {
       "kind": "prepares",
@@ -112,7 +120,8 @@
         ]
       },
       "what": "Executes go:generate directives for Swagger docs, Wire DI (cmd/wire_gen.go), and gomock mocks.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The directives are cmd/answer/main.go:20 (swag, into docs/), cmd/wire_gen.go:25 (wire) and internal/service/siteinfo_common/siteinfo_service.go:35 (mockgen, into internal/service/mock/)."
     },
     {
       "kind": "prepares",
@@ -138,36 +147,6 @@
       },
       "what": "Regenerates OpenAPI/Swagger Go and JSON/YAML documentation from controller annotations.",
       "note": "script/gen-api.sh:19 runs `cd ../` before invoking swag so ./cmd/answer/main.go resolves from the repository root.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "github.com/apache/answer",
-      "targets": [
-        "answer-static"
-      ],
-      "root": ".",
-      "argv": [
-        "make",
-        "install-ui-packages"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/build-binary-for-release.yml:42",
-      "has": "run: make install-ui-packages ui",
-      "needs": {
-        "tools": [
-          {
-            "name": "node",
-            "at": ".github/workflows/build-binary-for-release.yml:39"
-          },
-          {
-            "name": "corepack",
-            "at": "Makefile:56"
-          }
-        ]
-      },
-      "what": "Enables Corepack and activates pnpm 9.7.0 in CI before building the frontend.",
       "in_daodan": "not measured"
     },
     {
@@ -285,11 +264,15 @@
           {
             "name": "AUTO_INSTALL",
             "at": "internal/install/install_from_env.go:66"
+          },
+          {
+            "name": "SKIP_REPLACE_I18N",
+            "at": "internal/cli/install.go:80"
           }
         ]
       },
-      "what": "Starts the installation web server (/install) on INSTALL_PORT (default 80) when unconfigured, or runs headless AUTO_INSTALL and exits if already initialized.",
-      "note": "Also initializes /data folders and config.yaml; exits immediately when config and DB tables already exist.",
+      "what": "Does nothing when the configuration and the tables exist. Otherwise it opens the installation wizard on INSTALL_PORT (80 by default), or installs from the environment when AUTO_INSTALL has any value.",
+      "note": "It makes the upload and i18n folders of /data; config.yaml is written by the installation itself (internal/install/install_controller.go:172). The process ends one second after the installation (internal/install/install_controller.go:246-249) and the entrypoint goes on. When the installation from the environment fails, the wizard stays open.",
       "in_daodan": "not measured"
     },
     {
@@ -307,8 +290,14 @@
       "needs": {
         "files": [
           {
-            "name": "configs/config.yaml",
-            "at": "cmd/command.go:152"
+            "name": "/data/conf/config.yaml",
+            "at": "internal/base/path/path.go:52"
+          }
+        ],
+        "env": [
+          {
+            "name": "SKIP_REPLACE_I18N",
+            "at": "internal/cli/install.go:80"
           }
         ]
       },
@@ -328,6 +317,14 @@
       "declared_in": "Makefile:22",
       "has": "build: generate",
       "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "ui"
+          ],
+          "declared_in": "README.md:55"
+        },
         {
           "root": ".",
           "argv": [
@@ -359,7 +356,44 @@
           }
         ]
       },
-      "what": "Runs code generation and compiles the static Go answer binary from ./cmd/answer with embedded UI assets.",
+      "what": "Runs code generation and compiles the static Go answer binary from ./cmd/answer. It embeds whatever ui/build holds (ui/static.go:26), so the UI is built first.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:57",
+        "AGENTS.md:13"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:70",
+      "has": "all: clean build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "ui"
+          ],
+          "declared_in": "README.md:55"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:11"
+          }
+        ]
+      },
+      "what": "Removes the previous binary and Go build output, then does the same as make build.",
       "in_daodan": "not measured"
     },
     {
@@ -422,8 +456,8 @@
           }
         ]
       },
-      "what": "Cleans previous outputs and builds the answer binary inside the Docker builder image.",
-      "note": "Runs inside Dockerfile WORKDIR ${BUILD_DIR}.",
+      "what": "Cleans previous outputs and builds the answer binary inside the Docker builder image. The UI is not built yet: script/build_plugin.sh does it afterwards.",
+      "note": "Runs inside Dockerfile WORKDIR ${BUILD_DIR}. The Makefile does not read TAGS and CGO_EXTRA_CFLAGS, so the build tags of the image never reach go build.",
       "in_daodan": "not measured"
     },
     {
@@ -461,7 +495,8 @@
         ]
       },
       "what": "Cross-compiles amd64 and arm64 macOS binaries and merges them into a universal binary with lipo.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "macos"
     },
     {
       "kind": "builds",
@@ -492,7 +527,11 @@
       },
       "what": "Rebuilds the answer binary with every plugin listed in script/plugin_list during Docker image creation.",
       "note": "Runs inside Dockerfile WORKDIR ${BUILD_DIR}.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "github.com/apache/answer",
+        "answer-static"
+      ]
     },
     {
       "kind": "builds",
@@ -502,9 +541,14 @@
         "./answer",
         "build",
         "--with",
-        "$repo"
+        "github.com/apache/answer-plugins/connector-basic@latest",
+        "--with",
+        "github.com/apache/answer-plugins/reviewer-basic@latest",
+        "--with",
+        "github.com/apache/answer-plugins/captcha-basic@latest",
+        "--with",
+        "github.com/apache/answer-plugins/quick-links@latest"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "script/build_plugin.sh:28",
@@ -522,10 +566,25 @@
             "name": "script/plugin_list",
             "at": "script/build_plugin.sh:21"
           }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "internal/cli/build.go:203"
+          },
+          {
+            "name": "pnpm",
+            "at": "internal/cli/build.go:385"
+          }
         ]
       },
-      "what": "Invokes the answer CLI plugin builder to compile a custom binary bundling external Go/UI plugins.",
-      "in_daodan": "not measured"
+      "what": "Builds a new answer binary with the four plugins of script/plugin_list: it fetches the plugin modules, copies and builds the UI with their front-end parts, merges their translations and compiles into new_answer.",
+      "in_daodan": "not measured",
+      "targets": [
+        "github.com/apache/answer",
+        "answer-static"
+      ],
+      "note": "The script adds one --with for each line of script/plugin_list (script/build_plugin.sh:29-33), runs the command at line 36, and then replaces answer with new_answer. The answer binary of make clean build must be in the folder."
     },
     {
       "kind": "builds",
@@ -533,22 +592,13 @@
       "root": ".",
       "argv": [
         "make",
+        "install-ui-packages",
         "ui"
       ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-binary-for-release.yml:42",
       "has": "run: make install-ui-packages ui",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "make",
-            "install-ui-packages"
-          ],
-          "declared_in": ".github/workflows/build-binary-for-release.yml:42"
-        }
-      ],
       "needs": {
         "tools": [
           {
@@ -556,13 +606,20 @@
             "at": ".github/workflows/build-binary-for-release.yml:39"
           },
           {
+            "name": "corepack",
+            "at": "Makefile:56"
+          },
+          {
             "name": "pnpm",
             "at": "Makefile:57"
           }
         ]
       },
-      "what": "Installs UI packages and compiles the React SPA into ui/build for Go embedding in the release workflow.",
-      "in_daodan": "not measured"
+      "what": "Activates pnpm 9.7.0 with Corepack, installs the UI packages and compiles the React app into ui/build, which the Go binary then embeds, in the release workflow.",
+      "in_daodan": "not measured",
+      "targets": [
+        "answer-static"
+      ]
     },
     {
       "kind": "builds",
@@ -585,10 +642,17 @@
         ]
       },
       "what": "Runs pnpm pre-install and pnpm build in ui/ to populate ui/build for go:embed.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "answer-static"
+      ],
+      "also_in": [
+        "README.md:55",
+        "AGENTS.md:12"
+      ]
     },
     {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": "github.com/apache/answer",
       "root": ".",
       "argv": [
@@ -602,7 +666,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-binary-for-release.yml:54",
       "has": "goreleaser\" release --clean --skip=validate",
-      "configured_in": ".goreleaser.yaml:33",
+      "configured_in": ".goreleaser.yaml:30",
       "before": [
         {
           "root": ".",
@@ -639,75 +703,28 @@
             "name": "goreleaser",
             "at": ".github/workflows/build-binary-for-release.yml:50"
           }
-        ]
-      },
-      "what": "Cross-compiles Linux, macOS, and Windows binaries and publishes draft release archives via GoReleaser.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "github.com/apache/answer",
-      "root": ".",
-      "argv": [
-        "docker",
-        "buildx",
-        "build",
-        "--file",
-        "./Dockerfile",
-        "--platform",
-        "linux/amd64,linux/arm64",
-        "--push",
-        "--tag",
-        "apache/answer:${IMAGE_TAG#v}",
-        "--label",
-        "org.opencontainers.image.created=${BUILD_DATE}",
-        "--label",
-        "org.opencontainers.image.revision=${GITHUB_SHA}",
-        "--label",
-        "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}",
-        "--label",
-        "org.opencontainers.image.version=${IMAGE_TAG#v}",
-        "."
-      ],
-      "shell": true,
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/build-image-for-release.yml:55",
-      "has": "docker buildx build \\",
-      "needs": {
-        "env": [
-          {
-            "name": "IMAGE_TAG",
-            "at": ".github/workflows/build-image-for-release.yml:52"
-          },
-          {
-            "name": "DOCKERHUB_USER",
-            "at": ".github/workflows/build-image-for-release.yml:48"
-          },
-          {
-            "name": "DOCKERHUB_TOKEN",
-            "at": ".github/workflows/build-image-for-release.yml:48"
-          },
-          {
-            "name": "BUILD_DATE",
-            "at": ".github/workflows/build-image-for-release.yml:54"
-          }
         ],
         "files": [
           {
-            "name": "Dockerfile",
-            "at": "Dockerfile:18"
-          }
-        ],
-        "tools": [
-          {
-            "name": "docker",
-            "at": ".github/workflows/build-image-for-release.yml:44"
+            "name": ".goreleaser.yaml",
+            "at": ".goreleaser.yaml:18"
           }
         ]
       },
-      "what": "Builds and pushes the release Docker image for linux/amd64 and linux/arm64.",
-      "in_daodan": "not measured"
+      "what": "Cross-compiles the answer binary for Linux and macOS (amd64, arm64) and Windows (amd64), makes the archives, the source archive and the checksums, and uploads them to a draft GitHub Release on every v* tag.",
+      "in_daodan": "not measured",
+      "targets": [
+        "github.com/apache/answer",
+        "answer-static"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "build-goreleaser",
+        "step": 6,
+        "conditional": true
+      },
+      "note": "The release stays a draft until a person publishes it (.goreleaser.yaml:31). GoReleaser first runs go mod tidy (.goreleaser.yaml:28). The next step also keeps dist/ as a workflow artifact. Runs only in the repository of the owner apache."
     },
     {
       "kind": "tests",
@@ -738,7 +755,10 @@
         ]
       },
       "what": "Runs the repository integration test suite (./internal/repo/repo_test) against SQLite by default or MySQL/PostgreSQL via dockertest.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:16"
+      ]
     },
     {
       "kind": "tests",
@@ -796,10 +816,10 @@
       ],
       "runner": "go test",
       "scope": "unit",
-      "source": "convention",
+      "source": "project",
       "grade": "dichiarato",
-      "declared_in": "go.mod:18",
-      "has": "module github.com/apache/answer",
+      "declared_in": "AGENTS.md:17",
+      "has": "`go test ./...`",
       "evidence": "internal/controller/mcp_controller_test.go",
       "needs": {
         "env": [
@@ -815,8 +835,10 @@
           }
         ]
       },
-      "what": "Runs all 57 Go unit and integration test files across internal/, pkg/, and plugin/.",
-      "in_daodan": "not measured"
+      "what": "Runs the whole Go test suite, 57 test files in internal/, pkg/ and plugin/: mostly unit tests, plus the repository and plugin tests on a SQLite database.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "No CI workflow runs the tests. Docker is needed only when TEST_DB_DRIVER is mysql or postgres."
     },
     {
       "kind": "starts",
@@ -871,13 +893,14 @@
         ],
         "files": [
           {
-            "name": "configs/config.yaml",
-            "at": "configs/config.yaml:18"
+            "name": "/data/conf/config.yaml",
+            "at": "internal/base/path/path.go:52"
           }
         ]
       },
       "what": "Starts the combined Apache Answer HTTP server (REST API, MCP server, SSR templates, and embedded Web UI) reading configuration and data from /data/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The file is made by the installation from the template configs/config.yaml, which sets the address 0.0.0.0:80."
     },
     {
       "kind": "starts",
@@ -915,61 +938,127 @@
     {
       "kind": "starts",
       "unit": "github.com/apache/answer",
-      "interface": "Web UI",
+      "interface": "Installation wizard",
       "surface": "web",
       "root": ".",
       "argv": [
-        "go",
-        "run",
-        "./cmd/answer",
-        "run",
+        "./answer",
+        "init",
         "-C",
-        "./answer-data"
+        "./data"
       ],
       "port": 80,
-      "port_in": "configs/config.yaml:20",
-      "source": "proposal",
-      "grade": "proposto",
+      "port_in": "internal/install/install_main.go:56",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:14",
+      "has": "./answer init -C ./data",
+      "from_docs": true,
       "before": [
         {
           "root": ".",
           "argv": [
-            "go",
-            "run",
-            "./cmd/answer",
-            "init",
-            "-C",
-            "./answer-data"
+            "make",
+            "ui"
           ],
-          "declared_in": null,
-          "rests_on": [
-            "cmd/answer/main.go:35",
-            "cmd/command.go:115"
-          ]
+          "declared_in": "AGENTS.md:12"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": "AGENTS.md:13"
         }
       ],
-      "rests_on": [
-        "cmd/answer/main.go:35",
-        "cmd/command.go:104",
-        "configs/config.yaml:20",
-        "internal/base/conf/conf.go:59"
+      "needs": {
+        "env": [
+          {
+            "name": "INSTALL_PORT",
+            "at": "internal/install/install_main.go:38"
+          },
+          {
+            "name": "AUTO_INSTALL",
+            "at": "internal/install/install_from_env.go:66"
+          }
+        ]
+      },
+      "what": "Prepares ./data and opens the installation wizard of a locally built binary; it ends when the installation is done.",
+      "note": "A .env file in the folder gives the variables too (internal/install/install_main.go:37).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/apache/answer",
+      "interface": "Web UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "./answer",
+        "run",
+        "-C",
+        "./data"
       ],
-      "why": "No local go run script is declared; cmd/answer/main.go runs the Cobra CLI where `init` prepares data/config and `run` starts the HTTP server on configs/config.yaml addr (overridable via SITE_ADDR).",
+      "port": 80,
+      "port_in": "configs/config.yaml:20",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:14",
+      "has": "./answer run -C ./data",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "ui"
+          ],
+          "declared_in": "AGENTS.md:12"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": "AGENTS.md:13"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./answer",
+            "init",
+            "-C",
+            "./data"
+          ],
+          "declared_in": "AGENTS.md:14"
+        }
+      ],
       "needs": {
         "env": [
           {
             "name": "SITE_ADDR",
             "at": "internal/base/conf/conf.go:59"
+          },
+          {
+            "name": "LOG_LEVEL",
+            "at": "cmd/main.go:60"
+          },
+          {
+            "name": "LOG_PATH",
+            "at": "cmd/main.go:62"
           }
         ],
-        "tools": [
+        "files": [
           {
-            "name": "go",
-            "at": "go.mod:20"
+            "name": "./data/conf/config.yaml",
+            "at": "internal/base/path/path.go:52"
           }
         ]
       },
-      "what": "Starts the Apache Answer Go server locally from source after initializing ./answer-data.",
+      "what": "Starts the locally built server with the data and the configuration of ./data.",
+      "note": "SITE_ADDR changes the address; .env.example:32 proposes port 3000.",
       "in_daodan": "not measured"
     },
     {
@@ -983,7 +1072,7 @@
         "--",
         "run",
         "-C",
-        "./answer-data"
+        "./data"
       ],
       "port": 80,
       "port_in": "configs/config.yaml:20",
@@ -992,19 +1081,38 @@
       "rests_on": [
         "cmd/answer/main.go:35",
         "cmd/command.go:104",
-        "configs/config.yaml:20"
+        "AGENTS.md:14"
       ],
-      "why": "No debugger configuration exists in .vscode/; Delve (dlv) is the standard Go debugger for attaching to ./cmd/answer.",
+      "why": "The repository declares no debugger. Delve starts a Go main package, and ./cmd/answer is the one that AGENTS.md runs with run -C ./data.",
       "needs": {
         "tools": [
           {
-            "name": "dlv",
+            "name": "go",
             "at": "go.mod:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "SITE_ADDR",
+            "at": "internal/base/conf/conf.go:59"
           }
         ]
       },
-      "what": "Launches the Go backend server under the Delve debugger.",
-      "in_daodan": "not measured"
+      "what": "Starts the server under the Delve debugger.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./answer",
+            "init",
+            "-C",
+            "./data"
+          ],
+          "declared_in": "AGENTS.md:14"
+        }
+      ],
+      "note": "Delve (dlv) is not declared by the project and must be installed apart."
     },
     {
       "kind": "prepares",
@@ -1092,7 +1200,7 @@
           }
         ]
       },
-      "what": "Builds any external UI plugin packages present under ui/src/plugins/*.",
+      "what": "Builds the UI plugin packages found in ui/src/plugins/*, the built-in ones excluded by ui/pnpm-workspace.yaml:20. The repository tracks no other plugin, so on a clean checkout there is nothing to build.",
       "in_daodan": "not measured"
     },
     {
@@ -1233,43 +1341,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "debug",
-      "unit": "answer-static",
-      "interface": "Web UI",
-      "surface": "web",
-      "root": "ui",
-      "argv": [
-        "pnpm",
-        "start"
-      ],
-      "env": {
-        "NODE_OPTIONS": "--inspect"
-      },
-      "port": 3000,
-      "port_in": "ui/vite.config.mts:108",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "ui/package.json:7",
-        "ui/vite.config.mts:108"
-      ],
-      "why": "No debug launcher is declared for the frontend; NODE_OPTIONS=--inspect enables the Node.js inspector for Vite.",
-      "needs": {
-        "tools": [
-          {
-            "name": "node",
-            "at": "ui/package.json:91"
-          },
-          {
-            "name": "pnpm",
-            "at": "ui/package.json:89"
-          }
-        ]
-      },
-      "what": "Starts the Vite dev server with Node.js inspector debugging enabled.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "starts",
       "unit": null,
       "whole_system": true,
@@ -1283,10 +1354,10 @@
       ],
       "port": 9080,
       "port_in": "docker-compose.yaml:23",
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
-      "declared_in": "docker-compose.yaml:19",
-      "has": "services:",
+      "declared_in": "docker-compose.yaml:21",
+      "has": "image: apache/answer",
       "needs": {
         "tools": [
           {
@@ -1295,7 +1366,44 @@
           }
         ]
       },
-      "what": "Starts the containerized Apache Answer stack (backend server + embedded Web UI + persistent /data volume) exposed on host port 9080.",
+      "what": "Starts the published image apache/answer with the volume answer-data on /data, on host port 9080. It does not build this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "9080:80",
+        "-v",
+        "answer-data:/data",
+        "--name",
+        "answer",
+        "apache/answer:2.0.3"
+      ],
+      "port": 9080,
+      "port_in": "README.md:26",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:26",
+      "has": "docker run -d -p 9080:80 -v answer-data:/data --name answer apache/answer:2.0.3",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:26"
+          }
+        ]
+      },
+      "what": "Starts the published image of version 2.0.3 on host port 9080 with a named volume for the data. The first start opens the installation wizard.",
       "in_daodan": "not measured"
     },
     {
@@ -1311,41 +1419,28 @@
       ],
       "port": 3000,
       "port_in": "ui/vite.config.mts:108",
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
       "before": [
         {
           "root": ".",
           "argv": [
-            "go",
-            "run",
-            "./cmd/answer",
+            "./answer",
             "init",
             "-C",
-            "./answer-data"
+            "./data"
           ],
-          "declared_in": null,
-          "rests_on": [
-            "cmd/answer/main.go:35",
-            "cmd/command.go:115"
-          ]
+          "declared_in": "AGENTS.md:14"
         },
         {
           "root": ".",
           "argv": [
-            "go",
-            "run",
-            "./cmd/answer",
+            "./answer",
             "run",
             "-C",
-            "./answer-data"
+            "./data"
           ],
-          "declared_in": null,
-          "rests_on": [
-            "cmd/answer/main.go:35",
-            "cmd/command.go:104",
-            "configs/config.yaml:20"
-          ]
+          "declared_in": "AGENTS.md:14"
         },
         {
           "root": "ui",
@@ -1356,14 +1451,6 @@
           "declared_in": "ui/package.json:10"
         }
       ],
-      "rests_on": [
-        "cmd/answer/main.go:35",
-        "cmd/command.go:104",
-        "ui/package.json:7",
-        "ui/vite.config.mts:108",
-        "ui/vite.config.mts:111"
-      ],
-      "why": "docker-compose.yaml pulls the prebuilt image; for local source development, initialize and run the Go backend first and then start the Vite dev server which proxies API traffic via REACT_APP_API_URL.",
       "needs": {
         "env": [
           {
@@ -1377,8 +1464,8 @@
         ],
         "tools": [
           {
-            "name": "go",
-            "at": "go.mod:20"
+            "name": "node",
+            "at": "ui/package.json:91"
           },
           {
             "name": "pnpm",
@@ -1386,131 +1473,18 @@
           }
         ]
       },
-      "what": "Starts both the Go backend server from source and the Vite frontend dev server on port 3000 for full-stack local development.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "github.com/apache/answer",
-      "root": ".",
-      "argv": [
-        "docker",
-        "buildx",
-        "build",
-        "--file",
-        "./Dockerfile",
-        "--platform",
-        "linux/amd64",
-        "--push",
-        "--tag",
-        "apache/answer:test",
-        "--label",
-        "org.opencontainers.image.created=${BUILD_DATE}",
-        "--label",
-        "org.opencontainers.image.revision=${GITHUB_SHA}",
-        "--label",
-        "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}",
-        "."
-      ],
-      "shell": true,
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/build-image-for-test.yml:44",
-      "has": "docker buildx build \\",
-      "needs": {
-        "env": [
-          {
-            "name": "DOCKERHUB_USER",
-            "at": ".github/workflows/build-image-for-test.yml:34"
-          },
-          {
-            "name": "DOCKERHUB_TOKEN",
-            "at": ".github/workflows/build-image-for-test.yml:34"
-          },
-          {
-            "name": "BUILD_DATE",
-            "at": ".github/workflows/build-image-for-test.yml:43"
-          }
-        ],
-        "files": [
-          {
-            "name": "Dockerfile",
-            "at": "Dockerfile:18"
-          }
-        ],
-        "tools": [
-          {
-            "name": "docker",
-            "at": ".github/workflows/build-image-for-test.yml:38"
-          }
-        ]
+      "what": "Starts the Vite development server in front of a backend that already runs on this computer: full-stack development on port 3000.",
+      "in_daodan": "not measured",
+      "declared_in": "AGENTS.md:15",
+      "has": "cd ui && pnpm start",
+      "from_docs": true,
+      "env": {
+        "REACT_APP_API_URL": "http://localhost:8080/"
       },
-      "what": "Builds and pushes the test Docker image for linux/amd64.",
-      "in_daodan": "not measured"
+      "note": "The guide writes REACT_APP_API_URL in ui/.env.development.local, with the address of the backend, because the tracked ui/.env.development points to a private network. The backend listens on port 80 unless SITE_ADDR says 8080."
     },
     {
-      "kind": "builds",
-      "unit": "github.com/apache/answer",
-      "root": ".",
-      "argv": [
-        "docker",
-        "buildx",
-        "build",
-        "--file",
-        "./Dockerfile",
-        "--platform",
-        "linux/amd64,linux/arm64",
-        "--push",
-        "--tag",
-        "apache/answer:${{ inputs.tag_name }}",
-        "--label",
-        "org.opencontainers.image.created=${BUILD_DATE}",
-        "--label",
-        "org.opencontainers.image.revision=${GITHUB_SHA}",
-        "--label",
-        "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}",
-        "--label",
-        "org.opencontainers.image.version=${{ inputs.tag_name }}",
-        "."
-      ],
-      "shell": true,
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/build-image-for-manual.yml:52",
-      "has": "docker buildx build \\",
-      "needs": {
-        "env": [
-          {
-            "name": "DOCKERHUB_USER",
-            "at": ".github/workflows/build-image-for-manual.yml:47"
-          },
-          {
-            "name": "DOCKERHUB_TOKEN",
-            "at": ".github/workflows/build-image-for-manual.yml:47"
-          },
-          {
-            "name": "BUILD_DATE",
-            "at": ".github/workflows/build-image-for-manual.yml:51"
-          }
-        ],
-        "files": [
-          {
-            "name": "Dockerfile",
-            "at": "Dockerfile:18"
-          }
-        ],
-        "tools": [
-          {
-            "name": "docker",
-            "at": ".github/workflows/build-image-for-manual.yml:43"
-          }
-        ]
-      },
-      "what": "Builds and pushes the manual Docker image for linux/amd64 and linux/arm64.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": "github.com/apache/answer",
       "root": ".",
       "argv": [
@@ -1567,92 +1541,349 @@
           }
         ]
       },
-      "what": "Builds and pushes the latest-release Docker image for linux/amd64 and linux/arm64.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [],
+      "what": "Builds the image for linux/amd64 and linux/arm64 and pushes it to Docker Hub as apache/answer:latest, on a v0.*, v1.* or v2.* tag that is not a release candidate.",
+      "in_daodan": "not measured",
       "launcher": {
         "tool": "github-actions",
         "type": "run",
-        "command": "docker buildx build",
         "job": "build",
         "step": 5,
         "conditional": true
       },
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/build-image-for-latest-release.yml:54",
-      "has": "docker buildx build",
-      "what": "Build and push the container image with Buildx.",
-      "in_daodan": "not measured"
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--name",
+            "answer-builder",
+            "--driver",
+            "docker-container",
+            "--use"
+          ],
+          "declared_in": ".github/workflows/build-image-for-latest-release.yml:45"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login",
+            "--username",
+            "${{ secrets.DOCKERHUB_USER }}",
+            "--password-stdin"
+          ],
+          "declared_in": ".github/workflows/build-image-for-latest-release.yml:49"
+        }
+      ],
+      "targets": [
+        "github.com/apache/answer",
+        "answer-static"
+      ],
+      "note": "Runs only in the repository of the owner apache. The step before installs qemu-user-static for the arm64 build."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "github.com/apache/answer",
       "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "github-actions",
-        "type": "run",
-        "command": "docker buildx build",
-        "job": "build",
-        "step": 5,
-        "conditional": true
-      },
+      "argv": [
+        "docker",
+        "buildx",
+        "build",
+        "--file",
+        "./Dockerfile",
+        "--platform",
+        "linux/amd64,linux/arm64",
+        "--push",
+        "--tag",
+        "apache/answer:${{ inputs.tag_name }}",
+        "--label",
+        "org.opencontainers.image.created=${BUILD_DATE}",
+        "--label",
+        "org.opencontainers.image.revision=${GITHUB_SHA}",
+        "--label",
+        "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}",
+        "--label",
+        "org.opencontainers.image.version=${{ inputs.tag_name }}",
+        "."
+      ],
+      "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-image-for-manual.yml:52",
-      "has": "docker buildx build",
-      "what": "Build and push the container image with Buildx.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [],
+      "has": "docker buildx build \\",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USER",
+            "at": ".github/workflows/build-image-for-manual.yml:47"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/build-image-for-manual.yml:47"
+          },
+          {
+            "name": "BUILD_DATE",
+            "at": ".github/workflows/build-image-for-manual.yml:51"
+          }
+        ],
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:18"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/build-image-for-manual.yml:43"
+          }
+        ]
+      },
+      "what": "Builds the image for linux/amd64 and linux/arm64 and pushes it to Docker Hub as apache/answer with the tag typed by whoever starts the workflow by hand.",
+      "in_daodan": "not measured",
       "launcher": {
         "tool": "github-actions",
         "type": "run",
-        "command": "docker buildx build",
         "job": "build",
         "step": 5,
         "conditional": true
       },
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/build-image-for-release.yml:55",
-      "has": "docker buildx build",
-      "what": "Build and push the container image with Buildx.",
-      "in_daodan": "not measured"
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--name",
+            "answer-builder",
+            "--driver",
+            "docker-container",
+            "--use"
+          ],
+          "declared_in": ".github/workflows/build-image-for-manual.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login",
+            "--username",
+            "${{ secrets.DOCKERHUB_USER }}",
+            "--password-stdin"
+          ],
+          "declared_in": ".github/workflows/build-image-for-manual.yml:47"
+        }
+      ],
+      "targets": [
+        "github.com/apache/answer",
+        "answer-static"
+      ],
+      "note": "Runs only in the repository of the owner apache. The step before installs qemu-user-static for the arm64 build."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "github.com/apache/answer",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "buildx",
+        "build",
+        "--file",
+        "./Dockerfile",
+        "--platform",
+        "linux/amd64,linux/arm64",
+        "--push",
+        "--tag",
+        "apache/answer:${IMAGE_TAG#v}",
+        "--label",
+        "org.opencontainers.image.created=${BUILD_DATE}",
+        "--label",
+        "org.opencontainers.image.revision=${GITHUB_SHA}",
+        "--label",
+        "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}",
+        "--label",
+        "org.opencontainers.image.version=${IMAGE_TAG#v}",
+        "."
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-image-for-release.yml:55",
+      "has": "docker buildx build \\",
+      "needs": {
+        "env": [
+          {
+            "name": "IMAGE_TAG",
+            "at": ".github/workflows/build-image-for-release.yml:52"
+          },
+          {
+            "name": "DOCKERHUB_USER",
+            "at": ".github/workflows/build-image-for-release.yml:48"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/build-image-for-release.yml:48"
+          },
+          {
+            "name": "BUILD_DATE",
+            "at": ".github/workflows/build-image-for-release.yml:54"
+          }
+        ],
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:18"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/build-image-for-release.yml:44"
+          }
+        ]
+      },
+      "what": "Builds the image for linux/amd64 and linux/arm64 and pushes it to Docker Hub as apache/answer with the version of the Git tag, on every v0.*, v1.* or v2.* tag, release candidates included.",
+      "in_daodan": "not measured",
       "launcher": {
         "tool": "github-actions",
         "type": "run",
-        "command": "docker buildx build",
+        "job": "build",
+        "step": 5,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--name",
+            "answer-builder",
+            "--driver",
+            "docker-container",
+            "--use"
+          ],
+          "declared_in": ".github/workflows/build-image-for-release.yml:44"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login",
+            "--username",
+            "${{ secrets.DOCKERHUB_USER }}",
+            "--password-stdin"
+          ],
+          "declared_in": ".github/workflows/build-image-for-release.yml:48"
+        }
+      ],
+      "targets": [
+        "github.com/apache/answer",
+        "answer-static"
+      ],
+      "note": "Runs only in the repository of the owner apache. The step before installs qemu-user-static for the arm64 build."
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "build",
+        "--file",
+        "./Dockerfile",
+        "--platform",
+        "linux/amd64",
+        "--push",
+        "--tag",
+        "apache/answer:test",
+        "--label",
+        "org.opencontainers.image.created=${BUILD_DATE}",
+        "--label",
+        "org.opencontainers.image.revision=${GITHUB_SHA}",
+        "--label",
+        "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}",
+        "."
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-image-for-test.yml:44",
+      "has": "docker buildx build \\",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USER",
+            "at": ".github/workflows/build-image-for-test.yml:34"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/build-image-for-test.yml:34"
+          },
+          {
+            "name": "BUILD_DATE",
+            "at": ".github/workflows/build-image-for-test.yml:43"
+          }
+        ],
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:18"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/build-image-for-test.yml:38"
+          }
+        ]
+      },
+      "what": "Builds the image for linux/amd64 only and pushes it to Docker Hub as apache/answer:test, on a push to the branch test.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
         "job": "build",
         "step": 4,
         "conditional": true
       },
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/build-image-for-test.yml:44",
-      "has": "docker buildx build",
-      "what": "Build and push the container image with Buildx.",
-      "in_daodan": "not measured"
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login",
+            "--username",
+            "${{ secrets.DOCKERHUB_USER }}",
+            "--password-stdin"
+          ],
+          "declared_in": ".github/workflows/build-image-for-test.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--name",
+            "answer-builder",
+            "--driver",
+            "docker-container",
+            "--use"
+          ],
+          "declared_in": ".github/workflows/build-image-for-test.yml:38"
+        }
+      ],
+      "targets": [
+        "github.com/apache/answer",
+        "answer-static"
+      ],
+      "note": "Runs only in the repository of the owner apache."
     },
     {
       "kind": "deploys",
@@ -1663,14 +1894,87 @@
       "grade": "dichiarato",
       "declared_in": ".gitlab-ci.yml:29",
       "has": "extends: .deploy-helm",
-      "what": "Invoke the shared Helm template for the development cluster on the test branch.",
+      "what": "GitLab job that installs the chart answer in the namespace sf-web of a development cluster, on a push to the branch test, through a private Helm template.",
       "in_daodan": "not measured",
       "whole_system": true,
       "launcher": {
         "tool": "gitlab-ci",
         "type": "job",
-        "job": "deploy-to-local-develop-environment"
-      }
+        "job": "deploy-to-local-develop-environment",
+        "conditional": true
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "LoadBalancerIP",
+            "at": ".gitlab-ci.yml:33"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster dev",
+            "at": ".gitlab-ci.yml:34"
+          }
+        ]
+      },
+      "note": "The command is in segmentfault/devops/templates, outside the repository. InstallArgs also passes serivce.targetPort (.gitlab-ci.yml:36), misspelt and not a value of charts/values.yaml."
+    },
+    {
+      "kind": "deploys",
+      "unit": "answer",
+      "targets": [
+        "github.com/apache/answer"
+      ],
+      "interface": "Web UI",
+      "surface": "web",
+      "root": "charts",
+      "argv": [
+        "helm",
+        "install",
+        "answer",
+        "-f",
+        "values.yaml",
+        "."
+      ],
+      "port": 80,
+      "port_in": "charts/values.yaml:131",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "charts/README.md:62",
+      "has": "$ helm install answer -f values.yaml .",
+      "configured_in": "charts/values.yaml:22",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "charts/README.md:62"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes 1.20+",
+            "at": "charts/README.md:6"
+          }
+        ],
+        "env": [
+          {
+            "name": "INSTALL_PORT",
+            "at": "charts/templates/deployment.yaml:73"
+          },
+          {
+            "name": "SITE_ADDR",
+            "at": "charts/templates/deployment.yaml:77"
+          },
+          {
+            "name": "SWAGGER_ADDRESS_PORT",
+            "at": "charts/templates/deployment.yaml:81"
+          }
+        ]
+      },
+      "what": "Installs the chart on a Kubernetes cluster: one replica of the published image, its service, its service account and a 5Gi volume for /data.",
+      "note": "The ingress and the autoscaler are off by default (charts/values.yaml:134 and 162). The image is apache/answer:latest, not this checkout.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1692,6 +1996,11 @@
           "where": "template",
           "at": ".env.example:2",
           "how": "literal"
+        },
+        {
+          "at": "charts/templates/deployment.yaml:73",
+          "where": "deployment",
+          "how": "reference"
         }
       ],
       "what": "HTTP port listened on by the interactive installation server (defaults to 80)."
@@ -1717,12 +2026,12 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:40",
           "how": "literal"
         }
       ],
-      "what": "Enables non-interactive installation from environment variables when non-empty."
+      "what": "Any value, even false, starts the installation from environment variables without the wizard: the code only looks at whether it is empty (internal/install/install_from_env.go:57). So the false of .env.example turns it on. The chart shows it in a comment."
     },
     {
       "name": "DB_TYPE",
@@ -1744,7 +2053,7 @@
           "how": "empty"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:42",
           "how": "literal"
         }
@@ -1859,7 +2168,7 @@
           "how": "empty"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:45",
           "how": "literal"
         }
@@ -1886,7 +2195,7 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:47",
           "how": "literal"
         }
@@ -1913,7 +2222,7 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:49",
           "how": "literal"
         }
@@ -1940,7 +2249,7 @@
           "how": "empty"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:51",
           "how": "literal"
         }
@@ -1967,7 +2276,7 @@
           "how": "empty"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:53",
           "how": "literal"
         }
@@ -1994,7 +2303,7 @@
           "how": "empty"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:55",
           "how": "literal"
         }
@@ -2021,12 +2330,12 @@
           "how": "empty"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:60",
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:63",
           "how": "secret"
         }
@@ -2053,7 +2362,7 @@
           "how": "empty"
         },
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "charts/values.yaml:66",
           "how": "literal"
         }
@@ -2120,6 +2429,11 @@
           "where": "template",
           "at": ".env.example:29",
           "how": "empty"
+        },
+        {
+          "at": "charts/templates/deployment.yaml:81",
+          "where": "deployment",
+          "how": "reference"
         }
       ],
       "what": "Overrides the Swagger UI port suffix from config.yaml."
@@ -2141,6 +2455,11 @@
           "where": "template",
           "at": ".env.example:32",
           "how": "literal"
+        },
+        {
+          "at": "charts/templates/deployment.yaml:77",
+          "where": "deployment",
+          "how": "reference"
         }
       ],
       "what": "Overrides the HTTP listen address (server.http.addr) from config.yaml."
@@ -2365,12 +2684,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "ui/.env.development",
+          "at": "ui/.env.development:1",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "ui/.env.production",
+          "at": "ui/.env.production:2",
+          "how": "literal"
+        },
+        {
+          "at": "AGENTS.md:15",
+          "where": "docs",
           "how": "literal"
         }
       ],
@@ -2392,7 +2716,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "ui/.env.production",
+          "at": "ui/.env.production:1",
           "how": "literal"
         }
       ],
@@ -2417,8 +2741,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "ui/.env.production",
-          "how": "literal"
+          "at": "ui/.env.production:3",
+          "how": "empty"
         }
       ],
       "what": "React Router basename path prefix for sub-path deployments."
@@ -2432,17 +2756,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "ui/scripts/env.js:34",
+      "read_in": "ui/vite.config.mts:33",
       "required": false,
       "default_in": "configs/config.yaml:43",
       "set_in": [
         {
           "where": "env file",
-          "at": "ui/.env.production",
-          "how": "literal"
+          "at": "ui/.env.production:4",
+          "how": "empty"
         }
       ],
-      "what": "Optional API base path prefix generated into ui/.env.production from configs/config.yaml ui.api_base_url."
+      "what": "Written into ui/.env.production by ui/scripts/env.js from ui.api_base_url of configs/config.yaml. Vite loads it with the other REACT_APP_ names, but no line of the UI uses it."
     },
     {
       "name": "CGO_ENABLED",
@@ -2504,7 +2828,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces Go module mode (on) during Makefile and GoReleaser runs."
+      "what": "Forces Go module mode in the Makefile and in GoReleaser. .goreleaser.yaml:21 also sets GO11MODULE, a misspelling that Go does not read."
     },
     {
       "name": "GOPROXY",
@@ -2554,7 +2878,7 @@
           "how": "literal"
         }
       ],
-      "what": "Go build tags configured in the Docker builder stage."
+      "what": "Go build tags set in the Docker builder stage. Nothing reads them: the Makefile gives go build no tags."
     },
     {
       "name": "CGO_EXTRA_CFLAGS",
@@ -2575,7 +2899,7 @@
           "how": "empty"
         }
       ],
-      "what": "Optional extra C compiler flags build argument in Dockerfile."
+      "what": "Build argument of the Dockerfile for extra C flags. Nothing uses it, and the build runs with CGO_ENABLED=0."
     },
     {
       "name": "TIMEZONE",
@@ -2605,9 +2929,7 @@
       "units": [
         "github.com/apache/answer"
       ],
-      "used_for": [
-        "prepares"
-      ],
+      "used_for": [],
       "read_in": "Makefile:13",
       "required": false,
       "default_in": "Makefile:13",
@@ -2618,14 +2940,13 @@
           "how": "literal"
         }
       ],
-      "what": "Version of golangci-lint downloaded by Makefile lint targets (default v2.6.2)."
+      "what": "Version of golangci-lint that the lint targets of the Makefile download, v2.6.2 by default. Only make lint and make lint-fix use it."
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
       "used_for": [
-        "builds",
         "release"
       ],
       "read_in": ".github/workflows/build-binary-for-release.yml:56",
@@ -2645,7 +2966,6 @@
       "secret": true,
       "units": [],
       "used_for": [
-        "builds",
         "release"
       ],
       "read_in": [
@@ -2685,7 +3005,6 @@
       "secret": true,
       "units": [],
       "used_for": [
-        "builds",
         "release"
       ],
       "read_in": [
@@ -2725,7 +3044,6 @@
       "secret": false,
       "units": [],
       "used_for": [
-        "builds",
         "release"
       ],
       "read_in": ".github/workflows/build-image-for-release.yml:52",
@@ -2945,7 +3263,6 @@
       "secret": false,
       "units": [],
       "used_for": [
-        "builds",
         "release"
       ],
       "read_in": [
@@ -2979,6 +3296,185 @@
         }
       ],
       "what": "Creation timestamp set in the CI shell for the OCI image label."
+    },
+    {
+      "name": "MYSQL_DATABASE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/repo/repo_test/repo_main_test.go:160",
+        "plugin/plugin_test/plugin_main_test.go:159"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/repo/repo_test/repo_main_test.go:46",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "plugin/plugin_test/plugin_main_test.go:46",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "what": "Database that the MariaDB container of the tests creates."
+    },
+    {
+      "name": "MYSQL_ROOT_HOST",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/repo/repo_test/repo_main_test.go:160",
+        "plugin/plugin_test/plugin_main_test.go:159"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/repo/repo_test/repo_main_test.go:46",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "plugin/plugin_test/plugin_main_test.go:46",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "what": "Hosts from which root can connect to the MariaDB container of the tests."
+    },
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/repo/repo_test/repo_main_test.go:160",
+        "plugin/plugin_test/plugin_main_test.go:159"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/repo/repo_test/repo_main_test.go:54",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "plugin/plugin_test/plugin_main_test.go:54",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "what": "User that the PostgreSQL container of the tests creates."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/repo/repo_test/repo_main_test.go:160",
+        "plugin/plugin_test/plugin_main_test.go:159"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/repo/repo_test/repo_main_test.go:54",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "plugin/plugin_test/plugin_main_test.go:54",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "what": "Database that the PostgreSQL container of the tests creates."
+    },
+    {
+      "name": "LISTEN_ADDRESSES",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/repo/repo_test/repo_main_test.go:160",
+        "plugin/plugin_test/plugin_main_test.go:159"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/repo/repo_test/repo_main_test.go:54",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "plugin/plugin_test/plugin_main_test.go:54",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "what": "Listening addresses that the tests pass to their PostgreSQL container; nothing in the repository reads them."
+    },
+    {
+      "name": "npm_execpath",
+      "secret": false,
+      "required": false,
+      "read_in": "ui/scripts/preinstall.js:24",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "prepares"
+      ],
+      "units": [
+        "answer-static"
+      ],
+      "what": "Path of the package manager that runs the script, set by that package manager. pre-install stops when it does not name pnpm."
+    },
+    {
+      "name": "LoadBalancerIP",
+      "secret": false,
+      "required": false,
+      "read_in": ".gitlab-ci.yml:36",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".gitlab-ci.yml:33",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Address given to the service in the development cluster, passed to Helm as service.loadBalancerIP. The chart has no such value.",
+      "units": []
     }
   ],
   "logins": [
@@ -2999,9 +3495,19 @@
       },
       "needed_for": [
         "Email and password sign-in",
-        "Admin site, SMTP, AI, and API key configuration",
+        "SMTP configuration",
+        "AI provider configuration",
+        "API key creation",
+        "Switching the MCP server on or off",
+        "Plugin activation",
+        "Plugin configuration",
+        "User suspension by an administrator",
+        "User creation by an administrator",
+        "User role change",
         "Admin dashboard version check",
-        "Moderation review and report handling"
+        "Queued post review",
+        "Reported post handling",
+        "Tag merge"
       ],
       "what": "Administrator email and password login created during interactive installation (/install) or headless AUTO_INSTALL using ADMIN_EMAIL and ADMIN_PASSWORD."
     },
@@ -3020,30 +3526,29 @@
       "needed_for": [
         "Email and password sign-in",
         "Question publication",
-        "Answer publication and acceptance",
+        "Question editing",
+        "Question deletion",
+        "Answer publication",
+        "Answer editing",
+        "Answer deletion",
+        "Answer acceptance",
+        "Comment publication",
         "Voting and reputation update",
+        "Question bookmarking",
+        "Emoji reaction to a post",
+        "Invitation to answer a question",
+        "Following tags",
+        "Content report submission",
         "AI assistant streaming conversation",
-        "Post image and attachment upload"
+        "Helpfulness vote on an AI answer",
+        "Post image and attachment upload",
+        "User profile update",
+        "Notification inbox reading",
+        "Notification preferences",
+        "Login email change",
+        "Password change in the account settings"
       ],
       "what": "Standard community member email and password sign-in using an account created via /users/register."
-    },
-    {
-      "interface": "Web UI",
-      "unit": "github.com/apache/answer",
-      "method": "form",
-      "at": "ui/src/pages/Users/Login/index.tsx:131",
-      "has": "login(params)",
-      "checked_at": "internal/service/content/user_service.go:172",
-      "account": {
-        "from": "fixture",
-        "env": [],
-        "at": "internal/repo/repo_test/repo_main_test.go:193",
-        "user": "admin"
-      },
-      "needed_for": [
-        "tests of github.com/apache/answer"
-      ],
-      "what": "Seeded administrator test fixture initialized by TestMain in repository and plugin integration tests."
     },
     {
       "interface": "Web UI",
@@ -3061,7 +3566,7 @@
       "needed_for": [
         "External OAuth connector sign-in"
       ],
-      "what": "Optional third-party OAuth/OIDC or User Center single sign-on provided by compile-time Go connector plugins."
+      "what": "Sign-in with a third-party account through a connector plugin compiled into the binary (GET /connector/login/:name, then /connector/redirect/:name). Without such a plugin there is none."
     },
     {
       "interface": null,
@@ -3079,7 +3584,26 @@
         "API key authentication for MCP clients",
         "External MCP knowledge query"
       ],
-      "what": "Bearer/Authorization API key created in the admin console (/admin/apikeys) for authenticating headless REST API and MCP SSE clients."
+      "what": "API key made in the admin console (/admin/apikeys) and sent in the Authorization header by MCP clients. The MCP endpoints are on after the installation and an administrator can switch them off.",
+      "note": "A read-only key opens GET /mcp/sse but not POST /mcp/message, which needs the global scope (internal/base/middleware/api_key_auth.go:38, internal/service/auth/auth.go:200). On the REST routes that need a signed-in user a key alone gets 401: they also ask for a user session (internal/base/middleware/auth.go:123 and 152)."
+    },
+    {
+      "interface": "Web UI",
+      "unit": "github.com/apache/answer",
+      "method": "external provider",
+      "external": "External OAuth and User Center providers",
+      "at": "internal/router/plugin_api_router.go:67",
+      "has": "pr.userCenterController.UserCenterLoginCallback",
+      "checked_at": "internal/controller/plugin_user_center_controller.go:145",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "internal/controller/plugin_user_center_controller.go:140"
+      },
+      "needed_for": [
+        "Sign-in through a User Center plugin"
+      ],
+      "what": "Sign-in through a User Center plugin, which can replace the accounts of the site: the plugin checks the callback and Answer opens the session."
     }
   ],
   "gaps": [
@@ -3102,40 +3626,46 @@
       "why": "ui/vite.config.mts sets server.port: 3000 for dev mode but does not configure preview.port (Vite defaults to 4173)."
     },
     {
-      "class": "environment_file",
-      "unit": "answer-static",
-      "what": "Tracked env files ui/.env.development and ui/.env.production",
-      "why": "Only variable names (REACT_APP_API_URL, REACT_APP_PUBLIC_URL, REACT_APP_BASE_URL, REACT_APP_API_BASE_URL) were extracted; file values were not opened or read."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "github.com/apache/answer",
-      "what": "Hardcoded test database and admin credentials in integration test setup",
-      "why": "internal/repo/repo_test/repo_main_test.go (lines 46, 48, 54, 56, 194) and plugin/plugin_test/plugin_main_test.go (lines 46, 48, 54, 56, 193) contain literal test database credentials and AdminPassword; lines were masked and values never read."
-    },
-    {
       "class": "other_kind",
       "unit": "github.com/apache/answer",
       "what": "Non-lifecycle commands in Makefile, CI workflows, and Cobra CLI",
-      "why": "Makefile declares clean, check, lint, lint-fix, and all; CI runs check-asf-header.yml and lint.yml; the answer CLI also provides check, dump, plugin, config, i18n, and passwd operational subcommands."
+      "why": "Out of the command kinds: the Makefile targets clean, check (tool versions), lint and lint-fix; the workflows lint.yml and check-asf-header.yml; the answer subcommands check, dump (backup into SQL), plugin, config, i18n and passwd (new password for a user)."
     },
     {
       "class": "other_kind",
       "unit": "answer-static",
       "what": "Lint, formatting, cleanup, and bundle analysis scripts in ui/package.json",
-      "why": "ui/package.json declares clean, analyze, setup-lint, lint, prettier, and lint-staged, which are outside the five command kinds."
+      "why": "ui/package.json:13-18 declares clean, analyze, setup-lint, lint, prettier and lint-staged, which are outside the command kinds. setup-lint writes a Git hook that reads HUSKY, HUSKY_DEBUG and husky_skip_init (ui/scripts/setup-eslint.js:129-139)."
     },
     {
       "class": "outside_repository",
       "unit": "github.com/apache/answer",
-      "what": "GitLab CI Helm deployment template and external Go/UI plugin repositories",
-      "why": ".gitlab-ci.yml includes .deploy-helm.yml from external project segmentfault/devops/templates, and script/build_plugin.sh builds external plugins referenced via `answer build --with` outside this repository."
+      "what": "The two GitLab CI templates and the plugin repositories",
+      "why": ".gitlab-ci.yml:18-22 includes .docker-build-push.yml and .deploy-helm.yml of segmentfault/devops/templates, which is not in the repository: their commands, the jobs they add and what reads KubernetesCluster, KubernetesNamespace, InstallArgs, ChartName and InstallPolicy (.gitlab-ci.yml:34-38) cannot be known. The four plugins of script/plugin_list are fetched at @latest, so their code and build are not fixed by this commit."
     },
     {
       "class": "external_account_required",
       "unit": "github.com/apache/answer",
       "what": "External credentials required for SMTP email, AI assistant LLM calls, and OAuth connector login",
-      "why": "Outgoing email requires an external SMTP server configured in /admin/smtp, AI chat requires an OpenAI/Gemini/Anthropic API key in /admin/ai-settings, and external SSO requires a compiled connector plugin with provider OAuth credentials."
+      "why": "Outgoing email needs an SMTP server set in /admin/smtp, the AI chat needs a provider key set in /admin/ai-settings, and external sign-in needs a compiled plugin with the OAuth credentials of its provider. All are kept in the database, not in the environment."
+    },
+    {
+      "class": "no_debug",
+      "unit": "github.com/apache/answer",
+      "what": "No debugger is declared for the Go server",
+      "why": "The only editor file is .vscode/settings.json. A search for launch.json, dlv, delve and pprof in the tracked files finds only the checksums of a dependency in go.sum. The dlv command is a proposal."
+    },
+    {
+      "class": "no_debug",
+      "unit": "answer-static",
+      "what": "No debugger is declared for the web UI",
+      "why": "No launch.json and no inspector flag exist. The code runs in the browser, and ui/vite.config.mts:88 only makes source maps for its tools."
+    },
+    {
+      "class": "other_kind",
+      "unit": "answer",
+      "what": "Installation of the chart from https://charts.answer.apache.org/",
+      "why": "charts/README.md:72-74 shows helm repo add, helm repo update and helm install apache/answer under TODO, and line 69 says it is not a valid installation option now. No workflow packages or publishes the chart."
     }
   ]
 }
