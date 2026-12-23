@@ -52,6 +52,11 @@
           "tool": "pnpm",
           "version": "10.26.2",
           "declared_in": "Dockerfile:55"
+        },
+        {
+          "tool": "pnpm",
+          "version": "10.26.2",
+          "declared_in": ".github/workflows/npm-publish.yml:80"
         }
       ],
       "technologies": [
@@ -124,6 +129,11 @@
         },
         {
           "tool": "rust",
+          "version": "stable",
+          "declared_in": ".github/actions/setup-env/action.yml:97"
+        },
+        {
+          "tool": "rust",
           "version": "latest",
           "declared_in": "Dockerfile:3"
         }
@@ -182,29 +192,72 @@
       "from_root": ".",
       "to": "pake",
       "to_root": "src-tauri",
-      "kind": "ipc",
+      "kind": "launches",
       "declared_in": [
-        "bin/helpers/merge.ts:592",
-        "bin/helpers/merge.ts:600",
         "bin/builders/BaseBuilder.ts:317",
-        "bin/builders/BaseBuilder.ts:509",
-        "src-tauri/src/util.rs:9",
-        "src-tauri/build.rs:2"
+        "bin/builders/BaseBuilder.ts:509"
       ],
-      "note": "the CLI writes src-tauri/.pake/pake.json and tauri.conf.json, then runs tauri build --config src-tauri/.pake/tauri.conf.json --features cli-build, which compiles the crate with that configuration embedded by include_str!",
-      "via": "generated configuration and local tauri build"
+      "note": "the CLI runs tauri build --config src-tauri/.pake/tauri.conf.json --features cli-build on the crate; the two units exchange nothing at run time",
+      "via": "local tauri build"
     },
     {
       "from": "pake-cli",
       "from_root": ".",
       "to": "pake",
       "to_root": "src-tauri",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": [
         "package.json:37"
       ],
       "note": "files includes src-tauri, so the published pake-cli carries the Rust template that the user's machine compiles",
       "via": "npm package ships the crate sources"
+    },
+    {
+      "from": "pake",
+      "from_root": "src-tauri",
+      "to": "pake-cli",
+      "to_root": ".",
+      "kind": "codegen",
+      "declared_in": [
+        "bin/helpers/merge.ts:592",
+        "bin/helpers/merge.ts:600",
+        "bin/helpers/merge.ts:521",
+        "src-tauri/src/util.rs:9",
+        "src-tauri/src/util.rs:17",
+        "src-tauri/src/app/window.rs:1093",
+        "src-tauri/build.rs:2"
+      ],
+      "note": "the crate compiles in, with include_str!, the pake.json, tauri.conf.json and custom.js the CLI generates for one app",
+      "via": "generated configuration and injected script"
+    },
+    {
+      "from": "pake",
+      "from_root": "src-tauri",
+      "to": "pake-cli",
+      "to_root": ".",
+      "kind": "assets",
+      "declared_in": [
+        "src-tauri/tauri.conf.json:18",
+        "src-tauri/src/app/content_blocking.rs:16"
+      ],
+      "note": "frontendDist is the package's dist folder, replaced by the user's files when the input is a local folder, and the filter lists come from the root's filters/",
+      "via": "../dist and ../filters"
+    },
+    {
+      "from": "pake-cli",
+      "from_root": ".",
+      "to": "pake",
+      "to_root": "src-tauri",
+      "kind": "tests",
+      "declared_in": [
+        "tests/integration/ipc-security.mjs:162",
+        "tests/integration/ipc-security.mjs:181",
+        "tests/integration/last-url.mjs:87",
+        "tests/integration/windows-native-download.mjs:55",
+        "tests/blocking/run.mjs:82"
+      ],
+      "note": "the native checks compile the crate with cargo and start its binary",
+      "via": "cargo build and cargo test from the test scripts"
     }
   ],
   "externals": [
@@ -227,14 +280,20 @@
       "type": "servizio o API",
       "declared_in": [
         "bin/cli.ts:85",
-        "bin/builders/env.ts:188",
+        "action.yml:53",
         ".github/workflows/npm-publish.yml:87",
         "Dockerfile:61"
       ],
       "used_by": [
         "bin/cli.ts::checkUpdateTips",
         "bin/builders/BaseBuilder.ts::prepare",
-        ".github/workflows/npm-publish.yml:109"
+        ".github/workflows/npm-publish.yml:109",
+        ".github/workflows/npm-publish.yml:117",
+        "action.yml:53",
+        "Dockerfile:61",
+        "Dockerfile:55",
+        ".github/workflows/npm-publish.yml:91",
+        ".github/actions/setup-env/action.yml:76"
       ]
     },
     {
@@ -290,6 +349,7 @@
     },
     {
       "name": "jsDelivr",
+      "registry": "jsdelivr",
       "type": "servizio o API",
       "declared_in": [
         "bin/options/icon.ts:548"
@@ -307,7 +367,8 @@
       ],
       "used_by": [
         "bin/helpers/rust.ts::installRust",
-        "action.yml:64"
+        "action.yml:64",
+        ".github/actions/setup-env/action.yml:103"
       ]
     },
     {
@@ -328,17 +389,22 @@
       "registry": "github",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/release.yml:21",
+        ".github/workflows/release.yml:62",
+        ".github/workflows/npm-publish.yml:57",
         ".github/workflows/single-app.yaml:433",
-        ".github/workflows/update-contributors.yml:27"
+        ".github/workflows/update-contributors.yml:27",
+        ".github/actions/setup-env/action.yml:139"
       ],
       "used_by": [
-        ".github/workflows/release.yml:203",
+        ".github/workflows/release.yml:62",
+        ".github/workflows/release.yml:103",
+        ".github/workflows/npm-publish.yml:57",
         ".github/workflows/single-app.yaml:433",
         ".github/workflows/single-app.yaml:443",
         ".github/workflows/single-app.yaml:453",
         ".github/workflows/update-contributors.yml:27",
-        ".github/workflows/update-contributors.yml:67"
+        ".github/workflows/update-contributors.yml:67",
+        ".github/actions/setup-env/action.yml:139"
       ]
     },
     {
@@ -397,6 +463,87 @@
       "used_by": [
         "scripts/update-filter-lists.mjs:42"
       ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:21",
+        ".github/workflows/release.yml:188"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:186",
+        ".github/workflows/release.yml:203"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": [
+        "Dockerfile:3",
+        "Dockerfile:48"
+      ],
+      "used_by": [
+        "Dockerfile:3",
+        "Dockerfile:48"
+      ]
+    },
+    {
+      "name": "npmmirror",
+      "type": "servizio o API",
+      "declared_in": [
+        "bin/builders/env.ts:189"
+      ],
+      "used_by": [
+        "bin/builders/env.ts::getInstallCommand"
+      ]
+    },
+    {
+      "name": "rsProxy",
+      "type": "servizio o API",
+      "declared_in": [
+        "bin/helpers/rust.ts:96",
+        "bin/helpers/rust.ts:108",
+        "src-tauri/rust_proxy.toml:6"
+      ],
+      "used_by": [
+        "bin/helpers/rust.ts::installRust",
+        "bin/builders/env.ts:236"
+      ]
+    },
+    {
+      "name": "WinGet",
+      "type": "servizio o API",
+      "declared_in": [
+        "bin/helpers/rust.ts:76"
+      ],
+      "used_by": [
+        "bin/helpers/rust.ts::installRust"
+      ]
+    },
+    {
+      "name": "XDG Desktop Portal",
+      "type": "servizio o API",
+      "declared_in": [
+        "src-tauri/src/app/color_scheme.rs:121"
+      ],
+      "used_by": [
+        "src-tauri/src/app/color_scheme.rs:159",
+        "src-tauri/src/app/color_scheme.rs:166"
+      ]
+    },
+    {
+      "name": "Default browser",
+      "type": "applicazione",
+      "declared_in": [
+        "src-tauri/src/inject/event.js:879",
+        "src-tauri/src/app/menu.rs:630"
+      ],
+      "used_by": [
+        "src-tauri/src/inject/event.js:879",
+        "src-tauri/src/app/menu.rs:630"
+      ]
     }
   ],
   "entry_points": {
@@ -407,13 +554,13 @@
         "kind": "npm bin",
         "at": "package.json:11",
         "handler": "bin/cli.ts:90",
-        "note": "dist/cli.js is the rollup bundle of bin/cli.ts (rollup.config.js:43)"
+        "note": "dist/cli.js is the rollup bundle of bin/cli.ts (rollup.config.js:25)"
       },
       {
         "module": "pake-cli",
         "name": "development CLI",
         "kind": "rollup watch entry",
-        "at": "rollup.config.js:43",
+        "at": "rollup.config.js:25",
         "handler": "bin/dev.ts:10"
       },
       {
@@ -429,6 +576,21 @@
         "kind": "rust library (staticlib, cdylib, lib)",
         "at": "src-tauri/Cargo.toml:12",
         "handler": "src-tauri/src/lib.rs::run"
+      },
+      {
+        "module": "pake-cli",
+        "name": "GitHub Action",
+        "kind": "composite action",
+        "at": "action.yml:47",
+        "handler": "bin/cli.ts:90",
+        "note": "action.yml:129 runs node dist/cli.js with the inputs as arguments"
+      },
+      {
+        "module": "pake-cli",
+        "name": "Docker image",
+        "kind": "container entrypoint",
+        "at": "Dockerfile:77",
+        "handler": "bin/cli.ts:90"
       }
     ],
     "cli": [
@@ -449,7 +611,7 @@
         "handler": "src-tauri/src/app/invoke.rs::download_file",
         "at": "src-tauri/src/app/invoke.rs:1177",
         "registered_at": "src-tauri/src/lib.rs:435",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:6"
       },
       {
         "kind": "ipc_command",
@@ -459,7 +621,7 @@
         "handler": "src-tauri/src/app/invoke.rs::send_notification",
         "at": "src-tauri/src/app/invoke.rs:1314",
         "registered_at": "src-tauri/src/lib.rs:436",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:7"
       },
       {
         "kind": "ipc_command",
@@ -469,7 +631,7 @@
         "handler": "src-tauri/src/app/invoke.rs::close_notification",
         "at": "src-tauri/src/app/invoke.rs:1325",
         "registered_at": "src-tauri/src/lib.rs:437",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:8"
       },
       {
         "kind": "ipc_command",
@@ -479,7 +641,7 @@
         "handler": "src-tauri/src/app/invoke.rs::increment_dock_badge",
         "at": "src-tauri/src/app/invoke.rs:1343",
         "registered_at": "src-tauri/src/lib.rs:438",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:9"
       },
       {
         "kind": "ipc_command",
@@ -489,7 +651,7 @@
         "handler": "src-tauri/src/app/invoke.rs::set_dock_badge",
         "at": "src-tauri/src/app/invoke.rs:1330",
         "registered_at": "src-tauri/src/lib.rs:439",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:10"
       },
       {
         "kind": "ipc_command",
@@ -499,7 +661,7 @@
         "handler": "src-tauri/src/app/invoke.rs::set_dock_badge_label",
         "at": "src-tauri/src/app/invoke.rs:1363",
         "registered_at": "src-tauri/src/lib.rs:440",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:11"
       },
       {
         "kind": "ipc_command",
@@ -509,7 +671,7 @@
         "handler": "src-tauri/src/app/invoke.rs::clear_dock_badge",
         "at": "src-tauri/src/app/invoke.rs:1355",
         "registered_at": "src-tauri/src/lib.rs:441",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:12"
       },
       {
         "kind": "ipc_command",
@@ -519,7 +681,7 @@
         "handler": "src-tauri/src/app/invoke.rs::update_theme_mode",
         "at": "src-tauri/src/app/invoke.rs:1376",
         "registered_at": "src-tauri/src/lib.rs:442",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:13"
       },
       {
         "kind": "ipc_command",
@@ -529,7 +691,7 @@
         "handler": "src-tauri/src/app/invoke.rs::set_zoom",
         "at": "src-tauri/src/app/invoke.rs:1437",
         "registered_at": "src-tauri/src/lib.rs:443",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:14"
       },
       {
         "kind": "ipc_command",
@@ -539,7 +701,7 @@
         "handler": "src-tauri/src/app/invoke.rs::webview_navigate",
         "at": "src-tauri/src/app/invoke.rs:1448",
         "registered_at": "src-tauri/src/lib.rs:444",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:15"
       },
       {
         "kind": "ipc_command",
@@ -549,7 +711,7 @@
         "handler": "src-tauri/src/app/invoke.rs::set_title_bar_color",
         "at": "src-tauri/src/app/invoke.rs:1391",
         "registered_at": "src-tauri/src/lib.rs:445",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:16"
       },
       {
         "kind": "ipc_command",
@@ -559,7 +721,7 @@
         "handler": "src-tauri/src/app/invoke.rs::quit_app",
         "at": "src-tauri/src/app/invoke.rs:1485",
         "registered_at": "src-tauri/src/lib.rs:446",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:17"
       },
       {
         "kind": "ipc_command",
@@ -569,7 +731,7 @@
         "handler": "src-tauri/src/app/invoke.rs::reveal_download",
         "at": "src-tauri/src/app/invoke.rs:1474",
         "registered_at": "src-tauri/src/lib.rs:447",
-        "permission_at": "src-tauri/build.rs:5"
+        "permission_at": "src-tauri/build.rs:18"
       }
     ],
     "event": [
@@ -642,6 +804,104 @@
         "name": "WebView2 DownloadStarting (Windows)",
         "handler": "src-tauri/src/app/download.rs:23",
         "at": "src-tauri/src/app/download.rs:23"
+      },
+      {
+        "module": "pake",
+        "kind": "tray_menu_event",
+        "name": "tray menu click",
+        "handler": "src-tauri/src/app/setup.rs::set_system_tray",
+        "at": "src-tauri/src/app/setup.rs:287"
+      },
+      {
+        "module": "pake",
+        "kind": "window_event",
+        "name": "Focused",
+        "handler": "src-tauri/src/app/invoke.rs::resync_title_unread_badge",
+        "at": "src-tauri/src/lib.rs:545"
+      },
+      {
+        "module": "pake",
+        "kind": "run_event",
+        "name": "Reopen (macOS dock icon click)",
+        "handler": "src-tauri/src/lib.rs:601",
+        "at": "src-tauri/src/lib.rs:601"
+      },
+      {
+        "module": "pake",
+        "kind": "webview_new_window",
+        "name": "page opens a new window",
+        "handler": "src-tauri/src/app/window.rs::open_requested_window",
+        "at": "src-tauri/src/app/window.rs:1014"
+      },
+      {
+        "module": "pake",
+        "kind": "webview_window_close_requested",
+        "name": "WebView2 WindowCloseRequested of a popup (Windows)",
+        "handler": "src-tauri/src/app/window.rs:1540",
+        "at": "src-tauri/src/app/window.rs:1540"
+      },
+      {
+        "module": "pake",
+        "kind": "native_notification_click",
+        "name": "NSUserNotificationCenter didActivateNotification (macOS)",
+        "handler": "src-tauri/src/app/notification.rs::dispatch_click",
+        "at": "src-tauri/src/app/notification.rs:280"
+      },
+      {
+        "module": "pake",
+        "kind": "script_message",
+        "name": "passkey request from the page (macOS)",
+        "handler": "src-tauri/src/app/passkey/macos.rs::receive",
+        "at": "src-tauri/src/app/passkey/macos.rs:863"
+      },
+      {
+        "module": "pake",
+        "kind": "authentication_challenge",
+        "name": "WKWebView authentication challenge (macOS)",
+        "handler": "src-tauri/src/app/auth.rs:166",
+        "at": "src-tauri/src/app/auth.rs:165"
+      },
+      {
+        "module": "pake",
+        "kind": "dbus_signal",
+        "name": "portal SettingChanged of the colour scheme (Linux)",
+        "handler": "src-tauri/src/app/color_scheme.rs:166",
+        "at": "src-tauri/src/app/color_scheme.rs:166"
+      },
+      {
+        "module": "pake",
+        "kind": "permission_request",
+        "name": "WebKitGTK permission request (Linux)",
+        "handler": "src-tauri/src/app/media_permission.rs:90",
+        "at": "src-tauri/src/app/media_permission.rs:90"
+      },
+      {
+        "module": "pake",
+        "kind": "load_failed",
+        "name": "WebKitGTK load failed (Linux)",
+        "handler": "src-tauri/src/app/recovery.rs:40",
+        "at": "src-tauri/src/app/recovery.rs:40"
+      },
+      {
+        "module": "pake",
+        "kind": "web_process_terminated",
+        "name": "WebKitGTK web process ended (Linux)",
+        "handler": "src-tauri/src/app/recovery.rs:62",
+        "at": "src-tauri/src/app/recovery.rs:62"
+      },
+      {
+        "module": "pake",
+        "kind": "webview2_process_failed",
+        "name": "WebView2 ProcessFailed (Windows)",
+        "handler": "src-tauri/src/app/recovery.rs:96",
+        "at": "src-tauri/src/app/recovery.rs:96"
+      },
+      {
+        "module": "pake",
+        "kind": "dom_message",
+        "name": "external link posted by a frame (pake:frame-external-link)",
+        "handler": "src-tauri/src/inject/event.js:771",
+        "at": "src-tauri/src/inject/event.js:771"
       }
     ],
     "scheduled": [
@@ -650,6 +910,14 @@
         "name": "contributors and formatting update",
         "interval": "cron 0 0 * * 0",
         "at": ".github/workflows/update-contributors.yml:8"
+      },
+      {
+        "module": "pake",
+        "name": "extension settings check",
+        "interval": "2 s while the settings settle or their window is open, then backing off to 300 s",
+        "at": "src-tauri/src/app/extensions/settings.rs:72",
+        "handler": "src-tauri/src/app/extensions/macos.rs::poll_settings",
+        "note": "on Windows the check is src-tauri/src/app/extensions/windows.rs:352"
       }
     ],
     "test": [
@@ -694,6 +962,30 @@
         "name": "rust unit tests",
         "runner": "cargo test",
         "at": "src-tauri/src/lib.rs:625"
+      },
+      {
+        "module": "pake-cli",
+        "name": "native URL restoration check (macOS)",
+        "runner": "node",
+        "at": "tests/integration/last-url.mjs:1"
+      },
+      {
+        "module": "pake-cli",
+        "name": "native download check (Windows)",
+        "runner": "node",
+        "at": "tests/integration/windows-native-download.mjs:1"
+      },
+      {
+        "module": "pake-cli",
+        "name": "build workspace check of the shipped CLI",
+        "runner": "node",
+        "at": "tests/integration/build-workspace.mjs:1"
+      },
+      {
+        "module": "pake-cli",
+        "name": "sign-in popup test site, driven by hand",
+        "runner": "node",
+        "at": "tests/integration/signin-popup-server.mjs:1"
       }
     ]
   },
@@ -878,7 +1170,7 @@
     {
       "caller": "bin/builders/BaseBuilder.ts:222",
       "to": "npm",
-      "what": "installs the template's npm dependencies with pnpm, yarn or npm before the first build"
+      "what": "installs the template's npm dependencies with pnpm, or npm when pnpm is missing"
     },
     {
       "caller": "bin/helpers/rust.ts:87",
@@ -929,7 +1221,7 @@
     },
     {
       "caller": ".github/workflows/release.yml:203",
-      "to": "github",
+      "to": "GitHub Container Registry",
       "what": "builds and pushes the Docker image to ghcr.io"
     },
     {
@@ -941,6 +1233,124 @@
       "caller": "Dockerfile:38",
       "to": "crates-io",
       "what": "cargo fetch of the shell's crates"
+    },
+    {
+      "caller": "bin/builders/BaseBuilder.ts:222",
+      "to": "npmmirror",
+      "what": "installs the npm dependencies from the mirror when PAKE_USE_CN_MIRROR is set"
+    },
+    {
+      "caller": "bin/helpers/rust.ts:87",
+      "to": "rsProxy",
+      "what": "downloads rustup-init.sh and the toolchain from the mirror when PAKE_USE_CN_MIRROR is set"
+    },
+    {
+      "caller": "bin/helpers/rust.ts:76",
+      "to": "WinGet",
+      "what": "installs Rustlang.Rustup on Windows when Rust is missing"
+    },
+    {
+      "caller": "bin/builders/BaseBuilder.ts:317",
+      "to": [
+        "crates-io",
+        "rsProxy"
+      ],
+      "what": "tauri build compiles the crate and fetches the crates that are not cached; rsProxy replaces crates.io when src-tauri/.cargo/config.toml carries the mirror"
+    },
+    {
+      "caller": "src-tauri/src/inject/event.js:879",
+      "to": "Default browser",
+      "what": "opens an external link with the shell plugin"
+    },
+    {
+      "caller": "src-tauri/src/app/menu.rs:630",
+      "to": "Default browser",
+      "what": "opens the Pake page from the macOS help menu"
+    },
+    {
+      "caller": "src-tauri/src/app/color_scheme.rs:159",
+      "to": "XDG Desktop Portal",
+      "what": "reads the desktop's colour scheme over the session bus and follows its changes"
+    },
+    {
+      "caller": ".github/workflows/release.yml:62",
+      "to": "github",
+      "what": "creates the GitHub release of the tag"
+    },
+    {
+      "caller": ".github/workflows/release.yml:103",
+      "to": "github",
+      "what": "moves the major tag the GitHub Action is used with"
+    },
+    {
+      "caller": ".github/workflows/npm-publish.yml:57",
+      "to": "github",
+      "what": "reads the quality workflow run of the commit before a manual publication"
+    },
+    {
+      "caller": ".github/workflows/npm-publish.yml:117",
+      "to": "npm",
+      "what": "polls the registry until the published version is visible"
+    },
+    {
+      "caller": ".github/workflows/update-contributors.yml:27",
+      "to": "github",
+      "what": "reads the contributors to draw CONTRIBUTORS.svg"
+    },
+    {
+      "caller": ".github/workflows/update-contributors.yml:67",
+      "to": "github",
+      "what": "commits and pushes the list and the formatting fixes"
+    },
+    {
+      "caller": ".github/actions/setup-env/action.yml:139",
+      "to": "github",
+      "what": "downloads the WiX Toolset installer on Windows runners"
+    },
+    {
+      "caller": "action.yml:53",
+      "to": "npm",
+      "what": "installs the action's npm dependencies"
+    },
+    {
+      "caller": "action.yml:64",
+      "to": "rustup",
+      "what": "downloads rustup-init.sh when cargo is missing on the runner"
+    },
+    {
+      "caller": "Dockerfile:61",
+      "to": "npm",
+      "what": "installs the npm dependencies of the image"
+    },
+    {
+      "caller": "Dockerfile:3",
+      "to": "docker-hub",
+      "what": "pulls the rust base image"
+    },
+    {
+      "caller": "Dockerfile:48",
+      "to": "docker-hub",
+      "what": "pulls the node base image"
+    },
+    {
+      "caller": ".github/actions/setup-env/action.yml:76",
+      "to": "npm",
+      "what": "installs the npm dependencies of the CI jobs"
+    },
+    {
+      "caller": ".github/workflows/npm-publish.yml:91",
+      "to": "npm",
+      "what": "installs the npm dependencies before the publication"
+    },
+    {
+      "caller": "Dockerfile:55",
+      "to": "npm",
+      "what": "installs pnpm in the image"
+    },
+    {
+      "caller": ".github/actions/setup-env/action.yml:103",
+      "to": "rustup",
+      "what": "adds the two macOS targets on macOS runners"
     }
   ],
   "stores": {
@@ -1024,7 +1434,11 @@
       ],
       "writes": [],
       "reads": [
-        "src-tauri/src/util.rs:27"
+        "src-tauri/src/util.rs:82",
+        "src-tauri/src/util.rs:86",
+        "src-tauri/src/util.rs:111",
+        "src-tauri/src/app/extensions/mod.rs:25",
+        "src-tauri/src/app/local_site.rs:63"
       ]
     },
     "webview data folder": {
@@ -1064,6 +1478,136 @@
       ],
       "reads": [
         "src-tauri/src/app/content_blocking.rs:14"
+      ]
+    },
+    "app_data/title-bar-color.txt": {
+      "node_type": "filesystem",
+      "kind": "text file in the Tauri app data folder, macOS only",
+      "declared_in": [
+        "src-tauri/src/app/window.rs:47"
+      ],
+      "writes": [
+        "src-tauri/src/util.rs:276",
+        "src-tauri/src/app/invoke.rs:1413"
+      ],
+      "reads": [
+        "src-tauri/src/app/window.rs:1168"
+      ]
+    },
+    "window state": {
+      "node_type": "filesystem",
+      "kind": "file of tauri-plugin-window-state with the size and position of the windows",
+      "declared_in": [
+        "src-tauri/src/lib.rs:343"
+      ],
+      "writes": [
+        "src-tauri/src/app/invoke.rs:1496",
+        "src-tauri/src/app/setup.rs:330"
+      ],
+      "reads": [
+        "src-tauri/src/lib.rs:343"
+      ]
+    },
+    "ContentFilters": {
+      "node_type": "filesystem",
+      "kind": "compiled filter lists cached by the runtime app; on macOS the system's WKContentRuleListStore holds them",
+      "declared_in": [
+        "src-tauri/src/app/content_blocking.rs:478",
+        "src-tauri/src/app/content_blocking.rs:727",
+        "src-tauri/src/app/content_blocking.rs:863"
+      ],
+      "writes": [
+        "src-tauri/src/app/content_blocking.rs:508",
+        "src-tauri/src/app/content_blocking.rs:509",
+        "src-tauri/src/app/content_blocking.rs:943"
+      ],
+      "reads": [
+        "src-tauri/src/app/content_blocking.rs:480",
+        "src-tauri/src/app/content_blocking.rs:481",
+        "src-tauri/src/app/content_blocking.rs:922"
+      ]
+    },
+    "login item": {
+      "node_type": "filesystem",
+      "kind": "LaunchAgents plist, autostart .desktop entry or HKCU Run value of a runtime app",
+      "declared_in": [
+        "src-tauri/src/app/autostart.rs:138",
+        "src-tauri/src/app/autostart.rs:163",
+        "src-tauri/src/app/autostart.rs:196"
+      ],
+      "writes": [
+        "src-tauri/src/app/autostart.rs:38",
+        "src-tauri/src/app/autostart.rs:222"
+      ],
+      "reads": []
+    },
+    "page localStorage": {
+      "node_type": "filesystem",
+      "kind": "localStorage of the wrapped site's origin, where the injected script keeps htmlZoom",
+      "declared_in": [
+        "src-tauri/src/inject/event.js:71"
+      ],
+      "writes": [
+        "src-tauri/src/inject/event.js:71"
+      ],
+      "reads": [
+        "src-tauri/src/inject/event.js:75",
+        "src-tauri/src/inject/event.js:1630"
+      ]
+    },
+    "temporary build workspace": {
+      "node_type": "filesystem",
+      "kind": "pake-build-* folder in the system temp folder, one per CLI run",
+      "declared_in": [
+        "bin/utils/build-workspace.ts:45"
+      ],
+      "writes": [
+        "bin/utils/build-workspace.ts:56",
+        "bin/utils/build-workspace.ts:59"
+      ],
+      "reads": [
+        "bin/builders/BaseBuilder.ts:317"
+      ]
+    },
+    ".pake-build.lock": {
+      "node_type": "filesystem",
+      "kind": "lock file with the pid that owns the shared Cargo target folder",
+      "declared_in": [
+        "bin/utils/build-workspace.ts:91"
+      ],
+      "writes": [
+        "bin/utils/build-workspace.ts:99"
+      ],
+      "reads": [
+        "bin/utils/build-workspace.ts:114"
+      ]
+    },
+    "src-tauri/.cargo/config.toml": {
+      "node_type": "filesystem",
+      "kind": "Cargo source replacement for the Chinese mirror",
+      "declared_in": [
+        "bin/builders/env.ts:231"
+      ],
+      "writes": [
+        "bin/builders/env.ts:236"
+      ],
+      "reads": [
+        "bin/builders/env.ts:245"
+      ]
+    },
+    "dist": {
+      "node_type": "filesystem",
+      "kind": "built CLI, and the staged copy of a local site while it is packaged; dist_bak keeps the original",
+      "declared_in": [
+        "bin/helpers/merge.ts:130",
+        "bin/helpers/merge.ts:131"
+      ],
+      "writes": [
+        "bin/helpers/merge.ts:165",
+        "bin/helpers/merge.ts:197"
+      ],
+      "reads": [
+        "src-tauri/tauri.conf.json:18"
       ]
     }
   },
@@ -1234,9 +1778,54 @@
       ]
     },
     {
-      "key": "HTTP_PROXY / HTTPS_PROXY / all_proxy",
+      "key": "ALL_PROXY",
       "declared_in": [
+        "src-tauri/src/app/invoke.rs:707"
+      ],
+      "reads": [
         "src-tauri/src/app/invoke.rs:715"
+      ]
+    },
+    {
+      "key": "all_proxy",
+      "declared_in": [
+        "src-tauri/src/app/invoke.rs:708"
+      ],
+      "reads": [
+        "src-tauri/src/app/invoke.rs:715"
+      ]
+    },
+    {
+      "key": "HTTP_PROXY",
+      "declared_in": [
+        "src-tauri/src/app/invoke.rs:709"
+      ],
+      "reads": [
+        "src-tauri/src/app/invoke.rs:715"
+      ]
+    },
+    {
+      "key": "http_proxy",
+      "declared_in": [
+        "src-tauri/src/app/invoke.rs:710"
+      ],
+      "reads": [
+        "src-tauri/src/app/invoke.rs:715"
+      ]
+    },
+    {
+      "key": "HTTPS_PROXY",
+      "declared_in": [
+        "src-tauri/src/app/invoke.rs:711"
+      ],
+      "reads": [
+        "src-tauri/src/app/invoke.rs:715"
+      ]
+    },
+    {
+      "key": "https_proxy",
+      "declared_in": [
+        "src-tauri/src/app/invoke.rs:712"
       ],
       "reads": [
         "src-tauri/src/app/invoke.rs:715"
@@ -1269,6 +1858,281 @@
       "reads": [
         "bin/cli.ts:117"
       ]
+    },
+    {
+      "key": "CI",
+      "declared_in": [
+        "bin/options/icon.ts:672"
+      ],
+      "reads": [
+        "bin/options/icon.ts:672",
+        "bin/utils/output.ts:85"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "declared_in": [
+        "bin/options/icon.ts:672"
+      ],
+      "reads": [
+        "bin/options/icon.ts:672",
+        "bin/utils/output.ts:86",
+        "bin/options/index.ts:51"
+      ]
+    },
+    {
+      "key": "PATH",
+      "declared_in": [
+        "bin/helpers/rust.ts:33"
+      ],
+      "reads": [
+        "bin/helpers/rust.ts:33",
+        "bin/builders/env.ts:20"
+      ]
+    },
+    {
+      "key": "USERPROFILE",
+      "declared_in": [
+        "bin/helpers/rust.ts:26"
+      ],
+      "reads": [
+        "bin/helpers/rust.ts:26",
+        "bin/helpers/rust.ts:27"
+      ]
+    },
+    {
+      "key": "ProgramFiles(x86)",
+      "declared_in": [
+        "bin/helpers/rust.ts:138"
+      ],
+      "reads": [
+        "bin/helpers/rust.ts:138"
+      ]
+    },
+    {
+      "key": "WEBKIT_DMABUF_RENDERER_FORCE_SHM",
+      "declared_in": [
+        "src-tauri/src/lib.rs:276"
+      ],
+      "reads": [
+        "src-tauri/src/lib.rs:276"
+      ]
+    },
+    {
+      "key": "WAYLAND_DISPLAY",
+      "declared_in": [
+        "src-tauri/src/lib.rs:225"
+      ],
+      "reads": [
+        "src-tauri/src/lib.rs:225",
+        "src-tauri/src/lib.rs:258"
+      ]
+    },
+    {
+      "key": "DISPLAY",
+      "declared_in": [
+        "src-tauri/src/lib.rs:226"
+      ],
+      "reads": [
+        "src-tauri/src/lib.rs:226"
+      ]
+    },
+    {
+      "key": "XDG_CURRENT_DESKTOP",
+      "declared_in": [
+        "src-tauri/src/lib.rs:242"
+      ],
+      "reads": [
+        "src-tauri/src/lib.rs:242"
+      ]
+    },
+    {
+      "key": "XDG_SESSION_DESKTOP",
+      "declared_in": [
+        "src-tauri/src/lib.rs:243"
+      ],
+      "reads": [
+        "src-tauri/src/lib.rs:243"
+      ]
+    },
+    {
+      "key": "DESKTOP_SESSION",
+      "declared_in": [
+        "src-tauri/src/lib.rs:244"
+      ],
+      "reads": [
+        "src-tauri/src/lib.rs:244"
+      ]
+    },
+    {
+      "key": "NIRI_SOCKET",
+      "declared_in": [
+        "src-tauri/src/lib.rs:251"
+      ],
+      "reads": [
+        "src-tauri/src/lib.rs:251"
+      ]
+    },
+    {
+      "key": "HOME",
+      "declared_in": [
+        "src-tauri/src/app/autostart.rs:134"
+      ],
+      "reads": [
+        "src-tauri/src/app/autostart.rs:134",
+        "src-tauri/src/app/autostart.rs:158"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "declared_in": [
+        "src-tauri/src/app/autostart.rs:155"
+      ],
+      "reads": [
+        "src-tauri/src/app/autostart.rs:155"
+      ]
+    },
+    {
+      "key": "LANG",
+      "declared_in": [
+        "src-tauri/src/util.rs:415"
+      ],
+      "reads": [
+        "src-tauri/src/util.rs:417",
+        "src-tauri/src/util.rs:517"
+      ]
+    },
+    {
+      "key": "LC_ALL",
+      "declared_in": [
+        "src-tauri/src/util.rs:415"
+      ],
+      "reads": [
+        "src-tauri/src/util.rs:417",
+        "src-tauri/src/util.rs:517"
+      ]
+    },
+    {
+      "key": "LC_MESSAGES",
+      "declared_in": [
+        "src-tauri/src/util.rs:415"
+      ],
+      "reads": [
+        "src-tauri/src/util.rs:417",
+        "src-tauri/src/util.rs:517"
+      ]
+    },
+    {
+      "key": "LANGUAGE",
+      "declared_in": [
+        "src-tauri/src/util.rs:415"
+      ],
+      "reads": [
+        "src-tauri/src/util.rs:417"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_TYPE",
+      "declared_in": [
+        "scripts/check-release-version.mjs:10"
+      ],
+      "reads": [
+        "scripts/check-release-version.mjs:10"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "declared_in": [
+        "scripts/check-release-version.mjs:10"
+      ],
+      "reads": [
+        "scripts/check-release-version.mjs:10"
+      ]
+    },
+    {
+      "key": "TAURI_BUNDLER_DMG_IGNORE_CI",
+      "declared_in": [
+        ".github/workflows/single-app.yaml:266"
+      ],
+      "reads": [],
+      "note": "read by the Tauri bundler, not by project code"
+    },
+    {
+      "key": "PAKE_PLAYWRIGHT_MODULE",
+      "declared_in": [
+        "tests/browser/popup-routing.mjs:7"
+      ],
+      "reads": [
+        "tests/browser/popup-routing.mjs:7",
+        "tests/browser/popup-routing.mjs:8"
+      ]
+    },
+    {
+      "key": "PAKE_BROWSER_EXECUTABLE",
+      "declared_in": [
+        "tests/browser/popup-routing.mjs:22"
+      ],
+      "reads": [
+        "tests/browser/popup-routing.mjs:22",
+        "tests/browser/popup-routing.mjs:23"
+      ]
+    },
+    {
+      "key": "PAKE_INJECT_ROOT",
+      "declared_in": [
+        "tests/browser/popup-routing.mjs:14"
+      ],
+      "reads": [
+        "tests/browser/popup-routing.mjs:14"
+      ]
+    },
+    {
+      "key": "PAKE_STYLE_SOURCE",
+      "declared_in": [
+        "tests/browser/style-injection.mjs:11"
+      ],
+      "reads": [
+        "tests/browser/style-injection.mjs:11"
+      ]
+    },
+    {
+      "key": "PAKE_CLI_SOURCE",
+      "declared_in": [
+        "tests/integration/build-workspace.mjs:55"
+      ],
+      "reads": [
+        "tests/integration/build-workspace.mjs:55"
+      ]
+    },
+    {
+      "key": "PAKE_DUMP_BLOCKING",
+      "declared_in": [
+        "tests/blocking/run.mjs:94"
+      ],
+      "reads": [
+        "src-tauri/src/app/content_blocking.rs:1399"
+      ]
+    },
+    {
+      "key": "default_app_list.json",
+      "declared_in": [
+        "default_app_list.json:1"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:52"
+      ],
+      "note": "the popular apps the release builds"
+    },
+    {
+      "key": "rust_proxy.toml",
+      "declared_in": [
+        "src-tauri/rust_proxy.toml:1"
+      ],
+      "reads": [
+        "bin/builders/env.ts:236",
+        "bin/builders/env.ts:246"
+      ]
     }
   ],
   "gaps": [
@@ -1278,7 +2142,7 @@
     },
     {
       "what": "Tauri plugin commands called by the injected scripts (plugin:window|*, plugin:shell|open, notification plugin)",
-      "why": "handled by Tauri's own plugins, not by project code (src-tauri/src/inject/bridge.js:34, src-tauri/src/inject/event.js:879); not listed as routes"
+      "why": "handled by Tauri's own plugins, not by project code (src-tauri/src/inject/bridge.js:34); not listed as routes. The one that leaves the app, plugin:shell|open (src-tauri/src/inject/event.js:879), is an external call to the default browser"
     },
     {
       "what": "keyboard shortcuts and page hooks inside the injected scripts",
