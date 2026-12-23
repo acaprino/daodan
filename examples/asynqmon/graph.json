@@ -1740,7 +1740,8 @@
         "ui/src/api.ts:8"
       ],
       "reads": [
-        "ui/src/api.ts:8"
+        "ui/src/api.ts:8",
+        "ui/src/serviceWorker.ts:29"
       ]
     },
     {
@@ -1750,7 +1751,9 @@
         "ui/public/index.html:53"
       ],
       "reads": [
-        "ui/public/index.html:53"
+        "ui/public/index.html:53",
+        "ui/src/serviceWorker.ts:32",
+        "ui/src/serviceWorker.ts:43"
       ]
     },
     {
