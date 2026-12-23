@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "kotlinconf",
   "commit": "146e891c150cd1062c6f6c78847ea0aa17fb379d",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -938,6 +938,21 @@
       "default_in": null,
       "set_in": [],
       "what": "With the value YES, the build phase Compile Kotlin of Xcode skips the call to Gradle."
+    },
+    {
+      "name": "SRCROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:205"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Xcode source root used by the build phase that invokes Gradle."
     }
   ],
   "logins": [
@@ -977,9 +992,7 @@
         ],
         "at": "backend/src/test/resources/test-application.yaml:32"
       },
-      "needed_for": [
-        "tests of :backend"
-      ],
+      "needed_for": [],
       "what": "The admin token of the tests, equal to the default of the tests' configuration."
     },
     {

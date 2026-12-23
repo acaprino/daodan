@@ -613,6 +613,13 @@
       "kind": "http",
       "at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/AdminApi.kt:23",
       "via": "window.location.origin: the backend that serves the page"
+    },
+    {
+      "from": ":backend",
+      "to": ":app:adminApp",
+      "kind": "build-dependency",
+      "at": "backend/build.gradle.kts:91",
+      "via": "adminPanel project dependency on the adminDistribution configuration"
     }
   ],
   "externals": [
@@ -689,7 +696,9 @@
         ".github/workflows/web-deploy.yml:56",
         "README.md:18"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/web-deploy.yml:56"
+      ]
     },
     {
       "registry": "github.actions",
@@ -2823,6 +2832,60 @@
       "reads": [
         "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:32",
         "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:107"
+      ]
+    },
+    {
+      "key": "DB0_HOST",
+      "declared_in": [],
+      "reads": [
+        "backend/src/main/resources/application.yaml:24",
+        "backend/src/test/resources/test-application.yaml:23"
+      ]
+    },
+    {
+      "key": "DB0_USERNAME",
+      "declared_in": [],
+      "reads": [
+        "backend/src/main/resources/application.yaml:25",
+        "backend/src/test/resources/test-application.yaml:24"
+      ]
+    },
+    {
+      "key": "DB0_PASSWORD",
+      "declared_in": [],
+      "reads": [
+        "backend/src/main/resources/application.yaml:26",
+        "backend/src/test/resources/test-application.yaml:25"
+      ]
+    },
+    {
+      "key": "DB0_NAME",
+      "declared_in": [],
+      "reads": [
+        "backend/src/main/resources/application.yaml:27",
+        "backend/src/test/resources/test-application.yaml:26"
+      ]
+    },
+    {
+      "key": "ADMIN_SECRET",
+      "declared_in": [],
+      "reads": [
+        "backend/src/main/resources/application.yaml:33",
+        "backend/src/test/resources/test-application.yaml:32"
+      ]
+    },
+    {
+      "key": "CONFERENCE_BASE_URL",
+      "declared_in": [],
+      "reads": [
+        "backend/src/main/resources/application.yaml:21"
+      ]
+    },
+    {
+      "key": "SRCROOT",
+      "declared_in": [],
+      "reads": [
+        "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:205"
       ]
     }
   ],
