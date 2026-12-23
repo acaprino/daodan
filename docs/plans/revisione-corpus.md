@@ -7,16 +7,17 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 157 di 238** · in corso 15 · da iniziare 66 · aggiornato il 23/12/2026 alle 10:57, ora italiana
+**Chiusi 158 di 238** · in corso 14 · da iniziare 66 · aggiornato il 23/12/2026 alle 10:57, ora italiana
 
 ## Chiusi
 
-In tutto 45783 voci aggiunte, 13385 corrette e 3571 rimosse. Una voce sostituita con una più precisa conta
+In tutto 45894 voci aggiunte, 13432 corrette e 3609 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [rn-template-obytes](../../examples/rn-template-obytes/) | 142 | 70 | 23 | 18 → 30 | 46 → 55 | 1 → 3 | 17 → 29 | 23/12 10:57 |
+| [petclinic-microservices](../../examples/petclinic-microservices/) | 111 | 47 | 38 | 27 → 31 | 61 → 68 | 8 → 10 | 59 → 64 | 23/12 10:57 |
 | [elk](../../examples/elk/) | 101 | 46 | 13 | 44 → 104 | 37 → 49 | 1 → 6 | 51 → 57 | 23/12 10:57 |
 | [bank-of-anthos](../../examples/bank-of-anthos/) | 292 | 77 | 53 | 26 → 41 | 69 → 141 | 9 → 50 | 50 → 47 | 23/12 10:57 |
 | [semver](../../examples/semver/) | 31 | 27 | 15 | 12 → 19 | 14 → 18 | 0 → 0 | 24 → 18 | 23/12 10:55 |
@@ -176,7 +177,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[atuin](../../examples/atuin/), [bluesky-social-app](../../examples/bluesky-social-app/), [bruno](../../examples/bruno/), [hoppscotch](../../examples/hoppscotch/), [ilspy](../../examples/ilspy/), [kuvasz](../../examples/kuvasz/), [lazygit](../../examples/lazygit/), [mremoteng](../../examples/mremoteng/), [netbox](../../examples/netbox/), [nx-examples](../../examples/nx-examples/), [owncast](../../examples/owncast/), [petclinic-microservices](../../examples/petclinic-microservices/), [primer-react](../../examples/primer-react/), [react-email](../../examples/react-email/), [tilt-example-microservices](../../examples/tilt-example-microservices/)
+[atuin](../../examples/atuin/), [bluesky-social-app](../../examples/bluesky-social-app/), [bruno](../../examples/bruno/), [hoppscotch](../../examples/hoppscotch/), [ilspy](../../examples/ilspy/), [kuvasz](../../examples/kuvasz/), [lazygit](../../examples/lazygit/), [mremoteng](../../examples/mremoteng/), [netbox](../../examples/netbox/), [nx-examples](../../examples/nx-examples/), [owncast](../../examples/owncast/), [primer-react](../../examples/primer-react/), [react-email](../../examples/react-email/), [tilt-example-microservices](../../examples/tilt-example-microservices/)
 
 ## Da iniziare
 

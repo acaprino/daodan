@@ -79,9 +79,7 @@
         "spring-boot-admin",
         "spring-cloud-config",
         "spring-cloud-netflix",
-        "netflix-eureka",
-        "caffeine",
-        "jolokia"
+        "netflix-eureka"
       ],
       "runnable": true,
       "description": "Spring Boot Admin server that monitors the Petclinic services registered in Eureka.",
@@ -120,8 +118,6 @@
         "spring-cloud-netflix",
         "netflix-eureka",
         "resilience4j",
-        "caffeine",
-        "jolokia",
         "micrometer",
         "prometheus",
         "zipkin",
@@ -166,7 +162,6 @@
       "technologies": [
         "spring-boot",
         "spring-cloud-config",
-        "jolokia",
         "junit"
       ],
       "runnable": true,
@@ -205,7 +200,6 @@
         "spring-cloud-config",
         "spring-cloud-netflix",
         "netflix-eureka",
-        "jolokia",
         "micrometer",
         "prometheus",
         "zipkin",
@@ -275,27 +269,15 @@
         "spring-ai",
         "openai",
         "spring-webflux",
-        "spring-mvc",
-        "spring-cloud-gateway",
-        "spring-data-jpa",
-        "hibernate",
-        "hsqldb",
-        "mysql",
-        "resilience4j",
-        "caffeine",
-        "jcache",
-        "jaxb",
-        "jolokia",
         "spring-cloud-config",
         "spring-cloud-netflix",
         "netflix-eureka",
         "micrometer",
         "prometheus",
         "zipkin",
-        "chaos-monkey-spring-boot",
-        "junit"
+        "chaos-monkey-spring-boot"
       ],
-      "note": "spring-mvc, spring-cloud-gateway, spring-data-jpa, hibernate, hsqldb, mysql, resilience4j, caffeine, jcache, jaxb and junit are declared in the pom and used by no code of the module: no entity, no gateway route, no cache, no circuit breaker, no test",
+      "note": "the pom also declares the servlet and gateway starters, Spring Data JPA, HSQLDB, the MySQL connector, Resilience4j, Caffeine, cache-api, jakarta.xml.bind-api and JUnit: no code of the module uses them (no entity, gateway route, cache, circuit breaker or test), so they are not listed as technologies",
       "runnable": true,
       "description": "Spring AI chat assistant service that answers questions about Petclinic data through OpenAI.",
       "category": "module",
@@ -330,7 +312,6 @@
         "caffeine",
         "jcache",
         "jaxb",
-        "jolokia",
         "spring-cloud-config",
         "spring-cloud-netflix",
         "netflix-eureka",
@@ -372,7 +353,6 @@
         "hibernate",
         "hsqldb",
         "mysql",
-        "jolokia",
         "spring-cloud-config",
         "spring-cloud-netflix",
         "netflix-eureka",
@@ -387,6 +367,62 @@
       "description": "REST service that records and lists the visits of pets.",
       "category": "module",
       "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "docker/grafana",
+      "tool": "docker",
+      "manifest": "docker/grafana/Dockerfile",
+      "lockfile": null,
+      "languages": [
+        "dockerfile",
+        "json",
+        "yaml",
+        "ini"
+      ],
+      "toolchains": [
+        {
+          "tool": "grafana",
+          "version": "11.4.0",
+          "declared_in": "docker/grafana/Dockerfile:1"
+        }
+      ],
+      "technologies": [
+        "grafana",
+        "docker"
+      ],
+      "runnable": false,
+      "description": "Grafana image with the anonymous access, the Prometheus data source and the Petclinic dashboard; Docker Compose builds and starts it.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "docker/prometheus",
+      "tool": "docker",
+      "manifest": "docker/prometheus/Dockerfile",
+      "lockfile": null,
+      "languages": [
+        "dockerfile",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "prometheus",
+          "version": "3.1.0",
+          "declared_in": "docker/prometheus/Dockerfile:1"
+        }
+      ],
+      "technologies": [
+        "prometheus",
+        "docker"
+      ],
+      "runnable": false,
+      "description": "Prometheus image with the scrape configuration of the gateway and of the three domain services; Docker Compose builds and starts it.",
+      "category": "support",
+      "kind": "config",
       "surfaces": []
     }
   ],
@@ -553,9 +589,9 @@
     {
       "from": "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "dependency",
+      "kind": "http",
       "at": "spring-petclinic-admin-server/src/main/java/org/springframework/samples/petclinic/admin/SpringBootAdminApplication.java:25",
-      "via": "Eureka client; the server address is in the configuration repository",
+      "via": "Eureka client: registration and reading of the registry; the server address is in the configuration repository",
       "declared_in": [
         "spring-petclinic-admin-server/pom.xml:36"
       ]
@@ -563,9 +599,9 @@
     {
       "from": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "dependency",
+      "kind": "http",
       "at": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/ApiGatewayApplication.java:44",
-      "via": "Eureka client; the server address is in the configuration repository",
+      "via": "Eureka client: registration and reading of the registry; the server address is in the configuration repository",
       "declared_in": [
         "spring-petclinic-api-gateway/pom.xml:76"
       ]
@@ -573,9 +609,9 @@
     {
       "from": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "dependency",
+      "kind": "http",
       "at": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/CustomersServiceApplication.java:25",
-      "via": "Eureka client; the server address is in the configuration repository",
+      "via": "Eureka client: registration and reading of the registry; the server address is in the configuration repository",
       "declared_in": [
         "spring-petclinic-customers-service/pom.xml:60"
       ]
@@ -583,9 +619,9 @@
     {
       "from": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "dependency",
+      "kind": "http",
       "at": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/GenAIServiceApplication.java:25",
-      "via": "Eureka client; the server address is in the configuration repository",
+      "via": "Eureka client: registration and reading of the registry; the server address is in the configuration repository",
       "declared_in": [
         "spring-petclinic-genai-service/pom.xml:76"
       ]
@@ -593,9 +629,9 @@
     {
       "from": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "dependency",
+      "kind": "http",
       "at": "spring-petclinic-vets-service/src/main/java/org/springframework/samples/petclinic/vets/VetsServiceApplication.java:27",
-      "via": "Eureka client; the server address is in the configuration repository",
+      "via": "Eureka client: registration and reading of the registry; the server address is in the configuration repository",
       "declared_in": [
         "spring-petclinic-vets-service/pom.xml:67"
       ]
@@ -603,9 +639,9 @@
     {
       "from": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "dependency",
+      "kind": "http",
       "at": "spring-petclinic-visits-service/src/main/java/org/springframework/samples/petclinic/visits/VisitsServiceApplication.java:25",
-      "via": "Eureka client; the server address is in the configuration repository",
+      "via": "Eureka client: registration and reading of the registry; the server address is in the configuration repository",
       "declared_in": [
         "spring-petclinic-visits-service/pom.xml:58"
       ]
@@ -613,7 +649,7 @@
     {
       "from": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
       "to": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
-      "kind": "dependency",
+      "kind": "database",
       "at": "spring-petclinic-visits-service/src/main/resources/db/mysql/schema.sql:10",
       "via": "visits.pet_id FOREIGN KEY REFERENCES pets(id), in the MySQL scripts only",
       "declared_in": [
@@ -621,84 +657,266 @@
       ]
     },
     {
-      "from": "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
-      "to": "org.springframework.samples:spring-petclinic-microservices",
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
       "kind": "workspace-member",
-      "at": "spring-petclinic-admin-server/pom.xml:14",
+      "at": "pom.xml:19",
       "declared_in": [
-        "pom.xml:19"
+        "spring-petclinic-admin-server/pom.xml:14"
       ],
-      "via": "maven parent"
+      "via": "maven module"
     },
     {
-      "from": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
-      "to": "org.springframework.samples:spring-petclinic-microservices",
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
       "kind": "workspace-member",
-      "at": "spring-petclinic-api-gateway/pom.xml:13",
+      "at": "pom.xml:26",
       "declared_in": [
-        "pom.xml:26"
+        "spring-petclinic-api-gateway/pom.xml:13"
       ],
-      "via": "maven parent"
+      "via": "maven module"
     },
     {
-      "from": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
-      "to": "org.springframework.samples:spring-petclinic-microservices",
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
       "kind": "workspace-member",
-      "at": "spring-petclinic-config-server/pom.xml:13",
+      "at": "pom.xml:24",
       "declared_in": [
-        "pom.xml:24"
+        "spring-petclinic-config-server/pom.xml:13"
       ],
-      "via": "maven parent"
+      "via": "maven module"
     },
     {
-      "from": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
-      "to": "org.springframework.samples:spring-petclinic-microservices",
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
       "kind": "workspace-member",
-      "at": "spring-petclinic-customers-service/pom.xml:13",
+      "at": "pom.xml:20",
       "declared_in": [
-        "pom.xml:20"
+        "spring-petclinic-customers-service/pom.xml:13"
       ],
-      "via": "maven parent"
+      "via": "maven module"
     },
     {
-      "from": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "to": "org.springframework.samples:spring-petclinic-microservices",
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
       "kind": "workspace-member",
-      "at": "spring-petclinic-discovery-server/pom.xml:13",
+      "at": "pom.xml:25",
       "declared_in": [
-        "pom.xml:25"
+        "spring-petclinic-discovery-server/pom.xml:13"
       ],
-      "via": "maven parent"
+      "via": "maven module"
     },
     {
-      "from": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
-      "to": "org.springframework.samples:spring-petclinic-microservices",
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
       "kind": "workspace-member",
-      "at": "spring-petclinic-genai-service/pom.xml:13",
+      "at": "pom.xml:23",
       "declared_in": [
-        "pom.xml:23"
+        "spring-petclinic-genai-service/pom.xml:13"
       ],
-      "via": "maven parent"
+      "via": "maven module"
     },
     {
-      "from": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
-      "to": "org.springframework.samples:spring-petclinic-microservices",
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
       "kind": "workspace-member",
-      "at": "spring-petclinic-vets-service/pom.xml:13",
+      "at": "pom.xml:21",
       "declared_in": [
-        "pom.xml:21"
+        "spring-petclinic-vets-service/pom.xml:13"
       ],
-      "via": "maven parent"
+      "via": "maven module"
     },
     {
-      "from": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
-      "to": "org.springframework.samples:spring-petclinic-microservices",
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
       "kind": "workspace-member",
-      "at": "spring-petclinic-visits-service/pom.xml:13",
+      "at": "pom.xml:22",
       "declared_in": [
-        "pom.xml:22"
+        "spring-petclinic-visits-service/pom.xml:13"
       ],
-      "via": "maven parent"
+      "via": "maven module"
+    },
+    {
+      "from": "docker/prometheus",
+      "to": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+      "kind": "http",
+      "at": "docker/prometheus/prometheus.yml:17",
+      "via": "GET /actuator/prometheus every 15 seconds",
+      "declared_in": [
+        "docker/prometheus/prometheus.yml:15"
+      ]
+    },
+    {
+      "from": "docker/prometheus",
+      "to": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+      "kind": "http",
+      "at": "docker/prometheus/prometheus.yml:22",
+      "via": "GET /actuator/prometheus every 15 seconds",
+      "declared_in": [
+        "docker/prometheus/prometheus.yml:20"
+      ]
+    },
+    {
+      "from": "docker/prometheus",
+      "to": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+      "kind": "http",
+      "at": "docker/prometheus/prometheus.yml:27",
+      "via": "GET /actuator/prometheus every 15 seconds",
+      "declared_in": [
+        "docker/prometheus/prometheus.yml:25"
+      ]
+    },
+    {
+      "from": "docker/prometheus",
+      "to": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+      "kind": "http",
+      "at": "docker/prometheus/prometheus.yml:32",
+      "via": "GET /actuator/prometheus every 15 seconds",
+      "declared_in": [
+        "docker/prometheus/prometheus.yml:30"
+      ]
+    },
+    {
+      "from": "docker/grafana",
+      "to": "docker/prometheus",
+      "kind": "http",
+      "at": "docker/grafana/provisioning/datasources/all.yml:10",
+      "via": "data source http://prometheus-server:9090",
+      "declared_in": [
+        "docker-compose.yml:154"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+      "kind": "http",
+      "at": "scripts/chaos/call_chaos.sh:39",
+      "via": "the chaos script posts the Chaos Monkey assaults, and at line 42 the watchers, to port 8081",
+      "declared_in": [
+        "scripts/chaos/call_chaos.sh:30"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+      "kind": "http",
+      "at": "scripts/chaos/call_chaos.sh:39",
+      "via": "the chaos script posts the Chaos Monkey assaults, and at line 42 the watchers, to port 8082",
+      "declared_in": [
+        "scripts/chaos/call_chaos.sh:33"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+      "kind": "http",
+      "at": "scripts/chaos/call_chaos.sh:39",
+      "via": "the chaos script posts the Chaos Monkey assaults, and at line 42 the watchers, to port 8083",
+      "declared_in": [
+        "scripts/chaos/call_chaos.sh:36"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+      "kind": "launches",
+      "at": "docker-compose.yml:2",
+      "via": "docker compose up starts the published image; scripts/run_all.sh starts the jar",
+      "declared_in": [
+        "scripts/run_all.sh:91"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+      "kind": "launches",
+      "at": "docker-compose.yml:17",
+      "via": "docker compose up starts the published image; scripts/run_all.sh starts the jar",
+      "declared_in": [
+        "scripts/run_all.sh:93"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+      "kind": "launches",
+      "at": "docker-compose.yml:35",
+      "via": "docker compose up starts the published image; scripts/run_all.sh starts the jar",
+      "declared_in": [
+        "scripts/run_all.sh:95"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+      "kind": "launches",
+      "at": "docker-compose.yml:50",
+      "via": "docker compose up starts the published image; scripts/run_all.sh starts the jar",
+      "declared_in": [
+        "scripts/run_all.sh:96"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+      "kind": "launches",
+      "at": "docker-compose.yml:65",
+      "via": "docker compose up starts the published image; scripts/run_all.sh starts the jar",
+      "declared_in": [
+        "scripts/run_all.sh:97"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+      "kind": "launches",
+      "at": "docker-compose.yml:81",
+      "via": "docker compose up starts the published image; scripts/run_all.sh starts the jar",
+      "declared_in": [
+        "scripts/run_all.sh:98"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+      "kind": "launches",
+      "at": "docker-compose.yml:101",
+      "via": "docker compose up starts the published image; scripts/run_all.sh starts the jar",
+      "declared_in": [
+        "scripts/run_all.sh:99"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
+      "kind": "launches",
+      "at": "docker-compose.yml:126",
+      "via": "docker compose up starts the published image; scripts/run_all.sh starts the jar",
+      "declared_in": [
+        "scripts/run_all.sh:100"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "docker/grafana",
+      "kind": "launches",
+      "at": "docker-compose.yml:143",
+      "via": "docker compose builds the image and starts the container",
+      "declared_in": [
+        "docker-compose.yml:144",
+        "scripts/run_all.sh:87"
+      ]
+    },
+    {
+      "from": "org.springframework.samples:spring-petclinic-microservices",
+      "to": "docker/prometheus",
+      "kind": "launches",
+      "at": "docker-compose.yml:153",
+      "via": "docker compose builds the image and starts the container",
+      "declared_in": [
+        "docker-compose.yml:154",
+        "scripts/run_all.sh:87"
+      ]
     }
   ],
   "externals": [
@@ -710,7 +928,6 @@
         "spring-petclinic-customers-service/pom.xml:71",
         "spring-petclinic-vets-service/pom.xml:89",
         "spring-petclinic-visits-service/pom.xml:64",
-        "spring-petclinic-genai-service/pom.xml:102",
         "spring-petclinic-customers-service/src/main/resources/db/hsqldb/schema.sql",
         "spring-petclinic-vets-service/src/main/resources/db/hsqldb/schema.sql",
         "spring-petclinic-visits-service/src/main/resources/db/hsqldb/schema.sql"
@@ -730,7 +947,6 @@
         "spring-petclinic-customers-service/pom.xml:66",
         "spring-petclinic-vets-service/pom.xml:94",
         "spring-petclinic-visits-service/pom.xml:73",
-        "spring-petclinic-genai-service/pom.xml:107",
         "spring-petclinic-customers-service/src/main/resources/db/mysql/schema.sql",
         "spring-petclinic-vets-service/src/main/resources/db/mysql/schema.sql",
         "spring-petclinic-visits-service/src/main/resources/db/mysql/schema.sql"
@@ -758,20 +974,9 @@
       ]
     },
     {
-      "registry": "azure.openai",
-      "type": "servizio o API",
-      "note": "configured and not connected: the starter spring-ai-starter-model-azure-openai is a comment in the pom",
-      "declared_in": [
-        "spring-petclinic-genai-service/src/main/resources/application.yml:15",
-        "spring-petclinic-genai-service/pom.xml:28",
-        "docker-compose.yml:86"
-      ],
-      "used_by": []
-    },
-    {
       "registry": "zipkin",
       "type": "servizio o API",
-      "note": "the endpoint the services send to is in the configuration repository",
+      "note": "Spring Boot's Zipkin starter sends the traces, with no line of code; the endpoint is in the configuration repository",
       "declared_in": [
         "docker-compose.yml:117",
         "spring-petclinic-api-gateway/pom.xml:62",
@@ -780,7 +985,13 @@
         "spring-petclinic-visits-service/pom.xml:48",
         "spring-petclinic-genai-service/pom.xml:62"
       ],
-      "used_by": []
+      "used_by": [
+        "spring-petclinic-api-gateway/pom.xml:62",
+        "spring-petclinic-customers-service/pom.xml:49",
+        "spring-petclinic-vets-service/pom.xml:57",
+        "spring-petclinic-visits-service/pom.xml:48",
+        "spring-petclinic-genai-service/pom.xml:62"
+      ]
     },
     {
       "registry": "prometheus",
@@ -809,7 +1020,10 @@
         "docker/grafana/dashboards/grafana-petclinic-dashboard.json",
         "docker-compose.yml:143"
       ],
-      "used_by": []
+      "used_by": [
+        "docker-compose.yml:143",
+        "docker/grafana/Dockerfile:1"
+      ]
     },
     {
       "registry": "github",
@@ -831,7 +1045,10 @@
         ".github/workflows/maven-build.yml",
         ".github/workflows/check-pr-template.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/maven-build.yml:15",
+        ".github/workflows/check-pr-template.yml:21"
+      ]
     },
     {
       "registry": "docker-hub",
@@ -868,7 +1085,9 @@
       "declared_in": [
         "spring-petclinic-genai-service/pom.xml:156"
       ],
-      "used_by": []
+      "used_by": [
+        "spring-petclinic-genai-service/pom.xml:156"
+      ]
     },
     {
       "name": "Maven Central",
@@ -878,7 +1097,9 @@
       "declared_in": [
         ".mvn/wrapper/maven-wrapper.properties:17"
       ],
-      "used_by": []
+      "used_by": [
+        ".mvn/wrapper/maven-wrapper.properties:17"
+      ]
     }
   ],
   "entry_points": {
@@ -1157,7 +1378,7 @@
         "kind": "static help page served by Spring Boot from classpath:/static"
       },
       {
-        "module": "org.springframework.samples:spring-petclinic-microservices",
+        "module": "docker/grafana",
         "template": "docker/grafana/dashboards/grafana-petclinic-dashboard.json",
         "title": "Spring Petclinic Metrics",
         "route": "/d/69JXeR0iw/spring-petclinic-metrics",
@@ -1359,7 +1580,7 @@
     ],
     "scheduled": [
       {
-        "module": "org.springframework.samples:spring-petclinic-microservices",
+        "module": "docker/prometheus",
         "what": "Prometheus scrape of /actuator/prometheus on api-gateway, customers-service, visits-service and vets-service",
         "at": "docker/prometheus/prometheus.yml:3",
         "every": "15 seconds",
@@ -1381,11 +1602,13 @@
         "at": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/VectorStoreController.java:49"
       },
       {
+        "module": "org.springframework.samples:spring-petclinic-microservices",
         "what": "Java CI with Maven, on a push or a pull request to main",
         "at": ".github/workflows/maven-build.yml:7",
         "runs_in": "GitHub Actions"
       },
       {
+        "module": "org.springframework.samples:spring-petclinic-microservices",
         "what": "Triage pull requests, job triage-pr, on a pull request opened, reopened or edited (pull_request_target)",
         "at": ".github/workflows/check-pr-template.yml:4",
         "runs_in": "GitHub Actions"
@@ -1822,7 +2045,7 @@
       "path": "/fallback",
       "handler": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/FallbackController.java::FallbackController.fallback",
       "address": "forward:/fallback",
-      "note": "default CircuitBreaker filter of every gateway route; the forward keeps the method of the request, GET or POST"
+      "note": "default CircuitBreaker filter of every gateway route; the forward keeps the method of the request, and the handler declares GET and POST only"
     },
     {
       "caller": "spring-petclinic-api-gateway/src/main/resources/application.yml:45",
@@ -2799,6 +3022,48 @@
         "pom.xml:101",
         "pom.xml:152"
       ]
+    },
+    {
+      "key": "logging.level.org.springframework.ai.chat.client.advisor",
+      "value": "DEBUG",
+      "kind": "makes SimpleLoggerAdvisor write every request to the model and its answer in the log of genai-service",
+      "declared_in": [
+        "spring-petclinic-genai-service/src/main/resources/application.yml:39"
+      ],
+      "reads": [
+        "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/PetclinicChatClient.java:51"
+      ]
+    },
+    {
+      "key": "creds.yaml",
+      "kind": "optional classpath file genai-service imports its configuration from; it is not in the repository",
+      "declared_in": [],
+      "reads": [
+        "spring-petclinic-genai-service/src/main/resources/application.yml:9"
+      ]
+    },
+    {
+      "key": "auth.anonymous enabled, org_role",
+      "value": "true, Admin",
+      "kind": "Grafana opens without a login, with the Admin role",
+      "declared_in": [
+        "docker/grafana/grafana.ini:21",
+        "docker/grafana/grafana.ini:27"
+      ],
+      "reads": []
+    },
+    {
+      "key": "PETCLINC_HOST, PETCLINIC_PORT",
+      "value": "localhost, 8080",
+      "kind": "variables of the JMeter plan, not environment keys; the first name is misspelt in the file",
+      "declared_in": [
+        "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:12",
+        "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:17"
+      ],
+      "reads": [
+        "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:30",
+        "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:31"
+      ]
     }
   ],
   "gaps": [
@@ -2879,7 +3144,11 @@
       "class": "shared_database"
     },
     {
-      "what": "genai-service declares spring-boot-starter-data-jpa, hsqldb, mysql-connector-j, the gateway starter, resilience4j, caffeine, cache-api and jakarta.xml.bind-api and has no entity, repository, gateway route, cache, circuit breaker or JAXB usage: declared and unused",
+      "what": "genai-service declares spring-boot-starter-data-jpa, hsqldb, mysql-connector-j, the gateway starter, resilience4j, cache-api and jakarta.xml.bind-api and has no entity, repository, gateway route, cache, circuit breaker or JAXB usage: declared and unused. The JPA starter with HSQLDB on the classpath can still make Spring Boot open an empty in-memory database at start: only a run shows it",
+      "class": "unused_dependency"
+    },
+    {
+      "what": "the poms of admin-server, api-gateway and genai-service declare caffeine, and seven modules (all but discovery-server) declare jolokia-core: no Java file and no configuration of the project names either in those modules. Whether Spring Cloud LoadBalancer or Spring Boot takes them from the classpath is decided inside the libraries and is seen only at run time",
       "class": "unused_dependency"
     },
     {
@@ -2887,7 +3156,7 @@
       "class": "profile_dependent"
     },
     {
-      "what": "the JMeter plan calls ten gateway routes and is run by nothing in the project; its callers are listed with the kind load test plan",
+      "what": "the JMeter plan makes ten requests on eight gateway routes and is run by nothing in the project; its callers are listed with the kind load test plan",
       "class": "test_plan_not_run"
     },
     {
@@ -2901,6 +3170,18 @@
     {
       "what": "the chat memory is one bean for the whole service: PetclinicChatClient sets no conversation id, so which messages a caller's request sees cannot be read from the project",
       "class": "store_inside_dependency"
+    },
+    {
+      "what": "Azure OpenAI is configured (application.yml of genai-service lines 15 to 22, docker-compose.yml lines 86 and 87) and never called: its starter is a comment at line 28 of the pom, so it is not an external system of this commit",
+      "class": "configured_not_used"
+    },
+    {
+      "what": "FallbackController maps /fallback for GET and POST only, and the gateway forwards with the method of the request: which answer the update of an owner or of a pet (PUT) gets when the circuit is open is decided inside Spring Cloud Gateway and is seen only at run time. The genai route writes fallbackUri=/fallback without forward: (application.yml line 45), which is also checked only at run time",
+      "class": "fallback_method"
+    },
+    {
+      "what": "the panel Visit Created of the Grafana dashboard counts the calls with method=\"read\" (line 531), while the business histogram of the same dashboard counts method=\"create\" (line 608): the first shows the readings of the visits",
+      "class": "inconsistent_declaration"
     }
   ]
 }
