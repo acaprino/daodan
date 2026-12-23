@@ -493,6 +493,73 @@
      "what": "Tutorial completion recorded locally."
     }
    ]
+  },
+  {
+   "name": "Add or remove a conference favorite",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Conference demo visitor",
+    "Schedule and speaker screens",
+    "Conference data and preferences"
+   ],
+   "entries": [
+    {
+     "node": "Conference demo visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Toggle a session on the detail page."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Conference demo visitor",
+     "to": "Schedule and speaker screens",
+     "kind": "attiva",
+     "data": "Choose add or remove according to the current favorite list.",
+     "cite": "src/pages/SessionDetail.tsx:52",
+     "has": "removeFavorite(session.id)"
+    },
+    {
+     "from": "Schedule and speaker screens",
+     "to": "Conference data and preferences",
+     "kind": "chiama",
+     "data": "Append the session ID unless it is already present.",
+     "cite": "src/data/sessions/sessions.reducer.ts:16",
+     "has": "...state.favorites, action.sessionId"
+    },
+    {
+     "from": "Schedule and speaker screens",
+     "to": "Conference data and preferences",
+     "kind": "chiama",
+     "data": "On removal filter the ID from the favorite list.",
+     "cite": "src/data/sessions/sessions.reducer.ts:21",
+     "has": "state.favorites.filter"
+    },
+    {
+     "from": "Conference data and preferences",
+     "to": "Schedule and speaker screens",
+     "kind": "legge",
+     "data": "Select the grouped favorite sessions.",
+     "cite": "src/pages/SchedulePage.tsx:161",
+     "has": "selectors.getGroupedFavorites(state)"
+    },
+    {
+     "from": "Schedule and speaker screens",
+     "to": "Schedule and speaker screens",
+     "kind": "trasforma",
+     "data": "Display the selected list when the favorites segment is active.",
+     "cite": "src/pages/SchedulePage.tsx:142",
+     "has": "schedule={favoritesSchedule}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Schedule and speaker screens",
+     "what": "The favorites segment reflects the selected session IDs in application state."
+    }
+   ]
   }
  ],
  "areas": [

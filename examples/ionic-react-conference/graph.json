@@ -267,6 +267,22 @@
         "src/data/dataApi.ts:67",
         "src/data/dataApi.ts:77"
       ]
+    },
+    "memory/sessions/favorites": {
+      "node_type": "entità",
+      "kind": "Favorite session IDs managed by the reducer.",
+      "declared_in": [
+        "src/data/sessions/sessions.reducer.ts:12"
+      ],
+      "writes": [
+        "src/data/sessions/sessions.reducer.ts:16",
+        "src/data/sessions/sessions.reducer.ts:21"
+      ],
+      "reads": [
+        "src/pages/SessionDetail.tsx:49",
+        "src/data/sessions/sessions.reducer.ts:13",
+        "src/pages/SchedulePage.tsx:161"
+      ]
     }
   },
   "config": [
