@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "nestjs-boilerplate",
   "commit": "9620f159eefe38f47747d02ab162852367c5472c",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -388,28 +388,7 @@
           }
         ]
       },
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "docker",
-            "compose",
-            "-f",
-            "docker-compose.relational.ci.yaml",
-            "--env-file",
-            "env-example-relational",
-            "-p",
-            "ci-relational",
-            "up",
-            "--build",
-            "--exit-code-from",
-            "api"
-          ],
-          "declared_in": ".github/workflows/docker-e2e.yml:19"
-        }
-      ],
       "what": "Builds and starts the API with MongoDB and MailDev and runs the end-to-end tests inside the api container.",
-      "note": "The earlier step of the job is the relational suite: it prepares nothing for this one.",
       "in_daodan": "not measured"
     },
     {
@@ -1255,6 +1234,52 @@
       ],
       "what": "The CRUD specs of the generated document resources, inside the api container.",
       "note": "The command is on two lines, 44 and 45.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "jordi/ab",
+        "-n",
+        "100",
+        "-c",
+        "100",
+        "-T",
+        "application/json",
+        "-H",
+        "Authorization: Bearer <token>",
+        "-v",
+        "2",
+        "http://<server_ip>:3001/api/v1/users"
+      ],
+      "runner": "ab",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/benchmarking.md:10",
+      "has": "docker run --rm jordi/ab",
+      "from_docs": true,
+      "needs": {
+        "services": [
+          {
+            "name": "the running API",
+            "at": "docs/benchmarking.md:10"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/benchmarking.md:10"
+          }
+        ]
+      },
+      "what": "Load benchmark with Apache Benchmark: one hundred concurrent requests to the list of users of a running API.",
+      "note": "The token of an administrator and the address of the server are filled in by hand.",
       "in_daodan": "not measured"
     },
     {
@@ -2576,6 +2601,23 @@
       "unit": "nestjs-boilerplate",
       "root": ".",
       "argv": [
+        "maildev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "maildev.Dockerfile:5",
+      "has": "CMD maildev",
+      "port": 1080,
+      "port_in": "docker-compose.yaml:18",
+      "what": "Runs MailDev, the mail catcher of the stacks, in its container.",
+      "note": "The inbox listens on 1080 and the mail port on 1025 (docker-compose.yaml:18 and 19).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
         "docker",
         "compose",
         "up",
@@ -2827,6 +2869,314 @@
       },
       "what": "Writes a migration with the differences between the entities and the schema.",
       "note": "It takes the path of the new migration as its argument; npm then runs lint with --fix (package.json:11).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "typeorm",
+        "--",
+        "migration:create"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "\"migration:create\"",
+      "what": "Writes an empty migration.",
+      "note": "It takes the path of the new migration as its argument.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "typeorm",
+        "--",
+        "--dataSource=src/database/data-source.ts",
+        "migration:revert"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "\"migration:revert\"",
+      "configured_in": "src/database/data-source.ts:4",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "docker-compose.yaml:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_TYPE",
+            "at": "src/database/data-source.ts:5"
+          },
+          {
+            "name": "DATABASE_HOST",
+            "at": "src/database/data-source.ts:7"
+          },
+          {
+            "name": "DATABASE_PORT",
+            "at": "src/database/data-source.ts:8"
+          },
+          {
+            "name": "DATABASE_USERNAME",
+            "at": "src/database/data-source.ts:11"
+          },
+          {
+            "name": "DATABASE_PASSWORD",
+            "at": "src/database/data-source.ts:12"
+          },
+          {
+            "name": "DATABASE_NAME",
+            "at": "src/database/data-source.ts:13"
+          }
+        ],
+        "files": [
+          {
+            "name": ".env, which env-cmd loads (it may be empty)",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "what": "Undoes the last applied migration in PostgreSQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "typeorm",
+        "--",
+        "--dataSource=src/database/data-source.ts",
+        "schema:drop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "\"schema:drop\"",
+      "configured_in": "src/database/data-source.ts:4",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "docker-compose.yaml:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_TYPE",
+            "at": "src/database/data-source.ts:5"
+          },
+          {
+            "name": "DATABASE_HOST",
+            "at": "src/database/data-source.ts:7"
+          },
+          {
+            "name": "DATABASE_PORT",
+            "at": "src/database/data-source.ts:8"
+          },
+          {
+            "name": "DATABASE_USERNAME",
+            "at": "src/database/data-source.ts:11"
+          },
+          {
+            "name": "DATABASE_PASSWORD",
+            "at": "src/database/data-source.ts:12"
+          },
+          {
+            "name": "DATABASE_NAME",
+            "at": "src/database/data-source.ts:13"
+          }
+        ],
+        "files": [
+          {
+            "name": ".env, which env-cmd loads (it may be empty)",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "what": "Drops every table of the PostgreSQL database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "hygen",
+        "seeds",
+        "create-relational"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "hygen seeds create-relational",
+      "documented_in": "docs/database.md:130",
+      "configured_in": ".hygen.js:2",
+      "what": "Writes an empty seed of an entity for PostgreSQL and adds it to the seed runner.",
+      "note": "It takes the name of the entity with --name. npm then runs the linter with --fix (package.json:17).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "hygen",
+        "seeds",
+        "create-document"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "hygen seeds create-document",
+      "documented_in": "docs/database.md:255",
+      "configured_in": ".hygen.js:2",
+      "what": "Writes an empty seed of an entity for MongoDB and adds it to the seed runner.",
+      "note": "It takes the name of the entity with --name. npm then runs the linter with --fix (package.json:19).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "hygen",
+        "generate",
+        "relational-resource"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "hygen generate relational-resource",
+      "documented_in": "docs/cli.md:39",
+      "configured_in": ".hygen.js:2",
+      "what": "Writes a new resource with its TypeORM persistence and adds its module to the root module.",
+      "note": "It takes the name of the entity with --name. npm then runs the linter with --fix (package.json:21).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "hygen",
+        "generate",
+        "document-resource"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "hygen generate document-resource",
+      "documented_in": "docs/cli.md:27",
+      "configured_in": ".hygen.js:2",
+      "what": "Writes a new resource with its Mongoose persistence and adds its module to the root module.",
+      "note": "It takes the name of the entity with --name. npm then runs the linter with --fix (package.json:23).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "hygen",
+        "generate",
+        "all-db-resource"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "hygen generate all-db-resource",
+      "documented_in": "docs/cli.md:55",
+      "configured_in": ".hygen.js:2",
+      "what": "Writes a new resource with both persistences and adds its module to the root module.",
+      "note": "It takes the name of the entity with --name. npm then runs the linter with --fix (package.json:25).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "hygen",
+        "property",
+        "add-to-all-db"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "hygen property add-to-all-db",
+      "documented_in": "docs/cli.md:85",
+      "configured_in": ".hygen.js:2",
+      "what": "Adds a property to an existing resource, in both persistences.",
+      "note": "Without arguments it asks for the resource and the property; test/generators/_matrix.sh:17 passes them as options. npm then runs the linter with --fix (package.json:27).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "hygen",
+        "property",
+        "add-to-document"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "hygen property add-to-document",
+      "documented_in": "docs/cli.md:69",
+      "configured_in": ".hygen.js:2",
+      "what": "Adds a property to an existing resource of the Mongoose persistence.",
+      "note": "Without arguments it asks for the resource and the property; test/generators/_matrix.sh:17 passes them as options. npm then runs the linter with --fix (package.json:29).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "hygen",
+        "property",
+        "add-to-relational"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:30",
+      "has": "hygen property add-to-relational",
+      "documented_in": "docs/cli.md:75",
+      "configured_in": ".hygen.js:2",
+      "what": "Adds a property to an existing resource of the TypeORM persistence.",
+      "note": "Without arguments it asks for the resource and the property; test/generators/_matrix.sh:17 passes them as options. npm then runs the linter with --fix (package.json:31).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "node",
+        "-e",
+        "console.log('\\nAUTH_JWT_SECRET=' + require('crypto').randomBytes(256).toString('base64') + '\\n\\nAUTH_REFRESH_SECRET=' + require('crypto').randomBytes(256).toString('base64') + '\\n\\nAUTH_FORGOT_SECRET=' + require('crypto').randomBytes(256).toString('base64') + '\\n\\nAUTH_CONFIRM_EMAIL_SECRET=' + require('crypto').randomBytes(256).toString('base64'));"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/auth.md:82",
+      "has": "node -e \"console.log(",
+      "from_docs": true,
+      "what": "Prints four random signing keys, which a person copies into .env in the place of the placeholders.",
       "in_daodan": "not measured"
     },
     {
@@ -3197,15 +3547,14 @@
       "unit": "nestjs-boilerplate",
       "root": ".",
       "argv": [
-        "npm",
-        "run",
-        "release"
+        "release-it"
       ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:56",
-      "has": "\"release\"",
-      "what": "Start the release-it workflow.",
+      "has": "\"release\": \"release-it\"",
+      "configured_in": "package.json:162",
+      "what": "Publishes a release of the repository: version commit and tag, the new section of CHANGELOG.md and a GitHub release; nothing goes to npm.",
       "in_daodan": "not measured"
     }
   ],
@@ -3536,7 +3885,7 @@
         "src/database/config/database.config.ts:82",
         "src/database/data-source.ts:7"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -3561,9 +3910,10 @@
         "src/database/config/database.config.ts:83",
         "src/database/data-source.ts:8",
         "docker-compose.yaml:5",
-        "docker-compose.document.yaml:19"
+        "docker-compose.document.yaml:19",
+        "docker-compose.document.yaml:29"
       ],
-      "required": true,
+      "required": false,
       "default_in": "src/database/config/database.config.ts:85",
       "set_in": [
         {
@@ -3586,14 +3936,24 @@
         "nestjs-boilerplate"
       ],
       "used_for": [
+        "tests",
         "starts",
         "prepares"
       ],
       "read_in": [
         "src/database/config/database.config.ts:88",
-        "src/database/data-source.ts:11"
+        "src/database/data-source.ts:11",
+        "docker-compose.document.yaml:14",
+        "docker-compose.document.yaml:27",
+        "docker-compose.document.yaml:29",
+        "docker-compose.yaml:9",
+        "docker-compose.document.ci.yaml:6",
+        "docker-compose.document.test.yaml:6",
+        "docker-compose.generators-relational.test.yaml:18",
+        "docker-compose.relational.ci.yaml:7",
+        "docker-compose.relational.test.yaml:7"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -3616,14 +3976,24 @@
         "nestjs-boilerplate"
       ],
       "used_for": [
+        "tests",
         "starts",
         "prepares"
       ],
       "read_in": [
         "src/database/config/database.config.ts:86",
-        "src/database/data-source.ts:12"
+        "src/database/data-source.ts:12",
+        "docker-compose.document.yaml:15",
+        "docker-compose.document.yaml:28",
+        "docker-compose.document.yaml:29",
+        "docker-compose.yaml:10",
+        "docker-compose.document.ci.yaml:7",
+        "docker-compose.document.test.yaml:7",
+        "docker-compose.generators-relational.test.yaml:19",
+        "docker-compose.relational.ci.yaml:8",
+        "docker-compose.relational.test.yaml:8"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -3646,14 +4016,19 @@
         "nestjs-boilerplate"
       ],
       "used_for": [
+        "tests",
         "starts",
         "prepares"
       ],
       "read_in": [
         "src/database/config/database.config.ts:87",
-        "src/database/data-source.ts:13"
+        "src/database/data-source.ts:13",
+        "docker-compose.yaml:11",
+        "docker-compose.generators-relational.test.yaml:20",
+        "docker-compose.relational.ci.yaml:9",
+        "docker-compose.relational.test.yaml:9"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -3683,7 +4058,7 @@
         "src/database/config/database.config.ts:80",
         "src/database/data-source.ts:6"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -3697,7 +4072,7 @@
           "how": "literal"
         }
       ],
-      "what": "The address of the database: the only address the document variant uses (src/database/mongoose-config.service.ts:16), empty in the relational one, where it stands for host, port and credentials."
+      "what": "The address of the database: the only address the document variant uses (src/database/mongoose-config.service.ts:16), so required there; empty in the relational one, where it is the alternative to host, port, name and credentials."
     },
     {
       "name": "DATABASE_SYNCHRONIZE",
@@ -3931,7 +4306,7 @@
           "how": "empty"
         }
       ],
-      "what": "The access key of AWS, for the S3 drivers."
+      "what": "The access key of AWS; required where FILE_DRIVER is s3 or s3-presigned (src/files/config/file.config.ts:11)."
     },
     {
       "name": "SECRET_ACCESS_KEY",
@@ -3958,7 +4333,7 @@
           "how": "empty"
         }
       ],
-      "what": "The secret key of AWS, for the S3 drivers."
+      "what": "The secret key of AWS; required where FILE_DRIVER is s3 or s3-presigned (src/files/config/file.config.ts:17)."
     },
     {
       "name": "AWS_S3_REGION",
@@ -3985,7 +4360,7 @@
           "how": "empty"
         }
       ],
-      "what": "The region of the bucket."
+      "what": "The region of the bucket; required where FILE_DRIVER is s3 or s3-presigned (src/files/config/file.config.ts:29)."
     },
     {
       "name": "AWS_DEFAULT_S3_BUCKET",
@@ -4012,7 +4387,7 @@
           "how": "empty"
         }
       ],
-      "what": "The bucket of the uploads."
+      "what": "The bucket of the uploads; required where FILE_DRIVER is s3 or s3-presigned (src/files/config/file.config.ts:23)."
     },
     {
       "name": "MAIL_HOST",
@@ -5109,8 +5484,8 @@
     {
       "class": "other_kind",
       "unit": "nestjs-boilerplate",
-      "what": "lint (package.json:43), format (package.json:37), release (package.json:56), typeorm, migration:create, migration:revert and schema:drop (package.json:9, 12, 14, 15), the code generators seed:create:*, generate:resource:* and add:property:* (package.json:16 to 31) with their post scripts, the commit hooks lint and commitlint (.husky/pre-commit:1, .husky/commit-msg:1), the load test of docs/benchmarking.md:10, the one-liner that makes secrets (docs/auth.md:82) and the copy of prod.log from a failed CI container (.github/workflows/docker-e2e.yml:23 and 33)",
-      "why": "none tests, starts, builds, prepares or debugs the module"
+      "what": "lint (package.json:43), format (package.json:37), the bare typeorm wrapper (package.json:9), the linter that npm runs after migration:generate and after each code generator (package.json:11, 17, 19, 21, 23, 25, 27, 29 and 31), the commit hooks lint and commitlint (.husky/pre-commit:1, .husky/commit-msg:1), the copy of prod.log from a failed CI container (.github/workflows/docker-e2e.yml:23 and 33), the logs of the stacks (docs/installing-and-running.md:168 and 201) and their removal at the end of the generator suites (test/generators/run-crud-relational.sh:31, test/generators/run-crud-document.sh:27)",
+      "why": "none tests, starts, builds, prepares, debugs or publishes the module"
     },
     {
       "class": "port_not_declared",
@@ -5189,6 +5564,12 @@
       "unit": "nestjs-boilerplate",
       "what": "test:debug gives a file of node_modules/.bin to node",
       "why": "whether that file is a script node can load depends on the platform that installed it; nothing was run"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "nestjs-boilerplate",
+      "what": "the commands of the how-to pages for a project that changes the template are not entries: docker compose up -d mysql adminer maildev, npm i mysql2 --save and the new migration for MySQL (docs/database.md:341, 353 and 359), npm i --save-dev @faker-js/faker for the seeds (docs/database.md:146)",
+      "why": "they do not apply to the checkout: no compose file has a mysql service and package.json has neither mysql2 nor faker"
     }
   ]
 }
