@@ -1811,6 +1811,35 @@
         "Dockerfile:47",
         "Makefile:15"
       ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:34",
+        ".github/workflows/release.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:34",
+        ".github/workflows/release.yml:49"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "declared_in": [
+        ".github/workflows/docker-image-publish.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-publish.yml:33"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "declared_in": [
+        ".github/workflows/docker-image-publish.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-publish.yml:34"
+      ]
     }
   ],
   "gaps": [
