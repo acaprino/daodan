@@ -52,7 +52,7 @@ from daodan.core.preparation import system_packages
 from daodan.formats import detection
 
 NAME, VERSION, RANK = "buildkit", "v0.35.1", "model"  # github.com/moby/buildkit, released 2026-11-19: the one Buildx needs
-CACHE_KEYS = ("buildkit-stages-and-variables-v9",)
+CACHE_KEYS = ("buildkit-stages-and-variables-v10",)
 BUILDX = "v0.39.1"  # github.com/docker/buildx, released 2026-11-19: its `build` command reads a CI step's `docker build`
 COMMAND_NODES = True
 TOOL = "daodan-dockerfile"

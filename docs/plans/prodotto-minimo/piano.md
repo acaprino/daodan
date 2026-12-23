@@ -3259,6 +3259,17 @@ Wger usa il comando diretto e si ferma perché manca `DJANGO_DB_ENGINE`. NetBox 
 il limite di tempo senza restituire il piano. Manca una seconda conferma del problema con `coverage`.
 Passano 176 test di regressione, compreso il confronto dei singoli moduli nelle due modalità.
 
+**Controllo del 23 dicembre, giro 107.** Per [Healthchecks](../../../benchmarks/minimum-product/pilot.md#when-a-service-starts-from-an-image)
+l’immagine si avvia senza eseguire i test richiesti. La prova Python separata trova il comando Django.
+Il passaggio che installa `coverage` chiede pacchetti APT per Ubuntu 26.04, mentre Kiri prepara Ubuntu 24.04.
+Daodan lo salta. Su Full Stack FastAPI mancano le informazioni sulla versione di Bun per i tre avvii
+selezionati. Nessuna immagine viene provata.
+
+Un [difetto distinto del lettore Compose](../../../benchmarks/tool-coverage/task-runners-and-containers.md#compose-build-arguments)
+si riproduce su Full Stack FastAPI e Pocket ID. Con la libreria ufficiale di Compose, BuildKit ritrova
+le fasi dei due Dockerfile anche se gli argomenti sono elencati in una lista. Un valore di `.env`
+resta simbolico. Nessun avvio aggiuntivo dimostrato. W3 resta aperta.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):

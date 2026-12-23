@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"maps"
 	"os"
 	"os/exec"
@@ -97,6 +98,28 @@ func TestIgnoredWalksAContextOnceForEveryServiceThatBuildsIt(t *testing.T) {
 	}
 	if _, again, err := ignored(dir, filepath.Join(dir, "Dockerfile")); err != nil || !slices.Equal(again, first) {
 		t.Fatalf("expected the first walk again, got %v %v", again, err)
+	}
+}
+
+func TestComposeBuildArgsPreserveBareEmptyAndAssignedValues(t *testing.T) {
+	for _, data := range []string{
+		`["BARE","EMPTY=","KEY=first","KEY=a=b"]`,
+		`{"BARE":null,"EMPTY":"","KEY":"a=b"}`,
+	} {
+		var args composeArgs
+		if err := json.Unmarshal([]byte(data), &args); err != nil {
+			t.Fatal(err)
+		}
+		if bare, ok := args["BARE"]; !ok || bare != nil || len(args) != 3 ||
+			args["EMPTY"] == nil || *args["EMPTY"] != "" || args["KEY"] == nil || *args["KEY"] != "a=b" {
+			t.Fatalf("unexpected build arguments for %s", data)
+		}
+	}
+	for _, data := range []string{`"KEY=no"`, `["KEY=yes",42]`, `{"KEY":[]}`} {
+		var args composeArgs
+		if json.Unmarshal([]byte(data), &args) == nil {
+			t.Fatalf("accepted malformed build arguments: %s", data)
+		}
 	}
 }
 

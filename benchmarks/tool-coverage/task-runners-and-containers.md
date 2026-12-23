@@ -61,6 +61,43 @@ and Skaffold are in [`../project-model/kubernetes-profiles.md`](../project-model
 
 The other results files record no date.
 
+## Compose build arguments
+
+**Question.** Can step 4 recover a service build when Compose keeps `build.args` as a
+list in the model read with `--no-interpolate`? For example, Cedar's browser service
+sets `MODE=preview` in an override. The API service uses a map. Losing the browser
+argument used to discard both builds.
+
+**Rule fixed before replay.** Require the same JSON type error on two pinned projects.
+After the change, require the correct Dockerfile, argument and BuildKit stages on each.
+Preserve existing maps, bare names, empty values, embedded equals signs and protection
+of tracked environment values. This checks build discovery only.
+
+On 23 December 2026 the [unmodified reader](https://modal.com/apps/alfio-caprino/main/ap-xcuNQiLHica1GX6qHo83Sx)
+failed both checks at `171abe9d9`. The [same two tests](https://modal.com/apps/alfio-caprino/main/ap-hrLwY126KLJ1EwD5GugGbp)
+passed with Compose Go's [NewMappingWithEquals](https://github.com/compose-spec/compose-go/blob/v2.16.1/types/mapping.go).
+The [BuildKit helper](../../daodan/core/premap/dockerfile_stages.go) still uses Compose for
+merging and interpolation. A tracked variable in an argument name leaves a gap for that
+service. The pre-map refreshes the BuildKit facts once using cache key v10.
+
+| Checkout | Service | Recovered Dockerfile | Build argument | Stages |
+| --- | --- | --- | --- | ---: |
+| [Full Stack FastAPI](https://github.com/fastapi/full-stack-fastapi-template/blob/aabb90126964a164e02aff39e7c385bb0598236d/compose.override.yml) | playwright | `frontend/Dockerfile.playwright` | `NODE_ENV=production` | 1 |
+| [Pocket ID](https://github.com/pocket-id/pocket-id/blob/6f00a50bc603812d68d9e44ceed7ccd17fae9028/packages/tests/setup/docker-compose.yml) | pocket-id | `docker/Dockerfile` | `BUILD_TAGS=e2etest` | 3 |
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_native_task_tools.py::test_real_compose_list_args_reach_buildkit -q' --report benchmarks/tool-coverage/results/compose-build-args.json
+modal run tests/modal_engine_pytest.py --smoke PREMAP --args 'tests/test_codebase_map_premap_dockerfile.py -q'
+```
+
+The [two receipts](results/compose-build-args.json) contain the public arguments.
+The [helper and Docker tests](https://modal.com/apps/alfio-caprino/main/ap-k7LMPlaoFqaclladv6x3Xa)
+ran Go vet and the Go tests in Kiri, compared the three existing stage fixtures and
+checked redaction with a tracked `.env`. Of 59 Python checks, 57 passed in that VM.
+[Image pinning](https://modal.com/apps/alfio-caprino/main/ap-RqqORR7g1LXdKiVWo21N8b) required
+the module runtime flag and [Alpine output collection](https://modal.com/apps/alfio-caprino/main/ap-VKHCW94gzztf3npRXJcEEq)
+required the Modal client. Both passed in their respective environments.
+
 ## Limits
 
 - The count of 207 Taskfiles among which the CLI resolves `sleepit:run` is in no results file.

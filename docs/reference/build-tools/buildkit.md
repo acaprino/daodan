@@ -61,6 +61,12 @@ runs with Daodan's unprivileged flags.
   daodan-dockerfile <Dockerfile> '{}'
   ```
 
+  Compose can keep `build.args` as a list in the model read with `--no-interpolate`.
+  The helper uses [Compose's own mapping](https://github.com/compose-spec/compose-go/blob/v2.16.1/types/mapping.go)
+  to match entries with the resolved model. A bare name, an empty value and a value containing
+  `=` stay distinct. Tracked environment values stay symbolic. A name that depends on a tracked
+  variable leaves a gap for that service. See the [two project checks](../../../benchmarks/tool-coverage/task-runners-and-containers.md#compose-build-arguments).
+
   A service only a profile starts is a build and no start of its own: its `profiles` fact holds it, as in
   [Docker Compose](docker-compose.md). A CI build that names no stage is an image start with the step's context and
   arguments, once where two steps build it. The helper reads a context's ignore file once for all the services that
