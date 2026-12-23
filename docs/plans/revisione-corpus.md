@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 153 · aggiornato il 23/12/2026 alle 12:02, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 154 · aggiornato il 23/12/2026 alle 12:02, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -22,6 +22,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [whisper-webui](../../examples/whisper-webui/) | 126 | 41 | 13 | 20 → 25 | 28 → 41 | 2 → 4 | 28 → 34 | 23/12 12:02 |
 | [vaadin-crm](../../examples/vaadin-crm/) | 81 | 30 | 5 | 12 → 14 | 9 → 11 | 0 → 0 | 11 → 18 | 23/12 12:02 |
+| [streamlit-llm-examples](../../examples/streamlit-llm-examples/) | 26 | 26 | 10 | 10 → 12 | 8 → 9 | 0 → 0 | 21 → 25 | 23/12 12:02 |
 | [rn-template-obytes](../../examples/rn-template-obytes/) | 147 | 72 | 23 | 18 → 30 | 46 → 55 | 1 → 3 | 17 → 29 | 23/12 12:02 |
 | [normcap](../../examples/normcap/) | 396 | 37 | 10 | 4 → 31 | 15 → 86 | 5 → 10 | 4 → 17 | 23/12 12:02 |
 | [lipgloss-lib](../../examples/lipgloss-lib/) | 241 | 24 | 8 | 3 → 24 | 6 → 47 | 1 → 1 | 3 → 21 | 23/12 12:02 |
@@ -218,7 +219,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [petclinic-microservices](../../examples/petclinic-microservices/) | 111 | 47 | 38 | 27 → 31 | 61 → 68 | 8 → 10 | 59 → 64 | 23/12 10:57 |
 | [semver](../../examples/semver/) | 31 | 27 | 15 | 12 → 19 | 14 → 18 | 0 → 0 | 24 → 18 | 23/12 10:55 |
 | [spotify-player](../../examples/spotify-player/) | 169 | 56 | 11 | 16 → 36 | 34 → 49 | 3 → 4 | 22 → 19 | 23/12 10:54 |
-| [streamlit-llm-examples](../../examples/streamlit-llm-examples/) | 26 | 26 | 10 | 10 → 12 | 8 → 9 | 0 → 0 | 21 → 25 | 23/12 10:51 |
 | [htop](../../examples/htop/) | 185 | 67 | 14 | 14 → 41 | 37 → 74 | 2 → 2 | 14 → 15 | 23/12 10:49 |
 
 ## In corso
