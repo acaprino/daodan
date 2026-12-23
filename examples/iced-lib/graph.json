@@ -4134,6 +4134,16 @@
   {
    "name": "Echo server address of the websocket example",
    "at": "examples/websocket/src/echo/server.rs:34"
+  },
+  {
+   "key": "DOCS_DEPLOY_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/document.yml:41"
+   ],
+   "reads": [
+    ".github/workflows/document.yml:41"
+   ]
   }
  ],
  "gaps": [
