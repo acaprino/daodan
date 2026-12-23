@@ -6943,12 +6943,14 @@
         "npm/cli/install.js:64",
         ".github/workflows/release-cli-npm.yml:194",
         ".github/workflows/release-cli-npm.yml:218",
-        ".github/workflows/release-api-npm.yml:60"
+        ".github/workflows/release-api-npm.yml:60",
+        "flatpak/fix-lockfile.mjs:39"
       ],
       "used_by": [
         "npm/cli/install.js",
         ".github/workflows/release-cli-npm.yml",
-        ".github/workflows/release-api-npm.yml"
+        ".github/workflows/release-api-npm.yml",
+        "flatpak/fix-lockfile.mjs"
       ]
     },
     {
@@ -6965,7 +6967,10 @@
         "crates/yaak-ws/src/connect.rs",
         "crates-server/yaak-web/src/send.rs",
         "crates/yaak-proxy/src/dial.rs",
-        "crates-tauri/yaak-app-client/src/import.rs"
+        "crates-tauri/yaak-app-client/src/import.rs",
+        "crates/yaak-grpc/src/client.rs",
+        "plugins/auth-digest/src/index.ts",
+        "plugins/auth-ntlm/src/index.ts"
       ],
       "name": "Target APIs"
     },
@@ -7080,12 +7085,14 @@
       "declared_in": [
         "crates/yaak-crypto/src/master_key.rs:151",
         "crates-cli/yaak-cli/src/commands/auth.rs:418",
-        "crates/yaak-plugins/src/native_template_functions.rs:253"
+        "crates/yaak-plugins/src/native_template_functions.rs:253",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:705"
       ],
       "used_by": [
         "crates/yaak-crypto/src/master_key.rs",
         "crates-cli/yaak-cli/src/commands/auth.rs",
-        "crates/yaak-plugins/src/native_template_functions.rs"
+        "crates/yaak-plugins/src/native_template_functions.rs",
+        "crates-cli/yaak-cli/src/commands/plugin.rs"
       ],
       "name": "OS keyring"
     },
@@ -7147,7 +7154,8 @@
         ".github/workflows/release-app.yml:138"
       ],
       "used_by": [
-        ".github/workflows/release-app.yml"
+        ".github/workflows/release-app.yml",
+        "crates-tauri/yaak-app-client/tauri.release.conf.json"
       ],
       "name": "Azure Trusted Signing"
     },
@@ -7156,7 +7164,7 @@
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/release-app.yml:401",
-        ".github/workflows/release-app.yml:199"
+        ".github/workflows/release-app.yml:202"
       ],
       "used_by": [
         ".github/workflows/release-app.yml"
@@ -8791,10 +8799,10 @@
         "module": "yaak-app-proxy",
         "module_root": "crates-tauri/yaak-app-proxy",
         "event": "menu_go_forward",
-        "at": "crates-tauri/yaak-app-proxy/src/window_menu.rs:27",
+        "at": "crates-tauri/yaak-app-proxy/src/lib.rs:65",
         "what": "menu command that goes to the next place",
         "used_by": [
-          "apps/yaak-proxy/lib/navigation.ts:227"
+          "apps/yaak-proxy/lib/navigation.ts:264"
         ]
       },
       {
@@ -11877,6 +11885,12 @@
       "caller": ".github/workflows/release-app.yml:401",
       "to": "Apple notary service",
       "what": "notarization of the macOS bundles"
+    },
+    {
+      "caller": "flatpak/fix-lockfile.mjs:40",
+      "to": "npm registry",
+      "method": "GET",
+      "what": "Fetch the package metadata used to repair the Flatpak lockfile."
     }
   ],
   "stores": {
@@ -11918,11 +11932,13 @@
       ],
       "writes": [
         "crates/yaak-models/src/queries/environments.rs::upsert_environment",
-        "crates/yaak-models/src/queries/environments.rs::delete_environment"
+        "crates/yaak-models/src/queries/environments.rs::delete_environment",
+        "crates/yaak-models/src/queries/workspaces.rs:120"
       ],
       "reads": [
         "crates/yaak-models/src/queries/environments.rs::get_environment",
-        "crates/yaak-models/src/queries/environments.rs::list_environments"
+        "crates/yaak-models/src/queries/environments.rs::list_environments",
+        "crates/yaak-models/src/queries/environments.rs:35"
       ]
     },
     "db.sqlite/http_requests": {
@@ -12213,7 +12229,8 @@
       ],
       "writes": [
         "crates/yaak-models/src/queries/import_source_resources.rs::upsert_import_source_resource",
-        "crates/yaak-models/src/queries/import_source_resources.rs::delete_import_source_resource"
+        "crates/yaak-models/src/queries/import_source_resources.rs::delete_import_source_resource",
+        "crates/yaak-models/src/queries/import_source_resources.rs:88"
       ],
       "reads": [
         "crates/yaak-models/src/queries/import_source_resources.rs::list_import_source_resources"
@@ -12255,11 +12272,15 @@
         "crates-proxy/yaak-proxy-lib/migrations/00000006_flow_messages.sql:12"
       ],
       "writes": [
-        "crates-proxy/yaak-proxy-lib/src/messages.rs::insert"
+        "crates-proxy/yaak-proxy-lib/src/messages.rs::insert",
+        "crates-proxy/yaak-proxy-lib/src/flows.rs:834",
+        "crates-proxy/yaak-proxy-lib/src/flows.rs:944",
+        "crates-proxy/yaak-proxy-lib/src/flows.rs:984"
       ],
       "reads": [
         "crates-proxy/yaak-proxy-lib/src/messages.rs::list",
-        "crates-proxy/yaak-proxy-lib/src/messages.rs::get"
+        "crates-proxy/yaak-proxy-lib/src/messages.rs::get",
+        "crates-proxy/yaak-proxy-lib/src/messages.rs:320"
       ]
     },
     "proxy.db/grpc_schemas": {
@@ -12371,7 +12392,9 @@
         "crates/yaak/src/send.rs:817"
       ],
       "reads": [
-        "crates-tauri/yaak-app-client/src/encoding.rs::read_response_body"
+        "crates-tauri/yaak-app-client/src/encoding.rs::read_response_body",
+        "crates/yaak/src/response_body.rs:94",
+        "crates-tauri/yaak-app-client/src/lib.rs:1023"
       ]
     },
     "workspace sync folder/": {
@@ -12438,7 +12461,8 @@
         "crates-cli/yaak-cli/src/commands/auth.rs::delete_auth_token"
       ],
       "reads": [
-        "crates-cli/yaak-cli/src/commands/auth.rs::get_auth_token"
+        "crates-cli/yaak-cli/src/commands/auth.rs::get_auth_token",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:710"
       ]
     },
     "encryption.key (master key file)": {
@@ -12708,6 +12732,19 @@
       ],
       "reads": [
         "crates/yaak-git/index.ts:373"
+      ]
+    },
+    "sessionStorage/harness_window_places": {
+      "node_type": "entità",
+      "kind": "Browser sessionStorage entry accessed under a literal key.",
+      "declared_in": [
+        "apps/yaak-proxy/harness/backend.ts:241"
+      ],
+      "writes": [
+        "apps/yaak-proxy/harness/backend.ts:241"
+      ],
+      "reads": [
+        "apps/yaak-proxy/harness/backend.ts:239"
       ]
     }
   },
@@ -13152,7 +13189,8 @@
     {
       "key": "YAAK_VERSION",
       "declared_in": [
-        ".github/workflows/release-app.yml:164"
+        ".github/workflows/release-app.yml:164",
+        ".github/workflows/release-app.yml:376"
       ],
       "reads": [
         "scripts/replace-version.cjs:4"
@@ -13174,7 +13212,10 @@
       ],
       "reads": [
         "scripts/sign-proxy-vendored.cjs:17",
-        "scripts/bundle-proxy.mjs:40"
+        "scripts/bundle-proxy.mjs:40",
+        ".github/workflows/release-app.yml:171",
+        ".github/workflows/release-app.yml:204",
+        ".github/workflows/release-app.yml:410"
       ]
     },
     {
@@ -13238,7 +13279,9 @@
         ".github/workflows/release-app.yml:413"
       ],
       "reads": [
-        "scripts/bundle-proxy.mjs:45"
+        "scripts/bundle-proxy.mjs:45",
+        ".github/workflows/release-app.yml:205",
+        ".github/workflows/release-app.yml:413"
       ]
     },
     {
@@ -13309,7 +13352,14 @@
         ".github/scripts/preserve-release-artifacts.mjs:15"
       ],
       "reads": [
-        ".github/scripts/preserve-release-artifacts.mjs:15"
+        ".github/scripts/preserve-release-artifacts.mjs:15",
+        ".github/workflows/release-app.yml:175",
+        ".github/workflows/release-app.yml:385",
+        ".github/workflows/release-app.yml:437",
+        ".github/workflows/release-app.yml:390",
+        ".github/workflows/release-app.yml:391",
+        ".github/workflows/release-app.yml:392",
+        ".github/workflows/release-app.yml:473"
       ]
     },
     {
@@ -13318,7 +13368,15 @@
         ".github/scripts/preserve-release-artifacts.mjs:60"
       ],
       "reads": [
-        ".github/scripts/preserve-release-artifacts.mjs:60"
+        ".github/scripts/preserve-release-artifacts.mjs:60",
+        ".github/workflows/release-app.yml:241",
+        ".github/workflows/release-app.yml:249",
+        ".github/workflows/release-app.yml:467",
+        ".github/workflows/release-cli-npm.yml:122",
+        ".github/workflows/release-cli-npm.yml:179",
+        ".github/workflows/release-api-npm.yml:47",
+        ".github/workflows/release-app.yml:469",
+        ".github/workflows/release-app.yml:475"
       ]
     },
     {
@@ -13374,6 +13432,268 @@
       "reads": [
         ".github/scripts/preserve-release-artifacts.mjs:65"
       ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:56",
+        ".github/workflows/release-app.yml:195",
+        ".github/workflows/release-web-image.yml:52",
+        ".github/workflows/release-app.yml:237",
+        ".github/workflows/release-app.yml:262",
+        ".github/workflows/release-app.yml:463",
+        ".github/workflows/release-app.yml:136",
+        ".github/workflows/release-app.yml:369",
+        ".github/workflows/release-web-image.yml:98"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:56",
+        ".github/workflows/release-app.yml:136",
+        ".github/workflows/release-app.yml:195",
+        ".github/workflows/release-app.yml:237",
+        ".github/workflows/release-app.yml:262",
+        ".github/workflows/release-app.yml:369",
+        ".github/workflows/release-app.yml:463",
+        ".github/workflows/release-web-image.yml:52",
+        ".github/workflows/release-web-image.yml:98"
+      ]
+    },
+    {
+      "key": "APPLE_CERTIFICATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:169",
+        ".github/workflows/release-app.yml:200",
+        ".github/workflows/release-app.yml:380",
+        ".github/workflows/release-app.yml:194"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:169",
+        ".github/workflows/release-app.yml:200",
+        ".github/workflows/release-app.yml:380"
+      ]
+    },
+    {
+      "key": "APPLE_CERTIFICATE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:170",
+        ".github/workflows/release-app.yml:201",
+        ".github/workflows/release-app.yml:381"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:170",
+        ".github/workflows/release-app.yml:201",
+        ".github/workflows/release-app.yml:381"
+      ]
+    },
+    {
+      "key": "KEYCHAIN_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:172",
+        ".github/workflows/release-app.yml:382"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:172",
+        ".github/workflows/release-app.yml:382"
+      ]
+    },
+    {
+      "key": "APPLE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:202",
+        ".github/workflows/release-app.yml:411"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:202",
+        ".github/workflows/release-app.yml:411"
+      ]
+    },
+    {
+      "key": "APPLE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:203",
+        ".github/workflows/release-app.yml:412"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:203",
+        ".github/workflows/release-app.yml:412"
+      ]
+    },
+    {
+      "key": "AZURE_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:208",
+        ".github/workflows/release-app.yml:263"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:208",
+        ".github/workflows/release-app.yml:263"
+      ]
+    },
+    {
+      "key": "AZURE_CLIENT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:209",
+        ".github/workflows/release-app.yml:264"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:209",
+        ".github/workflows/release-app.yml:264"
+      ]
+    },
+    {
+      "key": "AZURE_TENANT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:210",
+        ".github/workflows/release-app.yml:265"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:210",
+        ".github/workflows/release-app.yml:265"
+      ]
+    },
+    {
+      "key": "FLATHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/flathub.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/flathub.yml:27"
+      ]
+    },
+    {
+      "key": "WORKFLOW_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-cli-npm.yml:116",
+        ".github/workflows/release-cli-npm.yml:173",
+        ".github/workflows/release-api-npm.yml:41"
+      ],
+      "reads": [
+        ".github/workflows/release-cli-npm.yml:120",
+        ".github/workflows/release-cli-npm.yml:177",
+        ".github/workflows/release-api-npm.yml:45"
+      ]
+    },
+    {
+      "key": "NPM_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-cli-npm.yml:190"
+      ],
+      "reads": [
+        ".github/workflows/release-cli-npm.yml:194",
+        ".github/workflows/release-cli-npm.yml:198",
+        ".github/workflows/release-cli-npm.yml:202",
+        ".github/workflows/release-cli-npm.yml:206",
+        ".github/workflows/release-cli-npm.yml:210",
+        ".github/workflows/release-cli-npm.yml:214",
+        ".github/workflows/release-cli-npm.yml:218"
+      ]
+    },
+    {
+      "key": "PROXY_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:343"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:376",
+        ".github/workflows/release-app.yml:424",
+        ".github/workflows/release-app.yml:436",
+        ".github/workflows/release-app.yml:453"
+      ]
+    },
+    {
+      "key": "DRY_RUN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:341"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:455",
+        ".github/workflows/release-app.yml:461"
+      ]
+    },
+    {
+      "key": "IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-web-image.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/release-web-image.yml:106",
+        ".github/workflows/release-web-image.yml:61",
+        ".github/workflows/release-web-image.yml:120"
+      ]
+    },
+    {
+      "key": "SPONSORS_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sponsors.yml:19",
+        ".github/workflows/sponsors.yml:30"
+      ],
+      "reads": [
+        ".github/workflows/sponsors.yml:19",
+        ".github/workflows/sponsors.yml:30"
+      ]
+    },
+    {
+      "key": "TAURI_PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:196",
+        ".github/workflows/release-app.yml:266",
+        ".github/workflows/release-app.yml:416"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:196"
+      ]
+    },
+    {
+      "key": "TAURI_KEY_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:197",
+        ".github/workflows/release-app.yml:267",
+        ".github/workflows/release-app.yml:417"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:197"
+      ]
+    },
+    {
+      "key": "DOCKER_METADATA_OUTPUT_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-web-image.yml:119"
+      ],
+      "reads": [
+        ".github/workflows/release-web-image.yml:119"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-app.yml:130"
+      ],
+      "reads": [
+        ".github/workflows/release-app.yml:130",
+        ".github/workflows/release-app.yml:131",
+        ".github/workflows/release-cli-npm.yml:126",
+        ".github/workflows/release-cli-npm.yml:190"
+      ]
     }
   ],
   "gaps": [
@@ -13396,7 +13716,7 @@
     },
     {
       "what": "@yaakapp-internal/model-store (packages/model-store) has no user",
-      "why": "git grep for model-store over the checkout finds only its own manifest and the workspace line package.json:13; whether it is dead or work in progress is not written"
+      "why": "git grep for model-store over the checkout finds its manifest, the workspace line package.json:13 and lockfile entries (package-lock.json:14); whether it is dead or work in progress is not written"
     },
     {
       "what": "where the playground (yaak.run) and the hosted web client (web.yaak.app) run",

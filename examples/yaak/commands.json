@@ -6157,7 +6157,13 @@
       "read_in": "apps/yaak-client/vite.config.ts:210",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "crates-server/yaak-web/README.md:83",
+          "how": "literal"
+        }
+      ],
       "what": "Extra host names the client dev server accepts."
     },
     {
@@ -6366,9 +6372,9 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/release-app.yml:170",
         ".github/workflows/release-app.yml:201",
-        ".github/workflows/release-app.yml:381"
+        ".github/workflows/release-app.yml:182",
+        ".github/workflows/release-app.yml:391"
       ],
       "required": false,
       "feature": "macOS code signing",
@@ -7094,8 +7100,7 @@
         "release"
       ],
       "read_in": [
-        "crates-cli/yaak-cli/src/version_check.rs:107",
-        ".github/workflows/release-app.yml:408"
+        "crates-cli/yaak-cli/src/version_check.rs:107"
       ],
       "required": false,
       "default_in": null,
@@ -7575,7 +7580,7 @@
           "how": "literal"
         }
       ],
-      "what": "Nvidia driver switch that the client sets to 1 on Wayland, unless it is already set, to avoid a WebKitGTK crash."
+      "what": "Linux client setting applied under Wayland with the Nvidia module loaded, unless already set."
     },
     {
       "name": "HOME",
@@ -7653,7 +7658,11 @@
         ".github/scripts/preserve-release-artifacts.mjs:15",
         ".github/workflows/release-app.yml:175",
         ".github/workflows/release-app.yml:385",
-        ".github/workflows/release-app.yml:437"
+        ".github/workflows/release-app.yml:437",
+        ".github/workflows/release-app.yml:390",
+        ".github/workflows/release-app.yml:391",
+        ".github/workflows/release-app.yml:392",
+        ".github/workflows/release-app.yml:473"
       ],
       "required": true,
       "default_in": null,
@@ -7675,7 +7684,9 @@
         ".github/workflows/release-app.yml:467",
         ".github/workflows/release-cli-npm.yml:122",
         ".github/workflows/release-cli-npm.yml:179",
-        ".github/workflows/release-api-npm.yml:47"
+        ".github/workflows/release-api-npm.yml:47",
+        ".github/workflows/release-app.yml:469",
+        ".github/workflows/release-app.yml:475"
       ],
       "required": true,
       "default_in": null,
@@ -7759,6 +7770,22 @@
       "default_in": null,
       "set_in": [],
       "what": "Commit of the workflow file, set by GitHub Actions and recorded in the provenance file of the preserved release bundles."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/release-app.yml:130",
+        ".github/workflows/release-app.yml:131",
+        ".github/workflows/release-cli-npm.yml:126",
+        ".github/workflows/release-cli-npm.yml:190"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
@@ -7787,7 +7814,7 @@
       "at": "crates-cli/yaak-cli/src/commands/auth.rs:101",
       "has": "webbrowser::open(",
       "checked_at": "crates-cli/yaak-cli/src/commands/auth.rs:142",
-      "external": "Yaak API",
+      "external": "Yaak website",
       "account": {
         "from": "external",
         "env": [],
@@ -8017,7 +8044,7 @@
       "class": "no_tests",
       "unit": "@yaakapp-internal/model-store",
       "what": "no tests and no build of the package",
-      "why": "No test file under packages/model-store and no test or build script in packages/model-store/package.json; its TypeScript is compiled by the frontends that import it."
+      "why": "No test or build script in packages/model-store/package.json. There is no confirmed frontend import or build of this package in the checkout."
     },
     {
       "class": "no_tests",
