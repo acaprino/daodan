@@ -2075,6 +2075,24 @@
         "tests"
       ],
       "what": "Lowest coverage percentage the Linux job accepts with the stable Go."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/mobile_tests.yml:32",
+        ".github/workflows/platform_tests.yml:37",
+        ".github/workflows/platform_tests.yml:38",
+        ".github/workflows/platform_tests.yml:42",
+        ".github/workflows/platform_tests.yml:50",
+        ".github/workflows/static_analysis.yml:35"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [],

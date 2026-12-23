@@ -178,7 +178,8 @@
       "used_by": [
         "app/secret_preferences_darwin.go",
         "app/secret_preferences_windows.go",
-        "app/secret_preferences_android.go"
+        "app/secret_preferences_android.go",
+        "app/secret_preferences_darwin.m"
       ]
     },
     {
@@ -1114,7 +1115,8 @@
         "internal/app/config_mobile_and.go:12"
       ],
       "reads": [
-        "internal/app/config_mobile_and.go:12"
+        "internal/app/config_mobile_and.go:12",
+        "internal/painter/font_prod.go:18"
       ],
       "what": "Folder of the app files on Android, set by its activity."
     },
@@ -1125,7 +1127,17 @@
         "cmd/fyne/internal/mobile/env.go:245"
       ],
       "reads": [
-        "cmd/fyne/internal/util/mobile.go:13"
+        "cmd/fyne/internal/util/mobile.go:13",
+        "cmd/fyne/internal/util/mobile.go:56",
+        "cmd/fyne/internal/mobile/env.go:245",
+        "cmd/fyne/internal/mobile/build.go:240",
+        "cmd/fyne/internal/mobile/gendex/gendex.go:54",
+        "cmd/fyne/internal/mobile/binres/sdk.go:58",
+        "cmd/fyne/internal/mobile/binres/binres_test.go:379",
+        "cmd/fyne/internal/mobile/binres/binres_test.go:463",
+        "cmd/fyne/internal/mobile/binres/binres_test.go:477",
+        "cmd/fyne/internal/mobile/binres/testdata/gen.sh:4",
+        "cmd/fyne/internal/mobile/binres/testdata/gen.sh:7"
       ],
       "what": "Folder of the Android SDK."
     },
@@ -1407,6 +1419,62 @@
         "cmd/fyne/internal/commands/env.go:30"
       ],
       "what": "Module mode of the go command, only printed by fyne env."
+    },
+    {
+      "key": "FYNE_THEME",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/settings.go:148"
+      ],
+      "reads": [
+        "app/settings.go:148"
+      ]
+    },
+    {
+      "key": "FILESPATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/app_mobile_and_test.go:15"
+      ],
+      "reads": [
+        "app/app_mobile_and_test.go:15",
+        "app/app_mobile_and_test.go:23"
+      ]
+    },
+    {
+      "key": "TESTLDFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/platform_tests.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/platform_tests.yml:54"
+      ]
+    },
+    {
+      "key": "MIN_TEST_COVERAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/platform_tests.yml:72"
+      ],
+      "reads": [
+        ".github/workflows/platform_tests.yml:76"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/mobile_tests.yml:32"
+      ],
+      "reads": [
+        ".github/workflows/mobile_tests.yml:32",
+        ".github/workflows/platform_tests.yml:37",
+        ".github/workflows/platform_tests.yml:38",
+        ".github/workflows/platform_tests.yml:42",
+        ".github/workflows/platform_tests.yml:50",
+        ".github/workflows/static_analysis.yml:35"
+      ]
     }
   ],
   "gaps": [
