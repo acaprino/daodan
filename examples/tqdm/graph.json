@@ -59,6 +59,11 @@
           "tool": "tox",
           "version": ">=4",
           "declared_in": "pyproject.toml:137"
+        },
+        {
+          "tool": "Python",
+          "version": "3.14 (python:3.14-alpine image)",
+          "declared_in": "Makefile:109"
         }
       ]
     }
@@ -283,11 +288,6 @@
         "module": "tqdm",
         "at": "tqdm/notebook.py:92",
         "name": "IPython/Jupyter progress widget"
-      },
-      {
-        "module": "tqdm",
-        "at": "tqdm/gui.py:24",
-        "name": "Experimental Matplotlib window"
       },
       {
         "module": "tqdm",
@@ -516,6 +516,12 @@
         "symbol": "tqdm/utils.py::envwrap",
         "at": "tqdm/utils.py:34",
         "what": "Decorator that takes parameter defaults from the environment."
+      },
+      {
+        "module": "tqdm",
+        "at": "tqdm/gui.py:24",
+        "name": "Experimental Matplotlib window",
+        "symbol": "tqdm/gui.py::tqdm_gui"
       }
     ],
     "cli": [
@@ -816,6 +822,237 @@
     {
       "name": "Codecov comment settings",
       "at": ".github/codecov.yml:1"
+    },
+    {
+      "key": "GPG_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:87"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:87"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:109"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:76",
+        ".github/workflows/check.yml:38",
+        ".github/workflows/post-release.yml:21",
+        ".github/workflows/comment-bot.yml:14",
+        ".github/workflows/comment-bot.yml:17"
+      ]
+    },
+    {
+      "key": "SNAP_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:118"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:118"
+      ]
+    },
+    {
+      "key": "DOCKER_PWD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:124"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:124"
+      ]
+    },
+    {
+      "key": "DOCKER_USR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:125"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:125"
+      ]
+    },
+    {
+      "key": "TQDM_SLACK_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:17"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:17"
+      ]
+    },
+    {
+      "key": "TQDM_SLACK_CHANNEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:17"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:17"
+      ]
+    },
+    {
+      "key": "TQDM_TELEGRAM_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:19"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:19"
+      ]
+    },
+    {
+      "key": "TQDM_TELEGRAM_CHAT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:19"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:19"
+      ]
+    },
+    {
+      "key": "TQDM_DISCORD_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:21"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:21"
+      ]
+    },
+    {
+      "key": "TQDM_DISCORD_CHANNEL_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:21"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:21"
+      ]
+    },
+    {
+      "key": "QT_API",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/autonotebook.py:15"
+      ],
+      "reads": [
+        "tqdm/autonotebook.py:15"
+      ]
+    },
+    {
+      "key": "GIT_AUTHOR_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/check.yml:64",
+        ".github/workflows/post-release.yml:31"
+      ],
+      "reads": [
+        ".github/workflows/check.yml:60",
+        ".github/workflows/post-release.yml:29"
+      ]
+    },
+    {
+      "key": "GIT_AUTHOR_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/check.yml:65",
+        ".github/workflows/post-release.yml:32"
+      ],
+      "reads": [
+        ".github/workflows/check.yml:59",
+        ".github/workflows/post-release.yml:28"
+      ]
+    },
+    {
+      "key": "SNAPCRAFT_PART_BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".meta/mksnap.py:57"
+      ],
+      "reads": [
+        ".meta/mksnap.py:57"
+      ]
+    },
+    {
+      "key": "SNAPCRAFT_PART_INSTALL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".meta/mksnap.py:57"
+      ],
+      "reads": [
+        ".meta/mksnap.py:57"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:92"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:92",
+        ".github/workflows/test.yml:93",
+        ".github/workflows/test.yml:95",
+        ".github/workflows/test.yml:98",
+        ".github/workflows/test.yml:106",
+        ".github/workflows/post-release.yml:37"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:93"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:93",
+        ".github/workflows/test.yml:94",
+        ".github/workflows/test.yml:96",
+        ".github/workflows/test.yml:97",
+        ".github/workflows/test.yml:99",
+        ".github/workflows/test.yml:100"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:34"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/check.yml:92"
+      ],
+      "reads": [
+        ".github/workflows/check.yml:92"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:31"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:31",
+        ".github/workflows/test.yml:32",
+        ".github/workflows/test.yml:33",
+        ".github/workflows/test.yml:34"
+      ]
     }
   ],
   "gaps": [

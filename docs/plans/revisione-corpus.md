@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 173 di 238** · in corso 65 · da iniziare 0 · terzo passaggio fatto su 27 · aggiornato il 23/12/2026 alle 11:48, ora italiana
+**Chiusi 173 di 238** · in corso 65 · da iniziare 0 · terzo passaggio fatto su 28 · aggiornato il 23/12/2026 alle 11:48, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,12 +15,13 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 53634 voci aggiunte, 14950 corrette e 3969 rimosse. Una voce sostituita con una più precisa conta
+In tutto 53657 voci aggiunte, 14950 corrette e 3970 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [transmission](../../examples/transmission/) | 422 | 124 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 11:48 |
+| [tqdm](../../examples/tqdm/) | 336 | 32 | 11 | 5 → 37 | 20 → 75 | 7 → 14 | 4 → 22 | 23/12 11:48 |
 | [peopleinspace](../../examples/peopleinspace/) | 63 | 48 | 3 | 21 → 23 | 44 → 54 | 2 → 2 | 62 → 70 | 23/12 11:48 |
 | [paperless-ngx](../../examples/paperless-ngx/) | 624 | 205 | 26 | 91 → 129 | 89 → 126 | 2 → 7 | 45 → 35 | 23/12 11:48 |
 | [pake](../../examples/pake/) | 320 | 78 | 19 | 22 → 48 | 40 → 74 | 6 → 10 | 21 → 22 | 23/12 11:48 |
@@ -192,7 +193,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [localsend](../../examples/localsend/) | 159 | 29 | 28 | 54 → 74 | 102 → 137 | 17 → 20 | 66 → 68 | 23/12 08:41 |
 | [lazydocker](../../examples/lazydocker/) | 342 | 46 | 8 | 5 → 56 | 10 → 48 | 1 → 2 | 5 → 19 | 23/12 08:40 |
 | [geolibre](../../examples/geolibre/) | 1060 | 321 | 290 | 29 → 77 | 149 → 209 | 21 → 33 | 54 → 61 | 23/12 08:40 |
-| [tqdm](../../examples/tqdm/) | 313 | 32 | 10 | 5 → 37 | 20 → 75 | 7 → 14 | 4 → 22 | 23/12 08:37 |
 
 ## In corso
 

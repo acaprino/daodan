@@ -1474,7 +1474,7 @@
             "virtualenv",
             "asv"
           ],
-          "declared_in": ".github/workflows/check.yml:44"
+          "declared_in": ".github/workflows/check.yml:78"
         }
       ]
     },
@@ -1550,7 +1550,7 @@
       ],
       "declared_in": "Makefile:84",
       "has": "testasvfull:",
-      "what": "Benchmarks every commit since v1.0.0 that has no stored result.",
+      "what": "Benchmark commits since v1.0.0 without a stored result, then run make testasv.",
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
@@ -2677,7 +2677,8 @@
       ],
       "read_in": [
         "tqdm/contrib/slack.py:71",
-        "tqdm/contrib/bells.py:17"
+        "tqdm/contrib/bells.py:17",
+        "tqdm/utils.py:50"
       ],
       "default_in": null,
       "what": "Token of the Slack bot. TQDM_TOKEN is read too, for every chat reporter."
@@ -2694,7 +2695,8 @@
       ],
       "read_in": [
         "tqdm/contrib/slack.py:71",
-        "tqdm/contrib/bells.py:17"
+        "tqdm/contrib/bells.py:17",
+        "tqdm/utils.py:50"
       ],
       "default_in": null,
       "what": "Slack channel that receives the message. TQDM_CHANNEL is read too."
@@ -2711,7 +2713,8 @@
       ],
       "read_in": [
         "tqdm/contrib/telegram.py:107",
-        "tqdm/contrib/bells.py:19"
+        "tqdm/contrib/bells.py:19",
+        "tqdm/utils.py:50"
       ],
       "default_in": null,
       "what": "Token of the Telegram bot. TQDM_TOKEN is read too, for every chat reporter."
@@ -2728,7 +2731,8 @@
       ],
       "read_in": [
         "tqdm/contrib/telegram.py:107",
-        "tqdm/contrib/bells.py:19"
+        "tqdm/contrib/bells.py:19",
+        "tqdm/utils.py:50"
       ],
       "default_in": null,
       "what": "Telegram chat that receives the message. TQDM_CHAT_ID is read too."
@@ -2745,7 +2749,8 @@
       ],
       "read_in": [
         "tqdm/contrib/discord.py:110",
-        "tqdm/contrib/bells.py:21"
+        "tqdm/contrib/bells.py:21",
+        "tqdm/utils.py:50"
       ],
       "default_in": null,
       "what": "Token of the Discord bot. TQDM_TOKEN is read too, for every chat reporter."
@@ -2762,7 +2767,8 @@
       ],
       "read_in": [
         "tqdm/contrib/discord.py:110",
-        "tqdm/contrib/bells.py:21"
+        "tqdm/contrib/bells.py:21",
+        "tqdm/utils.py:50"
       ],
       "default_in": null,
       "what": "Discord channel that receives the message. TQDM_CHANNEL_ID is read too."
@@ -2995,7 +3001,7 @@
         {
           "where": "ci",
           "at": ".github/workflows/test.yml:118",
-          "how": "reference"
+          "how": "secret"
         }
       ],
       "what": "Login of the Snap Store, taken from the secret SNAP_TOKEN."
@@ -3180,6 +3186,21 @@
       "default_in": null,
       "set_in": [],
       "what": "Home folder of the runner. The test job keeps the Codacy reporter in its bin folder, and tox passes the variable to the tests."
+    },
+    {
+      "name": "CI",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": "pyproject.toml:168",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Tox passes CI through to the test environment when it is available."
     }
   ],
   "logins": [

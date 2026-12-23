@@ -54,7 +54,7 @@
   {
    "name": "tqdm stream filter",
    "type": "applicazione",
-   "what": "Command tqdm, or python -m tqdm: copies stdin to stdout and counts items, bytes (--bytes) or numeric updates (--update, --update_to). --tee copies to stderr too, --null drops the payload, --manpath and --comppath install the man page and the bash completion.",
+   "what": "Command tqdm, or python -m tqdm: copies stdin to stdout and counts items, bytes (--bytes) or numeric updates (--update, --update_to). --tee copies to stderr too, --null drops the payload, --manpath and --comppath install the man page and the bash completion. A custom --delim selects a buffered stream callback.",
    "proof": [
     {
      "at": "tqdm/cli.py:309",
@@ -503,7 +503,7 @@
   {
    "name": "Documentation generators",
    "type": "altro",
-   "what": "Scripts that write README.rst, the man page (through pandoc, skipped when pandoc is missing), the bash completion and snapcraft.yaml from the docstrings of the code.",
+   "what": "Build the README, completion and optional pandoc man page from code documentation. The Snapcraft template receives the package version.",
    "proof": [
     {
      "at": ".meta/mkdocs.py:104",
@@ -1028,6 +1028,14 @@
      "data": "Redraw the bar on the output stream",
      "cite": "tqdm/std.py:450",
      "has": "fp.write(str(s))"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Pipeline stdin and stdout",
+     "kind": "scrive",
+     "data": "With a custom delimiter, pass buffered data through posix_pipe and invoke the selected progress callback.",
+     "cite": "tqdm/cli.py:324",
+     "has": "posix_pipe(stdin, stdout, delim"
     }
    ]
   },
@@ -2289,7 +2297,7 @@
      "from": "pandas integration",
      "to": "Progress meter",
      "kind": "chiama",
-     "data": "One update for each row, column or group",
+     "data": "One update per wrapped call, including an element, row, column or group, bounded by the total when set.",
      "cite": "tqdm/std.py:917",
      "has": "t.update("
     },
@@ -3118,6 +3126,11 @@
      "node": "GitHub",
      "kind": "evento del repository",
      "what": "A push or a pull request."
+    },
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every Sunday at 01:36 UTC."
     }
    ],
    "effects": [
@@ -3174,6 +3187,14 @@
      "data": "Changed results",
      "cite": ".github/workflows/check.yml:91",
      "has": "asv compare"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Weekly package and performance check",
+     "cite": ".github/workflows/check.yml:6",
+     "has": "36 1 * * SUN"
     }
    ]
   },
