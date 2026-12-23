@@ -1641,3 +1641,68 @@ unchanged. Neither of the two cases missing there recovered a reference call.
 [208 panel and observer checks passed](https://modal.com/apps/alfio-caprino/main/ap-iPKHR053s0tTredYqm1D7D).
 Two Rust checks required Cargo and Valgrind outside that test image.
 
+
+
+### Recovering a live benchmark
+
+**Example.** The computer collecting Cedar's test report restarts while Kiri is still
+working. A second client can check the same process. Starting a new analysis would give
+a different observation and pay for another machine.
+
+**23 December 2026.** In the [paired pilot](../minimum-product/pilot.md#receipts-and-cost)
+and [call observations](#outcomes-with-the-shorter-timer), the client disappeared
+before some reports were collected. Keep the terminal log private. The local Modal
+launchers now print `KIRI_EXEC` with the sandbox and process IDs at the start of a run.
+The discovery and corpus drivers also include the project's commit. The corpus adds
+the phase and prints `KIRI_CALL` with the sandbox and call IDs for the planner and its
+corrections. The engine test launcher prints the process IDs for commands with
+`--fetch`. The public receipts omit these IDs.
+
+Use the IDs from the local launcher for the intended run and the authenticated Modal SDK.
+Verify the project and phase first. Treat project output as untrusted. Read remaining
+results only while the VM is live. Version 1.7.1 of the SDK permits process recovery
+for up to 600 seconds after exit, ending sooner if the VM stops. The normal cleanup
+still applies. There is no new retry or longer VM lifetime.
+
+```python
+import modal
+
+sandbox = modal.Sandbox.from_id(sandbox_id)
+process = sandbox.processes.get(process_id)
+exit_code = process.poll()  # None while running
+```
+
+If the original client is gone, use the recovered process's streams or the sandbox
+filesystem to retrieve the original result. A planner request has its own handle,
+`modal.FunctionCall.from_id(call_id)`. Keep raw results and model output private.
+An expired handle leaves a gap. Keep the paid slot reserved and never fill it by
+silently submitting another job.
+
+A second client retrieved the same live process ID during [module discovery](https://modal.com/apps/alfio-caprino/main/ap-OUBaoZK02LqBMnwG51XySO)
+and a [selected build, check and start](https://modal.com/apps/alfio-caprino/main/ap-t7Y5jMshUoJpSu7hJDDZwC).
+On the finished GeoLibre VM, a separate constant-output check recovered the exact
+line and exit zero after the process had ended.
+
+### Checking the correction loop after the pilot
+
+**Example.** A server prints usage without its subcommand. A revision supplies the
+subcommand and now the server asks for a missing setting. The failure has changed.
+Readiness is still unproven.
+
+**Protocol fixed on 23 December 2026.** Check the [change to correction rounds](https://github.com/acaprino/daodan/pull/194)
+on the two pilot projects with a previously observed change of failure, LLDAP and
+Alacritty. One diagnostic on the first revision containing this protocol, with two VMs,
+one reader, three correction requests at most, both skills and 16,384 tokens.
+Require a recorded execution with a changed outcome or a distinct observed failure
+to count progress. Check that the working launch and suite observations from the
+[three pairs](../minimum-product/pilot.md#median-results-and-losses) remain. Report an
+unanswered request, fallback or unchanged plan separately. These two cases cannot
+change the paired pilot, establish a gain for the full sample or promote a model.
+
+```sh
+KIRI_PILOT_REPEAT=1 KIRI_CORPUS_ENDPOINT=janura-bench KIRI_CORPUS_LLM=1 KIRI_PLANNER=1 \
+KIRI_SKILLS=both KIRI_CORRECT=3 KIRI_READERS=1 KIRI_VERIFY=1 KIRI_EXPLORE=0 KIRI_AUTO_APPROVE=1 \
+  modal run benchmarks/module-runtime/modal_corpus.py --only alacritty,lldap --parallel 2 \
+  --out runs/correction-check/kiri-corpus-0.json
+```
+

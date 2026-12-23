@@ -459,6 +459,7 @@ else:
             process.stdin.write((json.dumps(review) + "\n").encode())
             process.stdin.write_eof()
             process.stdin.drain()
+        print("KIRI_EXEC", box.object_id, process.object_id, source["commit"], mode, flush=True)
         output = process.stdout.read()
         code = process.wait()
         for line in reversed(output.splitlines()):
@@ -500,6 +501,7 @@ else:
                             runnable_given=result.get("runnable"),
                         )
                         try:
+                            print("KIRI_CALL", box.object_id, task.object_id, phase, flush=True)
                             model = task.get(timeout=READER_HARD_LIMIT + 30)
                         except TimeoutError:
                             task.cancel()
@@ -532,6 +534,7 @@ else:
                                     source, given, os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench",
                                     revision={"record": record, "reports": reports})
                                 try:
+                                    print("KIRI_CALL", box.object_id, task.object_id, phase, flush=True)
                                     return task.get(timeout=READER_HARD_LIMIT + 30)
                                 except TimeoutError:
                                     task.cancel()

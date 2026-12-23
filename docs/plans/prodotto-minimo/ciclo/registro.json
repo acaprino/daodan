@@ -3011,7 +3011,9 @@
     "benchmarks/minimum-product/pilot.md#recorded-calls-on-23-december-2026",
     "benchmarks/minimum-product/results/observed-calls-2026-12-23.jsonl",
     "benchmarks/minimum-product/results/observed-calls-2026-12-23-900s.jsonl",
-    "benchmarks/minimum-product/test_edited_calls.py"
+    "benchmarks/minimum-product/test_edited_calls.py",
+    "tests/modal_engine_pytest.py",
+    "benchmarks/module-discovery/modal_discovery.py"
    ],
    "madre": null,
    "storia": [
@@ -3134,6 +3136,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "La prova breve mantiene la diagnosi di timeout su Axum e pywebview e le due chiamate su chi. Atuin non registra siti e GeoLibre non raggiunge i due attesi. La prova ordinaria resta invariata."
+    },
+    {
+     "giro": 94,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Due processi Modal ritrovati da un secondo client durante la prova. Verificato anche il recupero dell’uscita e del testo di una prova isolata appena conclusa. Nessuna ripetizione automatica."
     }
    ]
   },
@@ -4494,7 +4502,8 @@
     "benchmarks/minimum-product/test_pilot_comparison.py",
     "benchmarks/minimum-product/results/pilot-2026-12-22-output-reverse.jsonl",
     "benchmarks/minimum-product/results/pilot-2026-12-23-control-fwd.jsonl",
-    "benchmarks/minimum-product/results/pilot-2026-12-23-control-reverse.jsonl"
+    "benchmarks/minimum-product/results/pilot-2026-12-23-control-reverse.jsonl",
+    "benchmarks/module-runtime/modal_corpus.py"
    ],
    "madre": null,
    "storia": [
@@ -4527,6 +4536,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Le ripetizioni fissate precedono la correzione della fonte. Si richiede una ricevuta per contare un test eseguito anche quando il piano lo include."
+    },
+    {
+     "giro": 94,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Fissato un controllo separato delle correzioni su LLDAP e Alacritty dopo la PR #194. Il registro privato conserva gli identificativi per recuperare i risultati originali."
     }
    ]
   },
@@ -7323,6 +7338,18 @@
    "testa": "0e0334c27e9788aac8d36f07735b4e2046798ef2",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 94,
+   "data": "2026-12-23",
+   "testa": "e9477dee568803c207b351563cfda6dc3ed25e4e",
+   "eseguite": [
+    "D07.4",
+    "D19.2"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -457,6 +457,8 @@ Four VMs at most run concurrently, each with four CPUs, 16 GiB and a total timeo
 hour including the two-minute shutdown margin. Each project reserves a marker before VM
 creation under `<out>/<Daodan revision>/edited`. Keep that directory for the entire comparison.
 An interrupted or failed observation keeps its slot. Never repeat a paid slot automatically.
+When the original client stops, [check its live process](../module-runtime/README.md#recovering-a-live-benchmark)
+with the IDs in the private launcher log.
 
 The [ten results](results/native-edited.jsonl) retain both views and the network decisions.
 The [interface check](results/native-interfaces.jsonl) uses a separate output directory

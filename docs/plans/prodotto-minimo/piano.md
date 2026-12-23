@@ -4570,6 +4570,11 @@ Il [protocollo di D19.3](../../../benchmarks/module-runtime/README.md#d193--repe
 Una prova della CI o del modello poteva mancare prima dell’avvio anche dopo la selezione.
 Per il confronto valgono gli esiti registrati. Le proposte prive di una ricevuta restano senza prova.
 
+**Controllo del 23 dicembre, giro 94.** Il [protocollo dopo la PR #194](../../../benchmarks/module-runtime/README.md#checking-the-correction-loop-after-the-pilot)
+isola due progetti in cui una correzione aveva cambiato l’errore.
+Il [recupero del processo attivo](../../../benchmarks/module-runtime/README.md#recovering-a-live-benchmark)
+permette di interrogare la stessa esecuzione dopo un’interruzione del client.
+
 **Scheda originale del foglio Jira.** Titolo: Confrontare piano nativo, piano IA e correzioni. Bloccata da: D19.1, D07.3, D07.2. Sblocca: D19.3.
 
 - Lavoro richiesto: Ripetere il pilota sugli stessi cinque progetti. Fissare obiettivi e ripetizioni prima delle prove e conteggiare le correzioni senza sommare due volte la stessa sessione.
