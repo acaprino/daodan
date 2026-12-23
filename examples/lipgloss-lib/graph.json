@@ -708,6 +708,154 @@
     {
       "at": ".github/dependabot.yml:4",
       "what": "Monthly, grouped updates of Go modules, workflow actions and Docker images."
+    },
+    {
+      "key": "NO_COLOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "compat/color.go:37"
+      ],
+      "reads": [
+        "compat/color.go:37"
+      ]
+    },
+    {
+      "key": "PERSONAL_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/coverage.yml:23",
+        ".github/workflows/coverage.yml:24",
+        ".github/workflows/build.yml:13",
+        ".github/workflows/dependabot-sync.yml:17",
+        ".github/workflows/release.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/coverage.yml:23",
+        ".github/workflows/coverage.yml:24",
+        ".github/workflows/build.yml:13",
+        ".github/workflows/dependabot-sync.yml:17",
+        ".github/workflows/release.yml:18"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:16"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:17"
+      ]
+    },
+    {
+      "key": "GORELEASER_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:19"
+      ]
+    },
+    {
+      "key": "TWITTER_CONSUMER_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:20"
+      ]
+    },
+    {
+      "key": "TWITTER_CONSUMER_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:21"
+      ]
+    },
+    {
+      "key": "TWITTER_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:22"
+      ]
+    },
+    {
+      "key": "TWITTER_ACCESS_TOKEN_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:23"
+      ]
+    },
+    {
+      "key": "MASTODON_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:24"
+      ]
+    },
+    {
+      "key": "MASTODON_CLIENT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:25"
+      ]
+    },
+    {
+      "key": "MASTODON_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:26"
+      ]
+    },
+    {
+      "key": "DISCORD_WEBHOOK_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:27"
+      ]
+    },
+    {
+      "key": "DISCORD_WEBHOOK_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:28"
+      ]
     }
   ],
   "gaps": [
