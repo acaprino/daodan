@@ -369,6 +369,16 @@ own (`discovery=false`), round 0 is the model's plan as first run, and the last 
   failure (`inference_<state>`), a blocked retry (`run_<state>`) or the round limit (`rounds`). A blocked retry
   retains the previous results and records the cause when available. `revision` identifies the last revised plan
   that returned a requested folder.
+- A failure is the same when its voice, gap, exit code and log are, with digits and hex numbers read as `#`
+  (`module_commands._steady`): an address, a duration or a temporary file's suffix changes at every run. A start
+  carries its exit code, and its log is `app-<n>.log`. A plan is unchanged when every unit keeps the same item ids
+  in the same order (`module_commands._runs`): the `why` and `set_aside` the model rewrites at every answer run
+  nothing. SO FAR shows a start's surface, so a revision does not drop the display it chose.
+
+**Example.** Cedar's web tests fail on `EPERM: chown lock.yaml.1284711419`. The model answers the same items with
+a new `why`, and Daodan ends the batch with `plan_unchanged` without running Kiri again. Had it changed an item, the
+next failure on `lock.yaml.995718809` would end it with `same_failure`. Cedar's start that stops on its usage text
+(`exit 2`) and then on a missing setting (`exit 1`) is two failures, and the second goes to the model.
 
 Standalone suites and Dockerfile stages run in round 0 only. Network approvals are scoped to one round.
 
@@ -612,6 +622,20 @@ results in the folder given to them.
   for Alacritty, a missing desktop portal for NormCap and a denied pnpm ownership change for Paperless.
   This run measured the updated planner with guidance off. It cannot isolate the graph's contribution or
   establish the effect of technology cards.
+
+- **Pilot P with openrouter-sonnet, one repetition.** [Run 50261655308](https://github.com/acaprino/daodan/actions/runs/50261655308)
+  at [`13591178`](https://github.com/acaprino/daodan/commit/135911780ff63b5847ac4090dc8bd6c680f8a2ed), `planner=true`,
+  `correct=3`, against the base [run 50252225559](https://github.com/acaprino/daodan/actions/runs/50252225559) at
+  `3f5f2b31`. Ready modules 1/10 in all three arms (Healthchecks); passed suites 2/7 for the base, 4/9 for round 0 and
+  the final round (Healthchecks' two added tests). Kiri took 70.6 minutes against 40.2. **P failed.** The rounds
+  showed four defects of the loop, fixed since: every failed start had the same identity, so LLDAP's
+  `cargo run --bin lldap -- run`, past the usage text and stopped on `LLDAP_JWT_SECRET`, and Alacritty's lost display
+  both ended `same_failure` after one round; SO FAR did not show the surface, so Alacritty's revision dropped
+  `desktop`; the unchanged-plan check hashed the model's prose, and the same log at other addresses looked new, so
+  NormCap and Paperless-ngx spent three rounds on one plan and one failure. NormCap's three failing tests (two need
+  the desktop portal and are skipped by the project's CI) and Paperless-ngx's `pnpm install` under a root without
+  `CAP_CHOWN` are not the plan's to fix. A package offered at `.` was not applied to Alacritty's start in
+  `alacritty`, and no gap says so: still open.
 
 - **Model-planned environment and start, pilot P.** [Run 50140705977](https://github.com/acaprino/daodan/actions/runs/50140705977)
   at `6a9e575f2` (v9) completed 44 of 45 cases. Only healthchecks was ready in each repetition. The table counts

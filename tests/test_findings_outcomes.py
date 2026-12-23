@@ -96,6 +96,20 @@ def test_a_command_without_a_declared_ui_or_port_needs_process_evidence(tmp_path
         assert entry["state"] == "not_started" and gaps
 
 
+def test_a_start_that_exits_gives_its_code_to_its_voice(tmp_path):
+    """A start that exits before it is ready keeps its exit code, as a build and a test do, so a correction round can
+    tell `exit 2` (a usage error) from `exit 1` (a missing setting)."""
+    (tmp_path / "app-0.json").write_text(json.dumps({"state": "exited", "exit": 2, "tail": "usage: shop run"}))
+    entry, gaps = runner.outcome(START, 0, None, "ended", tmp_path)
+    assert (entry["state"], entry["exit"]) == ("not_started", 2)
+    voices = runner.module_voices(START, 0, "passed", {}, [], set(), entry, gaps)
+    assert voices[-1] == {"voice": "start", "state": "failed", "exit_code": 2, "gap": "app_not_started"}
+    (tmp_path / "app-0.json").write_text(json.dumps({"state": "exited", "signal": "SIGKILL"}))
+    entry, gaps = runner.outcome(START, 0, None, "ended", tmp_path)
+    assert "exit" not in entry and "exit_code" not in runner.module_voices(START, 0, "passed", {}, [], set(), entry,
+                                                                           gaps)[-1]
+
+
 @pytest.mark.parametrize("status", [200, 500])
 def test_private_digits_in_a_probe_preserve_the_start_without_claiming_health(tmp_path, status):
     from daodan.core import container

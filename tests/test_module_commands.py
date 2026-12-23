@@ -843,6 +843,32 @@ def test_correction_identifies_the_selected_start_even_when_the_failure_message_
     assert SECRET not in other["text"] and original["failed"] != other["failed"]
 
 
+def test_the_same_failure_twice_is_the_same_even_when_its_numbers_change_and_a_start_without_a_log_is_its_gaps():
+    """The same pytest failure at another address and another temporary file is one failure: a batch ends instead of
+    asking again. A start with no log of its own is told apart by its gaps' details: a usage error is not a missing
+    setting."""
+    voices = [{"voice": "environment", "state": "passed"},
+              {"voice": "test:0", "path": "apps/web/package.json", "state": "failed", "exit_code": 1,
+               "gap": "module_test_failed"}, {"voice": "start", "state": "not_run", "after": "test:0"}]
+
+    def failed(log):
+        return module_commands.report(_entry(voices=voices), [], lambda voice: log)["failed"]
+
+    once = "EPERM: chown 'node_modules/.pnpm/lock.yaml.1284711419' Reply <QDBusReply at 0x7f9455e1cf40> in 23.52s"
+    again = "EPERM: chown 'node_modules/.pnpm/lock.yaml.995718809' Reply <QDBusReply at 0x7fa0a4c72ac0> in 22.82s"
+    assert failed(once) == failed(again) != failed("EACCES: open 'node_modules/.pnpm/lock.yaml.1'")
+
+    start = [{"voice": "environment", "state": "passed"},
+             {"voice": "start", "state": "failed", "exit_code": 1, "gap": "app_not_started"}]
+    site = "apps/web/package.json#scripts.dev"
+
+    def started(detail):
+        gaps = [{"kind": "app_not_started", "path": site, "detail": detail}]
+        return module_commands.report(_entry(voices=start), gaps)["failed"]
+
+    assert started("exited with code 1: no DISPLAY is set") != started("exited with code 1: libXcursor.so.1 missing")
+
+
 def test_a_report_is_none_where_nothing_failed_or_the_run_waits_for_the_person(monkeypatch):
     passed = [{"voice": "environment", "state": "passed"}, {"voice": "start", "state": "passed"}]
     assert module_commands.report(_entry(state="ready", voices=passed), []) is None
@@ -878,7 +904,7 @@ def test_a_correction_round_asks_only_the_unit_that_planned_the_failed_folder_on
     # `api` planned nothing in the folder and `lib` is no unit's: only `web` is asked, and its digest holds the report
     assert list(asked["modules"]) == ["web"] and asked["modules"]["web"]["digest"] != "web"
     assert asked["modules"]["web"]["report"] == (
-        "\nSO FAR:\n 0 start | npm run dev | root apps/web | apps/web/package.json:4 needs_build"
+        "\nSO FAR:\n 0 start | npm run dev | root apps/web | apps/web/package.json:4 needs_build surface web"
         "\nREPORT:\n start failed gap app_not_started")
     fixed = _item(node="Makefile:start", surface="web")
     engine = Asking(lambda prompt: _reply(fixed, read=[{"path": "GUIDE.md", "from": 1, "to": 2}],
@@ -900,6 +926,10 @@ def test_a_correction_round_asks_only_the_unit_that_planned_the_failed_folder_on
     assert module_commands.joined(first, {**again, "output": {**again["output"], "modules": {
         "web": first["output"]["modules"]["web"]}}}) is first
     assert module_commands.joined(first, {**again, "state": "failed"}) is first
+    # a round that only rewrites its prose (why, set_aside) changes nothing Kiri runs: no revision either
+    reworded = {**first["output"]["modules"]["web"], "set_aside": [{"what": "base:0", "why": "said again"}],
+                "plan": [{**one, "why": "said otherwise"} for one in first["output"]["modules"]["web"]["plan"]]}
+    assert module_commands.joined(first, {**again, "output": {**again["output"], "modules": {"web": reworded}}}) is first
     assert module_commands.joined(first, {**again, "output": {**again["output"], "base": "other"}}) is first
     assert module_commands.revised(given, {"state": "failed"}, {"apps/web": "\n x"})["modules"] == {}
 
