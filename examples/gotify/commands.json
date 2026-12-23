@@ -4050,10 +4050,10 @@
         "Plugin configuration",
         "Password change",
         "Admin user administration",
-        "User account deletion with its data",
-        "tests of gotify-ui"
+        "User account deletion with its data"
       ],
-      "what": "Username and password form; the UI sends them as HTTP basic auth to POST /auth/local/login, which creates a client and sets the session cookie. When the database has no user the server creates an admin from GOTIFY_DEFAULTUSER_NAME and GOTIFY_DEFAULTUSER_PASS; the end-to-end tests sign in as this admin through the login helper (ui/src/tests/authentication.ts:8)."
+      "what": "Username and password form; the UI sends them as HTTP basic auth to POST /auth/local/login, which creates a client and sets the session cookie. When the database has no user the server creates an admin from GOTIFY_DEFAULTUSER_NAME and GOTIFY_DEFAULTUSER_PASS; the end-to-end tests sign in as this admin through the login helper (ui/src/tests/authentication.ts:8).",
+      "note": "Command context · tests of gotify-ui."
     },
     {
       "interface": "Login",
@@ -4069,9 +4069,10 @@
         "user": "nicories"
       },
       "needed_for": [
-        "tests of gotify-ui"
+        "Local sign-in"
       ],
-      "what": "The user tests create non-admin and admin users through the Users screen and then sign in as them through the login form."
+      "what": "The user tests create non-admin and admin users through the Users screen and then sign in as them through the login form.",
+      "note": "Command context · tests of gotify-ui."
     },
     {
       "interface": "Login",
@@ -4137,9 +4138,10 @@
       },
       "needed_for": [
         "Manual OIDC test against a local provider",
-        "tests of gotify-ui"
+        "OIDC browser sign-in"
       ],
-      "what": "Test users of the local identity providers: the manual stacks define one user each, for Dex in test/oidc/dex/config/dex.conf:24 and for Authelia in test/oidc/authelia/config/users_database.yml:2 (user, in the group authelia-group); the end-to-end tests write their own Dex users (ui/src/tests/oidc.test.ts:10-12)."
+      "what": "Test users of the local identity providers: the manual stacks define one user each, for Dex in test/oidc/dex/config/dex.conf:24 and for Authelia in test/oidc/authelia/config/users_database.yml:2 (user, in the group authelia-group); the end-to-end tests write their own Dex users (ui/src/tests/oidc.test.ts:10-12).",
+      "note": "Command context · tests of gotify-ui."
     },
     {
       "interface": null,
