@@ -24,11 +24,6 @@ jobs:
           cache: npm
           cache-dependency-path: viewer/package-lock.json
       - run: npm ci
-      # The shell's new form is not released yet: this check alone takes it from develop.
-      - run: |
-          git clone -q --depth 1 --branch develop https://github.com/acaprino/sigrid ../../sigrid
-          cd ../../sigrid && npm ci && npm run build && npm pack --ignore-scripts
-          cd - && npm install --no-save ../../sigrid/acaprino-sigrid-*.tgz
       - if: always()
         run: npm run typecheck
       - if: always()
