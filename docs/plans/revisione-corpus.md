@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 174 di 238** · in corso 64 · da iniziare 0 · terzo passaggio fatto su 40 · aggiornato il 23/12/2026 alle 11:50, ora italiana
+**Chiusi 174 di 238** · in corso 64 · da iniziare 0 · terzo passaggio fatto su 41 · aggiornato il 23/12/2026 alle 11:50, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 54101 voci aggiunte, 15073 corrette e 3980 rimosse. Una voce sostituita con una più precisa conta
+In tutto 54127 voci aggiunte, 15098 corrette e 3980 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [teslamate](../../examples/teslamate/) | 316 | 112 | 20 | 18 → 34 | 60 → 69 | 3 → 4 | 30 → 34 | 23/12 11:50 |
 | [pocket-id](../../examples/pocket-id/) | 488 | 109 | 30 | 32 → 60 | 51 → 73 | 6 → 9 | 27 → 30 | 23/12 11:50 |
 | [harlequin](../../examples/harlequin/) | 295 | 52 | 18 | 20 → 49 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 11:50 |
 | [czkawka](../../examples/czkawka/) | 394 | 62 | 24 | 22 → 75 | 63 → 169 | 8 → 8 | 22 → 34 | 23/12 11:50 |
@@ -165,7 +166,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [postal](../../examples/postal/) | 424 | 66 | 21 | 25 → 47 | 40 → 40 | 3 → 4 | 27 → 28 | 23/12 09:13 |
 | [responsively-app](../../examples/responsively-app/) | 416 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 09:11 |
 | [postgrest](../../examples/postgrest/) | 266 | 104 | 15 | 24 → 39 | 50 → 105 | 11 → 17 | 18 → 18 | 23/12 09:11 |
-| [teslamate](../../examples/teslamate/) | 290 | 87 | 20 | 18 → 34 | 60 → 69 | 3 → 4 | 30 → 34 | 23/12 09:10 |
 | [graphiql](../../examples/graphiql/) | 269 | 180 | 20 | 21 → 66 | 148 → 158 | 5 → 7 | 54 → 69 | 23/12 09:09 |
 | [symfony-demo](../../examples/symfony-demo/) | 54 | 58 | 14 | 30 → 32 | 20 → 20 | 0 → 0 | 57 → 49 | 23/12 08:59 |
 | [streamlit-uber-pickups](../../examples/streamlit-uber-pickups/) | 8 | 13 | 6 | 3 → 4 | 6 → 4 | 0 → 0 | 16 → 17 | 23/12 08:59 |

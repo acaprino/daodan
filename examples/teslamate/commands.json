@@ -5641,6 +5641,52 @@
         }
       ],
       "what": "Makes Grafana answer under the /grafana path of the Traefik guide; read by Grafana."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/build/action.yml:46",
+        ".github/actions/merge/action.yml:51",
+        ".github/workflows/check_if_pr_from_outside_repo.yml:33",
+        ".github/workflows/check_if_pr_from_outside_repo.yml:36",
+        ".github/workflows/ghcr_purge.yml:54",
+        ".github/workflows/update-nix-hashes.yml:85",
+        ".github/workflows/update-nix-hashes.yml:88"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/check_if_pr_from_outside_repo.yml:31",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_EVENT_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/check_if_pr_from_outside_repo.yml:31",
+        ".github/workflows/update-nix-hashes.yml:280"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REPOSITORY provided to the job on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

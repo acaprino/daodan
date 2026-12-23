@@ -2267,7 +2267,9 @@
     "elixir/config/runtime.exs:212"
    ],
    "reads": [
-    "elixir/lib/teslamate/vault.ex:101"
+    "elixir/lib/teslamate/vault.ex:101",
+    "elixir/config/runtime.exs:212",
+    "elixir/priv/repo/migrations/20220123131732_encrypt_api_tokens.exs:25"
    ]
   },
   {
@@ -2277,7 +2279,9 @@
     "grafana/datasource.yml:7"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "elixir/config/runtime.exs:131",
+    "grafana/datasource.yml:7"
    ]
   },
   {
@@ -2287,7 +2291,9 @@
     "grafana/datasource.yml:13"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "elixir/config/runtime.exs:132",
+    "grafana/datasource.yml:13"
    ]
   },
   {
@@ -2297,7 +2303,8 @@
     "grafana/datasource.yml:17"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "grafana/datasource.yml:17"
    ]
   },
   {
@@ -2307,7 +2314,8 @@
     "grafana/datasource.yml:6"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "grafana/datasource.yml:6"
    ]
   },
   {
@@ -2317,7 +2325,10 @@
     "grafana/Dockerfile:36"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "elixir/config/runtime.exs:121",
+    "elixir/config/runtime.exs:130",
+    "grafana/datasource.yml:6"
    ]
   },
   {
@@ -2326,7 +2337,8 @@
     "elixir/config/runtime.exs:115"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "elixir/config/runtime.exs:115"
    ]
   },
   {
@@ -2335,7 +2347,8 @@
     "elixir/config/runtime.exs:144"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "elixir/config/runtime.exs:144"
    ]
   },
   {
@@ -2344,7 +2357,8 @@
     "elixir/config/runtime.exs:64"
    ],
    "reads": [
-    "elixir/lib/teslamate_web/endpoint.ex"
+    "elixir/lib/teslamate_web/endpoint.ex",
+    "elixir/config/runtime.exs:64"
    ]
   },
   {
@@ -2353,7 +2367,8 @@
     "elixir/config/runtime.exs:67"
    ],
    "reads": [
-    "elixir/lib/teslamate_web/endpoint.ex"
+    "elixir/lib/teslamate_web/endpoint.ex",
+    "elixir/config/runtime.exs:67"
    ]
   },
   {
@@ -2362,7 +2377,8 @@
     "elixir/config/runtime.exs:181"
    ],
    "reads": [
-    "elixir/lib/teslamate_web/endpoint.ex"
+    "elixir/lib/teslamate_web/endpoint.ex",
+    "elixir/config/runtime.exs:181"
    ]
   },
   {
@@ -2371,7 +2387,8 @@
     "elixir/config/runtime.exs:182"
    ],
    "reads": [
-    "elixir/lib/teslamate_web/endpoint.ex"
+    "elixir/lib/teslamate_web/endpoint.ex",
+    "elixir/config/runtime.exs:182"
    ]
   },
   {
@@ -2380,7 +2397,8 @@
     "elixir/config/runtime.exs:185"
    ],
    "reads": [
-    "elixir/lib/teslamate_web/endpoint.ex"
+    "elixir/lib/teslamate_web/endpoint.ex",
+    "elixir/config/runtime.exs:185"
    ]
   },
   {
@@ -2389,7 +2407,8 @@
     "elixir/config/runtime.exs:186"
    ],
    "reads": [
-    "elixir/lib/teslamate_web/endpoint.ex"
+    "elixir/lib/teslamate_web/endpoint.ex",
+    "elixir/config/runtime.exs:186"
    ]
   },
   {
@@ -2398,7 +2417,8 @@
     "elixir/config/runtime.exs:187"
    ],
    "reads": [
-    "elixir/lib/teslamate_web/endpoint.ex"
+    "elixir/lib/teslamate_web/endpoint.ex",
+    "elixir/config/runtime.exs:187"
    ]
   },
   {
@@ -2407,7 +2427,8 @@
     "elixir/config/runtime.exs:189"
    ],
    "reads": [
-    "elixir/lib/teslamate/application.ex:20"
+    "elixir/lib/teslamate/application.ex:20",
+    "elixir/config/runtime.exs:189"
    ]
   },
   {
@@ -2425,7 +2446,8 @@
     "elixir/config/runtime.exs:192"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt.ex:56"
+    "elixir/lib/teslamate/mqtt.ex:56",
+    "elixir/config/runtime.exs:192"
    ]
   },
   {
@@ -2434,7 +2456,8 @@
     "elixir/config/runtime.exs:193"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt.ex:60"
+    "elixir/lib/teslamate/mqtt.ex:60",
+    "elixir/config/runtime.exs:193"
    ]
   },
   {
@@ -2443,7 +2466,8 @@
     "elixir/config/runtime.exs:194"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt.ex:61"
+    "elixir/lib/teslamate/mqtt.ex:61",
+    "elixir/config/runtime.exs:194"
    ]
   },
   {
@@ -2452,7 +2476,8 @@
     "elixir/config/runtime.exs:199"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:80"
+    "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:80",
+    "elixir/config/runtime.exs:199"
    ]
   },
   {
@@ -2462,7 +2487,8 @@
    ],
    "reads": [
     "elixir/lib/teslamate/application.ex:22",
-    "elixir/lib/teslamate/vault.ex:131"
+    "elixir/lib/teslamate/vault.ex:131",
+    "elixir/config/runtime.exs:207"
    ]
   },
   {
@@ -2472,7 +2498,8 @@
     "Dockerfile:67"
    ],
    "reads": [
-    "elixir/lib/teslamate/terrain.ex:191"
+    "elixir/lib/teslamate/terrain.ex:191",
+    "elixir/config/runtime.exs:210"
    ]
   },
   {
@@ -2481,7 +2508,8 @@
     "elixir/config/runtime.exs:214"
    ],
    "reads": [
-    "elixir/config/config.exs:70"
+    "elixir/config/config.exs:70",
+    "elixir/config/runtime.exs:214"
    ]
   },
   {
@@ -2493,7 +2521,8 @@
    "reads": [
     "elixir/lib/tesla_api/vehicle.ex:31",
     "elixir/lib/tesla_api/vehicle.ex:44",
-    "elixir/lib/tesla_api/vehicle.ex:57"
+    "elixir/lib/tesla_api/vehicle.ex:57",
+    "elixir/lib/teslamate/http.ex:13"
    ]
   },
   {
@@ -2505,7 +2534,9 @@
    "reads": [
     "elixir/lib/tesla_api/auth.ex:70",
     "elixir/lib/tesla_api/auth/refresh.ex:15",
-    "elixir/lib/teslamate_web/live/signin_live/index.ex:20"
+    "elixir/lib/teslamate_web/live/signin_live/index.ex:20",
+    "elixir/lib/tesla_api/auth.ex:16",
+    "elixir/lib/teslamate/http.ex:18"
    ]
   },
   {
@@ -2579,7 +2610,8 @@
     "elixir/config/runtime.exs:140"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "elixir/config/runtime.exs:140"
    ]
   },
   {
@@ -2588,7 +2620,8 @@
     "elixir/config/runtime.exs:141"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "elixir/config/runtime.exs:141"
    ]
   },
   {
@@ -2597,7 +2630,8 @@
     "elixir/config/runtime.exs:147"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "elixir/config/runtime.exs:147"
    ]
   },
   {
@@ -2606,7 +2640,8 @@
     "elixir/config/runtime.exs:162"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "elixir/config/runtime.exs:162"
    ]
   },
   {
@@ -2615,7 +2650,8 @@
     "elixir/config/runtime.exs:172"
    ],
    "reads": [
-    "elixir/lib/teslamate/repo.ex"
+    "elixir/lib/teslamate/repo.ex",
+    "elixir/config/runtime.exs:172"
    ]
   },
   {
@@ -2642,7 +2678,8 @@
     "elixir/config/runtime.exs:113"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:367"
+    "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:367",
+    "elixir/config/runtime.exs:113"
    ]
   },
   {
@@ -2651,7 +2688,8 @@
     "elixir/config/runtime.exs:195"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt.ex:43"
+    "elixir/lib/teslamate/mqtt.ex:43",
+    "elixir/config/runtime.exs:195"
    ]
   },
   {
@@ -2660,7 +2698,8 @@
     "elixir/config/runtime.exs:196"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt.ex:45"
+    "elixir/lib/teslamate/mqtt.ex:45",
+    "elixir/config/runtime.exs:196"
    ]
   },
   {
@@ -2669,7 +2708,8 @@
     "elixir/config/runtime.exs:197"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:73"
+    "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:73",
+    "elixir/config/runtime.exs:197"
    ]
   },
   {
@@ -2678,7 +2718,8 @@
     "elixir/config/runtime.exs:198"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt.ex:38"
+    "elixir/lib/teslamate/mqtt.ex:38",
+    "elixir/config/runtime.exs:198"
    ]
   },
   {
@@ -2687,7 +2728,8 @@
     "elixir/config/runtime.exs:200"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:81"
+    "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:81",
+    "elixir/config/runtime.exs:200"
    ]
   },
   {
@@ -2696,7 +2738,8 @@
     "elixir/config/runtime.exs:202"
    ],
    "reads": [
-    "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:82"
+    "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:82",
+    "elixir/config/runtime.exs:202"
    ]
   },
   {
@@ -2778,7 +2821,8 @@
     "elixir/lib/tesla_api/middleware/fleet_auth.ex:37"
    ],
    "reads": [
-    "elixir/lib/tesla_api/middleware/fleet_auth.ex:37"
+    "elixir/lib/tesla_api/middleware/fleet_auth.ex:37",
+    "elixir/lib/teslamate_web/live/signin_live/index.ex:19"
    ]
   },
   {
@@ -2886,7 +2930,8 @@
     "grafana/dashboards.sh:18"
    ],
    "reads": [
-    "grafana/dashboards.sh:234"
+    "grafana/dashboards.sh:234",
+    "grafana/dashboards.sh:18"
    ]
   },
   {
@@ -2895,7 +2940,8 @@
     "grafana/dashboards.sh:19"
    ],
    "reads": [
-    "grafana/dashboards.sh:233"
+    "grafana/dashboards.sh:233",
+    "grafana/dashboards.sh:19"
    ]
   },
   {
@@ -2904,7 +2950,8 @@
     "grafana/dashboards.sh:20"
    ],
    "reads": [
-    "grafana/dashboards.sh:51"
+    "grafana/dashboards.sh:51",
+    "grafana/dashboards.sh:20"
    ]
   },
   {
@@ -2913,7 +2960,8 @@
     "grafana/dashboards.sh:21"
    ],
    "reads": [
-    "grafana/dashboards.sh:234"
+    "grafana/dashboards.sh:234",
+    "grafana/dashboards.sh:21"
    ]
   },
   {
@@ -2922,7 +2970,8 @@
     "entrypoint.sh:4"
    ],
    "reads": [
-    "entrypoint.sh:8"
+    "entrypoint.sh:8",
+    "entrypoint.sh:4"
    ]
   },
   {
@@ -2950,6 +2999,276 @@
    ],
    "reads": [
     "rust/src/logging.rs"
+   ]
+  },
+  {
+   "key": "MIX_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:25",
+    ".github/workflows/elixir_test.yml:24"
+   ],
+   "reads": [
+    "Dockerfile:29"
+   ]
+  },
+  {
+   "key": "RELEASE_COOKIE",
+   "kind": "environment variable",
+   "declared_in": [
+    "nix/flake-modules/devenv.nix:79",
+    "website/docs/installation/nixos.md:58"
+   ],
+   "reads": [
+    "nix/maintenance.nix:46",
+    "nix/maintenance.nix:63"
+   ]
+  },
+  {
+   "key": "ELIXIR_ASSERT_TIMEOUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/elixir_test.yml:7"
+   ],
+   "reads": [
+    "elixir/test/test_helper.exs:28"
+   ]
+  },
+  {
+   "key": "CHARACTERIZATION_RECORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "elixir/test/support/characterization.ex:574"
+   ],
+   "reads": [
+    "elixir/test/support/characterization.ex:574",
+    "elixir/test/support/characterization.ex:641"
+   ]
+  },
+  {
+   "key": "DOCKER_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/buildx.yml:74",
+    ".github/workflows/buildx.yml:102",
+    ".github/workflows/buildx.yml:135"
+   ],
+   "reads": [
+    ".github/workflows/buildx.yml:74",
+    ".github/workflows/buildx.yml:102",
+    ".github/workflows/buildx.yml:135"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/buildx.yml:77",
+    ".github/workflows/ghcr_build.yml:90",
+    ".github/workflows/elixir_test.yml:59"
+   ],
+   "reads": [
+    ".github/workflows/ghcr_build.yml:120",
+    ".github/workflows/ghcr_build.yml:152",
+    ".github/workflows/elixir_test.yml:59",
+    ".github/workflows/ghcr_cleanup.yml:32",
+    ".github/workflows/ghcr_purge.yml:60",
+    ".github/workflows/ghcr_purge.yml:67"
+   ]
+  },
+  {
+   "key": "GH_TOKEN_FOR_UPDATES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-nix-hashes.yml:263"
+   ],
+   "reads": [
+    ".github/workflows/update-nix-hashes.yml:263"
+   ]
+  },
+  {
+   "key": "PUSH_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-nix-hashes.yml:263"
+   ],
+   "reads": [
+    ".github/workflows/update-nix-hashes.yml:268",
+    ".github/workflows/update-nix-hashes.yml:278"
+   ]
+  },
+  {
+   "key": "PATCH_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-nix-hashes.yml:32"
+   ],
+   "reads": [
+    ".github/workflows/update-nix-hashes.yml:81",
+    ".github/workflows/update-nix-hashes.yml:193"
+   ]
+  },
+  {
+   "key": "REGISTRY_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/buildx.yml:29",
+    ".github/workflows/ghcr_build.yml:32"
+   ],
+   "reads": [
+    ".github/actions/build/action.yml:57",
+    ".github/actions/build/action.yml:99",
+    ".github/workflows/buildx.yml:106",
+    ".github/workflows/ghcr_build.yml:125",
+    ".github/workflows/ghcr_build.yml:156"
+   ]
+  },
+  {
+   "key": "TM_ENCRYPTION_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "website/docs/advanced_guides/traefik.md:142"
+   ],
+   "reads": [
+    "website/docs/advanced_guides/traefik.md:33",
+    "website/docs/advanced_guides/apache.md:36"
+   ]
+  },
+  {
+   "key": "TM_DB_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    "website/docs/advanced_guides/traefik.md:143"
+   ],
+   "reads": [
+    "website/docs/advanced_guides/traefik.md:34",
+    "website/docs/advanced_guides/apache.md:37"
+   ]
+  },
+  {
+   "key": "TM_DB_PASS",
+   "kind": "environment variable",
+   "declared_in": [
+    "website/docs/advanced_guides/traefik.md:144"
+   ],
+   "reads": [
+    "website/docs/advanced_guides/traefik.md:35",
+    "website/docs/advanced_guides/apache.md:38"
+   ]
+  },
+  {
+   "key": "TM_DB_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "website/docs/advanced_guides/traefik.md:145"
+   ],
+   "reads": [
+    "website/docs/advanced_guides/traefik.md:36",
+    "website/docs/advanced_guides/apache.md:39"
+   ]
+  },
+  {
+   "key": "TM_TZ",
+   "kind": "environment variable",
+   "declared_in": [
+    "website/docs/advanced_guides/traefik.md:152"
+   ],
+   "reads": [
+    "website/docs/advanced_guides/traefik.md:41",
+    "website/docs/advanced_guides/apache.md:44"
+   ]
+  },
+  {
+   "key": "FQDN_TM",
+   "kind": "environment variable",
+   "declared_in": [
+    "website/docs/advanced_guides/traefik.md:150"
+   ],
+   "reads": [
+    "website/docs/advanced_guides/traefik.md:39",
+    "website/docs/advanced_guides/traefik.md:52",
+    "website/docs/advanced_guides/apache.md:42"
+   ]
+  },
+  {
+   "key": "FQDN_GRAFANA",
+   "kind": "environment variable",
+   "declared_in": [
+    "website/docs/advanced_guides/apache.md:111"
+   ],
+   "reads": [
+    "website/docs/advanced_guides/apache.md:75"
+   ]
+  },
+  {
+   "key": "GRAFANA_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    "website/docs/advanced_guides/traefik.md:147"
+   ],
+   "reads": [
+    "website/docs/advanced_guides/traefik.md:78",
+    "website/docs/advanced_guides/apache.md:71"
+   ]
+  },
+  {
+   "key": "GRAFANA_PW",
+   "kind": "environment variable",
+   "declared_in": [
+    "website/docs/advanced_guides/traefik.md:148"
+   ],
+   "reads": [
+    "website/docs/advanced_guides/traefik.md:77",
+    "website/docs/advanced_guides/traefik.md:79",
+    "website/docs/advanced_guides/apache.md:70",
+    "website/docs/advanced_guides/apache.md:72"
+   ]
+  },
+  {
+   "key": "LETSENCRYPT_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    "website/docs/advanced_guides/traefik.md:154"
+   ],
+   "reads": [
+    "website/docs/advanced_guides/traefik.md:119"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/build/action.yml:46"
+   ],
+   "reads": [
+    ".github/actions/build/action.yml:46",
+    ".github/actions/merge/action.yml:51",
+    ".github/workflows/check_if_pr_from_outside_repo.yml:33",
+    ".github/workflows/check_if_pr_from_outside_repo.yml:36",
+    ".github/workflows/ghcr_purge.yml:54",
+    ".github/workflows/update-nix-hashes.yml:85",
+    ".github/workflows/update-nix-hashes.yml:88"
+   ]
+  },
+  {
+   "key": "GITHUB_EVENT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/check_if_pr_from_outside_repo.yml:31"
+   ],
+   "reads": [
+    ".github/workflows/check_if_pr_from_outside_repo.yml:31"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/check_if_pr_from_outside_repo.yml:31"
+   ],
+   "reads": [
+    ".github/workflows/check_if_pr_from_outside_repo.yml:31",
+    ".github/workflows/update-nix-hashes.yml:280"
    ]
   }
  ],
