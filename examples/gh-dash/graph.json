@@ -148,7 +148,8 @@
         "docs/src/data/sponsors.ts:40",
         "docs/src/data/sponsorshipGoal.ts:6",
         "docs/src/data/stars.ts:4",
-        ".github/workflows/go-release.yml:31"
+        ".github/workflows/go-release.yml:31",
+        "docs/src/content/docs/donating/index.mdx"
       ]
     },
     {
@@ -1562,6 +1563,192 @@
     {
       "at": "cmd/root.go:285",
       "what": "The repository of the folder, or GH_REPO when it is set, is added to the searches without a repo filter while smart filtering is on."
+    },
+    {
+      "key": "GH_DASH_CONFIG",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/config/parser.go:633"
+      ],
+      "reads": [
+        "internal/config/parser.go:633"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/config/parser.go:597"
+      ],
+      "reads": [
+        "internal/config/parser.go:597"
+      ]
+    },
+    {
+      "key": "XDG_STATE_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/data/bookmarks.go:43"
+      ],
+      "reads": [
+        "internal/data/bookmarks.go:43"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "Taskfile.yaml:42",
+        "Taskfile.yaml:52",
+        "Taskfile.yaml:62",
+        "Taskfile.yaml:73"
+      ],
+      "reads": [
+        "cmd/root.go:105",
+        "internal/data/prapi.go:545"
+      ]
+    },
+    {
+      "key": "DASH_PROFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "Taskfile.yaml:72"
+      ],
+      "reads": [
+        "gh-dash.go:15"
+      ]
+    },
+    {
+      "key": "SHELL",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/shell/shell.go:21"
+      ],
+      "reads": [
+        "internal/shell/shell.go:21"
+      ]
+    },
+    {
+      "key": "COMSPEC",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/shell/shell.go:25"
+      ],
+      "reads": [
+        "internal/shell/shell.go:25"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/go-release.yml:31",
+        ".github/workflows/sponsors.yml:25",
+        ".github/workflows/sponsors.yml:28",
+        ".github/workflows/octoguide.yml:8",
+        ".github/workflows/octoguide.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/go-release.yml:31",
+        ".github/workflows/sponsors.yml:25",
+        ".github/workflows/octoguide.yml:8"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/Dockerfile:14",
+        ".github/workflows/publish-docs.yaml:28"
+      ],
+      "reads": [
+        "docs/src/data/latestVersion.ts:1",
+        "docs/src/data/sponsors.ts:1",
+        "docs/src/data/sponsorshipGoal.ts:1",
+        "docs/src/data/stars.ts:1"
+      ]
+    },
+    {
+      "key": "DISCORD_WEBHOOK_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/go-release.yml:32"
+      ],
+      "reads": [
+        ".github/workflows/go-release.yml:32"
+      ]
+    },
+    {
+      "key": "DISCORD_WEBHOOK_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/go-release.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/go-release.yml:33"
+      ]
+    },
+    {
+      "key": "BLUESKY_APP_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/go-release.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/go-release.yml:34"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docs.yaml:20"
+      ],
+      "reads": [
+        ".github/workflows/publish-docs.yaml:20"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docs.yaml:21"
+      ],
+      "reads": [
+        ".github/workflows/publish-docs.yaml:21"
+      ]
+    },
+    {
+      "key": "SPONSORS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sponsors.yml:16",
+        ".github/workflows/sponsors.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/sponsors.yml:16",
+        ".github/workflows/sponsors.yml:28"
+      ]
+    },
+    {
+      "key": "GH_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/src/content/docs/configuration/searching.mdx:68"
+      ],
+      "reads": [
+        "docs/src/content/docs/configuration/searching.mdx:68"
+      ]
+    },
+    {
+      "key": "GOBIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "devbox.json:5"
+      ],
+      "reads": [
+        "devbox.json:21"
+      ]
     }
   ],
   "gaps": [
