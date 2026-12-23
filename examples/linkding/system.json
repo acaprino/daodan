@@ -1887,10 +1887,10 @@
         {
           "from": "Sign-in and password screens",
           "to": "User and profile",
-          "data": "updated password hash",
+          "data": "The view inherits the password change operation from Django. The framework implements the write.",
           "kind": "scrive",
           "cite": "bookmarks/views/auth.py:36",
-          "has": "class LinkdingPasswordChangeView"
+          "has": "auth_views.PasswordChangeView"
         }
       ],
       "entries": [
@@ -1954,8 +1954,8 @@
           "to": "API and feed tokens",
           "data": "deletion of owned ApiToken row",
           "kind": "scrive",
-          "cite": "bookmarks/views/settings.py:227",
-          "has": "def delete_api_token("
+          "cite": "bookmarks/views/settings.py:232",
+          "has": ".delete("
         }
       ],
       "entries": [
@@ -2055,10 +2055,10 @@
         {
           "from": "Bookmark and asset services",
           "to": "Bookmark",
-          "data": "created or merged bookmark row",
+          "data": "Save a new bookmark. An existing match is delegated to the update operation at line 25.",
           "kind": "scrive",
-          "cite": "bookmarks/services/bookmarks.py:12",
-          "has": "def create_bookmark("
+          "cite": "bookmarks/services/bookmarks.py:35",
+          "has": "bookmark.save"
         },
         {
           "from": "Bookmark and asset services",
@@ -2172,24 +2172,24 @@
           "to": "Bookmarks page",
           "data": "filtered, sorted, and paginated bookmarks",
           "kind": "legge",
-          "cite": "bookmarks/queries.py:33",
-          "has": "def query_bookmarks("
+          "cite": "bookmarks/queries.py:38",
+          "has": "_base_bookmarks_query"
         },
         {
           "from": "Tag",
           "to": "Bookmarks page",
           "data": "tag cloud for current bookmark query",
           "kind": "legge",
-          "cite": "bookmarks/queries.py:312",
-          "has": "def query_bookmark_tags("
+          "cite": "bookmarks/queries.py:317",
+          "has": "Tag.objects.filter"
         },
         {
           "from": "Bookmark bundle",
           "to": "Bookmarks page",
           "data": "user bundles in sidebar and bundle filters",
           "kind": "legge",
-          "cite": "bookmarks/views/contexts.py:645",
-          "has": "class BundlesContext:"
+          "cite": "bookmarks/views/contexts.py:652",
+          "has": "BookmarkBundle.objects.filter"
         }
       ],
       "entries": [
@@ -2251,18 +2251,18 @@
         {
           "from": "Bookmark and asset services",
           "to": "Bookmark",
-          "data": "updated flags, tags, or deleted rows",
+          "data": "For the archive action filter the selected bookmarks by owner and apply the archived flag.",
           "kind": "scrive",
-          "cite": "bookmarks/services/bookmarks.py:94",
-          "has": "def archive_bookmarks("
+          "cite": "bookmarks/services/bookmarks.py:97",
+          "has": "Bookmark.objects.filter"
         },
         {
           "from": "Bookmark and asset services",
           "to": "Bookmark asset",
-          "data": "uploaded or pending snapshot asset record",
+          "data": "Save the metadata for an uploaded asset after its contents are written.",
           "kind": "scrive",
-          "cite": "bookmarks/services/assets.py:176",
-          "has": "def upload_asset("
+          "cite": "bookmarks/services/assets.py:210",
+          "has": "asset.save()"
         },
         {
           "from": "Bookmark and asset services",
@@ -2366,8 +2366,8 @@
           "to": "Asset download route",
           "data": "gzipped or raw asset file stream",
           "kind": "legge",
-          "cite": "bookmarks/services/assets.py:246",
-          "has": "def stream_asset_file("
+          "cite": "bookmarks/services/assets.py:261",
+          "has": "open_asset_file(asset)"
         },
         {
           "from": "Bookmark asset",
@@ -2440,16 +2440,16 @@
           "to": "Tags page",
           "data": "user tags annotated with bookmark counts",
           "kind": "legge",
-          "cite": "bookmarks/views/tags.py:18",
-          "has": "def tags_index("
+          "cite": "bookmarks/views/tags.py:29",
+          "has": "Tag.objects.filter"
         },
         {
           "from": "Tags page",
           "to": "Tag",
-          "data": "created, renamed, or deleted Tag rows",
+          "data": "Save the tag from the form. Separate deletion is handled at line 22.",
           "kind": "scrive",
-          "cite": "bookmarks/views/tags.py:65",
-          "has": "def tag_new("
+          "cite": "bookmarks/views/tags.py:71",
+          "has": "form.save"
         },
         {
           "from": "Tags page",
@@ -2506,8 +2506,8 @@
           "to": "Bundles page",
           "data": "matching bookmarks rendered in preview Turbo frame",
           "kind": "legge",
-          "cite": "bookmarks/views/bundles.py:91",
-          "has": "def preview("
+          "cite": "bookmarks/views/bundles.py:92",
+          "has": "_get_bookmark_list_preview"
         },
         {
           "from": "Bundles page",
@@ -2522,8 +2522,8 @@
           "to": "Bundles page",
           "data": "ordered list of user bundles",
           "kind": "legge",
-          "cite": "bookmarks/views/bundles.py:16",
-          "has": "def index("
+          "cite": "bookmarks/views/bundles.py:17",
+          "has": "BookmarkBundle.objects.filter"
         }
       ],
       "entries": [
@@ -2598,8 +2598,8 @@
           "to": "Bookmarks page",
           "data": "publicly shared bookmarks",
           "kind": "legge",
-          "cite": "bookmarks/queries.py:47",
-          "has": "def query_shared_bookmarks("
+          "cite": "bookmarks/queries.py:57",
+          "has": "_base_bookmarks_query"
         },
         {
           "from": "Bookmarks page",
@@ -2851,16 +2851,16 @@
           "to": "Tag",
           "data": "bulk-created missing tags",
           "kind": "scrive",
-          "cite": "bookmarks/services/importer.py:96",
-          "has": "def _create_missing_tags("
+          "cite": "bookmarks/services/importer.py:116",
+          "has": "Tag.objects.bulk_create"
         },
         {
           "from": "Bookmark and asset services",
           "to": "Bookmark",
           "data": "created and updated bookmarks in batches",
           "kind": "scrive",
-          "cite": "bookmarks/services/importer.py:59",
-          "has": "def import_netscape_html("
+          "cite": "bookmarks/services/importer.py:83",
+          "has": "_import_batch"
         },
         {
           "from": "Bookmark and asset services",
@@ -2917,8 +2917,8 @@
           "to": "General settings",
           "data": "all user bookmarks with tags",
           "kind": "legge",
-          "cite": "bookmarks/views/settings.py:278",
-          "has": "def bookmark_export("
+          "cite": "bookmarks/views/settings.py:281",
+          "has": "Bookmark.objects.filter"
         },
         {
           "from": "General settings",
@@ -2995,8 +2995,8 @@
           "to": "Utility and PWA routes",
           "data": "custom CSS text served at /custom_css",
           "kind": "legge",
-          "cite": "bookmarks/views/custom_css.py:6",
-          "has": "def custom_css("
+          "cite": "bookmarks/views/custom_css.py:7",
+          "has": "request.user_profile.custom_css"
         }
       ],
       "entries": [
@@ -3078,10 +3078,10 @@
         {
           "from": "Bookmark and asset services",
           "to": "Bookmark asset",
-          "data": "completed or failed status and file size",
+          "data": "Persist failure after an exception while creating a snapshot. The HTML success path persists the completed asset at line 85.",
           "kind": "scrive",
-          "cite": "bookmarks/services/assets.py:42",
-          "has": "def create_snapshot("
+          "cite": "bookmarks/services/assets.py:55",
+          "has": "asset.save()"
         },
         {
           "from": "Bookmark and asset services",
@@ -3312,10 +3312,10 @@
         {
           "from": "Admin panel",
           "to": "Database",
-          "data": "admin edits and bulk bookmark/tag actions",
+          "data": "The administrative bulk deletion iterates through the selected bookmarks.",
           "kind": "scrive",
-          "cite": "bookmarks/admin.py:145",
-          "has": "def delete_selected_bookmarks("
+          "cite": "bookmarks/admin.py:148",
+          "has": "bookmark.delete()"
         },
         {
           "from": "Huey task queue",
