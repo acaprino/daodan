@@ -563,7 +563,10 @@
     "AutoDarkModeSvc/Handlers/WMIHandler.cs:33",
     "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189",
     "AutoDarkModeSvc/Handlers/WallpaperHandler.cs:129",
-    "AutoDarkModeSvc/Modules/GPUMonitorModule.cs:130"
+    "AutoDarkModeSvc/Modules/GPUMonitorModule.cs:130",
+    "AutoDarkModeSvc/Handlers/HotkeyHandler.cs:144",
+    "AutoDarkModeApp/Views/AboutPage.xaml.cs:40",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:318"
    ]
   },
   {

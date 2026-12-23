@@ -271,7 +271,9 @@
    "source_roots": [
     "AutoDarkModeComms"
    ],
-   "depends_on": [],
+   "depends_on": [
+    "AutoDarkModeSvc"
+   ],
    "config": {}
   },
   {
