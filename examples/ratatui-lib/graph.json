@@ -2433,7 +2433,14 @@
         "ratatui-termwiz/src/lib.rs:309",
         "ratatui/src/init.rs:467",
         "ratatui/src/init.rs:626",
-        "examples/apps/hello-world/src/main.rs:54"
+        "examples/apps/hello-world/src/main.rs:54",
+        "examples/apps/async-github/src/main.rs:76",
+        "examples/apps/demo/src/crossterm.rs:57",
+        "examples/apps/demo/src/termion.rs:74",
+        "examples/apps/demo/src/termina.rs:71",
+        "examples/apps/demo/src/termwiz.rs:46",
+        "examples/apps/mouse-drawing/src/main.rs:41",
+        "examples/concepts/state/src/lib.rs:5"
       ]
     },
     {
@@ -3945,6 +3952,130 @@
     {
       "at": "bacon.toml:8",
       "what": "Jobs of the bacon watcher, which call the xtask commands and zizmor."
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release-plz.yml:42",
+        ".github/workflows/release-plz.yml:72",
+        ".github/workflows/check-pr.yml:30",
+        ".github/workflows/check-pr.yml:75"
+      ],
+      "reads": [
+        ".github/workflows/release-plz.yml:42",
+        ".github/workflows/release-plz.yml:72",
+        ".github/workflows/check-pr.yml:30",
+        ".github/workflows/check-pr.yml:75"
+      ]
+    },
+    {
+      "key": "CARGO_REGISTRY_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release-plz.yml:43",
+        ".github/workflows/release-plz.yml:73"
+      ],
+      "reads": [
+        ".github/workflows/release-plz.yml:43",
+        ".github/workflows/release-plz.yml:73"
+      ]
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/ci.yml:137"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:137"
+      ]
+    },
+    {
+      "key": "NO_COLOR",
+      "kind": "environment",
+      "declared_in": [
+        "examples/vhs/modifiers.tape:9"
+      ],
+      "reads": [
+        "examples/vhs/modifiers.tape:9"
+      ]
+    },
+    {
+      "key": "RESULT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/daily.yml:75"
+      ],
+      "reads": [
+        ".github/workflows/daily.yml:81",
+        ".github/workflows/daily.yml:83",
+        ".github/workflows/daily.yml:85"
+      ]
+    },
+    {
+      "key": "RUN_URL",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/daily.yml:76"
+      ],
+      "reads": [
+        ".github/workflows/daily.yml:82",
+        ".github/workflows/daily.yml:84",
+        ".github/workflows/daily.yml:87"
+      ]
+    },
+    {
+      "key": "TITLE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/daily.yml:77"
+      ],
+      "reads": [
+        ".github/workflows/daily.yml:79",
+        ".github/workflows/daily.yml:86"
+      ]
+    },
+    {
+      "key": "PR_TITLE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/check-pr.yml:59"
+      ],
+      "reads": [
+        ".github/workflows/check-pr.yml:66"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/check-pr.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/check-pr.yml:67",
+        ".github/workflows/check-pr.yml:69"
+      ]
+    },
+    {
+      "key": "NEEDS_JSON",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/ci.yml:335"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:343"
+      ]
+    },
+    {
+      "key": "HAS_FAILED_JOB",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/ci.yml:336"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:344"
+      ]
     }
   ],
   "gaps": [

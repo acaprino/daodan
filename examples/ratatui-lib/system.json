@@ -1290,9 +1290,9 @@
      "from": "Demo application",
      "to": "Demo application",
      "kind": "trasforma",
-     "data": "Tabs, lists and signals at every key or tick",
-     "cite": "examples/apps/demo/src/app.rs:328",
-     "has": "pub fn on_tick"
+     "data": "Signal update on a timer tick",
+     "cite": "examples/apps/demo/src/app.rs:336",
+     "has": "self.signals.on_tick()"
     },
     {
      "from": "Demo application",
