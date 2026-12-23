@@ -56,6 +56,7 @@ reasons live here.
 | 2026-11-27 | [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md) | Accepted |
 | 2026-11-27 | [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md) | Accepted |
 | 2026-11-28 | [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md) | Accepted |
+| 2026-12-23 | [Build a start recipe before every start, and record its prediction beside the outcome](2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) | Proposed |
 | 2026-12-22 | [Retry observation failures caused by the environment](2026-12-22-retry-observation-failures-caused-by-the-environment.md) | Accepted |
 | 2026-12-22 | [Run CI and Compose services with their consuming modules](2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md) | Accepted |
 | 2026-12-23 | [Offer unbound CI job settings only for explicit test selections](2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md) | Accepted |

@@ -38,6 +38,7 @@ Each proposal distinguishes current behaviour from work still under evaluation.
 | Proposal | Proposes |
 |---|---|
 | [Project guide and review decisions](proposed/guida-e-review.md) | Read a flow through its graph, cards and evidence, then use Mxplain on a single review finding and record a decision. [Implementation plan](../plans/guida-e-review.md) |
+| [Start recipe](proposed/start-recipe.md) | Describe every start before it runs, say whether it is ready, incomplete or to verify, and keep the prediction beside the outcome. [Plan](../plans/ricetta-avvio.md) |
 | [Reviewing by property](proposed/review-by-property.md) | Give each review job the relations the map joins by a key as properties to verify, with a verdict for each and a count beside the files; built only if the benchmark's causes ask for it |
 | [Investigating uncertain paths](proposed/uncertain-paths.md) | Give an LLM a bounded subgraph with the alternatives and their evidence, using 0–1 BFS |
 | [Access and credentials](proposed/access-and-credentials.md) | Recognizing access barriers from protocol signals, passing them the project's way first, then with test credentials a person gives |
