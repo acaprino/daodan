@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 213 · aggiornato il 23/12/2026 alle 12:10, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 214 · aggiornato il 23/12/2026 alle 12:10, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63292 voci aggiunte, 16447 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63337 voci aggiunte, 16475 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -26,6 +26,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [ripgrep](../../examples/ripgrep/) | 38 | 3 | 1 | 9 → 9 | 36 → 57 | 5 → 5 | 9 → 9 | 23/12 12:10 |
 | [owncast](../../examples/owncast/) | 287 | 111 | 33 | 123 → 150 | 115 → 149 | 0 → 9 | 55 → 51 | 23/12 12:10 |
 | [next-subscriptions](../../examples/next-subscriptions/) | 11 | 4 | 1 | 41 → 41 | 19 → 21 | 1 → 1 | 46 → 47 | 23/12 12:10 |
+| [netbox](../../examples/netbox/) | 534 | 117 | 20 | 80 → 133 | 66 → 121 | 2 → 5 | 46 → 39 | 23/12 12:10 |
 | [kotlinconf](../../examples/kotlinconf/) | 17 | 2 | 0 | 34 → 36 | 24 → 24 | 1 → 1 | 66 → 66 | 23/12 12:10 |
 | [klaxon](../../examples/klaxon/) | 6 | 4 | 1 | 12 → 12 | 17 → 19 | 2 → 2 | 25 → 26 | 23/12 12:10 |
 | [jjui](../../examples/jjui/) | 21 | 5 | 0 | 19 → 19 | 27 → 31 | 1 → 1 | 19 → 20 | 23/12 12:10 |
@@ -234,7 +235,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [peopleinspace](../../examples/peopleinspace/) | 63 | 48 | 3 | 21 → 23 | 44 → 54 | 2 → 2 | 62 → 70 | 23/12 11:48 |
 | [paperless-ngx](../../examples/paperless-ngx/) | 624 | 205 | 26 | 91 → 129 | 89 → 126 | 2 → 7 | 45 → 35 | 23/12 11:48 |
 | [pake](../../examples/pake/) | 320 | 78 | 19 | 22 → 48 | 40 → 74 | 6 → 10 | 21 → 22 | 23/12 11:48 |
-| [netbox](../../examples/netbox/) | 489 | 89 | 20 | 80 → 133 | 66 → 121 | 2 → 5 | 46 → 39 | 23/12 11:48 |
 | [karakeep](../../examples/karakeep/) | 1244 | 278 | 29 | 19 → 88 | 115 → 158 | 10 → 16 | 47 → 52 | 23/12 11:48 |
 | [hono](../../examples/hono/) | 396 | 80 | 24 | 21 → 43 | 57 → 87 | 5 → 8 | 32 → 31 | 23/12 11:48 |
 | [blueprint](../../examples/blueprint/) | 208 | 106 | 28 | 21 → 48 | 122 → 183 | 4 → 4 | 39 → 50 | 23/12 11:48 |
