@@ -149,7 +149,6 @@
   ],
   "services": [
     {"name": "MariaDB", "kind": "database", "evidence": "docker-compose.yml#L23"},
-    {"name": "MySQL", "kind": "database", "evidence": "config/database.yml#L2"},
     {"name": "SMTP", "kind": "mail", "evidence": "config/initializers/smtp.rb#L7"},
     {"name": "Rspamd", "kind": "antispam", "evidence": "lib/postal/message_inspectors/rspamd.rb#L7"},
     {"name": "SpamAssassin", "kind": "antispam", "evidence": "lib/postal/message_inspectors/spam_assassin.rb#L5"},
@@ -158,7 +157,6 @@
     {"name": "Graylog", "kind": "logging", "evidence": "lib/postal/config.rb#L133"},
     {"name": "Prometheus", "kind": "monitoring", "evidence": "app/util/health_server.rb#L41"},
     {"name": "OpenID Connect", "kind": "auth", "evidence": "config/initializers/omniauth.rb#L17"},
-    {"name": "Gravatar", "kind": "api", "evidence": "app/models/user_invite.rb#L37"},
     {"name": "DNS", "kind": "network", "evidence": "app/lib/dns_resolver.rb#L112"}
   ],
   "needs": {

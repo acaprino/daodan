@@ -7,15 +7,16 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 69 di 238** · in corso 16 · da iniziare 153 · aggiornato il 23/12/2026 alle 09:11, ora italiana
+**Chiusi 70 di 238** · in corso 15 · da iniziare 153 · aggiornato il 23/12/2026 alle 09:13, ora italiana
 
 ## Chiusi
 
-In tutto 21238 voci aggiunte, 6001 corrette e 1736 rimosse. Una voce sostituita con una più precisa conta
+In tutto 21662 voci aggiunte, 6067 corrette e 1757 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [postal](../../examples/postal/) | 424 | 66 | 21 | 25 → 47 | 40 → 40 | 3 → 4 | 27 → 28 | 23/12 09:13 |
 | [responsively-app](../../examples/responsively-app/) | 416 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 09:11 |
 | [postgrest](../../examples/postgrest/) | 266 | 104 | 15 | 24 → 39 | 50 → 105 | 11 → 17 | 18 → 18 | 23/12 09:11 |
 | [teslamate](../../examples/teslamate/) | 290 | 87 | 20 | 18 → 34 | 60 → 69 | 3 → 4 | 30 → 34 | 23/12 09:10 |
@@ -88,7 +89,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[bandwhich](../../examples/bandwhich/), [dokploy](../../examples/dokploy/), [ice-macos](../../examples/ice-macos/), [icecubesapp](../../examples/icecubesapp/), [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/), [jellyfin](../../examples/jellyfin/), [kdash](../../examples/kdash/), [koa](../../examples/koa/), [ladle](../../examples/ladle/), [microblog](../../examples/microblog/), [monitorcontrol](../../examples/monitorcontrol/), [otel-demo](../../examples/otel-demo/), [postal](../../examples/postal/), [qwik-city-movies](../../examples/qwik-city-movies/), [subtitleedit](../../examples/subtitleedit/), [wikipedia-ios](../../examples/wikipedia-ios/)
+[bandwhich](../../examples/bandwhich/), [dokploy](../../examples/dokploy/), [ice-macos](../../examples/ice-macos/), [icecubesapp](../../examples/icecubesapp/), [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/), [jellyfin](../../examples/jellyfin/), [kdash](../../examples/kdash/), [koa](../../examples/koa/), [ladle](../../examples/ladle/), [microblog](../../examples/microblog/), [monitorcontrol](../../examples/monitorcontrol/), [otel-demo](../../examples/otel-demo/), [qwik-city-movies](../../examples/qwik-city-movies/), [subtitleedit](../../examples/subtitleedit/), [wikipedia-ios](../../examples/wikipedia-ios/)
 
 ## Da iniziare
 
