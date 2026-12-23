@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16566 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16570 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -23,6 +23,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [voting-app](../../examples/voting-app/) | 16 | 2 | 3 | 16 → 16 | 27 → 30 | 0 → 5 | 51 → 51 | 23/12 12:12 |
 | [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:12 |
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 12:12 |
+| [glances](../../examples/glances/) | 459 | 106 | 22 | 22 → 49 | 58 → 104 | 3 → 4 | 11 → 12 | 23/12 12:12 |
 | [git-tui](../../examples/git-tui/) | 1 | 7 | 0 | 6 → 6 | 12 → 12 | 2 → 2 | 8 → 8 | 23/12 12:12 |
 | [gh-dash](../../examples/gh-dash/) | 301 | 31 | 9 | 6 → 35 | 37 → 43 | 1 → 2 | 8 → 17 | 23/12 12:12 |
 | [geolibre](../../examples/geolibre/) | 1271 | 326 | 290 | 29 → 77 | 149 → 209 | 21 → 33 | 54 → 61 | 23/12 12:12 |
@@ -230,7 +231,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [antennapod](../../examples/antennapod/) | 291 | 92 | 17 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 21 | 23/12 11:50 |
 | [sharex](../../examples/sharex/) | 588 | 98 | 29 | 8 → 71 | 15 → 22 | 2 → 2 | 10 → 18 | 23/12 11:49 |
 | [opengym](../../examples/opengym/) | 769 | 236 | 50 | 34 → 100 | 85 → 143 | 4 → 14 | 46 → 52 | 23/12 11:49 |
-| [glances](../../examples/glances/) | 459 | 102 | 22 | 22 → 49 | 58 → 104 | 3 → 4 | 11 → 12 | 23/12 11:49 |
 | [flow-launcher](../../examples/flow-launcher/) | 539 | 86 | 38 | 9 → 61 | 41 → 67 | 15 → 19 | 8 → 27 | 23/12 11:49 |
 | [clash-verge-rev](../../examples/clash-verge-rev/) | 577 | 124 | 16 | 8 → 49 | 37 → 63 | 7 → 14 | 13 → 20 | 23/12 11:49 |
 | [transmission](../../examples/transmission/) | 422 | 124 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 11:48 |
