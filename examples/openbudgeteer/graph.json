@@ -687,7 +687,8 @@
       ],
       "used_by": [
         "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs::MariaDbConnector",
-        "OpenBudgeteer.Core.Data/Initialization/MariaDbDatabaseInitializer.cs::MariaDbDatabaseInitializer"
+        "OpenBudgeteer.Core.Data/Initialization/MariaDbDatabaseInitializer.cs::MariaDbDatabaseInitializer",
+        "OpenBudgeteer.Core.Data/Connection/BaseDatabaseConnector.cs:40"
       ]
     },
     {
@@ -700,7 +701,8 @@
       ],
       "used_by": [
         "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs::MariaDbConnector",
-        "OpenBudgeteer.Core.Data/Initialization/MariaDbDatabaseInitializer.cs::MariaDbDatabaseInitializer"
+        "OpenBudgeteer.Core.Data/Initialization/MariaDbDatabaseInitializer.cs::MariaDbDatabaseInitializer",
+        "OpenBudgeteer.Core.Data/Connection/BaseDatabaseConnector.cs:40"
       ]
     },
     {
@@ -713,7 +715,8 @@
       ],
       "used_by": [
         "OpenBudgeteer.Core.Data/Connection/PostgresConnector.cs::PostgresConnector",
-        "OpenBudgeteer.Core.Data/Initialization/PostgresDatabaseInitializer.cs::PostgresDatabaseInitializer"
+        "OpenBudgeteer.Core.Data/Initialization/PostgresDatabaseInitializer.cs::PostgresDatabaseInitializer",
+        "OpenBudgeteer.Core.Data/Connection/BaseDatabaseConnector.cs:40"
       ]
     },
     {
