@@ -1134,6 +1134,156 @@
     {
       "name": "Changelog generation with git-cliff",
       "at": "cliff.toml:3"
+    },
+    {
+      "key": "RUST_LOG",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:667"
+      ],
+      "reads": [
+        "src/main.rs:24"
+      ]
+    },
+    {
+      "key": "OUT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:39"
+      ],
+      "reads": [
+        "src/bin/completions.rs:11"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:69",
+        ".github/workflows/docker.yml:63",
+        ".github/workflows/audit.yml:19",
+        ".github/workflows/ci.yml:95"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:69",
+        ".github/workflows/docker.yml:63",
+        ".github/workflows/audit.yml:19",
+        ".github/workflows/ci.yml:95"
+      ]
+    },
+    {
+      "key": "CARGO_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:90"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:90"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "prepare-test-env.sh:5"
+      ],
+      "reads": [
+        "prepare-test-env.sh:5"
+      ]
+    },
+    {
+      "key": "NO_COLOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:801"
+      ],
+      "reads": [
+        "README.md:801"
+      ]
+    },
+    {
+      "key": "IMAGE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:4"
+      ],
+      "reads": [
+        "docker-compose.yml:4"
+      ]
+    },
+    {
+      "key": "RELEASE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:40",
+        ".github/workflows/cd.yml:43",
+        ".github/workflows/cd.yml:65"
+      ]
+    },
+    {
+      "key": "GPG_RELEASE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:49"
+      ]
+    },
+    {
+      "key": "GPG_PASSPHRASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:50",
+        ".github/workflows/cd.yml:52"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:50",
+        ".github/workflows/cd.yml:52"
+      ]
+    },
+    {
+      "key": "DOCKER_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:55"
+      ]
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:82"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:82"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:19"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:19"
+      ]
     }
   ],
   "gaps": [
