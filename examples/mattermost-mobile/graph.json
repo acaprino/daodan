@@ -81,7 +81,8 @@
       "category": "module",
       "kind": "app",
       "surfaces": [
-        "android"
+        "android",
+        "ios"
       ]
     },
     {
@@ -479,7 +480,10 @@
         "sentry",
         "microsoft",
         "apple",
-        "bundler"
+        "bundler",
+        "cocoapods",
+        "xcode",
+        "ios"
       ],
       "start": {
         "command": "react-native run-ios",
@@ -513,7 +517,9 @@
       "technologies": [
         "swift",
         "sentry",
-        "apple"
+        "apple",
+        "cocoapods",
+        "ios"
       ],
       "start": null,
       "test": null,
@@ -542,7 +548,9 @@
         "swift",
         "swiftui",
         "sentry",
-        "apple"
+        "apple",
+        "cocoapods",
+        "ios"
       ],
       "start": null,
       "test": null,
@@ -571,7 +579,8 @@
       ],
       "technologies": [
         "swift",
-        "sqlite"
+        "sqlite",
+        "cocoapods"
       ],
       "start": null,
       "test": null,
@@ -596,7 +605,8 @@
         "bundler",
         "aws.s3",
         "app-store",
-        "github"
+        "github",
+        "fastlane"
       ],
       "start": null,
       "test": null,
@@ -661,7 +671,7 @@
       "from": ":app",
       "to": "@mattermost/rnshare",
       "kind": "dependency",
-      "at": "android/app/build.gradle:52",
+      "at": "android/app/src/main/java/com/mattermost/rnbeta/MainApplication.kt:74",
       "via": "autolinked Gradle library (and its classes)"
     },
     {
@@ -709,9 +719,9 @@
     {
       "from": "mattermost-mobile-test-runner",
       "to": ":app",
-      "kind": "dependency",
-      "at": "test-runner/src/main/kotlin/com/mattermost/helpers/push_notification/ErrorFormatting.kt",
-      "via": "symbolic link to one source of the app"
+      "kind": "tests",
+      "at": "test-runner/src/test/kotlin/com/mattermost/helpers/push_notification/GeneralErrorHandlingTest.kt:37",
+      "via": "symbolic link to ErrorFormatting.kt of the app, called by the tests"
     },
     {
       "from": "mattermost-mobile-e2e",
@@ -730,9 +740,9 @@
     {
       "from": ":app",
       "to": "mattermost-mobile-e2e",
-      "kind": "workspace-member",
-      "at": "android/settings.gradle:70",
-      "via": "Gradle subproject taken from detox/node_modules, when installed"
+      "kind": "dev-dependency",
+      "at": "android/app/build.gradle:231",
+      "via": "androidTestImplementation of the Gradle project :detox, taken from detox/node_modules when installed"
     },
     {
       "from": "fastlane",
@@ -747,6 +757,139 @@
       "kind": "build-dependency",
       "at": "fastlane/Fastfile:777",
       "via": "xcodebuild"
+    },
+    {
+      "from": ":app",
+      "to": "@mattermost/calls-native",
+      "kind": "dependency",
+      "at": "android/app/build.gradle:52",
+      "via": "autolinked Gradle library"
+    },
+    {
+      "from": ":app",
+      "to": "@mattermost/secure-pdf-viewer",
+      "kind": "dependency",
+      "at": "android/app/build.gradle:52",
+      "via": "autolinked Gradle library"
+    },
+    {
+      "from": "Mattermost",
+      "to": "@mattermost/calls-native",
+      "kind": "dependency",
+      "at": "ios/Mattermost/AppDelegate.swift:87",
+      "via": "autolinked pod, called by the application delegate"
+    },
+    {
+      "from": "Mattermost",
+      "to": "@mattermost/rnutils",
+      "kind": "dependency",
+      "at": "ios/Mattermost/AppDelegate.swift:94",
+      "via": "autolinked pod, called by the application delegate"
+    },
+    {
+      "from": "Mattermost",
+      "to": "mattermost-hardware-keyboard",
+      "kind": "dependency",
+      "at": "ios/Mattermost/AppDelegate.swift:316",
+      "via": "autolinked pod, called by the application delegate"
+    },
+    {
+      "from": "Mattermost",
+      "to": "@mattermost/secure-pdf-viewer",
+      "kind": "dependency",
+      "at": "ios/Podfile:70",
+      "via": "autolinked pod"
+    },
+    {
+      "from": "Mattermost",
+      "to": "NotificationService",
+      "kind": "embeds",
+      "at": "ios/Mattermost.xcodeproj/project.pbxproj:215",
+      "via": "app extension in the bundle of the app"
+    },
+    {
+      "from": "Mattermost",
+      "to": "MattermostShare",
+      "kind": "embeds",
+      "at": "ios/Mattermost.xcodeproj/project.pbxproj:214",
+      "via": "app extension in the bundle of the app"
+    },
+    {
+      "from": "@mattermost/calls-native",
+      "to": "Gekidou",
+      "kind": "dependency",
+      "at": "libraries/@mattermost/calls-native/mattermost-calls-native.podspec:31",
+      "via": "pod dependency"
+    },
+    {
+      "from": "@mattermost/rnutils",
+      "to": "Gekidou",
+      "kind": "dependency",
+      "at": "libraries/@mattermost/rnutils/mattermost-rnutils.podspec:18",
+      "via": "pod dependency"
+    },
+    {
+      "from": ":app",
+      "to": "mattermost-mobile",
+      "kind": "shared-storage",
+      "at": "android/app/src/main/java/com/mattermost/helpers/DatabaseHelper.kt:46",
+      "via": "the WatermelonDB SQLite files that the JavaScript code creates"
+    },
+    {
+      "from": "Gekidou",
+      "to": "mattermost-mobile",
+      "kind": "shared-storage",
+      "at": "ios/Gekidou/Sources/Gekidou/Storage/Database.swift:106",
+      "via": "the WatermelonDB SQLite files that the JavaScript code creates"
+    },
+    {
+      "from": "mattermost-mobile-maestro",
+      "to": "Mattermost",
+      "kind": "tests",
+      "at": ".github/workflows/e2e-maestro-template.yml:453",
+      "via": "app under test, by its bundle id"
+    },
+    {
+      "from": "mattermost-mobile-maestro",
+      "to": ":app",
+      "kind": "tests",
+      "at": ".github/workflows/e2e-maestro-template.yml:1134",
+      "via": "app under test, by its package name"
+    },
+    {
+      "from": "mattermost-mobile-maestro",
+      "to": "mattermost-mobile-e2e",
+      "kind": "dependency",
+      "at": "detox/maestro/fixtures/calls_seed.ts:19",
+      "via": "relative import of the server helpers of detox/e2e/support"
+    },
+    {
+      "from": "mattermost-mobile-e2e",
+      "to": "mattermost-mobile-maestro",
+      "kind": "launches",
+      "at": "detox/package.json:61",
+      "via": "npm script that runs the check of the flow headers"
+    },
+    {
+      "from": "mattermost-mobile",
+      "to": "fastlane",
+      "kind": "launches",
+      "at": "scripts/build.sh:4",
+      "via": "npm scripts build:android and build:ios"
+    },
+    {
+      "from": "mattermost-mobile",
+      "to": "mattermost-mobile-e2e",
+      "kind": "launches",
+      "at": "package.json:190",
+      "via": "npm scripts e2e:android and e2e:ios"
+    },
+    {
+      "from": "fastlane",
+      "to": ":app",
+      "kind": "build-dependency",
+      "at": "fastlane/Fastfile:994",
+      "via": "Gradle task app:assemble of the lane build"
     }
   ],
   "externals": [
@@ -876,7 +1019,9 @@
       ],
       "used_by": [
         "fastlane/Fastfile::upload_file_to_s3",
-        "detox/utils/artifacts.js"
+        "detox/utils/artifacts.js",
+        ".github/actions/s3-build-cache/action.yml",
+        ".github/actions/s3-spec-durations/action.yml"
       ]
     },
     {
@@ -889,7 +1034,16 @@
       ],
       "used_by": [
         "fastlane/Fastfile::github",
-        "scripts/bump.sh"
+        "scripts/bump.sh",
+        "detox/utils/tsio-report-status.js",
+        "detox/provision/plugins.ts",
+        "detox/e2e/support/server_api/plugin.ts",
+        ".github/workflows/github-release.yml",
+        ".github/workflows/e2e-detox-pr.yml",
+        ".github/workflows/e2e-label-manager.yml",
+        ".github/workflows/compatibility-matrix-testing.yml",
+        ".github/workflows/e2e-flake-verify.yml",
+        ".github/actions/provision-e2e-servers/action.yml"
       ]
     },
     {
@@ -899,7 +1053,9 @@
       "declared_in": [
         ".github/workflows"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows"
+      ]
     },
     {
       "name": "GitHub CodeQL",
@@ -908,16 +1064,20 @@
       "declared_in": [
         ".github/workflows/codeql-analysis.yml:32"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml"
+      ]
     },
     {
       "name": "Dependabot",
       "registry": "dependabot",
       "type": "servizio o API",
       "declared_in": [
-        ".github/dependabot.yaml"
+        ".github/dependabot.yaml:3"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/dependabot.yaml"
+      ]
     },
     {
       "name": "Snyk",
@@ -926,16 +1086,23 @@
       "declared_in": [
         ".github/workflows/github-release.yml:68"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/github-release.yml"
+      ]
     },
     {
       "name": "Anthropic",
       "registry": "anthropic",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/docs-impact-review.yml:49"
+        ".github/workflows/docs-impact-review.yml:49",
+        ".github/actions/e2e-triage/action.yml:84"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/docs-impact-review.yml",
+        ".github/workflows/pr-test-analysis.yml",
+        ".github/actions/e2e-triage/action.yml"
+      ]
     },
     {
       "name": "Cloudflare Tunnel",
@@ -966,17 +1133,94 @@
         "detox/utils/tsio-report-status.js:7"
       ],
       "used_by": [
-        "detox/utils/tsio-report-status.js"
+        "detox/utils/tsio-report-status.js",
+        "detox/utils/cmt-channel-notify.js"
       ]
     },
     {
       "name": "Release channel webhook",
       "type": "servizio o API",
       "declared_in": [
-        "fastlane/Fastfile:1080"
+        "fastlane/Fastfile:1081"
       ],
       "used_by": [
         "fastlane/Fastfile::send_message_to_mattermost"
+      ]
+    },
+    {
+      "name": "YouTube",
+      "registry": "youtube",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/components/post_list/post/body/content/youtube/index.tsx:77"
+      ],
+      "used_by": [
+        "app/components/post_list/post/body/content/youtube/index.tsx"
+      ]
+    },
+    {
+      "name": "Mattermost test server",
+      "registry": "mattermost",
+      "type": "servizio o API",
+      "declared_in": [
+        "detox/e2e/support/test_config.ts:19"
+      ],
+      "used_by": [
+        "detox/e2e/support/server_api",
+        "detox/e2e/global_setup.js",
+        "detox/provision",
+        "detox/shared/server-baseline.ts",
+        "detox/maestro/fixtures",
+        "detox/maestro/scripts",
+        "detox/webhook_server.js",
+        "detox/utils/post_message_as.js"
+      ]
+    },
+    {
+      "name": "Matterwick",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cmt-provisioner.yml:19",
+        ".github/workflows/e2e-detox-pr.yml:42"
+      ],
+      "used_by": [
+        ".github/workflows/cmt-provisioner.yml",
+        ".github/workflows/e2e-label-manager.yml",
+        ".github/workflows/e2e-detox-pr.yml",
+        ".github/workflows/compatibility-matrix-testing.yml"
+      ]
+    },
+    {
+      "name": "Test report webhook",
+      "type": "servizio o API",
+      "declared_in": [
+        "detox/save_report.js:197",
+        "detox/utils/cmt-channel-notify.js:1205"
+      ],
+      "used_by": [
+        "detox/save_report.js",
+        "detox/utils/cmt-channel-notify.js"
+      ]
+    },
+    {
+      "name": "Cursor",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/e2e-tests-autofix-on-merge.yml:82"
+      ],
+      "used_by": [
+        ".github/workflows/e2e-tests-autofix-on-merge.yml"
+      ]
+    },
+    {
+      "name": "Signing certificates repository",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-ios-release.yml:61",
+        "fastlane/env_vars_example:29"
+      ],
+      "used_by": [
+        "fastlane/Fastfile"
       ]
     }
   ],
@@ -2599,6 +2843,186 @@
         "in": "ios/MattermostShare/Views/NavigationButtons/PostButton.swift",
         "at": "ios/MattermostShare/Views/NavigationButtons/PostButton.swift:20",
         "does": "uploads the files and posts"
+      },
+      {
+        "label": "Save (channel details)",
+        "in": "app/screens/create_or_edit_channel/create_or_edit_channel.tsx",
+        "at": "app/screens/create_or_edit_channel/create_or_edit_channel.tsx:247",
+        "does": "PUT /api/v4/channels/{channelId}/patch"
+      },
+      {
+        "label": "Convert to private channel",
+        "in": "app/screens/channel_settings/convert_private.tsx",
+        "at": "app/screens/channel_settings/convert_private.tsx:57",
+        "does": "PUT /api/v4/channels/{channelId}/privacy"
+      },
+      {
+        "label": "Save (workspace removed)",
+        "in": "app/screens/channel_share/channel_share.tsx",
+        "at": "app/screens/channel_share/channel_share.tsx:201",
+        "does": "POST /api/v4/remotecluster/{remoteId}/channels/{channelId}/uninvite"
+      },
+      {
+        "label": "{new value of a channel attribute}",
+        "in": "app/components/channel_info_attributes/channel_info_attributes.tsx",
+        "at": "app/components/channel_info_attributes/channel_info_attributes.tsx:253",
+        "does": "PATCH the property values of the channel"
+      },
+      {
+        "label": "Close (direct or group message)",
+        "in": "app/components/channel_actions/leave_channel_label/leave_channel_label.tsx",
+        "at": "app/components/channel_actions/leave_channel_label/leave_channel_label.tsx:94",
+        "does": "PUT the preferences"
+      },
+      {
+        "label": "Remove From Channel",
+        "in": "app/components/channel_actions/manage_members_label/manage_members_label.tsx",
+        "at": "app/components/channel_actions/manage_members_label/manage_members_label.tsx:65",
+        "does": "DELETE the membership of the channel"
+      },
+      {
+        "label": "Make Channel Admin or Member",
+        "in": "app/components/channel_actions/manage_members_label/manage_members_label.tsx",
+        "at": "app/components/channel_actions/manage_members_label/manage_members_label.tsx:92",
+        "does": "PUT schemeRoles of the membership"
+      },
+      {
+        "label": "Leave team",
+        "in": "app/utils/team_menu.ts",
+        "at": "app/utils/team_menu.ts:34",
+        "does": "DELETE the membership of the team"
+      },
+      {
+        "label": "Save (edited bookmark)",
+        "in": "app/screens/channel_bookmark/index.tsx",
+        "at": "app/screens/channel_bookmark/index.tsx:129",
+        "does": "PATCH /api/v4/channels/{channelId}/bookmarks/{bookmarkId}"
+      },
+      {
+        "label": "Remove (server)",
+        "in": "app/screens/home/channel_list/servers/servers_list/server_item/server_item.tsx",
+        "at": "app/screens/home/channel_list/servers/servers_list/server_item/server_item.tsx:192",
+        "does": "POST /api/v4/users/logout and removal of the server from the app"
+      },
+      {
+        "label": "Send (draft or scheduled message)",
+        "in": "app/components/draft_scheduled_post/draft_scheduled_post_actions/send_draft/send_draft.tsx",
+        "at": "app/components/draft_scheduled_post/draft_scheduled_post_actions/send_draft/send_draft.tsx:139",
+        "does": "POST /api/v4/posts and removal of the draft"
+      },
+      {
+        "label": "Copy public link",
+        "in": "app/screens/gallery/footer/copy_public_link/index.tsx",
+        "at": "app/screens/gallery/footer/copy_public_link/index.tsx:53",
+        "does": "GET /api/v4/files/{fileId}/link"
+      },
+      {
+        "label": "{menu of an integration}",
+        "in": "app/components/post_list/post/body/content/message_attachments/action_menu/index.tsx",
+        "at": "app/components/post_list/post/body/content/message_attachments/action_menu/index.tsx:52",
+        "does": "POST /api/v4/posts/{postId}/actions/{actionId}"
+      },
+      {
+        "label": "{button of an integration}",
+        "in": "app/components/markdown/inline_action_button/inline_action_button.tsx",
+        "at": "app/components/markdown/inline_action_button/inline_action_button.tsx:135",
+        "does": "POST /api/v4/posts/{postId}/actions/{actionId}"
+      },
+      {
+        "label": "{own reaction of a message}",
+        "in": "app/components/post_list/post/body/reactions/reactions.tsx",
+        "at": "app/components/post_list/post/body/reactions/reactions.tsx:111",
+        "does": "DELETE /api/v4/users/{userId}/posts/{postId}/reactions/{emojiName}"
+      },
+      {
+        "label": "Acknowledge (withdrawn)",
+        "in": "app/components/post_list/post/body/acknowledgements/acknowledgements.tsx",
+        "at": "app/components/post_list/post/body/acknowledgements/acknowledgements.tsx:98",
+        "does": "DELETE /api/v4/users/{userId}/posts/{postId}/ack"
+      },
+      {
+        "label": "Done (custom status removed)",
+        "in": "app/screens/custom_status/custom_status.tsx",
+        "at": "app/screens/custom_status/custom_status.tsx:293",
+        "does": "DELETE /api/v4/users/me/status/custom"
+      },
+      {
+        "label": "Mark all threads as read",
+        "in": "app/screens/global_threads/threads_list/header/index.tsx",
+        "at": "app/screens/global_threads/threads_list/header/index.tsx:73",
+        "does": "PUT the threads of the team as read"
+      },
+      {
+        "label": "Join channel (permalink)",
+        "in": "app/screens/permalink/permalink.tsx",
+        "at": "app/screens/permalink/permalink.tsx:340",
+        "does": "joins the team if needed, then the channel"
+      },
+      {
+        "label": "Raise hand",
+        "in": "app/products/calls/components/reaction_bar.tsx",
+        "at": "app/products/calls/components/reaction_bar.tsx:98",
+        "does": "sends the raised hand over the call connection"
+      },
+      {
+        "label": "{emoji of the call}",
+        "in": "app/products/calls/components/reaction_bar.tsx",
+        "at": "app/products/calls/components/reaction_bar.tsx:122",
+        "does": "sends the reaction over the call connection"
+      },
+      {
+        "label": "Start call",
+        "in": "app/products/calls/components/channel_info_start_call/channel_info_start_call_button.tsx",
+        "at": "app/products/calls/components/channel_info_start_call/channel_info_start_call_button.tsx:78",
+        "does": "starts or joins the call of the channel"
+      },
+      {
+        "label": "{command of a task}",
+        "in": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item.tsx",
+        "at": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item.tsx:175",
+        "does": "POST run of the task"
+      },
+      {
+        "label": "Skip (task)",
+        "in": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item.tsx",
+        "at": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item.tsx:216",
+        "does": "PUT skip of the task"
+      },
+      {
+        "label": "{assignee of a task}",
+        "in": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/checklist_item_bottom_sheet.tsx",
+        "at": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/checklist_item_bottom_sheet.tsx:330",
+        "does": "PUT assignee of the task"
+      },
+      {
+        "label": "{due date of a task}",
+        "in": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/checklist_item_bottom_sheet.tsx",
+        "at": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/checklist_item_bottom_sheet.tsx:325",
+        "does": "PUT duedate of the task"
+      },
+      {
+        "label": "Delete (task)",
+        "in": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/checklist_item_bottom_sheet.tsx",
+        "at": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/checklist_item_bottom_sheet.tsx:447",
+        "does": "DELETE the task"
+      },
+      {
+        "label": "{attribute of a run}",
+        "in": "app/products/playbooks/screens/playbook_run/components/property_fields_list.tsx",
+        "at": "app/products/playbooks/screens/playbook_run/components/property_fields_list.tsx:116",
+        "does": "PUT value of the attribute"
+      },
+      {
+        "label": "{link that calls an agent into the thread}",
+        "in": "app/products/agents/components/agent_mention_reminder_post/index.tsx",
+        "at": "app/products/agents/components/agent_mention_reminder_post/index.tsx:91",
+        "does": "POST post/{postId}/loop_in_agent"
+      },
+      {
+        "label": "Share (tool results)",
+        "in": "app/products/agents/components/tool_approval_set/index.tsx",
+        "at": "app/products/agents/components/tool_approval_set/index.tsx:228",
+        "does": "POST post/{postId}/tool_result"
       }
     ],
     "main": [
@@ -2669,14 +3093,14 @@
         "what": "status of the known users",
         "symbol": "app/managers/websocket_manager.ts::startPeriodicStatusUpdates",
         "at": "app/managers/websocket_manager.ts:241",
-        "every": "General.STATUS_INTERVAL while a server is connected"
+        "every": "60 seconds (General.STATUS_INTERVAL) while a server is connected"
       },
       {
         "module": "mattermost-mobile",
         "what": "ping of the websocket",
         "symbol": "app/client/websocket/index.ts::ping",
         "at": "app/client/websocket/index.ts:226",
-        "every": "a fixed interval while connected"
+        "every": "30 seconds while connected"
       },
       {
         "module": "mattermost-mobile",
@@ -2687,24 +3111,45 @@
       },
       {
         "module": "mattermost-mobile",
-        "what": "wipe after too long offline",
+        "what": "flag of a server as offline, in ephemeral mode",
         "symbol": "app/managers/ephemeral_mode_manager/index.ts::startDisconnectionTimer",
-        "at": "app/managers/ephemeral_mode_manager/index.ts:358",
-        "every": "once, at the server's threshold"
+        "at": "app/managers/ephemeral_mode_manager/index.ts:364",
+        "every": "once, when the disconnection threshold of the server passes"
+      },
+      {
+        "module": "mattermost-mobile",
+        "what": "wipe of the data of a server after too long offline, in ephemeral mode",
+        "symbol": "app/managers/ephemeral_mode_manager/index.ts::evaluatePurge",
+        "at": "app/managers/ephemeral_mode_manager/index.ts:497",
+        "every": "once, when the purge threshold of the server passes"
+      },
+      {
+        "module": "mattermost-mobile",
+        "what": "sending of the performance metrics",
+        "symbol": "app/managers/performance_metrics_manager/performance_metrics_batcher.ts::start",
+        "at": "app/managers/performance_metrics_manager/performance_metrics_batcher.ts:45",
+        "every": "60 seconds after the first metric of a batch"
       },
       {
         "module": "mattermost-mobile",
         "what": "local notification before the session expires",
         "symbol": "app/actions/remote/session.ts::scheduleSessionNotification",
-        "at": "app/actions/remote/session.ts:242",
+        "at": "app/actions/remote/session.ts:256",
         "every": "scheduled when the app goes to the background"
       },
       {
         "module": "mattermost-mobile",
         "what": "CodeQL analysis",
         "symbol": ".github/workflows/codeql-analysis.yml",
-        "at": ".github/workflows/codeql-analysis.yml:1",
+        "at": ".github/workflows/codeql-analysis.yml:10",
         "every": "0 0 * * 0"
+      },
+      {
+        "module": "mattermost-mobile",
+        "what": "Dependabot updates of the GitHub Actions",
+        "symbol": ".github/dependabot.yaml",
+        "at": ".github/dependabot.yaml:14",
+        "every": "weekly, Monday at 09:00"
       }
     ],
     "event": [
@@ -3324,6 +3769,11 @@
         "calls": "PushKitController.pushRegistry"
       },
       {
+        "what": "foreground service of a call on Android",
+        "at": "libraries/@mattermost/calls-native/android/src/main/java/com/mattermost/callsnative/MMCallsForegroundService.kt:37",
+        "calls": "MMCallsForegroundService.onStartCommand"
+      },
+      {
         "what": "reply from an iOS notification",
         "at": "ios/Mattermost/Extensions/RNNotificationEventHandler+HandleReplyAction.m:179",
         "calls": "sendReplyUsingMattermost"
@@ -3395,17 +3845,17 @@
       },
       {
         "what": "CodeQL, on a push or pull request to master and by schedule",
-        "at": ".github/workflows/codeql-analysis.yml:1",
+        "at": ".github/workflows/codeql-analysis.yml:4",
         "runs_in": "Github Actions"
       },
       {
         "what": "e2e-detox-pr, dispatched by Matterwick",
-        "at": ".github/workflows/e2e-detox-pr.yml:1",
+        "at": ".github/workflows/e2e-detox-pr.yml:26",
         "runs_in": "Github Actions"
       },
       {
         "what": "e2e-detox, called by another workflow",
-        "at": ".github/workflows/e2e-detox.yml:1",
+        "at": ".github/workflows/e2e-detox.yml:8",
         "runs_in": "Github Actions"
       },
       {
@@ -3415,42 +3865,42 @@
       },
       {
         "what": "e2e-ios-template, called by another workflow",
-        "at": ".github/workflows/e2e-ios-template.yml:1",
+        "at": ".github/workflows/e2e-ios-template.yml:4",
         "runs_in": "Github Actions"
       },
       {
         "what": "e2e-maestro-pr, called by another workflow",
-        "at": ".github/workflows/e2e-maestro-pr.yml:1",
+        "at": ".github/workflows/e2e-maestro-pr.yml:8",
         "runs_in": "Github Actions"
       },
       {
         "what": "e2e-maestro-template, called by another workflow",
-        "at": ".github/workflows/e2e-maestro-template.yml:1",
+        "at": ".github/workflows/e2e-maestro-template.yml:4",
         "runs_in": "Github Actions"
       },
       {
         "what": "e2e-flake-verify, by hand",
-        "at": ".github/workflows/e2e-flake-verify.yml:18",
+        "at": ".github/workflows/e2e-flake-verify.yml:21",
         "runs_in": "Github Actions"
       },
       {
         "what": "e2e-fork-policy, on labels of a pull request and by hand",
-        "at": ".github/workflows/e2e-fork-policy.yml:1",
+        "at": ".github/workflows/e2e-fork-policy.yml:6",
         "runs_in": "Github Actions"
       },
       {
         "what": "e2e-label-manager, on a pull request",
-        "at": ".github/workflows/e2e-label-manager.yml:1",
+        "at": ".github/workflows/e2e-label-manager.yml:61",
         "runs_in": "Github Actions"
       },
       {
         "what": "e2e-tests-autofix-on-merge, when the E2E workflow ends",
-        "at": ".github/workflows/e2e-tests-autofix-on-merge.yml:10",
+        "at": ".github/workflows/e2e-tests-autofix-on-merge.yml:12",
         "runs_in": "Github Actions"
       },
       {
         "what": "e2e-tests-rerun, when the E2E workflow ends",
-        "at": ".github/workflows/e2e-tests-rerun.yml:6",
+        "at": ".github/workflows/e2e-tests-rerun.yml:8",
         "runs_in": "Github Actions"
       },
       {
@@ -3460,27 +3910,27 @@
       },
       {
         "what": "compatibility-matrix-testing, by hand",
-        "at": ".github/workflows/compatibility-matrix-testing.yml:1",
+        "at": ".github/workflows/compatibility-matrix-testing.yml:4",
         "runs_in": "Github Actions"
       },
       {
         "what": "docs-impact-review, on a pull request to main",
-        "at": ".github/workflows/docs-impact-review.yml:1",
+        "at": ".github/workflows/docs-impact-review.yml:3",
         "runs_in": "Github Actions"
       },
       {
         "what": "pr-test-analysis, on a pull request and by hand",
-        "at": ".github/workflows/pr-test-analysis.yml:2",
+        "at": ".github/workflows/pr-test-analysis.yml:5",
         "runs_in": "Github Actions"
       },
       {
         "what": "pr-test-analysis-override, on a comment",
-        "at": ".github/workflows/pr-test-analysis-override.yml:1",
+        "at": ".github/workflows/pr-test-analysis-override.yml:5",
         "runs_in": "Github Actions"
       },
       {
         "what": "validate-intune-clean, on a pull request that touches the iOS project or the manifests",
-        "at": ".github/workflows/validate-intune-clean.yml:2",
+        "at": ".github/workflows/validate-intune-clean.yml:5",
         "runs_in": "Github Actions"
       },
       {
@@ -4497,6 +4947,102 @@
       "module": "mattermost-mobile",
       "method": "NAVIGATE",
       "path": "/(modals)/join_team"
+    },
+    {
+      "caller": "app/actions/local/thread.ts:89",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/actions/remote/channel.ts:1490",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/actions/remote/team.ts:483",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/components/channel_actions/leave_channel_label/leave_channel_label.tsx:79",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/components/markdown/hashtag/index.tsx:18",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/components/post_draft/archived/index.tsx:85",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/products/calls/actions/calls.ts:801",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/products/playbooks/screens/select_playbook/select_playbook.tsx:208",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/screens/channel_settings/archive/archive.tsx:83",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/screens/home/hooks/use_home_effects.ts:80",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/utils/deep_link/index.ts:76",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/utils/deep_link/index.ts:120",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/utils/notification/index.ts:96",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)/channel_list"
+    },
+    {
+      "caller": "app/products/calls/actions/calls.ts:795",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/thread"
+    },
+    {
+      "caller": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item.tsx:182",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/channel"
+    },
+    {
+      "caller": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item.tsx:182",
+      "module": "mattermost-mobile",
+      "method": "NAVIGATE",
+      "path": "/(authenticated)/(home)"
     },
     {
       "caller": "detox/utils/webhook_utils.js:7",
@@ -5849,7 +6395,7 @@
       "path": "/api/v4/users/login/sso/code-exchange"
     },
     {
-      "caller": "app/actions/remote/user.ts:776",
+      "caller": "app/actions/remote/user.ts:778",
       "to": "Mattermost Server",
       "method": "POST",
       "path": "/api/v4/users/{userId}/image",
@@ -6210,9 +6756,29 @@
       "what": "connection to the room of the call"
     },
     {
+      "caller": "app/utils/sentry.ts:50",
+      "to": "Sentry",
+      "what": "start of the SDK in JavaScript"
+    },
+    {
+      "caller": "android/app/src/main/java/com/mattermost/rnbeta/MainApplication.kt:56",
+      "to": "Sentry",
+      "what": "start of the SDK in the Android shell"
+    },
+    {
+      "caller": "ios/Mattermost/AppDelegate.swift:59",
+      "to": "Sentry",
+      "what": "start of the SDK in the iOS shell"
+    },
+    {
       "caller": "app/utils/sentry.ts:85",
       "to": "Sentry",
       "what": "captureException"
+    },
+    {
+      "caller": "app/components/post_list/post/body/content/youtube/index.tsx:93",
+      "to": "YouTube",
+      "what": "preview image of a video, when the post has no image of its own"
     },
     {
       "caller": "app/screens/sso/sso_authentication.tsx:75",
@@ -6459,7 +7025,7 @@
     {
       "caller": "fastlane/Fastfile:1189",
       "to": "Google Play",
-      "what": "upload of the Android build"
+      "what": "upload of an Android bundle (.aab)"
     },
     {
       "caller": "scripts/bump.sh:92",
@@ -6479,9 +7045,22 @@
       "path": "/v2/testexecutions"
     },
     {
-      "caller": "detox/utils/tsio-report-status.js:7",
+      "caller": "detox/utils/tsio-report-status.js:165",
       "to": "Mattermost Test IO",
-      "what": "state of the reports"
+      "method": "POST",
+      "path": "/api/v1/reports/begin"
+    },
+    {
+      "caller": "detox/utils/tsio-report-status.js:183",
+      "to": "Mattermost Test IO",
+      "method": "GET",
+      "path": "/api/v1/reports/{reportId}"
+    },
+    {
+      "caller": "detox/utils/cmt-channel-notify.js:1156",
+      "to": "Mattermost Test IO",
+      "method": "GET",
+      "path": "/api/v1/reports/consolidated"
     },
     {
       "caller": "detox/utils/tsio-report-status.js:340",
@@ -6490,57 +7069,665 @@
       "path": "/repos/{owner}/{repo}/statuses/{sha}"
     },
     {
-      "caller": "detox/utils/artifacts.js:26",
+      "caller": "detox/utils/artifacts.js:65",
       "to": "AWS S3",
       "what": "upload of the reports"
     },
     {
       "caller": "detox/provision/license.ts:24",
-      "to": "Mattermost Server",
+      "to": "Mattermost test server",
       "method": "POST",
       "path": "/api/v4/trial-license"
     },
     {
       "caller": "detox/provision/plugins.ts:155",
-      "to": "Mattermost Server",
+      "to": "Mattermost test server",
       "method": "POST",
       "path": "/api/v4/teams"
     },
     {
       "caller": "detox/provision/plugins.ts:268",
-      "to": "Mattermost Server",
+      "to": "Mattermost test server",
       "method": "POST",
       "path": "/api/v4/plugins/install_from_url"
     },
     {
       "caller": "detox/maestro/fixtures/seed.ts:122",
-      "to": "Mattermost Server",
+      "to": "Mattermost test server",
       "method": "POST",
       "path": "/api/v4/users/login"
     },
     {
       "caller": "detox/maestro/fixtures/seed.ts:176",
-      "to": "Mattermost Server",
+      "to": "Mattermost test server",
       "method": "POST",
       "path": "/api/v4/users"
     },
     {
       "caller": "detox/maestro/fixtures/seed.ts:189",
-      "to": "Mattermost Server",
+      "to": "Mattermost test server",
       "method": "POST",
       "path": "/api/v4/teams"
     },
     {
       "caller": "detox/maestro/fixtures/seed.ts:200",
-      "to": "Mattermost Server",
+      "to": "Mattermost test server",
       "method": "POST",
       "path": "/api/v4/channels"
     },
     {
       "caller": "detox/webhook_server.js:190",
-      "to": "Mattermost Server",
+      "to": "Mattermost test server",
       "method": "POST",
       "path": "/api/v4/actions/dialogs/open"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:44",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "/repos/{repo}/releases/latest"
+    },
+    {
+      "caller": "detox/e2e/support/server_api/plugin.ts:50",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "/repos/{repo}/releases/latest"
+    },
+    {
+      "caller": ".github/actions/s3-build-cache/action.yml:119",
+      "to": "AWS S3",
+      "what": "download of the cached build of the end-to-end tests"
+    },
+    {
+      "caller": ".github/actions/s3-build-cache/action.yml:166",
+      "to": "AWS S3",
+      "what": "upload of the build to the cache"
+    },
+    {
+      "caller": ".github/actions/s3-spec-durations/action.yml:101",
+      "to": "AWS S3",
+      "what": "download of the durations of the specs"
+    },
+    {
+      "caller": ".github/actions/s3-spec-durations/action.yml:126",
+      "to": "AWS S3",
+      "what": "upload of the durations of the specs"
+    },
+    {
+      "caller": ".github/workflows/e2e-tests-autofix-on-merge.yml:99",
+      "to": "Cursor",
+      "what": "POST of one test to repair to the webhook of an automation"
+    },
+    {
+      "caller": "fastlane/Fastfile:417",
+      "to": "Signing certificates repository",
+      "what": "fastlane match: certificates and provisioning profiles of iOS"
+    },
+    {
+      "caller": "fastlane/Fastfile:665",
+      "to": "Signing certificates repository",
+      "what": "fastlane match: certificates and provisioning profiles of iOS"
+    },
+    {
+      "caller": "fastlane/Fastfile:669",
+      "to": "Signing certificates repository",
+      "what": "fastlane match: certificates and provisioning profiles of iOS"
+    },
+    {
+      "caller": "detox/utils/report.js:426",
+      "to": "Test report webhook",
+      "what": "summary of a run"
+    },
+    {
+      "caller": "detox/utils/cmt-channel-notify.js:1205",
+      "to": "Test report webhook",
+      "what": "result of the compatibility matrix and of the end-to-end runs"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed.ts:240",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/plugins/com.mattermost.calls/{channelId}"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:106",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/plugins"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:114",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/plugins/{pluginId}/disable"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:142",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/users/me"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:147",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/channels/direct"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:154",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/access_control/decisions/actions/search"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:225",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/system/ping"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:241",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/config/client"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:273",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/users/login"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:297",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/system/ping"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:307",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/license/client"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:314",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/remotecluster"
+    },
+    {
+      "caller": "detox/e2e/global_setup.js:324",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/config/environment"
+    },
+    {
+      "caller": "detox/maestro/fixtures/calls_seed.ts:19",
+      "to": "Mattermost test server",
+      "method": "PUT",
+      "path": "/api/v4/config/patch"
+    },
+    {
+      "caller": "detox/maestro/fixtures/poll_for_channel.ts:60",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/teams/{TEST_TEAM_ID}/channels/name/{SYNC_TOKEN}"
+    },
+    {
+      "caller": "detox/maestro/fixtures/poll_for_message.ts:52",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/channels/{TEST_CHANNEL_ID}/posts"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed.ts:212",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/teams/{teamId}/members"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed.ts:220",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/channels/{channelId}/members"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed.ts:258",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/license/client"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed.ts:273",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/trial-license"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed_file_preview.ts:143",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/users/login"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed_file_preview.ts:206",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/files"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed_file_preview.ts:252",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/teams"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed_file_preview.ts:259",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/channels"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed_file_preview.ts:269",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/users"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed_file_preview.ts:278",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/teams/{teamId}/members"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed_file_preview.ts:279",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/channels/{channelId}/members"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed_file_preview.ts:280",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/teams/{teamId}/members"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed_file_preview.ts:281",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/channels/{channelId}/members"
+    },
+    {
+      "caller": "detox/maestro/fixtures/seed_file_preview.ts:290",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/posts"
+    },
+    {
+      "caller": "detox/maestro/fixtures/set_allow_download_logs.js:17",
+      "to": "Mattermost test server",
+      "method": "PUT",
+      "path": "/api/v4/config/patch"
+    },
+    {
+      "caller": "detox/maestro/scripts/apply_client_config_value.sh:75",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/config/client"
+    },
+    {
+      "caller": "detox/maestro/scripts/apply_client_config_value.sh:111",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/config"
+    },
+    {
+      "caller": "detox/maestro/scripts/apply_client_config_value.sh:131",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/config/environment"
+    },
+    {
+      "caller": "detox/maestro/scripts/apply_client_config_value.sh:173",
+      "to": "Mattermost test server",
+      "method": "PUT",
+      "path": "/api/v4/config/patch"
+    },
+    {
+      "caller": "detox/maestro/scripts/run_calls_two_device.sh:69",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/posts"
+    },
+    {
+      "caller": "detox/provision/custom-profile-attributes.ts:15",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/custom_profile_attributes/fields"
+    },
+    {
+      "caller": "detox/provision/custom-profile-attributes.ts:36",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/custom_profile_attributes/fields"
+    },
+    {
+      "caller": "detox/provision/custom-profile-attributes.ts:48",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/custom_profile_attributes/fields"
+    },
+    {
+      "caller": "detox/provision/http-client.ts:126",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/users/login"
+    },
+    {
+      "caller": "detox/provision/license.ts:12",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/license/client"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:111",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/plugins/statuses"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:149",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/teams"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:179",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/commands"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:191",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/teams/{teamId}/commands/autocomplete"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:237",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/config"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:245",
+      "to": "Mattermost test server",
+      "method": "PUT",
+      "path": "/api/v4/config/patch"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:281",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/plugins/{pluginId}/enable"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:296",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/plugins/marketplace"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:302",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/plugins/{AGENTS_PLUGIN_ID}/enable"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:313",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/plugins"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:379",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/plugins"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:401",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/plugins/{pluginId}/enable"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:423",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/plugins"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:455",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/plugins/{pluginId}/enable"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:504",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/plugins/marketplace"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:513",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/plugins/{pluginId}/enable"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:533",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/plugins"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:540",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/plugins/{id}/disable"
+    },
+    {
+      "caller": "detox/provision/plugins.ts:563",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/plugins"
+    },
+    {
+      "caller": "detox/provision/provision.ts:17",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/agents/status"
+    },
+    {
+      "caller": "detox/provision/server-config.ts:15",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/config/client"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:404",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/config"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:413",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/config/environment"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:423",
+      "to": "Mattermost test server",
+      "method": "PUT",
+      "path": "/api/v4/config/patch"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:469",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/plugins"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:499",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/access_control_policies/search"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:511",
+      "to": "Mattermost test server",
+      "method": "DELETE",
+      "path": "/api/v4/access_control_policies/{policyId}"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:537",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/remotecluster"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:558",
+      "to": "Mattermost test server",
+      "method": "DELETE",
+      "path": "/api/v4/remotecluster/{remoteId}"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:579",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/properties/groups/{CLASSIFICATION_GROUP}/{objectType}/fields"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:588",
+      "to": "Mattermost test server",
+      "method": "DELETE",
+      "path": "/api/v4/properties/groups/{CLASSIFICATION_GROUP}/{objectType}/fields/{fieldId}"
+    },
+    {
+      "caller": "detox/shared/server-baseline.ts:729",
+      "to": "Mattermost test server",
+      "method": "GET",
+      "path": "/api/v4/config/client"
+    },
+    {
+      "caller": "detox/utils/post_message_as.js:8",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/users/login"
+    },
+    {
+      "caller": "detox/utils/post_message_as.js:24",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/posts"
+    },
+    {
+      "caller": "detox/webhook_server.js:139",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/posts"
+    },
+    {
+      "caller": "detox/e2e/support/abac_test_helper.ts:66",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/users/login"
+    },
+    {
+      "caller": "detox/e2e/support/abac_test_helper.ts:86",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/access_control/decisions/actions/search"
+    },
+    {
+      "caller": "detox/e2e/support/abac_test_helper.ts:108",
+      "to": "Mattermost test server",
+      "method": "POST",
+      "path": "/api/v4/users/logout"
+    },
+    {
+      "caller": "fastlane/Fastfile:1203",
+      "to": "Google Play",
+      "what": "upload of the Android packages (.apk), the form the deploy workflows use"
+    },
+    {
+      "caller": "fastlane/Fastfile:1147",
+      "to": "App Store Connect",
+      "what": "TestFlight upload with user and password, without an API key"
+    },
+    {
+      "caller": ".github/workflows/github-release.yml:68",
+      "to": "Snyk",
+      "what": "bill of materials of the pods (Podfile.lock)"
+    },
+    {
+      "caller": ".github/workflows/github-release.yml:111",
+      "to": "Snyk",
+      "what": "bill of materials of the Android projects"
+    },
+    {
+      "caller": ".github/workflows/github-release.yml:234",
+      "to": "GitHub",
+      "what": "bill of materials added to the release"
+    },
+    {
+      "caller": ".github/workflows/docs-impact-review.yml:49",
+      "to": "Anthropic",
+      "what": "review of the effect of a pull request on the documentation"
+    },
+    {
+      "caller": ".github/actions/e2e-triage/action.yml:67",
+      "to": "Anthropic",
+      "what": "triage of the failed end-to-end tests"
+    },
+    {
+      "caller": ".github/workflows/pr-test-analysis.yml:40",
+      "to": "Anthropic",
+      "what": "analysis of the tests of a pull request, by a workflow of another repository"
+    },
+    {
+      "caller": ".github/workflows/e2e-detox-pr.yml:410",
+      "to": "GitHub",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/statuses/{sha}"
+    },
+    {
+      "caller": ".github/workflows/compatibility-matrix-testing.yml:653",
+      "to": "GitHub",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/statuses/{sha}"
+    },
+    {
+      "caller": ".github/workflows/e2e-label-manager.yml:376",
+      "to": "GitHub",
+      "what": "E2E/Run label added again"
+    },
+    {
+      "caller": ".github/workflows/e2e-label-manager.yml:270",
+      "to": "GitHub",
+      "what": "stop of the runs of the previous commit"
+    },
+    {
+      "caller": ".github/workflows/e2e-flake-verify.yml:360",
+      "to": "GitHub",
+      "what": "verdict on a flaky test"
+    },
+    {
+      "caller": ".github/actions/provision-e2e-servers/action.yml:93",
+      "to": "GitHub",
+      "what": "download of the demo plugin"
     }
   ],
   "stores": {
@@ -7109,7 +8296,7 @@
         "ios/Gekidou/Sources/Gekidou/Storage/Database+Thread.swift:106"
       ],
       "reads": [
-        "app/queries/servers/thread.ts:24"
+        "app/queries/servers/thread.ts:289"
       ]
     },
     "server database/TeamThreadsSync": {
@@ -7320,6 +8507,49 @@
       "reads": [
         "ios/Gekidou/Sources/Gekidou/Networking/ShareExtension.swift::getUploadSessionData"
       ]
+    },
+    "PDF unlock attempts": {
+      "node_type": "filesystem",
+      "kind": "encrypted SharedPreferences on Android and Keychain item on iOS: failed attempts per protected document",
+      "declared_in": [
+        "libraries/@mattermost/secure-pdf-viewer/android/src/main/java/com/mattermost/securepdfviewer/manager/PasswordAttemptStore.kt:120",
+        "libraries/@mattermost/secure-pdf-viewer/ios/Managers/PasswordAttemptStore.swift:73"
+      ],
+      "writes": [
+        "libraries/@mattermost/secure-pdf-viewer/android/src/main/java/com/mattermost/securepdfviewer/manager/PasswordAttemptStore.kt::registerFailedAttempt",
+        "libraries/@mattermost/secure-pdf-viewer/ios/Managers/PasswordAttemptStore.swift::saveAttempts"
+      ],
+      "reads": [
+        "libraries/@mattermost/secure-pdf-viewer/android/src/main/java/com/mattermost/securepdfviewer/manager/PasswordAttemptStore.kt::getRemainingAttempts",
+        "libraries/@mattermost/secure-pdf-viewer/ios/Managers/PasswordAttemptStore.swift::getData"
+      ]
+    },
+    "notification groups": {
+      "node_type": "filesystem",
+      "kind": "SharedPreferences of Android: the notifications shown for each server and group",
+      "declared_in": [
+        "libraries/@mattermost/rnutils/android/src/main/java/com/mattermost/rnutils/helpers/NotificationHelper.kt:279"
+      ],
+      "writes": [
+        "libraries/@mattermost/rnutils/android/src/main/java/com/mattermost/rnutils/helpers/NotificationHelper.kt::saveMap"
+      ],
+      "reads": [
+        "libraries/@mattermost/rnutils/android/src/main/java/com/mattermost/rnutils/helpers/NotificationHelper.kt::loadMap"
+      ]
+    },
+    "app group preferences": {
+      "node_type": "filesystem",
+      "kind": "UserDefaults of the iOS app group: whether the app runs or is in the foreground",
+      "declared_in": [
+        "ios/Gekidou/Sources/Gekidou/Preferences.swift:13"
+      ],
+      "writes": [
+        "ios/GekidouWrapper.swift:67",
+        "ios/Mattermost/AppDelegate.swift:110"
+      ],
+      "reads": [
+        "ios/NotificationService/NotificationService.swift:119"
+      ]
     }
   },
   "config": [
@@ -7467,7 +8697,7 @@
       "class": "file_based_routing"
     },
     {
-      "what": "the 145 joined navigations name a screen constant (Screens.X) and getExpoRouterPath chooses the group by four sets of constants; the path written here is the one those sets give, and a sign-in screen goes to (modals)/(add-server) when its props say isModal",
+      "what": "the 161 joined navigations name a screen constant (Screens.X) and getExpoRouterPath chooses the group by four sets of constants; the path written here is the one those sets give, and a sign-in screen goes to (modals)/(add-server) when its props say isModal",
       "class": "indirect_call"
     },
     {
@@ -7475,7 +8705,7 @@
       "class": "words"
     },
     {
-      "what": "the navigations that go back are not joined: about 20 other calls of navigateToRoot and dismissAllRoutesAndPopToScreen, and the router.replace of a route computed at run time (session manager, server restore)",
+      "what": "three navigations are not joined: router.replace of a route that launch code computes at run time (app/actions/remote/restore_server.ts:64, app/managers/session_manager.ts:167 and :211)",
       "class": "indirect_call"
     },
     {
@@ -7491,11 +8721,11 @@
       "class": "composed_path"
     },
     {
-      "what": "actions: 81 controls that call the server or open a main screen are listed; the app has several hundred onPress handlers more, not enumerated",
+      "what": "actions: 111 controls that call the server or open a main screen are listed; the app has several hundred onPress handlers more, not enumerated",
       "class": "not_enumerated"
     },
     {
-      "what": "tests: 746 unit test files under app (157 products, 136 components, 120 screens, 82 utils, 80 actions, 45 hooks, 27 database, 24 client and others), 165 Detox files and 24 Maestro flows are given by folder; only the small groups are listed file by file",
+      "what": "tests: 746 unit test files under app (157 products, 138 components, 120 screens, 82 utils, 80 actions, 45 hooks, 27 database, 25 client and others), 165 Detox files and 24 Maestro flows are given by folder; only the small groups are listed file by file",
       "class": "not_enumerated"
     },
     {
@@ -7507,7 +8737,7 @@
       "class": "not_enumerated"
     },
     {
-      "what": "the calls of the end-to-end helpers to the test server (27 files of detox/e2e/support/server_api) are not enumerated",
+      "what": "the calls of the end-to-end helpers in the 27 files of detox/e2e/support/server_api are not enumerated; those of global_setup, provision, shared, webhook_server and the Maestro fixtures are listed",
       "class": "not_enumerated"
     },
     {
@@ -7533,6 +8763,14 @@
     {
       "what": "Boards has tables, models and handlers and no screen",
       "class": "unused_store"
+    },
+    {
+      "what": "the media of a call goes over WebRTC to the ICE servers that the Calls plugin returns in its configuration (app/products/calls/connection/rtcd/connection.ts:347): no address is in the repository",
+      "class": "outside_repository"
+    },
+    {
+      "what": ".cursor/Dockerfile is the image of the cloud agent of the Cursor editor (.cursor/environment.json), used only to work on the code: it is not a module",
+      "class": "modelling"
     }
   ]
 }
