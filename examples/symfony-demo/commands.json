@@ -1341,7 +1341,6 @@
         "documented_in": "templates/security/login.html.twig:78"
       },
       "needed_for": [
-        "tests of symfony/symfony-demo",
         "Publication of a comment",
         "Sign-in with username and password",
         "Return of a remembered user",
@@ -1355,7 +1354,7 @@
         "Deletion of a post"
       ],
       "what": "The sample administrator of the fixtures, author of the first post, signs in with the form.",
-      "note": "The password is written in the fixtures and shown on the login page: see the gaps secret_in_source. The functional tests sign in as this user through the test client (loginUser), without the form, and need it in the test database. Both tracked database files already hold it."
+      "note": "The password is written in the fixtures and shown on the login page: see the gaps secret_in_source. The functional tests sign in as this user through the test client (loginUser), without the form, and need it in the test database. Both tracked database files already hold it. Command context · tests of symfony/symfony-demo."
     },
     {
       "interface": "Secure Sign in",
@@ -1372,10 +1371,10 @@
         "documented_in": "templates/security/login.html.twig:68"
       },
       "needed_for": [
-        "tests of symfony/symfony-demo"
+        "Sign-in with username and password"
       ],
       "what": "The sample user without the administrator's role signs in with the form.",
-      "note": "It comments and edits its profile, and gets the 403 page from the backend; the test of the denied access signs in as this user through the test client. Without redirect_to a sign-in sends it to the backend, hence to that page."
+      "note": "It comments and edits its profile, and gets the 403 page from the backend; the test of the denied access signs in as this user through the test client. Without redirect_to a sign-in sends it to the backend, hence to that page. Command context · tests of symfony/symfony-demo."
     },
     {
       "interface": "Secure Sign in",
