@@ -289,9 +289,11 @@ def main():
         parser.error("--explore and --fresh require app, --environment requires a test observer")
     if args.fresh and (not args.execute or len(args.numbers) != 1):
         parser.error("--fresh requires one explicit start with --execute")
-    if any(value is not None for value in (args.check, args.build, args.uv_extra)):
+    if args.uv_extra is not None and (not starts or len(args.numbers) != 1):
+        parser.error("--uv-extra requires one start")
+    if args.check is not None or args.build is not None:
         if not starts or len(args.numbers) != 1 or args.fresh:
-            parser.error("--check, --build and --uv-extra require one start without --fresh")
+            parser.error("--check and --build require one start without --fresh")
     if args.cargo_control:
         if not args.execute or args.observer != rust.NAME or args.environment:
             parser.error("--cargo-control requires an isolated Rust execution")

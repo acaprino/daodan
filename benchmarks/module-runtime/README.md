@@ -1860,3 +1860,45 @@ checks the original observations, input totals and absence of a second execution
 The [public projection](pilot_evidence.py) accepts only the three output-limit
 categories of the [reader](../../tests/corpus_reader.py). An unclassified failure
 stays unclassified. Provider text stays private.
+
+### Two optional Python dependencies in Kiri
+
+**Example.** Cedar declares a server in the web extra. Installing the server lets it
+read the settings. A missing setting can still stop it before it opens a socket.
+
+[Protocol](#choosing-an-optional-python-dependency-for-one-launch) at `9663f53c9`,
+23 December 2026. Each selection matched exactly once. Each visit used a clean copy.
+Numbers refer to [Paperless](../../examples/paperless-ngx/commands.json) and
+[Mealie](../../examples/mealie/commands.json). Times include preparation.
+
+| Start | Original run | With one explicit extra | Evidence |
+| --- | --- | --- | --- |
+| Paperless 40 | [173.0 s](https://modal.com/apps/alfio-caprino/main/ap-tO3vMxeELM0ySDJfOb5UON) | [186.8 s](https://modal.com/apps/alfio-caprino/main/ap-bqv4jo6Kp2thTgGxmkPI3u) with `webserver` | Granian was missing with exit 127. It then ran and Django stopped for a missing `PAPERLESS_SECRET_KEY`, exit 1. |
+| Mealie 27 | [315.1 s](https://modal.com/apps/alfio-caprino/main/ap-xkq5O1PppMVcsaEB6THmEY) | [313.3 s](https://modal.com/apps/alfio-caprino/main/ap-B3pOx3NYZ5erj7vYywgSll) with `pgsql` | Both failed in preparation. The selected installation also encountered a missing LDAP header, `lber.h`. No database observation. |
+
+No server answered in these four visits. Mealie declares
+[`UV_FROZEN=1`](https://github.com/mealie-recipes/mealie/blob/04ba6b722075d9d5428c8310027cded2d42969ae/mise.toml#L17).
+uv rejected it together with the engine's `--locked`. The project's
+[workflow](https://github.com/mealie-recipes/mealie/blob/04ba6b722075d9d5428c8310027cded2d42969ae/.github/workflows/test-backend.yml#L58-L84)
+removes the variable for its lock check and requests native libraries before syncing.
+The installer choice and the lock conflict are independent.
+
+**Separate follow-up.** The [consumer](https://modal.com/apps/alfio-caprino/main/ap-qopGCpb4UvnNe0NBo9gHCd)
+at 41 also stopped at the missing key in 185.7 s. With a [temporary value](https://modal.com/apps/alfio-caprino/main/ap-OTtbdTlrQPhkbsrI53bmgx)
+it still failed to start in 121.8 s. Its surface defaulted to web. Neither that
+default nor the exit proves any work was performed.
+With both the extra and a [disposable setting](https://modal.com/apps/alfio-caprino/main/ap-x5D9BJgwFh94dOeY2zpBPl)
+Paperless 40 reached `ready` in four seconds on port 8000. HTTP 302 proves a response.
+The 192.5 s visit did not exercise a login, a browser or backend tests.
+When using temporary inputs the receipt omits output, network details and error text.
+The benchmark allows one declared extra with such inputs. Build and test combinations
+remain excluded. [147 tests passed](https://modal.com/apps/alfio-caprino/main/ap-0CAtVNpjlagK2xJzbkDuSi)
+including checks of redaction and cleanup on interruption. Another 17 were skipped.
+
+```sh
+modal run tests/modal_engine_pytest.py \
+  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 40 --execute --uv-extra webserver --fresh PAPERLESS_SECRET_KEY' \
+  --fetch receipt.json
+```
+
+The controls leave the pilot and all default selections unchanged.

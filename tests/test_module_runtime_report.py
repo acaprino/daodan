@@ -219,7 +219,8 @@ def test_an_optional_uv_installation_belongs_to_the_selected_environment(tmp_pat
 
 
 @pytest.mark.parametrize("interrupt", [False, True])
-def test_temporary_launch_inputs_are_erased_and_cannot_reach_the_receipt(tmp_path, monkeypatch, interrupt):
+@pytest.mark.parametrize("extra", [None, "serve"])
+def test_temporary_launch_inputs_are_erased_and_cannot_reach_the_receipt(tmp_path, monkeypatch, interrupt, extra):
     from daodan.core import commands
     from daodan.core.dynamic import app
 
@@ -228,12 +229,19 @@ def test_temporary_launch_inputs_are_erased_and_cannot_reach_the_receipt(tmp_pat
     launch = runpy.run_path(str(folder / "selected_command.py"))["launch"]
     reference = {"kind": "starts", "root": ".", "surface": "web", "port": 8000, "declared_in": "docs.md:14",
                  "grade": "dichiarato", "argv": ["cargo", "run", "--", "serve"]}
+    if extra:
+        (tmp_path / "pyproject.toml").write_text('[project.optional-dependencies]\nserve = ["example"]\n')
+        (tmp_path / "uv.lock").write_text("version = 1\n")
+        reference["argv"] = ["python", "shop.py"]
     updates = []
     monkeypatch.setattr(commands, "set_env_values", lambda project, entries: updates.extend(entries))
     monkeypatch.setattr(commands, "env_values", lambda project: {commands.env_slot_key("starts", "."): updates[-1]["values"]})
 
     def observe(project, plan, target):
         secret = updates[0]["values"]["INPUT"]
+        steps = plan["beside"]["steps"]
+        assert bool(steps) == bool(extra)
+        assert secret not in json.dumps(steps)
         if interrupt:
             raise RuntimeError("interrupted")
         return {"state": "ran", "cause": secret, "gaps": [{"kind": "blocked", "detail": secret}],
@@ -242,9 +250,10 @@ def test_temporary_launch_inputs_are_erased_and_cannot_reach_the_receipt(tmp_pat
     monkeypatch.setattr(app, "observe", observe)
     if interrupt:
         with pytest.raises(RuntimeError, match="interrupted"):
-            launch(tmp_path, tmp_path / "out", {}, reference, True, fresh=["INPUT"])
+            launch(tmp_path, tmp_path / "out", {}, reference, True, fresh=["INPUT"], uv_extra=extra)
     else:
-        result = launch(tmp_path, tmp_path / "out", {}, reference, True, fresh=["INPUT"])
+        result = launch(tmp_path, tmp_path / "out", {}, reference, True, fresh=["INPUT"], uv_extra=extra)
+        assert result.get("uv_extra") == extra
         assert result["status"] == [200] and updates[0]["values"]["INPUT"] not in json.dumps(result)
     assert updates[1] == {"kind": "starts", "root": ".", "values": {"INPUT": None}}
 

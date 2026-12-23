@@ -2346,6 +2346,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Definita la prova con e senza una singola dipendenza opzionale di uv per Paperless e Mealie. Il gruppo deve appartenere all’ambiente selezionato."
+    },
+    {
+     "giro": 99,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Con webserver Paperless supera l’assenza di Granian. Mealie incontra un conflitto fra UV_FROZEN e --locked in entrambi i tentativi e manca un file di sviluppo LDAP nella prova pgsql."
     }
    ]
   },
@@ -3175,6 +3181,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Cinque suite scelte a parte. chi mantiene i due riscontri. La suite della riga di comando di Atuin conferma save_raw nel client, pur con sette test falliti. Nessuna nuova destinazione per le chiamate a più implementazioni."
+    },
+    {
+     "giro": 99,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Scelti il gruppo webserver e una chiave temporanea, il backend Paperless risponde con HTTP 302 sulla porta 8000. Il processo di importazione si ferma. I controlli automatici del pilota restano separati."
     }
    ]
   },
@@ -7443,6 +7455,18 @@
    "eseguite": [
     "D19.2",
     "D19.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 99,
+   "data": "2026-12-23",
+   "testa": "9ed52700b7b004599cafb5c303e46ff1fac71a39",
+   "eseguite": [
+    "D07.5",
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

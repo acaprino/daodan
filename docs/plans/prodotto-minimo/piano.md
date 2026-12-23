@@ -2597,6 +2597,11 @@ misuriamo cosa cambia aggiungendo un solo gruppo facoltativo con `uv`. L’insta
 vale per l’avvio scelto e richiede una dichiarazione nell’ambiente corrispondente
 e il suo file di blocco. Il prodotto mantiene le scelte predefinite.
 
+**Controllo del 23 dicembre, giro 99.** Nel [confronto in Kiri](../../../benchmarks/module-runtime/README.md#two-optional-python-dependencies-in-kiri)
+il gruppo `webserver` rende Granian disponibile a Paperless. Poi manca una chiave di Django.
+Mealie imposta `UV_FROZEN` e il ripristino chiede `--locked`. uv rifiuta la combinazione
+con e senza il gruppo `pgsql`. Nel secondo caso manca anche un file di sviluppo per LDAP.
+
 **Obiettivo.** Chiudere il rilievo F4 della deep review: l'ambiente del modulo è uno solo.
 
 **File da avere davanti** (esistono su `develop`):
@@ -3182,6 +3187,11 @@ quella di GeoLibre osserva 5.957 siti, senza le due chiamate cercate.
 A NormCap manca `libGL.so.1` prima della raccolta. I risultati del campione completo restano separati.
 Nel controllo di Atuin senza registrazione passano tutti i 1.370 test. Registrare solo
 il processo principale lascia gli stessi sette errori. Resta attiva la registrazione dei figli.
+
+**Controllo del 23 dicembre, giro 99.** Il [backend di Paperless](../../../benchmarks/module-runtime/README.md#two-optional-python-dependencies-in-kiri)
+risponde con HTTP 302 sulla porta 8000 in quattro secondi con Granian e una chiave temporanea.
+La prova dura 192,5 secondi compresa la preparazione. Il processo di importazione si ferma anche con la chiave.
+Mancano ancora la verifica del backend con i test e la prova del browser. Il pilota rimane invariato.
 
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
