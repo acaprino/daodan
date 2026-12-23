@@ -7016,6 +7016,40 @@
         }
       ],
       "what": "User that the health check of the documented PostgreSQL container signs in with."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/actions/setup-tools/action.yml:21",
+        ".github/actions/setup-tools/action.yml:37",
+        ".github/workflows/release.yml:29",
+        ".github/workflows/scheduled-checks.yml:25"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/actions/setup-tools/action.yml:43",
+        ".github/workflows/locale-sync.yml:51",
+        ".github/workflows/locale-sync.yml:75",
+        ".github/workflows/locale-sync.yml:77",
+        ".github/workflows/release.yml:51",
+        ".github/workflows/test-backend.yml:75"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

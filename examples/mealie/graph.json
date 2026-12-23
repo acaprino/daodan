@@ -8013,7 +8013,8 @@
    ],
    "reads": [
     "mealie/app.py:120",
-    "mealie/app.py:162"
+    "mealie/app.py:162",
+    "mealie/core/config.py:19"
    ]
   },
   {
@@ -8023,7 +8024,8 @@
     "mealie/core/settings/settings.py:130"
    ],
    "reads": [
-    "mealie/app.py:162"
+    "mealie/app.py:162",
+    "mealie/core/config.py:20"
    ]
   },
   {
@@ -8032,7 +8034,8 @@
     "mealie/core/config.py:21"
    ],
    "reads": [
-    "mealie/core/config.py:31"
+    "mealie/core/config.py:31",
+    "mealie/core/config.py:21"
    ]
   },
   {
@@ -8244,7 +8247,8 @@
    ],
    "reads": [
     "frontend/server/api/[...].ts:4",
-    "frontend/server/routes/docs.ts:4"
+    "frontend/server/routes/docs.ts:4",
+    "frontend/nuxt.config.ts:80"
    ]
   },
   {
@@ -8254,7 +8258,8 @@
     "frontend/nuxt.config.ts:84"
    ],
    "reads": [
-    "frontend/app/composables/api/static-routes.ts:7"
+    "frontend/app/composables/api/static-routes.ts:7",
+    "frontend/nuxt.config.ts:30"
    ]
   },
   {
@@ -8493,6 +8498,233 @@
    ],
    "reads": [
     "dev/code-generation/gen_ts_locales.py:22"
+   ]
+  },
+  {
+   "key": "THEME_USE_DARK",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/nuxt.config.ts:87"
+   ],
+   "reads": [
+    "frontend/nuxt.config.ts:87"
+   ]
+  },
+  {
+   "key": "PUID",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/docs/documentation/getting-started/installation/sqlite.md:28",
+    "docs/docs/documentation/getting-started/installation/postgres.md:27"
+   ],
+   "reads": [
+    "docker/entry.sh:5"
+   ]
+  },
+  {
+   "key": "PGID",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/docs/documentation/getting-started/installation/sqlite.md:29",
+    "docs/docs/documentation/getting-started/installation/postgres.md:28"
+   ],
+   "reads": [
+    "docker/entry.sh:6"
+   ]
+  },
+  {
+   "key": "APP_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:158"
+   ],
+   "reads": [
+    "docker/Dockerfile:160"
+   ]
+  },
+  {
+   "key": "MEALIE_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:29"
+   ],
+   "reads": [
+    "docker/Dockerfile:42"
+   ]
+  },
+  {
+   "key": "VENV_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:36"
+   ],
+   "reads": [
+    "docker/Dockerfile:108"
+   ]
+  },
+  {
+   "key": "NLTK_DATA",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:153"
+   ],
+   "reads": [
+    "docker/setup_nltk_data.sh:19"
+   ]
+  },
+  {
+   "key": "SKIP_PACKAGE_DEPS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-package.yml:49"
+   ],
+   "reads": [
+    "mise.toml:164"
+   ]
+  },
+  {
+   "key": "PYTEST_XDIST_WORKER",
+   "kind": "environment variable",
+   "declared_in": [
+    "tests/conftest.py:10"
+   ],
+   "reads": [
+    "tests/conftest.py:10"
+   ]
+  },
+  {
+   "key": "GITHUB_ACTIONS",
+   "kind": "environment variable",
+   "declared_in": [
+    "tests/integration_tests/user_tests/test_user_login.py:263"
+   ],
+   "reads": [
+    "tests/integration_tests/user_tests/test_user_login.py:263"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/nuxt.config.ts:121"
+   ],
+   "reads": [
+    "frontend/nuxt.config.ts:121"
+   ]
+  },
+  {
+   "key": "CI",
+   "kind": "environment variable",
+   "declared_in": [
+    "tests/e2e/playwright.config.ts:17"
+   ],
+   "reads": [
+    "tests/e2e/playwright.config.ts:17"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly.yml:81",
+    ".github/workflows/release.yml:106",
+    ".github/workflows/pull-requests.yml:76"
+   ],
+   "reads": [
+    ".github/workflows/publish.yml:40"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly.yml:82",
+    ".github/workflows/release.yml:107",
+    ".github/workflows/pull-requests.yml:77"
+   ],
+   "reads": [
+    ".github/workflows/publish.yml:41"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-drafter.yml:22",
+    ".github/workflows/pull-request-lint.yml:18",
+    ".github/workflows/publish.yml:35",
+    ".github/workflows/release-drafter.yml:32"
+   ],
+   "reads": [
+    ".github/workflows/publish.yml:35"
+   ]
+  },
+  {
+   "key": "COMMIT_BOT_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:20",
+    ".github/workflows/locale-sync.yml:26",
+    ".github/workflows/scheduled-checks.yml:47",
+    ".github/workflows/release.yml:123",
+    ".github/workflows/auto-merge-dependencies.yml:93",
+    ".github/workflows/auto-merge-l10n.yml:103"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:20"
+   ]
+  },
+  {
+   "key": "COMMIT_BOT_APP_PRIVATE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:21",
+    ".github/workflows/locale-sync.yml:27",
+    ".github/workflows/scheduled-checks.yml:48",
+    ".github/workflows/release.yml:124",
+    ".github/workflows/auto-merge-dependencies.yml:94",
+    ".github/workflows/auto-merge-l10n.yml:104"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:21"
+   ]
+  },
+  {
+   "key": "XDG_DATA_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/setup-tools/action.yml:21"
+   ],
+   "reads": [
+    ".github/actions/setup-tools/action.yml:21"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/setup-tools/action.yml:21"
+   ],
+   "reads": [
+    ".github/actions/setup-tools/action.yml:21",
+    ".github/actions/setup-tools/action.yml:37",
+    ".github/workflows/release.yml:29",
+    ".github/workflows/scheduled-checks.yml:25"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/setup-tools/action.yml:43"
+   ],
+   "reads": [
+    ".github/actions/setup-tools/action.yml:43",
+    ".github/workflows/locale-sync.yml:51",
+    ".github/workflows/locale-sync.yml:75",
+    ".github/workflows/locale-sync.yml:77",
+    ".github/workflows/release.yml:51",
+    ".github/workflows/test-backend.yml:75"
    ]
   }
  ],
