@@ -840,7 +840,9 @@
       "configured_in": "vite.config.mjs:11",
       "what": "Bundles and compresses (gzip + brotli) the Vue 3 frontend assets into dist/.",
       "in_daodan": "not measured",
-      "also_in": ["CONTRIBUTING.md:414"]
+      "also_in": [
+        "CONTRIBUTING.md:414"
+      ]
     },
     {
       "kind": "builds",
@@ -1157,7 +1159,9 @@
       "has": "\"test\": \"node --run test-backend && node --run test-e2e\"",
       "what": "Runs both the Node backend/frontend test suite and the Playwright E2E browser suite.",
       "in_daodan": "not measured",
-      "also_in": ["CONTRIBUTING.md:415"]
+      "also_in": [
+        "CONTRIBUTING.md:415"
+      ]
     },
     {
       "kind": "tests",
@@ -5974,6 +5978,83 @@
         }
       ],
       "what": "Author of the issue, mentioned in the comment that closes it."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/ai-review.yml:51",
+        ".github/workflows/ai-review.yml:100",
+        ".github/workflows/ai-review.yml:112",
+        ".github/workflows/ai-review.yml:126",
+        ".github/workflows/ai-review.yml:160",
+        ".github/workflows/ai-review.yml:165",
+        ".github/workflows/ai-review.yml:169",
+        ".github/workflows/ai-review.yml:181",
+        ".github/workflows/ai-review.yml:187",
+        ".github/workflows/ai-review.yml:194",
+        ".github/workflows/duplicate-issues.yml:54",
+        ".github/workflows/duplicate-issues.yml:56",
+        ".github/workflows/duplicate-issues.yml:116"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REPOSITORY provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/ai-review.yml:86",
+        ".github/workflows/ai-review.yml:87",
+        ".github/workflows/ai-review.yml:105",
+        ".github/workflows/ai-review.yml:119",
+        ".github/workflows/ai-review.yml:126",
+        ".github/workflows/auto-test.yml:78",
+        ".github/workflows/auto-test.yml:194",
+        ".github/workflows/npm-update.yml:54",
+        ".github/workflows/npm-update.yml:56",
+        ".github/workflows/npm-update.yml:84",
+        ".github/workflows/npm-update.yml:86",
+        ".github/workflows/release-3.yml:82",
+        ".github/workflows/release-3.yml:120",
+        ".github/workflows/release.yml:78",
+        ".github/workflows/release.yml:115"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/ai-review.yml:150",
+        ".github/workflows/ai-review.yml:151"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the temporary directory of the runner on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/auto-test.yml:60",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to extend the executable search path on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 114 · aggiornato il 23/12/2026 alle 11:59, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 115 · aggiornato il 23/12/2026 alle 11:59, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 57580 voci aggiunte, 15758 corrette e 4068 rimosse. Una voce sostituita con una più precisa conta
+In tutto 57604 voci aggiunte, 15761 corrette e 4068 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [uptime-kuma](../../examples/uptime-kuma/) | 690 | 168 | 17 | 23 → 52 | 58 → 96 | 11 → 17 | 13 → 18 | 23/12 11:59 |
 | [plausible](../../examples/plausible/) | 377 | 147 | 27 | 131 → 147 | 101 → 135 | 4 → 6 | 49 → 46 | 23/12 11:59 |
 | [mitmproxy](../../examples/mitmproxy/) | 538 | 119 | 28 | 11 → 51 | 33 → 86 | 2 → 17 | 25 → 36 | 23/12 11:59 |
 | [beekeeper-studio](../../examples/beekeeper-studio/) | 571 | 148 | 39 | 13 → 47 | 88 → 128 | 12 → 17 | 17 → 26 | 23/12 11:59 |
@@ -207,7 +208,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [htop](../../examples/htop/) | 185 | 67 | 14 | 14 → 41 | 37 → 74 | 2 → 2 | 14 → 15 | 23/12 10:49 |
 | [auto-dark-mode](../../examples/auto-dark-mode/) | 88 | 73 | 13 | 19 → 50 | 29 → 37 | 0 → 0 | 32 → 34 | 23/12 10:49 |
 | [healthchecks](../../examples/healthchecks/) | 195 | 70 | 7 | 115 → 123 | 38 → 55 | 1 → 1 | 39 → 39 | 23/12 10:47 |
-| [uptime-kuma](../../examples/uptime-kuma/) | 666 | 165 | 17 | 23 → 52 | 58 → 96 | 11 → 17 | 13 → 18 | 23/12 10:46 |
 | [zlib](../../examples/zlib/) | 217 | 67 | 12 | 24 → 40 | 55 → 110 | 0 → 0 | 33 → 44 | 23/12 10:44 |
 | [winui-gallery](../../examples/winui-gallery/) | 251 | 39 | 8 | 4 → 42 | 20 → 43 | 1 → 6 | 4 → 21 | 23/12 10:44 |
 | [posting](../../examples/posting/) | 521 | 51 | 19 | 18 → 59 | 41 → 67 | 2 → 2 | 26 → 27 | 23/12 10:44 |

@@ -593,7 +593,8 @@
         "extra/release/nightly.mjs",
         "extra/docker-latest-warning/package.json",
         "extra/uptime-kuma-push/package.json",
-        "extra/kuma-pr/index.mjs"
+        "extra/kuma-pr/index.mjs",
+        "package.json"
       ]
     },
     {
@@ -899,7 +900,21 @@
       ],
       "used_by": [
         "server/model/monitor.js::Monitor",
-        "server/monitor-types"
+        "server/monitor-types",
+        "server/util.ts",
+        "server/monitor-types/dns.js",
+        "server/monitor-types/gamedig.js",
+        "server/monitor-types/grpc.js",
+        "server/monitor-types/mqtt.js",
+        "server/monitor-types/ntp.js",
+        "server/monitor-types/sftp.js",
+        "server/monitor-types/sip-options.js",
+        "server/monitor-types/smtp.js",
+        "server/monitor-types/snmp.js",
+        "server/monitor-types/tcp.js",
+        "server/monitor-types/websocket-upgrade.js",
+        "server/monitor-types/real-browser-monitor-type.js",
+        "server/modules/ping/lib/ping-promise.js"
       ]
     },
     {
@@ -4999,6 +5014,23 @@
       "reads": [
         "server/embedded-mariadb.js:128"
       ]
+    },
+    "localStorage/monitorCollapsed": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/components/MonitorList.vue:481"
+      ],
+      "writes": [
+        "src/components/MonitorList.vue:481",
+        "src/components/MonitorListItem.vue:229"
+      ],
+      "reads": [
+        "src/components/MonitorList.vue:323",
+        "src/components/MonitorList.vue:472",
+        "src/components/MonitorListItem.vue:200",
+        "src/components/MonitorListItem.vue:222"
+      ]
     }
   },
   "config": [
@@ -5129,7 +5161,8 @@
         "server/initial-admin.ts:11"
       ],
       "reads": [
-        "server/initial-admin.ts:11"
+        "server/initial-admin.ts:11",
+        "test/backend-test/test-initial-admin.ts:22"
       ]
     },
     {
@@ -5138,7 +5171,8 @@
         "server/initial-admin.ts:12"
       ],
       "reads": [
-        "server/initial-admin.ts:12"
+        "server/initial-admin.ts:12",
+        "test/backend-test/test-initial-admin.ts:28"
       ]
     },
     {
@@ -5147,7 +5181,8 @@
         "server/better-auth.ts:38"
       ],
       "reads": [
-        "server/better-auth.ts:38"
+        "server/better-auth.ts:38",
+        "test/backend-test/test-initial-admin.ts:64"
       ]
     },
     {
@@ -5226,7 +5261,24 @@
       ],
       "reads": [
         "extra/close-incorrect-issue.mjs:5",
-        "extra/release/update-wiki.mjs:96"
+        "extra/release/update-wiki.mjs:96",
+        ".github/workflows/ai-review.yml:49",
+        ".github/workflows/ai-review.yml:75",
+        ".github/workflows/ai-review.yml:92",
+        ".github/workflows/ai-review.yml:124",
+        ".github/workflows/ai-review.yml:131",
+        ".github/workflows/ai-review.yml:156",
+        ".github/workflows/ai-review.yml:176",
+        ".github/workflows/ai-review.yml:192",
+        ".github/workflows/close-incorrect-issue.yml:31",
+        ".github/workflows/conflict-labeler.yml:32",
+        ".github/workflows/duplicate-issues.yml:50",
+        ".github/workflows/duplicate-issues.yml:112",
+        ".github/workflows/npm-update.yml:34",
+        ".github/workflows/npm-update.yml:80",
+        ".github/workflows/npm-update.yml:92",
+        ".github/workflows/pr-title.yml:53",
+        ".github/workflows/prevent-file-change.yml:16"
       ]
     },
     {
@@ -5235,7 +5287,8 @@
         "extra/close-incorrect-issue.mjs:6"
       ],
       "reads": [
-        "extra/close-incorrect-issue.mjs:6"
+        "extra/close-incorrect-issue.mjs:6",
+        ".github/workflows/duplicate-issues.yml:54"
       ]
     },
     {
@@ -5663,7 +5716,8 @@
       ],
       "reads": [
         "src/util.ts:221",
-        "src/util.ts:222"
+        "src/util.ts:222",
+        "test/backend-test/test-domain.js:1"
       ]
     },
     {
@@ -5695,23 +5749,43 @@
     },
     {
       "key": "UPTIME_KUMA_DB_USERNAME_FILE",
-      "declared_in": ["server/setup-database.js:21"],
-      "reads": ["server/setup-database.js:21", "server/setup-database.js:105"]
+      "declared_in": [
+        "server/setup-database.js:21"
+      ],
+      "reads": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:105"
+      ]
     },
     {
       "key": "UPTIME_KUMA_DB_PASSWORD_FILE",
-      "declared_in": ["server/setup-database.js:21"],
-      "reads": ["server/setup-database.js:21", "server/setup-database.js:106"]
+      "declared_in": [
+        "server/setup-database.js:21"
+      ],
+      "reads": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:106"
+      ]
     },
     {
       "key": "UPTIME_KUMA_DB_SSL_FILE",
-      "declared_in": ["server/setup-database.js:21"],
-      "reads": ["server/setup-database.js:21", "server/setup-database.js:108"]
+      "declared_in": [
+        "server/setup-database.js:21"
+      ],
+      "reads": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:108"
+      ]
     },
     {
       "key": "UPTIME_KUMA_DB_CA_FILE",
-      "declared_in": ["server/setup-database.js:21"],
-      "reads": ["server/setup-database.js:21", "server/setup-database.js:109"]
+      "declared_in": [
+        "server/setup-database.js:21"
+      ],
+      "reads": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:109"
+      ]
     },
     {
       "key": "notification_proxy",
@@ -5724,12 +5798,18 @@
     },
     {
       "key": "LOCALAPPDATA",
-      "declared_in": ["server/monitor-types/real-browser-monitor-type.js:22"],
-      "reads": ["server/monitor-types/real-browser-monitor-type.js:22"]
+      "declared_in": [
+        "server/monitor-types/real-browser-monitor-type.js:22"
+      ],
+      "reads": [
+        "server/monitor-types/real-browser-monitor-type.js:22"
+      ]
     },
     {
       "key": "PROGRAMFILES",
-      "declared_in": ["server/monitor-types/real-browser-monitor-type.js:23"],
+      "declared_in": [
+        "server/monitor-types/real-browser-monitor-type.js:23"
+      ],
       "reads": [
         "server/monitor-types/real-browser-monitor-type.js:23",
         "server/monitor-types/real-browser-monitor-type.js:28"
@@ -5737,7 +5817,9 @@
     },
     {
       "key": "ProgramFiles(x86)",
-      "declared_in": ["server/monitor-types/real-browser-monitor-type.js:24"],
+      "declared_in": [
+        "server/monitor-types/real-browser-monitor-type.js:24"
+      ],
       "reads": [
         "server/monitor-types/real-browser-monitor-type.js:24",
         "server/monitor-types/real-browser-monitor-type.js:29",
@@ -5746,25 +5828,327 @@
     },
     {
       "key": "SystemRoot",
-      "declared_in": ["server/modules/ping/lib/builder/factory.js:114"],
-      "reads": ["server/modules/ping/lib/builder/factory.js:114"]
+      "declared_in": [
+        "server/modules/ping/lib/builder/factory.js:114"
+      ],
+      "reads": [
+        "server/modules/ping/lib/builder/factory.js:114"
+      ]
     },
     {
       "key": "npm_package_version",
-      "declared_in": ["vite.config.mjs:16"],
-      "reads": ["vite.config.mjs:16", "server/notification-providers/HaloPSA.js:47"]
+      "declared_in": [
+        "vite.config.mjs:16"
+      ],
+      "reads": [
+        "vite.config.mjs:16",
+        "server/notification-providers/HaloPSA.js:47"
+      ]
     },
     {
       "key": "CI",
       "declared_in": [
         "playwright.config.js:13"
       ],
-      "reads": ["playwright.config.js:13", "playwright.config.js:25", "playwright.config.js:28"]
+      "reads": [
+        "playwright.config.js:13",
+        "playwright.config.js:25",
+        "playwright.config.js:28",
+        "test/backend-test/monitors/test-grpc.js:81"
+      ]
     },
     {
       "key": "GITHUB_RUN_ID",
-      "declared_in": ["extra/release/prepare-release.mjs:34"],
-      "reads": ["extra/release/prepare-release.mjs:34"]
+      "declared_in": [
+        "extra/release/prepare-release.mjs:34"
+      ],
+      "reads": [
+        "extra/release/prepare-release.mjs:34"
+      ]
+    },
+    {
+      "key": "SKIP_TESTCONTAINER",
+      "kind": "environment variable",
+      "declared_in": [
+        "package.json:34"
+      ],
+      "reads": [
+        "test/backend-test/monitors/test-postgres.js:12",
+        "test/backend-test/monitors/test-mysql.js:27"
+      ]
+    },
+    {
+      "key": "TEST_EMBEDDED_MARIADB",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/backend-test/test-reset-password-embedded.js:17"
+      ],
+      "reads": [
+        "test/backend-test/test-reset-password-embedded.js:17"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:160"
+      ],
+      "reads": [
+        ".github/workflows/auto-test.yml:200",
+        ".github/workflows/auto-test.yml:205"
+      ]
+    },
+    {
+      "key": "JUST_FOR_TEST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:128"
+      ],
+      "reads": [
+        ".github/workflows/auto-test.yml:128"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:112",
+        ".github/workflows/build-docker-base.yml:29",
+        ".github/workflows/build-docker-pr-test.yml:33",
+        ".github/workflows/build-docker-push.yml:33",
+        ".github/workflows/release-3.yml:251",
+        ".github/workflows/release-nightly.yml:34",
+        ".github/workflows/release.yml:246"
+      ],
+      "reads": [
+        ".github/workflows/auto-test.yml:112",
+        ".github/workflows/build-docker-base.yml:29",
+        ".github/workflows/build-docker-pr-test.yml:33",
+        ".github/workflows/build-docker-push.yml:33",
+        ".github/workflows/release-3.yml:251",
+        ".github/workflows/release-nightly.yml:34",
+        ".github/workflows/release.yml:246"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:113",
+        ".github/workflows/build-docker-base.yml:30",
+        ".github/workflows/build-docker-pr-test.yml:34",
+        ".github/workflows/build-docker-push.yml:34",
+        ".github/workflows/release-3.yml:252",
+        ".github/workflows/release-nightly.yml:35",
+        ".github/workflows/release.yml:247"
+      ],
+      "reads": [
+        ".github/workflows/auto-test.yml:113",
+        ".github/workflows/build-docker-base.yml:30",
+        ".github/workflows/build-docker-pr-test.yml:34",
+        ".github/workflows/build-docker-push.yml:34",
+        ".github/workflows/release-3.yml:252",
+        ".github/workflows/release-nightly.yml:35",
+        ".github/workflows/release.yml:247"
+      ]
+    },
+    {
+      "key": "GHCR_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-docker-base.yml:36",
+        ".github/workflows/release-3.yml:258",
+        ".github/workflows/release-nightly.yml:41",
+        ".github/workflows/release.yml:253"
+      ],
+      "reads": [
+        ".github/workflows/build-docker-base.yml:36",
+        ".github/workflows/release-3.yml:258",
+        ".github/workflows/release-nightly.yml:41",
+        ".github/workflows/release.yml:253"
+      ]
+    },
+    {
+      "key": "GHCR_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-docker-base.yml:37",
+        ".github/workflows/release-3.yml:259",
+        ".github/workflows/release-nightly.yml:42",
+        ".github/workflows/release.yml:254"
+      ],
+      "reads": [
+        ".github/workflows/build-docker-base.yml:37",
+        ".github/workflows/release-3.yml:259",
+        ".github/workflows/release-nightly.yml:42",
+        ".github/workflows/release.yml:254"
+      ]
+    },
+    {
+      "key": "RELEASE_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-3.yml:60",
+        ".github/workflows/release-3.yml:113",
+        ".github/workflows/release-3.yml:163",
+        ".github/workflows/release-3.yml:196",
+        ".github/workflows/release-3.yml:296",
+        ".github/workflows/release.yml:56",
+        ".github/workflows/release.yml:108",
+        ".github/workflows/release.yml:158",
+        ".github/workflows/release.yml:191",
+        ".github/workflows/release.yml:289"
+      ],
+      "reads": [
+        ".github/workflows/release-3.yml:60",
+        ".github/workflows/release-3.yml:113",
+        ".github/workflows/release-3.yml:163",
+        ".github/workflows/release-3.yml:196",
+        ".github/workflows/release-3.yml:296",
+        ".github/workflows/release.yml:56",
+        ".github/workflows/release.yml:108",
+        ".github/workflows/release.yml:158",
+        ".github/workflows/release.yml:191",
+        ".github/workflows/release.yml:289"
+      ]
+    },
+    {
+      "key": "ATLASCLOUD_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ai-review.yml:132",
+        ".github/workflows/duplicate-issues.yml:34",
+        ".github/workflows/release-3.yml:149",
+        ".github/workflows/release-3.yml:164",
+        ".github/workflows/release.yml:145",
+        ".github/workflows/release.yml:159"
+      ],
+      "reads": [
+        ".github/workflows/ai-review.yml:132",
+        ".github/workflows/duplicate-issues.yml:34",
+        ".github/workflows/release-3.yml:149",
+        ".github/workflows/release-3.yml:164",
+        ".github/workflows/release.yml:145",
+        ".github/workflows/release.yml:159"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/backend-test/test-uptime-calculator.js:496"
+      ],
+      "reads": [
+        "test/backend-test/test-uptime-calculator.js:496"
+      ]
+    },
+    {
+      "key": "BASE_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "extra/release/lib.mjs:439"
+      ],
+      "reads": [
+        "docker/dockerfile:36"
+      ]
+    },
+    {
+      "key": "APPRISE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/debian-base.dockerfile:39"
+      ],
+      "reads": [
+        "docker/debian-base.dockerfile:39"
+      ]
+    },
+    {
+      "key": "TARGETPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/builder-go.dockerfile:14"
+      ],
+      "reads": [
+        "docker/builder-go.dockerfile:14",
+        "extra/uptime-kuma-push/Dockerfile:8"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "extra/release/lib.mjs:527"
+      ],
+      "reads": [
+        "docker/dockerfile:125"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ai-review.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/ai-review.yml:51",
+        ".github/workflows/ai-review.yml:100",
+        ".github/workflows/ai-review.yml:112",
+        ".github/workflows/ai-review.yml:126",
+        ".github/workflows/ai-review.yml:160",
+        ".github/workflows/ai-review.yml:165",
+        ".github/workflows/ai-review.yml:169",
+        ".github/workflows/ai-review.yml:181",
+        ".github/workflows/ai-review.yml:187",
+        ".github/workflows/ai-review.yml:194",
+        ".github/workflows/duplicate-issues.yml:54",
+        ".github/workflows/duplicate-issues.yml:56",
+        ".github/workflows/duplicate-issues.yml:116"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ai-review.yml:86"
+      ],
+      "reads": [
+        ".github/workflows/ai-review.yml:86",
+        ".github/workflows/ai-review.yml:87",
+        ".github/workflows/ai-review.yml:105",
+        ".github/workflows/ai-review.yml:119",
+        ".github/workflows/ai-review.yml:126",
+        ".github/workflows/auto-test.yml:78",
+        ".github/workflows/auto-test.yml:194",
+        ".github/workflows/npm-update.yml:54",
+        ".github/workflows/npm-update.yml:56",
+        ".github/workflows/npm-update.yml:84",
+        ".github/workflows/npm-update.yml:86",
+        ".github/workflows/release-3.yml:82",
+        ".github/workflows/release-3.yml:120",
+        ".github/workflows/release.yml:78",
+        ".github/workflows/release.yml:115"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ai-review.yml:150"
+      ],
+      "reads": [
+        ".github/workflows/ai-review.yml:150",
+        ".github/workflows/ai-review.yml:151"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:60"
+      ],
+      "reads": [
+        ".github/workflows/auto-test.yml:60"
+      ]
     }
   ],
   "gaps": [
