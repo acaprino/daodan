@@ -3348,7 +3348,12 @@
         "app/lib/util/native/directories.dart:25",
         "app/lib/util/native/directories.dart:27",
         "app/lib/util/native/autostart_helper.dart:128",
-        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:122"
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:122",
+        ".github/workflows/build_linux_tar_arm64.yml:40",
+        ".github/workflows/build_linux_deb_arm64.yml:40",
+        ".github/workflows/build_linux_deb_arm64.yml:58",
+        ".github/workflows/build_linux_appimage_arm64.yml:43",
+        ".github/workflows/build_linux_rpm_x64.yml:60"
       ]
     },
     {
@@ -3452,6 +3457,517 @@
       "reads": [
         "app/build.yaml",
         "packages/localsend_isolates/build.yaml"
+      ]
+    },
+    {
+      "key": "FLUTTER_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:10",
+        ".github/workflows/build_android_apk.yml:8",
+        ".github/workflows/build_linux_appimage_arm64.yml:7",
+        ".github/workflows/build_linux_appimage_x64.yml:8",
+        ".github/workflows/build_linux_deb_arm64.yml:8",
+        ".github/workflows/build_linux_deb_x64.yml:8",
+        ".github/workflows/build_linux_rpm_x64.yml:8",
+        ".github/workflows/build_linux_tar_arm64.yml:8",
+        ".github/workflows/build_linux_tar_x64.yml:8",
+        ".github/workflows/build_windows_exe.yml:8",
+        ".github/workflows/build_windows_exe_unsigned.yml:7",
+        ".github/workflows/build_windows_zip_arm64.yml:9",
+        ".github/workflows/build_windows_zip_x64.yml:8"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:21",
+        ".github/workflows/ci.yml:45",
+        ".github/workflows/build_android_apk.yml:63",
+        ".github/workflows/build_linux_appimage_arm64.yml:43",
+        ".github/workflows/build_linux_appimage_x64.yml:43",
+        ".github/workflows/build_linux_deb_arm64.yml:40",
+        ".github/workflows/build_linux_deb_x64.yml:39",
+        ".github/workflows/build_linux_rpm_x64.yml:37",
+        ".github/workflows/build_linux_tar_arm64.yml:40",
+        ".github/workflows/build_linux_tar_x64.yml:39",
+        ".github/workflows/build_windows_exe.yml:42",
+        ".github/workflows/build_windows_exe_unsigned.yml:37",
+        ".github/workflows/build_windows_zip_arm64.yml:44",
+        ".github/workflows/build_windows_zip_x64.yml:42"
+      ]
+    },
+    {
+      "key": "APK_BUILD_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_android_apk.yml:9"
+      ],
+      "reads": [
+        ".github/workflows/build_android_apk.yml:39",
+        ".github/workflows/build_android_apk.yml:43",
+        ".github/workflows/build_android_apk.yml:79",
+        ".github/workflows/build_android_apk.yml:40",
+        ".github/workflows/build_android_apk.yml:49",
+        ".github/workflows/build_android_apk.yml:71",
+        ".github/workflows/build_android_apk.yml:75",
+        ".github/workflows/build_android_apk.yml:87"
+      ]
+    },
+    {
+      "key": "APP_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_linux_appimage_x64.yml:83",
+        ".github/workflows/build_linux_appimage_arm64.yml:84",
+        "support/scripts/compile_linux_appimage.sh:32"
+      ],
+      "reads": [
+        "support/build/appimage/AppImageBuilder_x86_64.yml:69",
+        "support/build/appimage/AppImageBuilder_arm_64.yml:69",
+        "support/scripts/compile_linux_appimage.sh:39"
+      ]
+    },
+    {
+      "key": "ENCODED_STRING",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_android_apk.yml:45",
+        ".github/workflows/build_android_apk.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/build_android_apk.yml:46",
+        ".github/workflows/build_android_apk.yml:52"
+      ]
+    },
+    {
+      "key": "ANDROID_KEY_PROPERTIES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_android_apk.yml:45"
+      ],
+      "reads": [
+        ".github/workflows/build_android_apk.yml:45"
+      ]
+    },
+    {
+      "key": "ANDROID_KEY_STORE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_android_apk.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/build_android_apk.yml:51"
+      ]
+    },
+    {
+      "key": "AZURE_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_windows_exe.yml:48",
+        ".github/workflows/build_windows_cli_exe.yml:56",
+        ".github/workflows/build_windows_zip_arm64.yml:83",
+        ".github/workflows/build_windows_zip_x64.yml:63"
+      ],
+      "reads": [
+        ".github/workflows/build_windows_exe.yml:48",
+        ".github/workflows/build_windows_cli_exe.yml:56",
+        ".github/workflows/build_windows_zip_arm64.yml:83",
+        ".github/workflows/build_windows_zip_x64.yml:63"
+      ]
+    },
+    {
+      "key": "AZURE_TENANT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_windows_exe.yml:49",
+        ".github/workflows/build_windows_cli_exe.yml:57",
+        ".github/workflows/build_windows_zip_arm64.yml:84",
+        ".github/workflows/build_windows_zip_x64.yml:64"
+      ],
+      "reads": [
+        ".github/workflows/build_windows_exe.yml:49",
+        ".github/workflows/build_windows_cli_exe.yml:57",
+        ".github/workflows/build_windows_zip_arm64.yml:84",
+        ".github/workflows/build_windows_zip_x64.yml:64"
+      ]
+    },
+    {
+      "key": "AZURE_SUBSCRIPTION_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_windows_exe.yml:50",
+        ".github/workflows/build_windows_cli_exe.yml:58",
+        ".github/workflows/build_windows_zip_arm64.yml:85",
+        ".github/workflows/build_windows_zip_x64.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/build_windows_exe.yml:50",
+        ".github/workflows/build_windows_cli_exe.yml:58",
+        ".github/workflows/build_windows_zip_arm64.yml:85",
+        ".github/workflows/build_windows_zip_x64.yml:65"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:92",
+        ".github/workflows/release.yml:110",
+        ".github/workflows/release.yml:120",
+        ".github/workflows/release.yml:130",
+        ".github/workflows/release.yml:153",
+        ".github/workflows/release.yml:176",
+        ".github/workflows/release.yml:196",
+        ".github/workflows/release.yml:216",
+        ".github/workflows/release.yml:236",
+        ".github/workflows/release.yml:256",
+        ".github/workflows/release.yml:266",
+        ".github/workflows/release.yml:286",
+        ".github/workflows/release.yml:306",
+        ".github/workflows/release.yml:326",
+        ".github/workflows/release.yml:343",
+        ".github/workflows/release.yml:360",
+        ".github/workflows/release.yml:380",
+        ".github/workflows/release.yml:400"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:92",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:161"
+      ]
+    },
+    {
+      "key": "WINGET_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/winget.yml:22",
+        ".github/workflows/winget.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/winget.yml:22",
+        ".github/workflows/winget.yml:29"
+      ]
+    },
+    {
+      "key": "PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:157"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:157"
+      ]
+    },
+    {
+      "key": "FLUTTER_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:17"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:17",
+        ".github/workflows/build_linux_rpm_x64.yml:41",
+        "app/ios/Runner.xcodeproj/project.pbxproj:354",
+        "app/ios/Runner.xcodeproj/project.pbxproj:369",
+        "app/macos/Runner.xcodeproj/project.pbxproj:415",
+        "app/macos/Runner.xcodeproj/project.pbxproj:435"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_linux_deb_arm64.yml:58"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/util.dart:154",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:118",
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:10"
+      ]
+    },
+    {
+      "key": "USERPROFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:121"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:121"
+      ]
+    },
+    {
+      "key": "CARGOKIT_VERBOSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:33"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:33"
+      ]
+    },
+    {
+      "key": "CARGOKIT_TOOL_TEMP_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:72",
+        "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:43",
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:35"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:7",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:151"
+      ]
+    },
+    {
+      "key": "_CARGOKIT_NDK_LINK_TARGET",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:163"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:30",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:239"
+      ]
+    },
+    {
+      "key": "_CARGOKIT_NDK_LINK_CLANG",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:164"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:25"
+      ]
+    },
+    {
+      "key": "CARGO_ENCODED_RUSTFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:188"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:188"
+      ]
+    },
+    {
+      "key": "PLATFORM_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:17"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:17"
+      ]
+    },
+    {
+      "key": "ARCHS",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:20"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:20"
+      ]
+    },
+    {
+      "key": "CONFIGURATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:23"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:23"
+      ]
+    },
+    {
+      "key": "PODS_TARGET_SRCROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:26"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:26"
+      ]
+    },
+    {
+      "key": "TARGET_TEMP_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:29"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:29"
+      ]
+    },
+    {
+      "key": "PODS_CONFIGURATION_BUILD_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32"
+      ]
+    },
+    {
+      "key": "PRODUCT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32",
+        "app/macos/Runner.xcodeproj/project.pbxproj:415"
+      ]
+    },
+    {
+      "key": "SRCROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:38"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:38"
+      ]
+    },
+    {
+      "key": "PODS_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:41"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:41",
+        "app/ios/Runner.xcodeproj/project.pbxproj:320",
+        "app/ios/Runner.xcodeproj/project.pbxproj:337",
+        "app/ios/Runner.xcodeproj/project.pbxproj:390",
+        "app/ios/Runner.xcodeproj/project.pbxproj:407",
+        "app/macos/Runner.xcodeproj/project.pbxproj:396",
+        "app/macos/Runner.xcodeproj/project.pbxproj:456"
+      ]
+    },
+    {
+      "key": "OBJROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57"
+      ]
+    },
+    {
+      "key": "BUILT_PRODUCTS_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57"
+      ]
+    },
+    {
+      "key": "EXECUTABLE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:58"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:58"
+      ]
+    },
+    {
+      "key": "CARGO_CFG_WINDOWS",
+      "kind": "environment variable",
+      "declared_in": [
+        "cli/build.rs:4"
+      ],
+      "reads": [
+        "cli/build.rs:4"
+      ]
+    },
+    {
+      "key": "PROJECT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/macos/Runner.xcodeproj/project.pbxproj:415"
+      ],
+      "reads": [
+        "app/macos/Runner.xcodeproj/project.pbxproj:415"
+      ]
+    },
+    {
+      "key": "PODS_PODFILE_DIR_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/ios/Runner.xcodeproj/project.pbxproj:320"
+      ],
+      "reads": [
+        "app/ios/Runner.xcodeproj/project.pbxproj:320",
+        "app/ios/Runner.xcodeproj/project.pbxproj:390",
+        "app/macos/Runner.xcodeproj/project.pbxproj:456"
+      ]
+    },
+    {
+      "key": "XDG_DATA_DIRS",
+      "kind": "environment variable",
+      "declared_in": [
+        "support/build/appimage/AppImageBuilder_x86_64.yml:39"
+      ],
+      "reads": [
+        "support/build/appimage/AppImageBuilder_x86_64.yml:39",
+        "support/build/appimage/AppImageBuilder_arm_64.yml:39"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_android_apk.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/build_android_apk.yml:24",
+        ".github/workflows/build_linux_appimage_arm64.yml:26",
+        ".github/workflows/build_linux_appimage_x64.yml:27",
+        ".github/workflows/build_linux_cli.yml:20",
+        ".github/workflows/build_linux_deb_arm64.yml:23",
+        ".github/workflows/build_linux_deb_arm64.yml:65",
+        ".github/workflows/build_linux_deb_x64.yml:23",
+        ".github/workflows/build_linux_deb_x64.yml:66",
+        ".github/workflows/build_linux_rpm_x64.yml:23",
+        ".github/workflows/build_linux_rpm_x64.yml:76",
+        ".github/workflows/build_linux_tar_arm64.yml:23",
+        ".github/workflows/build_linux_tar_x64.yml:23",
+        ".github/workflows/build_windows_cli_exe.yml:20",
+        ".github/workflows/build_windows_exe.yml:23",
+        ".github/workflows/build_windows_exe_unsigned.yml:22",
+        ".github/workflows/build_windows_zip_arm64.yml:24",
+        ".github/workflows/build_windows_zip_x64.yml:23",
+        ".github/workflows/release.yml:86"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_linux_appimage_arm64.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/build_linux_appimage_arm64.yml:44",
+        ".github/workflows/build_linux_deb_arm64.yml:41",
+        ".github/workflows/build_linux_tar_arm64.yml:41"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:104"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:104",
+        ".github/workflows/ci.yml:111",
+        ".github/workflows/ci.yml:118",
+        ".github/workflows/ci.yml:125",
+        ".github/workflows/ci.yml:132",
+        ".github/workflows/ci.yml:135"
       ]
     }
   ],

@@ -5671,6 +5671,69 @@
       "default_in": null,
       "set_in": [],
       "what": "Temporary folder of Windows, where the store package is saved by default; Windows sets it."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/build_android_apk.yml:24",
+        ".github/workflows/build_linux_appimage_arm64.yml:26",
+        ".github/workflows/build_linux_appimage_x64.yml:27",
+        ".github/workflows/build_linux_cli.yml:20",
+        ".github/workflows/build_linux_deb_arm64.yml:23",
+        ".github/workflows/build_linux_deb_arm64.yml:65",
+        ".github/workflows/build_linux_deb_x64.yml:23",
+        ".github/workflows/build_linux_deb_x64.yml:66",
+        ".github/workflows/build_linux_rpm_x64.yml:23",
+        ".github/workflows/build_linux_rpm_x64.yml:76",
+        ".github/workflows/build_linux_tar_arm64.yml:23",
+        ".github/workflows/build_linux_tar_x64.yml:23",
+        ".github/workflows/build_windows_cli_exe.yml:20",
+        ".github/workflows/build_windows_exe.yml:23",
+        ".github/workflows/build_windows_exe_unsigned.yml:22",
+        ".github/workflows/build_windows_zip_arm64.yml:24",
+        ".github/workflows/build_windows_zip_x64.yml:23",
+        ".github/workflows/release.yml:86"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/build_linux_appimage_arm64.yml:44",
+        ".github/workflows/build_linux_deb_arm64.yml:41",
+        ".github/workflows/build_linux_tar_arm64.yml:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to extend the executable search path on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/ci.yml:104",
+        ".github/workflows/ci.yml:111",
+        ".github/workflows/ci.yml:118",
+        ".github/workflows/ci.yml:125",
+        ".github/workflows/ci.yml:132",
+        ".github/workflows/ci.yml:135"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
