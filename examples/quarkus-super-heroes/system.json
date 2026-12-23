@@ -3,7 +3,7 @@
  "root": "stack-quarkus-super-heroes-f2404b05",
  "commit": "f2404b0510d03d26238f476fe755e297040ba1c2",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Quarkus Super Heroes",
@@ -232,7 +232,7 @@
    "position": "external",
    "registry": "kubernetes",
    "family": "provider",
-   "role": "cluster that runs the services, also as OpenShift, Minikube or Knative",
+   "role": "cluster that runs the services, also as Minikube",
    "mode": "generated manifests, Helm charts and service discovery",
    "what": "The cluster on which the generated descriptors run the system.",
    "evidence": [
@@ -243,6 +243,47 @@
     {
      "at": "rest-fights/src/main/kubernetes/kubernetes.yml:13",
      "has": "service-discovery.type: kubernetes"
+    }
+   ]
+  },
+  {
+   "name": "Red Hat OpenShift",
+   "type": "altro",
+   "position": "external",
+   "registry": "red-hat-openshift",
+   "family": "provider",
+   "role": "cluster on which the narration key is provisioned and the remote development mode runs",
+   "mode": "oc command, generated manifests and Helm chart",
+   "what": "The OpenShift cluster that the scripts of two services change and for which descriptors and a chart are generated.",
+   "evidence": [
+    "rest-narration/deploy-openai-key.sh:8",
+    "rest-fights/deploy-for-remote-dev.sh:9",
+    "rest-fights/src/main/kubernetes/openshift.yml:38"
+   ],
+   "proof": [
+    {
+     "at": "rest-narration/deploy-openai-key.sh:8",
+     "has": "oc set env deployment/rest-narration"
+    }
+   ]
+  },
+  {
+   "name": "Knative",
+   "type": "altro",
+   "position": "external",
+   "registry": "knative",
+   "family": "provider",
+   "role": "serverless platform on the cluster that runs the services and finds them",
+   "mode": "generated manifests, Helm chart and service discovery",
+   "what": "The platform, installed on Kubernetes or OpenShift, for which descriptors and a chart are generated and through which the fight service finds the three REST services it calls.",
+   "evidence": [
+    "rest-fights/src/main/kubernetes/knative.yml:13",
+    "deploy/k8s/java25-knative.yml"
+   ],
+   "proof": [
+    {
+     "at": "rest-fights/src/main/kubernetes/knative.yml:13",
+     "has": "service-discovery.type: knative"
     }
    ]
   },
@@ -416,6 +457,46 @@
     {
      "at": "ui-super-heroes/src/main/webui/public/index.html:14",
      "has": "kit.fontawesome.com"
+    }
+   ]
+  },
+  {
+   "name": "jQuery CDN",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "source of the jQuery script of the two list pages",
+   "mode": "script loaded by the page",
+   "what": "code.jquery.com, which serves jQuery to the pages of the heroes and of the villains.",
+   "evidence": [
+    "rest-heroes/src/main/resources/templates/UIResource/index.html:6",
+    "rest-villains/src/main/resources/templates/UIResource/index.html:6"
+   ],
+   "proof": [
+    {
+     "at": "rest-heroes/src/main/resources/templates/UIResource/index.html:6",
+     "has": "code.jquery.com"
+    }
+   ]
+  },
+  {
+   "name": "dummyimage.com",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "pictures shown when a downstream service does not answer",
+   "mode": "image addresses in the configuration, loaded by the page",
+   "what": "The generator of placeholder pictures whose addresses the fight service puts in its fallback hero, villain, location and narration image.",
+   "evidence": [
+    "rest-fights/src/main/resources/application.properties:68",
+    "rest-fights/src/main/resources/application.properties:72",
+    "rest-fights/src/main/resources/application.properties:76",
+    "rest-fights/src/main/resources/application.properties:79"
+   ],
+   "proof": [
+    {
+     "at": "rest-fights/src/main/resources/application.properties:68",
+     "has": "dummyimage.com"
     }
    ]
   },
@@ -656,6 +737,21 @@
     {
      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/LocationClient.java:34",
      "has": "@GrpcClient(\"locations\")"
+    }
+   ]
+  },
+  {
+   "name": "Remote development deployment",
+   "type": "funzionalità",
+   "inside": "Fight service",
+   "members": [
+    "rest-fights/deploy-for-remote-dev.sh"
+   ],
+   "what": "The script that replaces the running fight service on OpenShift with a build that accepts live changes.",
+   "proof": [
+    {
+     "at": "rest-fights/deploy-for-remote-dev.sh:6",
+     "has": "quarkus.profile=remotedev"
     }
    ]
   },
@@ -923,6 +1019,21 @@
     {
      "at": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/service/ImageGenerationService.java:20",
      "has": "@RegisterAiService"
+    }
+   ]
+  },
+  {
+   "name": "OpenAI key provisioning",
+   "type": "funzionalità",
+   "inside": "Narration service",
+   "members": [
+    "rest-narration/deploy-openai-key.sh"
+   ],
+   "what": "The script that stores the key of the model in the cluster and switches the service to the openai profile.",
+   "proof": [
+    {
+     "at": "rest-narration/deploy-openai-key.sh:8",
+     "has": "QUARKUS_PROFILE=openai"
     }
    ]
   },
@@ -1878,8 +1989,8 @@
      "to": "Heroes API",
      "data": "request for a random hero",
      "kind": "chiama",
-     "cite": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroRestClient.java:31",
-     "has": "/random"
+     "cite": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroClient.java:41",
+     "has": "heroClient.findRandomHero()"
     },
     {
      "from": "Hero",
@@ -2404,7 +2515,7 @@
   },
   {
    "name": "Fight narration",
-   "area": "funzioni principali",
+   "area": "integrazioni esterne",
    "types": [
     "funzionale"
    ],
@@ -2562,7 +2673,7 @@
   },
   {
    "name": "Narration image creation",
-   "area": "funzioni principali",
+   "area": "integrazioni esterne",
    "types": [
     "funzionale"
    ],
@@ -2719,6 +2830,56 @@
    ]
   },
   {
+   "name": "Fallback narration without the AI model",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Narration API",
+    "Narration writer"
+   ],
+   "entries": [
+    {
+     "node": "Narration API",
+     "kind": "rotta",
+     "what": "POST /api/narration where the OpenAI integration is off, the call fails or the circuit is open"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Narration API",
+     "what": "the caller receives a fixed narration and no error"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Narration API",
+     "to": "Narration writer",
+     "data": "the fight to narrate",
+     "kind": "chiama",
+     "cite": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/rest/NarrationResource.java:26",
+     "has": "narrationService.narrate(domainFight)"
+    },
+    {
+     "from": "Narration writer",
+     "to": "Narration writer",
+     "data": "the failed call becomes the fixed narration",
+     "kind": "trasforma",
+     "cite": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/service/NarrationService.java:65",
+     "has": "narrateFallback"
+    },
+    {
+     "from": "Narration writer",
+     "to": "Narration API",
+     "data": "the fixed narration",
+     "kind": "trasferisce",
+     "cite": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/service/NarrationService.java:71",
+     "has": "FALLBACK_NARRATION"
+    }
+   ]
+  },
+  {
    "name": "Live team score",
    "area": "funzioni principali",
    "types": [
@@ -2807,7 +2968,8 @@
     "Fight events consumer",
     "Winner score",
     "Statistics WebSockets",
-    "Super Battle Stats"
+    "Super Battle Stats",
+    "cdnjs"
    ],
    "entries": [
     {
@@ -2862,6 +3024,14 @@
      "kind": "trasferisce",
      "cite": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/TopWinnerWebSocket.java:26",
      "has": "getWinners()"
+    },
+    {
+     "from": "Super Battle Stats",
+     "to": "cdnjs",
+     "data": "request for the scripts and styles of the page",
+     "kind": "chiama",
+     "cite": "event-statistics/src/main/resources/META-INF/resources/index.html:73",
+     "has": "cdnjs.cloudflare.com"
     }
    ]
   },
@@ -2876,7 +3046,8 @@
     "Heroes List",
     "Heroes API",
     "Hero",
-    "GitHub"
+    "GitHub",
+    "jQuery CDN"
    ],
    "entries": [
     {
@@ -2936,6 +3107,14 @@
      "kind": "chiama",
      "cite": "rest-heroes/src/main/resources/templates/UIResource/index.html:119",
      "has": "{hero.picture}"
+    },
+    {
+     "from": "Heroes List",
+     "to": "jQuery CDN",
+     "data": "request for the jQuery script of the filter",
+     "kind": "chiama",
+     "cite": "rest-heroes/src/main/resources/templates/UIResource/index.html:6",
+     "has": "code.jquery.com"
     }
    ]
   },
@@ -3145,6 +3324,14 @@
      "kind": "scrive",
      "cite": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/service/HeroService.java:135",
      "has": "heroRepository.deleteById(id)"
+    },
+    {
+     "from": "Heroes API",
+     "to": "Hero",
+     "data": "removal of every hero, one by one",
+     "kind": "scrive",
+     "cite": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/service/HeroService.java:126",
+     "has": "this::deleteHero"
     }
    ]
   },
@@ -3159,7 +3346,8 @@
     "Villains List",
     "Villains API",
     "Villain",
-    "GitHub"
+    "GitHub",
+    "jQuery CDN"
    ],
    "entries": [
     {
@@ -3219,6 +3407,14 @@
      "kind": "chiama",
      "cite": "rest-villains/src/main/resources/templates/UIResource/index.html:119",
      "has": "{villain.picture}"
+    },
+    {
+     "from": "Villains List",
+     "to": "jQuery CDN",
+     "data": "request for the jQuery script of the filter",
+     "kind": "chiama",
+     "cite": "rest-villains/src/main/resources/templates/UIResource/index.html:6",
+     "has": "code.jquery.com"
     }
    ]
   },
@@ -3428,6 +3624,14 @@
      "kind": "scrive",
      "cite": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/service/VillainService.java:141",
      "has": "Villain.deleteById(id)"
+    },
+    {
+     "from": "Villains API",
+     "to": "Villain",
+     "data": "removal of every villain, one by one",
+     "kind": "scrive",
+     "cite": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/service/VillainService.java:135",
+     "has": "this::deleteVillain"
     }
    ]
   },
@@ -3628,8 +3832,8 @@
      "to": "Hero hello check",
      "data": "request for a hello",
      "kind": "chiama",
-     "cite": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroRestClient.java:39",
-     "has": "/hello"
+     "cite": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroClient.java:52",
+     "has": "heroClient.hello()"
     },
     {
      "from": "Downstream clients",
@@ -3714,7 +3918,10 @@
    "nodes": [
     "Random selection API",
     "Fight narration API",
-    "Fight logic"
+    "Fight logic",
+    "Fight API client",
+    "Welcome to Super Heroes Fight!",
+    "dummyimage.com"
    ],
    "entries": [
     {
@@ -3736,6 +3943,10 @@
     {
      "node": "Fight narration API",
      "what": "the caller receives the configured fallback"
+    },
+    {
+     "node": "Welcome to Super Heroes Fight!",
+     "what": "the fallback fighters and pictures are shown"
     }
    ],
    "arrows": [
@@ -3786,36 +3997,54 @@
      "kind": "trasferisce",
      "cite": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java:257",
      "has": "new FightImage("
+    },
+    {
+     "from": "Random selection API",
+     "to": "Fight API client",
+     "data": "the fallback fighters or location",
+     "kind": "trasferisce",
+     "cite": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java:56",
+     "has": "this.mapper::toApiModel"
+    },
+    {
+     "from": "Fight narration API",
+     "to": "Fight API client",
+     "data": "the fallback narration or image",
+     "kind": "trasferisce",
+     "cite": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java:94",
+     "has": "this.mapper::toApiModel"
+    },
+    {
+     "from": "Fight API client",
+     "to": "Welcome to Super Heroes Fight!",
+     "data": "the fallback fighters",
+     "kind": "trasferisce",
+     "cite": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:18",
+     "has": "setFighters(answer)"
+    },
+    {
+     "from": "Welcome to Super Heroes Fight!",
+     "to": "dummyimage.com",
+     "data": "request for the fallback pictures",
+     "kind": "chiama",
+     "cite": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:88",
+     "has": "fighters?.hero?.picture"
     }
    ]
   },
   {
-   "name": "Service liveness check",
+   "name": "Fight service liveness check",
    "area": "esercizio",
    "types": [
     "tecnico"
    ],
    "nodes": [
     "Fight hello checks",
-    "Hero hello check",
-    "Villain hello check",
-    "Fight service",
-    "Hero service",
-    "Villain service"
+    "Fight service"
    ],
    "entries": [
     {
      "node": "Fight service",
-     "kind": "rotta",
-     "what": "the liveness route of the health extension"
-    },
-    {
-     "node": "Hero service",
-     "kind": "rotta",
-     "what": "the liveness route of the health extension"
-    },
-    {
-     "node": "Villain service",
      "kind": "rotta",
      "what": "the liveness route of the health extension"
     }
@@ -3823,14 +4052,6 @@
    "effects": [
     {
      "node": "Fight service",
-     "what": "the service is reported alive"
-    },
-    {
-     "node": "Hero service",
-     "what": "the service is reported alive"
-    },
-    {
-     "node": "Villain service",
      "what": "the service is reported alive"
     }
    ],
@@ -3844,6 +4065,40 @@
      "has": "helloFightResource.hello()"
     },
     {
+     "from": "Fight hello checks",
+     "to": "Fight service",
+     "data": "the hello response for the liveness check",
+     "kind": "trasferisce",
+     "cite": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/health/PingFightResourceHealthCheck.java:23",
+     "has": "Ping Fight REST Endpoint"
+    }
+   ]
+  },
+  {
+   "name": "Hero service liveness check",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Hero hello check",
+    "Hero service"
+   ],
+   "entries": [
+    {
+     "node": "Hero service",
+     "kind": "rotta",
+     "what": "the liveness route of the health extension"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Hero service",
+     "what": "the service is reported alive"
+    }
+   ],
+   "arrows": [
+    {
      "from": "Hero service",
      "to": "Hero hello check",
      "data": "request for the hello",
@@ -3852,28 +4107,46 @@
      "has": "helloHeroResource.hello()"
     },
     {
-     "from": "Villain service",
-     "to": "Villain hello check",
-     "data": "request for the hello",
-     "kind": "chiama",
-     "cite": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/health/PingVillainResourceHealthCheck.java:21",
-     "has": "hello()"
-    },
-    {
-     "from": "Fight hello checks",
-     "to": "Fight service",
-     "data": "the hello response for the liveness check",
-     "kind": "trasferisce",
-     "cite": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/health/PingFightResourceHealthCheck.java:23",
-     "has": "Ping Fight REST Endpoint"
-    },
-    {
      "from": "Hero hello check",
      "to": "Hero service",
      "data": "the hello response for the liveness check",
      "kind": "trasferisce",
      "cite": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/health/PingHeroResourceHealthCheck.java:24",
      "has": "Ping Hero REST Endpoint"
+    }
+   ]
+  },
+  {
+   "name": "Villain service liveness check",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Villain hello check",
+    "Villain service"
+   ],
+   "entries": [
+    {
+     "node": "Villain service",
+     "kind": "rotta",
+     "what": "the liveness route of the health extension"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Villain service",
+     "what": "the service is reported alive"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Villain service",
+     "to": "Villain hello check",
+     "data": "request for the hello",
+     "kind": "chiama",
+     "cite": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/health/PingVillainResourceHealthCheck.java:21",
+     "has": "hello()"
     },
     {
      "from": "Villain hello check",
@@ -3900,7 +4173,8 @@
     "Event Statistics",
     "Grafana LGTM",
     "Quarkus Micrometer OpenTelemetry",
-    "Operator"
+    "Operator",
+    "GitHub"
    ],
    "entries": [
     {
@@ -4012,6 +4286,14 @@
      "kind": "usa",
      "cite": "monitoring/docker-compose/monitoring.yml:7",
      "has": "Grafana UI"
+    },
+    {
+     "from": "Grafana LGTM",
+     "to": "GitHub",
+     "data": "request for the dashboard files, when it runs in a cluster",
+     "kind": "chiama",
+     "cite": "monitoring/k8s/base.yml:16",
+     "has": "raw.githubusercontent.com"
     }
    ]
   },
@@ -4130,59 +4412,26 @@
    ]
   },
   {
-   "name": "Sample data loading",
+   "name": "Sample fights loading",
    "area": "esercizio",
    "types": [
     "tecnico"
    ],
    "nodes": [
     "Fight service",
-    "Fight",
-    "Hero service",
-    "Hero",
-    "Villain service",
-    "Villain",
-    "Location service",
-    "Location"
+    "Fight"
    ],
    "entries": [
     {
      "node": "Fight service",
      "kind": "avvio di un processo",
      "what": "start with quarkus.liquibase-mongodb.migrate-at-start"
-    },
-    {
-     "node": "Hero service",
-     "kind": "avvio di un processo",
-     "what": "start with the schema dropped and created"
-    },
-    {
-     "node": "Villain service",
-     "kind": "avvio di un processo",
-     "what": "start with the schema dropped and created"
-    },
-    {
-     "node": "Location service",
-     "kind": "avvio di un processo",
-     "what": "start with the schema dropped and created"
     }
    ],
    "effects": [
     {
      "node": "Fight",
      "what": "the fights database holds three sample fights"
-    },
-    {
-     "node": "Hero",
-     "what": "the heroes database holds a hundred sample heroes"
-    },
-    {
-     "node": "Villain",
-     "what": "the villains database holds a hundred sample villains"
-    },
-    {
-     "node": "Location",
-     "what": "the locations database holds the sample locations"
     }
    ],
    "arrows": [
@@ -4193,7 +4442,33 @@
      "kind": "scrive",
      "cite": "rest-fights/src/main/resources/db/changeLog.xml:11",
      "has": "insertMany"
-    },
+    }
+   ]
+  },
+  {
+   "name": "Sample heroes loading",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Hero service",
+    "Hero"
+   ],
+   "entries": [
+    {
+     "node": "Hero service",
+     "kind": "avvio di un processo",
+     "what": "start with the schema dropped and created"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Hero",
+     "what": "the heroes database holds a hundred sample heroes"
+    }
+   ],
+   "arrows": [
     {
      "from": "Hero service",
      "to": "Hero",
@@ -4201,7 +4476,33 @@
      "kind": "scrive",
      "cite": "rest-heroes/src/main/resources/application.yml:108",
      "has": "import.sql"
-    },
+    }
+   ]
+  },
+  {
+   "name": "Sample villains loading",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Villain service",
+    "Villain"
+   ],
+   "entries": [
+    {
+     "node": "Villain service",
+     "kind": "avvio di un processo",
+     "what": "start with the schema dropped and created"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Villain",
+     "what": "the villains database holds a hundred sample villains"
+    }
+   ],
+   "arrows": [
     {
      "from": "Villain service",
      "to": "Villain",
@@ -4209,7 +4510,33 @@
      "kind": "scrive",
      "cite": "rest-villains/src/main/resources/application.properties:36",
      "has": "import.sql"
-    },
+    }
+   ]
+  },
+  {
+   "name": "Sample locations loading",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Location service",
+    "Location"
+   ],
+   "entries": [
+    {
+     "node": "Location service",
+     "kind": "avvio di un processo",
+     "what": "start with the schema dropped and created"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Location",
+     "what": "the locations database holds the sample locations"
+    }
+   ],
+   "arrows": [
     {
      "from": "Location service",
      "to": "Location",
@@ -4329,19 +4656,17 @@
    ]
   },
   {
-   "name": "Service contract verification",
+   "name": "Downstream services contract verification",
    "area": "esercizio",
    "types": [
     "devops"
    ],
    "nodes": [
     "Downstream clients",
-    "Fight API client",
     "Heroes API",
     "Villains API",
     "Narration API",
-    "Locations gRPC API",
-    "Fights API"
+    "Locations gRPC API"
    ],
    "entries": [
     {
@@ -4363,11 +4688,6 @@
      "node": "Locations gRPC API",
      "kind": "comando",
      "what": "the contract verification tests of grpc-locations"
-    },
-    {
-     "node": "Fights API",
-     "kind": "comando",
-     "what": "the contract verification tests of rest-fights"
     }
    ],
    "effects": [
@@ -4386,10 +4706,6 @@
     {
      "node": "Locations gRPC API",
      "what": "verified against the pact files kept in grpc-locations tests"
-    },
-    {
-     "node": "Fights API",
-     "what": "verified against the pact files kept in rest-fights tests"
     }
    ],
    "arrows": [
@@ -4424,7 +4740,33 @@
      "kind": "trasferisce",
      "cite": "grpc-locations/src/test/kotlin/io/quarkus/sample/superheroes/location/ContractVerificationTests.kt:22",
      "has": "@PactFolder(\"pacts\")"
-    },
+    }
+   ]
+  },
+  {
+   "name": "Fight API contract verification",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Fight API client",
+    "Fights API"
+   ],
+   "entries": [
+    {
+     "node": "Fights API",
+     "kind": "comando",
+     "what": "the contract verification tests of rest-fights"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Fights API",
+     "what": "verified against the pact files kept in rest-fights tests"
+    }
+   ],
+   "arrows": [
     {
      "from": "Fight API client",
      "to": "Fights API",
@@ -4552,7 +4894,10 @@
     "Villains database",
     "Locations database",
     "Apache Kafka",
-    "Apicurio Registry"
+    "Apicurio Registry",
+    "MongoDB",
+    "Postgres",
+    "MariaDB"
    ],
    "entries": [
     {
@@ -4711,6 +5056,38 @@
      "kind": "attiva",
      "cite": "deploy/docker-compose/java25.yml:261",
      "has": "API_BASE_URL"
+    },
+    {
+     "from": "Docker Compose files",
+     "to": "MongoDB",
+     "data": "start of the server of the fights",
+     "kind": "attiva",
+     "cite": "deploy/docker-compose/java25.yml:9",
+     "has": "mongo:8"
+    },
+    {
+     "from": "Docker Compose files",
+     "to": "Postgres",
+     "data": "start of the server of the villains",
+     "kind": "attiva",
+     "cite": "deploy/docker-compose/java25.yml:86",
+     "has": "postgres:18"
+    },
+    {
+     "from": "Docker Compose files",
+     "to": "Postgres",
+     "data": "start of the server of the heroes",
+     "kind": "attiva",
+     "cite": "deploy/docker-compose/java25.yml:98",
+     "has": "postgres:18"
+    },
+    {
+     "from": "Docker Compose files",
+     "to": "MariaDB",
+     "data": "start of the server of the locations",
+     "kind": "attiva",
+     "cite": "deploy/docker-compose/java25.yml:110",
+     "has": "mariadb:11.5"
     }
    ]
   },
@@ -4724,7 +5101,9 @@
     "Operator",
     "Kubernetes descriptors",
     "Helm charts",
-    "Kubernetes"
+    "Kubernetes",
+    "Red Hat OpenShift",
+    "Knative"
    ],
    "entries": [
     {
@@ -4741,6 +5120,14 @@
    "effects": [
     {
      "node": "Kubernetes",
+     "what": "the system runs in the cluster"
+    },
+    {
+     "node": "Red Hat OpenShift",
+     "what": "the system runs in the cluster"
+    },
+    {
+     "node": "Knative",
      "what": "the system runs in the cluster"
     }
    ],
@@ -4776,6 +5163,284 @@
      "kind": "trasferisce",
      "cite": "docs/src/main/resources/content/deploying.md:61",
      "has": "deploy/helm/kubernetes"
+    },
+    {
+     "from": "Kubernetes descriptors",
+     "to": "Red Hat OpenShift",
+     "data": "every resource of the system, from the descriptor for OpenShift",
+     "kind": "trasferisce",
+     "cite": "docs/src/main/resources/content/deploying.md:20",
+     "has": "java25-openshift.yml"
+    },
+    {
+     "from": "Helm charts",
+     "to": "Red Hat OpenShift",
+     "data": "every resource of the system, from the chart for OpenShift",
+     "kind": "trasferisce",
+     "cite": "docs/src/main/resources/content/deploying.md:71",
+     "has": "openshift"
+    },
+    {
+     "from": "Kubernetes descriptors",
+     "to": "Knative",
+     "data": "every resource of the system, from the descriptor for Knative",
+     "kind": "trasferisce",
+     "cite": "docs/src/main/resources/content/deploying.md:20",
+     "has": "java25-knative.yml"
+    },
+    {
+     "from": "Helm charts",
+     "to": "Knative",
+     "data": "every resource of the system, from the chart for Knative",
+     "kind": "trasferisce",
+     "cite": "docs/src/main/resources/content/deploying.md:71",
+     "has": "knative"
+    }
+   ]
+  },
+  {
+   "name": "Database initialization in the cluster",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Kubernetes",
+    "GitHub",
+    "Fights database",
+    "Heroes database",
+    "Villains database",
+    "Locations database",
+    "Fight service",
+    "Fight"
+   ],
+   "entries": [
+    {
+     "node": "Kubernetes",
+     "kind": "avvio di un processo",
+     "what": "the database pods and the Liquibase job start"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Fights database",
+     "what": "holds its user"
+    },
+    {
+     "node": "Fight",
+     "what": "three sample fights are saved"
+    },
+    {
+     "node": "Heroes database",
+     "what": "holds the sample heroes"
+    },
+    {
+     "node": "Villains database",
+     "what": "holds the sample villains"
+    },
+    {
+     "node": "Locations database",
+     "what": "holds the sample locations"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Kubernetes",
+     "to": "GitHub",
+     "data": "request for the script of the fights database",
+     "kind": "chiama",
+     "cite": "rest-fights/deploy/helm/kubernetes/templates/configmap.yaml:43",
+     "has": "curl https://raw.githubusercontent.com"
+    },
+    {
+     "from": "GitHub",
+     "to": "Fights database",
+     "data": "the user of the fights database",
+     "kind": "trasferisce",
+     "cite": "rest-fights/deploy/helm/kubernetes/templates/configmap.yaml:43",
+     "has": "initialize-database.js"
+    },
+    {
+     "from": "Kubernetes",
+     "to": "GitHub",
+     "data": "request for the script of the heroes database",
+     "kind": "chiama",
+     "cite": "rest-heroes/deploy/helm/kubernetes/templates/configmap.yaml:28",
+     "has": "curl https://raw.githubusercontent.com"
+    },
+    {
+     "from": "GitHub",
+     "to": "Heroes database",
+     "data": "the table and the sample heroes",
+     "kind": "trasferisce",
+     "cite": "rest-heroes/deploy/helm/kubernetes/templates/configmap.yaml:28",
+     "has": "initialize-tables.sql"
+    },
+    {
+     "from": "Kubernetes",
+     "to": "GitHub",
+     "data": "request for the script of the villains database",
+     "kind": "chiama",
+     "cite": "rest-villains/deploy/helm/kubernetes/templates/configmap.yaml:28",
+     "has": "curl https://raw.githubusercontent.com"
+    },
+    {
+     "from": "GitHub",
+     "to": "Villains database",
+     "data": "the table and the sample villains",
+     "kind": "trasferisce",
+     "cite": "rest-villains/deploy/helm/kubernetes/templates/configmap.yaml:28",
+     "has": "initialize-tables.sql"
+    },
+    {
+     "from": "Kubernetes",
+     "to": "GitHub",
+     "data": "request for the script of the locations database",
+     "kind": "chiama",
+     "cite": "grpc-locations/deploy/helm/kubernetes/templates/configmap.yaml:28",
+     "has": "curl https://raw.githubusercontent.com"
+    },
+    {
+     "from": "GitHub",
+     "to": "Locations database",
+     "data": "the table and the sample locations",
+     "kind": "trasferisce",
+     "cite": "grpc-locations/deploy/helm/kubernetes/templates/configmap.yaml:28",
+     "has": "initialize-tables.sql"
+    },
+    {
+     "from": "Kubernetes",
+     "to": "Fight service",
+     "data": "start of the job that only runs the Liquibase changes",
+     "kind": "attiva",
+     "cite": "rest-fights/deploy/helm/kubernetes/templates/job.yaml:5",
+     "has": "rest-fights-liquibase-mongodb-init"
+    },
+    {
+     "from": "Fight service",
+     "to": "Fight",
+     "data": "three sample fights",
+     "kind": "scrive",
+     "cite": "rest-fights/src/main/resources/db/changeLog.xml:11",
+     "has": "insertMany"
+    }
+   ]
+  },
+  {
+   "name": "OpenAI key provisioning on OpenShift",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "OpenAI key provisioning",
+    "Red Hat OpenShift",
+    "Narration service"
+   ],
+   "entries": [
+    {
+     "node": "OpenAI key provisioning",
+     "kind": "comando",
+     "what": "rest-narration/deploy-openai-key.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Narration service",
+     "what": "runs with the openai profile and calls the model"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "OpenAI key provisioning",
+     "to": "Red Hat OpenShift",
+     "data": "the stored key as environment of the narration deployment",
+     "kind": "trasferisce",
+     "cite": "rest-narration/deploy-openai-key.sh:7",
+     "has": "oc set env deployment/rest-narration"
+    },
+    {
+     "from": "OpenAI key provisioning",
+     "to": "Red Hat OpenShift",
+     "data": "the openai profile",
+     "kind": "trasferisce",
+     "cite": "rest-narration/deploy-openai-key.sh:8",
+     "has": "QUARKUS_PROFILE=openai"
+    },
+    {
+     "from": "OpenAI key provisioning",
+     "to": "Red Hat OpenShift",
+     "data": "order to restart the narration deployment",
+     "kind": "chiama",
+     "cite": "rest-narration/deploy-openai-key.sh:10",
+     "has": "oc rollout restart"
+    },
+    {
+     "from": "Red Hat OpenShift",
+     "to": "Narration service",
+     "data": "restart with the openai profile",
+     "kind": "attiva",
+     "cite": "rest-narration/deploy-openai-key.sh:10",
+     "has": "deployment/rest-narration"
+    }
+   ]
+  },
+  {
+   "name": "Remote development deployment on OpenShift",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Remote development deployment",
+    "Red Hat OpenShift",
+    "Fight service"
+   ],
+   "entries": [
+    {
+     "node": "Remote development deployment",
+     "kind": "comando",
+     "what": "rest-fights/deploy-for-remote-dev.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Fight service",
+     "what": "runs in the cluster in development mode and accepts live changes"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Remote development deployment",
+     "to": "Red Hat OpenShift",
+     "data": "request for the version of the running deployment",
+     "kind": "chiama",
+     "cite": "rest-fights/deploy-for-remote-dev.sh:9",
+     "has": "oc get deployment rest-fights"
+    },
+    {
+     "from": "Red Hat OpenShift",
+     "to": "Remote development deployment",
+     "data": "the version label of the deployment",
+     "kind": "trasferisce",
+     "cite": "rest-fights/deploy-for-remote-dev.sh:9",
+     "has": "app.kubernetes.io/version"
+    },
+    {
+     "from": "Remote development deployment",
+     "to": "Red Hat OpenShift",
+     "data": "the build with the remote development profile",
+     "kind": "trasferisce",
+     "cite": "rest-fights/src/main/resources/application.properties:207",
+     "has": "%remotedev.quarkus.kubernetes.deploy=true"
+    },
+    {
+     "from": "Red Hat OpenShift",
+     "to": "Fight service",
+     "data": "start in development mode",
+     "kind": "attiva",
+     "cite": "rest-fights/src/main/resources/application.properties:190",
+     "has": "QUARKUS_LAUNCH_DEVMODE=true"
     }
    ]
   },
@@ -4787,13 +5452,14 @@
    ],
    "nodes": [
     "Downstream clients",
-    "Kubernetes"
+    "Kubernetes",
+    "Knative"
    ],
    "entries": [
     {
      "node": "Downstream clients",
      "kind": "orario",
-     "what": "the refresh period of the discovery, one hour on Kubernetes"
+     "what": "the refresh period of the discovery, one hour on Kubernetes and one minute on Knative"
     }
    ],
    "effects": [
@@ -4834,6 +5500,38 @@
      "kind": "trasferisce",
      "cite": "rest-fights/src/main/kubernetes/kubernetes.yml:16",
      "has": "refresh-period: 1H"
+    },
+    {
+     "from": "Downstream clients",
+     "to": "Knative",
+     "data": "name of the hero service to find",
+     "kind": "chiama",
+     "cite": "rest-fights/src/main/kubernetes/knative.yml:13",
+     "has": "service-discovery.type: knative"
+    },
+    {
+     "from": "Downstream clients",
+     "to": "Knative",
+     "data": "name of the villain service to find",
+     "kind": "chiama",
+     "cite": "rest-fights/src/main/kubernetes/knative.yml:17",
+     "has": "rest-villains"
+    },
+    {
+     "from": "Downstream clients",
+     "to": "Knative",
+     "data": "name of the narration service to find",
+     "kind": "chiama",
+     "cite": "rest-fights/src/main/kubernetes/knative.yml:20",
+     "has": "rest-narration"
+    },
+    {
+     "from": "Knative",
+     "to": "Downstream clients",
+     "data": "the addresses of the discovered services",
+     "kind": "trasferisce",
+     "cite": "rest-fights/src/main/kubernetes/knative.yml:15",
+     "has": "refresh-period: 1M"
     }
    ]
   },
@@ -4943,6 +5641,94 @@
    ]
   },
   {
+   "name": "Build against the main branch of Quarkus",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Quarkus main build",
+    "Event Statistics",
+    "Fight service",
+    "Hero service",
+    "Villain service",
+    "Narration service",
+    "Location service",
+    "Battle UI"
+   ],
+   "entries": [
+    {
+     "node": "Quarkus main build",
+     "kind": "comando",
+     "what": "scripts/build-against-quarkus-main.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Quarkus main build",
+     "what": "fails at the first service that does not build or pass its tests with the snapshot"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Quarkus main build",
+     "to": "Event Statistics",
+     "data": "build and tests with the snapshot of Quarkus",
+     "kind": "attiva",
+     "cite": "scripts/build-against-quarkus-main.sh:3",
+     "has": "event-statistics"
+    },
+    {
+     "from": "Quarkus main build",
+     "to": "Fight service",
+     "data": "build and tests with the snapshot of Quarkus",
+     "kind": "attiva",
+     "cite": "scripts/build-against-quarkus-main.sh:3",
+     "has": "rest-fights"
+    },
+    {
+     "from": "Quarkus main build",
+     "to": "Hero service",
+     "data": "build and tests with the snapshot of Quarkus",
+     "kind": "attiva",
+     "cite": "scripts/build-against-quarkus-main.sh:3",
+     "has": "rest-heroes"
+    },
+    {
+     "from": "Quarkus main build",
+     "to": "Villain service",
+     "data": "build and tests with the snapshot of Quarkus",
+     "kind": "attiva",
+     "cite": "scripts/build-against-quarkus-main.sh:3",
+     "has": "rest-villains"
+    },
+    {
+     "from": "Quarkus main build",
+     "to": "Narration service",
+     "data": "build and tests with the snapshot of Quarkus",
+     "kind": "attiva",
+     "cite": "scripts/build-against-quarkus-main.sh:3",
+     "has": "rest-narration"
+    },
+    {
+     "from": "Quarkus main build",
+     "to": "Location service",
+     "data": "build and tests with the snapshot of Quarkus",
+     "kind": "attiva",
+     "cite": "scripts/build-against-quarkus-main.sh:3",
+     "has": "grpc-locations"
+    },
+    {
+     "from": "Quarkus main build",
+     "to": "Battle UI",
+     "data": "build and tests with the snapshot of Quarkus",
+     "kind": "attiva",
+     "cite": "scripts/build-against-quarkus-main.sh:3",
+     "has": "ui-super-heroes"
+    }
+   ]
+  },
+  {
    "name": "Container image publication",
    "area": "esercizio",
    "types": [
@@ -4952,7 +5738,8 @@
     "Build and Push Container images",
     "Quay",
     "Create deploy resources",
-    "GitHub"
+    "GitHub",
+    "Github Actions"
    ],
    "entries": [
     {
@@ -5007,6 +5794,30 @@
      "kind": "chiama",
      "cite": ".github/workflows/build-push-container-images.yml:353",
      "has": "delete_all_artifacts"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and Push Container images",
+     "data": "start of the daily run",
+     "kind": "attiva",
+     "cite": ".github/workflows/build-push-container-images.yml:12",
+     "has": "cron"
+    },
+    {
+     "from": "Build and Push Container images",
+     "to": "Github Actions",
+     "data": "the built images, as artifacts for the publishing job",
+     "kind": "trasferisce",
+     "cite": ".github/actions/save-container-image/action.yml:24",
+     "has": "upload-artifact"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and Push Container images",
+     "data": "the image artifacts",
+     "kind": "trasferisce",
+     "cite": ".github/actions/load-container-image/action.yml:20",
+     "has": "download-artifact"
     }
    ]
   },
@@ -5081,10 +5892,26 @@
     {
      "from": "Create deploy resources",
      "to": "GitHub",
+     "data": "the branch with the generated files",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/create-deploy-resources.yml:92",
+     "has": "git push"
+    },
+    {
+     "from": "Create deploy resources",
+     "to": "GitHub",
      "data": "the pull request with the generated files",
      "kind": "trasferisce",
      "cite": ".github/workflows/create-deploy-resources.yml:95",
      "has": "gh pr create"
+    },
+    {
+     "from": "Create deploy resources",
+     "to": "GitHub",
+     "data": "squash merge of the pull request",
+     "kind": "chiama",
+     "cite": ".github/workflows/create-deploy-resources.yml:110",
+     "has": "gh api --method PUT"
     }
    ]
   },
@@ -5123,10 +5950,26 @@
     {
      "from": "Dependabot auto-merge",
      "to": "GitHub",
-     "data": "approval and automatic merge of a patch or minor update",
+     "data": "approval of a patch or minor update",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/dependabot-automerge.yml:25",
+     "has": "gh pr review --approve"
+    },
+    {
+     "from": "Dependabot auto-merge",
+     "to": "GitHub",
+     "data": "automatic merge of a patch or minor update",
      "kind": "trasferisce",
      "cite": ".github/workflows/dependabot-automerge.yml:26",
      "has": "gh pr merge --auto --squash"
+    },
+    {
+     "from": "Dependabot auto-merge",
+     "to": "GitHub",
+     "data": "the weekly rules for the update pull requests of Maven, npm and the actions",
+     "kind": "trasferisce",
+     "cite": ".github/dependabot.yml:6",
+     "has": "interval: weekly"
     }
    ]
   },
@@ -5221,6 +6064,62 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/deploy-docs-site.yml:67",
      "has": "deploy-pages"
+    }
+   ]
+  },
+  {
+   "name": "Documentation browsing",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Developer",
+    "Home",
+    "Service pages",
+    "Running and deploying pages"
+   ],
+   "entries": [
+    {
+     "node": "Home",
+     "kind": "controllo dell'interfaccia",
+     "what": "the links to the services and to the guides"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Service pages",
+     "what": "the page of the chosen service is shown"
+    },
+    {
+     "node": "Running and deploying pages",
+     "what": "the chosen guide is shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Home",
+     "data": "request for the documentation",
+     "kind": "usa",
+     "cite": "README.md:3",
+     "has": "https://quarkus.io/quarkus-super-heroes"
+    },
+    {
+     "from": "Home",
+     "to": "Service pages",
+     "data": "choice of a service",
+     "kind": "attiva",
+     "cite": "docs/src/main/resources/content/index.md:21",
+     "has": "/rest-heroes"
+    },
+    {
+     "from": "Home",
+     "to": "Running and deploying pages",
+     "data": "choice of a guide",
+     "kind": "attiva",
+     "cite": "docs/src/main/resources/content/index.md:47",
+     "has": "/running-locally"
     }
    ]
   },
@@ -5445,7 +6344,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
@@ -5527,23 +6426,15 @@
    "why": "no screen and no service of the repository calls them: the copy of the proto in rest-fights declares only GetRandomLocation and Hello, and the two list pages only read"
   },
   {
-   "what": "the resources of the Kubernetes descriptors",
-   "why": "deploy/k8s, the deploy/k8s folder of each service and five of the src/main/kubernetes/common.yml hold Secret manifests and were not opened; what is said of them comes from the generator script and from the configuration of the services"
-  },
-  {
    "what": "the image answered by the narration service where the OpenAI integration is off",
    "why": "quarkus.langchain4j.openai.enable-integration is false outside the dev, test and openai profiles; a test shows that the writer then answers its fallback text, the illustrator has no fallback of its own, and what a disabled image model does is in the LangChain4j extension; where the call fails the fight service answers with its own fallback image"
-  },
-  {
-   "what": "the host of the fallback pictures (dummyimage.com)",
-   "why": "it is only an address written in the configuration of the fight service and shown by the page; it is not drawn as a node"
   },
   {
    "what": "the OTLP endpoint of the Battle UI",
    "why": "its telemetry is on, but no Compose file gives it an endpoint, so it would use the default of the library"
   },
   {
-   "what": "the job of Azure Static Web Apps CI/CD",
+   "what": "Azure Static Web Apps and its workflow, Azure Static Web Apps CI/CD",
    "why": "the workflow is started only by hand, and its two jobs run only on push and pull_request events: neither ever runs, so no flow is drawn"
   },
   {

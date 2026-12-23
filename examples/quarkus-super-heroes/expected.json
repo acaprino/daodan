@@ -374,6 +374,11 @@
    "name": "Jest",
    "unit": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
    "evidence": "ui-super-heroes/src/main/webui/package.json#L18"
+  },
+  {
+   "name": "Testing Library",
+   "unit": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+   "evidence": "ui-super-heroes/src/main/webui/package.json#L47"
   }
  ],
  "services": [
@@ -410,7 +415,7 @@
   {
    "name": "OpenAI",
    "kind": "ai",
-   "evidence": "rest-narration/src/main/resources/application.properties#L9"
+   "evidence": "rest-narration/src/main/resources/application.properties#L30"
   }
  ],
  "unknown": [
