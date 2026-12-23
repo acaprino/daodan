@@ -314,7 +314,10 @@
    "root": ".",
    "manifest": "build.gradle.kts",
    "source_roots": [],
-   "depends_on": [],
+   "depends_on": [
+    ":build-logic",
+    ":build-logic:convention"
+   ],
    "config": {}
   },
   {
@@ -353,7 +356,8 @@
     ":sync:sync-test",
     ":core:screenshot-testing",
     ":core:testing",
-    ":benchmarks"
+    ":benchmarks",
+    ":build-logic:convention"
    ],
    "config": {
     "entry_files": [
@@ -398,7 +402,8 @@
    ],
    "depends_on": [
     ":core:designsystem",
-    ":core:ui"
+    ":core:ui",
+    ":build-logic:convention"
    ],
    "config": {
     "entry_files": [
@@ -416,7 +421,7 @@
     "benchmarks/src/main/kotlin"
    ],
    "depends_on": [
-    ":app"
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -430,7 +435,9 @@
     "core/analytics/src/demo/kotlin",
     "core/analytics/src/prod/kotlin"
    ],
-   "depends_on": [],
+   "depends_on": [
+    ":build-logic:convention"
+   ],
    "config": {}
   },
   {
@@ -442,7 +449,9 @@
     "core/common/src/main/kotlin",
     "core/common/src/test/kotlin"
    ],
-   "depends_on": [],
+   "depends_on": [
+    ":build-logic:convention"
+   ],
    "config": {}
   },
   {
@@ -462,7 +471,8 @@
     ":core:analytics",
     ":core:notifications",
     ":core:datastore-test",
-    ":core:testing"
+    ":core:testing",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -475,7 +485,8 @@
     "core/data-test/src/main/kotlin"
    ],
    "depends_on": [
-    ":core:data"
+    ":core:data",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -489,7 +500,8 @@
     "core/database/src/androidTest/kotlin"
    ],
    "depends_on": [
-    ":core:model"
+    ":core:model",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -506,7 +518,8 @@
     ":core:datastore-proto",
     ":core:model",
     ":core:common",
-    ":core:datastore-test"
+    ":core:datastore-test",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -518,7 +531,9 @@
    "source_roots": [
     "core/datastore-proto/src/main/proto"
    ],
-   "depends_on": [],
+   "depends_on": [
+    ":build-logic:convention"
+   ],
    "config": {}
   },
   {
@@ -531,7 +546,8 @@
    ],
    "depends_on": [
     ":core:common",
-    ":core:datastore"
+    ":core:datastore",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -546,7 +562,8 @@
    ],
    "depends_on": [
     ":lint",
-    ":core:screenshot-testing"
+    ":core:screenshot-testing",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -562,7 +579,8 @@
    "depends_on": [
     ":core:data",
     ":core:model",
-    ":core:testing"
+    ":core:testing",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -574,7 +592,9 @@
    "source_roots": [
     "core/model/src/main/kotlin"
    ],
-   "depends_on": [],
+   "depends_on": [
+    ":build-logic:convention"
+   ],
    "config": {}
   },
   {
@@ -586,7 +606,9 @@
     "core/navigation/src/main/kotlin",
     "core/navigation/src/test/kotlin"
    ],
-   "depends_on": [],
+   "depends_on": [
+    ":build-logic:convention"
+   ],
    "config": {}
   },
   {
@@ -602,7 +624,8 @@
    ],
    "depends_on": [
     ":core:common",
-    ":core:model"
+    ":core:model",
+    ":build-logic:convention"
    ],
    "config": {
     "source_sets": {
@@ -634,7 +657,8 @@
    ],
    "depends_on": [
     ":core:model",
-    ":core:common"
+    ":core:common",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -647,7 +671,8 @@
     "core/screenshot-testing/src/main/kotlin"
    ],
    "depends_on": [
-    ":core:designsystem"
+    ":core:designsystem",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -664,7 +689,8 @@
     ":core:common",
     ":core:data",
     ":core:model",
-    ":core:notifications"
+    ":core:notifications",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -681,7 +707,8 @@
     ":core:analytics",
     ":core:designsystem",
     ":core:model",
-    ":core:testing"
+    ":core:testing",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -694,7 +721,8 @@
     "feature/foryou/api/src/main/kotlin"
    ],
    "depends_on": [
-    ":core:navigation"
+    ":core:navigation",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -716,7 +744,8 @@
     ":core:testing",
     ":core:screenshot-testing",
     ":core:ui",
-    ":core:designsystem"
+    ":core:designsystem",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -729,7 +758,8 @@
     "feature/interests/api/src/main/kotlin"
    ],
    "depends_on": [
-    ":core:navigation"
+    ":core:navigation",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -752,7 +782,8 @@
     ":ui-test-hilt-manifest",
     ":feature:topic:impl",
     ":core:ui",
-    ":core:designsystem"
+    ":core:designsystem",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -765,7 +796,8 @@
     "feature/bookmarks/api/src/main/kotlin"
    ],
    "depends_on": [
-    ":core:navigation"
+    ":core:navigation",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -785,7 +817,8 @@
     ":feature:topic:api",
     ":core:testing",
     ":core:ui",
-    ":core:designsystem"
+    ":core:designsystem",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -800,7 +833,8 @@
    "depends_on": [
     ":core:navigation",
     ":core:ui",
-    ":core:designsystem"
+    ":core:designsystem",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -819,7 +853,8 @@
     ":feature:topic:api",
     ":core:testing",
     ":core:ui",
-    ":core:designsystem"
+    ":core:designsystem",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -833,7 +868,8 @@
    ],
    "depends_on": [
     ":core:navigation",
-    ":core:domain"
+    ":core:domain",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -854,7 +890,8 @@
     ":feature:topic:api",
     ":core:testing",
     ":core:ui",
-    ":core:designsystem"
+    ":core:designsystem",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -872,7 +909,8 @@
     ":core:data",
     ":core:testing",
     ":core:ui",
-    ":core:designsystem"
+    ":core:designsystem",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -885,7 +923,9 @@
     "lint/src/main/kotlin",
     "lint/src/test/kotlin"
    ],
-   "depends_on": [],
+   "depends_on": [
+    ":build-logic:convention"
+   ],
    "config": {
     "entry_files": [
      "lint/src/main/resources/META-INF/services/com.android.tools.lint.client.api.IssueRegistry"
@@ -907,7 +947,8 @@
     ":core:analytics",
     ":core:data",
     ":core:notifications",
-    ":core:testing"
+    ":core:testing",
+    ":build-logic:convention"
    ],
    "config": {
     "source_sets": {
@@ -937,7 +978,8 @@
    ],
    "depends_on": [
     ":core:data",
-    ":sync:work"
+    ":sync:work",
+    ":build-logic:convention"
    ],
    "config": {}
   },
@@ -949,7 +991,9 @@
    "source_roots": [
     "ui-test-hilt-manifest/src/main/kotlin"
    ],
-   "depends_on": [],
+   "depends_on": [
+    ":build-logic:convention"
+   ],
    "config": {}
   },
   {
