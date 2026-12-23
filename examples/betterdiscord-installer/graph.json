@@ -18,12 +18,17 @@
         {
           "tool": "go",
           "version": "1.26.0",
-          "declared_in": "go.mod"
+          "declared_in": "go.mod:3"
         },
         {
           "tool": "goreleaser",
           "version": "~> v2",
           "declared_in": ".github/workflows/ci.yml:62"
+        },
+        {
+          "tool": "appimagetool",
+          "version": "1.9.1",
+          "declared_in": "scripts/build-appimage.sh:34"
         }
       ],
       "technologies": [
@@ -116,11 +121,16 @@
       "to": "installer",
       "kind": "ipc",
       "declared_in": [
-        "main.go:52",
-        "wails.json:9",
-        "frontend/svelte.config.js:13"
+        "frontend/src/lib/stores/state.svelte.ts:31",
+        "frontend/src/routes/actions/setup/[action]/+page.svelte:16",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte:79",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte:82",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte:85",
+        "frontend/src/lib/components/Titlebar.svelte:12",
+        "frontend/src/lib/utils/quit.ts:6",
+        "main.go:52"
       ],
-      "note": "Frontend invokes Go methods bound via Wails (@api, @app, @models) and subscribes to Wails runtime events (log, success, failure, reset, navigate).",
+      "note": "Frontend invokes the Go methods bound by Wails through the aliases @api and @app.",
       "via": "wails-ipc-binding"
     },
     {
@@ -132,8 +142,43 @@
         "wails.json:6",
         "scripts/build-frontend.sh:7"
       ],
-      "note": "Go embeds static SvelteKit build artifacts from frontend/build via //go:embed all:frontend/build.",
+      "note": "Go embeds the static SvelteKit build of frontend/build via //go:embed all:frontend/build; wails.json and the GoReleaser hook build it first.",
       "via": "embedded-assets"
+    },
+    {
+      "from": "installer",
+      "to": "betterdiscord-installer",
+      "kind": "ipc",
+      "declared_in": [
+        "api/controller.go:30",
+        "api/controller.go:50",
+        "api/controller.go:55",
+        "api/controller.go:107",
+        "api/controller.go:108"
+      ],
+      "note": "Go emits the Wails runtime events log, failure, success, reset and navigate; the perform page listens to them (frontend/src/routes/actions/perform/[action]/+page.svelte:71 to :75).",
+      "via": "wails-events"
+    },
+    {
+      "from": "betterdiscord-installer",
+      "to": "installer",
+      "kind": "codegen",
+      "declared_in": [
+        "wails.json:9",
+        "frontend/src/lib/wailsjs/go/api/Controller.d.ts:2"
+      ],
+      "note": "Wails generates the TypeScript bindings and models of the Go methods into frontend/src/lib/wailsjs.",
+      "via": "wails-generated-bindings"
+    },
+    {
+      "from": "installer",
+      "to": "betterdiscord-installer",
+      "kind": "launches",
+      "declared_in": [
+        "wails.json:7"
+      ],
+      "note": "In development wails dev starts the frontend's Vite server with bun run dev (frontend:dev:watcher).",
+      "via": "wails-dev-watcher"
     }
   ],
   "externals": [
@@ -154,7 +199,8 @@
         "app.go::CheckForUpdate",
         "betterdiscord/download.go::downloadFromGitHubRelease",
         "frontend/src/lib/components/SocialLinks.svelte:12",
-        "scripts/build-appimage.sh:41"
+        "scripts/build-appimage.sh:41",
+        ".goreleaser.yaml:142"
       ]
     },
     {
@@ -212,6 +258,30 @@
         ".github/workflows/ci.yml",
         ".github/workflows/release.yml",
         ".github/workflows/snapshot.yml"
+      ]
+    },
+    {
+      "name": "Homebrew tap repository",
+      "type": "servizio o API",
+      "url": "https://github.com/BetterDiscord/homebrew-tap",
+      "declared_in": [
+        ".goreleaser.yaml:174",
+        ".goreleaser.yaml:192"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:109"
+      ]
+    },
+    {
+      "name": "WinGet community repository",
+      "type": "servizio o API",
+      "url": "https://github.com/microsoft/winget-pkgs",
+      "declared_in": [
+        ".goreleaser.yaml:199",
+        ".goreleaser.yaml:229"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:109"
       ]
     }
   ],
@@ -579,13 +649,13 @@
       },
       {
         "module": "installer",
-        "what": "Wails runtime event success: signals completion of Install, Repair, or Uninstall",
+        "what": "Wails runtime event success: signals completion of Install, Uninstall (api/controller.go:72) or Repair (api/controller.go:102 and :114)",
         "at": "api/controller.go:55",
         "listener": "frontend/src/routes/actions/perform/[action]/+page.svelte:72"
       },
       {
         "module": "installer",
-        "what": "Wails runtime event failure: signals error during Install, Repair, or Uninstall",
+        "what": "Wails runtime event failure: signals an error of Install, Uninstall (api/controller.go:67) or Repair (api/controller.go:84)",
         "at": "api/controller.go:50",
         "listener": "frontend/src/routes/actions/perform/[action]/+page.svelte:73"
       },
@@ -1357,7 +1427,7 @@
       "caller": "betterdiscord/download.go:89",
       "to": "github",
       "method": "GET",
-      "what": "downloads betterdiscord.asar release asset URL returned by GitHub Releases API",
+      "what": "downloads the betterdiscord.asar release asset from the API asset address (field url, with Accept: application/octet-stream) returned by the GitHub Releases API",
       "used_by": [
         "betterdiscord/download.go:34",
         "betterdiscord/download.go:54"
@@ -1403,9 +1473,25 @@
     {
       "caller": ".goreleaser.yaml:142",
       "to": "github",
-      "what": "publishes GitHub release assets, pushes BetterDiscord/homebrew-tap cask update, and opens winget-pkgs PR",
+      "what": "creates the GitHub release of the tag, or adds to it, and uploads the archives, the AppImage and the checksums",
       "used_by": [
-        ".github/workflows/release.yml:115"
+        ".github/workflows/release.yml:109"
+      ]
+    },
+    {
+      "caller": ".goreleaser.yaml:174",
+      "to": "Homebrew tap repository",
+      "what": "commits the cask betterdiscord-installer to BetterDiscord/homebrew-tap on the macOS leg; skipped for prereleases",
+      "used_by": [
+        ".github/workflows/release.yml:109"
+      ]
+    },
+    {
+      "caller": ".goreleaser.yaml:225",
+      "to": "WinGet community repository",
+      "what": "pushes the manifest to a branch of the fork betterdiscord/winget-pkgs and opens a pull request to microsoft/winget-pkgs on the Windows leg; skipped for prereleases",
+      "used_by": [
+        ".github/workflows/release.yml:109"
       ]
     }
   ],
@@ -1450,7 +1536,10 @@
       ],
       "writes": [
         "discord/paths.go::GetAllInstalls",
-        "discord/paths.go::AddCustomPath"
+        "discord/paths.go::AddCustomPath",
+        "discord/paths_linux.go:63",
+        "discord/paths_darwin.go:32",
+        "discord/paths_windows.go:26"
       ],
       "reads": [
         "discord/paths.go::GetSuggestedPath",
@@ -1588,8 +1677,16 @@
       ],
       "reads": [
         "discord/paths_linux.go:89",
-        "discord/assets/app_index.js:18"
-      ]
+        "discord/assets/app_index.js:18",
+        "betterdiscord/install.go:106",
+        "discord/install.go:178",
+        "discord/paths_darwin.go:11",
+        "discord/paths_linux.go:13",
+        "discord/paths_linux.go:14",
+        "discord/paths_linux.go:87",
+        "discord/process.go:72"
+      ],
+      "note": "also read by Go's os.UserHomeDir and, without XDG_CONFIG_HOME, by os.UserConfigDir"
     },
     {
       "key": "XDG_CONFIG_HOME",
@@ -1597,8 +1694,12 @@
         "discord/assets/app_index.js:19"
       ],
       "reads": [
-        "discord/assets/app_index.js:19"
-      ]
+        "discord/assets/app_index.js:19",
+        "betterdiscord/install.go:106",
+        "discord/paths_linux.go:13",
+        "discord/paths_linux.go:87"
+      ],
+      "note": "read by the installer through Go's os.UserConfigDir on Linux and by the loader injected into Discord"
     },
     {
       "key": "WSL_DISTRO_NAME",
@@ -1616,7 +1717,8 @@
       ],
       "reads": [
         "wsl/wsl.go:51"
-      ]
+      ],
+      "note": "kept in WSLInfo.InteropPath, which no code reads"
     },
     {
       "key": "RELEASE_OS",
@@ -1669,7 +1771,9 @@
       "value": "v0.0.0-dev",
       "declared_in": [
         "main.go:21",
-        ".goreleaser.yaml:31"
+        ".goreleaser.yaml:31",
+        ".goreleaser.yaml:53",
+        ".goreleaser.yaml:82"
       ],
       "reads": [
         "app.go:28",
@@ -1686,23 +1790,126 @@
       "reads": [
         "frontend/src/routes/+page.svelte:17"
       ]
+    },
+    {
+      "key": "APPDATA",
+      "declared_in": [
+        "betterdiscord/install.go:106"
+      ],
+      "reads": [
+        "betterdiscord/install.go:106",
+        "discord/paths_windows.go:39"
+      ],
+      "note": "read on Windows by Go's os.UserConfigDir"
+    },
+    {
+      "key": "USERPROFILE",
+      "declared_in": [
+        "wsl/wsl.go:119",
+        "discord/process.go:72"
+      ],
+      "reads": [
+        "wsl/wsl.go:119",
+        "discord/process.go:72"
+      ],
+      "note": "expanded by the Windows cmd.exe under WSL, not by the Linux process; on Windows Go's os.UserHomeDir reads it for the working directory of the restarted Discord"
+    },
+    {
+      "key": "LEGS",
+      "declared_in": [
+        ".github/workflows/release.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:55",
+        ".github/workflows/release.yml:63"
+      ]
+    },
+    {
+      "key": "CGO_ENABLED",
+      "declared_in": [
+        ".goreleaser.yaml:20",
+        ".goreleaser.yaml:42",
+        ".goreleaser.yaml:64"
+      ],
+      "reads": [
+        ".goreleaser.yaml:20",
+        ".goreleaser.yaml:42",
+        ".goreleaser.yaml:64"
+      ],
+      "note": "1 for Linux and macOS, 0 for Windows; read by the Go toolchain"
+    },
+    {
+      "key": "CGO_CFLAGS",
+      "declared_in": [
+        ".goreleaser.yaml:70"
+      ],
+      "reads": [
+        ".goreleaser.yaml:70"
+      ]
+    },
+    {
+      "key": "CGO_LDFLAGS",
+      "declared_in": [
+        ".goreleaser.yaml:71"
+      ],
+      "reads": [
+        ".goreleaser.yaml:71"
+      ]
+    },
+    {
+      "key": "ARCH",
+      "declared_in": [
+        "scripts/build-appimage.sh:48"
+      ],
+      "reads": [
+        "scripts/build-appimage.sh:48"
+      ],
+      "value": "x86_64",
+      "note": "read by appimagetool"
+    },
+    {
+      "key": "PKG_CONFIG_PATH",
+      "declared_in": [
+        "README.md:160",
+        "CONTRIBUTING.md:65"
+      ],
+      "reads": [
+        "README.md:160"
+      ],
+      "note": "documented for Fedora; read by pkg-config during the cgo build"
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [
+        ".github/workflows/release.yml:66"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:66"
+      ],
+      "note": "file of the GitHub runner that receives the matrix of release legs"
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "declared_in": [
+        ".github/workflows/release.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:67"
+      ],
+      "note": "file of the GitHub runner that receives the summary of the legs"
     }
   ],
   "gaps": [
-    {
-      "what": "Wails exposes Go methods via generated JS wrappers in frontend/src/lib/wailsjs/go/ calling window['go'][pkg][struct][method]; frontend code imports them through SvelteKit aliases (@api, @app, @wails/*, @models) defined in frontend/svelte.config.js:10-16",
-      "class": "indirect_call"
-    },
     {
       "what": "api/controller.go::ShowNotice (line 159) and app.go::CheckForUpdate (line 31) are exported Wails bindings with no frontend caller; CheckForUpdate is invoked only from Go OnStartup (main.go:46) and ShowNotice is unused",
       "class": "no_caller_in_repository"
     },
     {
-      "what": "SetContext (app.go:23, api/controller.go:24) and Write (api/controller.go:28) are exported Go lifecycle/io.Writer methods that Wails also wraps in generated JS bindings, not UI RPC endpoints",
+      "what": "Twelve Go methods are bound by Wails and entry_points.route lists eight of them plus the unused ShowNotice; the generated wrappers also expose SetContext (app.go:23, api/controller.go:24) and Write (api/controller.go:28), a lifecycle hook and the io.Writer of the logger, which no page calls; TSName (types/channel.go:88) has no caller either, because Wails calls it for the enumeration bound in main.go:56",
       "class": "framework_callback"
     },
     {
-      "what": "betterdiscord/setup.go::removeFile (line 89) and removeDir (line 155) have no callers in the repository",
+      "what": "Go functions with no caller outside the tests: removeFile and removeDir (betterdiscord/setup.go:89, :155), IsAsarInstalled, HasDownloaded and the path getters Root, Data, Asar, Plugins and Themes (betterdiscord/install.go:69, :49, :24, :29, :34, :39, :44), IsInjected (discord/injection.go:240), ToWindowsPath (wsl/wsl.go:96), Filter and FindSegment (utils/paths.go:15, :25), Display (types/channel.go:34)",
       "class": "no_caller_in_repository"
     },
     {
@@ -1710,16 +1917,12 @@
       "class": "dynamic_url"
     },
     {
-      "what": "Wizard navigation routes (/actions/setup/[action], /actions/configure/[action], /actions/perform/[action]) are built via template strings from app.action and routed centrally through Footer.svelte:38,45 and the backend navigate event in perform/[action]/+page.svelte:44",
-      "class": "dynamic_url"
-    },
-    {
-      "what": "OS-specific Discord path discovery lives in build-constrained files (paths_windows.go, paths_darwin.go, paths_linux.go, backend_linux.go) initialized via package init() hooks",
-      "class": "framework_callback"
-    },
-    {
       "what": "End-to-end execution of the Wails desktop webview and real Discord patching requires a graphical desktop host (WebView2/WKWebView/WebKitGTK) and a local Discord install",
       "class": "needs_live_service"
+    },
+    {
+      "what": "frontend/src/lib/wailsjs/runtime/package.json is a manifest that is not listed as a module: Wails writes it with the bindings, frontend/package.json does not depend on it, no workspace lists it and the pages reach it through the alias of frontend/svelte.config.js:12",
+      "class": "generated_code"
     }
   ]
 }

@@ -3,7 +3,7 @@
   "root": "betterdiscord-installer",
   "scope": "sistema",
   "commit": "ee51577234459dff98cd206cbaf78dae70b9b9d6",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "BetterDiscord Installer",
@@ -95,7 +95,10 @@
         "discord/process.go",
         "wsl",
         "utils/paths.go",
-        "utils/strings.go"
+        "utils/strings.go",
+        "store:backend-memory/allDiscordInstalls",
+        "store:backend-memory/wslInfo",
+        "store:files/proc-version"
       ],
       "what": "OS-specific discovery and validation of Stable, PTB, and Canary Discord installs across Windows, macOS, Linux (native, Flatpak, Snap detection), and WSL, plus running process termination and relaunch.",
       "proof": [
@@ -107,23 +110,30 @@
       "name": "Discord injection engine",
       "type": "funzionalità",
       "inside": "Desktop shell",
-      "members": [
-        "discord/install.go",
-        "discord/injection.go",
-        "discord/assets/app_index.js",
-        "discord/assets/app_package.json"
-      ],
-      "what": "Coordinates BetterDiscord install, repair, and uninstall workflows per Discord channel and transactionally shadows or restores Discord's resources/app.asar with an embedded Electron loader.",
+      "members": ["discord/install.go", "discord/injection.go", "store:files/discord-resources"],
+      "what": "Coordinates BetterDiscord install, repair, and uninstall workflows per Discord channel and transactionally shadows or restores Discord's resources/app.asar with the embedded loader, with a rollback on failure. Snap installs are refused before Discord is stopped (discord/install.go:27).",
       "proof": [
         {"at": "discord/install.go:24", "has": "func (discord *DiscordInstall) InstallBD("},
         {"at": "discord/injection.go:58", "has": "func (discord *DiscordInstall) inject("}
       ]
     },
     {
+      "name": "Injected Discord loader",
+      "type": "funzionalità",
+      "inside": "Desktop shell",
+      "on": ["Discord desktop client"],
+      "members": ["discord/assets/app_index.js", "discord/assets/app_package.json"],
+      "what": "Electron entry point embedded in the installer and written into Discord's resources/app: inside Discord it loads betterdiscord.asar, then hands over to the preserved original app.",
+      "proof": [
+        {"at": "discord/injection.go:14", "has": "//go:embed assets/app_index.js"},
+        {"at": "discord/assets/app_index.js:22", "has": "betterdiscord.asar"}
+      ]
+    },
+    {
       "name": "BetterDiscord downloader and data manager",
       "type": "funzionalità",
       "inside": "Desktop shell",
-      "members": ["betterdiscord", "utils/download.go"],
+      "members": ["betterdiscord", "utils/download.go", "store:backend-memory/globalBDInstall", "store:files/betterdiscord-data"],
       "what": "Creates and removes BetterDiscord data, plugins, and themes directories, backs up and cleans repair targets, and downloads betterdiscord.asar from betterdiscord.app or GitHub Releases.",
       "proof": [
         {"at": "betterdiscord/download.go:23", "has": "func (i *BDInstall) download("},
@@ -266,17 +276,34 @@
       "type": "altro",
       "inside": "Build and release automation",
       "on": ["Github Actions"],
-      "members": [
-        ".github/workflows/release.yml",
-        ".github/workflows/snapshot.yml",
-        ".goreleaser.yaml",
-        "scripts",
-        "build"
-      ],
-      "what": "Builds native Linux (zip and AppImage), Windows (.exe with generated .syso resources), and macOS (universal .app zip) binaries via GoReleaser and publishes releases to GitHub, Homebrew, and winget.",
+      "members": [".github/workflows/release.yml"],
+      "what": "On a v* tag or by hand, selects the Linux, Windows and macOS legs and runs GoReleaser on them one after the other, so that the first creates the GitHub release and the others add to it.",
       "proof": [
         {"at": ".github/workflows/release.yml:69", "has": "release:"},
-        {"at": ".goreleaser.yaml:14", "has": "builds:"}
+        {"at": ".github/workflows/release.yml:81", "has": "max-parallel: 1"}
+      ]
+    },
+    {
+      "name": "Release snapshot workflow",
+      "type": "altro",
+      "inside": "Build and release automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/snapshot.yml"],
+      "what": "Run by hand before tagging: builds the Linux, Windows and macOS release artifacts without publishing and keeps them for seven days as workflow artifacts.",
+      "proof": [
+        {"at": ".github/workflows/snapshot.yml:18", "has": "snapshot:"},
+        {"at": ".github/workflows/snapshot.yml:62", "has": "actions/upload-artifact@v4"}
+      ]
+    },
+    {
+      "name": "Release packaging",
+      "type": "altro",
+      "inside": "Build and release automation",
+      "members": [".goreleaser.yaml", "scripts", "build"],
+      "what": "GoReleaser configuration, helper scripts and native metadata that build the Linux zip and AppImage, the Windows executable and the universal macOS app, and publish them to GitHub, the Homebrew tap and winget.",
+      "proof": [
+        {"at": ".goreleaser.yaml:14", "has": "builds:"},
+        {"at": "scripts/build-appimage.sh:48", "has": "--appimage-extract-and-run"}
       ]
     },
     {
@@ -401,7 +428,7 @@
       "position": "external",
       "registry": "github",
       "family": "provider",
-      "role": "release API, fallback and canary asar host, build tool host, and package publishing target",
+      "role": "release API, fallback and canary asar host, build tool host, and home of the source and of the installer releases",
       "mode": "HTTPS API and binary downloads, browser links, and GoReleaser publishing",
       "evidence": [
         "app.go:39",
@@ -410,7 +437,7 @@
         ".goreleaser.yaml:142",
         "scripts/build-appimage.sh:41"
       ],
-      "what": "GitHub Releases API and repositories hosting installer updates, BetterDiscord stable and canary asar assets, appimagetool binaries, installer releases, BetterDiscord/homebrew-tap, and winget-pkgs PRs.",
+      "what": "GitHub Releases API and repositories hosting installer updates, BetterDiscord stable and canary asar assets, appimagetool binaries, and the installer's source and releases.",
       "proof": [
         {"at": "app.go:39", "has": "https://api.github.com/repos/BetterDiscord/Installer/releases/latest"},
         {"at": "betterdiscord/download.go:15", "has": "https://api.github.com/repos/BetterDiscord/BetterDiscord/releases/latest"}
@@ -447,6 +474,39 @@
         {"at": ".github/workflows/ci.yml:21", "has": "runs-on: ubuntu-latest"},
         {"at": ".github/workflows/release.yml:72", "has": "runs-on: ${{ matrix.os }}"}
       ]
+    },
+    {
+      "name": "Homebrew tap repository",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "distributes the macOS cask",
+      "mode": "commit made by GoReleaser with GH_PAT",
+      "evidence": [
+        ".goreleaser.yaml:174",
+        ".goreleaser.yaml:192"
+      ],
+      "what": "Repository BetterDiscord/homebrew-tap that holds the cask betterdiscord-installer.",
+      "proof": [
+        {"at": ".goreleaser.yaml:192", "has": "name: homebrew-tap"}
+      ]
+    },
+    {
+      "name": "WinGet community repository",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "distributes the Windows package",
+      "mode": "pull request opened by GoReleaser with GH_PAT from the fork betterdiscord/winget-pkgs",
+      "evidence": [
+        ".goreleaser.yaml:199",
+        ".goreleaser.yaml:229"
+      ],
+      "what": "Repository microsoft/winget-pkgs that receives the manifest of the package BetterDiscord.Installer.",
+      "proof": [
+        {"at": ".goreleaser.yaml:201", "has": "package_identifier: BetterDiscord.Installer"},
+        {"at": ".goreleaser.yaml:228", "has": "owner: microsoft"}
+      ]
     }
   ],
   "flows": [
@@ -469,7 +529,10 @@
         {"from": "Desktop computer", "to": "Wails host and updater", "data": "process startup and native webview creation", "kind": "attiva", "cite": "main.go:29", "has": "wails.Run(&options.App{"},
         {"from": "Wails host and updater", "to": "Desktop computer", "data": "default GDK_BACKEND=x11,wayland environment setting on Linux", "kind": "scrive", "cite": "backend_linux.go:14", "has": "os.Setenv(\"GDK_BACKEND\""},
         {"from": "Discord installation folder", "to": "Discord discovery and process backend", "data": "candidate Discord resources directories and build_info.json during init", "kind": "legge", "cite": "discord/paths_common.go:24", "has": "build_info.json"},
+        {"from": "Desktop computer", "to": "Discord discovery and process backend", "data": "kernel version text used to recognise WSL", "kind": "legge", "cite": "wsl/wsl.go:40", "has": "os.ReadFile(\"/proc/version\")"},
+        {"from": "Discord discovery and process backend", "to": "Desktop computer", "data": "under WSL, cmd.exe echo of USERPROFILE and wslpath conversion to find the Windows home", "kind": "chiama", "cite": "wsl/wsl.go:107", "has": "exec.Command(\"cmd.exe\""},
         {"from": "Wails host and updater", "to": "Installer controller", "data": "Wails runtime context and standard logger output wiring", "kind": "chiama", "cite": "main.go:49", "has": "log.SetOutput(controller)"},
+        {"from": "Wails host and updater", "to": "Window chrome and navigation", "data": "embedded frontend loaded in the webview through the Wails asset server", "kind": "attiva", "cite": "main.go:36", "has": "Assets: assets"},
         {"from": "Window chrome and navigation", "to": "Wails host and updater", "data": "GetVersion IPC request for titlebar version display", "kind": "chiama", "cite": "frontend/src/lib/components/Titlebar.svelte:12", "has": "void GetVersion()"},
         {"from": "Installer state", "to": "Installer controller", "data": "GetDiscordPath IPC request per channel (stable, canary, ptb)", "kind": "chiama", "cite": "frontend/src/lib/stores/state.svelte.ts:31", "has": "void GetDiscordPath(channel)"},
         {"from": "Installer controller", "to": "Discord discovery and process backend", "data": "suggested resources path lookup", "kind": "chiama", "cite": "api/controller.go:35", "has": "discord.GetSuggestedPath("},
@@ -496,6 +559,7 @@
       "arrows": [
         {"from": "Wails host and updater", "to": "GitHub", "data": "GET request for latest BetterDiscord/Installer release metadata", "kind": "chiama", "cite": "app.go:39", "has": "BetterDiscord/Installer/releases/latest"},
         {"from": "Wails host and updater", "to": "Desktop computer", "data": "native Update Available question dialog when remote tag is newer", "kind": "chiama", "cite": "app.go:51", "has": "runtime.MessageDialog"},
+        {"from": "Desktop computer", "to": "User", "data": "question with the number of the new version", "kind": "trasferisce", "cite": "app.go:54", "has": "Message: fmt.Sprintf(\"A new version (%s)"},
         {"from": "User", "to": "Desktop computer", "data": "Yes confirmation in native update dialog", "kind": "attiva", "cite": "app.go:68", "has": "if result == \"Yes\""},
         {"from": "Wails host and updater", "to": "Desktop computer", "data": "default browser launch for release HTML URL", "kind": "chiama", "cite": "app.go:69", "has": "browser.OpenURL(apiData.HTMLURL)"},
         {"from": "Desktop computer", "to": "GitHub", "data": "navigation to latest installer release page", "kind": "usa", "cite": "app.go:69", "has": "browser.OpenURL(apiData.HTMLURL)"}
@@ -524,10 +588,10 @@
         {"from": "License Agreement", "to": "Installer state", "data": "eulaAgreed flag set to true", "kind": "scrive", "cite": "frontend/src/routes/+page.svelte:18", "has": "bind:checked={app.eulaAgreed}"},
         {"from": "Installer state", "to": "Window chrome and navigation", "data": "navigation next route and enabled state", "kind": "legge", "cite": "frontend/src/lib/components/Footer.svelte:18", "has": "$derived(app.navigation)"},
         {"from": "User", "to": "Window chrome and navigation", "data": "click on Next button or Ctrl+ArrowRight", "kind": "attiva", "cite": "frontend/src/lib/components/Footer.svelte:81", "has": "onclick={goToNext}"},
-        {"from": "Window chrome and navigation", "to": "Choose an Action", "data": "client-side navigation to /actions", "kind": "chiama", "cite": "frontend/src/routes/+page.svelte:9", "has": "next=\"/actions\""},
+        {"from": "Window chrome and navigation", "to": "Choose an Action", "data": "client-side navigation to /actions", "kind": "chiama", "cite": "frontend/src/lib/components/Footer.svelte:38", "has": "await goto(`${base}${next}`, page.state)"},
         {"from": "User", "to": "Choose an Action", "data": "selection of install, repair, or uninstall radio option", "kind": "attiva", "cite": "frontend/src/routes/actions/+page.svelte:24", "has": "value=\"install\""},
         {"from": "Choose an Action", "to": "Installer state", "data": "chosen installer action", "kind": "scrive", "cite": "frontend/src/routes/actions/+page.svelte:24", "has": "bind:group={app.action}"},
-        {"from": "Window chrome and navigation", "to": "Choose Discord Versions", "data": "client-side navigation to /actions/setup/[action]", "kind": "chiama", "cite": "frontend/src/routes/actions/+page.svelte:16", "has": "next=\"/actions/setup/{app.action}\""}
+        {"from": "Window chrome and navigation", "to": "Choose Discord Versions", "data": "client-side navigation to /actions/setup/[action]", "kind": "chiama", "cite": "frontend/src/lib/components/Footer.svelte:38", "has": "await goto(`${base}${next}`, page.state)"}
       ],
       "entries": [
         {"node": "License Agreement", "kind": "controllo dell'interfaccia", "what": "License acceptance checkbox and Next button"}
@@ -568,6 +632,33 @@
       ]
     },
     {
+      "name": "Discord version selection",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Choose Discord Versions",
+        "Installer state",
+        "Window chrome and navigation",
+        "Configure Action"
+      ],
+      "arrows": [
+        {"from": "Installer state", "to": "Choose Discord Versions", "data": "detected path of each channel; a channel without one shows Not Found and cannot be ticked", "kind": "legge", "cite": "frontend/src/routes/actions/setup/[action]/+page.svelte:33", "has": "app.resourcePaths[channel as DiscordChannel] || \"Not Found\""},
+        {"from": "User", "to": "Choose Discord Versions", "data": "tick of the channels to install, repair or uninstall", "kind": "attiva", "cite": "frontend/src/routes/actions/setup/[action]/+page.svelte:34", "has": "bind:checked={app.channels[channel as DiscordChannel]}"},
+        {"from": "Choose Discord Versions", "to": "Installer state", "data": "selected channels; the perform page skips the others", "kind": "scrive", "cite": "frontend/src/routes/actions/setup/[action]/+page.svelte:34", "has": "bind:checked={app.channels[channel as DiscordChannel]}"},
+        {"from": "Installer state", "to": "Window chrome and navigation", "data": "next address and Next button, enabled only with at least one channel selected", "kind": "legge", "cite": "frontend/src/lib/components/Footer.svelte:18", "has": "$derived(app.navigation)"},
+        {"from": "User", "to": "Window chrome and navigation", "data": "click on the button named after the action, or Ctrl+ArrowRight", "kind": "attiva", "cite": "frontend/src/lib/components/Footer.svelte:81", "has": "onclick={goToNext}"},
+        {"from": "Window chrome and navigation", "to": "Configure Action", "data": "client-side navigation to /actions/configure/[action]", "kind": "chiama", "cite": "frontend/src/lib/components/Footer.svelte:38", "has": "await goto(`${base}${next}`, page.state)"}
+      ],
+      "entries": [
+        {"node": "Choose Discord Versions", "kind": "controllo dell'interfaccia", "what": "checkbox of a detected Discord channel"}
+      ],
+      "effects": [
+        {"node": "Installer state", "kind": "state change", "what": "channels on which the action will run recorded"},
+        {"node": "Configure Action", "kind": "shown value", "what": "options of the chosen action displayed"}
+      ]
+    },
+    {
       "name": "BetterDiscord installation",
       "area": "funzioni principali",
       "types": ["funzionale"],
@@ -593,17 +684,23 @@
         {"from": "Perform Action", "to": "Installer controller", "data": "Install IPC call with selected paths and InstallOptions", "kind": "chiama", "cite": "frontend/src/routes/actions/perform/[action]/+page.svelte:79", "has": "void install(Object.values(installPaths), app.options.install)"},
         {"from": "Installer controller", "to": "Discord discovery and process backend", "data": "ResolvePath lookup for each selected Discord path", "kind": "chiama", "cite": "api/controller.go:41", "has": "discord.ResolvePath(resourcePaths[i])"},
         {"from": "Installer controller", "to": "Discord injection engine", "data": "InstallBD invocation with InstallOptions", "kind": "chiama", "cite": "api/controller.go:46", "has": "install.InstallBD(options)"},
-        {"from": "Discord injection engine", "to": "BetterDiscord downloader and data manager", "data": "directory preparation and asar download request", "kind": "chiama", "cite": "discord/install.go:38", "has": "bd.Prepare()"},
+        {"from": "Discord injection engine", "to": "BetterDiscord downloader and data manager", "data": "request to prepare the BetterDiscord directories", "kind": "chiama", "cite": "discord/install.go:38", "has": "bd.Prepare()"},
         {"from": "BetterDiscord downloader and data manager", "to": "BetterDiscord data folder", "data": "creation of data/, plugins/, and themes/ directories", "kind": "scrive", "cite": "betterdiscord/setup.go:21", "has": "os.MkdirAll(folder, 0755)"},
+        {"from": "Discord injection engine", "to": "BetterDiscord downloader and data manager", "data": "request to download betterdiscord.asar, stable or development build", "kind": "chiama", "cite": "discord/install.go:46", "has": "bd.Download(options.UseDevBuild)"},
         {"from": "BetterDiscord downloader and data manager", "to": "BetterDiscord Website", "data": "HTTPS GET for stable betterdiscord.asar", "kind": "chiama", "cite": "betterdiscord/download.go:37", "has": "utils.DownloadFile(websiteAsarURL, i.asar)"},
-        {"from": "BetterDiscord downloader and data manager", "to": "GitHub", "data": "fallback latest release or dev-build canary release metadata and betterdiscord.asar download", "kind": "chiama", "cite": "betterdiscord/download.go:61", "has": "utils.DownloadJSON[types.GitHubRelease](apiURL)"},
-        {"from": "BetterDiscord downloader and data manager", "to": "BetterDiscord data folder", "data": "atomic temp-file write and rename of data/betterdiscord.asar", "kind": "scrive", "cite": "betterdiscord/download.go:89", "has": "utils.DownloadFile(downloadUrl, i.asar)"},
+        {"from": "BetterDiscord downloader and data manager", "to": "GitHub", "data": "release metadata: latest release when the website fails, or the canary release for the development build, which has no fallback", "kind": "chiama", "cite": "betterdiscord/download.go:61", "has": "utils.DownloadJSON[types.GitHubRelease](apiURL)"},
+        {"from": "BetterDiscord downloader and data manager", "to": "GitHub", "data": "download of the betterdiscord.asar asset of that release", "kind": "chiama", "cite": "betterdiscord/download.go:89", "has": "utils.DownloadFile(downloadUrl, i.asar)"},
+        {"from": "BetterDiscord downloader and data manager", "to": "BetterDiscord data folder", "data": "atomic temp-file write and rename of data/betterdiscord.asar", "kind": "scrive", "cite": "utils/download.go:63", "has": "os.Rename(tmpPath, destPath)"},
         {"from": "Discord injection engine", "to": "Discord discovery and process backend", "data": "stop request before touching app.asar", "kind": "chiama", "cite": "discord/install.go:54", "has": "discord.stop()"},
         {"from": "Discord discovery and process backend", "to": "Discord desktop client", "data": "process enumeration, termination signal, and exit wait", "kind": "chiama", "cite": "discord/process.go:136", "has": "var killErr = p.Kill()"},
-        {"from": "Discord injection engine", "to": "Discord installation folder", "data": "rename of app.asar to betterdiscord.app.asar and write of app/package.json and app/index.js", "kind": "scrive", "cite": "discord/injection.go:145", "has": "filepath.Join(appDir, \"index.js\")"},
+        {"from": "Discord injection engine", "to": "Discord installation folder", "data": "after a write probe, rename of app.asar to betterdiscord.app.asar", "kind": "scrive", "cite": "discord/injection.go:99", "has": "os.Rename(originalAsar, preservedAsar)"},
+        {"from": "Discord injection engine", "to": "Discord installation folder", "data": "write of the loader files app/package.json and app/index.js", "kind": "scrive", "cite": "discord/injection.go:145", "has": "filepath.Join(appDir, \"index.js\")"},
+        {"from": "Discord injection engine", "to": "Discord installation folder", "data": "on a failure after the rename, removal of app/ and restoration of app.asar", "kind": "scrive", "cite": "discord/injection.go:124", "has": "os.Rename(preservedAsar, originalAsar)"},
         {"from": "Discord injection engine", "to": "Discord discovery and process backend", "data": "optional relaunch when restartDiscord is enabled and client was running", "kind": "chiama", "cite": "discord/install.go:71", "has": "discord.start(exe)"},
-        {"from": "Discord discovery and process backend", "to": "Discord desktop client", "data": "native executable or flatpak run launch", "kind": "attiva", "cite": "discord/process.go:68", "has": "cmd = exec.Command(exe)"},
-        {"from": "Installer controller", "to": "Perform Action", "data": "streaming log, success, or failure Wails events", "kind": "trasferisce", "cite": "api/controller.go:55", "has": "runtime.EventsEmit(action.ctx, \"success\")"},
+        {"from": "Discord discovery and process backend", "to": "Discord desktop client", "data": "native executable or flatpak run launch", "kind": "attiva", "cite": "discord/process.go:74", "has": "cmd.Start()"},
+        {"from": "Installer controller", "to": "Perform Action", "data": "log events with the lines of the Go logger", "kind": "trasferisce", "cite": "api/controller.go:30", "has": "runtime.EventsEmit(a.ctx, \"log\""},
+        {"from": "Installer controller", "to": "Perform Action", "data": "success event when every selected install is done", "kind": "trasferisce", "cite": "api/controller.go:55", "has": "runtime.EventsEmit(action.ctx, \"success\")"},
+        {"from": "Installer controller", "to": "Perform Action", "data": "failure event when one install returns an error, which stops the others", "kind": "trasferisce", "cite": "api/controller.go:50", "has": "runtime.EventsEmit(action.ctx, \"failure\")"},
         {"from": "Perform Action", "to": "User", "data": "live installation log lines and completion status", "kind": "trasferisce", "cite": "frontend/src/routes/actions/perform/[action]/+page.svelte:104", "has": "<TextDisplay value={logs.join(\"\\n\")} autoscroll />"}
       ],
       "entries": [
@@ -639,17 +736,25 @@
         {"from": "Configure Action", "to": "Installer state", "data": "RepairOptions flags (plugins, themes, settings, custom CSS, caches)", "kind": "scrive", "cite": "frontend/src/routes/actions/configure/[action]/+page.svelte:120", "has": "bind:checked={app.options[app.action][option.bind]}"},
         {"from": "Installer state", "to": "Perform Action", "data": "selected Discord paths and RepairOptions", "kind": "legge", "cite": "frontend/src/routes/actions/perform/[action]/+page.svelte:82", "has": "app.options.repair"},
         {"from": "Perform Action", "to": "Installer controller", "data": "Repair IPC call with paths and RepairOptions", "kind": "chiama", "cite": "frontend/src/routes/actions/perform/[action]/+page.svelte:82", "has": "void repair(Object.values(installPaths), app.options.repair)"},
+        {"from": "Installer controller", "to": "Discord discovery and process backend", "data": "ResolvePath lookup for each selected Discord path", "kind": "chiama", "cite": "api/controller.go:77", "has": "discord.ResolvePath(resourcePaths[i])"},
         {"from": "Installer controller", "to": "Discord injection engine", "data": "RepairBD invocation", "kind": "chiama", "cite": "api/controller.go:82", "has": "install.RepairBD(options)"},
         {"from": "Discord injection engine", "to": "Discord discovery and process backend", "data": "stop request before uninjecting", "kind": "chiama", "cite": "discord/install.go:132", "has": "discord.stop()"},
         {"from": "Discord discovery and process backend", "to": "Discord desktop client", "data": "process kill and wait for exit", "kind": "chiama", "cite": "discord/process.go:136", "has": "var killErr = p.Kill()"},
-        {"from": "Discord injection engine", "to": "Discord installation folder", "data": "restoration of betterdiscord.app.asar to app.asar and removal of app/", "kind": "scrive", "cite": "discord/injection.go:195", "has": "os.Rename(preservedAsar, originalAsar)"},
+        {"from": "Discord injection engine", "to": "Discord installation folder", "data": "restoration of the preserved betterdiscord.app.asar to app.asar", "kind": "scrive", "cite": "discord/injection.go:195", "has": "os.Rename(preservedAsar, originalAsar)"},
+        {"from": "Discord injection engine", "to": "Discord installation folder", "data": "removal of the shadow app/ directory", "kind": "scrive", "cite": "discord/injection.go:227", "has": "os.RemoveAll(appDir)"},
         {"from": "Discord injection engine", "to": "BetterDiscord downloader and data manager", "data": "channel repair request with RepairOptions", "kind": "chiama", "cite": "discord/install.go:149", "has": "bd.Repair(discord.Channel, options)"},
         {"from": "BetterDiscord data folder", "to": "BetterDiscord downloader and data manager", "data": "existing channel config, custom CSS, and cache files read prior to backup", "kind": "legge", "cite": "betterdiscord/setup.go:138", "has": "os.ReadFile(path)"},
-        {"from": "BetterDiscord downloader and data manager", "to": "BetterDiscord data folder", "data": "timestamped backup copy under backup/repair-* and deletion of selected originals", "kind": "scrive", "cite": "betterdiscord/setup.go:146", "has": "os.WriteFile(backupPath, contents, 0644)"},
+        {"from": "BetterDiscord downloader and data manager", "to": "BetterDiscord data folder", "data": "timestamped backup copy under backup/repair-*", "kind": "scrive", "cite": "betterdiscord/setup.go:146", "has": "os.WriteFile(backupPath, contents, 0644)"},
+        {"from": "BetterDiscord downloader and data manager", "to": "BetterDiscord data folder", "data": "deletion of the selected originals; plugin, theme and cache files are deleted also when their backup fails, settings and custom CSS are not", "kind": "scrive", "cite": "betterdiscord/setup.go:122", "has": "os.Remove(path)"},
         {"from": "Discord injection engine", "to": "Discord discovery and process backend", "data": "relaunch of vanilla Discord when it was running", "kind": "chiama", "cite": "discord/install.go:159", "has": "discord.start(exe)"},
-        {"from": "Discord discovery and process backend", "to": "Discord desktop client", "data": "relaunch of Discord client", "kind": "attiva", "cite": "discord/process.go:68", "has": "cmd = exec.Command(exe)"},
+        {"from": "Discord discovery and process backend", "to": "Discord desktop client", "data": "relaunch of Discord client", "kind": "attiva", "cite": "discord/process.go:74", "has": "cmd.Start()"},
         {"from": "Installer controller", "to": "Desktop computer", "data": "Repair Complete native dialog offering immediate reinstall", "kind": "chiama", "cite": "api/controller.go:91", "has": "Title:   \"Repair Complete\""},
-        {"from": "Installer controller", "to": "Perform Action", "data": "reset and navigate events (on Yes) or success event (on No)", "kind": "trasferisce", "cite": "api/controller.go:108", "has": "runtime.EventsEmit(action.ctx, \"navigate\""},
+        {"from": "User", "to": "Desktop computer", "data": "Yes or No answer to the reinstall offer", "kind": "attiva", "cite": "api/controller.go:106", "has": "if result == \"Yes\""},
+        {"from": "Installer controller", "to": "Perform Action", "data": "log events with the lines of the Go logger", "kind": "trasferisce", "cite": "api/controller.go:30", "has": "runtime.EventsEmit(a.ctx, \"log\""},
+        {"from": "Installer controller", "to": "Perform Action", "data": "reset and navigate events, on Yes", "kind": "trasferisce", "cite": "api/controller.go:108", "has": "runtime.EventsEmit(action.ctx, \"navigate\""},
+        {"from": "Installer controller", "to": "Perform Action", "data": "success event, on No", "kind": "trasferisce", "cite": "api/controller.go:114", "has": "runtime.EventsEmit(action.ctx, \"success\")"},
+        {"from": "Installer controller", "to": "Perform Action", "data": "failure event when one install returns an error, which stops the others", "kind": "trasferisce", "cite": "api/controller.go:84", "has": "runtime.EventsEmit(action.ctx, \"failure\")"},
+        {"from": "Perform Action", "to": "User", "data": "live repair log lines and completion status", "kind": "trasferisce", "cite": "frontend/src/routes/actions/perform/[action]/+page.svelte:104", "has": "<TextDisplay value={logs.join(\"\\n\")} autoscroll />"},
         {"from": "Perform Action", "to": "Configure Action", "data": "redirect to /actions/configure/install when user chooses reinstall", "kind": "chiama", "cite": "frontend/src/routes/actions/perform/[action]/+page.svelte:44", "has": "goto(`/actions/configure/${payload.action}`)"}
       ],
       "entries": [
@@ -684,15 +789,20 @@
         {"from": "Configure Action", "to": "Installer state", "data": "fullUninstall and restartDiscord options", "kind": "scrive", "cite": "frontend/src/routes/actions/configure/[action]/+page.svelte:120", "has": "bind:checked={app.options[app.action][option.bind]}"},
         {"from": "Installer state", "to": "Perform Action", "data": "selected Discord paths and UninstallOptions", "kind": "legge", "cite": "frontend/src/routes/actions/perform/[action]/+page.svelte:85", "has": "app.options.uninstall"},
         {"from": "Perform Action", "to": "Installer controller", "data": "Uninstall IPC call with paths and UninstallOptions", "kind": "chiama", "cite": "frontend/src/routes/actions/perform/[action]/+page.svelte:85", "has": "void uninstall(Object.values(installPaths), app.options.uninstall)"},
+        {"from": "Installer controller", "to": "Discord discovery and process backend", "data": "ResolvePath lookup for each selected Discord path", "kind": "chiama", "cite": "api/controller.go:60", "has": "discord.ResolvePath(resourcePaths[i])"},
         {"from": "Installer controller", "to": "Discord injection engine", "data": "UninstallBD invocation", "kind": "chiama", "cite": "api/controller.go:65", "has": "install.UninstallBD(options)"},
         {"from": "Discord injection engine", "to": "Discord discovery and process backend", "data": "stop request before reverting injection", "kind": "chiama", "cite": "discord/install.go:88", "has": "discord.stop()"},
         {"from": "Discord discovery and process backend", "to": "Discord desktop client", "data": "process termination and exit wait", "kind": "chiama", "cite": "discord/process.go:136", "has": "var killErr = p.Kill()"},
-        {"from": "Discord injection engine", "to": "Discord installation folder", "data": "restoration of app.asar and removal of shadow app/ directory", "kind": "scrive", "cite": "discord/injection.go:227", "has": "os.RemoveAll(appDir)"},
+        {"from": "Discord injection engine", "to": "Discord installation folder", "data": "restoration of the preserved betterdiscord.app.asar to app.asar", "kind": "scrive", "cite": "discord/injection.go:195", "has": "os.Rename(preservedAsar, originalAsar)"},
+        {"from": "Discord injection engine", "to": "Discord installation folder", "data": "removal of the shadow app/ directory", "kind": "scrive", "cite": "discord/injection.go:227", "has": "os.RemoveAll(appDir)"},
         {"from": "Discord injection engine", "to": "BetterDiscord downloader and data manager", "data": "optional RemoveAll call when fullUninstall is enabled", "kind": "chiama", "cite": "discord/install.go:105", "has": "install.RemoveAll()"},
         {"from": "BetterDiscord downloader and data manager", "to": "BetterDiscord data folder", "data": "recursive removal of BetterDiscord folder", "kind": "scrive", "cite": "betterdiscord/install.go:80", "has": "os.RemoveAll(i.root)"},
         {"from": "Discord injection engine", "to": "Discord discovery and process backend", "data": "optional relaunch of Discord when restartDiscord is enabled", "kind": "chiama", "cite": "discord/install.go:113", "has": "discord.start(exe)"},
-        {"from": "Discord discovery and process backend", "to": "Discord desktop client", "data": "relaunch of unpatched Discord client", "kind": "attiva", "cite": "discord/process.go:68", "has": "cmd = exec.Command(exe)"},
-        {"from": "Installer controller", "to": "Perform Action", "data": "streaming log and success or failure Wails events", "kind": "trasferisce", "cite": "api/controller.go:72", "has": "runtime.EventsEmit(action.ctx, \"success\")"}
+        {"from": "Discord discovery and process backend", "to": "Discord desktop client", "data": "relaunch of unpatched Discord client", "kind": "attiva", "cite": "discord/process.go:74", "has": "cmd.Start()"},
+        {"from": "Installer controller", "to": "Perform Action", "data": "log events with the lines of the Go logger", "kind": "trasferisce", "cite": "api/controller.go:30", "has": "runtime.EventsEmit(a.ctx, \"log\""},
+        {"from": "Installer controller", "to": "Perform Action", "data": "success event when every selected install is done", "kind": "trasferisce", "cite": "api/controller.go:72", "has": "runtime.EventsEmit(action.ctx, \"success\")"},
+        {"from": "Installer controller", "to": "Perform Action", "data": "failure event when one install returns an error, which stops the others", "kind": "trasferisce", "cite": "api/controller.go:67", "has": "runtime.EventsEmit(action.ctx, \"failure\")"},
+        {"from": "Perform Action", "to": "User", "data": "live uninstall log lines and completion status", "kind": "trasferisce", "cite": "frontend/src/routes/actions/perform/[action]/+page.svelte:104", "has": "<TextDisplay value={logs.join(\"\\n\")} autoscroll />"}
       ],
       "entries": [
         {"node": "Configure Action", "kind": "controllo dell'interfaccia", "what": "Next button advancing to /actions/perform/uninstall"},
@@ -702,6 +812,30 @@
         {"node": "Discord installation folder", "kind": "state change", "what": "BetterDiscord shadow loader removed and app.asar restored"},
         {"node": "BetterDiscord data folder", "kind": "state change", "what": "optional full deletion of BetterDiscord data, plugins, and themes"},
         {"node": "Perform Action", "kind": "shown value", "what": "completion logs and Quit enabled"}
+      ]
+    },
+    {
+      "name": "BetterDiscord loading when Discord starts",
+      "area": "funzioni principali",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "Discord desktop client",
+        "Discord installation folder",
+        "Injected Discord loader",
+        "BetterDiscord data folder"
+      ],
+      "arrows": [
+        {"from": "Discord installation folder", "to": "Discord desktop client", "data": "app/package.json naming index.js as the entry of the Electron app", "kind": "legge", "cite": "discord/assets/app_package.json:1", "has": "\"main\": \"./index.js\""},
+        {"from": "Discord desktop client", "to": "Injected Discord loader", "data": "execution of app/index.js as the app entry point", "kind": "attiva", "cite": "discord/assets/app_index.js:6", "has": "this file is the app entry point"},
+        {"from": "BetterDiscord data folder", "to": "Injected Discord loader", "data": "betterdiscord.asar, loaded in a try block so that an error does not stop Discord", "kind": "legge", "cite": "discord/assets/app_index.js:22", "has": "\"betterdiscord.asar\""},
+        {"from": "Discord installation folder", "to": "Injected Discord loader", "data": "Discord's original app preserved as betterdiscord.app.asar", "kind": "legge", "cite": "discord/assets/app_index.js:29", "has": "../betterdiscord.app.asar"},
+        {"from": "Injected Discord loader", "to": "Discord desktop client", "data": "hand-over to the original app entry point", "kind": "attiva", "cite": "discord/assets/app_index.js:29", "has": "module.exports = require("}
+      ],
+      "entries": [
+        {"node": "Discord desktop client", "kind": "avvio di un processo", "what": "Discord starts with the injected resources/app in the place of app.asar"}
+      ],
+      "effects": [
+        {"node": "Discord desktop client", "kind": "state change", "what": "BetterDiscord loaded, then Discord's original app started, also when BetterDiscord fails to load"}
       ]
     },
     {
@@ -780,29 +914,45 @@
       ]
     },
     {
-      "name": "External links and webfont loading",
+      "name": "External project link opening",
       "area": "integrazioni esterne",
-      "types": ["funzionale", "tecnico"],
+      "types": ["funzionale"],
       "nodes": [
         "User",
         "Window chrome and navigation",
-        "Inter Font CDN",
         "Desktop computer",
         "BetterDiscord Website",
         "GitHub"
       ],
       "arrows": [
-        {"from": "Window chrome and navigation", "to": "Inter Font CDN", "data": "Inter font stylesheet loaded by webview CSS @import", "kind": "usa", "cite": "frontend/src/lib/styles/global.css:1", "has": "https://rsms.me/inter/inter.css"},
         {"from": "User", "to": "Window chrome and navigation", "data": "click on Website, GitHub, or Donate footer link", "kind": "attiva", "cite": "frontend/src/lib/components/SocialLinks.svelte:17", "has": "aria-label=\"Website\""},
         {"from": "Window chrome and navigation", "to": "Desktop computer", "data": "Wails BrowserOpenURL request for clicked external URL", "kind": "chiama", "cite": "frontend/src/lib/components/SocialLinks.svelte:12", "has": "openExternal(e.currentTarget.href)"},
         {"from": "Desktop computer", "to": "BetterDiscord Website", "data": "external browser navigation to https://betterdiscord.app", "kind": "usa", "cite": "frontend/src/lib/components/SocialLinks.svelte:5", "has": "https://betterdiscord.app"},
         {"from": "Desktop computer", "to": "GitHub", "data": "external browser navigation to BetterDiscord repo or GitHub Sponsors page", "kind": "usa", "cite": "frontend/src/lib/components/SocialLinks.svelte:6", "has": "https://github.com/BetterDiscord/BetterDiscord"}
       ],
       "entries": [
-        {"node": "Window chrome and navigation", "kind": "controllo dell'interfaccia", "what": "Footer Website, GitHub, and Donate links and layout stylesheet load"}
+        {"node": "Window chrome and navigation", "kind": "controllo dell'interfaccia", "what": "Footer Website, GitHub, and Donate links"}
       ],
       "effects": [
-        {"node": "Desktop computer", "kind": "shown value", "what": "Inter font applied in webview and default browser opened to selected external page"}
+        {"node": "Desktop computer", "kind": "shown value", "what": "default browser opened to the selected external page"}
+      ]
+    },
+    {
+      "name": "Inter webfont loading",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": [
+        "Window chrome and navigation",
+        "Inter Font CDN"
+      ],
+      "arrows": [
+        {"from": "Window chrome and navigation", "to": "Inter Font CDN", "data": "Inter font stylesheet loaded by webview CSS @import", "kind": "usa", "cite": "frontend/src/lib/styles/global.css:1", "has": "https://rsms.me/inter/inter.css"}
+      ],
+      "entries": [
+        {"node": "Window chrome and navigation", "kind": "avvio di un processo", "what": "the root layout imports global.css when the window opens"}
+      ],
+      "effects": [
+        {"node": "Window chrome and navigation", "kind": "shown value", "what": "interface text drawn in Inter"}
       ]
     },
     {
@@ -816,7 +966,7 @@
         "CI workflow",
         "Installer UI",
         "Desktop shell",
-        "Release workflow"
+        "Release packaging"
       ],
       "arrows": [
         {"from": "Developer", "to": "GitHub", "data": "push to main or development or pull request", "kind": "attiva", "cite": ".github/workflows/ci.yml:4", "has": "push:"},
@@ -824,7 +974,9 @@
         {"from": "Github Actions", "to": "CI workflow", "data": "execution of frontend, goreleaser, backend, and Linux snapshot jobs", "kind": "attiva", "cite": ".github/workflows/ci.yml:19", "has": "frontend:"},
         {"from": "CI workflow", "to": "Installer UI", "data": "bun install, typecheck, lint, Vitest unit tests, and Vite production build", "kind": "chiama", "cite": ".github/workflows/ci.yml:44", "has": "run: bun run test"},
         {"from": "CI workflow", "to": "Desktop shell", "data": "go test ./... verification of Go packages", "kind": "chiama", "cite": ".github/workflows/ci.yml:78", "has": "run: go test ./..."},
-        {"from": "CI workflow", "to": "Release workflow", "data": "goreleaser config check and Linux snapshot build", "kind": "chiama", "cite": ".github/workflows/ci.yml:111", "has": "args: release --snapshot --clean --skip=winget,homebrew"}
+        {"from": "CI workflow", "to": "Release packaging", "data": "validation of the GoReleaser configuration", "kind": "chiama", "cite": ".github/workflows/ci.yml:63", "has": "args: check"},
+        {"from": "CI workflow", "to": "Release packaging", "data": "Linux snapshot build with the release configuration, without publishing", "kind": "chiama", "cite": ".github/workflows/ci.yml:111", "has": "args: release --snapshot --clean --skip=winget,homebrew"},
+        {"from": "Release packaging", "to": "GitHub", "data": "download of the pinned appimagetool for the AppImage", "kind": "chiama", "cite": "scripts/build-appimage.sh:41", "has": "appimagetool-x86_64.AppImage"}
       ],
       "entries": [
         {"node": "CI workflow", "kind": "evento del repository", "what": "Push to main/development or pull request"}
@@ -842,23 +994,85 @@
         "GitHub",
         "Github Actions",
         "Release workflow",
+        "Release packaging",
         "Installer UI",
-        "Desktop shell"
+        "Desktop shell",
+        "Homebrew tap repository",
+        "WinGet community repository"
       ],
       "arrows": [
         {"from": "Developer", "to": "GitHub", "data": "v* tag push or manual workflow dispatch", "kind": "attiva", "cite": ".github/workflows/release.yml:5", "has": "tags:"},
-        {"from": "GitHub", "to": "Github Actions", "data": "release or cross-OS snapshot workflow trigger", "kind": "attiva", "cite": ".github/workflows/release.yml:10", "has": "workflow_dispatch:"},
+        {"from": "GitHub", "to": "Github Actions", "data": "start of the release workflow", "kind": "attiva", "cite": ".github/workflows/release.yml:4", "has": "push:"},
         {"from": "Github Actions", "to": "Release workflow", "data": "sequential linux, windows, and darwin GoReleaser legs", "kind": "attiva", "cite": ".github/workflows/release.yml:69", "has": "release:"},
-        {"from": "Release workflow", "to": "Installer UI", "data": "before-hook build of static frontend via scripts/build-frontend.sh", "kind": "chiama", "cite": ".goreleaser.yaml:12", "has": "sh ./scripts/build-frontend.sh"},
-        {"from": "Release workflow", "to": "Desktop shell", "data": "Go compilation with version ldflags, Windows winres .syso hook, macOS universal plist hook, and Linux AppImage packaging", "kind": "chiama", "cite": ".goreleaser.yaml:57", "has": "go run ./scripts/winres"},
-        {"from": "Release workflow", "to": "GitHub", "data": "download of pinned appimagetool binary verified by SHA-256", "kind": "chiama", "cite": "scripts/build-appimage.sh:41", "has": "appimagetool-x86_64.AppImage"},
-        {"from": "Release workflow", "to": "GitHub", "data": "upload of OS binaries, AppImage, checksums, Homebrew cask update, and winget-pkgs PR", "kind": "scrive", "cite": ".goreleaser.yaml:142", "has": "release:"}
+        {"from": "Release workflow", "to": "Release workflow", "data": "requested legs checked and turned into the job matrix", "kind": "trasforma", "cite": ".github/workflows/release.yml:61", "has": "matrix=$(jq -c --argjson want"},
+        {"from": "Release workflow", "to": "Release packaging", "data": "GoReleaser run for one leg, with RELEASE_OS and the tokens", "kind": "chiama", "cite": ".github/workflows/release.yml:115", "has": "args: release --clean"},
+        {"from": "Release packaging", "to": "Installer UI", "data": "before-hook build of static frontend via scripts/build-frontend.sh", "kind": "chiama", "cite": ".goreleaser.yaml:12", "has": "sh ./scripts/build-frontend.sh"},
+        {"from": "Release packaging", "to": "Desktop shell", "data": "Go compilation with the version in ldflags, the Windows resources, the macOS bundle and the Linux AppImage", "kind": "chiama", "cite": ".goreleaser.yaml:17", "has": "main: ."},
+        {"from": "Release packaging", "to": "GitHub", "data": "download of pinned appimagetool binary verified by SHA-256", "kind": "chiama", "cite": "scripts/build-appimage.sh:41", "has": "appimagetool-x86_64.AppImage"},
+        {"from": "Release packaging", "to": "GitHub", "data": "upload of the OS archives, the AppImage and the checksums to the release of the tag", "kind": "scrive", "cite": ".goreleaser.yaml:142", "has": "release:"},
+        {"from": "Release packaging", "to": "Homebrew tap repository", "data": "updated cask of a stable release", "kind": "scrive", "cite": ".goreleaser.yaml:192", "has": "name: homebrew-tap"},
+        {"from": "Release packaging", "to": "WinGet community repository", "data": "pull request with the manifest of a stable release", "kind": "invia", "cite": ".goreleaser.yaml:225", "has": "pull_request:"}
       ],
       "entries": [
-        {"node": "Release workflow", "kind": "evento del repository", "what": "Push of a v* tag or manual dispatch of release.yml / snapshot.yml"}
+        {"node": "Release workflow", "kind": "evento del repository", "what": "Push of a v* tag or manual dispatch of release.yml for chosen legs"}
       ],
       "effects": [
-        {"node": "GitHub", "kind": "state change", "what": "GitHub release published with Windows/macOS/Linux artifacts, Homebrew tap updated, and winget-pkgs PR opened"}
+        {"node": "GitHub", "kind": "state change", "what": "GitHub release published with Windows, macOS and Linux artifacts and checksums"},
+        {"node": "Homebrew tap repository", "kind": "state change", "what": "cask updated, except for prereleases"},
+        {"node": "WinGet community repository", "kind": "state change", "what": "pull request with the new manifest opened, except for prereleases"}
+      ]
+    },
+    {
+      "name": "Cross-OS release snapshot build",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "Release snapshot workflow",
+        "Release packaging",
+        "Installer UI",
+        "Desktop shell",
+        "GitHub"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "manual start of the workflow", "kind": "attiva", "cite": ".github/workflows/snapshot.yml:8", "has": "workflow_dispatch:"},
+        {"from": "Github Actions", "to": "Release snapshot workflow", "data": "one job for each operating system", "kind": "attiva", "cite": ".github/workflows/snapshot.yml:18", "has": "snapshot:"},
+        {"from": "Release snapshot workflow", "to": "Release packaging", "data": "GoReleaser snapshot of one leg", "kind": "chiama", "cite": ".github/workflows/snapshot.yml:57", "has": "release --snapshot --clean"},
+        {"from": "Release packaging", "to": "Installer UI", "data": "build of the static frontend", "kind": "chiama", "cite": ".goreleaser.yaml:12", "has": "sh ./scripts/build-frontend.sh"},
+        {"from": "Release packaging", "to": "Desktop shell", "data": "Go compilation for the operating system of the leg", "kind": "chiama", "cite": ".goreleaser.yaml:17", "has": "main: ."},
+        {"from": "Release packaging", "to": "GitHub", "data": "download of the pinned appimagetool on the Linux leg", "kind": "chiama", "cite": "scripts/build-appimage.sh:41", "has": "appimagetool-x86_64.AppImage"},
+        {"from": "Release snapshot workflow", "to": "Github Actions", "data": "upload of the built artifacts", "kind": "scrive", "cite": ".github/workflows/snapshot.yml:62", "has": "actions/upload-artifact@v4"}
+      ],
+      "entries": [
+        {"node": "Release snapshot workflow", "kind": "evento del repository", "what": "Manual dispatch of snapshot.yml before tagging"}
+      ],
+      "effects": [
+        {"node": "Github Actions", "kind": "state change", "what": "Linux, Windows and macOS artifacts kept for seven days, nothing published"}
+      ]
+    },
+    {
+      "name": "Local development run",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Developer task runner",
+        "Desktop shell",
+        "Installer UI",
+        "Desktop computer"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Developer task runner", "data": "task dev", "kind": "attiva", "cite": "Taskfile.yml:12", "has": "dev:"},
+        {"from": "Developer task runner", "to": "Desktop shell", "data": "wails dev, with the tag webkit2_41 on Linux", "kind": "chiama", "cite": "Taskfile.yml:15", "has": "wails dev"},
+        {"from": "Desktop shell", "to": "Installer UI", "data": "start of the Vite development server", "kind": "attiva", "cite": "wails.json:7", "has": "\"frontend:dev:watcher\": \"bun run dev\""},
+        {"from": "Desktop shell", "to": "Desktop computer", "data": "frameless webview window", "kind": "chiama", "cite": "main.go:29", "has": "wails.Run(&options.App{"}
+      ],
+      "entries": [
+        {"node": "Developer task runner", "kind": "comando", "what": "task dev"}
+      ],
+      "effects": [
+        {"node": "Desktop computer", "kind": "shown value", "what": "installer window that reloads the interface while it is edited"}
       ]
     }
   ],
@@ -882,8 +1096,8 @@
       "why": "betterdiscord/download.go downloads betterdiscord.asar over HTTPS from betterdiscord.app or GitHub Releases without verifying a digest (also noted in AGENTS.md:151)."
     },
     {
-      "what": "Unused Wails binding Controller.ShowNotice and unused helpers removeFile and removeDir",
-      "why": "api/controller.go:159 exports ShowNotice (generated into Controller.js:29) and betterdiscord/setup.go:89,155 define removeFile and removeDir, but none has a caller in the repository."
+      "what": "Unused Wails binding Controller.ShowNotice and Go helpers with no caller outside the tests",
+      "why": "api/controller.go:159 exports ShowNotice (generated into Controller.js:29) and no page calls it; graph.json lists the other functions with no caller, removeFile and removeDir among them."
     },
     {
       "what": "WSL mode cannot stop or restart Windows Discord processes",
@@ -898,8 +1112,8 @@
       "why": ".goreleaser.yaml:132 ships a standalone Windows .exe binary and does not invoke project.nsi or wails_tools.nsh."
     },
     {
-      "what": "Repository documentation and issue templates (README.md, CONTRIBUTING.md, AGENTS.md, CLAUDE.md, LICENSE, .github/ISSUE_TEMPLATE/, .github/pull_request_template.md, .github/FUNDING.yml)",
-      "why": "Non-runtime documentation, licensing, and GitHub community metadata."
+      "what": "Whether the Windows metadata of a release ever takes its version from wails.json",
+      "why": "CONTRIBUTING.md:192 and AGENTS.md:129 say that CI overrides info.productVersion, but no workflow, script or GoReleaser hook writes wails.json; the release passes the version to scripts/winres (.goreleaser.yaml:57), and wails.json:17 stays 2.0.0-alpha."
     }
   ]
 }
