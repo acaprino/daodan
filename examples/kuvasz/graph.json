@@ -499,7 +499,9 @@
         "app/src/main/resources/application.yml:73"
       ],
       "used_by": [
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/oidc/OidcAuthenticationMapper.kt::OidcAuthenticationMapper"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/oidc/OidcAuthenticationMapper.kt::OidcAuthenticationMapper",
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/oidc/OidcProviderMetadataFilter.kt:50",
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/oidc/OidcLazyJwksSignature.kt:47"
       ]
     },
     {
@@ -521,7 +523,8 @@
         "app/build.gradle.kts:106"
       ],
       "used_by": [
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/metrics"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/metrics",
+        "app/src/main/resources/application.yml:11"
       ],
       "name": "OpenTelemetry Collector"
     },
@@ -640,7 +643,10 @@
       "used_by": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/docker/client/DockerApiClient.kt::DockerApiClient",
         "docker-examples/install.sh:836",
-        "benchmark/kbench/stack.py::Stack"
+        "benchmark/kbench/stack.py::Stack",
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/docker/DockerUptimeChecker.kt:61",
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/internal/InternalDockerContainerController.kt:32",
+        "benchmark/kbench/collect.py:182"
       ]
     },
     {
@@ -654,7 +660,8 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/ssl/SSLValidator.kt::SSLValidator",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/tcp/TcpConnectExecutor.kt::TcpConnectExecutor",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/icmp/PingExecutor.kt::PingExecutor",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/dns/DnsResolveExecutor.kt::DnsResolveExecutor"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/dns/DnsResolveExecutor.kt::DnsResolveExecutor",
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/ssl/SSLChecker.kt:39"
       ]
     },
     {
@@ -666,7 +673,8 @@
       ],
       "used_by": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/proxy/ProxyTunnel.kt::ProxyTunnel",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/http/ProxiedHttpClientRegistry.kt::ProxiedHttpClientRegistry"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/http/ProxiedHttpClientRegistry.kt::ProxiedHttpClientRegistry",
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/http/HttpUptimeChecker.kt:137"
       ]
     },
     {

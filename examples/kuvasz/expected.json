@@ -214,7 +214,11 @@
    "source_roots": [
     "."
    ],
-   "depends_on": []
+   "depends_on": [
+    ":app",
+    ":model",
+    ":shared"
+   ]
   },
   {
    "name": ":app",
@@ -224,7 +228,11 @@
    "source_roots": [
     "app"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":model",
+    ":shared",
+    ":ui"
+   ]
   },
   {
    "name": ":model",
@@ -234,7 +242,9 @@
    "source_roots": [
     "model"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":shared"
+   ]
   },
   {
    "name": ":shared",
@@ -254,7 +264,10 @@
    "source_roots": [
     "ui"
    ],
-   "depends_on": []
+   "depends_on": [
+    ":model",
+    ":shared"
+   ]
   },
   {
    "name": "docs",

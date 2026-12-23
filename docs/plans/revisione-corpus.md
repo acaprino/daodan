@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 182 di 238** · in corso 56 · da iniziare 0 · terzo passaggio fatto su 55 · aggiornato il 23/12/2026 alle 11:52, ora italiana
+**Chiusi 183 di 238** · in corso 55 · da iniziare 0 · terzo passaggio fatto su 55 · aggiornato il 23/12/2026 alle 11:53, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 54356 voci aggiunte, 15167 corrette e 3990 rimosse. Una voce sostituita con una più precisa conta
+In tutto 54930 voci aggiunte, 15352 corrette e 4010 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [kuvasz](../../examples/kuvasz/) | 574 | 185 | 20 | 61 → 70 | 58 → 81 | 4 → 10 | 53 → 53 | 23/12 11:53 |
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 70 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 11:52 |
 | [graphiql](../../examples/graphiql/) | 273 | 184 | 20 | 21 → 67 | 148 → 158 | 5 → 7 | 54 → 69 | 23/12 11:52 |
 | [chi](../../examples/chi/) | 7 | 1 | 0 | 16 → 16 | 22 → 24 | 0 → 0 | 30 → 31 | 23/12 11:52 |
@@ -205,7 +206,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[alacritty](../../examples/alacritty/), [android-architecture](../../examples/android-architecture/), [asynqmon](../../examples/asynqmon/), [auth0-go](../../examples/auth0-go/), [axum](../../examples/axum/), [bakerydemo](../../examples/bakerydemo/), [biff](../../examples/biff/), [bootzooka](../../examples/bootzooka/), [bottom](../../examples/bottom/), [caprine](../../examples/caprine/), [chakra-ui](../../examples/chakra-ui/), [clap](../../examples/clap/), [clsx](../../examples/clsx/), [convertx](../../examples/convertx/), [documenso](../../examples/documenso/), [ecopaste](../../examples/ecopaste/), [electron-fiddle](../../examples/electron-fiddle/), [epic-stack](../../examples/epic-stack/), [eshop](../../examples/eshop/), [flower](../../examples/flower/), [full-stack-fastapi](../../examples/full-stack-fastapi/), [gin](../../examples/gin/), [gin-vue-admin](../../examples/gin-vue-admin/), [gitui](../../examples/gitui/), [got](../../examples/got/), [halloy](../../examples/halloy/), [heroui](../../examples/heroui/), [hexapod-simulator](../../examples/hexapod-simulator/), [huginn](../../examples/huginn/), [ionic-react-conference](../../examples/ionic-react-conference/), [koel](../../examples/koel/), [kotlinconf](../../examples/kotlinconf/), [kuvasz](../../examples/kuvasz/), [linkding](../../examples/linkding/), [listmonk](../../examples/listmonk/), [lldap](../../examples/lldap/), [mediamtx](../../examples/mediamtx/), [neovide](../../examples/neovide/), [nowinandroid](../../examples/nowinandroid/), [openfga](../../examples/openfga/), [pdfsam](../../examples/pdfsam/), [python-semver](../../examples/python-semver/), [pywebview-lib](../../examples/pywebview-lib/), [radicale](../../examples/radicale/), [radix-themes](../../examples/radix-themes/), [reflex-chat](../../examples/reflex-chat/), [requests](../../examples/requests/), [ripgrep](../../examples/ripgrep/), [saaskit-deno](../../examples/saaskit-deno/), [simplenote-electron](../../examples/simplenote-electron/), [spring-boot-admin](../../examples/spring-boot-admin/), [spring-petclinic](../../examples/spring-petclinic/), [sqlmodel](../../examples/sqlmodel/), [supersonic](../../examples/supersonic/), [sveltekit-realworld](../../examples/sveltekit-realworld/), [wger](../../examples/wger/)
+[alacritty](../../examples/alacritty/), [android-architecture](../../examples/android-architecture/), [asynqmon](../../examples/asynqmon/), [auth0-go](../../examples/auth0-go/), [axum](../../examples/axum/), [bakerydemo](../../examples/bakerydemo/), [biff](../../examples/biff/), [bootzooka](../../examples/bootzooka/), [bottom](../../examples/bottom/), [caprine](../../examples/caprine/), [chakra-ui](../../examples/chakra-ui/), [clap](../../examples/clap/), [clsx](../../examples/clsx/), [convertx](../../examples/convertx/), [documenso](../../examples/documenso/), [ecopaste](../../examples/ecopaste/), [electron-fiddle](../../examples/electron-fiddle/), [epic-stack](../../examples/epic-stack/), [eshop](../../examples/eshop/), [flower](../../examples/flower/), [full-stack-fastapi](../../examples/full-stack-fastapi/), [gin](../../examples/gin/), [gin-vue-admin](../../examples/gin-vue-admin/), [gitui](../../examples/gitui/), [got](../../examples/got/), [halloy](../../examples/halloy/), [heroui](../../examples/heroui/), [hexapod-simulator](../../examples/hexapod-simulator/), [huginn](../../examples/huginn/), [ionic-react-conference](../../examples/ionic-react-conference/), [koel](../../examples/koel/), [kotlinconf](../../examples/kotlinconf/), [linkding](../../examples/linkding/), [listmonk](../../examples/listmonk/), [lldap](../../examples/lldap/), [mediamtx](../../examples/mediamtx/), [neovide](../../examples/neovide/), [nowinandroid](../../examples/nowinandroid/), [openfga](../../examples/openfga/), [pdfsam](../../examples/pdfsam/), [python-semver](../../examples/python-semver/), [pywebview-lib](../../examples/pywebview-lib/), [radicale](../../examples/radicale/), [radix-themes](../../examples/radix-themes/), [reflex-chat](../../examples/reflex-chat/), [requests](../../examples/requests/), [ripgrep](../../examples/ripgrep/), [saaskit-deno](../../examples/saaskit-deno/), [simplenote-electron](../../examples/simplenote-electron/), [spring-boot-admin](../../examples/spring-boot-admin/), [spring-petclinic](../../examples/spring-petclinic/), [sqlmodel](../../examples/sqlmodel/), [supersonic](../../examples/supersonic/), [sveltekit-realworld](../../examples/sveltekit-realworld/), [wger](../../examples/wger/)
 
 ## Da iniziare
 
