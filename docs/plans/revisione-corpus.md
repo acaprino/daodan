@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 210 · aggiornato il 23/12/2026 alle 12:10, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 211 · aggiornato il 23/12/2026 alle 12:10, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -23,6 +23,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [spring-petclinic](../../examples/spring-petclinic/) | 26 | 4 | 2 | 21 → 21 | 34 → 35 | 1 → 1 | 46 → 47 | 23/12 12:10 |
 | [simplenote-electron](../../examples/simplenote-electron/) | 44 | 0 | 0 | 24 → 26 | 42 → 48 | 1 → 1 | 20 → 20 | 23/12 12:10 |
 | [ripgrep](../../examples/ripgrep/) | 38 | 3 | 1 | 9 → 9 | 36 → 57 | 5 → 5 | 9 → 9 | 23/12 12:10 |
+| [next-subscriptions](../../examples/next-subscriptions/) | 11 | 4 | 1 | 41 → 41 | 19 → 21 | 1 → 1 | 46 → 47 | 23/12 12:10 |
 | [kotlinconf](../../examples/kotlinconf/) | 17 | 2 | 0 | 34 → 36 | 24 → 24 | 1 → 1 | 66 → 66 | 23/12 12:10 |
 | [klaxon](../../examples/klaxon/) | 6 | 4 | 1 | 12 → 12 | 17 → 19 | 2 → 2 | 25 → 26 | 23/12 12:10 |
 | [jjui](../../examples/jjui/) | 21 | 5 | 0 | 19 → 19 | 27 → 31 | 1 → 1 | 19 → 20 | 23/12 12:10 |
@@ -202,7 +203,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 70 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 11:52 |
 | [graphiql](../../examples/graphiql/) | 273 | 184 | 20 | 21 → 67 | 148 → 158 | 5 → 7 | 54 → 69 | 23/12 11:52 |
 | [voting-app](../../examples/voting-app/) | 16 | 2 | 3 | 16 → 16 | 27 → 30 | 0 → 5 | 51 → 51 | 23/12 11:51 |
-| [next-subscriptions](../../examples/next-subscriptions/) | 11 | 4 | 1 | 41 → 41 | 19 → 21 | 1 → 1 | 46 → 47 | 23/12 11:51 |
 | [git-tui](../../examples/git-tui/) | 1 | 5 | 0 | 6 → 6 | 12 → 12 | 2 → 2 | 8 → 8 | 23/12 11:51 |
 | [teslamate](../../examples/teslamate/) | 316 | 112 | 20 | 18 → 34 | 60 → 69 | 3 → 4 | 30 → 34 | 23/12 11:50 |
 | [responsively-app](../../examples/responsively-app/) | 435 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 11:50 |
