@@ -237,9 +237,9 @@ export function createModel(host: Host) {
     if (viewingPaths(now) && !now.pathPage) loadPathPage();
     const stage = now.kept.analysisStage;
     if (SHOWS_PREMAP.includes(stage) || (c && !isOpenedFile(now) && ['overview', 'code', 'graph'].includes(now.kept.screen))) premapPage.load();  // the graph's ways into the code ask which files are read
-    if (c && !isOpenedFile(now) && ['overview', 'code'].includes(now.kept.screen)) {
+    if (c && !isOpenedFile(now)) {  // the sidebar counts the problems on every screen
       findingsPage.load();
-      if (now.kept.screen === 'code' && now.kept.codeMode === 'problems' && over('check_dependencies')) securityPage.load();
+      if (over('check_dependencies')) securityPage.load();
       if (now.kept.screen === 'code' && now.kept.codeMode === 'changes') loadChanges();
     }
     if (stage === 'find_entry_points' && over(stage)) entriesPage.load();

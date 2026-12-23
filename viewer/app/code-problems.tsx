@@ -11,7 +11,7 @@ import { LEVELS, ORIGIN, problemGroups, problemsOf } from './problems.ts';
 import type { Problem } from './problems.ts';
 import { model, useModelSlice } from './use-model.ts';
 
-export const PROBLEM = 'code.problem';
+const PROBLEM = 'code.problem';
 
 export function useProblems(): Problem[] {
   const findings = useModelSlice(s => s.findings), security = useModelSlice(s => s.security);

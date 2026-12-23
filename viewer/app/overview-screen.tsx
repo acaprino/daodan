@@ -24,8 +24,6 @@ import type { Premap } from './snapshot.ts';
 import { GraphFailed, NoGroups } from './states.tsx';
 import { model, useModelSlice } from './use-model.ts';
 
-export const overviewActions = () => null;
-
 const FLOWS = 6, TECHNOLOGIES = 8;
 const muted = (text: string) => <Text as="p" variant="muted">{text}</Text>;
 

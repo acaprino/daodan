@@ -13,8 +13,6 @@ import type { Shot } from './dialogue.ts';
 import { ScreenPanel } from './frame.tsx';
 import { model, useModelSlice } from './use-model.ts';
 
-export const explorationActions = () => null;
-
 // A secret is typed in a field that hides it, over the field of the chat: its value goes to the exploration and is never in the thread.
 function SecretRequest({ ask, busy }: { ask: DialogueMessage; busy: boolean }) {
   const [value, setValue] = useState('');

@@ -1,12 +1,11 @@
 // The App page: a repository, its analysis, its graph and the questions to the engine, over the local server. The window is
-// Imago's, with the screens as its views; the app has one context at a time, so there is no sidebar.
+// the shell's, with the places in the sidebar and one row at the top: the state of the project, and the tools.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ComponentType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { FieldDefaults } from '@acaprino/sigrid/components';
 import { AppWindow, focusContent, ScreenBoundary, startApp, useFocusKept, useNotices, useNotify, useWindow } from '@acaprino/sigrid/shell';
-import type { AppView } from '@acaprino/sigrid/shell';
 import { useMedia } from '@acaprino/sigrid';
-import { Badge, Cluster, Column, Heading, Icon, Progress, Spacer, Text } from '@acaprino/sigrid/primitives';
+import { Badge, Cluster, Column, Heading, Icon, Progress, Text } from '@acaprino/sigrid/primitives';
 import { Inspector, Places, ToolbarButton } from '@acaprino/sigrid/layout';
 import { useCommand } from '@acaprino/sigrid/assemblies';
 import { GraphLegend } from '@acaprino/sigrid/graph';
@@ -16,7 +15,7 @@ import { Mark } from '../src/mark.tsx';
 import { DAODAN } from '../src/page.ts';
 import { plural } from '../src/words.ts';
 import { analysisActions, AnalysisScreen } from './analysis.tsx';
-import { codeActions, CodeScreen } from './code-screen.tsx';
+import { CodeScreen } from './code-screen.tsx';
 import { CommandDialog } from './command-form.tsx';
 import { engineActions, EngineScreen } from './engine-screen.tsx';
 import { FrameContext } from './frame.tsx';
@@ -27,11 +26,13 @@ import { short } from './repository.ts';
 import { asksNow, requestKeys, requestsOf } from './requests.ts';
 import { RequestsDrawer, WAITING } from './requests-drawer.tsx';
 import { askKeys } from './dialogue.ts';
-import { explorationActions, ExplorationScreen } from './exploration-screen.tsx';
+import { ExplorationScreen } from './exploration-screen.tsx';
 import { serviceLine } from './notices.ts';
 import { finishedNotice, runningAnalysis, statusOf } from './plan.ts';
-import { overviewActions, OverviewScreen } from './overview-screen.tsx';
+import { OverviewScreen } from './overview-screen.tsx';
 import { KEY } from '../src/lines.ts';
+import { PlacesSidebar, VIEWS, viewOf } from './places.tsx';
+import type { ViewId } from './places.tsx';
 import { legendFor } from './scene.ts';
 import { ctx, slug } from './snapshot.ts';
 import { AgainCommand } from './step-tools.tsx';
@@ -41,21 +42,10 @@ import { model, useModel } from './use-model.ts';
 import { graphShown, wholeGraph } from './whole.ts';
 import { toggleWhole } from './work.tsx';
 
-// The screens: their word in the bar, their command, what they draw, and what is in the window's action bar once the server is read
-// (null where there is nothing: an element that draws nothing would leave an empty bar).
-// `brief`: the word at the foot of a phone, where six places share the width and the whole one would be cut.
-type Screen = AppView<Place> & { brief?: string; Screen: ComponentType; actions: (s: Snapshot, narrow: boolean) => ReactNode };
-const PLACES: Screen[] = [
-  { id: 'overview', label: 'Panoramica', brief: 'Sintesi', icon: 'home', command: 'Vai alla Panoramica', Screen: OverviewScreen, actions: overviewActions },
-  { id: 'analysis', label: 'Analisi', icon: 'layers', command: 'Vai ad Analisi', Screen: AnalysisScreen, actions: analysisActions },
-  { id: 'graph', label: 'Grafo', icon: 'graph', command: 'Vai al Grafo', Screen: GraphScreen, actions: graphActions },
-  { id: 'code', label: 'Codice', icon: 'code', command: 'Vai al Codice', Screen: CodeScreen, actions: codeActions },
-  { id: 'exploration', label: 'Esplorazione', brief: 'Esplora', icon: 'comment', command: 'Vai all’Esplorazione', Screen: ExplorationScreen, actions: explorationActions },
-  { id: 'engine', label: 'Motore', icon: 'ai', command: 'Vai a Motore e domande', Screen: EngineScreen, actions: engineActions },
-];
-const BRIEF = PLACES.map(place => ({ ...place, label: place.brief ?? place.label }));
-// Each screen once: the ones already seen stay as they were left.
-const SCREENS = Object.fromEntries(PLACES.map(({ id, Screen }) => [id, <Screen />])) as Record<Place, ReactNode>;
+// The screens, each with what is in the window's action bar once the server is read (null where there is nothing: an element that draws
+// nothing would leave an empty bar). Each is held once: the ones already seen stay as they were left.
+const SCREENS: Record<Place, ReactNode> = { overview: <OverviewScreen />, analysis: <AnalysisScreen />, graph: <GraphScreen />, code: <CodeScreen />, exploration: <ExplorationScreen />, engine: <EngineScreen /> };
+const ACTIONS: Partial<Record<Place, (s: Snapshot, narrow: boolean) => ReactNode>> = { analysis: analysisActions, graph: graphActions, engine: engineActions };
 
 // Whether the focus is in the details, beside the content or over it, or in the palette that closes them.
 const inDetails = () => document.activeElement?.closest('aside, [role="dialog"]') != null;
@@ -116,8 +106,13 @@ function App() {
   const { frame, leave } = useShared(s.kept.screen);
   const { field, detail, close, asking, ask, hush } = frame;
   const notify = useNotify(), { unread } = useNotices(), window_ = useWindow();
-  const narrow = useMedia('(width < 620px)'), tight = useMedia('(width < 1000px)');  // the status row is one line
-  const place = PLACES.find(item => item.id === s.kept.screen)!;
+  const narrow = useMedia('(width < 620px)'), tight = useMedia('(width < 1000px)'), short_ = useMedia('(width < 1360px)');  // the state shares one row with the tools
+  const view = viewOf(s.kept), actions = ACTIONS[s.kept.screen];
+  const go = (next: ViewId) => {
+    leave();
+    if (next === 'files' || next === 'changes' || next === 'problems') model.showCode(next);
+    else model.navigate(next);
+  };
   useFocusKept(s.kept.analysisStage);
   useEffect(() => window_.setTitle(document.title), [window_]);  // the window's title is the page's
   useEffect(() => model.start(notify), [notify]);  // once: the handle of the window is another at each notice kept
@@ -171,16 +166,17 @@ function App() {
       <Text variant="strong" aria-hidden>{state.percent}%</Text>
     </>}
     {requests.length > 0 && <Text srOnly>{waiting}</Text>}
-    {c && <><Spacer /><Text data-selectable="">{tight ? slug(c)
+    {c && <Text data-selectable="">{short_ ? slug(c)
       : c.opened_file ? [slug(c), c.commit && short(c.commit), c.opened_file].filter(Boolean).join(' · ')
-      : `${slug(c)} · ${c.branch} · ${short(c.commit)} · run ${c.run_id}`}</Text></>}
+      : `${slug(c)} · ${c.branch} · ${short(c.commit)} · run ${c.run_id}`}</Text>}
   </>;
   return <FrameContext value={frame}>
-    <AppWindow views={narrow ? BRIEF : PLACES} contentLabel={place.label} view={place.id} onView={screen => { leave(); model.navigate(screen); }} search={field && (() => find(field))}
+    <AppWindow views={VIEWS} view={view} onView={go} placesIn="sidebar" search={field && (() => find(field))}
       tools={<ToolbarButton label={['Richieste', requests.length > 0 && waiting.slice(0, -1), unread > 0 && `${plural(unread, 'notifica', 'notifiche')} da leggere`].filter(Boolean).join('. ')} variant="quiet" keepWord={requests.length > 0} pressed={asking} onClick={toggleRequests}
         icon={<Icon name={requests.length ? 'alert' : 'notifications'} />}>{requests.length ? plural(requests.length, 'richiesta', 'richieste') : unread ? plural(unread, 'notifica', 'notifiche') : 'Richieste'}</ToolbarButton>}
-      status={whole ? undefined : status} actions={!whole && s.server && place.actions(s, narrow)}
+      status={whole ? undefined : status} actions={!whole && s.server && actions?.(s, narrow)}
       footer={graphShown(s) && groups > 0 ? <Key /> : <Text>{[serviceLine(s), groups > 0 && `${plural(groups, 'gruppo', 'gruppi')} nel grafo`].filter(Boolean).join(' · ')}</Text>}
+      sidebar={whole ? undefined : sidebar => <PlacesSidebar view={view} percent={state.percent} onView={go} state={sidebar} />}
       inspector={<Inspector title={asking ? 'Richieste' : detail?.title ?? 'Dettaglio'} open={asking || detail !== null}
         onOpenChange={open => { if (!open) { if (asking) closeRequests(); else close(); } }} footer={asking ? undefined : detail?.footer}>
         {asking ? <ScreenBoundary key="requests"><RequestsDrawer /></ScreenBoundary> : <Column gap="lg" data-selectable="">
@@ -191,7 +187,7 @@ function App() {
           {detail && <ScreenBoundary key={`${detail.id} ${detail.key ?? ''}`}>{detail.content}</ScreenBoundary>}
         </Column>}
       </Inspector>}>
-      <Places current={place.id} screens={SCREENS} prepare={false} />
+      <Places current={s.kept.screen} screens={SCREENS} prepare={false} />
       <AgainCommand />
       <CommandDialog />
       <ProjectFileCommands />

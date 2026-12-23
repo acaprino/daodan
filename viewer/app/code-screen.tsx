@@ -2,7 +2,7 @@
 // text of the file chosen, read at the line an evidence, a symbol, a step of a flow or a problem names, or its change. Nothing of the project is run: the text is read as the engine reads it.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusKept } from '@acaprino/sigrid/shell';
-import { Button, Cell, Cluster, Column, Icon, Section, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
+import { Button, Cell, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { Empty, ItemList, ItemRow } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';
 import { Tree } from '@acaprino/sigrid/assemblies';
@@ -18,7 +18,7 @@ import { number, plural } from '../src/words.ts';
 import { callOutline, canRead, codeFiles, fileState, fileTree, flowPlaces, FOLDER, foldersOf, holderOf, placeAt, siteOf, symbolOutline } from './code.ts';
 import type { OutlineRow } from './code.ts';
 import { ChangesList, ChangeView, useComparison } from './code-changes.tsx';
-import { problemDetail, PROBLEM, ProblemsList, useProblems } from './code-problems.tsx';
+import { problemDetail, ProblemsList, useProblems } from './code-problems.tsx';
 import { ScreenPanel, useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import { ctx, isOpenedFile } from './snapshot.ts';
@@ -121,9 +121,7 @@ function Start() {
   </Column>;
 }
 
-export const codeActions = () => null;
-
-const MODES: readonly { mode: CodeMode; label: string }[] = [{ mode: 'files', label: 'File' }, { mode: 'changes', label: 'Modifiche' }, { mode: 'problems', label: 'Problemi' }];
+const TITLE: Record<CodeMode, string> = { files: 'Codice', changes: 'Modifiche', problems: 'Problemi' };  // each a place of the sidebar
 
 export function CodeScreen() {
   const { detail, show, close, asking, go } = useFrame();
@@ -148,16 +146,12 @@ export function CodeScreen() {
     problems: { name: `Problemi · ${number(problems.length)}`, list: <ProblemsList /> },
   };
   const { name, list } = lists[mode];
-  const pick = (next: CodeMode) => { if (detail?.id === (next === 'problems' ? OUTLINE : PROBLEM) && !asking) close(); model.showCode(next); };
-  return <ScreenPanel title="Codice"
+  return <ScreenPanel title={TITLE[mode]}
     subtitle={mode === 'changes' && reading ? comparison : file && reading ? <Text pre data-selectable="">{file}{line > 0 ? `:${line}` : ''}</Text> : reading ? plural(files.length, 'file', 'file') : undefined}
     actions={<>
       {mode === 'files' && <Walk />}
-      <Button variant="ghost" size="sm" disabled={!file || !reading || mode === 'changes'} aria-pressed={outlined} onClick={() => (outlined ? close() : show(outlineDetail(file)))}>
-        <Icon name="structure" />Struttura</Button>
-      <ToggleGroup aria-label="Che cosa elenca" value={mode} onValueChange={next => pick(next as CodeMode)}>
-        {MODES.map(item => <ToggleGroupItem key={item.mode} value={item.mode} disabled={!reading}>{item.label}</ToggleGroupItem>)}
-      </ToggleGroup>
+      {mode !== 'changes' && <Button variant="ghost" size="sm" disabled={!file || !reading} aria-pressed={outlined} onClick={() => (outlined ? close() : show(outlineDetail(file)))}>
+        <Icon name="structure" />Struttura</Button>}
     </>}>
     {!read ? !serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>
       : !context ? <Empty fill title="Nessun codice" description="Seleziona una repository: il suo sorgente si legge qui, senza eseguirlo."
