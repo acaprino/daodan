@@ -1499,6 +1499,6 @@ def test_revise_updates_plan_from_masked_kiri_failure_report_and_keeps_items_pro
     assert updated is not None and updated["digest"] == initial["digest"]
     assert SECRET not in engine.prompts[-1] and "\nSO FAR:" in engine.prompts[-1] and "\nREPORT:" in engine.prompts[-1]
     assert module_commands.state(manifest, environment=env) == "fresh"
-    proposed = _proposto(script_discovery.proposed(manifest, record).get("starts"))
+    proposed = _proposto(dynamic.offered(None, script_discovery.proposed(manifest, record)))
     assert [one["argv"] for one in proposed] == [["npx", "vite", "preview", "--port", "4173"]]
     assert not dynamic.preselected(proposed)

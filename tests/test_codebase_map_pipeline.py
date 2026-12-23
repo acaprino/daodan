@@ -510,6 +510,25 @@ def test_the_union_counts_the_routes_of_the_static_links_and_says_the_calls_no_r
     assert any(e["kind"] == "graph.ready" for e in seen)
 
 
+def test_optional_model_failures_keep_the_graph_and_hide_private_diagnostics(tmp_path, monkeypatch):
+    from daodan.core import graph_consolidation
+    manifest = _scanned_snapshot(tmp_path)
+    seen = []
+
+    def fail(_manifest):
+        raise RuntimeError("private diagnostic")
+
+    for name in ("consolidate_links", "consolidate_system_map", "consolidate_cards"):
+        monkeypatch.setattr(graph_consolidation, name, fail)
+    result = pipeline.run(manifest, listeners=[seen.append], start="assemble_graph")
+    assert result["assemble_graph"]["assembly"]["state"] != "failed"
+    warnings = [event for event in seen if event["message"].endswith("consolidation unavailable")]
+    assert len(warnings) == 3
+    assert all(w["level"] == "warning" and w["data"]["cause"] == "RuntimeError" and w["data"]["remedy"]
+               for w in warnings)
+    assert "private diagnostic" not in str(seen)
+
+
 def test_the_union_reports_observed_route_count_beside_static_counts(tmp_path):
     """`AssembleGraph.routes` keeps `observed` beside `offered`, `called` and `linked` (`T3.B.20`)."""
     from daodan.core import flows

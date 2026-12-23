@@ -26,7 +26,7 @@ from daodan.core.premap.suffix_table import NAMES
 from daodan.core.service_registry import load as load_registry, marked
 from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
 from daodan.core.system_levels import NATURES, _contract, natures_asked
-from daodan.core.technologies import module_declaration
+from daodan.core.technologies import REVIEW_FIELDS, module_declaration
 
 STRUCTURE = ("file", "directory", "symbol")
 EVIDENCE = 20  # sites kept per relation, as the envelope keeps
@@ -214,7 +214,7 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             "status": mod_info.get("status"),
             "description": unit_desc,
             **({"description_provenance": desc_prov} if desc_prov else {}),
-            **({k: module[k] for k in ("module_category", "module_kind", "surfaces", "runnable", "ui_targets") if k in module}),
+            **{k: module[k] for k in REVIEW_FIELDS if k in module},
             "manifest": next(iter(declared + [item["path"] for item in module.get("libraries", [])]), None),
             "dependencies": _dependencies(module),
         }

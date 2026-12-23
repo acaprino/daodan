@@ -210,13 +210,32 @@ def python_installed(module: dict, environment: dict, evidence: dict) -> list[di
 def runtime_stack(manifest: Path) -> dict:
     """Overlay Step 4 AI consolidations (`hosts`, `stack_review`, `runnable`, `ui.json`) and installed Python evidence
     when reading, keeping raw tool declarations (`technologies`, `libraries`, `resolved_libraries`) intact."""
-    import posixpath
-    from daodan.core import ui_context
-    from daodan.core.delegated_tasks import hosts, runnable, stack_review
-
+    from daodan.core.delegated_tasks import hosts
     record = ensure(manifest)
     if host_rev := hosts.recorded(manifest, record):
         record = {**record, "host_review": host_rev}
+    packages: dict[str, list[dict]] = {}
+    if manifest.with_name("engine-edges.sqlite").is_file():
+        from daodan.core import engine_pass
+        environment, _, _ = engine_pass.indexed_dependencies(manifest)
+        if environment:
+            graph = modules.load_graph(modules.graph_name(manifest))
+            evidence = {unit["id"]: unit for unit in record["modules"]}
+            packages = {m["id"]: python_installed(m, environment, evidence.get(m["id"], {})) for m in graph["modules"]}
+
+    return reviewed_modules(manifest, record, packages)
+
+
+REVIEW_FIELDS = ("module_category", "module_kind", "surfaces", "runnable", "ui_targets",
+                 "technology_scopes", "challenged_technologies", "suggested_technologies")
+
+
+def reviewed_modules(manifest: Path, record: dict, packages: dict | None = None) -> dict:
+    """Apply saved reviews to a stack or graph without rebuilding either one."""
+    import posixpath
+    from daodan.core import ui_context
+    from daodan.core.delegated_tasks import runnable, stack_review
+
     stack_rev = stack_review.recorded(manifest)
     if stack_rev:
         record = {**record, "stack_review": stack_rev}
@@ -243,20 +262,11 @@ def runtime_stack(manifest: Path) -> dict:
                     "provenance": "model",
                 })
 
-    packages: dict[str, list[dict]] = {}
-    if manifest.with_name("engine-edges.sqlite").is_file():
-        from daodan.core import engine_pass
-        environment, _, _ = engine_pass.indexed_dependencies(manifest)
-        if environment:
-            graph = modules.load_graph(modules.graph_name(manifest))
-            evidence = {unit["id"]: unit for unit in record["modules"]}
-            packages = {m["id"]: python_installed(m, environment, evidence.get(m["id"], {})) for m in graph["modules"]}
-
-    registry_by_id = {entry["id"]: entry for entry in service_registry.load()["entries"]}
+    registry_by_id = {entry["id"]: entry for entry in service_registry.load()["entries"]} if proposals_by_mod else {}
 
     def enrich(unit: dict) -> dict:
         out = dict(unit)
-        installed = packages.get(unit["id"])
+        installed = packages and packages.get(unit["id"])
         if installed:
             out["installed_libraries"] = [*unit.get("installed_libraries", ()), *installed]
         verdict = classified.get(unit["id"])
@@ -309,7 +319,7 @@ def runtime_stack(manifest: Path) -> dict:
             out["ui_targets"] = ui_hits
         return out
 
-    return {**record, **{key: [enrich(unit) for unit in record[key]] for key in ("modules", "units")}}
+    return {**record, **{key: [enrich(unit) for unit in record[key]] for key in ("modules", "units") if key in record}}
 
 
 def _resolved_libraries(graph: dict, member: int) -> list[dict]:

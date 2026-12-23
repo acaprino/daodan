@@ -73,6 +73,11 @@ human execution approval must remain strictly deterministic and free of model gu
   calls.
 - Unconfigured environments remain 100% offline and deterministic (`stub` records with explicit gaps), and Steps 1, 2,
   3, 5 and 9 remain purely mechanical.
+- The detached CLI scopes its profile to the whole pass and restores the previous selection on exit.
+  Graph assembly continues if optional model work fails. Each warning reports the exception type and
+  a recovery action without exposing the underlying diagnostic.
+- The snapshot reader verifies and masks source before a card receives its excerpt. Each symbol keeps
+  its own line range even when the reader combines adjacent selections or returns the entire file.
 - AI-guided interactive UI exploration in Step 7 (`dynamic/ui_session.py`) stays deferred to its dedicated wave.
 
 ## Evidence
@@ -83,6 +88,7 @@ human execution approval must remain strictly deterministic and free of model gu
   [07 · `run_and_observe`](../architecture/steps/07-run-and-observe.md),
   [08 · `assemble_graph`](../architecture/steps/08-assemble-graph.md)
 - [`tests/test_ai_consolidation.py`](../../tests/test_ai_consolidation.py),
+  [`tests/test_codebase_map_pipeline.py`](../../tests/test_codebase_map_pipeline.py),
   [`tests/test_codebase_map_app.py`](../../tests/test_codebase_map_app.py)
 
 ## Related

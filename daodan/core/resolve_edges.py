@@ -146,21 +146,12 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 2
     if args.whole_pass:
-        if args.profile:
-            os.environ["DAODAN_PROFILE"] = args.profile
-        elif not (os.environ.get("DAODAN_TASK") or os.environ.get("DAODAN_BOX")
-                  or os.environ.get("DAODAN_PROFILE") or os.environ.get("DAODAN_ENGINE")):
-            from daodan.core import engines, repository
-            work = Path(os.environ[engines.WORK_ENV]) if os.environ.get(engines.WORK_ENV) else repository.default_work()
-            if (work / engines.STORE).is_file():
-                chosen = engines.recalled(work, os.environ)
-                if chosen.get("profile_id"):
-                    os.environ["DAODAN_PROFILE"] = str(chosen["profile_id"])
         # The detached pass runs every step: `recognize_stack`, `find_modules` and `find_entry_points` keep their records
         # while they are fresh, and run the model commands still unrun.
         from daodan.core import pipeline
-        results = pipeline.run(manifest, report_path=(args.report_out or manifest.with_name(REPORT_NAME)).resolve(),
-                               run_commands=args.run_commands, allow_all_hosts=args.allow_all_hosts)
+        with pipeline.detached_profile(args.profile):
+            results = pipeline.run(manifest, report_path=(args.report_out or manifest.with_name(REPORT_NAME)).resolve(),
+                                   run_commands=args.run_commands, allow_all_hosts=args.allow_all_hosts)
 
         report = results.get(pipeline.LinkCalls.NAME) or {}
         if pipeline.AssembleGraph.NAME not in results:

@@ -329,8 +329,8 @@ class FindEntryPoints(Step[Context]):
             try:
                 graph_consolidation.classify_entry_shapes(manifest)
             except Exception as error:  # noqa: BLE001 - model shape classification never blocks entry discovery
-                bus.emit("log", f"entry shape classification: {type(error).__name__}", step=FindEntryPoints.NAME,
-                         level="warning")
+                bus.emit("log", "entry classification unavailable", step=FindEntryPoints.NAME, level="warning",
+                         cause=type(error).__name__, remedy="check the configured profile and retry entry discovery")
         return FindEntryPoints.summary(manifest, found)
 
     @staticmethod
@@ -611,26 +611,23 @@ class AssembleGraph(Step[Context]):
                       "project symbol of the other language can read as external")
             say(detail, {"kind": "not-joined", "languages": [one, other], "detail": detail})
         consolidation: dict[str, dict] = {}
-        if state is not None and not context.fast_scan:
-            from daodan.core import graph_consolidation
+
+        def consolidate(name, operation):
             try:
-                consolidation["links"] = graph_consolidation.consolidate_links(context.manifest)
-            except Exception as error:  # noqa: BLE001 - AI consolidation never blocks static graph assembly
-                context.bus.emit("log", f"link rules consolidation: {type(error).__name__}", step=AssembleGraph.NAME,
-                                 level="warning")
+                consolidation[name] = operation(context.manifest)
+            except Exception as error:  # noqa: BLE001 - optional enrichment must not block static assembly
+                context.bus.emit("log", f"{name} consolidation unavailable", step=AssembleGraph.NAME,
+                                 level="warning", cause=type(error).__name__,
+                                 remedy="check the snapshot and configured profile, then retry graph assembly")
+
+        enrich = state is not None and not context.fast_scan
+        if enrich:
+            from daodan.core import graph_consolidation
+            consolidate("links", graph_consolidation.consolidate_links)
         routes = AssembleGraph.routes(context, say) if state is not None else None
-        if state is not None and graph["state"] == "fresh" and not context.fast_scan:
-            from daodan.core import graph_consolidation
-            try:
-                consolidation["system_map"] = graph_consolidation.consolidate_system_map(context.manifest)
-            except Exception as error:  # noqa: BLE001
-                context.bus.emit("log", f"system map consolidation: {type(error).__name__}", step=AssembleGraph.NAME,
-                                 level="warning")
-            try:
-                consolidation["cards"] = graph_consolidation.consolidate_cards(context.manifest)
-            except Exception as error:  # noqa: BLE001
-                context.bus.emit("log", f"documentation cards consolidation: {type(error).__name__}",
-                                 step=AssembleGraph.NAME, level="warning")
+        if enrich and graph["state"] == "fresh":
+            consolidate("system_map", graph_consolidation.consolidate_system_map)
+            consolidate("cards", graph_consolidation.consolidate_cards)
         ui_controls = (dynamic or {}).get("ui_controls", [])
         ui_gaps = (dynamic or {}).get("ui_gaps", [])
         optional = {"not-observed"} if dynamic is None else set()
@@ -783,6 +780,31 @@ def analysis_scope(manifest: Path, *, allow_all_hosts: bool = False):
 def initial_map(manifest: Path, *, standalone: bool = False, allow_all_hosts: bool = False) -> dict:
     """Defer build and route commands to the engine pass. A standalone CLI discovery has no later pass."""
     return run(manifest, discovery_only=True, fast_scan=not standalone, allow_all_hosts=allow_all_hosts)
+
+
+@contextlib.contextmanager
+def detached_profile(profile: str | None):
+    """Select a profile only for a detached whole pass. Standalone indexers never consult it."""
+    import os
+    from daodan.core import engines
+
+    key = engines.PROFILE_ENV
+    previous = os.environ.get(key)
+    if not profile and not any(os.environ.get(k) for k in ("DAODAN_TASK", "DAODAN_BOX", key, "DAODAN_ENGINE")):
+        folder = engines._work_folder()
+        if folder and (folder / engines.STORE).is_file():
+            profile = engines.recalled(folder).get("profile_id")
+    if not profile:
+        yield
+        return
+    os.environ[key] = profile
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = previous
 
 
 def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | None = None,

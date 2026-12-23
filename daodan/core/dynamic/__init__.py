@@ -2087,7 +2087,8 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
         try:
             revised = module_commands.revise(manifest, seen, manifest.parent / RUNS / APP) is not None
         except Exception as error:  # noqa: BLE001 - a revision proposal is optional and never fails observation
-            bus.emit("log", f"{APP}: command revision failed: {error}", step=STEP, analyzer=APP, level="warning")
+            bus.emit("log", "command revision unavailable", step=STEP, analyzer=APP, level="warning",
+                     cause=type(error).__name__, remedy="check the configured profile and retry command revision")
     for gap in seen["gaps"]:
         if gap not in told:
             say(gap["detail"], gap, APP)

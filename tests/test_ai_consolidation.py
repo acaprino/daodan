@@ -18,6 +18,7 @@ from __future__ import annotations
 import ast
 import copy
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -29,7 +30,6 @@ from daodan import ui  # noqa: E402
 from daodan.core import (  # noqa: E402
     app_view,
     delegated_tasks,
-    events,
     flows,
     graph_consolidation,
     llm_orchestrator,
@@ -44,11 +44,25 @@ from daodan.core import (  # noqa: E402
     visual,
 )
 from daodan.core.delegated_tasks import module_commands, runnable, stack_review  # noqa: E402
-from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
+from daodan.core.pipeline import events  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot  # noqa: E402
 from test_codebase_map_system_map import TEST_MAP  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / "tests/fixtures/benchmarks/flow-model"
+
+
+def test_detached_profile_is_scoped_to_the_whole_pass(monkeypatch):
+    monkeypatch.setenv("DAODAN_PROFILE", "existing")
+    with pipeline.detached_profile(None):
+        assert os.environ["DAODAN_PROFILE"] == "existing"
+    with pipeline.detached_profile("temporary"):
+        assert os.environ["DAODAN_PROFILE"] == "temporary"
+    assert os.environ["DAODAN_PROFILE"] == "existing"
+    monkeypatch.delenv("DAODAN_PROFILE")
+    with pipeline.detached_profile("temporary"):
+        assert os.environ["DAODAN_PROFILE"] == "temporary"
+    assert "DAODAN_PROFILE" not in os.environ
 
 
 def _git_init(project: Path) -> None:
@@ -226,7 +240,7 @@ def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(t
     assert mcp_api["module_kind"] == "service"
     assert mcp_api["suggested_technologies"][0]["id"] == "redis"
 
-    pre_view = app_view.premap(manifest, {})
+    pre_view = app_view.premap(consolidated, {"modules": mcp_mods}, *app_view.reading(run_dir))
     view_api = next(u for u in pre_view["units"] if u["id"] == api_mod["id"])
     assert view_api["module_kind"] == "service"
     assert view_api["suggested_technologies"][0]["id"] == "redis"
@@ -236,11 +250,12 @@ def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(t
     api_entity = next(e for e in envelope["entities"] if e.get("technical") == api_mod["id"])
     assert api_entity["description"].startswith("Modulo consolidato")
     assert api_entity["field_provenance"]["description"]["origin"] == "model"
-    assert "technology:redis" in by_ref
-    assert by_ref["technology:redis"]["status"] == "inferred"
-    assert by_ref["technology:redis"]["provenance"] == "model"
+    assert "technology:redis" not in by_ref
+    assert by_ref["external:redis"]["type"] == "external"
+    assert by_ref["external:redis"]["status"] == "inferred"
+    assert by_ref["external:redis"]["provenance"] == "model"
     uses_redis = next(
-        r for r in envelope["relations"] if r["kind"] == "uses" and r["source"] == api_entity["ref"] and r["target"] == "technology:redis"
+        r for r in envelope["relations"] if r["kind"] == "uses" and r["source"] == api_entity["ref"] and r["target"] == "external:redis"
     )
     assert "model" in uses_redis["generators"]
     assert uses_redis["status"] == "inferred"
@@ -357,6 +372,15 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
     flow_service.create_run(".", "f1", engine=False)
     flow_run = app_dir / ".daodan/map/runs/f1"
     flow_manifest = resolve_run_snapshot(flow_run, json.loads((flow_run / "state.json").read_text(encoding="utf-8")))
+    with open_snapshot(flow_manifest) as store:
+        excerpts = graph_consolidation._read_sources(store, {
+            "first": ("web/api.ts", 3, 3),
+            "second": ("web/api.ts", 4, 4),
+            "unknown": ("../missing", 1, 1),
+        })
+    assert set(excerpts) == {"first", "second"}
+    assert "apiGet" in excerpts["first"] and "fetch" not in excerpts["first"]
+    assert "fetch" in excerpts["second"] and "apiGet" not in excerpts["second"]
     fixture_rules = json.loads((BENCH / "rules.json").read_text(encoding="utf-8"))["rules"]
 
     def router(task: dict) -> dict:
@@ -388,6 +412,7 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
         if name == "flow_cards":
             marker = "Flows and their citable step sites (every line of `text` MUST cite at least one exact `site`):\n"
             items = json.loads(task["prompt"].split(marker, 1)[1])
+            assert len(items) >= 2  # Exercise both a cited card and a card with an unsupported line.
             cards = []
             for idx, item in enumerate(items):
                 first_site = item["steps"][0]["site"]
@@ -397,7 +422,7 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
                         {
                             "index": item["index"],
                             "name": "Pagamento ordine dal checkout",
-                            "type": "funzionale",
+                            "type": "servizio",
                             "text": (
                                 f"Il flusso avvia la richiesta da `{first_site}`.\n"
                                 f"Completa l'operazione sul passo `{last_site}`."
@@ -410,7 +435,7 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
                         {
                             "index": item["index"],
                             "name": "Card senza citazione valida",
-                            "type": "tecnico",
+                            "type": "dati",
                             "text": f"Passo iniziale `{first_site}`.\nRiga inventata senza alcun riferimento file:linea.",
                         }
                     )
@@ -466,13 +491,13 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
     envelope = visual.build_envelope(flow_run)
     named_flows = [f for f in envelope["flows"] if f.get("name") == "Pagamento ordine dal checkout"]
     assert len(named_flows) == 1
-    assert named_flows[0]["card_type"] == "funzionale"
+    assert named_flows[0]["card_type"] == "servizio"
     assert named_flows[0]["field_provenance"]["name"]["origin"] == "model"
     assert named_flows[0]["field_provenance"]["description"]["origin"] == "model"
 
     fresh_symbols = [
         e for e in envelope["entities"]
-        if e["ref"].startswith("symbol:") and e.get("card_freshness") == "fresh" and e.get("description")
+        if e["ref"].startswith("symbol:") and e.get("freshness") == "fresh" and e.get("description")
     ]
     assert len(fresh_symbols) >= 1
 

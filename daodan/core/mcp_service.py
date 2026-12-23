@@ -774,33 +774,20 @@ class MapService:
             state = module_graph.graph_state(manifest.path)
             summary = {"run_id": run_id, "graph_state": state["state"], "state": state}
             if state["state"] in ("fresh", "stale"):
-                from daodan.core.delegated_tasks import runnable
-                run_rec = runnable.recorded(manifest.path)
-                classified = ({one["id"]: one for one in (run_rec.get("output") or {}).get("modules") or ()
-                               if isinstance(one, dict) and one.get("id")}
-                              if run_rec.get("state") == "ran" else {})
+                from daodan.core import technologies
                 graph = module_graph.load_graph(Path(state["graph"]))
                 mod_rows = []
-                for m in graph["modules"]:
-                    verdict = classified.get(m["id"]) or {}
-                    own_desc = m.get("description")
-                    ai_desc = verdict.get("description") if not own_desc and isinstance(verdict.get("description"), str) else None
+                reviewed = technologies.reviewed_modules(manifest.path, {"modules": graph["modules"]})
+                for m in reviewed["modules"]:
                     row = ({key: m.get(key) for key in ("id", "name", "aliases", "provenance", "nature", "kind",
                                                         "description", "responsibility", "status", "paths",
                                                         "excluded", "languages", "toolchains", "coverage")}
                            | {"members": [x["id"] for x in m["members"]],
                               "conflicts": len(m["conflicts"]), "gaps": len(m["gaps"])})
-                    if ai_desc:
-                        row["description"] = ai_desc
+                    if not row["description"] and m.get("ai_description"):
+                        row["description"] = m["ai_description"]
                         row["description_provenance"] = "model"
-                    if verdict.get("category") is not None:
-                        row["module_category"] = verdict["category"]
-                    if verdict.get("kind") is not None:
-                        row["module_kind"] = verdict["kind"]
-                    if isinstance(verdict.get("surfaces"), list):
-                        row["surfaces"] = list(verdict["surfaces"])
-                    if isinstance(verdict.get("runnable"), bool):
-                        row["runnable"] = verdict["runnable"]
+                    row.update({key: m[key] for key in technologies.REVIEW_FIELDS if key in m})
                     mod_rows.append(row)
                 summary.update(
                     binding=graph["binding"], coverage=graph["coverage"], changes=graph.get("changes"),

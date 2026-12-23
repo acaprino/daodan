@@ -212,27 +212,38 @@ def classify_entry_shapes(
     return {"state": "ran", "classified": len(classified)}
 
 
-def _read_excerpts(manifest: Path, paths: list[str]) -> str:
+def _read_sources(store, spans: dict[str, tuple[str, int, int]]) -> dict[str, str]:
+    """Read a batch once, keeping each symbol's masked excerpt within its own bounds."""
     from daodan.core import source_reader
 
+    requests = []
+    for path, start, end in spans.values():
+        header = store.get_file_header(path)
+        if header and 1 <= start <= header.get("lines", 0):
+            requests.append({"path": path, "context": False,
+                             "ranges": [{"start": start, "end": min(end, header["lines"])}]})
+    if not requests:
+        return {}
+    packet = source_reader.read_packet(store, requests, mask_named=True)
+    # The reader can merge adjacent selections or fall back to the whole file.
+    blocks = {item["path"]: item["blocks"] for item in packet["files"]}
+    excerpts = {}
+    for key, (path, start, end) in spans.items():
+        for block in blocks.get(path, ()):
+            if block["start"] <= start <= block["end"]:
+                lines = block["source"].split("\n")
+                excerpts[key] = "\n".join(lines[start - block["start"]:end - block["start"] + 1])
+                break
+    return excerpts
+
+
+def _read_excerpts(manifest: Path, paths: list[str]) -> str:
     wanted = [p.strip() for p in paths if isinstance(p, str) and p.strip()][:MAX_READ_FILES]
     if not wanted:
         return ""
-    blocks: list[str] = []
     with open_snapshot(manifest) as store:
-        known = set(store.file_paths())
-        valid = [p for p in wanted if p in known]
-        if not valid:
-            return ""
-        packet = source_reader.read_packet(
-            store,
-            [{"path": p, "ranges": [[1, MAX_READ_LINES]]} for p in valid],
-        )
-    for item in packet.get("files") or ():
-        src = "".join(block.get("source") or "" for block in item.get("blocks") or ())
-        if src:
-            blocks.append(f"=== {item['path']} ===\n{src[:6000]}")
-    return "\n".join(blocks)
+        sources = _read_sources(store, {path: (path, 1, MAX_READ_LINES) for path in wanted})
+    return "\n".join(f"=== {path} ===\n{src[:6000]}" for path, src in sources.items() if src)
 
 
 def consolidate_links(
@@ -535,7 +546,7 @@ def consolidate_cards(
     cancelled=lambda: False,
 ) -> dict:
     """Generate and validate Flow Cards (`flow-cards.json`) and Meta-Code Cards (`cards.sqlite`) at the end of Step 8."""
-    from daodan.core import flows, semantic_store, source_reader
+    from daodan.core import flows, semantic_store
 
     manifest = Path(manifest).resolve()
     resolved_engine = engine if engine is not None else active_engine(environment, task_name="cards")
@@ -672,7 +683,7 @@ def consolidate_cards(
                 include_history=False,
                 limit=300,
             )
-            by_sym_id = {row["id"]: row for row in meta_info.get("symbols") or () if isinstance(row, dict) and row.get("id")}
+            by_sym_id = {row["symbol_id"]: row for row in meta_info["symbols"]}
             ordered_rows: list[dict] = []
             for sym_id in priority_symbols:
                 row = by_sym_id.get(sym_id)
@@ -725,23 +736,18 @@ def consolidate_cards(
                 if cancelled():
                     break
                 batch = ordered_rows[batch_start:batch_start + SYMBOL_BATCH]
-                read_reqs = []
-                for row in batch:
-                    start_line = max(1, int(row.get("start") or 1))
-                    end_line = min(start_line + 80, max(start_line, int(row.get("end") or start_line + 30)))
-                    read_reqs.append({"path": row["file"], "ranges": [[start_line, end_line]]})
-                packet = source_reader.read_packet(store, read_reqs)
-                by_file_src: dict[str, str] = {}
-                for fitem in packet.get("files") or ():
-                    by_file_src[fitem["path"]] = "".join(b.get("source") or "" for b in fitem.get("blocks") or ())
+                excerpts = _read_sources(store, {
+                    row["symbol_id"]: (row["file"], row["start"], min(row["start"] + 80, row["end"]))
+                    for row in batch
+                })
                 prompt_items = [
                     {
-                        "symbol_id": row["id"],
+                        "symbol_id": row["symbol_id"],
                         "file": row["file"],
                         "name": row["name"],
                         "kind": row.get("kind"),
-                        "signature": row.get("signature"),
-                        "source": (by_file_src.get(row["file"]) or "")[:3000],
+                        "signatures": row["signatures"],
+                        "source": excerpts.get(row["symbol_id"], "")[:3000],
                     }
                     for row in batch
                 ]
@@ -755,7 +761,7 @@ def consolidate_cards(
                 )
                 if not mc_ans or not mc_ans.get("cards"):
                     continue
-                allowed_ids = {row["id"] for row in batch}
+                allowed_ids = {row["symbol_id"] for row in batch}
                 for raw_card in mc_ans["cards"]:
                     sid = raw_card.get("symbol_id")
                     if sid not in allowed_ids or not str(raw_card.get("purpose") or "").strip():
