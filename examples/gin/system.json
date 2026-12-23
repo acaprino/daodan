@@ -3,7 +3,7 @@
  "root": "gin",
  "scope": "sistema",
  "commit": "eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Gin",
@@ -763,10 +763,10 @@
     {
      "from": "API consumer",
      "to": "Engine",
-     "data": "HTTP request",
+     "data": "Dispatch the incoming HTTP request with its prepared context.",
      "kind": "attiva",
-     "cite": "gin.go:691",
-     "has": "func (engine *Engine) ServeHTTP"
+     "cite": "gin.go:701",
+     "has": "engine.handleHTTPRequest(c)"
     },
     {
      "from": "Engine",
@@ -847,18 +847,18 @@
     {
      "from": "Host application",
      "to": "Router groups",
-     "data": "method, relative path and handlers",
+     "data": "Register GET with a relative path and its handler chain.",
      "kind": "chiama",
-     "cite": "routergroup.go:142",
-     "has": "func (group *RouterGroup) GET"
+     "cite": "routergroup.go:143",
+     "has": "group.handle(http.MethodGet"
     },
     {
      "from": "Host application",
      "to": "Default engine singleton",
-     "data": "method, path and handlers",
+     "data": "Forward the path and handlers to the singleton engine for GET.",
      "kind": "chiama",
-     "cite": "ginS/gins.go:66",
-     "has": "func GET(relativePath"
+     "cite": "ginS/gins.go:67",
+     "has": "engine().GET(relativePath"
     },
     {
      "from": "Default engine singleton",
@@ -1335,7 +1335,15 @@
     {
      "from": "HTTP Basic authentication",
      "to": "API consumer",
-     "data": "401 with WWW-Authenticate",
+     "data": "set the authentication challenge before rejecting a request",
+     "kind": "trasferisce",
+     "cite": "auth.go:59",
+     "has": "WWW-Authenticate"
+    },
+    {
+     "from": "HTTP Basic authentication",
+     "to": "API consumer",
+     "data": "reject an unauthenticated request with HTTP 401",
      "kind": "trasferisce",
      "cite": "auth.go:60",
      "has": "c.AbortWithStatus(http.StatusUnauthorized)"
@@ -1991,10 +1999,6 @@
   {
    "what": "QUIC/HTTP3 (RunQUIC), RunTLS, RunFd and RunListener are folded into Server start; Server-Sent Events and streaming are folded into Response rendering.",
    "why": "variants of the same start and of the same response write, with the same nodes."
-  },
-  {
-   "what": "Makefile targets fmt, fmt-check, vet, lint, misspell, misspell-check, tools and help have no flow.",
-   "why": "no workflow runs them; CI lints with golangci-lint (.github/workflows/gin.yml:27) instead."
   }
  ]
 }
