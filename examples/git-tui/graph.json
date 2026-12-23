@@ -187,7 +187,8 @@
     "commit metadata cache": {
       "kind": "in-memory",
       "reads": [
-        "src/log.cpp:59"
+        "src/log.cpp:59",
+        "src/log.cpp:60"
       ],
       "writes": [
         "src/log.cpp:62"

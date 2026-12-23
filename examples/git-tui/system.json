@@ -437,6 +437,14 @@
           "has": "\"git\", \"rev-list\""
         },
         {
+          "from": "Commit log TUI",
+          "to": "Commit log TUI",
+          "kind": "trasforma",
+          "data": "Reuse a cached commit before invoking Git for its details.",
+          "cite": "src/log.cpp:60",
+          "has": "return g_commit["
+        },
+        {
           "from": "Local Git repository",
           "to": "Git executable",
           "kind": "legge",
