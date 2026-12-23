@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 214 · aggiornato il 23/12/2026 alle 12:10, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 215 · aggiornato il 23/12/2026 alle 12:10, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63337 voci aggiunte, 16475 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63368 voci aggiunte, 16475 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -27,6 +27,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [owncast](../../examples/owncast/) | 287 | 111 | 33 | 123 → 150 | 115 → 149 | 0 → 9 | 55 → 51 | 23/12 12:10 |
 | [next-subscriptions](../../examples/next-subscriptions/) | 11 | 4 | 1 | 41 → 41 | 19 → 21 | 1 → 1 | 46 → 47 | 23/12 12:10 |
 | [netbox](../../examples/netbox/) | 534 | 117 | 20 | 80 → 133 | 66 → 121 | 2 → 5 | 46 → 39 | 23/12 12:10 |
+| [kuvasz](../../examples/kuvasz/) | 605 | 185 | 20 | 61 → 70 | 58 → 83 | 4 → 11 | 53 → 53 | 23/12 12:10 |
 | [kotlinconf](../../examples/kotlinconf/) | 17 | 2 | 0 | 34 → 36 | 24 → 24 | 1 → 1 | 66 → 66 | 23/12 12:10 |
 | [klaxon](../../examples/klaxon/) | 6 | 4 | 1 | 12 → 12 | 17 → 19 | 2 → 2 | 25 → 26 | 23/12 12:10 |
 | [jjui](../../examples/jjui/) | 21 | 5 | 0 | 19 → 19 | 27 → 31 | 1 → 1 | 19 → 20 | 23/12 12:10 |
@@ -197,7 +198,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [devtoys](../../examples/devtoys/) | 132 | 66 | 17 | 19 → 38 | 40 → 61 | 0 → 1 | 19 → 28 | 23/12 11:54 |
 | [codex-monitor](../../examples/codex-monitor/) | 482 | 330 | 281 | 31 → 58 | 40 → 56 | 1 → 2 | 17 → 29 | 23/12 11:54 |
 | [lazydocker](../../examples/lazydocker/) | 369 | 46 | 8 | 5 → 56 | 10 → 48 | 1 → 2 | 5 → 19 | 23/12 11:53 |
-| [kuvasz](../../examples/kuvasz/) | 574 | 185 | 20 | 61 → 70 | 58 → 81 | 4 → 10 | 53 → 53 | 23/12 11:53 |
 | [kdash](../../examples/kdash/) | 319 | 94 | 9 | 27 → 48 | 33 → 93 | 5 → 19 | 11 → 12 | 23/12 11:53 |
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 11:53 |
 | [geolibre](../../examples/geolibre/) | 1271 | 323 | 290 | 29 → 77 | 149 → 209 | 21 → 33 | 54 → 61 | 23/12 11:53 |

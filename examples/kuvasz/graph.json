@@ -8449,6 +8449,315 @@
         ".github/workflows/helm.yml:23",
         ".github/workflows/helm-manual.yml:26"
       ]
+    },
+    {
+      "key": "TZ",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-examples/docker-compose.yml:33",
+        "localdev/docker-compose.yml:18",
+        "benchmark/compose.yml:55",
+        "helm/kuvasz-uptime/templates/deployment.yaml:50",
+        "docker-examples/docker-compose.yml:10"
+      ],
+      "reads": [
+        "docker-examples/install.sh:619"
+      ]
+    },
+    {
+      "key": "SMTP_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "localdev/application-dev.yml:62"
+      ],
+      "reads": [
+        "localdev/application-dev.yml:62"
+      ]
+    },
+    {
+      "key": "SMTP_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "localdev/application-dev.yml:63"
+      ],
+      "reads": [
+        "localdev/application-dev.yml:63"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/build.gradle.kts:205"
+      ],
+      "reads": [
+        "app/build.gradle.kts:205"
+      ]
+    },
+    {
+      "key": "TMPDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-examples/install.sh:827"
+      ],
+      "reads": [
+        "docker-examples/install.sh:827"
+      ]
+    },
+    {
+      "key": "DOCKER_STUB_LOG",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-examples/test/install.bats:55"
+      ],
+      "reads": [
+        "docker-examples/test/install.bats:18"
+      ]
+    },
+    {
+      "key": "DOCKER_STUB_FAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-examples/test/install.bats:1008"
+      ],
+      "reads": [
+        "docker-examples/test/install.bats:19"
+      ]
+    },
+    {
+      "key": "DOCKER_STUB_VOLUMES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-examples/test/install.bats:863"
+      ],
+      "reads": [
+        "docker-examples/test/install.bats:23"
+      ]
+    },
+    {
+      "key": "CHART_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/helm-ci.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/helm-ci.yml:28"
+      ]
+    },
+    {
+      "key": "MIN_HELM_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/helm-ci.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/helm-ci.yml:57"
+      ]
+    },
+    {
+      "key": "HELM_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/helm.yml:7",
+        ".github/workflows/helm-manual.yml:10"
+      ],
+      "reads": [
+        ".github/workflows/helm.yml:20"
+      ]
+    },
+    {
+      "key": "IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-build.sh:10",
+        ".github/workflows/docker.yml:21"
+      ],
+      "reads": [
+        "docker-build.sh:27"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/docker/Dockerfile:36",
+        "docker-build.sh:21",
+        ".github/workflows/docker.yml:97",
+        ".github/workflows/docker.yml:146"
+      ],
+      "reads": [
+        "app/docker/Dockerfile:39"
+      ]
+    },
+    {
+      "key": "REVISION",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/docker/Dockerfile:37",
+        "docker-build.sh:22",
+        ".github/workflows/docker.yml:98"
+      ],
+      "reads": [
+        "app/docker/Dockerfile:40"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:120"
+      ],
+      "reads": [
+        "gradlew:120"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:242"
+      ],
+      "reads": [
+        "gradlew:242"
+      ]
+    },
+    {
+      "key": "GRADLE_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:242"
+      ],
+      "reads": [
+        "gradlew:242"
+      ]
+    },
+    {
+      "key": "UNAME_STUB",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-examples/test/install.bats:735"
+      ],
+      "reads": [
+        "docker-examples/test/install.bats:28"
+      ]
+    },
+    {
+      "key": "EVENT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:45"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:49"
+      ]
+    },
+    {
+      "key": "TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:51"
+      ]
+    },
+    {
+      "key": "LATEST_INPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:57"
+      ]
+    },
+    {
+      "key": "LATEST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:147"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:150"
+      ]
+    },
+    {
+      "key": "DIGEST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:117"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:120"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:59"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:59",
+        ".github/workflows/docker.yml:60",
+        ".github/workflows/helm.yml:29"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:119"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:119",
+        ".github/workflows/docker.yml:120",
+        ".github/workflows/install-script.yml:41",
+        ".github/workflows/install-script.yml:42",
+        ".github/workflows/install-script.yml:43"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docs-build.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/docs-build.yml:21",
+        ".github/workflows/docs-deploy.yml:20"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/helm.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/helm.yml:27"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/install-script.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/install-script.yml:43"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-examples/install.sh:507"
+      ],
+      "reads": [
+        "docker-examples/install.sh:507",
+        "docker-examples/install.sh:508"
+      ]
     }
   ],
   "gaps": [

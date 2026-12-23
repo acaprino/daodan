@@ -2792,6 +2792,72 @@
       "what": "Publishes the chart to the GitHub container registry, on a pushed tag, with the version of the tag.",
       "note": "The workflow signs in to the registry first and writes the version in Chart.yaml with sed.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kuvasz-uptime",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "rollout",
+        "restart",
+        "deployment",
+        "-n",
+        "kuvasz-uptime",
+        "kuvasz-uptime"
+      ],
+      "declared_in": "docs/docs/setup/helm-deployment.md:346",
+      "has": "kubectl rollout restart deployment",
+      "what": "Restart Kuvasz so that it reads the updated ConfigMap at startup.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "docs/docs/setup/helm-deployment.md:346"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes",
+            "at": "docs/docs/setup/helm-deployment.md:346"
+          }
+        ]
+      },
+      "note": "First render the ConfigMap locally and pipe the resulting YAML to kubectl apply (lines 344-345)."
+    },
+    {
+      "kind": "builds",
+      "unit": "kuvasz-uptime",
+      "root": "helm/kuvasz-uptime",
+      "argv": [
+        "helm",
+        "install",
+        "test-release",
+        ".",
+        "-f",
+        "test-values.yaml",
+        "--dry-run",
+        "--debug"
+      ],
+      "declared_in": "helm/kuvasz-uptime/TESTING.md:251",
+      "has": "helm install test-release",
+      "what": "Render the chart for inspection without installing it. The debug flag controls Helm output.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "helm/kuvasz-uptime/TESTING.md:251"
+          }
+        ]
+      }
     }
   ],
   "environment": [
