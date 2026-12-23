@@ -1133,7 +1133,8 @@
    ],
    "used_by": [
     "api/coach/core/adapters/anthropic.js",
-    "api/coach/adapters/claude.js"
+    "api/coach/adapters/claude.js",
+    "api/coach/core/adapters/http.js"
    ]
   },
   {
@@ -1148,7 +1149,10 @@
    "used_by": [
     "api/coach/core/adapters/openai.js",
     "api/coach/adapters/codex.js",
-    "api/coach/adapters/chatgpt.js"
+    "api/coach/adapters/chatgpt.js",
+    "api/coach/core/adapters/http.js",
+    "api/coach/chatgpt-plan.js",
+    "api/coach/adapters/spawn.js"
    ]
   },
   {
@@ -1159,7 +1163,8 @@
     "api/coach/core/providers.js:36"
    ],
    "used_by": [
-    "api/coach/core/adapters/gemini.js"
+    "api/coach/core/adapters/gemini.js",
+    "api/coach/core/adapters/http.js"
    ]
   },
   {
@@ -1172,7 +1177,8 @@
    ],
    "used_by": [
     "api/coach/core/adapters/openrouter.js",
-    "api/coach/core/openrouter-oauth.js"
+    "api/coach/core/openrouter-oauth.js",
+    "api/coach/core/adapters/http.js"
    ]
   },
   {
@@ -1183,7 +1189,8 @@
     "api/coach/core/providers.js:48"
    ],
    "used_by": [
-    "api/coach/core/adapters/minimax.js"
+    "api/coach/core/adapters/minimax.js",
+    "api/coach/core/adapters/http.js"
    ]
   },
   {
@@ -1264,7 +1271,8 @@
     "frontend/src/lib/webdav.js:37"
    ],
    "used_by": [
-    "frontend/src/lib/webdav-run.js"
+    "frontend/src/lib/webdav-run.js",
+    "frontend/src/lib/webdav.js"
    ]
   },
   {
@@ -5695,6 +5703,45 @@
    "reads": [
     "frontend/src/lib/mobile.js:124"
    ]
+  },
+  "sessionStorage/repo_meta_gh2": {
+   "node_type": "entità",
+   "kind": "Browser sessionStorage entry accessed under a literal key.",
+   "declared_in": [
+    "website/site.js:304"
+   ],
+   "writes": [
+    "website/site.js:304"
+   ],
+   "reads": [
+    "website/site.js:295"
+   ]
+  },
+  "sessionStorage/discord_members": {
+   "node_type": "entità",
+   "kind": "Browser sessionStorage entry accessed under a literal key.",
+   "declared_in": [
+    "website/site.js:332"
+   ],
+   "writes": [
+    "website/site.js:332"
+   ],
+   "reads": [
+    "website/site.js:324"
+   ]
+  },
+  "sessionStorage/repo_releases_gh2": {
+   "node_type": "entità",
+   "kind": "Browser sessionStorage entry accessed under a literal key.",
+   "declared_in": [
+    "website/site.js:360"
+   ],
+   "writes": [
+    "website/site.js:360"
+   ],
+   "reads": [
+    "website/site.js:353"
+   ]
   }
  },
  "config": [
@@ -5706,7 +5753,10 @@
    ],
    "reads": [
     "api/server.js:3787",
-    "web/nginx.conf.template:60"
+    "web/nginx.conf.template:60",
+    "api/server.js:68",
+    "scripts/routines/service/server.mjs:28",
+    "scripts/android/gym-reminder-approach-emulator.sh:27"
    ],
    "value": 3000
   },
@@ -5719,7 +5769,10 @@
    "reads": [
     "api/server.js:144",
     "api/coach/config.js:33",
-    "api/admin-socket.js:30"
+    "api/admin-socket.js:30",
+    "api/server.js:69",
+    "api/coach/jobs.js:38",
+    "scripts/routines/service/server.mjs:32"
    ],
    "value": "/data"
   },
@@ -5731,7 +5784,8 @@
    ],
    "reads": [
     "api/server.js:2649",
-    "api/server.js:2721"
+    "api/server.js:2721",
+    "api/server.js:70"
    ],
    "value": "localhost"
   },
@@ -5743,7 +5797,9 @@
    ],
    "reads": [
     "api/server.js:142",
-    "mcp/src/http.js:51"
+    "mcp/src/http.js:51",
+    "api/server.js:71",
+    "cloudflare/worker.js:79"
    ],
    "value": "http://localhost:8080"
   },
@@ -5754,7 +5810,8 @@
     ".env.example:8"
    ],
    "reads": [
-    "api/server.js:2618"
+    "api/server.js:2618",
+    "api/server.js:72"
    ],
    "value": "openGym"
   },
@@ -5787,7 +5844,8 @@
     ".env.example:183"
    ],
    "reads": [
-    "web/nginx.conf.template:60"
+    "web/nginx.conf.template:60",
+    "docker-compose.yml:90"
    ],
    "value": "api"
   },
@@ -5800,7 +5858,10 @@
    ],
    "reads": [
     "web/nginx.conf.template:13",
-    "api/server.js:2442"
+    "api/server.js:2442",
+    "api/server.js:2403",
+    "mcp/src/http.js:53",
+    "web/05-check-base-path.sh:12"
    ]
   },
   {
@@ -5810,7 +5871,8 @@
     ".env.example:33"
    ],
    "reads": [
-    "api/server.js:89"
+    "api/server.js:89",
+    "api/server.js:85"
    ]
   },
   {
@@ -5820,7 +5882,8 @@
     ".env.example:40"
    ],
    "reads": [
-    "api/server.js:199"
+    "api/server.js:199",
+    "api/server.js:76"
    ]
   },
   {
@@ -5830,7 +5893,8 @@
     ".env.example:47"
    ],
    "reads": [
-    "api/server.js:2555"
+    "api/server.js:2555",
+    "api/server.js:77"
    ]
   },
   {
@@ -5840,7 +5904,8 @@
     ".env.example:55"
    ],
    "reads": [
-    "api/server.js:2555"
+    "api/server.js:2555",
+    "api/server.js:98"
    ]
   },
   {
@@ -5850,7 +5915,8 @@
     ".env.example:74"
    ],
    "reads": [
-    "api/server.js:1612"
+    "api/server.js:1612",
+    "api/server.js:102"
    ]
   },
   {
@@ -5860,7 +5926,8 @@
     ".env.example:91"
    ],
    "reads": [
-    "api/oidc/provider.js:46"
+    "api/oidc/provider.js:46",
+    "api/oidc/config.js:13"
    ]
   },
   {
@@ -5870,7 +5937,8 @@
     ".env.example:92"
    ],
    "reads": [
-    "api/oidc/routes.js:137"
+    "api/oidc/routes.js:137",
+    "api/oidc/config.js:14"
    ]
   },
   {
@@ -5890,7 +5958,8 @@
     ".env.example:324"
    ],
    "reads": [
-    "api/integrations/index.js:49"
+    "api/integrations/index.js:49",
+    "api/integrations/index.js:35"
    ]
   },
   {
@@ -5920,7 +5989,8 @@
     ".env.example:350"
    ],
    "reads": [
-    "api/server.js:114"
+    "api/server.js:114",
+    "api/library/config.js:20"
    ]
   },
   {
@@ -5930,7 +6000,8 @@
     ".env.example:362"
    ],
    "reads": [
-    "api/server.js:2400"
+    "api/server.js:2400",
+    "api/server.js:105"
    ]
   },
   {
@@ -5940,7 +6011,8 @@
     ".env.example:369"
    ],
    "reads": [
-    "api/server.js:2363"
+    "api/server.js:2363",
+    "api/sources/nutrition.js:83"
    ]
   },
   {
@@ -5950,7 +6022,8 @@
     ".env.example:370"
    ],
    "reads": [
-    "api/sources/nutrition.js:63"
+    "api/sources/nutrition.js:63",
+    "api/sources/nutrition.js:83"
    ]
   },
   {
@@ -5970,7 +6043,8 @@
     ".env.example:390"
    ],
    "reads": [
-    "api/server.js:2966"
+    "api/server.js:2966",
+    "api/server.js:1287"
    ]
   },
   {
@@ -5980,7 +6054,8 @@
     ".env.example:399"
    ],
    "reads": [
-    "api/server.js:2454"
+    "api/server.js:2454",
+    "api/server.js:1288"
    ]
   },
   {
@@ -6014,7 +6089,8 @@
     "mcp/src/index.js:20"
    ],
    "reads": [
-    "mcp/src/state.js:9"
+    "mcp/src/state.js:9",
+    "mcp/src/index.js:20"
    ]
   },
   {
@@ -6035,7 +6111,8 @@
     "cloudflare/wrangler.jsonc:4"
    ],
    "reads": [
-    "cloudflare/worker.js:85"
+    "cloudflare/worker.js:85",
+    "cloudflare/worker.js:80"
    ]
   },
   {
@@ -6044,7 +6121,8 @@
     "scripts/routines/service/server.mjs:36"
    ],
    "reads": [
-    "scripts/routines/service/server.mjs:281"
+    "scripts/routines/service/server.mjs:281",
+    "scripts/routines/service/server.mjs:36"
    ]
   },
   {
@@ -6053,7 +6131,8 @@
     "scripts/routines/service/server.mjs:38"
    ],
    "reads": [
-    "scripts/routines/service/server.mjs:282"
+    "scripts/routines/service/server.mjs:282",
+    "scripts/routines/service/server.mjs:38"
    ]
   },
   {
@@ -6697,7 +6776,8 @@
     ".env.example:279"
    ],
    "reads": [
-    "frontend/vite.config.js:10"
+    "frontend/vite.config.js:10",
+    "docker-compose.yml:15"
    ]
   },
   {
@@ -6854,7 +6934,8 @@
     "scripts/routines/service/server.mjs:26"
    ],
    "reads": [
-    "scripts/routines/service/server.mjs:26"
+    "scripts/routines/service/server.mjs:26",
+    "scripts/routines/service/Dockerfile:15"
    ]
   },
   {
@@ -7010,6 +7091,995 @@
    ],
    "reads": [
     "frontend/vite.config.js:104"
+   ]
+  },
+  {
+   "key": "HEVY_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example:382"
+   ],
+   "reads": [
+    "scripts/build-hevy-id-map.mjs:30"
+   ]
+  },
+  {
+   "key": "CHROME",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/scripts/pdf/chrome-pdf.mjs:17"
+   ],
+   "reads": [
+    "frontend/scripts/pdf/chrome-pdf.mjs:17",
+    "scripts/brand/render-kit.mjs:19",
+    "scripts/brand/render-book.mjs:14",
+    "scripts/store/feature-graphic.mjs:18"
+   ]
+  },
+  {
+   "key": "INTER_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/brand/build.sh:11"
+   ],
+   "reads": [
+    "scripts/brand/build.sh:11",
+    "scripts/brand/book.py:10"
+   ]
+  },
+  {
+   "key": "PUPPETEER_FROM",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/brand/render-book.mjs:9"
+   ],
+   "reads": [
+    "scripts/brand/render-book.mjs:9",
+    "scripts/brand/render-kit.mjs:16"
+   ]
+  },
+  {
+   "key": "ROBOTO",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/brand/render-kit.mjs:20"
+   ],
+   "reads": [
+    "scripts/brand/render-kit.mjs:20"
+   ]
+  },
+  {
+   "key": "PUPPETEER_CONFIG",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/diagrams/render.sh:9"
+   ],
+   "reads": [
+    "docs/diagrams/render.sh:9"
+   ]
+  },
+  {
+   "key": "MEDIA_BUILD",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/media/build-media.py:35"
+   ],
+   "reads": [
+    "scripts/media/build-media.py:35"
+   ]
+  },
+  {
+   "key": "VERBOSE",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/build-hevy-id-map.mjs:329"
+   ],
+   "reads": [
+    "scripts/build-hevy-id-map.mjs:329"
+   ]
+  },
+  {
+   "key": "TMPDIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "api/coach/routes.js:211"
+   ],
+   "reads": [
+    "api/coach/routes.js:211",
+    "api/coach/routes.js:360",
+    "scripts/ios/finish-ipa.sh:30",
+    "frontend/scripts/pdf/chrome-pdf.mjs:31"
+   ]
+  },
+  {
+   "key": "JAVA_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/android/gradlew:122"
+   ],
+   "reads": [
+    "frontend/android/gradlew:122",
+    "scripts/android/build-fdroid-reference.sh:32"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "api/Dockerfile:63",
+    "mcp/Dockerfile:40",
+    "scripts/routines/service/Dockerfile:11",
+    "contrib/nix/api.nix:39",
+    "contrib/nix/frontend.nix:30"
+   ],
+   "reads": [
+    "frontend/src/lib/season-clock.build.test.js:11"
+   ]
+  },
+  {
+   "key": "SIMULATOR_MODEL_IDENTIFIER",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/ios/App/App/LiveActivityPlugin.swift:72"
+   ],
+   "reads": [
+    "frontend/ios/App/App/LiveActivityPlugin.swift:72"
+   ]
+  },
+  {
+   "key": "PROPERTY_RUNS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:96"
+   ],
+   "reads": [
+    "frontend/src/lib/plates.property.test.js:11",
+    "frontend/src/lib/sync-merge.property.test.js:80",
+    "frontend/src/store/backup-roundtrip.property.test.jsx:22"
+   ]
+  },
+  {
+   "key": "SYNC_FUZZ_SEED_BASE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:97"
+   ],
+   "reads": [
+    "frontend/src/lib/sync-fuzz.test.js:398"
+   ]
+  },
+  {
+   "key": "WATCH_SIM_RUNS",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/WATCH_SYNC.md:267"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.property.test.js:26"
+   ]
+  },
+  {
+   "key": "SEED_FROM",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/WATCH_SYNC.md:267"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.property.test.js:27"
+   ]
+  },
+  {
+   "key": "WATCH_SIM_DUMP",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/WATCH_SYNC.md:267"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.property.test.js:322"
+   ]
+  },
+  {
+   "key": "WATCH_SIM_LOG",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/src/lib/watch-sync.property.test.js:324"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.property.test.js:324"
+   ]
+  },
+  {
+   "key": "RUN_SEED",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/WATCH_SYNC.md:266"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.property.test.js:329",
+    "frontend/android/wear/src/test/java/ch/duartesantos/opengym/wear/WearPropertyTest.kt:378"
+   ]
+  },
+  {
+   "key": "WEAR_SIM_RUNS",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/android/wear/src/test/java/ch/duartesantos/opengym/wear/WearPropertyTest.kt:379"
+   ],
+   "reads": [
+    "frontend/android/wear/src/test/java/ch/duartesantos/opengym/wear/WearPropertyTest.kt:379"
+   ]
+  },
+  {
+   "key": "UPDATE_GARMIN_FIXTURES",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/GARMIN.md:153"
+   ],
+   "reads": [
+    "frontend/src/lib/garmin-snapshot.test.js:22"
+   ]
+  },
+  {
+   "key": "UPDATE_WEAR_FIXTURES",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/src/lib/watch-sync.wear.test.js:46"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.wear.test.js:46",
+    "frontend/android/wear/src/test/java/ch/duartesantos/opengym/wear/OfflineSyncTest.kt:84"
+   ]
+  },
+  {
+   "key": "TZ",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:94"
+   ],
+   "reads": [
+    "frontend/src/lib/import-apps.test.js:8",
+    "frontend/src/lib/seasonal.test.js:18"
+   ]
+  },
+  {
+   "key": "FAKE_PRELOAD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:116"
+   ],
+   "reads": [
+    ".github/workflows/audit.yml:128",
+    ".github/workflows/audit.yml:134"
+   ]
+  },
+  {
+   "key": "CIQ_SDK",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:36"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:36",
+    "frontend/garmin/check.mjs:98"
+   ]
+  },
+  {
+   "key": "CIQ_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:37"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:37"
+   ]
+  },
+  {
+   "key": "SIM_LIBS",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:38"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:38"
+   ]
+  },
+  {
+   "key": "SIM_FONTS",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:39"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:39"
+   ]
+  },
+  {
+   "key": "SIM_OUT",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:40"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:40"
+   ]
+  },
+  {
+   "key": "SIM_DISPLAY",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:41"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:41"
+   ]
+  },
+  {
+   "key": "CIQ_DEVICES",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:42"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:42"
+   ]
+  },
+  {
+   "key": "SIM_LONG",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:324"
+   ],
+   "reads": [
+    "frontend/garmin/sim/gen.mjs:27"
+   ]
+  },
+  {
+   "key": "SIM_SMALL",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/gen.mjs:38"
+   ],
+   "reads": [
+    "frontend/garmin/sim/gen.mjs:38"
+   ]
+  },
+  {
+   "key": "SIM_NONE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/GARMIN.md:429"
+   ],
+   "reads": [
+    "frontend/garmin/sim/gen.mjs:64"
+   ]
+  },
+  {
+   "key": "SIM_PAUSE",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/gen.mjs:68"
+   ],
+   "reads": [
+    "frontend/garmin/sim/gen.mjs:68"
+   ]
+  },
+  {
+   "key": "ANDROID_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:54"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:43",
+    "scripts/android/build-wear.sh:16",
+    "scripts/android/build-fdroid-reference.sh:24",
+    "scripts/android/check-offline.sh:40",
+    ".gitlab-ci.yml:550",
+    "scripts/android/check-fdroid.sh:31"
+   ]
+  },
+  {
+   "key": "QUALITY_ROOT",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:36"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:36"
+   ]
+  },
+  {
+   "key": "APK_PX",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:37"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:37"
+   ]
+  },
+  {
+   "key": "PLUS_PX",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:64",
+    "scripts/android/build-release.sh:45"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:38"
+   ]
+  },
+  {
+   "key": "HD_PX",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:64",
+    "scripts/android/build-release.sh:45"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:39"
+   ]
+  },
+  {
+   "key": "OFFLINE",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:45"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:40"
+   ]
+  },
+  {
+   "key": "PLAY_PX",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:41"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:41"
+   ]
+  },
+  {
+   "key": "AAB_ONLY",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:45"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:45"
+   ]
+  },
+  {
+   "key": "APK_ONLY",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:58"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:45"
+   ]
+  },
+  {
+   "key": "GRADLE_ARGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:46"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:46",
+    "scripts/android/build-wear.sh:20",
+    "scripts/android/build-fdroid-reference.sh:34"
+   ]
+  },
+  {
+   "key": "NO_PACKS",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:118"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:118"
+   ]
+  },
+  {
+   "key": "PACK_PX",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:120"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:120"
+   ]
+  },
+  {
+   "key": "BUNDLETOOL",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:138"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:138"
+   ]
+  },
+  {
+   "key": "FDROID_UNSIGNED",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-fdroid-reference.sh:38"
+   ],
+   "reads": [
+    "scripts/android/build-fdroid-reference.sh:38"
+   ]
+  },
+  {
+   "key": "RCODESIGN",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/ios/finish-ipa.sh:29"
+   ],
+   "reads": [
+    "scripts/ios/finish-ipa.sh:29"
+   ]
+  },
+  {
+   "key": "EXT_PROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:107"
+   ],
+   "reads": [
+    "scripts/ios/finish-ipa.sh:102"
+   ]
+  },
+  {
+   "key": "WIDGETS_PROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:107"
+   ],
+   "reads": [
+    "scripts/ios/finish-ipa.sh:123"
+   ]
+  },
+  {
+   "key": "WATCH_PROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:108"
+   ],
+   "reads": [
+    "scripts/ios/finish-ipa.sh:144"
+   ]
+  },
+  {
+   "key": "WATCH_WIDGET_PROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:108"
+   ],
+   "reads": [
+    "scripts/ios/finish-ipa.sh:160"
+   ]
+  },
+  {
+   "key": "CHECK_OFFLINE_SKIP_GRADLE",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:79"
+   ],
+   "reads": [
+    "scripts/android/check-offline.sh:23"
+   ]
+  },
+  {
+   "key": "AAPT2",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:79"
+   ],
+   "reads": [
+    "scripts/android/check-offline.sh:40"
+   ]
+  },
+  {
+   "key": "ADB",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/gym-reminder-emulator.sh:21"
+   ],
+   "reads": [
+    "scripts/android/gym-reminder-emulator.sh:21",
+    "scripts/android/gym-reminder-approach-emulator.sh:23"
+   ]
+  },
+  {
+   "key": "CDP",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/gym-reminder-emulator.sh:22"
+   ],
+   "reads": [
+    "scripts/android/gym-reminder-emulator.sh:22",
+    "scripts/android/gym-reminder-approach-emulator.sh:24"
+   ]
+  },
+  {
+   "key": "PKG",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/gym-reminder-emulator.sh:23"
+   ],
+   "reads": [
+    "scripts/android/gym-reminder-emulator.sh:23",
+    "scripts/android/gym-reminder-approach-emulator.sh:25"
+   ]
+  },
+  {
+   "key": "EXEMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/MOBILE.md:540"
+   ],
+   "reads": [
+    "scripts/android/gym-reminder-approach-emulator.sh:28"
+   ]
+  },
+  {
+   "key": "OPENGYM_DATA_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/nix/flake.nix:133"
+   ],
+   "reads": [
+    "contrib/nix/flake.nix:133"
+   ]
+  },
+  {
+   "key": "OPENGYM_API_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/nix/flake.nix:134"
+   ],
+   "reads": [
+    "contrib/nix/flake.nix:134"
+   ]
+  },
+  {
+   "key": "OPENGYM_WEB_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/nix/flake.nix:135"
+   ],
+   "reads": [
+    "contrib/nix/flake.nix:135"
+   ]
+  },
+  {
+   "key": "OPENGYM_RP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/nix/flake.nix:140"
+   ],
+   "reads": [
+    "contrib/nix/flake.nix:140"
+   ]
+  },
+  {
+   "key": "OPENGYM_ORIGIN",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/nix/flake.nix:141"
+   ],
+   "reads": [
+    "contrib/nix/flake.nix:141"
+   ]
+  },
+  {
+   "key": "GITLAB_MIRROR_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/mirror.yml:49"
+   ],
+   "reads": [
+    ".github/workflows/mirror.yml:51"
+   ]
+  },
+  {
+   "key": "ANDROID_KEYSTORE_B64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:514"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:551"
+   ]
+  },
+  {
+   "key": "ANDROID_KEY_ALIAS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:516"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:557"
+   ]
+  },
+  {
+   "key": "CI_REGISTRY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:310"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:310"
+   ]
+  },
+  {
+   "key": "CI_REGISTRY_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:310"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:310",
+    ".gitlab-ci.yml:755"
+   ]
+  },
+  {
+   "key": "CI_REGISTRY_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:310"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:310",
+    ".gitlab-ci.yml:756"
+   ]
+  },
+  {
+   "key": "CI_REGISTRY_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:320"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:320",
+    ".gitlab-ci.yml:709"
+   ]
+  },
+  {
+   "key": "CI_JOB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:587"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:587",
+    ".gitlab-ci.yml:661",
+    ".gitlab-ci.yml:774"
+   ]
+  },
+  {
+   "key": "CI_API_V4_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/ci/fork-mr-pipelines.py:27"
+   ],
+   "reads": [
+    "scripts/ci/fork-mr-pipelines.py:27",
+    ".gitlab-ci.yml:589"
+   ]
+  },
+  {
+   "key": "CI_PROJECT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/ci/fork-mr-pipelines.py:28"
+   ],
+   "reads": [
+    "scripts/ci/fork-mr-pipelines.py:28",
+    ".gitlab-ci.yml:589"
+   ]
+  },
+  {
+   "key": "IOS_RUNNER_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:629"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:629",
+    ".gitlab-ci.yml:675"
+   ]
+  },
+  {
+   "key": "PUBLISH_LATEST",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:321"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:321",
+    ".gitlab-ci.yml:735"
+   ]
+  },
+  {
+   "key": "SCHEDULE_JOB",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:932"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:932",
+    ".gitlab-ci.yml:958"
+   ]
+  },
+  {
+   "key": "RENOVATE_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:932"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:932"
+   ]
+  },
+  {
+   "key": "PIPELINE_API_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:944"
+   ],
+   "reads": [
+    "scripts/ci/fork-mr-pipelines.py:29",
+    ".gitlab-ci.yml:956"
+   ]
+  },
+  {
+   "key": "FORK_MR_MAX_TRIGGERS",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/ci/fork-mr-pipelines.py:30"
+   ],
+   "reads": [
+    "scripts/ci/fork-mr-pipelines.py:30"
+   ]
+  },
+  {
+   "key": "NODE_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:49"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:96"
+   ]
+  },
+  {
+   "key": "DOCKER_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:50"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:101"
+   ]
+  },
+  {
+   "key": "DOCKER_DIND_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:51"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:103"
+   ]
+  },
+  {
+   "key": "TRIVY_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:52"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:746"
+   ]
+  },
+  {
+   "key": "GRADLE_OPTS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:529"
+   ],
+   "reads": [
+    "frontend/android/gradlew:246"
+   ]
+  },
+  {
+   "key": "GITHUB_STEP_SUMMARY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:59"
+   ],
+   "reads": [
+    ".github/workflows/audit.yml:59",
+    ".github/workflows/audit.yml:139",
+    ".github/workflows/ios.yml:179",
+    ".github/workflows/ios.yml:436",
+    ".github/workflows/test.yml:563",
+    ".github/workflows/test.yml:584"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:114"
+   ],
+   "reads": [
+    ".github/workflows/audit.yml:114",
+    ".github/workflows/audit.yml:115",
+    ".github/workflows/audit.yml:116"
+   ]
+  },
+  {
+   "key": "GITHUB_REF_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-publish.yml:66"
+   ],
+   "reads": [
+    ".github/workflows/docker-publish.yml:66",
+    ".github/workflows/release-check.yml:41"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-publish.yml:70"
+   ],
+   "reads": [
+    ".github/workflows/docker-publish.yml:70",
+    ".github/workflows/docker-publish.yml:81",
+    ".github/workflows/docker-publish.yml:82",
+    ".github/workflows/docker-publish.yml:83",
+    ".github/workflows/ios.yml:76"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-publish.yml:77"
+   ],
+   "reads": [
+    ".github/workflows/docker-publish.yml:77",
+    ".github/workflows/docker-publish.yml:78"
+   ]
+  },
+  {
+   "key": "GITHUB_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-publish.yml:82"
+   ],
+   "reads": [
+    ".github/workflows/docker-publish.yml:82",
+    ".github/workflows/ios.yml:495",
+    ".github/workflows/release-check.yml:40",
+    ".github/workflows/release-check.yml:41"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/test.yml:357"
+   ],
+   "reads": [
+    ".github/workflows/test.yml:357"
    ]
   }
  ],

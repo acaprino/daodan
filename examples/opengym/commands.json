@@ -7207,7 +7207,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "cloudflare/wrangler.jsonc:4",
           "how": "secret"
         }
@@ -9950,6 +9950,118 @@
         }
       ],
       "what": "Lets faketime move only the wall clock, so that the timers keep their pace."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/audit.yml:59",
+        ".github/workflows/audit.yml:139",
+        ".github/workflows/ios.yml:179",
+        ".github/workflows/ios.yml:436",
+        ".github/workflows/test.yml:563",
+        ".github/workflows/test.yml:584"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to write the job summary on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/audit.yml:114",
+        ".github/workflows/audit.yml:115",
+        ".github/workflows/audit.yml:116"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:66",
+        ".github/workflows/release-check.yml:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:70",
+        ".github/workflows/docker-publish.yml:81",
+        ".github/workflows/docker-publish.yml:82",
+        ".github/workflows/docker-publish.yml:83",
+        ".github/workflows/ios.yml:76"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:77",
+        ".github/workflows/docker-publish.yml:78"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:79",
+        ".github/workflows/docker-publish.yml:82",
+        ".github/workflows/ios.yml:495",
+        ".github/workflows/release-check.yml:40",
+        ".github/workflows/release-check.yml:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_SHA provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/test.yml:357",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the temporary directory of the runner on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
