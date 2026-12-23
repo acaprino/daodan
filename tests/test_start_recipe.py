@@ -14,7 +14,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import commands, container, dynamic, preparation  # noqa: E402
-from daodan.core.dynamic import app, recipe  # noqa: E402
+from daodan.core.dynamic import app, module_runtime, recipe  # noqa: E402
 from test_codebase_map_dynamic_app import ELECTRON, TAURI, image_start, start, tracked_project  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
@@ -153,6 +153,29 @@ def test_the_port_is_of_the_start_it_was_given_for(tmp_path):
     record = {"starts": [start(".", "start", port=None), start(".", "dev", port=None)]}
     [asked] = commands.choose(str(tmp_path), [{**dynamic.offered(None, record)[0], "port": 4173}])
     assert foreseen(record, [asked]) == [("ready", []), ("to_verify", [("served_address", "port")])]
+
+
+def test_a_command_written_in_place_of_another_does_not_take_its_port(tmp_path):
+    project = str(tmp_path)
+    commands.set(project, {"kind": "starts", "root": ".", "argv": ["npm", "start"]}, "user")
+    record = commands.merged({"starts": []}, project)
+    commands.choose(project, [{**dynamic.offered(None, record)[0], "port": 4173}])
+    assert app.plan(record, choices=commands.chosen(project))["apps"][0]["port"] == 4173
+    commands.set(project, {"kind": "starts", "root": ".", "argv": ["python3", "app.py"], "port": 5000}, "user")
+    record, choices = commands.merged({"starts": []}, project), commands.chosen(project)
+    [offered] = dynamic.offered(None, record)
+    assert app.plan(record, choices=choices)["apps"][0]["port"] == 5000 and dynamic.given_port(offered, choices) is None
+
+
+def test_the_suites_chosen_are_planned_only_where_they_change_what_a_start_lacks(tmp_path):
+    project = write(tmp_path / "p", {"api/pyproject.toml": "[tool.pytest.ini_options]\n", "api/tests/test_a.py": "def test_a(): pass\n"})
+    record = {"starts": [{**start("api", "start", port=8000), "runner": "python", "argv": ["python", "app.py"]}]}
+    suite = {"kind": "tests", "root": "api", "runner": "pytest", "source": "convention", "declared_in": None, "argv": None}
+    private = {**suite, "env": {"TOKEN": "user"}}
+    for choices, planned, said in (([suite], 0, ("ready", [])), ([{**private, "root": "web"}], 0, ("ready", [])), ([private], 1, None)):
+        with mock.patch.object(module_runtime, "_conventional_tests", wraps=module_runtime._conventional_tests) as read:
+            found = foreseen(record, choices, project)
+        assert read.call_count == planned and (said is None or found == [said])
 
 
 @pytest.mark.parametrize("declared", [0, 3000, 99999])

@@ -128,7 +128,7 @@ export type EnvDraft = {
   customValues?: Readonly<Record<string, string>>;
   added?: readonly string[];
   ciSteps?: Readonly<Record<string, boolean>>;
-  port?: string;  // of a start, as typed; empty takes away the one given before
+  port?: { pick: string; value: string };  // as typed, and the start it was typed for; empty takes away the one given before
 };
 export type EnvDrafts = Readonly<Record<string, EnvDraft>>;
 export type ResolvedEnvItem = {
@@ -219,7 +219,7 @@ export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraf
     ...step,
     active: draft?.ciSteps && step.declared_in in draft.ciSteps ? draft.ciSteps[step.declared_in] : step.chosen,
   }));
-  const profileAsked = Boolean(draft && 'profile' in draft) || profile !== (bundle?.default_profile ?? null);
+  const profileAsked = Boolean(draft && 'profile' in draft) || Boolean(bundle?.profile_asked);
   return { profiles, profile, profileAsked, items, ciSteps };
 }
 
@@ -265,11 +265,11 @@ export function commandList(plan: Plan | null | undefined, picked: Picks = {}, e
     const runner = one.kind === 'tests' ? one.runner ?? null : null;
     const pick = choices.some(choice => choice.value === picked[key]) ? picked[key] : arrives?.[0] ?? NONE;
     const variables = resolveSlotEnv(varsBySlot.get(key), envDrafts[key]);
-    const start = one.kind === 'starts' ? all.get(pick) ?? null : null;
+    const start = one.kind === 'starts' ? all.get(pick) ?? null : null, typed = envDrafts[key]?.port;
     const readiness = unsent[key]?.pick === pick ? unsent[key].readiness : start?.readiness ?? null;
     const slot: Slot = {
       key, kind: one.kind, root: one.root, runner, title: [titleOf(one), runner].filter(Boolean).join(': '), choices,
-      pick, variables, port: start && startPort(start, envDrafts[key], readiness), start: startState(readiness, variables),
+      pick, variables, port: start && startPort(start, typed?.pick === pick ? typed.value : undefined, readiness ?? start.readiness ?? null), start: startState(readiness, variables),
     };
     const group = one.unit ? `unit:${one.unit.id}` : `root:${one.root}`;
     const title = one.unit?.name ?? (one.root === '.' ? 'Radice del progetto' : one.root);
@@ -304,7 +304,7 @@ export function runBody(groups: readonly Group[], envDrafts: EnvDrafts = {}) {
       declared_in: one?.declared_in ?? null, argv: one?.argv ?? null, ...(slot.port?.send && { port: slot.port.send }),
     };
     if (one && slot.variables && (hasEnvEdit || hasNonDefault)) {
-      if (slot.variables.profileAsked) base.env_profile = slot.variables.profile;
+      if (slot.kind === 'tests' || slot.variables.profileAsked) base.env_profile = slot.variables.profile;
       const env: Record<string, string | null> = {};
       const custom: Record<string, string> = {};
       for (const item of slot.variables.items) {
@@ -332,9 +332,9 @@ export function foreseeBody(groups: readonly Group[], envDrafts: EnvDrafts = {})
   const { choices, env_values = [] } = runBody(groups, envDrafts);
   return { choices, typed: env_values.filter(({ kind }) => kind === 'starts').map(({ root, values }) => ({ root, names: Object.keys(values) })) };
 }
-// Its answer, by slot, for the starts the person changed (`edited`, by slot): of the others the plan says it.
-export const unsentOf = (groups: readonly Group[], edited: object, answer: Foreseen | null): Unsent =>
-  Object.fromEntries(groups.flatMap(({ slots }) => slots).filter(({ kind, pick, key }) => kind === 'starts' && pick !== NONE && key in edited)
+// Its answer, by slot, for every start picked: what is chosen for the tests of a folder counts for its start too.
+export const unsentOf = (groups: readonly Group[], answer: Foreseen | null): Unsent =>
+  Object.fromEntries(groups.flatMap(({ slots }) => slots).filter(({ kind, pick }) => kind === 'starts' && pick !== NONE)
     .map(({ key, root, pick }) => [key, { pick, readiness: answer?.starts.find(one => one.root === root) ?? null }]));
 
 // The memory of the project's containers (`policy.memory_gb`), as its field shows it and as the button sends it. `draft` is what the

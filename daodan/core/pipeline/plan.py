@@ -341,8 +341,7 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None, ui_rec
         if one["kind"] == "starts":
             own = app.stated(one, by_root)  # the run's rule (`app.plan`), so the plan shows where it runs
             service = ui_roots is not None and one["root"] not in ui_roots and not own
-            asked = dynamic._slot_choice(choices, "starts", dynamic.slot(one)[0]) if id(one) in picks else None
-            given = (asked or {}).get("port")
+            given = dynamic.given_port(one, choices)
             start = {"surface": None if service else app.surface({**one, "surface": own}, on),
                      **({"given_port": given} if given else {})}
         shown.append({**one, **start, **({"suite": suite} if suite else {}),

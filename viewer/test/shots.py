@@ -10,6 +10,7 @@ t = t.replace(b, """    await page.route('**/api/app/foresee', route => route.fu
       { kind: 'value_missing', state: 'incomplete', about: 'DATABASE_URL' },
       { kind: 'companion_unresolved', state: 'to_verify', about: 'docker-compose.yml', gap: 'manifest_unreadable' }] }] } }), { times: 1 });
     await startPort.fill('5000');
+    await startPort.blur();
     await webCard.getByText('Incompleto', { exact: true }).waitFor();
     await found.screenshot({ path: 'shots/incomplete.png' });
     const wide = page.viewportSize();

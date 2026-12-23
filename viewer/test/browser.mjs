@@ -620,6 +620,7 @@ try {
     await startPort.fill('70000');
     await alertIn(webCard, 'La porta è un numero da 1 a 65535.').waitFor();
     await startPort.fill('5173');
+    await startPort.blur();  // said again once the field is left, so that it does not move while the person types
     await webCard.getByText('Pronto', { exact: true }).waitFor();
     await startPort.fill('');
     await webCard.getByText('start', { exact: true }).click();

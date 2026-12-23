@@ -269,7 +269,7 @@ the project is written `outside`.
 | --- | --- |
 | `start_runner_not_supported`, `build_command_missing`, `ui_execution_deferred:<surface>` | the plan refuses it, with this gap |
 | `not_planned` | the plan leaves it out and gives no gap of its own |
-| `private_settings_unavailable` | the run cannot give it its private settings: they no longer match the choice, the copy of the project does not carry the chosen file (Git ignores it, or it is gone), the image does not mount it, or the image runs beside CI steps; `about` names the file or the variable |
+| `private_settings_unavailable` | the run cannot give it its private settings: they no longer match the choice, the copy of the project does not carry the chosen file (Git ignores it, or it is gone), the image does not mount it, the image runs beside CI steps, or a test of the folder that runs before the start uses a private value; `about` names the file or the variable |
 | `image_outside_project` | the Dockerfile or the build context of its image lies outside the project |
 | `value_missing` | a variable the person chose to supply has no value; `about` names it |
 | `chosen_command_gone` | the project no longer offers the chosen start |
@@ -287,7 +287,7 @@ the observation that settles it (`settled_by`). A reason without the two does no
 | `process_port` | the port of a web process that declares none | the listener that belongs to the started process |
 | `served_address` | whether a command of no stated kind serves the web | a listener, a clean exit or a live process at the deadline |
 | `variable_sources_disagree` | a variable to which two CI jobs give different values, so none is chosen | the outcome of the start without it |
-| `variable_not_selected` | a variable that a source of the folder names and nothing selects, or whose chosen source is gone | the outcome of the start without it |
+| `variable_not_selected` | a variable that a source of the folder names and nothing selects, or whose chosen source is gone (`gap: chosen_source_gone`) | the outcome of the start without it |
 | `variable_not_delivered` | a variable of an example file chosen for an image: only a run with private settings gives it to the container | the outcome of the start without it |
 | `companion_unresolved` | a service, a CI step or an example file that cannot be used as declared (`gap` says why) | the outcome of the start without it |
 
@@ -309,22 +309,25 @@ description fails, the list stays the same and shows no state.
 | --- | --- | --- |
 | Pronto | `ready` | run it |
 | Da verificare | `to_verify` | run it as it is, or settle the doubt: type the port, choose the source of a variable, write its value or choose «Non impostata» |
-| Incompleto | `incomplete` | write the missing value or the build command, or turn off the CI's steps. The other causes need a change to the project or a start Daodan does not support yet |
+| Incompleto | `incomplete` | write the missing value or the build command, turn off the CI's steps, or take the private value away from the folder's tests. The other causes need a change to the project or a start Daodan does not support yet |
 
 The state never disables the run button. A line beside the button counts the starts in each state.
 
-**One set of rules.** Only the engine decides a state. When the person picks a command, chooses a source or types, the
-App asks `POST /api/app/foresee` with the same `choices` the button would send and the names of the values typed
+**One set of rules.** Only the engine decides a state. When the person picks a command, chooses a source or leaves a
+field, the App asks `POST /api/app/foresee` with the same `choices` the button would send and the names of the values typed
 (`plan.foresee`). The values stay in the page, and nothing is kept or run. The App puts the answer into words
-(`viewer/app/readiness.ts`). While the analysis runs, or when the answer fails, a start the person changed shows no state.
+(`viewer/app/readiness.ts`). Typing alone asks nothing, so the field in use stays where it is. An answer covers every start
+in the list, because a choice made for a test can change the start of its folder. While the analysis runs, or when the
+answer fails, no start shows a state once the person has changed something.
 
 **Example.** The shop's Dockerfile starts beside a step of the CI, and `LABEL` does not reach the image. The person writes
 a value for `LABEL`. An image with a private value cannot start beside the CI's steps, so the badge becomes «Incompleto»
 and says to turn them off. The person turns them off and the badge becomes «Pronto».
 
 **The port of a start.** Each start with an address has the field «Porta», images included. `choices[].port` keeps it
-(`commands._choice`) and it wins over the declared port, in the plan and in the run. It belongs to that start: another
-start of the same folder does not take it. Emptying the field takes it away.
+(`commands._choice`) and it wins over the declared port, in the plan and in the run. It belongs to the words
+the person approved (`dynamic.given_port`): another start of the same folder, or a command written in its place, does not
+take it. Emptying the field takes it away.
 
 **Example.** The shop's Dockerfile has no `EXPOSE`. The App shows «Da verificare» and says that Daodan will look for the
 port in the built image. The person types 8080 in «Porta», the badge becomes «Pronto», and the run waits for the app on

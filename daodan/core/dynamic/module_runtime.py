@@ -143,7 +143,8 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
                **({"script": script} if script and not test.get("argv") else {}),
                **({"browser_args": browser_args} if browser_args else {})}
         found.setdefault(tuple(argv) if argv else (None, path), row)
-    if project is not None:
+    roots = {root, posixpath.normpath((one.get("jvm") or {}).get("root") or root)}  # of `_conventional_tests`
+    if project is not None and (choices is None or any(folder in roots for (folder, _), *_ in selected)):
         for run in _conventional_tests({**record, "tests": declarations}, one, Path(project)):
             if choices is not None and _site(run) not in selected:
                 continue

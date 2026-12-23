@@ -62,7 +62,7 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
           <Input type="password" autoComplete="off" disabled={sending} aria-label={`Valore personalizzato per ${item.name}`}
             placeholder={item.hasValue ? 'Salvato su questo PC (vuoto per tenerlo)' : 'Scrivi il valore'}
             value={draft?.customValues?.[item.name] ?? ''}
-            onChange={event => model.editEnvValue(slot.key, item.name, event.target.value)} />
+            onChange={event => model.editEnvValue(slot.key, item.name, event.target.value)} onBlur={() => model.leaveField(slot.key)} />
         </FormField>}
       </Column>)}
       {variables.ciSteps.length > 0 && <Column gap="xs">
@@ -90,18 +90,16 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
   </Column>;
 }
 
-// One control for a slot: of a start, whether it has all it needs and what it lacks, above the fields so that none of them moves while the
-// person types; its alternative commands, as radios when they are few; a start's port; its variables, each with what is open about it; and
+// One control for a slot: of a start, whether it has all it needs and what it lacks, above the fields and said again only once a field is left, so
+// that none moves while the person types in it; its alternative commands, as radios when they are few; a start's port; its variables, each with what is open about it; and
 // the way to write one's own for its folder.
 function SlotPick({ slot, draft, sending }: { slot: Slot; draft: EnvDraft | undefined; sending: boolean }) {
   const [adding, setAdding] = useState(false);
   const pick = (value: string) => model.pickCommand(slot.key, value);
   return <Column gap="sm">
     <Column gap="xs">
-      <Cluster>
-        <Text variant="strong">{slot.title}</Text>
-        {slot.start && <Badge tone={slot.start.tone}>{slot.start.badge}</Badge>}
-      </Cluster>
+      <Text variant="strong">{slot.title}</Text>
+      {slot.start && <Cluster><Badge tone={slot.start.tone}>{slot.start.badge}</Badge></Cluster>}
       {slot.start && <Text variant="soft">{slot.start.line}</Text>}
       {slot.start && slot.start.others.length > 0 && <Text as="div" variant="soft"><TextList items={slot.start.others} /></Text>}
     </Column>
@@ -114,7 +112,8 @@ function SlotPick({ slot, draft, sending }: { slot: Slot; draft: EnvDraft | unde
         options={slot.choices.map(({ value, label, about }) => ({ value, label: [label, about].filter(Boolean).join(' · ') }))} />}
     {slot.port && <FormField label="Porta" error={slot.port.error || undefined} help={slot.port.help}>
       <Input short="xs" inputMode="numeric" autoComplete="off" disabled={sending} aria-label={`Porta: ${slot.title}`} placeholder={slot.port.declared}
-        value={slot.port.value} onChange={event => model.editPort(slot.key, event.target.value)} />
+        value={slot.port.value} onChange={event => model.editPort(slot.key, slot.pick, event.target.value)}
+        onBlur={() => model.leaveField(slot.key)} />
     </FormField>}
     {slot.pick !== NONE && <SlotVariables slot={slot} draft={draft} adding={adding} sending={sending} onCloseAdd={() => setAdding(false)} />}
     <Cluster>

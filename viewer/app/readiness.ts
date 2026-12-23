@@ -2,7 +2,7 @@
 // (`recipe.foreseen`) and of what the person picked and typed and did not send (`plan.foresee`): here each reason only gets its words, beside
 // the field that settles it where there is one. It decides nothing: every start can be run as it is. It draws nothing.
 import type { BadgeTone } from '@acaprino/sigrid/primitives';
-import type { EnvDraft, ResolvedSlotEnv } from './commands.ts';
+import type { ResolvedSlotEnv } from './commands.ts';
 import type { Alternative, Readiness, ReadinessReason, ReadinessState } from './server.ts';
 
 export type StartPort = { value: string; declared: string; error: string; help: string; send?: number };
@@ -27,6 +27,7 @@ const PORTS: Record<string, string> = {
 const VARIABLES: Record<string, string> = {
   variable_sources_disagree: 'La CI le dà valori diversi. L’avvio prova senza: scegli tu la fonte.',
   variable_not_selected: 'Nessuna fonte scelta. L’avvio prova senza: se l’app si ferma, scegline una o scrivi il valore.',
+  chosen_source_gone: 'La fonte scelta non c’è più. L’avvio prova senza: scegline un’altra o scrivi il valore.',
   variable_not_delivered: 'Questo file non arriva all’immagine. L’avvio prova senza: per darla, scrivi il valore.',
   private_settings_unavailable: 'Il file scelto non arriva all’avvio: Git lo ignora, oppure non c’è più. Scrivi il valore.',
   value_missing: 'Manca il valore.',
@@ -38,16 +39,18 @@ function othersWords({ kind, gap, about, state }: ReadinessReason): string {
   if (kind.startsWith('ui_execution_deferred')) return 'Daodan non avvia ancora questo tipo di app.';
   switch (kind) {
     case 'variable_not_selected':
+      if (gap === 'chosen_source_gone') return `La fonte scelta per ${about} non c’è più. L’avvio prova senza: se serve, scrivi il valore con «Aggiungi variabile».`;
       return `La CI calcola ${about} e Daodan non ne conosce il valore. L’avvio prova senza: se serve, scrivilo con «Aggiungi variabile».`;
     case 'value_missing': return `Manca il valore di ${about}: scrivilo con «Aggiungi variabile».`;
     case 'companion_unresolved':
       if (gap === 'chosen_step_gone') return 'Un passo della CI scelto prima non c’è più: scegli di nuovo i passi.';
       if (gap === 'manifest_unreadable') return `Daodan non riesce a leggere ${about}: le sue variabili non arrivano.`;
+      if (gap === 'service_incomplete') return `${about} parte, ma senza qualcosa di ciò che dichiara.`;
       return `${about ?? 'Qualcosa'}, dichiarato accanto all’app, non parte com’è scritto. L’avvio prova senza.`;
     case 'private_settings_unavailable':
-      if (about) return `Il file ${about} non arriva all’avvio: Git lo ignora, oppure non c’è più.`;
+      if (about) return `Il file ${about} non arriva all’avvio: Git lo ignora, non c’è più, oppure l’immagine non lo monta.`;
       return about === null ? 'Con un valore privato un’immagine non parte insieme ai passi della CI: spegni i passi.'
-        : 'I valori privati salvati non valgono più per questo avvio: scegli di nuovo.';
+        : 'I test di questa cartella usano un valore privato, e la verifica prima dell’avvio non può isolarlo: toglilo dalle variabili dei test.';
     case 'image_outside_project': return 'L’immagine si costruisce con file fuori dal progetto.';
     case 'build_command_missing': return 'Manca il comando di build che questo avvio richiede. Scrivilo con «Comando personalizzato», scegliendo Build.';
     case 'start_runner_not_supported': return 'Daodan non può preparare nel container lo strumento di questo comando.';
@@ -63,10 +66,10 @@ const STATES: Record<ReadinessState, Pick<StartState, 'badge' | 'tone'> & { said
 
 // The port of a start: what the person typed, else what they gave before; empty, the one it declares or the one Daodan finds. None for
 // a start that needs none, as a desktop window.
-export function startPort(one: Alternative, draft: EnvDraft | undefined, readiness: Readiness | null): StartPort | null {
+export function startPort(one: Alternative, draft: string | undefined, readiness: Readiness | null): StartPort | null {
   const doubt = readiness?.reasons.find(({ kind }) => kind in PORTS);
-  if (readiness && !doubt && !one.port && !one.given_port && draft?.port === undefined) return null;
-  const value = draft?.port ?? (one.given_port ? String(one.given_port) : ''), typed = value.trim(), error = portError(typed);
+  if (readiness && !doubt && !one.port && !one.given_port && draft === undefined) return null;
+  const value = draft ?? (one.given_port ? String(one.given_port) : ''), typed = value.trim(), error = portError(typed);
   const help = doubt ? PORTS[doubt.kind] : `Dove risponde l’app nel container.${one.port ? ' Vuoto: quella dichiarata.' : ''}`;
   return { value, declared: one.port ? String(one.port) : '', error, help, ...(typed && !error && { send: Number(typed) }) };
 }
@@ -76,13 +79,17 @@ export function startState(readiness: Readiness | null, env: ResolvedSlotEnv | n
   if (!readiness) return null;
   const { state, reasons } = readiness, { badge, tone, said } = STATES[state];
   const rows = new Set(env?.items.map(({ name }) => name)), fields: Record<string, string> = {}, others = new Set<string>(), open = new Set<string>();
+  let listed = false;
   for (const reason of [...reasons].sort((a, b) => Number(a.state !== 'incomplete') - Number(b.state !== 'incomplete'))) {
-    const { kind, about } = reason, named = Boolean(about && rows.has(about) && kind in VARIABLES);
-    if (named) fields[about!] ??= VARIABLES[kind];
+    const { kind, about, gap } = reason, named = Boolean(about && rows.has(about) && kind in VARIABLES);
+    if (named) fields[about!] ??= VARIABLES[gap ?? kind] ?? VARIABLES[kind];
     else if (!(kind in PORTS)) others.add(othersWords(reason));
-    if (reason.state === state) open.add(kind in PORTS ? 'porta' : named ? about! : 'ciò che segue');  // of an incomplete start, what stops it
+    if (reason.state !== state) continue;  // of an incomplete start, the line names what stops it
+    if (kind in PORTS) open.add('porta');
+    else if (named) open.add(about!);
+    else listed = true;
   }
-  const names = [...open].join(', ');
+  const names = [...open, ...(listed ? ['ciò che segue'] : [])].join(', ');
   const undecided = reasons.flatMap(({ kind, about }) => (UNPICKED.includes(kind) && about ? [about] : []));
   return { state, badge, tone, line: names ? `${said}: ${names}.` : said, others: [...others], fields, undecided };
 }

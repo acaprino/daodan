@@ -1112,24 +1112,27 @@ export function createModel(host: Host) {
   // view, since the state marks the command chosen in a slot but not a slot chosen empty. The preselection is sent as the server knows
   // it, and the picks go. Nothing is sent while the analysis runs.
   const pickCommand = (slot: string, value: string) => {
-    const { port: _drop, ...rest } = now.envDrafts[slot] ?? {};  // the port typed is of the start it was typed for
-    set({ commandPicks: { ...now.commandPicks, [slot]: value }, envDrafts: { ...now.envDrafts, ...(slot in now.envDrafts && { [slot]: rest }) } });
+    set({ commandPicks: { ...now.commandPicks, [slot]: value } });
     foreseeSoon();
   };
-  const editEnvDraft = (slot: string, update: (current: EnvDraft) => EnvDraft) => {
+  const typeEnvDraft = (slot: string, update: (current: EnvDraft) => EnvDraft) =>
     set({ envDrafts: { ...now.envDrafts, [slot]: update(now.envDrafts[slot] ?? {}) } });
+  const editEnvDraft = (slot: string, update: (current: EnvDraft) => EnvDraft) => {
+    typeEnvDraft(slot, update);
     foreseeSoon();
   };
-  // Whether the starts have all they need with what the person picked and typed and did not send: the server says it, once they pause, and only the
-  // names of the values leave the page. Where it cannot answer, the starts they changed show no state.
+  // What is typed is asked about once its field is left: the words above it would move it under the person's hands.
+  const leaveField = (slot: string) => { if (slot in now.envDrafts) foreseeSoon(); };
+  // Whether the starts have all they need with what the person picked and typed and did not send: the server says it, and only the names of
+  // the values leave the page. Where it cannot answer, the starts show no state.
   function foreseeSoon() {
     clearTimeout(foreseeTimer);
     const mine = ++foreseeAsked;
     foreseeTimer = setTimeout(async () => {
       if (mine !== foreseeAsked) return;
-      const groups = listed(), edited = { ...now.commandPicks, ...now.envDrafts };
+      const groups = listed();
       const answer = runOff(now.server) ? null : await post<Foreseen>('/api/app/foresee', foreseeBody(groups, now.envDrafts)).catch(() => null);
-      if (mine === foreseeAsked) set({ unsentStarts: unsentOf(groups, edited, answer) });
+      if (mine === foreseeAsked) set({ unsentStarts: unsentOf(groups, answer) });
     }, FORESEE_MS);
   }
   const listed = () => commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts);
@@ -1138,7 +1141,7 @@ export function createModel(host: Host) {
   const pickEnvVar = (slot: string, name: string, value: string) =>
     editEnvDraft(slot, current => ({ ...current, vars: { ...current.vars, [name]: value === ENV_NONE ? null : value } }));
   const editEnvValue = (slot: string, name: string, value: string) =>
-    editEnvDraft(slot, current => ({
+    typeEnvDraft(slot, current => ({
       ...current,
       vars: { ...current.vars, [name]: ENV_USER },
       customValues: { ...current.customValues, [name]: value },
@@ -1153,7 +1156,7 @@ export function createModel(host: Host) {
       customValues: { ...current.customValues, [name]: value },
     }));
   };
-  const editPort = (slot: string, port: string) => editEnvDraft(slot, current => ({ ...current, port }));
+  const editPort = (slot: string, pick: string, value: string) => typeEnvDraft(slot, current => ({ ...current, port: { pick, value } }));
   const toggleCiStep = (slot: string, declaredIn: string, active: boolean) =>
     editEnvDraft(slot, current => ({ ...current, ciSteps: { ...current.ciSteps, [declaredIn]: active } }));
   const editMemory = (text: string) => set({ memoryDraft: text });
@@ -1247,7 +1250,7 @@ export function createModel(host: Host) {
     editEngine, saveEngine, startNewProfile, selectEngineProfile, deleteEngineProfile, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
     replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
-    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, editPort, toggleCiStep, editMemory, runCommands,
+    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, editPort, leaveField, toggleCiStep, editMemory, runCommands,
     changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadProjectLogs, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

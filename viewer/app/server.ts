@@ -102,7 +102,7 @@ export type CiStepOption = {
 };
 export type SlotVariables = {
   kind: 'tests' | 'starts'; root: string; runner: string | null; suite?: string;
-  profiles: EnvProfile[]; default_profile: EnvProfile | null; profile: EnvProfile | null;
+  profiles: EnvProfile[]; default_profile: EnvProfile | null; profile_asked?: boolean; profile: EnvProfile | null;
   items: EnvVariable[]; ci_steps: CiStepOption[];
 };
 // One command that could run in a slot (`plan._alternatives`): the tests of a runner in a folder, or the start of a folder. `argv` is null

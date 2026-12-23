@@ -1202,6 +1202,14 @@ def _slot_choice(choices: list[dict] | None, kind: str, root: str, runner: str |
     return None
 
 
+def given_port(entry: dict, choices: list[dict] | None) -> int | None:
+    """The port the person gave this start. It is of the words they approved: a command written in its place, or
+    another start of the folder, does not take it."""
+    named = {**entry, "kind": "starts", "root": slot(entry)[0], "source": source(entry)}
+    choice = _slot_choice(choices, "starts", named["root"]) or {}
+    return choice.get("port") if choice.get("argv") == entry.get("argv") and _same(choice, named) else None
+
+
 def _test_roots(record):
     return {t["declared_in"]: posixpath.normpath(t.get("root") or ".")
             for t in record.get("tests") or () if t.get("declared_in")}
@@ -1492,6 +1500,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
             **({"file_env": choice["file_env"]} if choice and choice.get("file_env") else {}),
             **({"declared_in": declared_in} if declared_in else {}),
             "default_profile": default_profile, "profile": active_profile,
+            **({"profile_asked": True} if "env_profile" in here.choice else {}),  # CI said by the person reads more of its steps
             "items": items, "ci_steps": pre_steps, **({"gaps": here.gaps} if here.gaps else {})}
 
 

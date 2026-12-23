@@ -385,7 +385,9 @@ def _variables(start: dict, bundle: dict, choice: dict, of_tests: set[str], fact
     for name in {*computed, *(name for name, source in asked.items() if source)} - settled - found.keys():
         doubts.setdefault(name, "variable_not_selected")
     found.update({name: {"name": name, "source": None, "has_value": False} for name in doubts})
-    return ([found[name] for name in sorted(found)], [_doubt(doubts[name], name) for name in sorted(doubts)])
+    return ([found[name] for name in sorted(found)], [
+        _doubt(doubts[name], name, **({"gap": "chosen_source_gone"} if asked.get(name) and
+                                      doubts[name] == "variable_not_selected" else {})) for name in sorted(doubts)])
 
 
 def _service_gaps(start: dict, facts: list[dict]) -> list[dict]:
@@ -422,10 +424,10 @@ def _services(start: dict, beside: dict) -> list[dict]:
 
 
 def _as_approved(one: dict, saved: dict) -> dict:
-    """The choice that approves a start in place of the one `saved` in its folder: the same settings, without the port,
-    which is of the start it was given for."""
+    """The choice that approves a start in place of the one `saved` in its folder: the same settings, and the port only
+    if it was given for this start (`dynamic.given_port`)."""
     from daodan.core import dynamic
-    return {**{key: value for key, value in saved.items() if key != "port" or dynamic._same(saved, one)},
+    return {**{key: value for key, value in saved.items() if key != "port" or dynamic.given_port(one, [saved])},
             **{key: one.get(key) for key in ("kind", "root", "source", "declared_in", "argv")}}
 
 
@@ -441,6 +443,8 @@ def foreseen(record: dict, alternatives: list[dict], choices: list[dict] | None,
     for one in alternatives:
         folders.setdefault(one["root"], []).append(one)
     others, found = [one for one in choices or () if one.get("kind") != "starts"], {}
+    # Of the suites that run before a start, only these change what it lacks (`Needs.of`): planning a suite reads the project.
+    checks = [one for one in others if dynamic.private_choice(one) or one.get("ci_steps")]
     held = {**(held or {})}
     try:
         for turn in range(max(map(len, folders.values()), default=0)):  # one plan holds one start a folder
@@ -448,7 +452,7 @@ def foreseen(record: dict, alternatives: list[dict], choices: list[dict] | None,
             asked = [_as_approved(one, dynamic._slot_choice(choices, "starts", one["root"]) or {}) for one in picked]
             needs = Needs(record, project, [*asked, *others], held)
             planned = app.plan(record, explore=True, units=units, picked=picked, project=project, choices=needs.choices,
-                               ui_record=ui_record, verify=True, needs=needs)
+                               ui_record=ui_record, verify=True, checks=checks, needs=needs)
             rows = {(attempt.row["root"], attempt.row["declared_in"]): attempt.row
                     for attempt in recipes(record, planned, project, picked, needs.choices, needs)}
             for one in picked:
