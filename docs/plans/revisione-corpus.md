@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63394 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63413 voci aggiunte, 16810 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [yaak](../../examples/yaak/) | 1088 | 239 | 34 | 24 → 96 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 12:26 |
 | [mattermost-mobile](../../examples/mattermost-mobile/) | 675 | 270 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 12:26 |
 | [otel-demo](../../examples/otel-demo/) | 302 | 323 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 12:24 |
 | [kotaemon](../../examples/kotaemon/) | 588 | 42 | 11 | 4 → 46 | 18 → 81 | 2 → 5 | 6 → 24 | 23/12 12:24 |
@@ -33,7 +34,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [eshop](../../examples/eshop/) | 26 | 12 | 3 | 39 → 40 | 62 → 64 | 2 → 2 | 76 → 77 | 23/12 12:21 |
 | [bruno](../../examples/bruno/) | 1169 | 137 | 14 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:21 |
 | [yazi](../../examples/yazi/) | 270 | 319 | 38 | 14 → 56 | 40 → 58 | 7 → 11 | 38 → 43 | 23/12 12:15 |
-| [yaak](../../examples/yaak/) | 1069 | 237 | 34 | 24 → 96 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 12:14 |
 | [vaultwarden](../../examples/vaultwarden/) | 289 | 331 | 16 | 26 → 63 | 30 → 75 | 1 → 4 | 26 → 24 | 23/12 12:14 |
 | [vaadin-crm](../../examples/vaadin-crm/) | 81 | 33 | 5 | 12 → 14 | 9 → 11 | 0 → 0 | 11 → 18 | 23/12 12:14 |
 | [uptime-kuma](../../examples/uptime-kuma/) | 690 | 169 | 17 | 23 → 52 | 58 → 96 | 11 → 17 | 13 → 18 | 23/12 12:14 |
