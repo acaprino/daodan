@@ -279,7 +279,9 @@
    "source_roots": [
     "src/Clean.Architecture.UseCases"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Clean.Architecture.Core"
+   ]
   },
   {
    "name": "Clean.Architecture.Infrastructure",
@@ -289,7 +291,10 @@
    "source_roots": [
     "src/Clean.Architecture.Infrastructure"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Clean.Architecture.Core",
+    "Clean.Architecture.UseCases"
+   ]
   },
   {
    "name": "Clean.Architecture.Web",
@@ -299,7 +304,11 @@
    "source_roots": [
     "src/Clean.Architecture.Web"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Clean.Architecture.Infrastructure",
+    "Clean.Architecture.UseCases",
+    "Clean.Architecture.ServiceDefaults"
+   ]
   },
   {
    "name": "Clean.Architecture.AspireHost",
@@ -309,7 +318,10 @@
    "source_roots": [
     "src/Clean.Architecture.AspireHost"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Clean.Architecture.Web",
+    "Clean.Architecture.ServiceDefaults"
+   ]
   },
   {
    "name": "Clean.Architecture.ServiceDefaults",
@@ -329,7 +341,10 @@
    "source_roots": [
     "tests/Clean.Architecture.UnitTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Clean.Architecture.Core",
+    "Clean.Architecture.UseCases"
+   ]
   },
   {
    "name": "Clean.Architecture.IntegrationTests",
@@ -339,7 +354,9 @@
    "source_roots": [
     "tests/Clean.Architecture.IntegrationTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Clean.Architecture.Infrastructure"
+   ]
   },
   {
    "name": "Clean.Architecture.FunctionalTests",
@@ -349,7 +366,11 @@
    "source_roots": [
     "tests/Clean.Architecture.FunctionalTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Clean.Architecture.Infrastructure",
+    "Clean.Architecture.UseCases",
+    "Clean.Architecture.Web"
+   ]
   },
   {
    "name": "Clean.Architecture.AspireTests",
@@ -359,7 +380,9 @@
    "source_roots": [
     "tests/Clean.Architecture.AspireTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Clean.Architecture.AspireHost"
+   ]
   },
   {
    "name": "MinimalClean.Architecture",
@@ -379,7 +402,9 @@
    "source_roots": [
     "MinimalClean/src/MinimalClean.Architecture.Web"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MinimalClean.Architecture.ServiceDefaults"
+   ]
   },
   {
    "name": "MinimalClean.Architecture.AspireHost",
@@ -389,7 +414,10 @@
    "source_roots": [
     "MinimalClean/src/MinimalClean.Architecture.AspireHost"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MinimalClean.Architecture.ServiceDefaults",
+    "MinimalClean.Architecture.Web"
+   ]
   },
   {
    "name": "MinimalClean.Architecture.ServiceDefaults",
@@ -429,7 +457,9 @@
    "source_roots": [
     "sample/src/NimblePros.SampleToDo.UseCases"
    ],
-   "depends_on": []
+   "depends_on": [
+    "NimblePros.SampleToDo.Core"
+   ]
   },
   {
    "name": "NimblePros.SampleToDo.Infrastructure",
@@ -439,7 +469,10 @@
    "source_roots": [
     "sample/src/NimblePros.SampleToDo.Infrastructure"
    ],
-   "depends_on": []
+   "depends_on": [
+    "NimblePros.SampleToDo.Core",
+    "NimblePros.SampleToDo.UseCases"
+   ]
   },
   {
    "name": "NimblePros.SampleToDo.Web",
@@ -449,7 +482,11 @@
    "source_roots": [
     "sample/src/NimblePros.SampleToDo.Web"
    ],
-   "depends_on": []
+   "depends_on": [
+    "NimblePros.SampleToDo.Infrastructure",
+    "NimblePros.SampleToDo.ServiceDefaults",
+    "NimblePros.SampleToDo.UseCases"
+   ]
   },
   {
    "name": "NimblePros.SampleToDo.AspireHost",
@@ -459,7 +496,10 @@
    "source_roots": [
     "sample/src/NimblePros.SampleToDo.AspireHost"
    ],
-   "depends_on": []
+   "depends_on": [
+    "NimblePros.SampleToDo.Web",
+    "NimblePros.SampleToDo.ServiceDefaults"
+   ]
   },
   {
    "name": "NimblePros.SampleToDo.ServiceDefaults",
@@ -479,7 +519,10 @@
    "source_roots": [
     "sample/tests/NimblePros.SampleToDo.UnitTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "NimblePros.SampleToDo.Core",
+    "NimblePros.SampleToDo.UseCases"
+   ]
   },
   {
    "name": "NimblePros.SampleToDo.IntegrationTests",
@@ -489,7 +532,10 @@
    "source_roots": [
     "sample/tests/NimblePros.SampleToDo.IntegrationTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "NimblePros.SampleToDo.Infrastructure",
+    "NimblePros.SampleToDo.UnitTests"
+   ]
   },
   {
    "name": "NimblePros.SampleToDo.FunctionalTests",
@@ -499,7 +545,10 @@
    "source_roots": [
     "sample/tests/NimblePros.SampleToDo.FunctionalTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "NimblePros.SampleToDo.Web",
+    "NimblePros.SampleToDo.UnitTests"
+   ]
   },
   {
    "name": "docs",

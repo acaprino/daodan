@@ -1466,7 +1466,9 @@
     "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs::AppDbContextFactory",
     "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs::CustomWebApplicationFactory",
     "tests/Clean.Architecture.FunctionalTests/SqlServerOnLinuxTests.cs::SqlServerOnLinuxTests",
-    "tests/Clean.Architecture.FunctionalTests/DockerAvailabilityTests.cs::DockerAvailabilityTests"
+    "tests/Clean.Architecture.FunctionalTests/DockerAvailabilityTests.cs::DockerAvailabilityTests",
+    "src/Clean.Architecture.AspireHost/AppHost.cs",
+    "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs"
    ],
    "how": "container started by the Aspire AppHost (persistent), LocalDB from appsettings.json, or a Testcontainers container in the functional tests"
   },
@@ -1535,7 +1537,8 @@
    "used_by": [
     "src/Clean.Architecture.ServiceDefaults/Extensions.cs::AddOpenTelemetryExporters",
     "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs::AddOpenTelemetryExporters",
-    "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs::AddOpenTelemetryExporters"
+    "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs::AddOpenTelemetryExporters",
+    "sample/src/NimblePros.SampleToDo.Web/appsettings.json"
    ],
    "how": "OTLP exporter, on when OTEL_EXPORTER_OTLP_ENDPOINT is set (Aspire sets it for the projects it starts)"
   },
@@ -3825,7 +3828,8 @@
     "docs/build.sh:20"
    ],
    "reads": [
-    "docs/build.sh:29"
+    "docs/build.sh:29",
+    "docs/build.sh:20"
    ]
   },
   {
@@ -3857,7 +3861,8 @@
     "docs/build.sh:34"
    ],
    "reads": [
-    "docs/build.sh:38"
+    "docs/build.sh:38",
+    "docs/build.sh:34"
    ]
   },
   {
@@ -3877,6 +3882,178 @@
     ".github/workflows/publish.yml:69"
    ],
    "note": "a secret of the repository on GitHub"
+  },
+  {
+   "key": "APP_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/repro-bug.yml:42"
+   ],
+   "reads": [
+    ".github/workflows/repro-bug.yml:217",
+    ".github/workflows/repro-bug.yml:263"
+   ]
+  },
+  {
+   "key": "SOLUTION_FILE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish.yml:14",
+    ".github/workflows/repro-bug.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/publish.yml:40",
+    ".github/workflows/publish.yml:44",
+    ".github/workflows/publish.yml:48",
+    ".github/workflows/repro-bug.yml:194",
+    ".github/workflows/repro-bug.yml:195",
+    ".github/workflows/repro-bug.yml:206",
+    ".github/workflows/repro-bug.yml:207",
+    ".github/workflows/repro-bug.yml:309"
+   ]
+  },
+  {
+   "key": "PROJECT_FILE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/repro-bug.yml:40"
+   ],
+   "reads": [
+    ".github/workflows/repro-bug.yml:196",
+    ".github/workflows/repro-bug.yml:197",
+    ".github/workflows/repro-bug.yml:208",
+    ".github/workflows/repro-bug.yml:209",
+    ".github/workflows/repro-bug.yml:310"
+   ]
+  },
+  {
+   "key": "NUSPEC_FILE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish.yml:15"
+   ],
+   "reads": [
+    ".github/workflows/publish.yml:62"
+   ]
+  },
+  {
+   "key": "PACK_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish.yml:16",
+    ".github/workflows/publish-templates.yml:27"
+   ],
+   "reads": [
+    ".github/workflows/publish.yml:62",
+    ".github/workflows/publish.yml:77",
+    ".github/workflows/publish-templates.yml:91",
+    ".github/workflows/publish-templates.yml:95",
+    ".github/workflows/publish-templates.yml:99",
+    ".github/workflows/publish-templates.yml:107",
+    ".github/workflows/publish-templates.yml:123",
+    ".github/workflows/publish-templates.yml:140"
+   ]
+  },
+  {
+   "key": "DOTNET_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/repro-bug.yml:35",
+    ".github/workflows/publish-templates.yml:25"
+   ],
+   "reads": [
+    ".github/workflows/repro-bug.yml:169",
+    ".github/workflows/publish-templates.yml:42",
+    ".github/workflows/publish-templates.yml:128"
+   ]
+  },
+  {
+   "key": "DOTNET_QUALITY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-templates.yml:26"
+   ],
+   "reads": [
+    ".github/workflows/publish-templates.yml:43",
+    ".github/workflows/publish-templates.yml:129"
+   ]
+  },
+  {
+   "key": "DOTNET_CONFIGURATION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/repro-bug.yml:36"
+   ],
+   "reads": [
+    ".github/workflows/repro-bug.yml:207",
+    ".github/workflows/repro-bug.yml:209",
+    ".github/workflows/repro-bug.yml:211"
+   ]
+  },
+  {
+   "key": "APP_STARTUP_COMMAND",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/repro-bug.yml:44"
+   ],
+   "reads": [
+    ".github/workflows/repro-bug.yml:221"
+   ]
+  },
+  {
+   "key": "APP_HEALTH_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/repro-bug.yml:43"
+   ],
+   "reads": [
+    ".github/workflows/repro-bug.yml:231"
+   ]
+  },
+  {
+   "key": "NEW_DOCS_ORIGIN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/hugo-docs.yml:27"
+   ],
+   "reads": [
+    ".github/workflows/hugo-docs.yml:43",
+    ".github/workflows/hugo-docs.yml:48",
+    ".github/workflows/hugo-docs.yml:52",
+    ".github/workflows/hugo-docs.yml:56"
+   ]
+  },
+  {
+   "key": "ISSUE_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/repro-bug.yml:146"
+   ],
+   "reads": [
+    ".github/workflows/repro-bug.yml:294",
+    ".github/workflows/repro-bug.yml:306",
+    ".github/workflows/repro-bug.yml:327"
+   ]
+  },
+  {
+   "key": "ISSUE_TITLE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/repro-bug.yml:147"
+   ],
+   "reads": [
+    ".github/workflows/repro-bug.yml:270"
+   ]
+  },
+  {
+   "key": "ISSUE_BODY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/repro-bug.yml:148"
+   ],
+   "reads": [
+    ".github/workflows/repro-bug.yml:273"
+   ]
   }
  ],
  "gaps": [
