@@ -10505,6 +10505,56 @@
       "default_in": null,
       "set_in": [],
       "what": "Run whose artifacts the cleanup dispatch asks to delete; GitHub sets it."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/actions/load-container-image/action.yml:17",
+        ".github/actions/save-container-image/action.yml:17",
+        ".github/workflows/build-push-container-images.yml:34",
+        ".github/workflows/build-push-container-images.yml:35",
+        ".github/workflows/build-push-container-images.yml:37",
+        ".github/workflows/build-push-container-images.yml:38",
+        ".github/workflows/build-push-container-images.yml:40",
+        ".github/workflows/build-push-container-images.yml:41",
+        ".github/workflows/build-push-container-images.yml:68",
+        ".github/workflows/build-push-container-images.yml:70",
+        ".github/workflows/build-push-container-images.yml:73",
+        ".github/workflows/build-push-container-images.yml:103",
+        ".github/workflows/build-push-container-images.yml:107",
+        ".github/workflows/create-deploy-resources.yml:83",
+        ".github/workflows/create-deploy-resources.yml:102",
+        ".github/workflows/create-deploy-resources.yml:103"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/build-push-container-images.yml:142",
+        ".github/workflows/build-push-container-images.yml:144",
+        ".github/workflows/build-push-container-images.yml:149",
+        ".github/workflows/build-push-container-images.yml:210",
+        ".github/workflows/build-push-container-images.yml:270",
+        ".github/workflows/build-push-container-images.yml:312",
+        ".github/workflows/create-deploy-resources.yml:31",
+        ".github/workflows/create-deploy-resources.yml:32",
+        ".github/workflows/create-deploy-resources.yml:37",
+        ".github/workflows/create-deploy-resources.yml:38"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [],
