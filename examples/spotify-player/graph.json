@@ -639,11 +639,11 @@
       ]
     },
     {
-      "caller": "spotify_player/src/token.rs:15",
+      "caller": "spotify_player/src/client/spotify.rs:183",
       "to": "Spotify accounts service",
-      "what": "login5 access token from the librespot session",
+      "what": "Refresh-token grant of the primary Web API client after a new session.",
       "used_by": [
-        "spotify_player/src/client/spotify.rs:96"
+        "spotify_player/src/client/mod.rs:298"
       ]
     },
     {
@@ -683,7 +683,8 @@
       "to": "Desktop notification service",
       "what": "track change notification",
       "used_by": [
-        "spotify_player/src/client/mod.rs:1846"
+        "spotify_player/src/client/mod.rs:1846",
+        "spotify_player/src/client/mod.rs:1851"
       ]
     },
     {
@@ -1180,7 +1181,8 @@
       ],
       "reads": [
         "spotify_player/src/cli/client.rs:783",
-        "spotify_player/src/cli/client.rs:587"
+        "spotify_player/src/cli/client.rs:587",
+        "spotify_player/src/cli/client.rs:605"
       ],
       "writes": [
         "spotify_player/src/cli/client.rs:854",
@@ -1811,12 +1813,94 @@
         "spotify_player/src/cli/mod.rs:183"
       ],
       "reads": []
+    },
+    {
+      "key": "APP_CONFIG_FOLDER",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:203"
+      ],
+      "reads": [
+        "README.md:203"
+      ]
+    },
+    {
+      "key": "APP_CACHE_FOLDER",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:204"
+      ],
+      "reads": [
+        "README.md:204"
+      ]
+    },
+    {
+      "key": "RUST_FEATURES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:54"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:19",
+        ".github/workflows/docker.yml:31"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:19"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:20"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:71",
+        ".github/workflows/nix.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:71"
+      ]
+    },
+    {
+      "key": "CROSS_BASE_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci/Dockerfile-cross:2"
+      ],
+      "reads": [
+        "ci/Dockerfile-cross:2"
+      ]
+    },
+    {
+      "key": "CROSS_DEB_ARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci/Dockerfile-cross:5"
+      ],
+      "reads": [
+        "ci/Dockerfile-cross:5"
+      ]
     }
   ],
   "gaps": [
     {
       "class": "no_http_routes",
-      "what": "routes holds only the one-shot OAuth loopback callback; the CLI talks to the running client with JSON datagrams on a loopback UDP socket, listed under entry_points.ipc_message, not as routes"
+      "what": "routes holds only the two one-shot OAuth loopback callbacks /login and /ncspot_login; the CLI talks to the running client with JSON datagrams on a loopback UDP socket, listed under entry_points.ipc_message, not as routes"
     },
     {
       "class": "feature_gated_code",

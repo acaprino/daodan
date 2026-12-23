@@ -1487,7 +1487,7 @@
       "feature": "pulseaudio-backend",
       "default_in": "spotify_player/src/main.rs:94",
       "set_in": [],
-      "what": "PulseAudio stream description; defaults to the Connect device name."
+      "what": "PulseAudio stream description, derived from the configured device name if the variable is absent."
     },
     {
       "name": "PULSE_PROP_media.software",
@@ -1584,7 +1584,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "When set, xclip or xsel is used for the clipboard."
+      "what": "After the macOS and Wayland options, DISPLAY permits selection of xclip or xsel for clipboard operations."
     },
     {
       "name": "HOME",
@@ -1899,7 +1899,12 @@
         "Playlist import and sync",
         "Media key control",
         "Session watch and token refresh",
-        "Spotify link from the clipboard"
+        "Spotify link from the clipboard",
+        "Radio from a track, album, artist or playlist",
+        "Lyrics display",
+        "Integrated Connect streaming",
+        "Daemon start",
+        "Playlist editing from the command line"
       ],
       "what": "OAuth authorization code with PKCE in the browser for each Web API identity, with the code received on the loopback redirect URI; the token is cached in the cache folder. With a redirect URI that is not HTTP with a port, the person pastes the redirect address in the terminal instead (spotify_player/src/auth.rs:286)."
     },
@@ -1922,7 +1927,24 @@
         "Lyrics display",
         "Session watch and token refresh",
         "Spotify account authorization",
-        "CLI command through the client socket"
+        "CLI command through the client socket",
+        "Playback control",
+        "Playback start from a track or episode",
+        "Catalog search",
+        "Playlist, album, artist or show page opening",
+        "Browse categories and their playlists",
+        "Radio from a track, album, artist or playlist",
+        "Queue display and additions",
+        "Library and playlist editing",
+        "Removal from the library or from a playlist",
+        "Reordering of playlist tracks",
+        "Playback device switching",
+        "Cover art and track notification",
+        "Playlist import and sync",
+        "Playlist editing from the command line",
+        "Web API rate limit, sharing and fallback",
+        "Daemon start",
+        "Spotify link from the clipboard"
       ],
       "what": "Browser login for the librespot session; librespot stores the credentials in the cache folder when the session connects (spotify_player/src/client/mod.rs:291)."
     }
