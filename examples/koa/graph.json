@@ -356,6 +356,194 @@
     {
       "at": ".github/workflows/npm-publish.yml:31",
       "what": "Identity token of the workflow, for the npm publication without a stored token."
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/unit/application/inspect.test.js:8",
+        "tests/unit/application/index.test.js:40"
+      ],
+      "reads": [
+        "lib/application.js:100"
+      ]
+    },
+    {
+      "key": "BENCH_RELEASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:79"
+      ],
+      "reads": [
+        "tests/bench/index.js:511"
+      ]
+    },
+    {
+      "key": "BENCH_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/bench/index.js:514"
+      ],
+      "reads": [
+        "tests/bench/index.js:514"
+      ]
+    },
+    {
+      "key": "BENCH_PROFILES",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/bench/index.js:527"
+      ],
+      "reads": [
+        "tests/bench/index.js:527"
+      ]
+    },
+    {
+      "key": "BENCH_DEFER_EVIDENCE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:87"
+      ],
+      "reads": [
+        "tests/bench/index.js:530"
+      ]
+    },
+    {
+      "key": "BENCH_HARNESS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:70"
+      ],
+      "reads": [
+        ".github/workflows/node.js.yml:88",
+        ".github/workflows/node.js.yml:104",
+        "tests/bench/index.js:277",
+        "tests/bench/index.js:278"
+      ]
+    },
+    {
+      "key": "COMPONENT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:86"
+      ],
+      "reads": [
+        ".github/workflows/node.js.yml:88"
+      ]
+    },
+    {
+      "key": "REPORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:100"
+      ],
+      "reads": [
+        "tests/bench/index.js:266"
+      ]
+    },
+    {
+      "key": "RESULT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:101",
+        ".github/workflows/node.js.yml:115"
+      ],
+      "reads": [
+        "tests/bench/index.js:269",
+        ".github/workflows/node.js.yml:116"
+      ]
+    },
+    {
+      "key": "ARTIFACT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:102"
+      ],
+      "reads": [
+        "tests/bench/index.js:266"
+      ]
+    },
+    {
+      "key": "PR_HEAD_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:103"
+      ],
+      "reads": [
+        "tests/bench/index.js:276"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/bench/index.test.js:22"
+      ],
+      "reads": [
+        "tests/utils/http.js:14"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/bench/index.test.js:22"
+      ],
+      "reads": [
+        "tests/utils/http.js:14"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/bench/index.js:280"
+      ],
+      "reads": [
+        "tests/bench/index.js:280",
+        ".github/workflows/node.js.yml:82"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/bench/index.js:518"
+      ],
+      "reads": [
+        "tests/bench/index.js:518"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:70"
+      ],
+      "reads": [
+        ".github/workflows/node.js.yml:70",
+        ".github/workflows/node.js.yml:79"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/node.js.yml:79"
+      ]
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/node.js.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/node.js.yml:43"
+      ]
     }
   ],
   "gaps": [
