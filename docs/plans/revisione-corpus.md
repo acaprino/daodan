@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 183 · aggiornato il 23/12/2026 alle 12:06, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 184 · aggiornato il 23/12/2026 alle 12:07, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63242 voci aggiunte, 16350 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63243 voci aggiunte, 16350 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [documenso](../../examples/documenso/) | 648 | 138 | 20 | 95 → 126 | 107 → 135 | 11 → 23 | 63 → 69 | 23/12 12:07 |
 | [youtube-downloader](../../examples/youtube-downloader/) | 14 | 0 | 1 | 16 → 16 | 10 → 11 | 2 → 2 | 16 → 16 | 23/12 12:06 |
 | [wger](../../examples/wger/) | 99 | 9 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 51 | 23/12 12:06 |
 | [saaskit-deno](../../examples/saaskit-deno/) | 7 | 4 | 0 | 25 → 26 | 18 → 18 | 1 → 1 | 24 → 25 | 23/12 12:06 |
@@ -90,7 +91,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [gpg-tui](../../examples/gpg-tui/) | 316 | 34 | 8 | 3 → 40 | 18 → 59 | 3 → 4 | 5 → 8 | 23/12 12:02 |
 | [gotify](../../examples/gotify/) | 212 | 92 | 22 | 23 → 40 | 41 → 48 | 1 → 3 | 23 → 17 | 23/12 12:02 |
 | [elia](../../examples/elia/) | 48 | 14 | 6 | 16 → 22 | 8 → 17 | 0 → 0 | 22 → 25 | 23/12 12:02 |
-| [documenso](../../examples/documenso/) | 647 | 138 | 20 | 95 → 126 | 107 → 135 | 11 → 23 | 63 → 69 | 23/12 12:02 |
 | [bank-of-anthos](../../examples/bank-of-anthos/) | 345 | 84 | 53 | 26 → 41 | 69 → 141 | 9 → 50 | 50 → 47 | 23/12 12:02 |
 | [zlib](../../examples/zlib/) | 217 | 70 | 12 | 24 → 40 | 55 → 110 | 0 → 0 | 33 → 44 | 23/12 12:01 |
 | [winui-gallery](../../examples/winui-gallery/) | 251 | 39 | 8 | 4 → 42 | 20 → 43 | 1 → 6 | 4 → 21 | 23/12 12:01 |

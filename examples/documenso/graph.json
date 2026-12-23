@@ -12773,6 +12773,19 @@
         "packages/signing/transports/google-cloud.ts:62"
       ],
       "reads": []
+    },
+    "localStorage/emailVerificationDialogLastShown": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "apps/remix/app/components/general/verify-email-banner.tsx:74"
+      ],
+      "writes": [
+        "apps/remix/app/components/general/verify-email-banner.tsx:74"
+      ],
+      "reads": [
+        "apps/remix/app/components/general/verify-email-banner.tsx:62"
+      ]
     }
   },
   "config": [
