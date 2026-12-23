@@ -12,8 +12,10 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
+import layout_corpus  # noqa: E402
 import layout_driver  # noqa: E402
 import layout_rule as rule  # noqa: E402
+from modal_measure import CASES  # noqa: E402
 
 NEXT = {"role": "button", "name": "Next", "occurrence": 0}
 
@@ -159,3 +161,27 @@ def test_step_seven_explores_with_the_copy(tmp_path, monkeypatch):
     monkeypatch.setattr(app, "EXPLORER", app.EXPLORER)
     layout_driver.use(tmp_path)
     assert app.EXPLORER == tmp_path / "explore.cjs" and {path.name for path in app.DRIVERS} == {path.name for path in before} | {"layout.cjs"}
+
+
+def test_the_second_trial_runs_the_projects_its_criterion_gives():
+    added = [name for name, case in CASES.items() if "layout" in case]
+    assert added == [name for _, name in layout_corpus.ranked(set(CASES) - set(added))[:layout_corpus.MANY]]
+    assert not any(CASES[name]["ui"] for name in added)  # the measure of README keeps its own projects
+
+
+@pytest.mark.parametrize("change", [
+    {"logins": [{}]},
+    {"environment": [{"required": True, "used_for": ["starts"], "units": ["web"]}]},
+    {"commands": [{"interface": "Docs site"}]},
+    {"commands": [{"source": "proposal"}]},
+    {"commands": [{"argv": ["tilt", "up"]}]},
+    {"commands": [{"needs": {"services": [{"name": "postgres"}]}}]},
+    {"commands": [{}, {"surface": "desktop"}]},
+])
+def test_each_condition_alone_leaves_a_project_out(change):
+    start = {"kind": "starts", "unit": "web", "interface": "Web app", "surface": "web", "source": "project", "argv": ["npm", "start"]}
+    free = {"commands": [start], "environment": [], "logins": []}
+    assert layout_corpus.qualifies(free)
+    changed = {**free, **change}
+    changed["commands"] = [{**start, **one} for one in changed["commands"]]
+    assert not layout_corpus.qualifies(changed)

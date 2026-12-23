@@ -96,6 +96,22 @@ How its words are read, written on the same day after cases 1 and 2 and before a
   presses that then failed included, without the measure and without the check of rule 2. The share of the gesture alone
   is reported beside it and decides nothing.
 
+### Eight more projects
+
+Written on 23 December 2026, after the first ten and before any of these was run. The owner chose to widen the trial with
+the same rule, whose thresholds do not change.
+
+- **How they are chosen.** By what the hand-written corpus says of each project, never by what Daodan or this measure
+  gave: the project itself declares a start of a web interface that is not its documentation, and that start needs no
+  required variable, no service and no cluster. No interface of the project has a login or opens in a window or on a
+  phone. Those with the fewest modules come first, then the alphabet: less to install, so more of them start.
+  [`layout_corpus.py`](layout_corpus.py) reads the corpus and prints the list.
+- **The eight**: `fastapi-forge`, `hexapod-simulator`, `streamlit-uber-pickups`, `leptos-start-axum`,
+  `tilt-example-microservices`, `kotaemon`, `radix-themes`, `zustand`. One that does not start is not swapped for the next.
+- **What decides.** Rules 2 to 5 on all eighteen projects together, the three already explored included. If they hold,
+  the record enters step 7. If one fails, or fewer than four projects are explored, the trial ends there and the product
+  stays as it is.
+
 ## Result
 
 ### Known answers (rule 1): it holds
@@ -180,7 +196,7 @@ measure in the explorer are tested without a browser: `python -m pytest benchmar
 Case 3 starts only when the owner asks for it, like [every paid run of this folder](README.md#rerun):
 
 ```sh
-modal run benchmarks/ui-flows-auth/modal_measure.py --layout                    # the ten UI projects, twice
+modal run benchmarks/ui-flows-auth/modal_measure.py --layout                    # the eighteen projects, twice
 modal run benchmarks/ui-flows-auth/modal_measure.py --layout --only flower      # one project: the run it lacks, or two new ones
 ```
 
