@@ -3,7 +3,7 @@
  "root": "stack-mealie-04ba6b72",
  "scope": "sistema",
  "commit": "04ba6b722075d9d5428c8310027cded2d42969ae",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {"name": "Mealie", "type": "altro", "members": ["."], "what": "Self-hosted recipe manager with meal plans, shopping lists and a public recipe area: one API process that also serves the web app.", "proof": [{"at": "pyproject.toml:2", "has": "name = \"mealie\""}, {"at": "mealie/app.py:107", "has": "title=\"Mealie\""}]},
   {"name": "Household member", "type": "attore", "position": "external", "evidence": ["frontend/app/middleware/auth.ts:4"], "what": "A signed-in user who cooks, plans and shops in a household of a group.", "proof": [{"at": "frontend/app/middleware/auth.ts:4", "has": "loggedIn"}]},
@@ -31,15 +31,17 @@
   {"name": "Calendar client", "type": "servizio o API", "position": "external", "evidence": ["mealie/routes/households/controller_mealplan_ical.py:51"], "family": "piattaforma di integrazione", "role": "reader of the meal plan calendar", "mode": "iCal feed with a secret token in the address", "what": "A calendar program that subscribes to the household's meal plan.", "proof": [{"at": "mealie/routes/households/controller_mealplan_ical.py:70", "has": "text/calendar"}]},
   {"name": "Native client", "type": "applicazione", "position": "external", "evidence": ["mealie/routes/auth/auth.py:361", "tests/e2e/oidc-native.spec.ts:12"], "family": "piattaforma di integrazione", "role": "mobile or desktop app of others that signs in with OpenID Connect", "mode": "API calls with its own authorization code", "what": "A third-party app that exchanges an authorization code for a session.", "proof": [{"at": "mealie/routes/auth/auth.py:361", "has": "/oauth/native/token"}]},
   {"name": "API client", "type": "servizio o API", "position": "external", "evidence": ["mealie/core/dependencies/dependencies.py:159"], "family": "piattaforma di integrazione", "role": "automation that uses the API with a long-lived token", "mode": "API calls with a bearer token", "what": "A script or integration of a user, such as Home Assistant or n8n.", "proof": [{"at": "mealie/core/dependencies/dependencies.py:112", "has": "validate_long_live_token"}]},
-  {"name": "GitHub", "type": "servizio o API", "position": "external", "registry": "github", "evidence": ["mealie/core/release_checker.py:18", "docker/setup_nltk_data.sh:17"], "family": "provider", "role": "source of the latest release number", "mode": "API call", "what": "The release page of the project, read to say whether the server is up to date.", "proof": [{"at": "mealie/core/release_checker.py:18", "has": "api.github.com"}]},
+  {"name": "GitHub", "type": "servizio o API", "position": "external", "registry": "github", "evidence": ["mealie/core/release_checker.py:18", "docker/setup_nltk_data.sh:17", ".github/workflows/release.yml:50"], "family": "provider", "role": "host of the repository, its pull requests and releases", "mode": "API calls, git pushes and downloads", "what": "The project on GitHub: the latest release is read by the server, the workflows write commits, tags, pull requests and scan results, the image build downloads language data.", "proof": [{"at": "mealie/core/release_checker.py:18", "has": "api.github.com"}]},
   {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions", "evidence": [".github/workflows/pull-requests.yml:3"], "family": "provider", "role": "runner of the checks and releases", "mode": "workflows in the repository", "what": "The service that runs the workflows.", "proof": [{"at": ".github/workflows/pull-requests.yml:1", "has": "PR CI"}]},
   {"name": "Github Pages", "type": "servizio o API", "position": "external", "registry": "github.pages", "evidence": [".github/workflows/docs.yml:57"], "family": "provider", "role": "host of the documentation site", "mode": "deployment from a workflow", "what": "Where the documentation is published.", "proof": [{"at": ".github/workflows/docs.yml:57", "has": "actions/deploy-pages"}]},
   {"name": "Docker Hub", "type": "servizio o API", "position": "external", "registry": "docker-hub", "evidence": [".github/workflows/publish.yml:74"], "family": "provider", "role": "registry of the published images", "mode": "image push", "what": "Holds the image hkotel/mealie.", "proof": [{"at": ".github/workflows/publish.yml:74", "has": "hkotel/mealie"}]},
   {"name": "GitHub Container Registry", "type": "servizio o API", "position": "external", "evidence": [".github/workflows/publish.yml:75"], "family": "provider", "role": "registry of the published images", "mode": "image push", "what": "Holds the image ghcr.io/mealie-recipes/mealie.", "proof": [{"at": ".github/workflows/publish.yml:75", "has": "ghcr.io"}]},
   {"name": "Depot.dev", "type": "servizio o API", "position": "external", "registry": "depotdev", "evidence": [".github/workflows/publish.yml:64"], "family": "provider", "role": "builder of the multi-platform images", "mode": "build action in the workflow", "what": "The remote builder of the release images.", "proof": [{"at": ".github/workflows/publish.yml:64", "has": "depot/build-push-action"}]},
   {"name": "Crowdin", "type": "servizio o API", "position": "external", "registry": "crowdin", "evidence": ["crowdin.yml:6", "dev/code-generation/gen_ts_locales.py:80"], "family": "piattaforma di integrazione", "role": "translation of the interface and of the seed data", "mode": "API calls and pull requests of translated files", "what": "The translation platform of the project.", "proof": [{"at": "dev/code-generation/gen_ts_locales.py:80", "has": "api.crowdin.com"}]},
+  {"name": "Renovate", "type": "servizio o API", "position": "external", "registry": "renovate", "evidence": ["renovate.json:2", ".github/workflows/auto-merge-dependencies.yml:21"], "family": "provider", "role": "dependency update pull requests", "mode": "configuration file of the repository read by the bot", "what": "The bot that opens pull requests updating the Python, npm, tool, image and action versions.", "proof": [{"at": "renovate.json:2", "has": "renovate-schema.json"}]},
   {"name": "Discord", "type": "servizio o API", "position": "external", "registry": "discord", "evidence": [".github/workflows/nightly.yml:94"], "family": "piattaforma di integrazione", "role": "announcement of new builds", "mode": "webhook from the workflow", "what": "The channel told of a nightly build or a release.", "proof": [{"at": ".github/workflows/nightly.yml:94", "has": "action-discord"}]},
   {"name": "GitHub CodeQL", "type": "servizio o API", "position": "external", "registry": "github.codeql", "evidence": [".github/workflows/codeql.yml:78"], "family": "provider", "role": "code scanning", "mode": "action in the workflow", "what": "Scans the Python and TypeScript code.", "proof": [{"at": ".github/workflows/codeql.yml:78", "has": "codeql-action/analyze"}]},
+  {"name": "Trivy", "type": "altro", "position": "external", "registry": "trivy", "evidence": [".github/workflows/partial-trivy-container-scanning.yml:29"], "family": "provider", "role": "vulnerability scan of the image", "mode": "action of the pull request workflow", "what": "The scanner that looks for known vulnerabilities in the built image.", "proof": [{"at": ".github/workflows/partial-trivy-container-scanning.yml:29", "has": "trivy-action"}]},
   {"name": "mock-oauth2-server", "type": "autenticazione", "position": "external", "registry": "mock-oauth2-server", "evidence": ["tests/e2e/docker/docker-compose.yml:4"], "family": "provider", "role": "stand-in identity provider of the end-to-end tests", "mode": "OpenID Connect on port 8080", "what": "The mock identity provider started for the browser tests.", "proof": [{"at": "tests/e2e/docker/docker-compose.yml:4", "has": "mock-oauth2-server"}]},
   {"name": "OpenLDAP", "type": "autenticazione", "position": "external", "registry": "openldap", "evidence": ["tests/e2e/docker/docker-compose.yml:11", ".github/workflows/test-backend.yml:39"], "family": "provider", "role": "stand-in directory of the tests", "mode": "LDAP on port 10389", "what": "The test directory with the planetexpress users.", "proof": [{"at": "tests/e2e/docker/docker-compose.yml:11", "has": "test-openldap"}]},
   {"name": "Web app", "type": "applicazione", "inside": "Mealie", "on": ["Browser"], "members": ["frontend"], "what": "The Nuxt and Vuetify single-page app, generated to static files and served by the API.", "proof": [{"at": "frontend/nuxt.config.ts:17", "has": "ssr: false"}, {"at": "frontend/package.json:9", "has": "generate"}]},
@@ -164,7 +166,7 @@
   {"name": "User images", "type": "filesystem", "inside": "API", "members": ["mealie/core/settings/directories.py::USER_DIR", "mealie/routes/users/images.py"], "what": "Profile pictures.", "proof": [{"at": "mealie/core/settings/directories.py:8", "has": "users"}]},
   {"name": "Backup files", "type": "filesystem", "inside": "API", "members": ["mealie/core/settings/directories.py::BACKUP_DIR"], "what": "The zip files of the backups.", "proof": [{"at": "mealie/core/settings/directories.py:7", "has": "backups"}]},
   {"name": "Group export files", "type": "filesystem", "inside": "API", "members": ["mealie/core/settings/directories.py::GROUPS_DIR"], "what": "The zip files of the data exports, per group.", "proof": [{"at": "mealie/core/settings/directories.py:12", "has": "groups"}]},
-  {"name": "Export templates", "type": "filesystem", "inside": "API", "members": ["mealie/core/settings/directories.py::TEMPLATE_DIR"], "what": "The operator's templates for exporting a recipe.", "proof": [{"at": "mealie/core/settings/directories.py:10", "has": "templates"}]},
+  {"name": "Templates folder", "type": "filesystem", "inside": "API", "members": ["mealie/core/settings/directories.py::TEMPLATE_DIR"], "what": "A folder created at the start, once for the templates of the exports: only the names of its files are read, for the backup list.", "proof": [{"at": "mealie/core/settings/directories.py:10", "has": "templates"}]},
   {"name": "Log file", "type": "filesystem", "inside": "API", "members": ["mealie/core/logger/logconf.prod.json"], "what": "The production log in the data directory.", "proof": [{"at": "mealie/core/logger/logconf.prod.json:42", "has": "mealie.log"}]},
   {"name": "SQLite file", "type": "filesystem", "inside": "Database", "members": ["mealie/core/settings/db_providers.py::SQLiteProvider"], "what": "The default database, one file in the data directory.", "proof": [{"at": "mealie/core/settings/db_providers.py:25", "has": "mealie.db"}]},
   {"name": "Recipe", "type": "entità", "inside": "Database", "on": ["Database"], "members": ["mealie/db/models/recipe/recipe.py::RecipeModel", "store:database/recipes"], "what": "A recipe with its ingredients, steps, notes, nutrition, settings and assets.", "proof": [{"at": "mealie/db/models/recipe/recipe.py:42", "has": "\"recipes\""}]},
@@ -203,7 +205,7 @@
   {"name": "Package build", "type": "altro", "inside": "CI workflows", "on": ["Github Actions"], "members": [".github/workflows/build-package.yml"], "what": "Generates the web app and builds the Python wheel that holds it.", "proof": [{"at": ".github/workflows/build-package.yml:51", "has": "py:package"}]},
   {"name": "Image publishing", "type": "altro", "inside": "CI workflows", "on": ["Github Actions"], "members": [".github/workflows/publish.yml"], "what": "Builds and pushes the multi-platform image.", "proof": [{"at": ".github/workflows/publish.yml:63", "has": "Build and push"}]},
   {"name": "Nightly build", "type": "altro", "inside": "CI workflows", "on": ["Github Actions"], "members": [".github/workflows/nightly.yml"], "what": "Publishes the nightly image on every push to the main branch.", "proof": [{"at": ".github/workflows/nightly.yml:79", "has": "nightly"}]},
-  {"name": "Release", "type": "altro", "inside": "CI workflows", "on": ["Github Actions"], "members": [".github/workflows/release.yml", ".github/workflows/release-drafter.yml", "cliff.toml"], "what": "Bumps the version, checks, publishes and announces a release, or rolls it back.", "proof": [{"at": ".github/workflows/release.yml:8", "has": "commit-version-bump"}]},
+  {"name": "Release", "type": "altro", "inside": "CI workflows", "on": ["Github Actions"], "members": [".github/workflows/release.yml", ".github/workflows/release-drafter.yml"], "what": "Bumps the version, checks, publishes and announces a release, or rolls it back.", "proof": [{"at": ".github/workflows/release.yml:8", "has": "commit-version-bump"}]},
   {"name": "Documentation deployment", "type": "altro", "inside": "CI workflows", "on": ["Github Actions"], "members": [".github/workflows/docs.yml"], "what": "Builds and publishes the documentation.", "proof": [{"at": ".github/workflows/docs.yml:40", "has": "zensical build"}]},
   {"name": "Locale sync", "type": "lavoro a orario", "inside": "CI workflows", "on": ["Github Actions"], "members": [".github/workflows/locale-sync.yml"], "what": "Every Sunday: removes Crowdin approvals, regenerates the locale lists and opens a pull request.", "proof": [{"at": ".github/workflows/locale-sync.yml:6", "has": "cron"}]},
   {"name": "Pre-commit update", "type": "lavoro a orario", "inside": "CI workflows", "on": ["Github Actions"], "members": [".github/workflows/scheduled-checks.yml"], "what": "Every Monday: updates the pre-commit hooks with a pull request.", "proof": [{"at": ".github/workflows/scheduled-checks.yml:6", "has": "cron"}]},
@@ -213,11 +215,12 @@
   {"name": "Auto-merge", "type": "altro", "inside": "CI workflows", "on": ["Github Actions"], "members": [".github/workflows/auto-merge-dependencies.yml", ".github/workflows/auto-merge-l10n.yml"], "what": "Approves and merges the dependency and translation pull requests of known bots.", "proof": [{"at": ".github/workflows/auto-merge-l10n.yml:97", "has": "Auto-approved"}]}
  ],
  "flows": [
-  {"name": "Password sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Household member", "Login", "Authentication API", "User", "Session"], "entries": [{"node": "Login", "kind": "controllo dell'interfaccia", "what": "the sign-in form"}], "effects": [{"node": "Session", "what": "the session cookie is set"}],
+  {"name": "Password sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Household member", "Login", "Authentication API", "User", "Session"], "entries": [{"node": "Login", "kind": "controllo dell'interfaccia", "what": "the sign-in form"}], "effects": [{"node": "Session", "what": "the session cookie is set"}, {"node": "User", "what": "failed attempts counted or cleared, or the account locked"}],
    "arrows": [
     {"from": "Household member", "to": "Login", "data": "user name and password", "kind": "attiva", "cite": "frontend/app/pages/login.vue:67", "has": "authenticate"},
     {"from": "Login", "to": "Authentication API", "data": "credentials", "kind": "chiama", "cite": "frontend/app/composables/use-auth-backend.ts:142", "has": "/api/auth/token"},
     {"from": "User", "to": "Authentication API", "data": "account and failed attempts", "kind": "legge", "cite": "mealie/core/security/providers/auth_provider.py:40", "has": "users.get_one"},
+    {"from": "Authentication API", "to": "User", "data": "failed attempt counted, account locked after the last one, or count cleared", "kind": "scrive", "cite": "mealie/core/security/providers/credentials_provider.py:46", "has": "db.users.update"},
     {"from": "Authentication API", "to": "Session", "data": "session token", "kind": "scrive", "cite": "mealie/routes/auth/auth.py:275", "has": "set_session_cookie"}
    ]},
   {"name": "LDAP sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Household member", "Login", "Authentication API", "LDAP server", "User", "Session"], "entries": [{"node": "Login", "kind": "controllo dell'interfaccia", "what": "the sign-in form"}], "effects": [{"node": "Session", "what": "the session cookie is set"}],
@@ -228,13 +231,15 @@
     {"from": "Authentication API", "to": "User", "data": "account created on first sign-in", "kind": "scrive", "cite": "mealie/core/security/providers/ldap_provider.py:179", "has": "users.create"},
     {"from": "Authentication API", "to": "Session", "data": "session token", "kind": "scrive", "cite": "mealie/routes/auth/auth.py:275", "has": "set_session_cookie"}
    ]},
-  {"name": "OpenID Connect sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Household member", "Login", "Authentication API", "OpenID Connect provider", "User", "Session"], "entries": [{"node": "Login", "kind": "controllo dell'interfaccia", "what": "the button of the provider, or the automatic redirect"}], "effects": [{"node": "Session", "what": "the session cookie is set"}],
+  {"name": "OpenID Connect sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Household member", "Login", "Authentication API", "OpenID Connect provider", "User", "Session", "User images"], "entries": [{"node": "Login", "kind": "controllo dell'interfaccia", "what": "the button of the provider, or the automatic redirect"}], "effects": [{"node": "Session", "what": "the session cookie is set"}, {"node": "User images", "what": "the picture of the provider, when it changed"}],
    "arrows": [
     {"from": "Household member", "to": "Login", "data": "choice of the provider", "kind": "attiva", "cite": "frontend/app/pages/login.vue:149", "has": "oidcAuthenticate"},
     {"from": "Login", "to": "Authentication API", "data": "start of the sign-in, then the callback parameters", "kind": "chiama", "cite": "frontend/app/composables/use-mealie-auth.ts:42", "has": "/api/auth/oauth/callback"},
     {"from": "Authentication API", "to": "OpenID Connect provider", "data": "authorization redirect and code exchange", "kind": "chiama", "cite": "mealie/routes/auth/auth.py:315", "has": "authorize_access_token"},
     {"from": "OpenID Connect provider", "to": "Login", "data": "authorization code in the redirect", "kind": "trasferisce", "cite": "frontend/app/pages/login.vue:345", "has": "params.has(\"code\")"},
     {"from": "Authentication API", "to": "User", "data": "account and groups from the claims", "kind": "scrive", "cite": "mealie/core/security/providers/openid_provider.py:122", "has": "users.create"},
+    {"from": "OpenID Connect provider", "to": "Authentication API", "data": "profile picture at the address of the claim", "kind": "legge", "cite": "mealie/core/security/providers/openid_provider.py:244", "has": "client.stream(\"GET\", url)"},
+    {"from": "Authentication API", "to": "User images", "data": "profile picture, when it changed", "kind": "scrive", "cite": "mealie/core/security/providers/openid_provider.py:291", "has": "shutil.move(image, dest)"},
     {"from": "Authentication API", "to": "Session", "data": "session token", "kind": "scrive", "cite": "mealie/routes/auth/auth.py:337", "has": "set_session_cookie"}
    ]},
   {"name": "Native client sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Native client", "Authentication API", "OpenID Connect provider", "User", "Session"], "entries": [{"node": "Authentication API", "kind": "rotta", "what": "POST /api/auth/oauth/native/token"}], "effects": [{"node": "Native client", "what": "a session token"}],
@@ -264,7 +269,7 @@
     {"from": "Authentication API", "to": "Session", "data": "cleared cookies", "kind": "scrive", "cite": "mealie/routes/auth/auth.py:492", "has": "set_cookie"},
     {"from": "Authentication API", "to": "OpenID Connect provider", "data": "address that ends the provider's session", "kind": "usa", "cite": "mealie/routes/auth/auth.py:223", "has": "create_logout_url"}
    ]},
-  {"name": "User registration", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Visitor", "Register", "Validators API", "Users API", "Invitation", "Group record", "User", "Event bus"], "entries": [{"node": "Register", "kind": "controllo dell'interfaccia", "what": "the registration wizard"}], "effects": [{"node": "User", "what": "a new account"}, {"node": "Event bus", "what": "the sign-up event"}],
+  {"name": "User registration", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Visitor", "Register", "Validators API", "Users API", "Invitation", "Group record", "User", "Event bus", "Household record", "Food", "Unit"], "entries": [{"node": "Register", "kind": "controllo dell'interfaccia", "what": "the registration wizard"}], "effects": [{"node": "User", "what": "a new account"}, {"node": "Group record", "what": "a new group, without an invitation"}, {"node": "Household record", "what": "its first household"}, {"node": "Event bus", "what": "the sign-up event"}],
    "arrows": [
     {"from": "Visitor", "to": "Register", "data": "account, group or invitation", "kind": "attiva", "cite": "frontend/app/pages/register/index.vue:223", "has": "accountDetailsNext"},
     {"from": "Register", "to": "Validators API", "data": "names to check", "kind": "chiama", "cite": "frontend/app/pages/register/index.vue:392", "has": "validators.group"},
@@ -272,7 +277,10 @@
     {"from": "Register", "to": "Users API", "data": "registration", "kind": "chiama", "cite": "frontend/app/pages/register/index.vue:500", "has": "register.register"},
     {"from": "Users API", "to": "Invitation", "data": "invitation and its remaining uses", "kind": "scrive", "cite": "mealie/services/user_services/registration_service.py:128", "has": "group_invite_tokens.update"},
     {"from": "Users API", "to": "Group record", "data": "new group", "kind": "scrive", "cite": "mealie/services/user_services/registration_service.py:57", "has": "create_group"},
+    {"from": "Users API", "to": "Household record", "data": "new household of a new group", "kind": "scrive", "cite": "mealie/services/user_services/registration_service.py:78", "has": "HouseholdService.create_household"},
     {"from": "Users API", "to": "User", "data": "new account", "kind": "scrive", "cite": "mealie/services/user_services/registration_service.py:47", "has": "users.create"},
+    {"from": "Users API", "to": "Food", "data": "foods in the chosen language, when a new group asks for them", "kind": "scrive", "cite": "mealie/services/user_services/registration_service.py:118", "has": "seeder_service.seed_foods"},
+    {"from": "Users API", "to": "Unit", "data": "units in the chosen language, when a new group asks for them", "kind": "scrive", "cite": "mealie/services/user_services/registration_service.py:119", "has": "seeder_service.seed_units"},
     {"from": "Users API", "to": "Event bus", "data": "sign-up event", "kind": "chiama", "cite": "mealie/routes/users/registration.py:35", "has": "event_bus.dispatch"}
    ]},
   {"name": "Household invitation", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Household manager", "Profile", "Invitations API", "Invitation", "E-mail service", "SMTP server"], "entries": [{"node": "Profile", "kind": "controllo dell'interfaccia", "what": "the invitation dialog"}], "effects": [{"node": "Invitation", "what": "a token that joins the household"}, {"node": "SMTP server", "what": "the invitation e-mail"}],
@@ -305,11 +313,17 @@
     {"from": "Users API", "to": "API token", "data": "signed token", "kind": "scrive", "cite": "mealie/routes/users/api_tokens.py:45", "has": "api_tokens.create"},
     {"from": "API token", "to": "API Tokens", "data": "the token to copy", "kind": "trasferisce", "cite": "frontend/app/pages/user/profile/api-tokens.vue:158", "has": "createAPIToken"}
    ]},
+  {"name": "API token revocation", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Household member", "API Tokens", "Users API", "API token"], "entries": [{"node": "API Tokens", "kind": "controllo dell'interfaccia", "what": "the delete button of a token"}], "effects": [{"node": "API token", "what": "the token opens nothing any more"}],
+   "arrows": [
+    {"from": "Household member", "to": "API Tokens", "data": "token to delete", "kind": "attiva", "cite": "frontend/app/pages/user/profile/api-tokens.vue:101", "has": "deleteToken"},
+    {"from": "API Tokens", "to": "Users API", "data": "token to delete", "kind": "chiama", "cite": "frontend/app/pages/user/profile/api-tokens.vue:166", "has": "deleteAPIToken"},
+    {"from": "Users API", "to": "API token", "data": "deleted token", "kind": "scrive", "cite": "mealie/routes/users/api_tokens.py:61", "has": "api_tokens.delete"}
+   ]},
   {"name": "API access with a token", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["API client", "Authentication API", "API token", "User"], "entries": [{"node": "Authentication API", "kind": "rotta", "what": "any route that requires a user"}], "effects": [{"node": "User", "what": "the request runs as the token's owner"}],
    "arrows": [
     {"from": "API client", "to": "Authentication API", "data": "bearer token of a request", "kind": "chiama", "cite": "mealie/core/dependencies/dependencies.py:112", "has": "validate_long_live_token"},
     {"from": "API token", "to": "Authentication API", "data": "stored token", "kind": "legge", "cite": "mealie/core/dependencies/dependencies.py:162", "has": "api_tokens.multi_query"},
-    {"from": "User", "to": "API token", "data": "owner of the token", "kind": "legge", "cite": "mealie/core/dependencies/dependencies.py:165", "has": "token[0].user"}
+    {"from": "User", "to": "Authentication API", "data": "owner of the token", "kind": "legge", "cite": "mealie/core/dependencies/dependencies.py:165", "has": "token[0].user"}
    ]},
   {"name": "First-time setup", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "First Time Setup", "Users API", "User", "Admin management API", "Group record", "Household record", "Seeders API", "Food", "Unit"], "entries": [{"node": "First Time Setup", "kind": "controllo dell'interfaccia", "what": "the wizard's last button"}], "effects": [{"node": "User", "what": "the default account is replaced"}, {"node": "Group record", "what": "preferences of the group"}, {"node": "Household record", "what": "preferences of the household"}, {"node": "Food", "what": "seeded foods"}, {"node": "Unit", "what": "seeded units"}],
    "arrows": [
@@ -326,9 +340,28 @@
   {"name": "Profile update", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Household member", "Edit profile", "Users API", "User", "User images"], "entries": [{"node": "Edit profile", "kind": "controllo dell'interfaccia", "what": "the save button or the picture upload"}], "effects": [{"node": "User", "what": "the profile is saved"}, {"node": "User images", "what": "the picture is saved"}],
    "arrows": [
     {"from": "Household member", "to": "Edit profile", "data": "profile", "kind": "attiva", "cite": "frontend/app/pages/user/profile/edit.vue:102", "has": "updateUser"},
-    {"from": "Edit profile", "to": "Users API", "data": "profile, password or picture", "kind": "chiama", "cite": "frontend/app/pages/user/profile/edit.vue:298", "has": "users.updateOne"},
+    {"from": "Edit profile", "to": "Users API", "data": "profile", "kind": "chiama", "cite": "frontend/app/pages/user/profile/edit.vue:298", "has": "users.updateOne"},
+    {"from": "Edit profile", "to": "Users API", "data": "picture", "kind": "chiama", "cite": "frontend/app/pages/user/profile/edit.vue:15", "has": "/image"},
     {"from": "Users API", "to": "User", "data": "profile", "kind": "scrive", "cite": "mealie/routes/users/crud.py:68", "has": "users.update"},
     {"from": "Users API", "to": "User images", "data": "profile picture", "kind": "scrive", "cite": "mealie/routes/users/images.py:39", "has": "copyfile"}
+   ]},
+  {"name": "Password change", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Household member", "Edit profile", "Users API", "User", "Authentication API"], "entries": [{"node": "Edit profile", "kind": "controllo dell'interfaccia", "what": "the password form"}], "effects": [{"node": "User", "what": "a new password, which ends the open sessions"}, {"node": "Edit profile", "what": "the user is signed out"}],
+   "arrows": [
+    {"from": "Household member", "to": "Edit profile", "data": "old and new password", "kind": "attiva", "cite": "frontend/app/pages/user/profile/edit.vue:161", "has": "updatePassword"},
+    {"from": "Edit profile", "to": "Users API", "data": "old and new password", "kind": "chiama", "cite": "frontend/app/pages/user/profile/edit.vue:308", "has": "users.changePassword"},
+    {"from": "User", "to": "Users API", "data": "password to compare", "kind": "legge", "cite": "mealie/routes/users/crud.py:47", "has": "verify_password"},
+    {"from": "Users API", "to": "User", "data": "new password", "kind": "scrive", "cite": "mealie/routes/users/crud.py:54", "has": "users.update_password"},
+    {"from": "Edit profile", "to": "Authentication API", "data": "sign-out", "kind": "chiama", "cite": "frontend/app/pages/user/profile/edit.vue:316", "has": "auth.signOut"}
+   ]},
+  {"name": "Household statistics reading", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Profile", "Household settings API", "Recipe", "User", "Category", "Tag", "Tool"], "entries": [{"node": "Profile", "kind": "controllo dell'interfaccia", "what": "the page is opened"}], "effects": [{"node": "Profile", "what": "the totals of the household"}],
+   "arrows": [
+    {"from": "Profile", "to": "Household settings API", "data": "statistics asked for", "kind": "chiama", "cite": "frontend/app/pages/user/profile/index.vue:320", "has": "households.statistics"},
+    {"from": "Recipe", "to": "Household settings API", "data": "number of recipes", "kind": "legge", "cite": "mealie/repos/repository_household.py:102", "has": "model_count(RecipeModel)"},
+    {"from": "User", "to": "Household settings API", "data": "number of members", "kind": "legge", "cite": "mealie/repos/repository_household.py:103", "has": "model_count(User)"},
+    {"from": "Category", "to": "Household settings API", "data": "number of categories", "kind": "legge", "cite": "mealie/repos/repository_household.py:105", "has": "model_count(Category"},
+    {"from": "Tag", "to": "Household settings API", "data": "number of tags", "kind": "legge", "cite": "mealie/repos/repository_household.py:106", "has": "model_count(Tag"},
+    {"from": "Tool", "to": "Household settings API", "data": "number of tools", "kind": "legge", "cite": "mealie/repos/repository_household.py:107", "has": "model_count(Tool"},
+    {"from": "Household settings API", "to": "Profile", "data": "totals", "kind": "trasferisce", "cite": "mealie/routes/households/controller_household_self_service.py:84", "has": "calculate_statistics"}
    ]},
   {"name": "Recipe import from a web address", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Import with URL", "Recipe import API", "Recipe scraper", "Recipe websites", "FlareSolverr", "Scraper proxy", "Recipe files", "Recipe", "Event bus"], "entries": [{"node": "Import with URL", "kind": "controllo dell'interfaccia", "what": "the import form"}], "effects": [{"node": "Recipe", "what": "the imported recipe"}, {"node": "Recipe files", "what": "its image"}, {"node": "Event bus", "what": "the created event"}, {"node": "Recipe websites", "what": "pages read"}, {"node": "FlareSolverr", "what": "a rendered page"}, {"node": "Scraper proxy", "what": "the request leaves through it"}],
    "arrows": [
@@ -409,11 +442,12 @@
     {"from": "Recipe editing API", "to": "Recipe", "data": "changed recipe", "kind": "scrive", "cite": "mealie/services/recipe/recipe_service.py:739", "has": "group_recipes.update"},
     {"from": "Recipe editing API", "to": "Event bus", "data": "recipe updated", "kind": "chiama", "cite": "mealie/routes/recipe/recipe_crud_routes.py:715", "has": "publish_event"}
    ]},
-  {"name": "Recipe deletion", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe editing API", "Recipe", "Event bus"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the delete action"}], "effects": [{"node": "Recipe", "what": "the recipe is gone"}, {"node": "Event bus", "what": "the deleted event"}],
+  {"name": "Recipe deletion", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe editing API", "Recipe", "Event bus", "Recipe files"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the delete action"}], "effects": [{"node": "Recipe", "what": "the recipe is gone"}, {"node": "Recipe files", "what": "its images and files are gone"}, {"node": "Event bus", "what": "the deleted event"}],
    "arrows": [
     {"from": "Household member", "to": "Recipe page", "data": "confirmation", "kind": "attiva", "cite": "frontend/app/components/Domain/Recipe/RecipeContextMenu/RecipeContextMenuContent.vue:11", "has": "deleteRecipe"},
     {"from": "Recipe page", "to": "Recipe editing API", "data": "recipe to delete", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeContextMenu/RecipeContextMenuContent.vue:372", "has": "recipes.deleteOne"},
-    {"from": "Recipe editing API", "to": "Recipe", "data": "deleted recipe", "kind": "scrive", "cite": "mealie/services/recipe/recipe_service.py:783", "has": "delete_many"},
+    {"from": "Recipe editing API", "to": "Recipe", "data": "deleted recipe", "kind": "scrive", "cite": "mealie/services/recipe/recipe_service.py:794", "has": "self.group_recipes.delete_many"},
+    {"from": "Recipe editing API", "to": "Recipe files", "data": "folder of the recipe removed", "kind": "scrive", "cite": "mealie/services/recipe/recipe_service.py:797", "has": "self.delete_assets(r)"},
     {"from": "Recipe editing API", "to": "Event bus", "data": "recipe deleted", "kind": "chiama", "cite": "mealie/routes/recipe/recipe_crud_routes.py:835", "has": "publish_event"}
    ]},
   {"name": "Recipe duplication", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe editing API", "Recipe", "Recipe files"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the duplicate action"}], "effects": [{"node": "Recipe", "what": "a second recipe"}, {"node": "Recipe files", "what": "its files"}],
@@ -468,6 +502,12 @@
     {"from": "Recipe page", "to": "Users API", "data": "favourite", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeFavoriteBadge.vue:59", "has": "addFavorite"},
     {"from": "Users API", "to": "Recipe rating", "data": "favourite mark", "kind": "scrive", "cite": "mealie/routes/users/ratings.py:79", "has": "set_rating"}
    ]},
+  {"name": "Favorite recipes reading", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Favorites", "Recipe editing API", "Recipe"], "entries": [{"node": "Favorites", "kind": "controllo dell'interfaccia", "what": "the page of a user is opened"}], "effects": [{"node": "Favorites", "what": "the favourite recipes of the user"}],
+   "arrows": [
+    {"from": "Favorites", "to": "Recipe editing API", "data": "recipes filtered by who marked them", "kind": "chiama", "cite": "frontend/app/pages/user/[id]/favorites.vue:35", "has": "favoritedBy.id"},
+    {"from": "Recipe", "to": "Recipe editing API", "data": "matching recipes", "kind": "legge", "cite": "mealie/routes/recipe/recipe_crud_routes.py:604", "has": "page_all"},
+    {"from": "Recipe editing API", "to": "Favorites", "data": "page of recipes", "kind": "trasferisce", "cite": "mealie/routes/recipe/recipe_crud_routes.py:629", "has": "JSONBytes"}
+   ]},
   {"name": "Recipe comment", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe comments API", "Comment"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the comment button"}], "effects": [{"node": "Comment", "what": "a new comment"}],
    "arrows": [
     {"from": "Household member", "to": "Recipe page", "data": "comment", "kind": "attiva", "cite": "frontend/app/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageComments.vue:39", "has": "submitComment"},
@@ -489,23 +529,34 @@
     {"from": "Timeline event", "to": "Recipe timeline API", "data": "events", "kind": "legge", "cite": "mealie/routes/recipe/timeline_events.py:77", "has": "page_all"},
     {"from": "Timeline event", "to": "Timeline", "data": "events shown", "kind": "trasferisce", "cite": "frontend/app/components/Domain/Recipe/RecipeTimeline.vue:262", "has": "getAllTimelineEvents"}
    ]},
-  {"name": "Recipe image upload", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Recipe page", "Recipe editing API", "Recipe files", "Recipe"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the image upload"}], "effects": [{"node": "Recipe files", "what": "the stored image"}, {"node": "Recipe", "what": "the image key"}],
+  {"name": "Recipe image upload", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe editing API", "Recipe files", "Recipe"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the image upload"}], "effects": [{"node": "Recipe files", "what": "the stored image"}, {"node": "Recipe", "what": "the image key"}],
    "arrows": [
+    {"from": "Household member", "to": "Recipe page", "data": "image file", "kind": "attiva", "cite": "frontend/app/components/Domain/Recipe/RecipeImageUploadBtn.vue:46", "has": "uploadImage"},
     {"from": "Recipe page", "to": "Recipe editing API", "data": "image", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageEditorToolbar.vue:75", "has": "updateImage"},
     {"from": "Recipe editing API", "to": "Recipe files", "data": "image in three sizes", "kind": "scrive", "cite": "mealie/services/recipe/recipe_service.py:749", "has": "write_image"},
     {"from": "Recipe editing API", "to": "Recipe", "data": "version of the image", "kind": "scrive", "cite": "mealie/services/recipe/recipe_service.py:751", "has": "update_image"}
    ]},
-  {"name": "Recipe image from an address", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Recipe page", "Recipe editing API", "Recipe websites", "Recipe files", "Recipe"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the address of the image"}], "effects": [{"node": "Recipe files", "what": "the stored image"}, {"node": "Recipe", "what": "the image key"}, {"node": "Recipe websites", "what": "an image read"}],
+  {"name": "Recipe image from an address", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe editing API", "Recipe websites", "Recipe files", "Recipe"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the address of the image"}], "effects": [{"node": "Recipe files", "what": "the stored image"}, {"node": "Recipe", "what": "the image key"}, {"node": "Recipe websites", "what": "an image read"}],
    "arrows": [
+    {"from": "Household member", "to": "Recipe page", "data": "address of the image", "kind": "attiva", "cite": "frontend/app/components/Domain/Recipe/RecipeImageUploadBtn.vue:70", "has": "getImageFromURL"},
     {"from": "Recipe page", "to": "Recipe editing API", "data": "address of an image", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeImageUploadBtn.vue:126", "has": "updateImagebyURL"},
     {"from": "Recipe editing API", "to": "Recipe websites", "data": "request of the image", "kind": "chiama", "cite": "mealie/services/recipe/recipe_data_service.py:133", "has": "resilient_fetch"},
     {"from": "Recipe editing API", "to": "Recipe files", "data": "image", "kind": "scrive", "cite": "mealie/services/recipe/recipe_data_service.py:196", "has": "write_image"},
     {"from": "Recipe editing API", "to": "Recipe", "data": "version of the image", "kind": "scrive", "cite": "mealie/routes/recipe/recipe_crud_routes.py:876", "has": "update_one"}
    ]},
-  {"name": "Recipe asset upload", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Recipe page", "Recipe editing API", "Recipe files", "Recipe"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the asset upload"}], "effects": [{"node": "Recipe files", "what": "the stored file"}, {"node": "Recipe", "what": "the recipe lists it"}],
+  {"name": "Recipe asset upload", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe editing API", "Recipe files", "Recipe"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the asset upload"}], "effects": [{"node": "Recipe files", "what": "the stored file"}, {"node": "Recipe", "what": "the recipe lists it"}],
    "arrows": [
+    {"from": "Household member", "to": "Recipe page", "data": "file and its name", "kind": "attiva", "cite": "frontend/app/components/Domain/Recipe/RecipeAssets.vue:116", "has": "addAsset"},
     {"from": "Recipe page", "to": "Recipe editing API", "data": "file", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeAssets.vue:307", "has": "createAsset"},
     {"from": "Recipe editing API", "to": "Recipe files", "data": "file", "kind": "scrive", "cite": "mealie/routes/recipe/recipe_crud_routes.py:955", "has": "dest.open"},
+    {"from": "Recipe editing API", "to": "Recipe", "data": "asset of the recipe", "kind": "scrive", "cite": "mealie/routes/recipe/recipe_crud_routes.py:962", "has": "update_one"}
+   ]},
+  {"name": "Recipe asset from an address", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe editing API", "Recipe websites", "Recipe files", "Recipe"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "an image dropped on a step from another page"}], "effects": [{"node": "Recipe files", "what": "the stored image"}, {"node": "Recipe", "what": "the recipe lists it"}, {"node": "Recipe websites", "what": "an image read"}],
+   "arrows": [
+    {"from": "Household member", "to": "Recipe page", "data": "address of the dropped image", "kind": "attiva", "cite": "frontend/app/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageInstructions.vue:395", "has": "handleImageUrlDrop"},
+    {"from": "Recipe page", "to": "Recipe editing API", "data": "address of the image", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageInstructions.vue:995", "has": "recipes.createAssetFromUrl"},
+    {"from": "Recipe editing API", "to": "Recipe websites", "data": "request of the image", "kind": "chiama", "cite": "mealie/services/recipe/recipe_data_service.py:133", "has": "resilient_fetch(image_url"},
+    {"from": "Recipe editing API", "to": "Recipe files", "data": "image", "kind": "scrive", "cite": "mealie/routes/recipe/recipe_crud_routes.py:955", "has": "dest.open"},
     {"from": "Recipe editing API", "to": "Recipe", "data": "asset of the recipe", "kind": "scrive", "cite": "mealie/routes/recipe/recipe_crud_routes.py:962", "has": "update_one"}
    ]},
   {"name": "Recipe sharing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe sharing API", "Share link"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the share dialog"}], "effects": [{"node": "Share link", "what": "a link to the recipe"}],
@@ -514,12 +565,18 @@
     {"from": "Recipe page", "to": "Recipe sharing API", "data": "recipe and expiry", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeDialogShare.vue:184", "has": "share.createOne"},
     {"from": "Recipe sharing API", "to": "Share link", "data": "token", "kind": "scrive", "cite": "mealie/routes/shared/__init__.py:42", "has": "mixins.create_one"}
    ]},
+  {"name": "Share link removal", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe sharing API", "Share link"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the delete button of a link in the share dialog"}], "effects": [{"node": "Share link", "what": "the link opens nothing any more"}],
+   "arrows": [
+    {"from": "Household member", "to": "Recipe page", "data": "link to delete", "kind": "attiva", "cite": "frontend/app/components/Domain/Recipe/RecipeDialogShare.vue:101", "has": "deleteToken"},
+    {"from": "Recipe page", "to": "Recipe sharing API", "data": "link to delete", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeDialogShare.vue:195", "has": "share.deleteOne"},
+    {"from": "Recipe sharing API", "to": "Share link", "data": "deleted link", "kind": "scrive", "cite": "mealie/routes/shared/__init__.py:50", "has": "mixins.delete_one"}
+   ]},
   {"name": "Shared recipe reading", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Visitor", "Shared recipe", "Recipe sharing API", "Share link", "Recipe"], "entries": [{"node": "Shared recipe", "kind": "controllo dell'interfaccia", "what": "the link is opened"}], "effects": [{"node": "Shared recipe", "what": "the recipe is shown"}],
    "arrows": [
     {"from": "Visitor", "to": "Shared recipe", "data": "opened link", "kind": "attiva", "cite": "frontend/app/pages/g/[groupSlug]/shared/r/[id].vue:17", "has": "layout"},
     {"from": "Shared recipe", "to": "Recipe sharing API", "data": "token", "kind": "chiama", "cite": "frontend/app/pages/g/[groupSlug]/shared/r/[id].vue:34", "has": "getShared"},
     {"from": "Share link", "to": "Recipe sharing API", "data": "token and expiry", "kind": "legge", "cite": "mealie/routes/recipe/shared_routes.py:26", "has": "recipe_share_tokens.get_one"},
-    {"from": "Recipe", "to": "Share link", "data": "recipe of the token", "kind": "legge", "cite": "mealie/routes/recipe/shared_routes.py:39", "has": "token_summary.recipe"},
+    {"from": "Recipe", "to": "Recipe sharing API", "data": "recipe of the token", "kind": "legge", "cite": "mealie/routes/recipe/shared_routes.py:39", "has": "token_summary.recipe"},
     {"from": "Recipe", "to": "Shared recipe", "data": "recipe shown", "kind": "trasferisce", "cite": "frontend/app/pages/g/[groupSlug]/shared/r/[id].vue:34", "has": "getShared"}
    ]},
   {"name": "Ingredient parsing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Ingredient parser API", "Food", "Unit", "Openai"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the parse dialog"}], "effects": [{"node": "Recipe page", "what": "the parsed ingredients to review"}, {"node": "Food", "what": "foods read"}, {"node": "Unit", "what": "units read"}, {"node": "Openai", "what": "a completion"}],
@@ -558,12 +615,18 @@
     {"from": "Meal Planner", "to": "Meal plan calendar API", "data": "request of a token", "kind": "chiama", "cite": "frontend/app/components/Domain/Household/GroupMealPlanCalendarDialog.vue:229", "has": "createICalToken"},
     {"from": "Meal plan calendar API", "to": "Household record", "data": "calendar token", "kind": "scrive", "cite": "mealie/routes/households/controller_mealplan_ical.py:32", "has": "household_preferences.update"}
    ]},
+  {"name": "Calendar feed deactivation", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Household manager", "Meal Planner", "Meal plan calendar API", "Household record"], "entries": [{"node": "Meal Planner", "kind": "controllo dell'interfaccia", "what": "the disable button of the calendar dialog"}], "effects": [{"node": "Household record", "what": "no calendar token: the old address stops working"}],
+   "arrows": [
+    {"from": "Household manager", "to": "Meal Planner", "data": "end of the feed", "kind": "attiva", "cite": "frontend/app/components/Domain/Household/GroupMealPlanCalendarDialog.vue:132", "has": "disableFeed"},
+    {"from": "Meal Planner", "to": "Meal plan calendar API", "data": "end of the feed", "kind": "chiama", "cite": "frontend/app/components/Domain/Household/GroupMealPlanCalendarDialog.vue:236", "has": "deleteICalToken"},
+    {"from": "Meal plan calendar API", "to": "Household record", "data": "calendar token cleared", "kind": "scrive", "cite": "mealie/routes/households/controller_mealplan_ical.py:48", "has": "_set_token(None)"}
+   ]},
   {"name": "Calendar feed reading", "area": "integrazioni esterne", "types": ["operativo"], "nodes": ["Calendar client", "Meal plan calendar API", "Household record", "Meal plan entry"], "entries": [{"node": "Meal plan calendar API", "kind": "rotta", "what": "GET /api/households/mealplans/ical/{token}"}], "effects": [{"node": "Calendar client", "what": "the meals of the household"}],
    "arrows": [
     {"from": "Calendar client", "to": "Meal plan calendar API", "data": "token", "kind": "chiama", "cite": "mealie/routes/households/controller_mealplan_ical.py:51", "has": "/{token}"},
     {"from": "Household record", "to": "Meal plan calendar API", "data": "household of the token", "kind": "legge", "cite": "mealie/services/household_services/mealplan_ical_service.py:130", "has": "household_preferences.get_one"},
-    {"from": "Meal plan entry", "to": "Household record", "data": "meals of the household", "kind": "legge", "cite": "mealie/services/household_services/mealplan_ical_service.py:153", "has": "meals.page_all"},
-    {"from": "Meal plan entry", "to": "Calendar client", "data": "calendar", "kind": "trasferisce", "cite": "mealie/routes/households/controller_mealplan_ical.py:68", "has": "Response("}
+    {"from": "Meal plan entry", "to": "Meal plan calendar API", "data": "meals of the household", "kind": "legge", "cite": "mealie/services/household_services/mealplan_ical_service.py:153", "has": "meals.page_all"},
+    {"from": "Meal plan calendar API", "to": "Calendar client", "data": "calendar", "kind": "trasferisce", "cite": "mealie/routes/households/controller_mealplan_ical.py:68", "has": "Response("}
    ]},
   {"name": "Shopping list creation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Shopping Lists", "Shopping lists API", "Shopping list record", "Event bus"], "entries": [{"node": "Shopping Lists", "kind": "controllo dell'interfaccia", "what": "the create dialog"}], "effects": [{"node": "Shopping list record", "what": "a new list"}, {"node": "Event bus", "what": "the created event"}],
    "arrows": [
@@ -588,12 +651,44 @@
     {"from": "Shopping lists API", "to": "Shopping list item", "data": "merged items", "kind": "scrive", "cite": "mealie/services/household_services/shopping_lists.py:561", "has": "bulk_create_items"},
     {"from": "Shopping lists API", "to": "Shopping list record", "data": "reference to the recipe", "kind": "scrive", "cite": "mealie/services/household_services/shopping_lists.py:574", "has": "shopping_lists.update"}
    ]},
+  {"name": "Recipe removal from a shopping list", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Shopping List", "Shopping lists API", "Shopping list record", "Shopping list item"], "entries": [{"node": "Shopping List", "kind": "controllo dell'interfaccia", "what": "the minus button beside a recipe of the list"}], "effects": [{"node": "Shopping list item", "what": "quantities lowered, or items removed"}, {"node": "Shopping list record", "what": "the recipe counts once less"}],
+   "arrows": [
+    {"from": "Household member", "to": "Shopping List", "data": "recipe to take off", "kind": "attiva", "cite": "frontend/app/pages/shopping-lists/[id].vue:353", "has": "removeRecipeReferenceToList"},
+    {"from": "Shopping List", "to": "Shopping lists API", "data": "recipe to take off", "kind": "chiama", "cite": "frontend/app/composables/shopping-list-page/sub-composables/use-shopping-list-recipes.ts:38", "has": "lists.removeRecipe"},
+    {"from": "Shopping list record", "to": "Shopping lists API", "data": "list with its items", "kind": "legge", "cite": "mealie/services/household_services/shopping_lists.py:588", "has": "shopping_lists.get_one"},
+    {"from": "Shopping lists API", "to": "Shopping list item", "data": "lowered or removed items", "kind": "scrive", "cite": "mealie/services/household_services/shopping_lists.py:637", "has": "bulk_update_items"},
+    {"from": "Shopping lists API", "to": "Shopping list record", "data": "count of the recipe", "kind": "scrive", "cite": "mealie/services/household_services/shopping_lists.py:660", "has": "list_refs.update"}
+   ]},
+  {"name": "Planned meals to a shopping list", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Meal Planner", "Shopping lists API", "Recipe", "Shopping list item", "Shopping list record"], "entries": [{"node": "Meal Planner", "kind": "controllo dell'interfaccia", "what": "the add to shopping list action"}], "effects": [{"node": "Shopping list item", "what": "the ingredients of the planned recipes are on the list"}, {"node": "Shopping list record", "what": "the list names the recipes"}],
+   "arrows": [
+    {"from": "Household member", "to": "Meal Planner", "data": "planned recipes shown", "kind": "attiva", "cite": "frontend/app/pages/household/mealplan/planner.vue:155", "has": "addAllToList"},
+    {"from": "Meal Planner", "to": "Shopping lists API", "data": "recipes and ingredients", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeDialogAddToShoppingList.vue:528", "has": "lists.addRecipes"},
+    {"from": "Recipe", "to": "Shopping lists API", "data": "recipe of the group", "kind": "legge", "cite": "mealie/services/household_services/shopping_lists.py:551", "has": "group_recipes_repo.get_one"},
+    {"from": "Shopping lists API", "to": "Shopping list item", "data": "merged items", "kind": "scrive", "cite": "mealie/services/household_services/shopping_lists.py:561", "has": "bulk_create_items"},
+    {"from": "Shopping lists API", "to": "Shopping list record", "data": "reference to the recipe", "kind": "scrive", "cite": "mealie/services/household_services/shopping_lists.py:574", "has": "shopping_lists.update"}
+   ]},
   {"name": "Cookbook definition", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Cookbooks", "Cookbooks API", "Cookbook", "Event bus"], "entries": [{"node": "Cookbooks", "kind": "controllo dell'interfaccia", "what": "the create button"}], "effects": [{"node": "Cookbook", "what": "a new cookbook"}, {"node": "Event bus", "what": "the created event"}],
    "arrows": [
     {"from": "Household member", "to": "Cookbooks", "data": "name and filter", "kind": "attiva", "cite": "frontend/app/pages/g/[groupSlug]/cookbooks/index.vue:70", "has": "createCookbook"},
     {"from": "Cookbooks", "to": "Cookbooks API", "data": "cookbook", "kind": "chiama", "cite": "frontend/app/composables/store/use-cookbook-store.ts:22", "has": "api.cookbooks"},
     {"from": "Cookbooks API", "to": "Cookbook", "data": "cookbook", "kind": "scrive", "cite": "mealie/routes/households/controller_cookbooks.py:69", "has": "mixins.create_one"},
     {"from": "Cookbooks API", "to": "Event bus", "data": "cookbook created", "kind": "chiama", "cite": "mealie/routes/households/controller_cookbooks.py:72", "has": "publish_event"}
+   ]},
+  {"name": "Cookbook reading", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Cookbooks", "Cookbooks API", "Cookbook", "Recipe editing API", "Recipe"], "entries": [{"node": "Cookbooks", "kind": "controllo dell'interfaccia", "what": "a cookbook of the sidebar is opened"}], "effects": [{"node": "Cookbooks", "what": "the cookbook and its recipes"}],
+   "arrows": [
+    {"from": "Cookbooks", "to": "Cookbooks API", "data": "cookbook asked for", "kind": "chiama", "cite": "frontend/app/composables/use-group-cookbooks.ts:11", "has": "cookbooks.getOne"},
+    {"from": "Cookbook", "to": "Cookbooks API", "data": "cookbook of the group", "kind": "legge", "cite": "mealie/routes/households/controller_cookbooks.py:130", "has": "group_cookbooks.get_one"},
+    {"from": "Cookbooks", "to": "Recipe editing API", "data": "recipes of the cookbook", "kind": "chiama", "cite": "frontend/app/components/Domain/Cookbook/CookbookPage.vue:56", "has": "cookbook: slug"},
+    {"from": "Recipe", "to": "Recipe editing API", "data": "matching recipes", "kind": "legge", "cite": "mealie/routes/recipe/recipe_crud_routes.py:604", "has": "page_all"},
+    {"from": "Recipe editing API", "to": "Cookbooks", "data": "page of recipes", "kind": "trasferisce", "cite": "mealie/routes/recipe/recipe_crud_routes.py:629", "has": "JSONBytes"}
+   ]},
+  {"name": "Public cookbook reading", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Cookbooks", "Public explore API", "Cookbook", "Recipe"], "entries": [{"node": "Cookbooks", "kind": "controllo dell'interfaccia", "what": "a cookbook is opened without an account"}], "effects": [{"node": "Cookbooks", "what": "the public cookbook and its public recipes"}],
+   "arrows": [
+    {"from": "Cookbooks", "to": "Public explore API", "data": "cookbook asked for", "kind": "chiama", "cite": "frontend/app/composables/use-group-cookbooks.ts:11", "has": "cookbooks.getOne"},
+    {"from": "Cookbook", "to": "Public explore API", "data": "cookbook, refused unless public", "kind": "legge", "cite": "mealie/routes/explore/controller_public_cookbooks.py:49", "has": "cross_household_cookbooks.get_one"},
+    {"from": "Cookbooks", "to": "Public explore API", "data": "recipes of the cookbook", "kind": "chiama", "cite": "frontend/app/components/Domain/Cookbook/CookbookPage.vue:56", "has": "cookbook: slug"},
+    {"from": "Recipe", "to": "Public explore API", "data": "public recipes", "kind": "legge", "cite": "mealie/routes/explore/controller_public_recipes.py:64", "has": "page_all"},
+    {"from": "Public explore API", "to": "Cookbooks", "data": "page of recipes", "kind": "trasferisce", "cite": "mealie/routes/explore/controller_public_recipes.py:90", "has": "JSONBytes"}
    ]},
   {"name": "Cookbook PDF", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Cookbooks", "Cookbooks API", "Cookbook", "Recipe"], "entries": [{"node": "Cookbooks", "kind": "controllo dell'interfaccia", "what": "the download action"}], "effects": [{"node": "Cookbooks", "what": "the file is saved by the browser"}, {"node": "Cookbook", "what": "cookbook read"}, {"node": "Recipe", "what": "recipes read"}],
    "arrows": [
@@ -610,10 +705,22 @@
     {"from": "Recipe", "to": "Recipe exports API", "data": "recipe", "kind": "legge", "cite": "mealie/routes/recipe/exports.py:43", "has": "mixins.get_one"},
     {"from": "Recipe exports API", "to": "Recipe page", "data": "PDF file", "kind": "trasferisce", "cite": "mealie/routes/recipe/exports.py:45", "has": "pdf_file_response"}
    ]},
-  {"name": "Recipe template export", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Recipe exports API", "Export templates", "Recipe"], "entries": [{"node": "Recipe exports API", "kind": "rotta", "what": "GET /api/recipes/{slug}/exports"}], "effects": [{"node": "Export templates", "what": "a rendered file"}, {"node": "Recipe", "what": "recipe read"}],
+  {"name": "Recipe export as JSON or zip", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["API client", "Recipe exports API", "Recipe", "Recipe files"], "entries": [{"node": "Recipe exports API", "kind": "rotta", "what": "GET /api/recipes/{slug}/exports, which the web app does not call"}], "effects": [{"node": "API client", "what": "a JSON file, or a zip with the JSON and the image"}],
    "arrows": [
-    {"from": "Export templates", "to": "Recipe exports API", "data": "template by name", "kind": "legge", "cite": "mealie/routes/recipe/exports.py:38", "has": "render_template"},
-    {"from": "Recipe", "to": "Recipe exports API", "data": "recipe", "kind": "legge", "cite": "mealie/routes/recipe/exports.py:37", "has": "mixins.get_one"}
+    {"from": "API client", "to": "Recipe exports API", "data": "recipe and name of the format, raw or zip", "kind": "chiama", "cite": "mealie/routes/recipe/exports.py:27", "has": "/{slug}/exports"},
+    {"from": "Recipe", "to": "Recipe exports API", "data": "recipe", "kind": "legge", "cite": "mealie/routes/recipe/exports.py:37", "has": "mixins.get_one"},
+    {"from": "Recipe files", "to": "Recipe exports API", "data": "original image, for the zip", "kind": "legge", "cite": "mealie/services/recipe/template_service.py:106", "has": "myzip.write(image_asset"},
+    {"from": "Recipe exports API", "to": "API client", "data": "JSON or zip file", "kind": "trasferisce", "cite": "mealie/routes/recipe/exports.py:39", "has": "FileResponse(file"}
+   ]},
+  {"name": "Recipe archive download", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Recipe page", "Recipe sharing API", "Share link", "Recipe", "Recipe files"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "the download action of the menu"}], "effects": [{"node": "Recipe page", "what": "a zip with the recipe and its image"}, {"node": "Share link", "what": "a link created for the download"}],
+   "arrows": [
+    {"from": "Household member", "to": "Recipe page", "data": "download", "kind": "attiva", "cite": "frontend/app/components/Domain/Recipe/RecipeContextMenu/RecipeContextMenuContent.vue:381", "has": "handleDownloadEvent"},
+    {"from": "Recipe page", "to": "Recipe sharing API", "data": "new share link of the recipe", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeContextMenu/RecipeContextMenuContent.vue:382", "has": "recipes.share.createOne"},
+    {"from": "Recipe sharing API", "to": "Share link", "data": "share link", "kind": "scrive", "cite": "mealie/routes/shared/__init__.py:42", "has": "mixins.create_one"},
+    {"from": "Recipe page", "to": "Recipe sharing API", "data": "archive of the link", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeContextMenu/RecipeContextMenuContent.vue:389", "has": "share.getZipRedirectUrl"},
+    {"from": "Recipe", "to": "Recipe sharing API", "data": "recipe as JSON", "kind": "legge", "cite": "mealie/routes/recipe/shared_routes.py:51", "has": "recipe.model_dump_json"},
+    {"from": "Recipe files", "to": "Recipe sharing API", "data": "original image", "kind": "legge", "cite": "mealie/routes/recipe/shared_routes.py:54", "has": "myzip.write(image_asset"},
+    {"from": "Recipe sharing API", "to": "Recipe page", "data": "zip file", "kind": "trasferisce", "cite": "mealie/routes/recipe/shared_routes.py:56", "has": "return FileResponse("}
    ]},
   {"name": "Organizer editing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household manager", "Organizer data", "Organizers API", "Category", "Tag", "Tool"], "entries": [{"node": "Organizer data", "kind": "controllo dell'interfaccia", "what": "the actions of the tables"}], "effects": [{"node": "Category", "what": "categories changed"}, {"node": "Tag", "what": "tags changed"}, {"node": "Tool", "what": "tools changed"}],
    "arrows": [
@@ -623,14 +730,35 @@
     {"from": "Organizers API", "to": "Tag", "data": "merged tag", "kind": "scrive", "cite": "mealie/routes/organizers/controller_tags.py:57", "has": "repo.merge"},
     {"from": "Organizers API", "to": "Tool", "data": "merged tool", "kind": "scrive", "cite": "mealie/routes/organizers/controller_tools.py:60", "has": "repo.merge"}
    ]},
+  {"name": "Organizer browsing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Organizer pages", "Organizers API", "Category", "Tag", "Tool"], "entries": [{"node": "Organizer pages", "kind": "controllo dell'interfaccia", "what": "the page or its search field"}], "effects": [{"node": "Organizer pages", "what": "categories, tags or tools"}],
+   "arrows": [
+    {"from": "Household member", "to": "Organizer pages", "data": "words", "kind": "attiva", "cite": "frontend/app/components/Domain/Recipe/RecipeOrganizerPage.vue:50", "has": "searchString"},
+    {"from": "Organizer pages", "to": "Organizers API", "data": "categories asked for", "kind": "chiama", "cite": "frontend/app/composables/store/use-category-store.ts:32", "has": "initialized, api.categories"},
+    {"from": "Organizer pages", "to": "Organizers API", "data": "tags asked for", "kind": "chiama", "cite": "frontend/app/composables/store/use-tag-store.ts:32", "has": "initialized, api.tags"},
+    {"from": "Organizer pages", "to": "Organizers API", "data": "tools asked for", "kind": "chiama", "cite": "frontend/app/composables/store/use-tool-store.ts:39", "has": "initialized, api.tools"},
+    {"from": "Category", "to": "Organizers API", "data": "categories of the group", "kind": "legge", "cite": "mealie/routes/organizers/controller_categories.py:41", "has": "self.repo.page_all"},
+    {"from": "Tag", "to": "Organizers API", "data": "tags of the group", "kind": "legge", "cite": "mealie/routes/organizers/controller_tags.py:32", "has": "self.repo.page_all"},
+    {"from": "Tool", "to": "Organizers API", "data": "tools of the group", "kind": "legge", "cite": "mealie/routes/organizers/controller_tools.py:30", "has": "self.repo.page_all"}
+   ]},
+  {"name": "Organizer creation and renaming", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household member", "Organizer pages", "Organizers API", "Category", "Tag", "Tool", "Event bus"], "entries": [{"node": "Organizer pages", "kind": "controllo dell'interfaccia", "what": "the create and edit dialogs"}], "effects": [{"node": "Category", "what": "a new or renamed category"}, {"node": "Tag", "what": "a new or renamed tag"}, {"node": "Tool", "what": "a new or renamed tool"}, {"node": "Event bus", "what": "the created or updated event"}],
+   "arrows": [
+    {"from": "Household member", "to": "Organizer pages", "data": "name", "kind": "attiva", "cite": "frontend/app/components/Domain/Recipe/RecipeOrganizerPage.vue:32", "has": "updateOne()"},
+    {"from": "Organizer pages", "to": "Organizers API", "data": "new organizer", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeOrganizerDialog.vue:115", "has": "actions.createOne"},
+    {"from": "Organizer pages", "to": "Organizers API", "data": "renamed organizer", "kind": "chiama", "cite": "frontend/app/components/Domain/Recipe/RecipeOrganizerPage.vue:212", "has": "emit(\"update\""},
+    {"from": "Organizers API", "to": "Category", "data": "category", "kind": "scrive", "cite": "mealie/routes/organizers/controller_categories.py:54", "has": "self.mixins.create_one"},
+    {"from": "Organizers API", "to": "Tag", "data": "tag", "kind": "scrive", "cite": "mealie/routes/organizers/controller_tags.py:68", "has": "self.mixins.create_one"},
+    {"from": "Organizers API", "to": "Tool", "data": "tool", "kind": "scrive", "cite": "mealie/routes/organizers/controller_tools.py:42", "has": "self.mixins.create_one"},
+    {"from": "Organizers API", "to": "Event bus", "data": "category created", "kind": "chiama", "cite": "mealie/routes/organizers/controller_categories.py:56", "has": "self.publish_event("}
+   ]},
   {"name": "Foods editing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household manager", "Foods", "Foods and units API", "Food"], "entries": [{"node": "Foods", "kind": "controllo dell'interfaccia", "what": "the actions of the table"}], "effects": [{"node": "Food", "what": "foods changed"}],
    "arrows": [
     {"from": "Household manager", "to": "Foods", "data": "merge", "kind": "attiva", "cite": "frontend/app/pages/group/data/foods.vue:10", "has": "mergeFoods"},
     {"from": "Foods", "to": "Foods and units API", "data": "two foods", "kind": "chiama", "cite": "frontend/app/pages/group/data/foods.vue:603", "has": "foods.merge"},
     {"from": "Foods and units API", "to": "Food", "data": "merged food", "kind": "scrive", "cite": "mealie/routes/unit_and_foods/foods.py:63", "has": "repo.merge"}
    ]},
-  {"name": "Units editing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Units", "Foods and units API", "Unit"], "entries": [{"node": "Units", "kind": "controllo dell'interfaccia", "what": "the actions of the table"}], "effects": [{"node": "Unit", "what": "units changed"}],
+  {"name": "Units editing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household manager", "Units", "Foods and units API", "Unit"], "entries": [{"node": "Units", "kind": "controllo dell'interfaccia", "what": "the actions of the table"}], "effects": [{"node": "Unit", "what": "units changed"}],
    "arrows": [
+    {"from": "Household manager", "to": "Units", "data": "merge", "kind": "attiva", "cite": "frontend/app/pages/group/data/units.vue:10", "has": "mergeUnits"},
     {"from": "Units", "to": "Foods and units API", "data": "two units", "kind": "chiama", "cite": "frontend/app/pages/group/data/units.vue:421", "has": "units.merge"},
     {"from": "Foods and units API", "to": "Unit", "data": "merged unit", "kind": "scrive", "cite": "mealie/routes/unit_and_foods/units.py:58", "has": "repo.merge"}
    ]},
@@ -641,8 +769,15 @@
     {"from": "Seeders API", "to": "Food", "data": "seeded foods", "kind": "scrive", "cite": "mealie/repos/seed/seeders.py:143", "has": "create_many"},
     {"from": "Seeders API", "to": "Label", "data": "labels of the foods", "kind": "scrive", "cite": "mealie/repos/seed/seeders.py:96", "has": "label_service.create_one"}
    ]},
-  {"name": "Label editing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Labels", "Labels API", "Label", "Shopping list record"], "entries": [{"node": "Labels", "kind": "controllo dell'interfaccia", "what": "the actions of the table"}], "effects": [{"node": "Label", "what": "labels changed"}, {"node": "Shopping list record", "what": "label settings of the lists"}],
+  {"name": "Unit seeding", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household manager", "Units", "Seeders API", "Unit"], "entries": [{"node": "Units", "kind": "controllo dell'interfaccia", "what": "the seed dialog"}], "effects": [{"node": "Unit", "what": "units in a language"}],
    "arrows": [
+    {"from": "Household manager", "to": "Units", "data": "language", "kind": "attiva", "cite": "frontend/app/pages/group/data/units.vue:62", "has": "seedDatabase"},
+    {"from": "Units", "to": "Seeders API", "data": "language", "kind": "chiama", "cite": "frontend/app/pages/group/data/units.vue:445", "has": "seeders.units"},
+    {"from": "Seeders API", "to": "Unit", "data": "seeded units", "kind": "scrive", "cite": "mealie/repos/seed/seeders.py:63", "has": "ingredient_units.create"}
+   ]},
+  {"name": "Label editing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household manager", "Labels", "Labels API", "Label", "Shopping list record"], "entries": [{"node": "Labels", "kind": "controllo dell'interfaccia", "what": "the actions of the table"}], "effects": [{"node": "Label", "what": "labels changed"}, {"node": "Shopping list record", "what": "label settings of the lists"}],
+   "arrows": [
+    {"from": "Household manager", "to": "Labels", "data": "label", "kind": "attiva", "cite": "frontend/app/pages/group/data/labels.vue:74", "has": "handleCreate"},
     {"from": "Labels", "to": "Labels API", "data": "label", "kind": "chiama", "cite": "frontend/app/composables/store/use-label-store.ts:27", "has": "multiPurposeLabels"},
     {"from": "Labels API", "to": "Label", "data": "new label", "kind": "scrive", "cite": "mealie/services/group_services/labels_service.py:38", "has": "labels.create"},
     {"from": "Labels API", "to": "Shopping list record", "data": "order of the label in every list", "kind": "scrive", "cite": "mealie/services/group_services/labels_service.py:21", "has": "shopping_list_multi_purpose_labels"}
@@ -653,19 +788,35 @@
     {"from": "Recipe Data", "to": "Recipe bulk actions API", "data": "recipes and tags", "kind": "chiama", "cite": "frontend/app/pages/group/data/recipes.vue:399", "has": "bulkTag"},
     {"from": "Recipe bulk actions API", "to": "Recipe", "data": "tags, categories or settings", "kind": "scrive", "cite": "mealie/services/recipe/recipe_bulk_service.py:98", "has": "recipes.update"}
    ]},
-  {"name": "Recipe data export", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Recipe Data", "Recipe bulk actions API", "Recipe", "Group export files", "Data export"], "entries": [{"node": "Recipe Data", "kind": "controllo dell'interfaccia", "what": "the export action"}], "effects": [{"node": "Group export files", "what": "an archive for a day"}, {"node": "Data export", "what": "the export is listed"}, {"node": "Recipe", "what": "recipes read"}],
+  {"name": "Bulk deletion of recipes", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Household manager", "Recipe Data", "Recipe bulk actions API", "Recipe", "Recipe files"], "entries": [{"node": "Recipe Data", "kind": "controllo dell'interfaccia", "what": "the delete dialog of the chosen recipes"}], "effects": [{"node": "Recipe", "what": "the recipes are gone"}, {"node": "Recipe files", "what": "their images and files are gone"}],
    "arrows": [
+    {"from": "Household manager", "to": "Recipe Data", "data": "confirmation", "kind": "attiva", "cite": "frontend/app/pages/group/data/recipes.vue:29", "has": "dialog.callback"},
+    {"from": "Recipe Data", "to": "Recipe bulk actions API", "data": "recipes to delete", "kind": "chiama", "cite": "frontend/app/pages/group/data/recipes.vue:420", "has": "bulkDelete"},
+    {"from": "Recipe bulk actions API", "to": "Recipe", "data": "deleted recipes", "kind": "scrive", "cite": "mealie/services/recipe/recipe_service.py:794", "has": "self.group_recipes.delete_many"},
+    {"from": "Recipe bulk actions API", "to": "Recipe files", "data": "folders of the recipes removed", "kind": "scrive", "cite": "mealie/services/recipe/recipe_service.py:797", "has": "self.delete_assets(r)"}
+   ]},
+  {"name": "Recipe data export", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Household manager", "Recipe Data", "Recipe bulk actions API", "Recipe", "Group export files", "Data export"], "entries": [{"node": "Recipe Data", "kind": "controllo dell'interfaccia", "what": "the export action"}], "effects": [{"node": "Group export files", "what": "an archive for a day"}, {"node": "Data export", "what": "the export is listed"}, {"node": "Recipe", "what": "recipes read"}],
+   "arrows": [
+    {"from": "Household manager", "to": "Recipe Data", "data": "chosen recipes", "kind": "attiva", "cite": "frontend/app/pages/group/data/recipes.vue:172", "has": "export-selected"},
     {"from": "Recipe Data", "to": "Recipe bulk actions API", "data": "recipes to export", "kind": "chiama", "cite": "frontend/app/pages/group/data/recipes.vue:380", "has": "bulkExport"},
     {"from": "Recipe", "to": "Recipe bulk actions API", "data": "recipes", "kind": "legge", "cite": "mealie/services/exporter/exporter.py:31", "has": "exporter.export"},
     {"from": "Recipe bulk actions API", "to": "Group export files", "data": "zip file", "kind": "scrive", "cite": "mealie/services/exporter/exporter.py:37", "has": "shutil.copy"},
     {"from": "Recipe bulk actions API", "to": "Data export", "data": "file and expiry", "kind": "scrive", "cite": "mealie/services/exporter/exporter.py:49", "has": "group_exports.create"}
    ]},
-  {"name": "Export download", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Recipe Data", "Recipe bulk actions API", "Data export", "Media API", "Group export files"], "entries": [{"node": "Recipe Data", "kind": "controllo dell'interfaccia", "what": "the download button"}], "effects": [{"node": "Group export files", "what": "the file is downloaded"}, {"node": "Data export", "what": "export read"}],
+  {"name": "Export download", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Recipe Data", "Recipe bulk actions API", "Data export", "Media API", "Group export files"], "entries": [{"node": "Recipe Data", "kind": "controllo dell'interfaccia", "what": "the download button"}], "effects": [{"node": "Group export files", "what": "the file is downloaded"}],
    "arrows": [
     {"from": "Recipe Data", "to": "Recipe bulk actions API", "data": "export asked for", "kind": "chiama", "cite": "frontend/app/components/Domain/Group/GroupExportData.vue:17", "has": "/api/recipes/bulk-actions/export/"},
     {"from": "Data export", "to": "Recipe bulk actions API", "data": "path of the file", "kind": "legge", "cite": "mealie/routes/recipe/bulk_actions.py:88", "has": "get_export"},
+    {"from": "Recipe bulk actions API", "to": "Recipe Data", "data": "file token", "kind": "trasferisce", "cite": "mealie/routes/recipe/bulk_actions.py:93", "has": "create_file_token"},
     {"from": "Recipe Data", "to": "Media API", "data": "short-lived file token", "kind": "chiama", "cite": "frontend/app/lib/api/user/utils.ts:16", "has": "/utils/download?token="},
     {"from": "Group export files", "to": "Media API", "data": "zip file", "kind": "legge", "cite": "mealie/routes/utility_routes.py:31", "has": "FileResponse"}
+   ]},
+  {"name": "Data exports removal", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Household manager", "Recipe Data", "Recipe bulk actions API", "Group export files", "Data export"], "entries": [{"node": "Recipe Data", "kind": "controllo dell'interfaccia", "what": "the purge exports dialog"}], "effects": [{"node": "Data export", "what": "no export is left"}, {"node": "Group export files", "what": "their files are gone"}],
+   "arrows": [
+    {"from": "Household manager", "to": "Recipe Data", "data": "confirmation", "kind": "attiva", "cite": "frontend/app/pages/group/data/recipes.vue:11", "has": "purgeExports()"},
+    {"from": "Recipe Data", "to": "Recipe bulk actions API", "data": "removal of every export", "kind": "chiama", "cite": "frontend/app/pages/group/data/recipes.vue:354", "has": "bulk.purgeExports"},
+    {"from": "Recipe bulk actions API", "to": "Group export files", "data": "files deleted", "kind": "scrive", "cite": "mealie/services/recipe/recipe_bulk_service.py:43", "has": "unlink(missing_ok=True)"},
+    {"from": "Recipe bulk actions API", "to": "Data export", "data": "exports deleted", "kind": "scrive", "cite": "mealie/services/recipe/recipe_bulk_service.py:44", "has": "group_exports.delete"}
    ]},
   {"name": "Migration from another recipe manager", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Household member", "Migrations", "Migrations API", "Report", "Recipe", "Recipe files"], "entries": [{"node": "Migrations", "kind": "controllo dell'interfaccia", "what": "the submit button"}], "effects": [{"node": "Recipe", "what": "migrated recipes"}, {"node": "Recipe files", "what": "their images"}, {"node": "Report", "what": "the report"}],
    "arrows": [
@@ -695,8 +846,9 @@
     {"from": "Recipe", "to": "Recipe actions API", "data": "recipe", "kind": "legge", "cite": "mealie/routes/households/controller_group_recipe_actions.py:90", "has": "recipe_service.get_one"},
     {"from": "Recipe actions API", "to": "Recipe action targets", "data": "recipe, in the background", "kind": "chiama", "cite": "mealie/routes/households/controller_group_recipe_actions.py:116", "has": "bg_tasks.add_task"}
    ]},
-  {"name": "Recipe action definition", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Recipe Actions", "Recipe actions API", "Recipe action"], "entries": [{"node": "Recipe Actions", "kind": "controllo dell'interfaccia", "what": "the actions of the table"}], "effects": [{"node": "Recipe action", "what": "actions changed"}],
+  {"name": "Recipe action definition", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Household manager", "Recipe Actions", "Recipe actions API", "Recipe action"], "entries": [{"node": "Recipe Actions", "kind": "controllo dell'interfaccia", "what": "the actions of the table"}], "effects": [{"node": "Recipe action", "what": "actions changed"}],
    "arrows": [
+    {"from": "Household manager", "to": "Recipe Actions", "data": "action", "kind": "attiva", "cite": "frontend/app/pages/group/data/recipe-actions.vue:15", "has": "handleCreate"},
     {"from": "Recipe Actions", "to": "Recipe actions API", "data": "action", "kind": "chiama", "cite": "frontend/app/pages/group/data/recipe-actions.vue:101", "has": "actionStore.actions.createOne"},
     {"from": "Recipe actions API", "to": "Recipe action", "data": "action", "kind": "scrive", "cite": "mealie/routes/households/controller_group_recipe_actions.py:55", "has": "mixins.create_one"}
    ]},
@@ -706,8 +858,9 @@
     {"from": "Notifiers", "to": "Notifiers API", "data": "notifier", "kind": "chiama", "cite": "frontend/app/pages/household/notifiers.vue:236", "has": "groupEventNotifier.createOne"},
     {"from": "Notifiers API", "to": "Notifier", "data": "notifier", "kind": "scrive", "cite": "mealie/routes/households/controller_group_notifications.py:86", "has": "mixins.create_one"}
    ]},
-  {"name": "Notifier test", "area": "comunicazioni", "types": ["funzionale"], "nodes": ["Notifiers", "Notifiers API", "Notifier", "Event bus", "Notification services"], "entries": [{"node": "Notifiers", "kind": "controllo dell'interfaccia", "what": "the test button"}], "effects": [{"node": "Notification services", "what": "a test message"}, {"node": "Notifier", "what": "notifier read"}],
+  {"name": "Notifier test", "area": "comunicazioni", "types": ["funzionale"], "nodes": ["Household manager", "Notifiers", "Notifiers API", "Notifier", "Event bus", "Notification services"], "entries": [{"node": "Notifiers", "kind": "controllo dell'interfaccia", "what": "the test button"}], "effects": [{"node": "Notification services", "what": "a test message"}, {"node": "Notifier", "what": "notifier read"}],
    "arrows": [
+    {"from": "Household manager", "to": "Notifiers", "data": "notifier to test", "kind": "attiva", "cite": "frontend/app/pages/household/notifiers.vue:177", "has": "testNotifier"},
     {"from": "Notifiers", "to": "Notifiers API", "data": "notifier to test", "kind": "chiama", "cite": "frontend/app/pages/household/notifiers.vue:257", "has": "groupEventNotifier.test"},
     {"from": "Notifier", "to": "Notifiers API", "data": "address", "kind": "legge", "cite": "mealie/routes/households/controller_group_notifications.py:114", "has": "repo.get_one"},
     {"from": "Notifiers API", "to": "Event bus", "data": "test event", "kind": "chiama", "cite": "mealie/routes/households/controller_group_notifications.py:131", "has": "publish_to_subscribers"},
@@ -731,12 +884,22 @@
     {"from": "Meal plan entry", "to": "Event bus", "data": "meals of the day", "kind": "legge", "cite": "mealie/services/event_bus_service/event_bus_listeners.py:159", "has": "get_meals_by_date_range"},
     {"from": "Event bus", "to": "Webhook receivers", "data": "meals", "kind": "chiama", "cite": "mealie/services/event_bus_service/publisher.py:62", "has": "safehttp.post"}
    ]},
-  {"name": "Webhook test", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Webhooks", "Webhooks API", "Webhook posting", "Event bus", "Webhook receivers"], "entries": [{"node": "Webhooks", "kind": "controllo dell'interfaccia", "what": "the test button"}], "effects": [{"node": "Webhook receivers", "what": "a test message"}],
+  {"name": "Webhook test", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Household manager", "Webhooks", "Webhooks API", "Webhook posting", "Event bus", "Webhook receivers"], "entries": [{"node": "Webhooks", "kind": "controllo dell'interfaccia", "what": "the test button"}], "effects": [{"node": "Webhook receivers", "what": "a test message"}],
    "arrows": [
+    {"from": "Household manager", "to": "Webhooks", "data": "webhook to test", "kind": "attiva", "cite": "frontend/app/pages/household/webhooks.vue:63", "has": "actions.testOne"},
     {"from": "Webhooks", "to": "Webhooks API", "data": "webhook to test", "kind": "chiama", "cite": "frontend/app/composables/use-group-webhooks.ts:92", "has": "groupWebhooks.testOne"},
     {"from": "Webhooks API", "to": "Webhook posting", "data": "test, in the background", "kind": "chiama", "cite": "mealie/routes/households/controller_webhooks.py:59", "has": "post_test_webhook"},
     {"from": "Webhook posting", "to": "Event bus", "data": "test event", "kind": "chiama", "cite": "mealie/services/scheduler/tasks/post_webhooks.py:100", "has": "publish_to_subscribers"},
     {"from": "Event bus", "to": "Webhook receivers", "data": "test message", "kind": "chiama", "cite": "mealie/services/event_bus_service/publisher.py:62", "has": "safehttp.post"}
+   ]},
+  {"name": "Webhook rerun", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["API client", "Webhooks API", "Webhook posting", "Event bus", "Webhook", "Meal plan entry", "Webhook receivers"], "entries": [{"node": "Webhooks API", "kind": "rotta", "what": "POST /api/households/webhooks/rerun, which the web app does not call"}], "effects": [{"node": "Webhook receivers", "what": "the webhooks due since midnight are posted again"}],
+   "arrows": [
+    {"from": "API client", "to": "Webhooks API", "data": "rerun of the webhooks of the day", "kind": "chiama", "cite": "mealie/routes/households/controller_webhooks.py:44", "has": "\"/rerun\""},
+    {"from": "Webhooks API", "to": "Webhook posting", "data": "household and start of the day", "kind": "chiama", "cite": "mealie/routes/households/controller_webhooks.py:50", "has": "post_group_webhooks(start_dt"},
+    {"from": "Webhook posting", "to": "Event bus", "data": "webhook event of the household", "kind": "chiama", "cite": "mealie/services/scheduler/tasks/post_webhooks.py:73", "has": "event_bus.dispatch"},
+    {"from": "Webhook", "to": "Event bus", "data": "webhooks of the time window", "kind": "legge", "cite": "mealie/services/event_bus_service/event_bus_listeners.py:193", "has": "select(GroupWebhooksModel)"},
+    {"from": "Meal plan entry", "to": "Event bus", "data": "meals of the day", "kind": "legge", "cite": "mealie/services/event_bus_service/event_bus_listeners.py:159", "has": "get_meals_by_date_range"},
+    {"from": "Event bus", "to": "Webhook receivers", "data": "meals", "kind": "chiama", "cite": "mealie/services/event_bus_service/publisher.py:62", "has": "safehttp.post"}
    ]},
   {"name": "AI provider configuration", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Household manager", "Group", "AI providers API", "AI provider", "Openai"], "entries": [{"node": "Group", "kind": "controllo dell'interfaccia", "what": "the provider dialog"}], "effects": [{"node": "AI provider", "what": "a saved provider"}, {"node": "Openai", "what": "a test answer"}],
    "arrows": [
@@ -744,6 +907,19 @@
     {"from": "Group", "to": "AI providers API", "data": "provider, or a test of it", "kind": "chiama", "cite": "frontend/app/composables/use-ai-providers.ts:22", "has": "aiProviders.createOne"},
     {"from": "AI providers API", "to": "AI provider", "data": "provider", "kind": "scrive", "cite": "mealie/routes/groups/controller_group_ai_providers.py:48", "has": "mixins.create_one"},
     {"from": "AI providers API", "to": "Openai", "data": "test message and test image", "kind": "chiama", "cite": "mealie/routes/groups/controller_group_ai_providers.py:64", "has": "test_connection"}
+   ]},
+  {"name": "AI provider assignment", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Household manager", "Group", "AI providers API", "AI provider"], "entries": [{"node": "Group", "kind": "controllo dell'interfaccia", "what": "the AI settings form"}], "effects": [{"node": "AI provider", "what": "which provider does what"}],
+   "arrows": [
+    {"from": "Household manager", "to": "Group", "data": "provider of each job", "kind": "attiva", "cite": "frontend/app/pages/group/index.vue:37", "has": "handleAISettingsSubmit"},
+    {"from": "Group", "to": "AI providers API", "data": "settings", "kind": "chiama", "cite": "frontend/app/composables/use-groups.ts:58", "has": "groups.setAIProviderSettings"},
+    {"from": "AI providers API", "to": "AI provider", "data": "settings", "kind": "scrive", "cite": "mealie/routes/groups/controller_group_ai_providers.py:37", "has": "group_ai_provider_settings.update"}
+   ]},
+  {"name": "AI prompt customisation", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Household manager", "Group", "AI providers API", "AI provider", "AI import workflow"], "entries": [{"node": "Group", "kind": "controllo dell'interfaccia", "what": "the prompt editor"}], "effects": [{"node": "AI provider", "what": "the changed prompt"}, {"node": "AI import workflow", "what": "the next request uses it"}],
+   "arrows": [
+    {"from": "Household manager", "to": "Group", "data": "text added to a prompt or replacing it", "kind": "attiva", "cite": "frontend/app/components/Domain/Group/GroupAIPromptEditor.vue:123", "has": "savePrompt(prompt)"},
+    {"from": "Group", "to": "AI providers API", "data": "changed prompt", "kind": "chiama", "cite": "frontend/app/composables/use-ai-providers.ts:116", "has": "userApi.aiProviders.updatePrompt"},
+    {"from": "AI providers API", "to": "AI provider", "data": "changed prompt", "kind": "scrive", "cite": "mealie/services/openai/openai.py:394", "has": "group_ai_prompt_overrides.create"},
+    {"from": "AI provider", "to": "AI import workflow", "data": "changed prompts of the group", "kind": "legge", "cite": "mealie/services/openai/openai.py:414", "has": "group_ai_prompt_overrides.get_all"}
    ]},
   {"name": "Group preferences", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Household manager", "Group", "Group settings API", "Group record"], "entries": [{"node": "Group", "kind": "controllo dell'interfaccia", "what": "the preferences form"}], "effects": [{"node": "Group record", "what": "preferences saved"}],
    "arrows": [
@@ -757,8 +933,9 @@
     {"from": "Household", "to": "Household settings API", "data": "preferences", "kind": "chiama", "cite": "frontend/app/composables/use-households.ts:43", "has": "households.setPreferences"},
     {"from": "Household settings API", "to": "Household record", "data": "preferences", "kind": "scrive", "cite": "mealie/routes/households/controller_household_self_service.py:57", "has": "household_preferences.update"}
    ]},
-  {"name": "Member permissions", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Members", "Household settings API", "User"], "entries": [{"node": "Members", "kind": "controllo dell'interfaccia", "what": "a permission switch"}], "effects": [{"node": "User", "what": "permissions changed"}],
+  {"name": "Member permissions", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Household manager", "Members", "Household settings API", "User"], "entries": [{"node": "Members", "kind": "controllo dell'interfaccia", "what": "a permission switch"}], "effects": [{"node": "User", "what": "permissions changed"}],
    "arrows": [
+    {"from": "Household manager", "to": "Members", "data": "permission switch", "kind": "attiva", "cite": "frontend/app/pages/household/members.vue:109", "has": "setPermissions"},
     {"from": "Members", "to": "Household settings API", "data": "permissions of a member", "kind": "chiama", "cite": "frontend/app/pages/household/members.vue:210", "has": "setMemberPermissions"},
     {"from": "Household settings API", "to": "User", "data": "permissions", "kind": "scrive", "cite": "mealie/routes/households/controller_household_self_service.py:80", "has": "users.update"}
    ]},
@@ -767,6 +944,13 @@
     {"from": "Administrator", "to": "Manage Users", "data": "account", "kind": "attiva", "cite": "frontend/app/pages/admin/manage/users/create.vue:19", "has": "handleSubmit"},
     {"from": "Manage Users", "to": "Admin management API", "data": "account", "kind": "chiama", "cite": "frontend/app/pages/admin/manage/users/create.vue:143", "has": "users.createOne"},
     {"from": "Admin management API", "to": "User", "data": "account", "kind": "scrive", "cite": "mealie/routes/admin/admin_management_users.py:52", "has": "mixins.create_one"}
+   ]},
+  {"name": "Administrator password reset link", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Manage Users", "Admin management API", "Password reset"], "entries": [{"node": "Manage Users", "kind": "controllo dell'interfaccia", "what": "the reset link button of a user"}], "effects": [{"node": "Password reset", "what": "a reset token"}, {"node": "Manage Users", "what": "the link to hand over"}],
+   "arrows": [
+    {"from": "Administrator", "to": "Manage Users", "data": "user who lost the password", "kind": "attiva", "cite": "frontend/app/pages/admin/manage/users/[id].vue:73", "has": "handlePasswordReset"},
+    {"from": "Manage Users", "to": "Admin management API", "data": "e-mail of the user", "kind": "chiama", "cite": "frontend/app/pages/admin/manage/users/[id].vue:240", "has": "users.generatePasswordResetToken"},
+    {"from": "Admin management API", "to": "Password reset", "data": "reset token", "kind": "scrive", "cite": "mealie/services/user_services/password_reset_service.py:40", "has": "tokens_pw_reset.create"},
+    {"from": "Admin management API", "to": "Manage Users", "data": "token of the link", "kind": "trasferisce", "cite": "mealie/routes/admin/admin_management_users.py:84", "has": "return PasswordResetToken("}
    ]},
   {"name": "Account unlocking", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Manage Users", "Admin management API", "User"], "entries": [{"node": "Manage Users", "kind": "controllo dell'interfaccia", "what": "the unlock action"}], "effects": [{"node": "User", "what": "accounts unlocked"}],
    "arrows": [
@@ -779,6 +963,12 @@
     {"from": "Administrator", "to": "Manage Groups", "data": "name", "kind": "attiva", "cite": "frontend/app/pages/admin/manage/groups/index.vue:9", "has": "createGroup"},
     {"from": "Manage Groups", "to": "Admin management API", "data": "group", "kind": "chiama", "cite": "frontend/app/composables/use-groups.ts:109", "has": "groups.createOne"},
     {"from": "Admin management API", "to": "Group record", "data": "group", "kind": "scrive", "cite": "mealie/routes/admin/admin_management_groups.py:51", "has": "create_group"}
+   ]},
+  {"name": "AI provider administration", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Manage Groups", "Admin management API", "AI provider"], "entries": [{"node": "Manage Groups", "kind": "controllo dell'interfaccia", "what": "the provider dialog on the page of a group"}], "effects": [{"node": "AI provider", "what": "a provider of that group"}],
+   "arrows": [
+    {"from": "Administrator", "to": "Manage Groups", "data": "provider", "kind": "attiva", "cite": "frontend/app/pages/admin/manage/groups/[id].vue:39", "has": "handleCreateProvider"},
+    {"from": "Manage Groups", "to": "Admin management API", "data": "group and provider", "kind": "chiama", "cite": "frontend/app/pages/admin/manage/groups/[id].vue:124", "has": "aiProviders.createProvider"},
+    {"from": "Admin management API", "to": "AI provider", "data": "provider of the group", "kind": "scrive", "cite": "mealie/routes/admin/admin_management_ai_providers.py:35", "has": "create_one"}
    ]},
   {"name": "Household administration", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Manage Households", "Admin management API", "Household record"], "entries": [{"node": "Manage Households", "kind": "controllo dell'interfaccia", "what": "the create dialog"}], "effects": [{"node": "Household record", "what": "households changed"}],
    "arrows": [
@@ -794,21 +984,36 @@
     {"from": "Recipe files", "to": "Backups API", "data": "data directory", "kind": "legge", "cite": "mealie/services/backups_v2/backup_v2.py:63", "has": "DATA_DIR.glob"},
     {"from": "Backups API", "to": "Backup files", "data": "zip file", "kind": "scrive", "cite": "mealie/services/backups_v2/backup_v2.py:60", "has": "ZipFile"}
    ]},
+  {"name": "Backup listing", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Backups", "Backups API", "Backup files", "Templates folder"], "entries": [{"node": "Backups", "kind": "controllo dell'interfaccia", "what": "the page is opened"}], "effects": [{"node": "Backups", "what": "the backups with their date and size"}],
+   "arrows": [
+    {"from": "Backups", "to": "Backups API", "data": "list asked for", "kind": "chiama", "cite": "frontend/app/pages/admin/backups.vue:176", "has": "backups.getAll"},
+    {"from": "Backup files", "to": "Backups API", "data": "names, dates and sizes", "kind": "legge", "cite": "mealie/routes/admin/admin_backups.py:33", "has": "BACKUP_DIR.glob"},
+    {"from": "Templates folder", "to": "Backups API", "data": "names of its files, which the page does not show", "kind": "legge", "cite": "mealie/routes/admin/admin_backups.py:39", "has": "TEMPLATE_DIR.glob"},
+    {"from": "Backups API", "to": "Backups", "data": "list", "kind": "trasferisce", "cite": "mealie/routes/admin/admin_backups.py:42", "has": "AllBackups("}
+   ]},
   {"name": "Backup download", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Backups", "Backups API", "Media API", "Backup files"], "entries": [{"node": "Backups", "kind": "controllo dell'interfaccia", "what": "the download button"}], "effects": [{"node": "Backup files", "what": "the file is downloaded"}],
    "arrows": [
     {"from": "Backups", "to": "Backups API", "data": "backup asked for", "kind": "chiama", "cite": "frontend/app/lib/api/user/utils.ts:8", "has": "requests.get"},
-    {"from": "Backups API", "to": "Media API", "data": "file token", "kind": "trasferisce", "cite": "mealie/routes/admin/admin_backups.py:66", "has": "create_file_token"},
+    {"from": "Backups API", "to": "Backups", "data": "file token", "kind": "trasferisce", "cite": "mealie/routes/admin/admin_backups.py:66", "has": "create_file_token"},
+    {"from": "Backups", "to": "Media API", "data": "short-lived file token", "kind": "chiama", "cite": "frontend/app/lib/api/user/utils.ts:16", "has": "/utils/download?token="},
     {"from": "Backup files", "to": "Media API", "data": "zip file", "kind": "legge", "cite": "mealie/routes/utility_routes.py:31", "has": "FileResponse"}
+   ]},
+  {"name": "Backup deletion", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Backups", "Backups API", "Backup files"], "entries": [{"node": "Backups", "kind": "controllo dell'interfaccia", "what": "the delete dialog"}], "effects": [{"node": "Backup files", "what": "the file is gone"}],
+   "arrows": [
+    {"from": "Administrator", "to": "Backups", "data": "confirmation", "kind": "attiva", "cite": "frontend/app/pages/admin/backups.vue:12", "has": "deleteBackup"},
+    {"from": "Backups", "to": "Backups API", "data": "file name", "kind": "chiama", "cite": "frontend/app/pages/admin/backups.vue:217", "has": "backups.delete"},
+    {"from": "Backups API", "to": "Backup files", "data": "deleted file", "kind": "scrive", "cite": "mealie/routes/admin/admin_backups.py:75", "has": "file.unlink"}
    ]},
   {"name": "Backup upload", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Backups", "Backups API", "Backup files"], "entries": [{"node": "Backups", "kind": "controllo dell'interfaccia", "what": "the upload button"}], "effects": [{"node": "Backup files", "what": "an uploaded backup"}],
    "arrows": [
     {"from": "Backups", "to": "Backups API", "data": "zip file", "kind": "chiama", "cite": "frontend/app/pages/admin/backups.vue:93", "has": "/api/admin/backups/upload"},
     {"from": "Backups API", "to": "Backup files", "data": "zip file", "kind": "scrive", "cite": "mealie/routes/admin/admin_backups.py:98", "has": "dest.open"}
    ]},
-  {"name": "Backup restore", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Backups", "Backups API", "Backup files", "Database", "Recipe files"], "entries": [{"node": "Backups", "kind": "controllo dell'interfaccia", "what": "the restore dialog"}], "effects": [{"node": "Database", "what": "the data of the backup"}, {"node": "Recipe files", "what": "the files of the backup"}, {"node": "Backup files", "what": "backup read"}],
+  {"name": "Backup restore", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Backups", "Backups API", "Backup files", "Database", "Recipe files", "SQLite file"], "entries": [{"node": "Backups", "kind": "controllo dell'interfaccia", "what": "the restore dialog"}], "effects": [{"node": "Database", "what": "the data of the backup"}, {"node": "Recipe files", "what": "the files of the backup"}, {"node": "Backup files", "what": "backup read"}],
    "arrows": [
     {"from": "Administrator", "to": "Backups", "data": "confirmed backup", "kind": "attiva", "cite": "frontend/app/pages/admin/backups.vue:56", "has": "restoreBackup"},
     {"from": "Backups", "to": "Backups API", "data": "file name", "kind": "chiama", "cite": "frontend/app/pages/admin/backups.vue:198", "has": "backups.restore"},
+    {"from": "SQLite file", "to": "Backups API", "data": "copy of the file kept beside it, when the database is SQLite", "kind": "legge", "cite": "mealie/services/backups_v2/backup_v2.py:39", "has": "shutil.copy(db_file"},
     {"from": "Backup files", "to": "Backups API", "data": "tables and files", "kind": "legge", "cite": "mealie/services/backups_v2/backup_v2.py:114", "has": "read_tables"},
     {"from": "Backups API", "to": "Database", "data": "tables dropped, then restored", "kind": "scrive", "cite": "mealie/services/backups_v2/backup_v2.py:126", "has": "db_exporter.restore"},
     {"from": "Backups API", "to": "Recipe files", "data": "data directory", "kind": "scrive", "cite": "mealie/services/backups_v2/backup_v2.py:131", "has": "_copy_data"}
@@ -824,6 +1029,15 @@
     {"from": "Site Settings", "to": "Site settings API", "data": "facts asked for", "kind": "chiama", "cite": "frontend/app/pages/admin/site-settings.vue:530", "has": "about.about"},
     {"from": "Site settings API", "to": "GitHub", "data": "latest release", "kind": "chiama", "cite": "mealie/core/release_checker.py:23", "has": "requests.get"},
     {"from": "GitHub", "to": "Site Settings", "data": "latest version", "kind": "trasferisce", "cite": "frontend/app/pages/admin/site-settings.vue:533", "has": "versionLatest"}
+   ]},
+  {"name": "Site statistics reading", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Site Settings", "Site settings API", "Recipe", "User", "Household record", "Group record"], "entries": [{"node": "Site Settings", "kind": "controllo dell'interfaccia", "what": "the page is opened"}], "effects": [{"node": "Site Settings", "what": "the totals of the server"}],
+   "arrows": [
+    {"from": "Site Settings", "to": "Site settings API", "data": "statistics asked for", "kind": "chiama", "cite": "frontend/app/pages/admin/site-settings.vue:377", "has": "about.statistics"},
+    {"from": "Recipe", "to": "Site settings API", "data": "number of recipes, also without category or tag", "kind": "legge", "cite": "mealie/routes/admin/admin_about.py:45", "has": "recipes.count_all"},
+    {"from": "User", "to": "Site settings API", "data": "number of users", "kind": "legge", "cite": "mealie/routes/admin/admin_about.py:48", "has": "users.count_all"},
+    {"from": "Household record", "to": "Site settings API", "data": "number of households", "kind": "legge", "cite": "mealie/routes/admin/admin_about.py:49", "has": "households.count_all"},
+    {"from": "Group record", "to": "Site settings API", "data": "number of groups", "kind": "legge", "cite": "mealie/routes/admin/admin_about.py:50", "has": "groups.count_all"},
+    {"from": "Site settings API", "to": "Site Settings", "data": "totals", "kind": "trasferisce", "cite": "mealie/routes/admin/admin_about.py:44", "has": "return AppStatistics("}
    ]},
   {"name": "Test e-mail", "area": "comunicazioni", "types": ["funzionale"], "nodes": ["Administrator", "Site Settings", "Site settings API", "E-mail service", "SMTP server"], "entries": [{"node": "Site Settings", "kind": "controllo dell'interfaccia", "what": "the test button"}], "effects": [{"node": "SMTP server", "what": "a test e-mail"}],
    "arrows": [
@@ -866,10 +1080,12 @@
     {"from": "Recipe", "to": "Command-line scripts", "data": "recipe ids", "kind": "legge", "cite": "mealie/scripts/reprocess_images.py:63", "has": "SELECT id"},
     {"from": "Command-line scripts", "to": "Recipe files", "data": "images written again", "kind": "scrive", "cite": "mealie/scripts/reprocess_images.py:88", "has": "minify"}
    ]},
-  {"name": "Server start", "area": "esercizio", "types": ["tecnico"], "nodes": ["Container image", "API", "Database", "User", "Scheduled tasks", "Log file"], "entries": [{"node": "Container image", "kind": "avvio di un processo", "what": "the container starts"}], "effects": [{"node": "Database", "what": "schema up to date"}, {"node": "User", "what": "the first account"}, {"node": "Scheduled tasks", "what": "the jobs run"}, {"node": "Log file", "what": "the start is logged"}],
+  {"name": "Server start", "area": "esercizio", "types": ["tecnico"], "nodes": ["Container image", "API", "Database", "User", "Scheduled tasks", "Log file", "Group record", "Household record"], "entries": [{"node": "Container image", "kind": "avvio di un processo", "what": "the container starts"}], "effects": [{"node": "Database", "what": "schema up to date"}, {"node": "Group record", "what": "the first group"}, {"node": "Household record", "what": "the first household"}, {"node": "User", "what": "the first account"}, {"node": "Scheduled tasks", "what": "the jobs run"}, {"node": "Log file", "what": "the start is logged"}],
    "arrows": [
     {"from": "Container image", "to": "API", "data": "start of the server", "kind": "attiva", "cite": "docker/entry.sh:95", "has": "exec mealie"},
     {"from": "API", "to": "Database", "data": "migrations to the head revision", "kind": "scrive", "cite": "mealie/db/init_db.py:119", "has": "command.upgrade"},
+    {"from": "API", "to": "Group record", "data": "default group, when the database is new", "kind": "scrive", "cite": "mealie/db/init_db.py:45", "has": "GroupService.create_group"},
+    {"from": "API", "to": "Household record", "data": "default household, when the database is new", "kind": "scrive", "cite": "mealie/db/init_db.py:50", "has": "HouseholdService.create_household"},
     {"from": "API", "to": "User", "data": "default administrator on an empty database", "kind": "scrive", "cite": "mealie/repos/seed/init_users.py:63", "has": "users.create"},
     {"from": "API", "to": "Scheduled tasks", "data": "registered jobs", "kind": "attiva", "cite": "mealie/app.py:71", "has": "start_scheduler"},
     {"from": "API", "to": "Log file", "data": "settings and features", "kind": "scrive", "cite": "mealie/app.py:73", "has": "logger.info"}
@@ -952,7 +1168,7 @@
    "arrows": [
     {"from": "Session", "to": "Web app", "data": "session token in cookie and in memory", "kind": "stessa informazione", "cite": "frontend/app/composables/use-auth-backend.ts:103", "has": "accessToken.value = token"}
    ]},
-  {"name": "Pull request check", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Pull request checks", "Backend checks", "Frontend checks", "Package build", "End-to-end checks", "Container scan", "Code scan"], "entries": [{"node": "Pull request checks", "kind": "evento del repository", "what": "a pull request or merge group"}], "effects": [{"node": "Backend checks", "what": "result"}, {"node": "Frontend checks", "what": "result"}, {"node": "End-to-end checks", "what": "result"}, {"node": "Container scan", "what": "result"}, {"node": "Code scan", "what": "result"}],
+  {"name": "Pull request check", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Pull request checks", "Backend checks", "Frontend checks", "Package build", "End-to-end checks", "Container scan", "Code scan", "Trivy", "GitHub"], "entries": [{"node": "Pull request checks", "kind": "evento del repository", "what": "a pull request or merge group"}], "effects": [{"node": "Backend checks", "what": "result"}, {"node": "Frontend checks", "what": "result"}, {"node": "End-to-end checks", "what": "result"}, {"node": "Container scan", "what": "result"}, {"node": "Code scan", "what": "result"}, {"node": "GitHub", "what": "the scan results in its security tab"}],
    "arrows": [
     {"from": "Developer", "to": "Pull request checks", "data": "pull request", "kind": "attiva", "cite": ".github/workflows/pull-requests.yml:4", "has": "pull_request"},
     {"from": "Pull request checks", "to": "Backend checks", "data": "commit", "kind": "chiama", "cite": ".github/workflows/pull-requests.yml:26", "has": "test-backend.yml"},
@@ -960,13 +1176,18 @@
     {"from": "Pull request checks", "to": "Package build", "data": "commit", "kind": "chiama", "cite": ".github/workflows/pull-requests.yml:48", "has": "build-package.yml"},
     {"from": "Package build", "to": "End-to-end checks", "data": "wheel", "kind": "trasferisce", "cite": ".github/workflows/pull-requests.yml:55", "has": "e2e.yml"},
     {"from": "Package build", "to": "Container scan", "data": "wheel", "kind": "trasferisce", "cite": ".github/workflows/pull-requests.yml:36", "has": "partial-trivy"},
-    {"from": "Pull request checks", "to": "Code scan", "data": "commit", "kind": "chiama", "cite": ".github/workflows/pull-requests.yml:40", "has": "codeql.yml"}
+    {"from": "Pull request checks", "to": "Code scan", "data": "commit", "kind": "chiama", "cite": ".github/workflows/pull-requests.yml:40", "has": "codeql.yml"},
+    {"from": "Container scan", "to": "Trivy", "data": "built image", "kind": "chiama", "cite": ".github/workflows/partial-trivy-container-scanning.yml:29", "has": "trivy-action"},
+    {"from": "Container scan", "to": "GitHub", "data": "scan results", "kind": "trasferisce", "cite": ".github/workflows/partial-trivy-container-scanning.yml:39", "has": "codeql-action/upload-sarif"},
+    {"from": "Pull request checks", "to": "GitHub", "data": "template and text of the pull request asked for", "kind": "chiama", "cite": ".github/workflows/pull-request-lint.yml:67", "has": "github.rest.repos.getContent"}
    ]},
-  {"name": "Pull request image", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Pull request checks", "Image publishing", "GitHub Container Registry"], "entries": [{"node": "Pull request checks", "kind": "evento del repository", "what": "a labelled pull request"}], "effects": [{"node": "GitHub Container Registry", "what": "an image of the pull request"}],
+  {"name": "Pull request image", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Pull request checks", "Image publishing", "GitHub Container Registry", "Depot.dev", "Docker Hub"], "entries": [{"node": "Pull request checks", "kind": "evento del repository", "what": "a labelled pull request"}], "effects": [{"node": "Docker Hub", "what": "an image of the pull request"}, {"node": "GitHub Container Registry", "what": "an image of the pull request"}],
    "arrows": [
     {"from": "Developer", "to": "Pull request checks", "data": "label build-image", "kind": "attiva", "cite": ".github/workflows/pull-requests.yml:61", "has": "build-image"},
     {"from": "Pull request checks", "to": "Image publishing", "data": "tag of the pull request", "kind": "chiama", "cite": ".github/workflows/pull-requests.yml:72", "has": "publish.yml"},
-    {"from": "Image publishing", "to": "GitHub Container Registry", "data": "image", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:75", "has": "ghcr.io"}
+    {"from": "Image publishing", "to": "Depot.dev", "data": "build context", "kind": "chiama", "cite": ".github/workflows/publish.yml:64", "has": "depot/build-push-action"},
+    {"from": "Depot.dev", "to": "Docker Hub", "data": "image of the pull request", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:74", "has": "hkotel/mealie:"},
+    {"from": "Depot.dev", "to": "GitHub Container Registry", "data": "image of the pull request", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:75", "has": "ghcr.io/${{ github.repository }}:"}
    ]},
   {"name": "Backend testing", "area": "esercizio", "types": ["devops"], "nodes": ["Backend checks", "Backend tests", "Postgres", "OpenLDAP"], "entries": [{"node": "Backend checks", "kind": "evento del repository", "what": "called by the other workflows"}], "effects": [{"node": "Postgres", "what": "test data"}, {"node": "OpenLDAP", "what": "test sign-ins"}],
    "arrows": [
@@ -994,16 +1215,26 @@
     {"from": "Depot.dev", "to": "GitHub Container Registry", "data": "image", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:75", "has": "ghcr.io"},
     {"from": "Nightly build", "to": "Discord", "data": "announcement", "kind": "chiama", "cite": ".github/workflows/nightly.yml:94", "has": "action-discord"}
    ]},
-  {"name": "Version release", "area": "esercizio", "types": ["devops"], "nodes": ["Maintainer", "Release", "Backend checks", "Frontend checks", "Package build", "Image publishing", "Docker Hub", "GitHub Container Registry", "Discord"], "entries": [{"node": "Release", "kind": "evento del repository", "what": "a release is published"}], "effects": [{"node": "Docker Hub", "what": "the released image"}, {"node": "GitHub Container Registry", "what": "the released image"}, {"node": "Discord", "what": "the announcement"}, {"node": "Backend checks", "what": "result"}, {"node": "Frontend checks", "what": "result"}],
+  {"name": "Version release", "area": "esercizio", "types": ["devops"], "nodes": ["Maintainer", "Release", "Backend checks", "Frontend checks", "Package build", "Image publishing", "Docker Hub", "GitHub Container Registry", "Discord", "GitHub", "Depot.dev"], "entries": [{"node": "Release", "kind": "evento del repository", "what": "a release is published"}], "effects": [{"node": "Docker Hub", "what": "the released image"}, {"node": "GitHub Container Registry", "what": "the released image"}, {"node": "Discord", "what": "the announcement"}, {"node": "Backend checks", "what": "result"}, {"node": "Frontend checks", "what": "result"}, {"node": "GitHub", "what": "the version commit and its tag, or their removal"}],
    "arrows": [
     {"from": "Maintainer", "to": "Release", "data": "published release", "kind": "attiva", "cite": ".github/workflows/release.yml:5", "has": "published"},
+    {"from": "Release", "to": "GitHub", "data": "commit with the new version", "kind": "chiama", "cite": ".github/workflows/release.yml:50", "has": "git push origin HEAD"},
+    {"from": "Release", "to": "GitHub", "data": "release tag moved to that commit", "kind": "chiama", "cite": ".github/workflows/release.yml:56", "has": "git push -f origin"},
     {"from": "Release", "to": "Backend checks", "data": "commit with the new version", "kind": "chiama", "cite": ".github/workflows/release.yml:60", "has": "test-backend.yml"},
     {"from": "Release", "to": "Frontend checks", "data": "commit with the new version", "kind": "chiama", "cite": ".github/workflows/release.yml:68", "has": "test-frontend.yml"},
     {"from": "Release", "to": "Package build", "data": "version", "kind": "chiama", "cite": ".github/workflows/release.yml:76", "has": "build-package.yml"},
     {"from": "Package build", "to": "Image publishing", "data": "wheel", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:60", "has": "backend-dist"},
-    {"from": "Image publishing", "to": "Docker Hub", "data": "versioned and latest image", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:74", "has": "hkotel/mealie"},
-    {"from": "Image publishing", "to": "GitHub Container Registry", "data": "versioned and latest image", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:75", "has": "ghcr.io"},
-    {"from": "Release", "to": "Discord", "data": "announcement", "kind": "chiama", "cite": ".github/workflows/release.yml:156", "has": "action-discord"}
+    {"from": "Image publishing", "to": "Depot.dev", "data": "build context", "kind": "chiama", "cite": ".github/workflows/publish.yml:64", "has": "depot/build-push-action"},
+    {"from": "Depot.dev", "to": "Docker Hub", "data": "versioned and latest image", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:74", "has": "hkotel/mealie:"},
+    {"from": "Depot.dev", "to": "GitHub Container Registry", "data": "versioned and latest image", "kind": "trasferisce", "cite": ".github/workflows/publish.yml:75", "has": "ghcr.io/${{ github.repository }}:"},
+    {"from": "Release", "to": "Discord", "data": "announcement", "kind": "chiama", "cite": ".github/workflows/release.yml:156", "has": "action-discord"},
+    {"from": "Release", "to": "GitHub", "data": "when publishing fails, tag deleted and commit reverted", "kind": "chiama", "cite": ".github/workflows/release.yml:139", "has": "git push --delete origin"}
+   ]},
+  {"name": "Release notes drafting", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Release", "GitHub"], "entries": [{"node": "Release", "kind": "evento del repository", "what": "push to mealie-next, or a pull request opened or labelled"}], "effects": [{"node": "GitHub", "what": "the draft release and the labels of the pull request"}],
+   "arrows": [
+    {"from": "Developer", "to": "Release", "data": "push or pull request", "kind": "attiva", "cite": ".github/workflows/release-drafter.yml:5", "has": "push:"},
+    {"from": "Release", "to": "GitHub", "data": "draft of the next release", "kind": "chiama", "cite": ".github/workflows/release-drafter.yml:20", "has": "release-drafter/release-drafter@"},
+    {"from": "Release", "to": "GitHub", "data": "labels of the pull request", "kind": "chiama", "cite": ".github/workflows/release-drafter.yml:30", "has": "release-drafter/autolabeler@"}
    ]},
   {"name": "Documentation publication", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Documentation deployment", "Documentation site", "Github Pages"], "entries": [{"node": "Documentation deployment", "kind": "evento del repository", "what": "push of docs to mealie-next"}], "effects": [{"node": "Github Pages", "what": "the site is published"}],
    "arrows": [
@@ -1011,11 +1242,12 @@
     {"from": "Documentation site", "to": "Documentation deployment", "data": "built pages", "kind": "legge", "cite": ".github/workflows/docs.yml:40", "has": "zensical build"},
     {"from": "Documentation site", "to": "Github Pages", "data": "site", "kind": "trasferisce", "cite": ".github/workflows/docs.yml:57", "has": "deploy-pages"}
    ]},
-  {"name": "Locale synchronisation", "area": "esercizio", "types": ["devops"], "nodes": ["Locale sync", "Code generators", "Crowdin", "Web app", "GitHub"], "entries": [{"node": "Locale sync", "kind": "orario", "what": "every Sunday at 02:00"}], "effects": [{"node": "GitHub", "what": "a pull request of locales"}, {"node": "Web app", "what": "its list of locales"}, {"node": "Crowdin", "what": "approvals removed"}],
+  {"name": "Locale synchronisation", "area": "esercizio", "types": ["devops"], "nodes": ["Locale sync", "Code generators", "Crowdin", "Web app", "GitHub", "API"], "entries": [{"node": "Locale sync", "kind": "orario", "what": "every Sunday at 02:00"}], "effects": [{"node": "GitHub", "what": "a pull request of locales"}, {"node": "Web app", "what": "its list of locales"}, {"node": "API", "what": "its list of accepted locales"}, {"node": "Crowdin", "what": "approvals removed"}],
    "arrows": [
     {"from": "Locale sync", "to": "Code generators", "data": "locale generators", "kind": "attiva", "cite": ".github/workflows/locale-sync.yml:65", "has": "crowdin-approvals locales"},
     {"from": "Code generators", "to": "Crowdin", "data": "progress and approvals", "kind": "chiama", "cite": "dev/code-generation/gen_ts_locales.py:89", "has": "requests.request"},
-    {"from": "Code generators", "to": "Web app", "data": "list of locales", "kind": "scrive", "cite": "frontend/nuxt.config.ts:170", "has": "CODE_GEN_ID"},
+    {"from": "Code generators", "to": "Web app", "data": "list of locales", "kind": "scrive", "cite": "dev/code-generation/gen_ts_locales.py:177", "has": "inject_inline(nuxt_config"},
+    {"from": "Code generators", "to": "API", "data": "locales accepted at registration", "kind": "scrive", "cite": "dev/code-generation/gen_ts_locales.py:191", "has": "inject_inline(reg_valid"},
     {"from": "Locale sync", "to": "GitHub", "data": "pull request", "kind": "chiama", "cite": ".github/workflows/locale-sync.yml:105", "has": "gh pr create"}
    ]},
   {"name": "Type generation", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Code generators", "API", "Web app"], "entries": [{"node": "Code generators", "kind": "comando", "what": "mise run dev:generate"}], "effects": [{"node": "Web app", "what": "its types match the API"}, {"node": "API", "what": "schemas read"}],
@@ -1024,12 +1256,13 @@
     {"from": "API", "to": "Code generators", "data": "schemas of the API", "kind": "legge", "cite": "dev/code-generation/main.py:27", "has": "gen_ts_types.main"},
     {"from": "Code generators", "to": "Web app", "data": "TypeScript types", "kind": "scrive", "cite": "dev/code-generation/gen_ts_types.py:76", "has": "write_text"}
    ]},
-  {"name": "Package and image build", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Development environment", "Web app", "API", "Container image"], "entries": [{"node": "Development environment", "kind": "comando", "what": "mise run docker:build-from-package"}], "effects": [{"node": "Container image", "what": "the image mealie:dev"}],
+  {"name": "Package and image build", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Development environment", "Web app", "API", "Container image", "GitHub"], "entries": [{"node": "Development environment", "kind": "comando", "what": "mise run docker:build-from-package"}], "effects": [{"node": "Container image", "what": "the image mealie:dev"}],
    "arrows": [
     {"from": "Developer", "to": "Development environment", "data": "task", "kind": "attiva", "cite": "mise.toml:205", "has": "docker:build-from-package"},
     {"from": "Development environment", "to": "Web app", "data": "static generation", "kind": "attiva", "cite": "mise.toml:189", "has": "pnpm generate"},
     {"from": "Web app", "to": "API", "data": "generated files copied into the package", "kind": "trasferisce", "cite": "mise.toml:173", "has": "cp -a frontend/dist mealie/frontend"},
-    {"from": "API", "to": "Container image", "data": "wheel", "kind": "trasferisce", "cite": "mise.toml:208", "has": "packages=dist"}
+    {"from": "API", "to": "Container image", "data": "wheel", "kind": "trasferisce", "cite": "mise.toml:208", "has": "packages=dist"},
+    {"from": "Container image", "to": "GitHub", "data": "language data of the ingredient parser", "kind": "chiama", "cite": "docker/setup_nltk_data.sh:22", "has": "curl -fsSL \"$NLTK_INDEX_URL\""}
    ]},
   {"name": "Development services start", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Development environment", "Postgres", "Mailpit"], "entries": [{"node": "Development environment", "kind": "comando", "what": "mise run dev:services"}], "effects": [{"node": "Postgres", "what": "runs on port 5432"}, {"node": "Mailpit", "what": "runs on ports 1025 and 8025"}],
    "arrows": [
@@ -1041,17 +1274,24 @@
    "arrows": [
     {"from": "Code scan", "to": "GitHub CodeQL", "data": "code", "kind": "chiama", "cite": ".github/workflows/codeql.yml:78", "has": "codeql-action/analyze"}
    ]},
-  {"name": "Hooks update", "area": "esercizio", "types": ["devops"], "nodes": ["Pre-commit update", "GitHub"], "entries": [{"node": "Pre-commit update", "kind": "orario", "what": "every Monday"}], "effects": [{"node": "GitHub", "what": "a pull request"}],
+  {"name": "Hooks update", "area": "esercizio", "types": ["devops"], "nodes": ["Pre-commit update", "GitHub"], "entries": [{"node": "Pre-commit update", "kind": "orario", "what": "every Monday"}], "effects": [{"node": "GitHub", "what": "a pull request that merges by itself once its checks pass"}],
    "arrows": [
-    {"from": "Pre-commit update", "to": "GitHub", "data": "pull request of new hooks", "kind": "chiama", "cite": ".github/workflows/scheduled-checks.yml:52", "has": "create-pull-request"}
+    {"from": "Pre-commit update", "to": "GitHub", "data": "pull request of new hooks", "kind": "chiama", "cite": ".github/workflows/scheduled-checks.yml:52", "has": "create-pull-request"},
+    {"from": "Pre-commit update", "to": "GitHub", "data": "approval of that pull request", "kind": "chiama", "cite": ".github/workflows/scheduled-checks.yml:82", "has": "gh pr review"},
+    {"from": "Pre-commit update", "to": "GitHub", "data": "automatic merge of that pull request", "kind": "chiama", "cite": ".github/workflows/scheduled-checks.yml:94", "has": "gh pr merge"}
    ]},
   {"name": "Stale issues marking", "area": "esercizio", "types": ["devops"], "nodes": ["Stale sweep", "GitHub"], "entries": [{"node": "Stale sweep", "kind": "orario", "what": "every day"}], "effects": [{"node": "GitHub", "what": "labelled issues and pull requests"}],
    "arrows": [
     {"from": "Stale sweep", "to": "GitHub", "data": "stale labels", "kind": "chiama", "cite": ".github/workflows/stale.yml:15", "has": "actions/stale"}
    ]},
-  {"name": "Bot pull requests merging", "area": "esercizio", "types": ["devops"], "nodes": ["Auto-merge", "GitHub"], "entries": [{"node": "Auto-merge", "kind": "evento del repository", "what": "a pull request of a known bot"}], "effects": [{"node": "GitHub", "what": "merged pull requests"}],
+  {"name": "Bot pull requests merging", "area": "esercizio", "types": ["devops"], "nodes": ["Auto-merge", "GitHub", "Renovate", "Crowdin"], "entries": [{"node": "Auto-merge", "kind": "evento del repository", "what": "a pull request labelled dependencies or l10n"}], "effects": [{"node": "GitHub", "what": "merged pull requests"}],
    "arrows": [
-    {"from": "Auto-merge", "to": "GitHub", "data": "approval and merge", "kind": "chiama", "cite": ".github/workflows/auto-merge-l10n.yml:97", "has": "Auto-approved"}
+    {"from": "Renovate", "to": "GitHub", "data": "pull request with the label dependencies", "kind": "invia", "cite": "renovate.json:22", "has": "\"dependencies\""},
+    {"from": "Crowdin", "to": "GitHub", "data": "pull request of translations with the label l10n", "kind": "invia", "cite": "crowdin.yml:2", "has": "pull_request_title"},
+    {"from": "GitHub", "to": "Auto-merge", "data": "labelled dependency pull request", "kind": "attiva", "cite": ".github/workflows/auto-merge-dependencies.yml:14", "has": "'dependencies'"},
+    {"from": "GitHub", "to": "Auto-merge", "data": "labelled translation pull request", "kind": "attiva", "cite": ".github/workflows/auto-merge-l10n.yml:14", "has": "'l10n'"},
+    {"from": "Auto-merge", "to": "GitHub", "data": "approval and merge of minor dependency updates", "kind": "chiama", "cite": ".github/workflows/auto-merge-dependencies.yml:102", "has": "gh pr merge"},
+    {"from": "Auto-merge", "to": "GitHub", "data": "approval and merge of small translation changes", "kind": "chiama", "cite": ".github/workflows/auto-merge-l10n.yml:112", "has": "gh pr merge"}
    ]}
  ],
  "areas": [
@@ -1075,6 +1315,9 @@
   {"what": "the database sits on Postgres or on a SQLite file: which one runs is the variable DB_ENGINE", "why": "both are in the code; the compose file of production sets sqlite"},
   {"what": "who consumes the API tokens, the webhooks, the notifiers and the recipe actions is not in the repository", "why": "users save their addresses in the database"},
   {"what": "the route of the admin analytics client (GET /api/admin/analytics) has no handler, and service_analytics.py is not exposed by a route", "why": "frontend/app/lib/api/admin/admin-analytics.ts calls a path no router declares; the menu entry is commented out"},
-  {"what": "the mobile apps that use the native OpenID Connect endpoints are not in the repository", "why": "only the server side and an end-to-end test of it are here"}
+  {"what": "the mobile apps that use the native OpenID Connect endpoints are not in the repository", "why": "only the server side and an end-to-end test of it are here"},
+  {"what": "cliff.toml, a git-cliff configuration, belongs to no node", "why": "no workflow, task or script names it: the notes are drafted by release-drafter.yml"},
+  {"what": "the image layers cached by the nightly workflow for the end-to-end checks have no node", "why": "nightly.yml:52 writes and e2e.yml:36 reads the cache of the workflow runner, which changes the time of a run and not its result"},
+  {"what": "the flows of definition and editing follow one action of a screen, mostly the creation: the change and the deletion of the same record (cookbooks, notifiers, webhooks, recipe actions, meal plans and their rules, shopping lists, comments, timeline events, foods, units, organizers, reports, users, households, groups) have no flow of their own", "why": "they go through the same screen, API and store with another method; the routes and their callers are listed one by one in graph.json"}
  ]
 }
