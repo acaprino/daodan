@@ -22,7 +22,22 @@
         "pytest",
         "numpy",
         "requests",
-        "pyyaml"
+        "pyyaml",
+        "cryptography",
+        "python-jose",
+        "requests-cache",
+        "beautifulsoup4",
+        "logbook",
+        "markdown2",
+        "python-dateutil",
+        "packaging",
+        "roman",
+        "ruff",
+        "gettext",
+        "appimage",
+        "inno-setup",
+        "github.actions",
+        "jekyll"
       ],
       "runnable": true,
       "description": "Pyfa, a cross-platform wxPython ship fitting simulator for EVE Online with local SQLite game and user data.",
@@ -30,7 +45,49 @@
       "kind": "app",
       "surfaces": [
         "desktop"
-      ]
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.12",
+          "declared_in": "pyproject.toml:8"
+        },
+        {
+          "tool": "python",
+          "version": "3.14",
+          "declared_in": ".python-version:1"
+        },
+        {
+          "tool": "wxPython",
+          "version": "4.3.1",
+          "declared_in": "pyproject.toml:45"
+        },
+        {
+          "tool": "PyInstaller",
+          "version": "6.21.0",
+          "declared_in": "pyproject.toml:37"
+        },
+        {
+          "tool": "appimage-builder",
+          "version": "1.1.0",
+          "declared_in": ".github/workflows/build.yml:69"
+        },
+        {
+          "tool": "Inno Setup",
+          "version": "6",
+          "declared_in": ".github/workflows/build.yml:126"
+        }
+      ],
+      "start": {
+        "command": "uv run python pyfa.py",
+        "declared_in": "CONTRIBUTING.md:47"
+      },
+      "test": {
+        "command": "uv run --with pytest python -m pytest",
+        "declared_in": "CONTRIBUTING.md:87",
+        "runner": "pytest",
+        "source": "project"
+      }
     }
   ],
   "module_edges": [],
@@ -38,32 +95,172 @@
     {
       "name": "EVE Online ESI",
       "type": "servizio o API",
+      "declared_in": [
+        "config.py:50",
+        "service/const.py:45"
+      ],
       "used_by": [
-        "service/esiAccess.py:325",
-        "service/esiAccess.py:331"
+        "service/esiAccess.py:307",
+        "service/esiAccess.py:312",
+        "service/esiAccess.py:317"
       ]
     },
     {
       "name": "EVE Single Sign-On",
       "type": "servizio o API",
+      "declared_in": [
+        "config.py:50",
+        "config.py:56"
+      ],
       "used_by": [
-        "gui/ssoLogin.py:69"
+        "service/esiAccess.py:95",
+        "service/esiAccess.py:104",
+        "service/esiAccess.py:219",
+        "gui/ssoLogin.py:69",
+        "gui/ssoLogin.py:61"
       ]
     },
     {
       "name": "Crowdin",
       "registry": "crowdin",
       "type": "servizio o API",
+      "declared_in": [
+        "scripts/dump_crowdin_progress.py:7",
+        "crowdin.yml:2"
+      ],
       "used_by": [
-        "scripts/dump_crowdin_progress.py:46"
+        "scripts/dump_crowdin_progress.py:46",
+        ".github/workflows/build.yml:62"
       ]
     },
     {
       "name": "Github Actions",
       "registry": "github.actions",
       "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build.yml:1"
+      ],
       "used_by": [
         ".github/workflows/build.yml:1"
+      ]
+    },
+    {
+      "name": "Fuzzwork market",
+      "type": "servizio o API",
+      "declared_in": [
+        "service/marketSources/fuzzwork.py:56",
+        "service/fit.py:91"
+      ],
+      "used_by": [
+        "service/marketSources/fuzzwork.py:58"
+      ]
+    },
+    {
+      "name": "EVE Tycoon",
+      "type": "servizio o API",
+      "declared_in": [
+        "service/marketSources/evetycoon.py:49"
+      ],
+      "used_by": [
+        "service/marketSources/evetycoon.py:54"
+      ]
+    },
+    {
+      "name": "ceve-market.org",
+      "type": "servizio o API",
+      "declared_in": [
+        "service/marketSources/cevemarket.py:40"
+      ],
+      "used_by": [
+        "service/marketSources/cevemarket.py:42"
+      ]
+    },
+    {
+      "name": "pyfa.io update endpoint",
+      "type": "servizio o API",
+      "declared_in": [
+        "service/update.py:52"
+      ],
+      "used_by": [
+        "service/update.py:51"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "service/update.py:58",
+        ".github/workflows/build.yml:69",
+        "pyproject.toml:55"
+      ],
+      "used_by": [
+        "service/update.py:57",
+        ".github/workflows/build.yml:69",
+        ".github/workflows/build.yml:255",
+        ".github/workflows/build.yml:261",
+        ".github/workflows/build.yml:263",
+        "dist_assets/linux/AppImageBuilder.yml:53"
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        "docs/_config.yml:1",
+        "config.py:50"
+      ],
+      "used_by": [
+        "docs/callback.html:84"
+      ]
+    },
+    {
+      "name": "Bootstrap CDN",
+      "type": "servizio o API",
+      "declared_in": [
+        "gui/updateDialog.py:36"
+      ],
+      "used_by": [
+        "gui/updateDialog.py:36"
+      ]
+    },
+    {
+      "name": "jQuery CDN",
+      "type": "servizio o API",
+      "declared_in": [
+        "gui/utils/exportHtml.py:95"
+      ],
+      "used_by": [
+        "gui/utils/exportHtml.py:95",
+        "gui/utils/exportHtml.py:96",
+        "gui/utils/exportHtml.py:105"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        "uv.lock:21"
+      ],
+      "used_by": [
+        ".github/workflows/build.yml:55",
+        ".github/workflows/build.yml:107",
+        ".github/workflows/build.yml:178",
+        "dist_assets/linux/AppImageBuilder.yml:52"
+      ]
+    },
+    {
+      "name": "Ubuntu package archives",
+      "type": "servizio o API",
+      "declared_in": [
+        "dist_assets/linux/AppImageBuilder.yml:17",
+        "dist_assets/linux/AppImageBuilder.yml:25"
+      ],
+      "used_by": [
+        "dist_assets/linux/AppImageBuilder.yml:17",
+        ".github/workflows/build.yml:40"
       ]
     }
   ],
@@ -72,49 +269,520 @@
       {
         "module": "pyfa",
         "at": "pyfa.py:176",
-        "name": "Desktop fitting editor"
+        "name": "Desktop fitting editor",
+        "how": "python pyfa.py; the frozen program and the AppImage start the same file (pyfa.spec:70, dist_assets/linux/AppImageBuilder.yml:12)"
       },
       {
         "module": "pyfa",
-        "at": "db_update.py:994",
-        "name": "Game data builder"
+        "at": "db_update.py:995",
+        "name": "Game data builder",
+        "how": "python db_update.py; pyfa.py:126 also calls update_db() when the data is stale"
       },
       {
         "module": "pyfa",
         "at": "scripts/compile_lang.py:14",
         "name": "Translation compiler"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/dump_version.py:22",
+        "name": "Release version writer"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/dump_crowdin_progress.py:46",
+        "name": "Translation progress export"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/dump_data.py:149",
+        "name": "Game data dump",
+        "how": "Python 2.7 script run by hand, with the Phobos folder on the path"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/icons_update.py:24",
+        "name": "Item icon update",
+        "how": "Python 2.7 script run by hand"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/renders_update.py:16",
+        "name": "Ship render update",
+        "how": "python3 scripts/renders_update.py --renders <folder>"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/dynamicattributes.py:13",
+        "name": "Mutation attribute dump",
+        "how": "Python 2.7 script run by hand"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/effectUsedBy.py:66",
+        "name": "Effect usage comments",
+        "how": "python3 scripts/effectUsedBy.py; rewrites the comments of eos/effects.py"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/itemDiff.py:482",
+        "name": "Game database comparison",
+        "how": "python scripts/itemDiff.py --new <database>"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/conversion.py:131",
+        "name": "Renamed item table",
+        "how": "python scripts/conversion.py --old <database> --new <database>"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/findNonMarket.py:11",
+        "name": "Items outside the market",
+        "how": "run by hand; it uses sys without importing it (line 8)"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/compile_data.py:15",
+        "name": "Old game data build",
+        "how": "run by hand; it imports jsonToSql (line 32), which is not in the repository"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/msgfmt.py:239",
+        "name": "Single catalogue compiler",
+        "how": "python scripts/msgfmt.py <file.po>; scripts/compile_lang.py calls its main()"
+      },
+      {
+        "module": "pyfa",
+        "at": "service/server.py:102",
+        "name": "Trial of the sign-in callback server",
+        "how": "python service/server.py; the app never starts it this way"
       }
     ],
     "test": [
       {
         "module": "pyfa",
-        "at": "tests/test_modules/test_eos/test_utils/test_stats.py:18"
+        "at": "tests/test_modules/test_eos/test_utils/test_stats.py:18",
+        "runner": "pytest"
       },
       {
         "module": "pyfa",
-        "at": "tests/test_modules/test_eos/test_saveddata/test_fit_2.py:14"
+        "at": "tests/test_modules/test_eos/test_saveddata/test_fit_2.py:14",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_locale/test_Pyfa/test_codec_english.py:14",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_locale/test_os_walk.py:10",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_locale/test_знаф/test_codec_russian.py:14",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_locale/test_פטכש/test_codec_hebrew.py:14",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_locale/test_测试/test_codec_chinese_simplified.py:14",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_modules/test_eos/test_gamedata.py:10",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_modules/test_eos/test_modifiedAttributeDict.py:13",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_modules/test_eos/test_saveddata/test_booster.py:12",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_modules/test_eos/test_saveddata/test_events.py:17",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_modules/test_gui/test_aboutData.py:11",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_modules/test_service/test_attribute.py:11",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_modules/test_service/test_fit.py:14",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_placeholder.py:3",
+        "runner": "pytest"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_unread_desc.py:71",
+        "runner": "pytest"
+      }
+    ],
+    "command": [
+      {
+        "module": "pyfa",
+        "what": "pyfa.py --root (-r): keep the user data in the program folder",
+        "handler": "pyfa.py",
+        "at": "pyfa.py:70"
+      },
+      {
+        "module": "pyfa",
+        "what": "pyfa.py --debug (-d): debug logging and developer tools",
+        "handler": "pyfa.py",
+        "at": "pyfa.py:71"
+      },
+      {
+        "module": "pyfa",
+        "what": "pyfa.py --title (-t): window title",
+        "handler": "pyfa.py",
+        "at": "pyfa.py:72"
+      },
+      {
+        "module": "pyfa",
+        "what": "pyfa.py --savepath (-s): folder of the user data",
+        "handler": "pyfa.py",
+        "at": "pyfa.py:73"
+      },
+      {
+        "module": "pyfa",
+        "what": "pyfa.py --logginglevel (-l): level of the console log",
+        "handler": "pyfa.py",
+        "at": "pyfa.py:74"
+      },
+      {
+        "module": "pyfa",
+        "what": "pyfa.py --profile (-p): run under cProfile and save the result in a folder",
+        "handler": "pyfa.py",
+        "at": "pyfa.py:75"
+      },
+      {
+        "module": "pyfa",
+        "what": "pyfa.py --language (-i): interface language, before the saved one",
+        "handler": "pyfa.py",
+        "at": "pyfa.py:76"
+      }
+    ],
+    "screen": [
+      {
+        "module": "pyfa",
+        "title": "Main window",
+        "template": "gui/mainFrame.py",
+        "at": "gui/mainFrame.py:135"
+      },
+      {
+        "module": "pyfa",
+        "title": "Graphs",
+        "template": "graphs/gui/frame.py",
+        "at": "graphs/gui/frame.py:44"
+      },
+      {
+        "module": "pyfa",
+        "title": "Character editor",
+        "template": "gui/characterEditor.py",
+        "at": "gui/characterEditor.py:135"
+      },
+      {
+        "module": "pyfa",
+        "title": "Preferences",
+        "template": "gui/preferenceDialog.py",
+        "at": "gui/preferenceDialog.py:27"
+      },
+      {
+        "module": "pyfa",
+        "title": "Browse EVE fittings",
+        "template": "gui/esiFittings.py",
+        "at": "gui/esiFittings.py:29"
+      },
+      {
+        "module": "pyfa",
+        "title": "Export to EVE",
+        "template": "gui/esiFittings.py",
+        "at": "gui/esiFittings.py:266"
+      },
+      {
+        "module": "pyfa",
+        "title": "Attribute editor",
+        "template": "gui/propertyEditor.py",
+        "at": "gui/propertyEditor.py:24"
+      },
+      {
+        "module": "pyfa",
+        "title": "Error report",
+        "template": "gui/errorDialog.py",
+        "at": "gui/errorDialog.py:66"
+      },
+      {
+        "module": "pyfa",
+        "title": "Item stats",
+        "template": "gui/itemStats.py",
+        "at": "gui/itemStats.py:44"
+      },
+      {
+        "module": "pyfa",
+        "title": "Damage pattern editor",
+        "template": "gui/patternEditor.py",
+        "at": "gui/patternEditor.py:93"
+      },
+      {
+        "module": "pyfa",
+        "title": "Target profile editor",
+        "template": "gui/targetProfileEditor.py",
+        "at": "gui/targetProfileEditor.py:116"
+      },
+      {
+        "module": "pyfa",
+        "title": "Implant set editor",
+        "template": "gui/setEditor.py",
+        "at": "gui/setEditor.py:119"
+      },
+      {
+        "module": "pyfa",
+        "title": "EVE sign-in",
+        "template": "gui/ssoLogin.py",
+        "at": "gui/ssoLogin.py:13"
+      },
+      {
+        "module": "pyfa",
+        "title": "SSO character management",
+        "template": "gui/esiFittings.py",
+        "at": "gui/esiFittings.py:409"
+      },
+      {
+        "module": "pyfa",
+        "title": "Copy options of a fit",
+        "template": "gui/copySelectDialog.py",
+        "at": "gui/copySelectDialog.py:35"
+      },
+      {
+        "module": "pyfa",
+        "title": "Fit chooser",
+        "template": "gui/fitBrowserLite.py",
+        "at": "gui/fitBrowserLite.py:15"
+      },
+      {
+        "module": "pyfa",
+        "title": "New release",
+        "template": "gui/updateDialog.py",
+        "at": "gui/updateDialog.py:52"
+      },
+      {
+        "module": "pyfa",
+        "title": "Developer tools",
+        "template": "gui/devTools.py",
+        "at": "gui/devTools.py:35"
+      }
+    ],
+    "event": [
+      {
+        "module": "pyfa",
+        "what": "Release check on a thread when the main window opens",
+        "at": "gui/mainFrame.py:234"
+      },
+      {
+        "module": "pyfa",
+        "what": "Refresh of expired EVE tokens on a thread at startup",
+        "at": "pyfa.py:162"
+      },
+      {
+        "module": "pyfa",
+        "what": "Price requests taken from a queue by the price thread",
+        "at": "service/price.py:258"
+      },
+      {
+        "module": "pyfa",
+        "what": "Ship lists taken from a queue by the ship browser thread",
+        "at": "service/market.py:74"
+      },
+      {
+        "module": "pyfa",
+        "what": "Item searches run by the market search thread",
+        "at": "service/market.py:162"
+      }
+    ],
+    "route": [
+      {
+        "module": "pyfa",
+        "method": "GET",
+        "path": "/",
+        "literal": "do_GET",
+        "at": "service/server.py:21"
+      },
+      {
+        "module": "pyfa",
+        "method": "OPTIONS",
+        "path": "/",
+        "literal": "do_OPTIONS",
+        "at": "service/server.py:16"
       }
     ]
   },
-  "routes": [],
+  "routes": [
+    {
+      "caller": "docs/callback.html:84",
+      "module": "pyfa",
+      "method": "GET",
+      "path": "/",
+      "handler": "service/server.py:21",
+      "what": "EVE sign-in answer with code and state, relayed to the port of the pending sign-in"
+    },
+    {
+      "module": "pyfa",
+      "method": "OPTIONS",
+      "path": "/",
+      "handler": "service/server.py:16",
+      "what": "CORS preflight sent by the browser"
+    }
+  ],
   "external_calls": [
     {
       "caller": "service/esiAccess.py:325",
       "to": "EVE Online ESI",
-      "kind": "HTTP GET",
-      "operation": "Fetch skills for the authorized character"
+      "method": "GET",
+      "path": "/v4/characters/{character_id}/skills/",
+      "what": "Fetch skills for the authorized character"
     },
     {
       "caller": "service/esiAccess.py:331",
       "to": "EVE Online ESI",
-      "kind": "HTTP GET",
-      "operation": "Fetch fittings for the authorized character"
+      "method": "GET",
+      "path": "/v2/characters/{character_id}/fittings/",
+      "what": "Fetch fittings for the authorized character"
     },
     {
       "caller": "scripts/dump_crowdin_progress.py:46",
       "to": "Crowdin",
-      "kind": "HTTP GET",
-      "operation": "Fetch translation completion metadata when configured"
+      "method": "GET",
+      "path": "/api/v2/{path}",
+      "what": "Fetch translation completion metadata when configured"
+    },
+    {
+      "caller": "service/esiAccess.py:328",
+      "to": "EVE Online ESI",
+      "method": "GET",
+      "path": "/v5/characters/{character_id}/",
+      "what": "Fetch the security status of the character"
+    },
+    {
+      "caller": "service/esiAccess.py:335",
+      "to": "EVE Online ESI",
+      "method": "POST",
+      "path": "/v2/characters/{character_id}/fittings/",
+      "what": "Store a fit in the EVE account"
+    },
+    {
+      "caller": "service/esiAccess.py:338",
+      "to": "EVE Online ESI",
+      "method": "DELETE",
+      "path": "/v1/characters/{character_id}/fittings/{fitting_id}/",
+      "what": "Delete a fitting of the EVE account"
+    },
+    {
+      "caller": "service/esiAccess.py:322",
+      "to": "EVE Online ESI",
+      "method": "GET",
+      "path": "/v1/dogma/dynamic/items/{type_id}/{item_id}/",
+      "what": "Fetch the attributes of a mutated item"
+    },
+    {
+      "caller": "service/esiAccess.py:95",
+      "to": "EVE Single Sign-On",
+      "method": "GET",
+      "path": "/.well-known/oauth-authorization-server",
+      "what": "Read the authorization server metadata, through the cache"
+    },
+    {
+      "caller": "service/esiAccess.py:104",
+      "to": "EVE Single Sign-On",
+      "method": "GET",
+      "path": "jwks_uri of the server metadata",
+      "what": "Read the signing keys, through the cache"
+    },
+    {
+      "caller": "service/esiAccess.py:219",
+      "to": "EVE Single Sign-On",
+      "method": "POST",
+      "path": "token_endpoint of the server metadata",
+      "what": "Exchange the authorization code or refresh the access token"
+    },
+    {
+      "caller": "gui/ssoLogin.py:69",
+      "to": "EVE Single Sign-On",
+      "method": "GET",
+      "path": "authorization_endpoint of the server metadata",
+      "what": "Open the sign-in in the browser with PKCE"
+    },
+    {
+      "caller": "service/marketSources/fuzzwork.py:58",
+      "to": "Fuzzwork market",
+      "method": "GET",
+      "path": "/aggregates/",
+      "what": "Fetch aggregated prices of the items"
+    },
+    {
+      "caller": "service/marketSources/evetycoon.py:54",
+      "to": "EVE Tycoon",
+      "method": "GET",
+      "path": "/api/v1/market/stats/{region}/{type}",
+      "what": "Fetch the price of one item"
+    },
+    {
+      "caller": "service/marketSources/cevemarket.py:42",
+      "to": "ceve-market.org",
+      "method": "GET",
+      "path": "/tqapi/marketstat for Tranquility, /api/marketstat for Serenity",
+      "what": "Fetch prices for Tranquility or Serenity"
+    },
+    {
+      "caller": "service/update.py:51",
+      "to": "pyfa.io update endpoint",
+      "method": "GET",
+      "path": "/update_check",
+      "what": "Ask for the releases, with the app version and a client hash"
+    },
+    {
+      "caller": "service/update.py:57",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "/repos/pyfa-org/Pyfa/releases",
+      "what": "List the releases when pyfa.io fails"
+    },
+    {
+      "caller": "gui/updateDialog.py:36",
+      "to": "Bootstrap CDN",
+      "method": "GET",
+      "path": "/bootstrap/4.0.0/css/bootstrap.min.css",
+      "what": "Load the stylesheet of the release notes in the embedded web view"
+    },
+    {
+      "caller": "gui/utils/exportHtml.py:95",
+      "to": "jQuery CDN",
+      "method": "GET",
+      "path": "/jquery-1.11.0.min.js, /mobile/1.4.2/jquery.mobile-1.4.2.min.{js,css}",
+      "what": "Load jQuery and jQuery Mobile in the browser that opens the full HTML fit list"
     }
   ],
   "stores": {
@@ -122,10 +790,13 @@
       "kind": "SQLite",
       "declared_in": "db_update.py:38",
       "reads": [
-        "eos/db/__init__.py:56",
-        "service/fit.py:188"
+        "eos/db/__init__.py:82",
+        "eos/db/gamedata/queries.py:82",
+        "service/market.py:162",
+        "db_update.py:63"
       ],
       "writes": [
+        "db_update.py:98",
         "db_update.py:987"
       ]
     },
@@ -133,52 +804,277 @@
       "kind": "SQLite",
       "declared_in": "config.py:185",
       "reads": [
-        "eos/db/saveddata/queries.py:213"
+        "eos/db/saveddata/queries.py:213",
+        "eos/db/saveddata/queries.py:471",
+        "eos/db/saveddata/queries.py:489",
+        "eos/gamedata.py:456"
       ],
       "writes": [
+        "eos/db/saveddata/queries.py:563",
         "service/fit.py:199",
-        "service/port/port.py:171"
+        "service/port/port.py:171",
+        "service/esi.py:210",
+        "eos/gamedata.py:303",
+        "eos/db/migration.py:79"
       ]
     },
     "Bundled reference dataset": {
       "kind": "versioned JSON",
       "declared_in": "db_update.py:39",
       "reads": [
-        "db_update.py:104"
+        "db_update.py:105",
+        "db_update.py:48"
       ],
       "writes": []
+    },
+    "User database backups": {
+      "kind": "copies of saveddata.db",
+      "declared_in": "eos/db/migration.py:64",
+      "reads": [],
+      "writes": [
+        "eos/db/migration.py:70"
+      ]
+    },
+    "Settings files": {
+      "kind": "pickle files in the settings folder",
+      "declared_in": "service/settings.py:41",
+      "reads": [
+        "service/settings.py:81"
+      ],
+      "writes": [
+        "service/settings.py:116"
+      ]
+    },
+    "Local encryption key": {
+      "kind": "Fernet key file that encrypts the EVE refresh tokens",
+      "declared_in": "config.py:170",
+      "reads": [
+        "config.py:176"
+      ],
+      "writes": [
+        "config.py:173"
+      ]
+    },
+    "ESI response cache": {
+      "kind": "SQLite cache of requests-cache",
+      "declared_in": "service/esiAccess.py:81",
+      "reads": [
+        "service/esiAccess.py:95"
+      ],
+      "writes": [
+        "service/esiAccess.py:95"
+      ]
+    },
+    "Search jargon file": {
+      "kind": "YAML",
+      "declared_in": "service/jargon/loader.py:27",
+      "reads": [
+        "service/jargon/loader.py:48"
+      ],
+      "writes": [
+        "service/jargon/loader.py:63"
+      ]
+    },
+    "Application log": {
+      "kind": "log file rotated by day, three kept",
+      "declared_in": "config.py:203",
+      "reads": [],
+      "writes": [
+        "config.py:246",
+        "config.py:260"
+      ]
+    },
+    "HTML fit list file": {
+      "kind": "HTML file, pyfaFits.html by default",
+      "declared_in": "service/settings.py:312",
+      "reads": [],
+      "writes": [
+        "gui/utils/exportHtml.py:68"
+      ]
+    },
+    "Compiled translations and progress": {
+      "kind": "gettext .mo files and locale/progress.json",
+      "declared_in": "crowdin.yml:3",
+      "reads": [
+        "gui/app.py:71",
+        "service/settings.py:576"
+      ],
+      "writes": [
+        "scripts/compile_lang.py:14",
+        "scripts/dump_crowdin_progress.py:116"
+      ]
+    },
+    "Release version file": {
+      "kind": "YAML",
+      "declared_in": "version.yml:1",
+      "reads": [
+        "config.py:144"
+      ],
+      "writes": [
+        "scripts/dump_version.py:27"
+      ]
     }
   },
   "config": [
     {
-      "name": "Python version selection",
-      "at": ".python-version:1"
+      "key": "Python version selection",
+      "declared_in": [
+        ".python-version:1"
+      ],
+      "reads": []
     },
     {
-      "name": "Alternative wxPython groups",
-      "at": "pyproject.toml:51"
+      "key": "Alternative wxPython groups",
+      "declared_in": [
+        "pyproject.toml:51"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:55"
+      ]
     },
     {
-      "name": "Release version file",
-      "at": "version.yml:1"
+      "key": "Release version file",
+      "declared_in": [
+        "version.yml:1"
+      ],
+      "reads": [
+        "config.py:144"
+      ]
     },
     {
-      "name": "Default saved data path",
-      "at": "config.py:116"
+      "key": "Default saved data path",
+      "declared_in": [
+        "config.py:116"
+      ],
+      "reads": [
+        "pyfa.py:110"
+      ]
     },
     {
-      "name": "Application debug logging flag",
-      "at": "pyfa.py:71"
+      "key": "Application debug logging flag",
+      "declared_in": [
+        "pyfa.py:71"
+      ],
+      "reads": [
+        "pyfa.py:105"
+      ]
     },
     {
-      "name": "AppImage packaging recipe",
-      "at": "dist_assets/linux/AppImageBuilder.yml:1"
+      "key": "AppImage packaging recipe",
+      "declared_in": [
+        "dist_assets/linux/AppImageBuilder.yml:1"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:74"
+      ]
+    },
+    {
+      "key": "Optional configforced module (pyfaPath, savePath, gameDB, imgsZIP, experimentalFeatures)",
+      "declared_in": [
+        "config.py:18"
+      ],
+      "reads": [
+        "config.py:138",
+        "config.py:150",
+        "config.py:190",
+        "config.py:194",
+        "config.py:205"
+      ]
+    },
+    {
+      "key": "EVE servers with their sign-in, API and callback addresses",
+      "declared_in": [
+        "config.py:50",
+        "config.py:53"
+      ],
+      "reads": [
+        "service/esiAccess.py:95",
+        "service/esiAccess.py:307"
+      ]
+    },
+    {
+      "key": "Price source and trade hub",
+      "declared_in": [
+        "service/fit.py:91"
+      ],
+      "reads": [
+        "service/price.py:109"
+      ]
+    },
+    {
+      "key": "Network permissions and proxy",
+      "declared_in": [
+        "service/settings.py:177"
+      ],
+      "reads": [
+        "service/network.py:129",
+        "service/network.py:143"
+      ]
+    },
+    {
+      "key": "EVE sign-in method",
+      "declared_in": [
+        "service/settings.py:394"
+      ],
+      "reads": [
+        "service/esi.py:140"
+      ]
+    },
+    {
+      "key": "Suppressed release and pre-release choice",
+      "declared_in": [
+        "service/settings.py:352"
+      ],
+      "reads": [
+        "service/update.py:72",
+        "service/update.py:80"
+      ]
+    },
+    {
+      "key": "Windows packaging recipe",
+      "declared_in": [
+        "pyfa.spec:70"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:122"
+      ]
+    },
+    {
+      "key": "Windows installer recipe",
+      "declared_in": [
+        "dist_assets/win/pyfa-setup.iss:1"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:126"
+      ]
+    },
+    {
+      "key": "macOS packaging recipe",
+      "declared_in": [
+        "dist_assets/mac/pyfa.spec:1"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:190"
+      ]
+    },
+    {
+      "key": "Crowdin file mapping",
+      "declared_in": [
+        "crowdin.yml:2"
+      ],
+      "reads": []
     }
   ],
   "gaps": [
     {
-      "what": "No public application server routes",
-      "why": "Pyfa is a desktop program. The optional EVE sign-in dialog may use a local browser callback; fitting is performed in the local process."
+      "what": "The generator of the bundled game data in staticdata is outside the repository.",
+      "why": "The JSON files are dumped from the EVE client with Phobos (scripts/dump_data.py); the checkout holds only its output.",
+      "class": "outside_repository"
+    },
+    {
+      "what": "Eight small dialogs are not listed in entry_points.screen: the six dialogs of gui/builtinContextMenus (split of a drone stack, pilot security, graph ammo, implant set name, amount, projection range), the name dialog of gui/builtinViews/entityEditor.py:20 and the security status dialog of gui/characterEditor.py:936.",
+      "why": "Each asks for one value or picks one item and belongs to a window that is listed.",
+      "class": "not_enumerated_by_scale"
     }
   ]
 }

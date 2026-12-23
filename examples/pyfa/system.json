@@ -3,7 +3,7 @@
   "root": "pyfa",
   "scope": "sistema",
   "commit": "dd627f7988f7469086be9d2c3f8c841a1e6f61b3",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Pyfa",
@@ -22,11 +22,11 @@
     {
       "name": "Fitting editor user",
       "type": "attore",
-      "what": "Creates and compares game fittings, with optional character and fit import from an existing EVE account.",
+      "what": "Player who creates, imports, compares and exports game fittings, with optional access to an existing EVE account.",
       "proof": [
         {
-          "at": "service/fit.py:185",
-          "has": "def newFit("
+          "at": "pyfa.py:155",
+          "has": "MainFrame(options.title)"
         }
       ],
       "position": "external"
@@ -45,7 +45,10 @@
         "pyfa.py",
         "gui/app.py",
         "gui/mainFrame.py",
-        "gui/builtinViews/fittingView.py"
+        "gui/builtinViews/fittingView.py",
+        "gui/characterSelection.py",
+        "gui/builtinContextMenus",
+        "gui/builtinAdditionPanes"
       ],
       "inside": "Pyfa"
     },
@@ -68,7 +71,7 @@
     {
       "name": "Fitting service",
       "type": "funzionalità",
-      "what": "Creates and loads saved fits, tracks selected characters and options, and requests recalculation after updates.",
+      "what": "Creates, loads, copies, deletes and searches saved fits, tracks selected characters, profiles and options, and requests recalculation after updates.",
       "proof": [
         {
           "at": "service/fit.py:185",
@@ -130,7 +133,7 @@
     {
       "name": "Fitting import and export",
       "type": "funzionalità",
-      "what": "Detects and converts supported fitting formats, including EFT text and XML.",
+      "what": "Detects and converts EFT text, DNA links, EVE XML, ESI JSON and mutated items, and writes EFT, DNA, XML, ESI, multibuy, EFS and statistics text.",
       "proof": [
         {
           "at": "service/port/port.py:214",
@@ -153,14 +156,15 @@
         }
       ],
       "members": [
-        "eos/db/gamedata"
+        "eos/db/gamedata",
+        "store:SQLite game data"
       ],
       "inside": "Pyfa"
     },
     {
       "name": "Saved fittings and characters",
       "type": "database",
-      "what": "Separate user SQLite store holds local fittings and characters.",
+      "what": "User SQLite file with fits, characters, connected EVE accounts, damage and target profiles, implant sets, attribute overrides and cached prices.",
       "proof": [
         {
           "at": "config.py:185",
@@ -168,7 +172,8 @@
         }
       ],
       "members": [
-        "eos/db/saveddata"
+        "eos/db/saveddata",
+        "store:Saved fittings and characters"
       ],
       "inside": "Pyfa"
     },
@@ -183,14 +188,15 @@
         }
       ],
       "members": [
-        "staticdata"
+        "staticdata",
+        "store:Bundled reference dataset"
       ],
       "inside": "Pyfa"
     },
     {
       "name": "Game data builder",
       "type": "funzionalità",
-      "what": "Builds or refreshes the local game reference database from bundled source JSON.",
+      "what": "Compares the build number of the bundled JSON with the local database and rebuilds the game reference database when they differ or on command.",
       "proof": [
         {
           "at": "db_update.py:98",
@@ -199,6 +205,48 @@
       ],
       "members": [
         "db_update.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Game data maintenance scripts",
+      "type": "funzionalità",
+      "what": "Scripts the maintainers run by hand to dump the game data, renew icons and renders and compare or annotate the data. No workflow runs them.",
+      "proof": [
+        {
+          "at": "scripts/dump_data.py:32",
+          "has": "This script extracts data from EVE client"
+        },
+        {
+          "at": "scripts/icons_update.py:24",
+          "has": "This script updates module icons for pyfa"
+        }
+      ],
+      "members": [
+        "scripts/dump_data.py",
+        "scripts/icons_update.py",
+        "scripts/renders_update.py",
+        "scripts/dynamicattributes.py",
+        "scripts/effectUsedBy.py",
+        "scripts/itemDiff.py",
+        "scripts/conversion.py",
+        "scripts/findNonMarket.py",
+        "scripts/compile_data.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Icon and render images",
+      "type": "filesystem",
+      "what": "PNG icons and ship renders of the items and of the interface, read by the windows of the app.",
+      "proof": [
+        {
+          "at": "gui/bitmap_loader.py:141",
+          "has": "'imgs' + os.sep + location"
+        }
+      ],
+      "members": [
+        "imgs"
       ],
       "inside": "Pyfa"
     },
@@ -220,11 +268,19 @@
     {
       "name": "Platform artifacts",
       "type": "funzionalità",
-      "what": "Build workflow packages Ubuntu AppImage, Windows binaries/installer and both macOS architectures.",
+      "what": "Packaging recipes of the Linux AppImage, the Windows PyInstaller folder with its Inno Setup installer, and the macOS app for both architectures.",
       "proof": [
         {
           "at": ".github/workflows/build.yml:122",
           "has": "python -m PyInstaller"
+        },
+        {
+          "at": ".github/workflows/build.yml:74",
+          "has": "AppImageBuilder.yml"
+        },
+        {
+          "at": ".github/workflows/build.yml:190",
+          "has": "dist_assets/mac/pyfa.spec"
         }
       ],
       "members": [
@@ -236,7 +292,7 @@
     {
       "name": "Github Actions",
       "type": "servizio o API",
-      "what": "Builds release artifacts via platform jobs and records the generated release version.",
+      "what": "Runs the build workflow on pushes to master, version tags and manual starts, and drafts the release of a tag.",
       "proof": [
         {
           "at": ".github/workflows/build.yml:1",
@@ -246,13 +302,13 @@
       "position": "external",
       "registry": "github.actions",
       "family": "provider",
-      "role": "Platform packaging",
+      "role": "Platform packaging and draft releases",
       "mode": "GitHub Actions workflow"
     },
     {
       "name": "Translation preparation",
       "type": "funzionalità",
-      "what": "Compiles translations and optionally records Crowdin completion data at packaging time.",
+      "what": "Compiles the gettext catalogues and records the translation progress of Crowdin when its key is set.",
       "proof": [
         {
           "at": "scripts/compile_lang.py:14",
@@ -261,6 +317,7 @@
       ],
       "members": [
         "scripts/compile_lang.py",
+        "scripts/msgfmt.py",
         "scripts/dump_crowdin_progress.py"
       ],
       "inside": "Pyfa"
@@ -284,41 +341,51 @@
     {
       "name": "EVE account connection",
       "type": "schermata",
-      "what": "Opens the EVE account login and provides optional character and fitting import.",
+      "what": "Windows for the EVE account: sign-in, list of connected characters, browsing of the fittings stored in the game and export of a fit to it.",
       "proof": [
         {
           "at": "gui/ssoLogin.py:25",
           "has": "EVE Single Sign-On"
+        },
+        {
+          "at": "gui/esiFittings.py:266",
+          "has": "class ExportToEve("
         }
       ],
       "members": [
         "gui/ssoLogin.py",
-        "gui/esiFittings.py",
-        "service/esi.py",
-        "service/esiAccess.py"
+        "gui/esiFittings.py"
       ],
       "inside": "Desktop fitting editor"
     },
     {
       "name": "EVE Single Sign-On",
       "type": "servizio o API",
-      "what": "EVE provides browser sign-in for optional character-specific features.",
+      "what": "EVE authorization server: browser sign-in with PKCE, token issue and refresh, signing keys. Tranquility and Serenity have separate hosts.",
       "proof": [
         {
           "at": "gui/ssoLogin.py:69",
           "has": "webbrowser.open(uri)"
+        },
+        {
+          "at": "service/esiAccess.py:219",
+          "has": "self._session.post("
         }
       ],
       "position": "external",
       "family": "provider",
       "role": "Account authorization",
-      "mode": "Browser-based single sign-on"
+      "mode": "Browser sign-in and HTTPS token endpoint"
     },
     {
       "name": "EVE Online ESI",
       "type": "servizio o API",
-      "what": "Official game API serves skills and fitting lists for authorized characters.",
+      "what": "Official game API: character skills and security status, fittings stored in the game (read, create, delete) and attributes of mutated items.",
       "proof": [
+        {
+          "at": "service/esiAccess.py:307",
+          "has": "self._session.get("
+        },
         {
           "at": "service/esiAccess.py:325",
           "has": "EsiEndpoints.CHAR_SKILLS"
@@ -326,8 +393,626 @@
       ],
       "position": "external",
       "family": "provider",
-      "role": "Authorized EVE character data",
+      "role": "EVE character, fitting and dynamic item data",
       "mode": "HTTPS API"
+    },
+    {
+      "name": "Contributor",
+      "type": "attore",
+      "what": "Developer who builds the game database, compiles translations and runs the tests from a checkout.",
+      "proof": [
+        {
+          "at": "CONTRIBUTING.md:87",
+          "has": "uv run --with pytest python -m pytest"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Ship browser",
+      "type": "schermata",
+      "what": "Lists ship groups, hulls and the fits saved for each hull, with a search field and recent fits.",
+      "proof": [
+        {
+          "at": "gui/shipBrowser.py:315",
+          "has": "sFit.getFitsWithShip(shipID)"
+        }
+      ],
+      "members": [
+        "gui/shipBrowser.py",
+        "gui/builtinShipBrowser"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "Market browser",
+      "type": "schermata",
+      "what": "Tree of market groups and search over the game items that can be added to a fit.",
+      "proof": [
+        {
+          "at": "gui/builtinMarketBrowser/itemView.py:239",
+          "has": "self.sMkt.searchItems("
+        }
+      ],
+      "members": [
+        "gui/marketBrowser.py",
+        "gui/builtinMarketBrowser"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "Market service",
+      "type": "funzionalità",
+      "what": "Answers ship lists and item searches on worker threads, expands jargon abbreviations and finds item variations.",
+      "proof": [
+        {
+          "at": "service/market.py:99",
+          "has": "class SearchWorkerThread("
+        }
+      ],
+      "members": [
+        "service/market.py",
+        "service/jargon"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Fit commands",
+      "type": "funzionalità",
+      "what": "Undoable commands that change a fit, one command history for each fit.",
+      "proof": [
+        {
+          "at": "service/fit.py:239",
+          "has": "wx.CommandProcessor(maxCommands=100)"
+        }
+      ],
+      "members": [
+        "gui/fitCommands"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Price service",
+      "type": "funzionalità",
+      "what": "Fetches market prices from the chosen source with fallback to the others, caches them and looks for cheaper variations.",
+      "proof": [
+        {
+          "at": "service/price.py:71",
+          "has": "def fetchPrices("
+        }
+      ],
+      "members": [
+        "service/price.py",
+        "service/marketSources"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Network access control",
+      "type": "funzionalità",
+      "what": "Single gate of price and update requests: checks the permissions of the user, adds the proxy and turns HTTP failures into typed errors.",
+      "proof": [
+        {
+          "at": "service/network.py:73",
+          "has": "def get(self, url, type"
+        }
+      ],
+      "members": [
+        "service/network.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Update check",
+      "type": "funzionalità",
+      "what": "Looks for a newer release in the background at startup and shows its notes, unless that version was suppressed.",
+      "proof": [
+        {
+          "at": "service/update.py:37",
+          "has": "class CheckUpdateThread("
+        }
+      ],
+      "members": [
+        "service/update.py",
+        "gui/updateDialog.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Character service",
+      "type": "funzionalità",
+      "what": "Creates, saves and imports characters, exports skill plans and synchronizes skills from the EVE account.",
+      "proof": [
+        {
+          "at": "service/character.py:490",
+          "has": "class UpdateAPIThread("
+        }
+      ],
+      "members": [
+        "service/character.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Character editor",
+      "type": "schermata",
+      "what": "Edits skill levels, clone state, implants and the EVE account of a character.",
+      "proof": [
+        {
+          "at": "gui/characterEditor.py:135",
+          "has": "class CharacterEditor("
+        }
+      ],
+      "members": [
+        "gui/characterEditor.py"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "Pattern, profile and implant set editors",
+      "type": "schermata",
+      "what": "Editors of damage patterns, target profiles and implant sets with clipboard import and export.",
+      "proof": [
+        {
+          "at": "gui/patternEditor.py:275",
+          "has": "sDP.importPatterns(text)"
+        }
+      ],
+      "members": [
+        "gui/patternEditor.py",
+        "gui/targetProfileEditor.py",
+        "gui/setEditor.py",
+        "service/damagePattern.py",
+        "service/targetProfile.py",
+        "service/implantSet.py"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "Attribute override editor",
+      "type": "schermata",
+      "what": "Development window that overrides item attributes and imports or exports the overrides as CSV.",
+      "proof": [
+        {
+          "at": "gui/propertyEditor.py:121",
+          "has": "item.setOverride(attr, float(value))"
+        }
+      ],
+      "members": [
+        "gui/propertyEditor.py"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "Item stats window",
+      "type": "schermata",
+      "what": "Window of one item: description, traits, base and modified attributes with CSV export, requirements, effects, the sources of each modifier and, for mutated items, sliders that change their attributes.",
+      "proof": [
+        {
+          "at": "gui/itemStats.py:44",
+          "has": "class ItemStatsFrame("
+        }
+      ],
+      "members": [
+        "gui/itemStats.py",
+        "gui/builtinItemStatsViews"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "Preferences",
+      "type": "schermata",
+      "what": "Preference pages: general, market, graphs, network and proxy, EVE sign-in, logging, database cleaning and HTML export.",
+      "proof": [
+        {
+          "at": "gui/mainFrame.py:495",
+          "has": "PreferenceDialog(self)"
+        }
+      ],
+      "members": [
+        "gui/preferenceDialog.py",
+        "gui/builtinPreferenceViews"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "Error window",
+      "type": "schermata",
+      "what": "Shows the traceback of an unhandled exception with version information to report.",
+      "proof": [
+        {
+          "at": "gui/errorDialog.py:42",
+          "has": "def HandleException("
+        }
+      ],
+      "members": [
+        "gui/errorDialog.py"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "HTML fit list",
+      "type": "funzionalità",
+      "what": "Writes all saved fits as one HTML page. The full form holds the EFT text of each fit and loads jQuery Mobile from its CDN when a browser opens it; the minimal form is a list of o.smium.org links.",
+      "proof": [
+        {
+          "at": "gui/utils/exportHtml.py:38",
+          "has": "class exportHtmlThread("
+        }
+      ],
+      "members": [
+        "gui/utils/exportHtml.py",
+        "store:HTML fit list file"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "User database upkeep",
+      "type": "funzionalità",
+      "what": "Creates the user database or backs it up, migrates its schema and repairs orphaned or empty rows at startup.",
+      "proof": [
+        {
+          "at": "service/prefetch.py:39",
+          "has": "migration.update("
+        }
+      ],
+      "members": [
+        "service/prefetch.py",
+        "eos/db/migration.py",
+        "eos/db/migrations",
+        "eos/db/saveddata/databaseRepair.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "EVE account service",
+      "type": "funzionalità",
+      "what": "Client of the EVE sign-in and of ESI: authorization requests, token exchange, validation and refresh, API calls and their errors.",
+      "proof": [
+        {
+          "at": "service/esiAccess.py:80",
+          "has": "CachedSession("
+        }
+      ],
+      "members": [
+        "service/esi.py",
+        "service/esiAccess.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Local sign-in callback server",
+      "type": "funzionalità",
+      "what": "HTTP server on localhost, opened on a free port during sign-in, that receives the authorization code from the callback page.",
+      "proof": [
+        {
+          "at": "service/esi.py:185",
+          "has": "StoppableHTTPServer(('localhost', port), AuthHandler)"
+        }
+      ],
+      "members": [
+        "service/server.py"
+      ],
+      "inside": "EVE account service"
+    },
+    {
+      "name": "Sign-in callback page",
+      "type": "schermata",
+      "what": "Static page the EVE sign-in returns to: it relays the code to the local server or shows a text to paste into Pyfa.",
+      "proof": [
+        {
+          "at": "docs/callback.html:84",
+          "has": "stateInfo.redirect + window.location.search"
+        }
+      ],
+      "members": [
+        "docs/callback.html"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Settings files",
+      "type": "filesystem",
+      "what": "Folder of pickled settings: options, open fits, network permissions and proxy, sign-in method, graph and theme choices.",
+      "proof": [
+        {
+          "at": "service/settings.py:116",
+          "has": "pickle.dump(self.info"
+        }
+      ],
+      "members": [
+        "store:Settings files"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "User database backups",
+      "type": "filesystem",
+      "what": "Copy of the user database made before each schema migration.",
+      "proof": [
+        {
+          "at": "eos/db/migration.py:70",
+          "has": "shutil.copyfile(config.saveDB, toFile)"
+        }
+      ],
+      "members": [
+        "store:User database backups"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Local encryption key",
+      "type": "filesystem",
+      "what": "Key file made at the first start in the user data folder. It encrypts the EVE refresh tokens and its hash identifies this installation.",
+      "proof": [
+        {
+          "at": "config.py:173",
+          "has": "Fernet.generate_key()"
+        }
+      ],
+      "members": [
+        "store:Local encryption key"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Application log",
+      "type": "filesystem",
+      "what": "Log file rotated by day. Without debug mode the records are held back until an error is logged.",
+      "proof": [
+        {
+          "at": "config.py:259",
+          "has": "FingersCrossedHandler("
+        }
+      ],
+      "members": [
+        "store:Application log"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Translation catalogues",
+      "type": "filesystem",
+      "what": "Gettext sources and compiled catalogues of the interface, with the recorded translation progress.",
+      "proof": [
+        {
+          "at": "gui/app.py:31",
+          "has": "os.path.join(config.pyfaPath, \"locale\")"
+        }
+      ],
+      "members": [
+        "locale",
+        "store:Compiled translations and progress"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Search jargon file",
+      "type": "filesystem",
+      "what": "YAML file of search abbreviations the user can extend.",
+      "proof": [
+        {
+          "at": "service/jargon/loader.py:27",
+          "has": "'user_jargon.yaml'"
+        }
+      ],
+      "members": [
+        "store:Search jargon file"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "ESI response cache",
+      "type": "database",
+      "what": "SQLite cache of the sign-in metadata and signing keys, usable when stale if the server fails.",
+      "proof": [
+        {
+          "at": "service/esiAccess.py:80",
+          "has": "CachedSession("
+        }
+      ],
+      "members": [
+        "store:ESI response cache"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Release version stamp",
+      "type": "funzionalità",
+      "what": "Writes the version from git tags or the environment into the version file read by the app.",
+      "proof": [
+        {
+          "at": "scripts/dump_version.py:27",
+          "has": "yaml.dump(data, file"
+        }
+      ],
+      "members": [
+        "scripts/dump_version.py",
+        "version.yml",
+        "store:Release version file"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "User-chosen files",
+      "type": "filesystem",
+      "what": "Fit, skill, character, override, item attribute, HTML and game data files at paths the user picks.",
+      "proof": [
+        {
+          "at": "service/port/port.py:137",
+          "has": "with open(path, \"rb\") as file_"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "EVE client files",
+      "type": "filesystem",
+      "what": "Installed EVE Online client and its shared resource cache, the source of the game data and of the icons.",
+      "proof": [
+        {
+          "at": "scripts/dump_data.py:34",
+          "has": "Path to EVE client"
+        },
+        {
+          "at": "scripts/icons_update.py:25",
+          "has": "shared cache folder"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Fuzzwork market",
+      "type": "servizio o API",
+      "what": "Default source of aggregated item prices.",
+      "proof": [
+        {
+          "at": "service/marketSources/fuzzwork.py:58",
+          "has": "network.get(url=baseurl"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Market prices, default source",
+      "mode": "HTTPS API"
+    },
+    {
+      "name": "EVE Tycoon",
+      "type": "servizio o API",
+      "what": "Alternative source of item prices, asked item by item.",
+      "proof": [
+        {
+          "at": "service/marketSources/evetycoon.py:54",
+          "has": "network.get(url=url"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Market prices, fallback source",
+      "mode": "HTTPS API"
+    },
+    {
+      "name": "ceve-market.org",
+      "type": "servizio o API",
+      "what": "Source of item prices for Tranquility and the only one for the Serenity server.",
+      "proof": [
+        {
+          "at": "service/marketSources/cevemarket.py:42",
+          "has": "network.get(url=baseurl"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Market prices, fallback source and Serenity",
+      "mode": "HTTPS API"
+    },
+    {
+      "name": "pyfa.io update endpoint",
+      "type": "servizio o API",
+      "what": "Project site that answers the update check with the list of releases.",
+      "proof": [
+        {
+          "at": "service/update.py:52",
+          "has": "https://www.pyfa.io/update_check"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Release information",
+      "mode": "HTTPS API"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Release list used when pyfa.io fails, draft releases of the tags, wxPython wheels for Linux and the AppImage builder.",
+      "proof": [
+        {
+          "at": "service/update.py:58",
+          "has": "https://api.github.com/repos/pyfa-org/Pyfa/releases"
+        }
+      ],
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "Releases and build downloads",
+      "mode": "HTTPS API, gh command line and file downloads"
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "what": "Hosts the page the EVE sign-in returns to.",
+      "proof": [
+        {
+          "at": "docs/index.md:5",
+          "has": "GitHub Pages"
+        }
+      ],
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "Static hosting of the sign-in callback page",
+      "mode": "GitHub Pages site built from docs/"
+    },
+    {
+      "name": "Bootstrap CDN",
+      "type": "servizio o API",
+      "what": "Serves the stylesheet of the release notes shown in the update window.",
+      "proof": [
+        {
+          "at": "gui/updateDialog.py:36",
+          "has": "https://maxcdn.bootstrapcdn.com/bootstrap"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Stylesheet of the release notes",
+      "mode": "HTTPS file download by the embedded web view"
+    },
+    {
+      "name": "jQuery CDN",
+      "type": "servizio o API",
+      "what": "Serves jQuery and jQuery Mobile to the browser that opens the full HTML fit list.",
+      "proof": [
+        {
+          "at": "gui/utils/exportHtml.py:95",
+          "has": "https://code.jquery.com/mobile/1.4.2/"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Scripts and stylesheet of the exported HTML fit list",
+      "mode": "HTTPS file download by the browser of the user"
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "what": "Package index of the Python dependencies pinned in uv.lock.",
+      "proof": [
+        {
+          "at": "uv.lock:21",
+          "has": "https://pypi.org/simple"
+        }
+      ],
+      "position": "external",
+      "registry": "pypi",
+      "family": "provider",
+      "role": "Python package index of the builds",
+      "mode": "HTTPS package downloads by uv"
+    },
+    {
+      "name": "Ubuntu package archives",
+      "type": "servizio o API",
+      "what": "Ubuntu 22.04 archive and the deadsnakes PPA whose packages are bundled in the AppImage.",
+      "proof": [
+        {
+          "at": "dist_assets/linux/AppImageBuilder.yml:17",
+          "has": "us.archive.ubuntu.com/ubuntu jammy main"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "System packages of the AppImage",
+      "mode": "APT repositories"
     }
   ],
   "flows": [
@@ -339,15 +1024,14 @@
         "dati"
       ],
       "nodes": [
-        "Fitting editor user",
+        "Contributor",
         "Game data builder",
         "Bundled reference dataset",
-        "SQLite game data",
-        "Desktop fitting editor"
+        "SQLite game data"
       ],
       "arrows": [
         {
-          "from": "Fitting editor user",
+          "from": "Contributor",
           "to": "Game data builder",
           "kind": "attiva",
           "data": "Build the bundled game database",
@@ -358,9 +1042,17 @@
           "from": "Bundled reference dataset",
           "to": "Game data builder",
           "kind": "legge",
-          "data": "Read game and fitting effect source data",
+          "data": "Game and fitting effect source data",
           "cite": "db_update.py:105",
           "has": "rawData = json.load(f)"
+        },
+        {
+          "from": "Game data builder",
+          "to": "Game data builder",
+          "kind": "trasforma",
+          "data": "Turn the JSON rows into the tables of the game schema",
+          "cite": "db_update.py:159",
+          "has": "eos.db.gamedata_session.add(instance)"
         },
         {
           "from": "Game data builder",
@@ -369,27 +1061,479 @@
           "data": "Commit generated SQLite reference tables",
           "cite": "db_update.py:987",
           "has": "eos.db.gamedata_session.commit()"
-        },
-        {
-          "from": "SQLite game data",
-          "to": "Desktop fitting editor",
-          "kind": "legge",
-          "data": "Open the game database from Python startup",
-          "cite": "pyfa.py:129",
-          "has": "import eos.db"
         }
       ],
       "entries": [
         {
-          "node": "Fitting editor user",
+          "node": "Contributor",
           "kind": "comando",
-          "what": "Generate the reference store or open the app with stale game data."
+          "what": "Run db_update.py from the checkout."
         }
       ],
       "effects": [
         {
           "node": "SQLite game data",
-          "what": "The SQLite database contains the schema and source data used by EOS."
+          "what": "A new eve.db holds the schema and the game data used by EOS."
+        }
+      ]
+    },
+    {
+      "name": "Dump the game data from the EVE client",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Contributor",
+        "Game data maintenance scripts",
+        "EVE client files",
+        "User-chosen files"
+      ],
+      "arrows": [
+        {
+          "from": "Contributor",
+          "to": "Game data maintenance scripts",
+          "kind": "attiva",
+          "data": "Run the dump with the paths of the client and of Phobos",
+          "cite": "scripts/dump_data.py:32",
+          "has": "This script extracts data from EVE client"
+        },
+        {
+          "from": "EVE client files",
+          "to": "Game data maintenance scripts",
+          "kind": "legge",
+          "data": "Resources of the installed client, read with Phobos",
+          "cite": "scripts/dump_data.py:129",
+          "has": "ResourceBrowser(eve_path=path_eve"
+        },
+        {
+          "from": "Game data maintenance scripts",
+          "to": "User-chosen files",
+          "kind": "scrive",
+          "data": "JSON files in groups of 5000 rows",
+          "cite": "scripts/dump_data.py:109",
+          "has": "open(filepath, 'wb')"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Contributor",
+          "kind": "comando",
+          "what": "Run scripts/dump_data.py with --eve, --phobos and --json."
+        }
+      ],
+      "effects": [
+        {
+          "node": "User-chosen files",
+          "what": "The chosen folder holds the JSON files in the layout the game data builder reads."
+        }
+      ]
+    },
+    {
+      "name": "Update item icons and ship renders from the EVE client",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Contributor",
+        "Game data maintenance scripts",
+        "SQLite game data",
+        "EVE client files",
+        "Icon and render images"
+      ],
+      "arrows": [
+        {
+          "from": "Contributor",
+          "to": "Game data maintenance scripts",
+          "kind": "attiva",
+          "data": "Run the icon update with the shared cache of the client",
+          "cite": "scripts/icons_update.py:24",
+          "has": "This script updates module icons for pyfa"
+        },
+        {
+          "from": "SQLite game data",
+          "to": "Game data maintenance scripts",
+          "kind": "legge",
+          "data": "Icons and graphics the items name",
+          "cite": "scripts/icons_update.py:36",
+          "has": "sqlite3.connect(db_path)"
+        },
+        {
+          "from": "EVE client files",
+          "to": "Game data maintenance scripts",
+          "kind": "legge",
+          "data": "Image of each icon in the resource cache",
+          "cite": "scripts/icons_update.py:165",
+          "has": "Image.open(fullpath)"
+        },
+        {
+          "from": "Game data maintenance scripts",
+          "to": "Icon and render images",
+          "kind": "scrive",
+          "data": "Save the changed and new images",
+          "cite": "scripts/icons_update.py:202",
+          "has": "icon.save(fullpath, 'png')"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Contributor",
+          "kind": "comando",
+          "what": "Run scripts/icons_update.py with --eve and --icons."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Icon and render images",
+          "what": "Unused images are removed, changed ones replaced and missing ones added."
+        }
+      ]
+    },
+    {
+      "name": "Translate the interface through Crowdin",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Contributor",
+        "Translation catalogues",
+        "Crowdin",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Contributor",
+          "to": "Translation catalogues",
+          "kind": "scrive",
+          "data": "Extract the marked texts into the template",
+          "cite": "locale/README.md:87",
+          "has": "xgettext --from-code=UTF-8 -o locale/lang.pot"
+        },
+        {
+          "from": "Translation catalogues",
+          "to": "Crowdin",
+          "kind": "legge",
+          "data": "Template offered to the translators",
+          "cite": "crowdin.yml:2",
+          "has": "/locale/*.pot"
+        },
+        {
+          "from": "Crowdin",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Pull request with the translations",
+          "cite": "locale/README.md:24",
+          "has": "produce a PR on GitHub"
+        },
+        {
+          "from": "Crowdin",
+          "to": "Translation catalogues",
+          "kind": "scrive",
+          "data": "Catalogue of each language",
+          "cite": "crowdin.yml:3",
+          "has": "LC_MESSAGES/lang.po"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Contributor",
+          "kind": "comando",
+          "what": "Regenerate the template with xgettext."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation catalogues",
+          "what": "The repository receives the translated catalogues once the pull request is merged."
+        }
+      ]
+    },
+    {
+      "name": "Rebuild stale game data when the app starts",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop fitting editor",
+        "Game data builder",
+        "Bundled reference dataset",
+        "SQLite game data"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop fitting editor",
+          "to": "Game data builder",
+          "kind": "chiama",
+          "data": "Ask whether the database is missing or stale",
+          "cite": "pyfa.py:125",
+          "has": "db_needs_update() is True"
+        },
+        {
+          "from": "Bundled reference dataset",
+          "to": "Game data builder",
+          "kind": "legge",
+          "data": "Build number of the bundled data",
+          "cite": "db_update.py:48",
+          "has": "metadata.0.json"
+        },
+        {
+          "from": "SQLite game data",
+          "to": "Game data builder",
+          "kind": "legge",
+          "data": "Build number and schema version of the local database",
+          "cite": "db_update.py:63",
+          "has": "client_build"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Game data builder",
+          "kind": "chiama",
+          "data": "Rebuild the database",
+          "cite": "pyfa.py:126",
+          "has": "update_db()"
+        },
+        {
+          "from": "Game data builder",
+          "to": "SQLite game data",
+          "kind": "scrive",
+          "data": "Replace the old file with the new tables",
+          "cite": "db_update.py:98",
+          "has": "create_all(eos.db.gamedata_engine)"
+        },
+        {
+          "from": "SQLite game data",
+          "to": "Desktop fitting editor",
+          "kind": "legge",
+          "data": "Game data version in use",
+          "cite": "eos/db/__init__.py:82",
+          "has": "config.gamedata_version = gamedata_session.execute("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop fitting editor",
+          "kind": "avvio di un processo",
+          "what": "Start pyfa.py."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop fitting editor",
+          "what": "The editor opens on game data of the bundled build."
+        }
+      ]
+    },
+    {
+      "name": "Prepare the user data folder and the encryption key at startup",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Desktop fitting editor",
+        "Local encryption key",
+        "EVE account service"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop fitting editor",
+          "to": "Desktop fitting editor",
+          "kind": "trasforma",
+          "data": "Choose and create the user data folder",
+          "cite": "config.py:161",
+          "has": "__createDirs(savePath)"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Local encryption key",
+          "kind": "scrive",
+          "data": "Make the key when the file is missing",
+          "cite": "config.py:173",
+          "has": "Fernet.generate_key()"
+        },
+        {
+          "from": "Local encryption key",
+          "to": "Desktop fitting editor",
+          "kind": "legge",
+          "data": "Build the cipher and the hash of the installation",
+          "cite": "config.py:176",
+          "has": "fp.read()"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "EVE account service",
+          "kind": "trasferisce",
+          "data": "Cipher that protects the refresh tokens",
+          "cite": "service/esiAccess.py:137",
+          "has": "config.cipher.encrypt("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop fitting editor",
+          "kind": "avvio di un processo",
+          "what": "Start the app."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local encryption key",
+          "what": "The key exists in the user data folder and stays the same at later starts."
+        },
+        {
+          "node": "EVE account service",
+          "what": "Refresh tokens can be encrypted before they are saved."
+        }
+      ]
+    },
+    {
+      "name": "Back up, migrate and repair the user database at startup",
+      "area": "dati dell'utente",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop fitting editor",
+        "User database upkeep",
+        "Saved fittings and characters",
+        "User database backups"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop fitting editor",
+          "to": "User database upkeep",
+          "kind": "attiva",
+          "data": "Prepare the user database before the window opens",
+          "cite": "pyfa.py:133",
+          "has": "import service.prefetch"
+        },
+        {
+          "from": "Saved fittings and characters",
+          "to": "User database upkeep",
+          "kind": "legge",
+          "data": "Schema version of the file",
+          "cite": "eos/db/migration.py:48",
+          "has": "PRAGMA user_version"
+        },
+        {
+          "from": "User database upkeep",
+          "to": "User database backups",
+          "kind": "scrive",
+          "data": "Copy the database before an upgrade",
+          "cite": "eos/db/migration.py:70",
+          "has": "shutil.copyfile(config.saveDB, toFile)"
+        },
+        {
+          "from": "User database upkeep",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Run the upgrade steps one version at a time and store the new version",
+          "cite": "eos/db/migration.py:79",
+          "has": "func(wrapped)"
+        },
+        {
+          "from": "User database upkeep",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Repair orphaned skills, characters, patterns and empty names",
+          "cite": "service/prefetch.py:44",
+          "has": "OrphanedCharacterSkills("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop fitting editor",
+          "kind": "avvio di un processo",
+          "what": "Start pyfa.py with an existing user database."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The schema matches the app and broken references are repaired."
+        },
+        {
+          "node": "User database backups",
+          "what": "A copy of the former database is kept."
+        }
+      ]
+    },
+    {
+      "name": "Restore language, settings and open fits at startup",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Settings files",
+        "Translation catalogues",
+        "Fitting service",
+        "Saved fittings and characters"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Open the main window",
+          "cite": "pyfa.py:155",
+          "has": "MainFrame(options.title)"
+        },
+        {
+          "from": "Settings files",
+          "to": "Desktop fitting editor",
+          "kind": "legge",
+          "data": "Saved options and the list of open fits",
+          "cite": "service/settings.py:81",
+          "has": "pickle.load(f)"
+        },
+        {
+          "from": "Translation catalogues",
+          "to": "Desktop fitting editor",
+          "kind": "legge",
+          "data": "Catalogue of the chosen language",
+          "cite": "gui/app.py:71",
+          "has": "self.locale.AddCatalog(langDomain)"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Check that each fit still exists",
+          "cite": "gui/mainFrame.py:267",
+          "has": "sFit.getFit(id, basic=True)"
+        },
+        {
+          "from": "Saved fittings and characters",
+          "to": "Fitting service",
+          "kind": "legge",
+          "data": "Load the saved fit",
+          "cite": "eos/db/saveddata/queries.py:213",
+          "has": "saveddata_session.query(Fit)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "avvio di un processo",
+          "what": "Open the desktop app."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop fitting editor",
+          "what": "The editor opens in the chosen language with the fits of the last session, when that option is on."
         }
       ]
     },
@@ -402,29 +1546,30 @@
       ],
       "nodes": [
         "Fitting editor user",
-        "Desktop fitting editor",
+        "Ship browser",
         "Fitting service",
         "SQLite game data",
         "Saved fittings and characters",
         "EOS fitting calculator",
+        "Desktop fitting editor",
         "Fitting statistics panel"
       ],
       "arrows": [
         {
           "from": "Fitting editor user",
-          "to": "Desktop fitting editor",
+          "to": "Ship browser",
           "kind": "attiva",
-          "data": "Open the fitting editor",
-          "cite": "pyfa.py:155",
-          "has": "MainFrame(options.title)"
+          "data": "Confirm the name of the new fit",
+          "cite": "gui/builtinShipBrowser/shipItem.py:80",
+          "has": "self.createNewFit"
         },
         {
-          "from": "Desktop fitting editor",
+          "from": "Ship browser",
           "to": "Fitting service",
           "kind": "chiama",
-          "data": "Load the active fit for the stats pane",
-          "cite": "gui/statsPane.py:78",
-          "has": "sFit.getFit(activeFitID)"
+          "data": "Create a fit on the chosen hull",
+          "cite": "gui/builtinShipBrowser/shipItem.py:190",
+          "has": "sFit.newFit("
         },
         {
           "from": "SQLite game data",
@@ -451,6 +1596,22 @@
           "has": "fit.calculateModifiedAttributes()"
         },
         {
+          "from": "Ship browser",
+          "to": "Desktop fitting editor",
+          "kind": "invia",
+          "data": "Select the new fit in the editor",
+          "cite": "gui/builtinShipBrowser/shipItem.py:193",
+          "has": "FitSelected(fitID=fitID)"
+        },
+        {
+          "from": "Fitting statistics panel",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Load the active fit for the stats pane",
+          "cite": "gui/statsPane.py:78",
+          "has": "sFit.getFit(activeFitID)"
+        },
+        {
           "from": "Fitting service",
           "to": "Fitting statistics panel",
           "kind": "trasferisce",
@@ -463,13 +1624,997 @@
         {
           "node": "Fitting editor user",
           "kind": "controllo dell'interfaccia",
-          "what": "Create a fit or change the active fitting."
+          "what": "Choose New on a hull of the ship browser and confirm the name."
         }
       ],
       "effects": [
         {
+          "node": "Saved fittings and characters",
+          "what": "The new fit is saved."
+        },
+        {
           "node": "Fitting statistics panel",
           "what": "Shows the calculated resources and other selected fit metrics."
+        }
+      ]
+    },
+    {
+      "name": "Add a module to a fit and undo the change",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Market browser",
+        "Desktop fitting editor",
+        "Fit commands",
+        "Fitting service",
+        "Saved fittings and characters"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Market browser",
+          "kind": "attiva",
+          "data": "Activate an item of the market list",
+          "cite": "gui/builtinMarketBrowser/itemView.py:56",
+          "has": "self.itemActivated"
+        },
+        {
+          "from": "Market browser",
+          "to": "Desktop fitting editor",
+          "kind": "invia",
+          "data": "Item to add to the active fit",
+          "cite": "gui/builtinMarketBrowser/itemView.py:100",
+          "has": "ItemSelected(itemID="
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fit commands",
+          "kind": "chiama",
+          "data": "Submit the undoable command",
+          "cite": "gui/builtinViews/fittingView.py:403",
+          "has": "command.Submit(cmd.GuiAddLocalModuleCommand("
+        },
+        {
+          "from": "Fit commands",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Recalculate the changed fit",
+          "cite": "gui/fitCommands/gui/localModule/add.py:28",
+          "has": "sFit.recalc(self.fitID)"
+        },
+        {
+          "from": "Fit commands",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Commit the added module",
+          "cite": "gui/fitCommands/gui/localModule/add.py:30",
+          "has": "eos.db.commit()"
+        },
+        {
+          "from": "Fit commands",
+          "to": "Desktop fitting editor",
+          "kind": "invia",
+          "data": "Announce the changed fit to the open views",
+          "cite": "gui/fitCommands/gui/localModule/add.py:31",
+          "has": "wx.PostEvent("
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fit commands",
+          "kind": "chiama",
+          "data": "Undo the last command of the active fit",
+          "cite": "gui/mainFrame.py:543",
+          "has": "command.Undo()"
+        },
+        {
+          "from": "Fit commands",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Commit the fit without the module",
+          "cite": "gui/fitCommands/gui/localModule/add.py:46",
+          "has": "eos.db.commit()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Activate an item in the market list, then Undo or Redo from the Edit menu."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The fit is saved with or without the module, as the last command left it."
+        },
+        {
+          "node": "Desktop fitting editor",
+          "what": "The fit view and the statistics are refreshed."
+        }
+      ]
+    },
+    {
+      "name": "Project a saved fit onto the active fit",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Ship browser",
+        "Fit commands",
+        "Fitting service",
+        "EOS fitting calculator",
+        "Saved fittings and characters",
+        "Desktop fitting editor"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Ship browser",
+          "kind": "attiva",
+          "data": "Project onto Active Fit in the menu of a fit",
+          "cite": "gui/builtinShipBrowser/fitItem.py:233",
+          "has": "self.OnProjectToFit"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Fit commands",
+          "kind": "chiama",
+          "data": "Undoable projection",
+          "cite": "gui/builtinShipBrowser/fitItem.py:181",
+          "has": "cmd.GuiAddProjectedFitsCommand("
+        },
+        {
+          "from": "Fit commands",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Recalculate the target fit",
+          "cite": "gui/fitCommands/gui/projectedFit/add.py:28",
+          "has": "sFit.recalc(self.fitID)"
+        },
+        {
+          "from": "Fitting service",
+          "to": "EOS fitting calculator",
+          "kind": "chiama",
+          "data": "Calculate modified attributes",
+          "cite": "service/fit.py:540",
+          "has": "fit.calculateModifiedAttributes()"
+        },
+        {
+          "from": "EOS fitting calculator",
+          "to": "EOS fitting calculator",
+          "kind": "trasforma",
+          "data": "Apply the effects of each active projected fit",
+          "cite": "eos/saveddata/fit.py:1137",
+          "has": "for fit in self.projectedFits"
+        },
+        {
+          "from": "Fit commands",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Commit the projection",
+          "cite": "gui/fitCommands/gui/projectedFit/add.py:30",
+          "has": "eos.db.commit()"
+        },
+        {
+          "from": "Fit commands",
+          "to": "Desktop fitting editor",
+          "kind": "invia",
+          "data": "Announce the changed fit",
+          "cite": "gui/fitCommands/gui/projectedFit/add.py:31",
+          "has": "GE.FitChanged("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Project onto Active Fit on another fit of the ship browser."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The active fit keeps the projected fit."
+        },
+        {
+          "node": "Desktop fitting editor",
+          "what": "The statistics count the hostile or friendly effects of the projected fit."
+        }
+      ]
+    },
+    {
+      "name": "Boost the active fit with a command fit",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Ship browser",
+        "Fit commands",
+        "Fitting service",
+        "EOS fitting calculator",
+        "Saved fittings and characters",
+        "Desktop fitting editor"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Ship browser",
+          "kind": "attiva",
+          "data": "Add Command Booster in the menu of a fit",
+          "cite": "gui/builtinShipBrowser/fitItem.py:236",
+          "has": "self.OnAddCommandFit"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Fit commands",
+          "kind": "chiama",
+          "data": "Undoable command link",
+          "cite": "gui/builtinShipBrowser/fitItem.py:188",
+          "has": "cmd.GuiAddCommandFitsCommand("
+        },
+        {
+          "from": "Fit commands",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Recalculate the boosted fit",
+          "cite": "gui/fitCommands/gui/commandFit/add.py:27",
+          "has": "sFit.recalc(self.fitID)"
+        },
+        {
+          "from": "Fitting service",
+          "to": "EOS fitting calculator",
+          "kind": "chiama",
+          "data": "Calculate modified attributes",
+          "cite": "service/fit.py:540",
+          "has": "fit.calculateModifiedAttributes()"
+        },
+        {
+          "from": "EOS fitting calculator",
+          "to": "EOS fitting calculator",
+          "kind": "trasforma",
+          "data": "Calculate each booster fit first and keep its command effects",
+          "cite": "eos/saveddata/fit.py:1041",
+          "has": "commandInfo.booster_fit.calculateModifiedAttributes("
+        },
+        {
+          "from": "Fit commands",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Commit the command link",
+          "cite": "gui/fitCommands/gui/commandFit/add.py:29",
+          "has": "eos.db.commit()"
+        },
+        {
+          "from": "Fit commands",
+          "to": "Desktop fitting editor",
+          "kind": "invia",
+          "data": "Announce the changed fit",
+          "cite": "gui/fitCommands/gui/commandFit/add.py:30",
+          "has": "GE.FitChanged("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Add Command Booster on another fit of the ship browser."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The active fit keeps its command booster."
+        },
+        {
+          "node": "Desktop fitting editor",
+          "what": "The statistics count the command bursts of the booster."
+        }
+      ]
+    },
+    {
+      "name": "Choose the pilot of a fit and check the skills",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Fitting service",
+        "Saved fittings and characters",
+        "EOS fitting calculator",
+        "Character service"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Choose a character",
+          "cite": "gui/characterSelection.py:82",
+          "has": "self.charChanged"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Set the character of the active fit",
+          "cite": "gui/characterSelection.py:190",
+          "has": "sFit.changeChar(fitID, charID)"
+        },
+        {
+          "from": "Saved fittings and characters",
+          "to": "Fitting service",
+          "kind": "legge",
+          "data": "Skills of the chosen character",
+          "cite": "service/fit.py:399",
+          "has": "eos.db.getCharacter(charID)"
+        },
+        {
+          "from": "Fitting service",
+          "to": "EOS fitting calculator",
+          "kind": "chiama",
+          "data": "Calculate modified attributes",
+          "cite": "service/fit.py:540",
+          "has": "fit.calculateModifiedAttributes()"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Character service",
+          "kind": "chiama",
+          "data": "Skills the pilot lacks for the fit",
+          "cite": "gui/characterSelection.py:234",
+          "has": "sCharacter.checkRequirements(fit)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose a character under the fitting."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop fitting editor",
+          "what": "The fit is recalculated for the pilot and an icon tells whether skills are missing."
+        }
+      ]
+    },
+    {
+      "name": "Choose the damage pattern and target profile of a fit",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Fitting service",
+        "Saved fittings and characters",
+        "EOS fitting calculator"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Pattern in the context menu",
+          "cite": "gui/builtinContextMenus/damagePatternChange.py:86",
+          "has": "self.handlePatternSwitch"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Set the incoming damage pattern",
+          "cite": "gui/builtinContextMenus/damagePatternChange.py:101",
+          "has": "sFit.setDamagePattern("
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Set the target resists",
+          "cite": "gui/builtinContextMenus/targetProfile/switcher.py:43",
+          "has": "sFit.setTargetProfile("
+        },
+        {
+          "from": "Fitting service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Commit the choice",
+          "cite": "service/fit.py:439",
+          "has": "eos.db.commit()"
+        },
+        {
+          "from": "Fitting service",
+          "to": "EOS fitting calculator",
+          "kind": "chiama",
+          "data": "Calculate modified attributes",
+          "cite": "service/fit.py:540",
+          "has": "fit.calculateModifiedAttributes()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose a damage pattern or a target profile in the menu of the statistics."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The fit keeps the pattern and the profile."
+        },
+        {
+          "node": "Desktop fitting editor",
+          "what": "Resistance and firepower are shown against them."
+        }
+      ]
+    },
+    {
+      "name": "Write the notes of a fit",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Fitting service",
+        "Saved fittings and characters"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Type in the notes tab",
+          "cite": "gui/builtinAdditionPanes/notesView.py:22",
+          "has": "self.onText"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Save one second after the last key",
+          "cite": "gui/builtinAdditionPanes/notesView.py:71",
+          "has": "sFit.editNotes("
+        },
+        {
+          "from": "Fitting service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Commit the text",
+          "cite": "service/fit.py:265",
+          "has": "eos.db.commit()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Type in the Notes tab of the active fit."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The notes are kept with the fit."
+        }
+      ]
+    },
+    {
+      "name": "Inspect an item and export its attributes as CSV",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Item stats window",
+        "User-chosen files"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Stats entry in the menu of an item",
+          "cite": "gui/builtinContextMenus/itemStats.py:40",
+          "has": "def activate("
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Item stats window",
+          "kind": "attiva",
+          "data": "Open the window of the item",
+          "cite": "gui/builtinContextMenus/itemStats.py:74",
+          "has": "ItemStatsFrame(stuff, fullContext)"
+        },
+        {
+          "from": "Fitting editor user",
+          "to": "Item stats window",
+          "kind": "attiva",
+          "data": "Export button",
+          "cite": "gui/builtinItemStatsViews/itemAttributes.py:81",
+          "has": "self.ExportItemStats"
+        },
+        {
+          "from": "Item stats window",
+          "to": "User-chosen files",
+          "kind": "scrive",
+          "data": "Identifier, names, modified and base value of each attribute",
+          "cite": "gui/builtinItemStatsViews/itemAttributes.py:176",
+          "has": "writer.writerow("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open the stats of an item and press the export button."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Item stats window",
+          "what": "Shows the attributes of the item with the changes of the fit."
+        },
+        {
+          "node": "User-chosen files",
+          "what": "The CSV file lists the attributes."
+        }
+      ]
+    },
+    {
+      "name": "Change the attributes of a mutated item",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Item stats window",
+        "Fit commands",
+        "Fitting service",
+        "Saved fittings and characters",
+        "Desktop fitting editor"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Item stats window",
+          "kind": "attiva",
+          "data": "Move the sliders and close the window",
+          "cite": "gui/builtinItemStatsViews/itemMutator.py:239",
+          "has": "def OnWindowClose("
+        },
+        {
+          "from": "Item stats window",
+          "to": "Fit commands",
+          "kind": "chiama",
+          "data": "Undoable mutation of the module or drone",
+          "cite": "gui/builtinItemStatsViews/itemMutator.py:260",
+          "has": "cmd.GuiChangeLocalModuleMutationCommand("
+        },
+        {
+          "from": "Fit commands",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Recalculate the fit",
+          "cite": "gui/fitCommands/gui/localModule/changeMutation.py:30",
+          "has": "sFit.recalc("
+        },
+        {
+          "from": "Fit commands",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Commit the mutated values",
+          "cite": "gui/fitCommands/gui/localModule/changeMutation.py:32",
+          "has": "eos.db.commit()"
+        },
+        {
+          "from": "Fit commands",
+          "to": "Desktop fitting editor",
+          "kind": "invia",
+          "data": "Announce the changed fit",
+          "cite": "gui/fitCommands/gui/localModule/changeMutation.py:33",
+          "has": "GE.FitChanged("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Change a mutated attribute in the stats window of the item."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The fit keeps the mutated values."
+        },
+        {
+          "node": "Desktop fitting editor",
+          "what": "The fit is recalculated with them."
+        }
+      ]
+    },
+    {
+      "name": "Search market items with jargon abbreviations",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Market browser",
+        "Market service",
+        "Search jargon file",
+        "SQLite game data"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Market browser",
+          "kind": "attiva",
+          "data": "Search text",
+          "cite": "gui/builtinMarketBrowser/itemView.py:49",
+          "has": "self.scheduleSearch"
+        },
+        {
+          "from": "Market browser",
+          "to": "Market service",
+          "kind": "chiama",
+          "data": "Queue the search with the market filter",
+          "cite": "gui/builtinMarketBrowser/itemView.py:239",
+          "has": "self.sMkt.searchItems("
+        },
+        {
+          "from": "Search jargon file",
+          "to": "Market service",
+          "kind": "legge",
+          "data": "Abbreviations added by the user",
+          "cite": "service/jargon/loader.py:48",
+          "has": "open(USER_JARGON_PATH)"
+        },
+        {
+          "from": "Market service",
+          "to": "Market service",
+          "kind": "trasforma",
+          "data": "Expand the abbreviations of the search text",
+          "cite": "service/market.py:153",
+          "has": "get_jargon().apply(requestTokens)"
+        },
+        {
+          "from": "SQLite game data",
+          "to": "Market service",
+          "kind": "legge",
+          "data": "Items whose name matches",
+          "cite": "service/market.py:162",
+          "has": "eos.db.searchItemsRegex("
+        },
+        {
+          "from": "Market service",
+          "to": "Market browser",
+          "kind": "trasferisce",
+          "data": "Identifiers of the published items found",
+          "cite": "service/market.py:173",
+          "has": "wx.CallAfter(callback, sorted(item_IDs))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Type in the market search field."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Market browser",
+          "what": "Lists the published items that match."
+        }
+      ]
+    },
+    {
+      "name": "Browse hulls and open a saved fit",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Ship browser",
+        "Market service",
+        "Fitting service",
+        "Saved fittings and characters",
+        "Desktop fitting editor"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Ship browser",
+          "kind": "attiva",
+          "data": "Search or expand ships and fits",
+          "cite": "gui/builtinShipBrowser/navigationPanel.py:79",
+          "has": "self.OnScheduleSearch"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Market service",
+          "kind": "chiama",
+          "data": "Hulls of the ship group",
+          "cite": "gui/shipBrowser.py:277",
+          "has": "sMkt.getShipListDelayed("
+        },
+        {
+          "from": "Market service",
+          "to": "Ship browser",
+          "kind": "trasferisce",
+          "data": "Hull list read by the worker thread",
+          "cite": "service/market.py:80",
+          "has": "wx.CallAfter(callback, (id_, set_))"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Fits saved for the hull",
+          "cite": "gui/shipBrowser.py:315",
+          "has": "sFit.getFitsWithShip(shipID)"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Fits whose name matches the search text",
+          "cite": "gui/shipBrowser.py:372",
+          "has": "sFit.searchFits(query)"
+        },
+        {
+          "from": "Saved fittings and characters",
+          "to": "Fitting service",
+          "kind": "legge",
+          "data": "Saved fits by name",
+          "cite": "eos/db/saveddata/queries.py:471",
+          "has": "saveddata_session.query(Fit)"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Desktop fitting editor",
+          "kind": "invia",
+          "data": "Fit to open",
+          "cite": "gui/builtinShipBrowser/fitItem.py:452",
+          "has": "FitSelected(fitID=self.fitID)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Expand a ship group or type in the ship browser search field."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop fitting editor",
+          "what": "The chosen fit becomes the active fit."
+        }
+      ]
+    },
+    {
+      "name": "Duplicate a saved fit",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Ship browser",
+        "Fitting service",
+        "Saved fittings and characters",
+        "Desktop fitting editor"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Ship browser",
+          "kind": "attiva",
+          "data": "Copy button of a fit",
+          "cite": "gui/builtinShipBrowser/fitItem.py:108",
+          "has": "self.copyBtnCB"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Copy the fit",
+          "cite": "gui/builtinShipBrowser/fitItem.py:303",
+          "has": "sFit.copyFit(self.fitID)"
+        },
+        {
+          "from": "Fitting service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save the copy as a new fit",
+          "cite": "service/fit.py:247",
+          "has": "eos.db.save(newFit)"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Desktop fitting editor",
+          "kind": "invia",
+          "data": "Open the copy in the editor",
+          "cite": "gui/builtinShipBrowser/fitItem.py:306",
+          "has": "FitSelected(fitID=fitID)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Copy on a fit of the ship browser."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "A second fit with the same content is saved."
+        },
+        {
+          "node": "Desktop fitting editor",
+          "what": "The copy is the active fit."
+        }
+      ]
+    },
+    {
+      "name": "Rename a saved fit",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Ship browser",
+        "Fit commands",
+        "Saved fittings and characters",
+        "Desktop fitting editor"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Ship browser",
+          "kind": "attiva",
+          "data": "Rename button of a fit",
+          "cite": "gui/builtinShipBrowser/fitItem.py:109",
+          "has": "self.renameBtnCB"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Fit commands",
+          "kind": "chiama",
+          "data": "Undoable rename with the typed name",
+          "cite": "gui/builtinShipBrowser/fitItem.py:326",
+          "has": "cmd.GuiRenameFitCommand("
+        },
+        {
+          "from": "Fit commands",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Commit the new name",
+          "cite": "gui/fitCommands/gui/fitRename.py:21",
+          "has": "eos.db.commit()"
+        },
+        {
+          "from": "Fit commands",
+          "to": "Desktop fitting editor",
+          "kind": "invia",
+          "data": "Announce the renamed fit",
+          "cite": "gui/fitCommands/gui/fitRename.py:22",
+          "has": "GE.FitRenamed("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Rename on a fit of the ship browser and confirm the name."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The fit has the new name."
+        }
+      ]
+    },
+    {
+      "name": "Delete a saved fit",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Ship browser",
+        "Fitting service",
+        "Saved fittings and characters",
+        "Desktop fitting editor"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Ship browser",
+          "kind": "attiva",
+          "data": "Delete button of a fit",
+          "cite": "gui/builtinShipBrowser/fitItem.py:110",
+          "has": "self.deleteBtnCB"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Ship browser",
+          "kind": "trasforma",
+          "data": "Ask for confirmation unless Shift is held",
+          "cite": "gui/builtinShipBrowser/fitItem.py:349",
+          "has": "Do you really want to delete this fit?"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Delete the fit",
+          "cite": "gui/builtinShipBrowser/fitItem.py:371",
+          "has": "sFit.deleteFit(self.fitID)"
+        },
+        {
+          "from": "Fitting service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Remove the fit and refresh the fits it was projected onto or boosted",
+          "cite": "service/fit.py:225",
+          "has": "eos.db.remove(fit)"
+        },
+        {
+          "from": "Ship browser",
+          "to": "Desktop fitting editor",
+          "kind": "invia",
+          "data": "Announce the removed fit",
+          "cite": "gui/builtinShipBrowser/fitItem.py:373",
+          "has": "GE.FitRemoved("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Delete on a fit of the ship browser and confirm."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The fit no longer exists."
         }
       ]
     },
@@ -481,12 +2626,21 @@
         "tecnico"
       ],
       "nodes": [
+        "Fitting editor user",
         "Desktop fitting editor",
         "Fit comparison graphs",
         "EOS fitting calculator",
         "Capacitor simulation"
       ],
       "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Choose Graphs in the menu",
+          "cite": "gui/mainFrame.py:576",
+          "has": "self.OnShowGraphFrame"
+        },
         {
           "from": "Desktop fitting editor",
           "to": "Fit comparison graphs",
@@ -513,16 +2667,24 @@
         },
         {
           "from": "Capacitor simulation",
-          "to": "Fit comparison graphs",
+          "to": "EOS fitting calculator",
           "kind": "trasferisce",
-          "data": "Use the simulated time series for plotting",
-          "cite": "graphs/data/fitCapacitor/getter.py:33",
-          "has": "src.item.getCapSimData("
+          "data": "Capacitor level after each simulated change",
+          "cite": "eos/saveddata/fit.py:1551",
+          "has": "sim.saved_changes"
+        },
+        {
+          "from": "Fit comparison graphs",
+          "to": "Fit comparison graphs",
+          "kind": "trasforma",
+          "data": "Draw the time series",
+          "cite": "graphs/gui/canvasPanel.py:650",
+          "has": "self.canvas.draw()"
         }
       ],
       "entries": [
         {
-          "node": "Desktop fitting editor",
+          "node": "Fitting editor user",
           "kind": "controllo dell'interfaccia",
           "what": "Open graphs for the selected fit."
         }
@@ -535,7 +2697,93 @@
       ]
     },
     {
-      "name": "Import a local fitting",
+      "name": "Plot the damage of a fit against targets",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Fit comparison graphs",
+        "Fitting service",
+        "EOS fitting calculator"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Choose Graphs in the menu",
+          "cite": "gui/mainFrame.py:576",
+          "has": "self.OnShowGraphFrame"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fit comparison graphs",
+          "kind": "attiva",
+          "data": "Open the graph window",
+          "cite": "gui/mainFrame.py:444",
+          "has": "graphs.GraphFrame.openOne(self)"
+        },
+        {
+          "from": "Fitting editor user",
+          "to": "Fit comparison graphs",
+          "kind": "attiva",
+          "data": "Drop another fit among the sources or targets",
+          "cite": "graphs/gui/lists.py:165",
+          "has": "def handleDrag("
+        },
+        {
+          "from": "Fit comparison graphs",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Load the dropped fit",
+          "cite": "graphs/gui/lists.py:168",
+          "has": "sFit.getFit(fitID)"
+        },
+        {
+          "from": "Fit comparison graphs",
+          "to": "EOS fitting calculator",
+          "kind": "chiama",
+          "data": "Damage of modules, drones and fighters of the source",
+          "cite": "graphs/data/fitDamageStats/getter.py:57",
+          "has": "mod.getDps("
+        },
+        {
+          "from": "Fit comparison graphs",
+          "to": "Fit comparison graphs",
+          "kind": "trasforma",
+          "data": "Reduce the damage by application and by the resists of the target",
+          "cite": "graphs/data/fitDamageStats/getter.py:31",
+          "has": "def applyDamage("
+        },
+        {
+          "from": "Fit comparison graphs",
+          "to": "Fit comparison graphs",
+          "kind": "trasforma",
+          "data": "Draw one line for each source and target",
+          "cite": "graphs/gui/canvasPanel.py:650",
+          "has": "self.canvas.draw()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open the graphs, choose Damage Stats and add targets."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Fit comparison graphs",
+          "what": "Plots damage per second, volley or inflicted damage over distance, time, speed or signature of the target."
+        }
+      ]
+    },
+    {
+      "name": "Import fits from files",
       "area": "dati dell'utente",
       "types": [
         "funzionale",
@@ -543,27 +2791,43 @@
       ],
       "nodes": [
         "Fitting editor user",
+        "Desktop fitting editor",
         "Fitting import and export",
-        "EOS fitting calculator",
-        "Saved fittings and characters",
-        "Fitting service"
+        "User-chosen files",
+        "Saved fittings and characters"
       ],
       "arrows": [
         {
           "from": "Fitting editor user",
-          "to": "Fitting import and export",
+          "to": "Desktop fitting editor",
           "kind": "attiva",
-          "data": "Import a fitting from a file or buffer",
-          "cite": "service/port/port.py:116",
-          "has": "def importFitFromFiles("
+          "data": "Open the import dialog",
+          "cite": "gui/mainFrame.py:525",
+          "has": "self.fileImportDialog"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting import and export",
+          "kind": "chiama",
+          "data": "Import the chosen files on a worker thread",
+          "cite": "gui/mainFrame.py:859",
+          "has": "Port.importFitsThreaded"
+        },
+        {
+          "from": "User-chosen files",
+          "to": "Fitting import and export",
+          "kind": "legge",
+          "data": "Content of each file",
+          "cite": "service/port/port.py:137",
+          "has": "open(path, \"rb\")"
         },
         {
           "from": "Fitting import and export",
-          "to": "EOS fitting calculator",
-          "kind": "trasferisce",
-          "data": "Convert an EFT text fitting into the local model",
-          "cite": "service/port/port.py:242",
-          "has": "cls.importEft(lines)"
+          "to": "Fitting import and export",
+          "kind": "trasforma",
+          "data": "Detect the format and convert it to fits",
+          "cite": "service/port/port.py:147",
+          "has": "Port.importAuto(srcString, path"
         },
         {
           "from": "Fitting import and export",
@@ -574,25 +2838,605 @@
           "has": "db.save(fit)"
         },
         {
-          "from": "Saved fittings and characters",
-          "to": "Fitting service",
-          "kind": "legge",
-          "data": "Retrieve the saved fitting for later editing",
-          "cite": "eos/db/saveddata/queries.py:213",
-          "has": "saveddata_session.query(Fit)"
+          "from": "Fitting import and export",
+          "to": "Desktop fitting editor",
+          "kind": "trasferisce",
+          "data": "Imported fits to open",
+          "cite": "gui/mainFrame.py:957",
+          "has": "from_import=True"
         }
       ],
       "entries": [
         {
           "node": "Fitting editor user",
           "kind": "controllo dell'interfaccia",
-          "what": "Import a supported fitting format."
+          "what": "Choose Import Fittings and pick one or more files."
         }
       ],
       "effects": [
         {
           "node": "Saved fittings and characters",
-          "what": "The imported ship fitting is available in the local library."
+          "what": "The imported fits are in the local library."
+        },
+        {
+          "node": "Desktop fitting editor",
+          "what": "The imported fit is opened, or the list of imported fits is shown."
+        }
+      ]
+    },
+    {
+      "name": "Paste a fit or items from the clipboard",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Fitting import and export",
+        "Saved fittings and characters",
+        "Fit commands"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Paste command",
+          "cite": "gui/mainFrame.py:529",
+          "has": "self.importFromClipboard"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting import and export",
+          "kind": "chiama",
+          "data": "Text of the clipboard and the active fit",
+          "cite": "gui/mainFrame.py:770",
+          "has": "importFitFromBuffer(clipboard, activeFit)"
+        },
+        {
+          "from": "Fitting import and export",
+          "to": "Fitting import and export",
+          "kind": "trasforma",
+          "data": "Convert an EFT text fitting into the local model",
+          "cite": "service/port/port.py:242",
+          "has": "cls.importEft(lines)"
+        },
+        {
+          "from": "Fitting import and export",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save the pasted fit",
+          "cite": "service/port/port.py:210",
+          "has": "db.save(fit)"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fit commands",
+          "kind": "chiama",
+          "data": "Add pasted drones to the active fit as an undoable command",
+          "cite": "gui/mainFrame.py:784",
+          "has": "GuiImportLocalDronesCommand("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Paste into the main window."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The pasted fit is saved, or the active fit gains the pasted items."
+        }
+      ]
+    },
+    {
+      "name": "Import a mutated item from an in-game link",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Fitting import and export",
+        "EVE account service",
+        "EVE Online ESI"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Paste command",
+          "cite": "gui/mainFrame.py:529",
+          "has": "self.importFromClipboard"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting import and export",
+          "kind": "chiama",
+          "data": "Link text of the clipboard",
+          "cite": "gui/mainFrame.py:770",
+          "has": "importFitFromBuffer(clipboard, activeFit)"
+        },
+        {
+          "from": "Fitting import and export",
+          "to": "EVE account service",
+          "kind": "chiama",
+          "data": "Type and item identifiers of the link",
+          "cite": "service/port/muta.py:104",
+          "has": "EsiAccess().getDynamicItem(typeID, itemID)"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Online ESI",
+          "kind": "chiama",
+          "data": "Attributes rolled for the item",
+          "cite": "service/esiAccess.py:322",
+          "has": "EsiEndpoints.DYNAMIC_ITEM"
+        },
+        {
+          "from": "EVE Online ESI",
+          "to": "Fitting import and export",
+          "kind": "trasferisce",
+          "data": "Base item, mutaplasmid and rolled attributes",
+          "cite": "service/port/port.py:261",
+          "has": "fetchDynamicItem(dynData)"
+        },
+        {
+          "from": "Fitting import and export",
+          "to": "Desktop fitting editor",
+          "kind": "trasferisce",
+          "data": "Mutated item for the active fit",
+          "cite": "gui/mainFrame.py:778",
+          "has": "GuiImportLocalMutatedModuleCommand("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Paste a chat link to a mutated module or drone."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop fitting editor",
+          "what": "The mutated item is added to the active fit."
+        }
+      ]
+    },
+    {
+      "name": "Copy the active fit to the clipboard in a chosen format",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Fitting import and export"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Copy command",
+          "cite": "gui/mainFrame.py:570",
+          "has": "self.exportToClipboard"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting import and export",
+          "kind": "chiama",
+          "data": "Convert the active fit to EFT text",
+          "cite": "gui/copySelectDialog.py:188",
+          "has": "Port.exportEft(fit, options, callback)"
+        },
+        {
+          "from": "Fitting import and export",
+          "to": "Fitting editor user",
+          "kind": "trasferisce",
+          "data": "Text placed on the clipboard",
+          "cite": "gui/copySelectDialog.py:154",
+          "has": "toClipboard(text)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Copy and choose EFT, DNA, ESI, XML, multibuy, EFS or statistics."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Fitting editor user",
+          "what": "The clipboard holds the fit in the chosen format."
+        }
+      ]
+    },
+    {
+      "name": "Save the active fit as an EVE XML file",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Fitting import and export",
+        "User-chosen files"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Export Fitting command",
+          "cite": "gui/mainFrame.py:527",
+          "has": "self.OnShowExportDialog"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting import and export",
+          "kind": "chiama",
+          "data": "Convert the fit to EVE XML",
+          "cite": "gui/mainFrame.py:484",
+          "has": "Port.exportXml([fit], None)"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "User-chosen files",
+          "kind": "scrive",
+          "data": "Write the XML text",
+          "cite": "gui/mainFrame.py:488",
+          "has": "openfile.write(output)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Export Fitting and pick a path."
+        }
+      ],
+      "effects": [
+        {
+          "node": "User-chosen files",
+          "what": "The XML file holds the active fit."
+        }
+      ]
+    },
+    {
+      "name": "Back up all saved fits to one XML file",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Fitting import and export",
+        "Fitting service",
+        "User-chosen files"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Backup command",
+          "cite": "gui/mainFrame.py:531",
+          "has": "self.backupToXml"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting import and export",
+          "kind": "chiama",
+          "data": "Back up on a worker thread with progress",
+          "cite": "gui/mainFrame.py:886",
+          "has": "Port.backupFits"
+        },
+        {
+          "from": "Fitting import and export",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "All saved fits",
+          "cite": "service/port/port.py:80",
+          "has": "getAllFits()"
+        },
+        {
+          "from": "Fitting import and export",
+          "to": "User-chosen files",
+          "kind": "scrive",
+          "data": "Write the XML text",
+          "cite": "service/port/port.py:84",
+          "has": "backupFile.write(backedUpFits)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Backup All Fittings and pick a path."
+        }
+      ],
+      "effects": [
+        {
+          "node": "User-chosen files",
+          "what": "One XML file holds every saved fit."
+        }
+      ]
+    },
+    {
+      "name": "Export the fit list as an HTML page",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "HTML fit list",
+        "Fitting service",
+        "Fitting import and export",
+        "jQuery CDN",
+        "User-chosen files"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Export All Fittings to HTML command",
+          "cite": "gui/mainFrame.py:537",
+          "has": "self.exportHtml"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "HTML fit list",
+          "kind": "chiama",
+          "data": "Generate the page on a worker thread",
+          "cite": "gui/mainFrame.py:917",
+          "has": "refreshFittingHtml, [True, progress]"
+        },
+        {
+          "from": "HTML fit list",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Saved fits of each hull",
+          "cite": "gui/utils/exportHtml.py:199",
+          "has": "sFit.getFitsWithShip(ship.ID)"
+        },
+        {
+          "from": "HTML fit list",
+          "to": "Fitting import and export",
+          "kind": "chiama",
+          "data": "EFT text of each fit, or its DNA link in the minimal form",
+          "cite": "gui/utils/exportHtml.py:216",
+          "has": "Port.exportEft(getFit(fit[0])"
+        },
+        {
+          "from": "HTML fit list",
+          "to": "jQuery CDN",
+          "kind": "usa",
+          "data": "Name the jQuery files the browser loads when it opens the full page",
+          "cite": "gui/utils/exportHtml.py:95",
+          "has": "https://code.jquery.com/mobile/1.4.2/"
+        },
+        {
+          "from": "HTML fit list",
+          "to": "User-chosen files",
+          "kind": "scrive",
+          "data": "Write the page to the path of the preferences",
+          "cite": "gui/utils/exportHtml.py:68",
+          "has": "FILE.write(HTML)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Export All Fittings to HTML."
+        }
+      ],
+      "effects": [
+        {
+          "node": "User-chosen files",
+          "what": "The HTML page holds the EFT text of every saved fit by ship group, or in the minimal form a link to o.smium.org for each fit."
+        }
+      ]
+    },
+    {
+      "name": "Import characters from EVEMon files",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Character service",
+        "User-chosen files",
+        "Saved fittings and characters"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Import character command",
+          "cite": "gui/mainFrame.py:535",
+          "has": "self.importCharacter"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Character service",
+          "kind": "chiama",
+          "data": "Read the chosen files on a worker thread",
+          "cite": "gui/mainFrame.py:989",
+          "has": "sCharacter.importCharacter(dlg.GetPaths()"
+        },
+        {
+          "from": "User-chosen files",
+          "to": "Character service",
+          "kind": "legge",
+          "data": "EVEMon character sheet",
+          "cite": "service/character.py:69",
+          "has": "open(path, mode='r').read()"
+        },
+        {
+          "from": "Character service",
+          "to": "Character service",
+          "kind": "trasforma",
+          "data": "Parse skills and security status",
+          "cite": "service/character.py:70",
+          "has": "minidom.parseString(charFile)"
+        },
+        {
+          "from": "Character service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save the new character",
+          "cite": "service/character.py:335",
+          "has": "eos.db.save(char)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Import Character and pick the files."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "A new local character has the imported skills and security status."
+        }
+      ]
+    },
+    {
+      "name": "Export the skills a fit needs",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Character service",
+        "User-chosen files"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Export command",
+          "cite": "gui/mainFrame.py:533",
+          "has": "self.exportSkillsNeeded"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Character service",
+          "kind": "chiama",
+          "data": "Skills missing to the active character",
+          "cite": "gui/mainFrame.py:842",
+          "has": "sCharacter.backupSkills("
+        },
+        {
+          "from": "Character service",
+          "to": "User-chosen files",
+          "kind": "scrive",
+          "data": "Write the plan, compressed for EVEMon or as plain text",
+          "cite": "service/character.py:130",
+          "has": "backupFile.write(backupData.encode())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Export Skills Needed and a format."
+        }
+      ],
+      "effects": [
+        {
+          "node": "User-chosen files",
+          "what": "An EVEMon plan or a text file lists the skills to train."
+        }
+      ]
+    },
+    {
+      "name": "Edit and save character skills",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Character editor",
+        "Character service",
+        "Saved fittings and characters"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Character editor",
+          "kind": "attiva",
+          "data": "Save the pending skill levels",
+          "cite": "gui/characterEditor.py:181",
+          "has": "self.saveChar"
+        },
+        {
+          "from": "Character editor",
+          "to": "Character service",
+          "kind": "chiama",
+          "data": "Paste skill levels as pending changes",
+          "cite": "gui/characterEditor.py:460",
+          "has": "sCharacter.changeLevel("
+        },
+        {
+          "from": "Character editor",
+          "to": "Character service",
+          "kind": "chiama",
+          "data": "Save the character",
+          "cite": "gui/characterEditor.py:227",
+          "has": "sChr.saveCharacter(char.ID)"
+        },
+        {
+          "from": "Character service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Store the edited levels",
+          "cite": "service/character.py:254",
+          "has": "char.saveLevels()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Change skill levels in the character editor and press Save."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The new skill levels are used by the calculations."
         }
       ]
     },
@@ -600,60 +3444,515 @@
       "name": "Authorize optional EVE account access",
       "area": "accesso e identità",
       "types": [
-        "funzionale"
+        "funzionale",
+        "tecnico"
       ],
       "nodes": [
         "Fitting editor user",
         "EVE account connection",
-        "EVE Single Sign-On"
+        "EVE account service",
+        "EVE Single Sign-On",
+        "ESI response cache",
+        "Local sign-in callback server",
+        "Sign-in callback page",
+        "Github Pages",
+        "Saved fittings and characters"
       ],
       "arrows": [
         {
           "from": "Fitting editor user",
           "to": "EVE account connection",
           "kind": "attiva",
-          "data": "Open the account sign-in dialog",
-          "cite": "gui/ssoLogin.py:13",
-          "has": "class SsoLogin(wx.Dialog)"
+          "data": "Add a character",
+          "cite": "gui/esiFittings.py:438",
+          "has": "self.addChar"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "EVE account service",
+          "kind": "chiama",
+          "data": "Start the sign-in",
+          "cite": "gui/esiFittings.py:494",
+          "has": "sEsi.login()"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Single Sign-On",
+          "kind": "chiama",
+          "data": "Read the authorization server metadata",
+          "cite": "service/esiAccess.py:95",
+          "has": "/.well-known/oauth-authorization-server"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Single Sign-On",
+          "kind": "chiama",
+          "data": "Read the signing keys",
+          "cite": "service/esiAccess.py:104",
+          "has": "self.server_meta[\"jwks_uri\"]"
+        },
+        {
+          "from": "EVE account service",
+          "to": "ESI response cache",
+          "kind": "scrive",
+          "data": "Keep metadata and signing keys for later sessions",
+          "cite": "service/esiAccess.py:95",
+          "has": "self.cached_session.get("
+        },
+        {
+          "from": "EVE account connection",
+          "to": "Local sign-in callback server",
+          "kind": "attiva",
+          "data": "Open the server on a free local port",
+          "cite": "gui/ssoLogin.py:57",
+          "has": "self.sEsi.startServer(0)"
         },
         {
           "from": "EVE account connection",
           "to": "EVE Single Sign-On",
           "kind": "chiama",
-          "data": "Open the EVE login in the browser",
+          "data": "Open the EVE login with a PKCE challenge and a state in the browser",
           "cite": "gui/ssoLogin.py:69",
           "has": "webbrowser.open(uri)"
+        },
+        {
+          "from": "EVE Single Sign-On",
+          "to": "Sign-in callback page",
+          "kind": "trasferisce",
+          "data": "Return to the callback page with code and state",
+          "cite": "docs/callback.html:62",
+          "has": "Object.fromEntries(urlSearchParams.entries())"
+        },
+        {
+          "from": "Github Pages",
+          "to": "Sign-in callback page",
+          "kind": "trasferisce",
+          "data": "Serve the callback page of the project site",
+          "cite": "docs/index.md:5",
+          "has": "GitHub Pages"
+        },
+        {
+          "from": "Sign-in callback page",
+          "to": "Local sign-in callback server",
+          "kind": "chiama",
+          "data": "Relay code and state to the local server",
+          "cite": "docs/callback.html:84",
+          "has": "stateInfo.redirect + window.location.search"
+        },
+        {
+          "from": "Local sign-in callback server",
+          "to": "EVE account service",
+          "kind": "trasferisce",
+          "data": "Message to verify against the pending state",
+          "cite": "service/server.py:29",
+          "has": "self.server.callback(parts)"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Single Sign-On",
+          "kind": "chiama",
+          "data": "Exchange the code for tokens",
+          "cite": "service/esiAccess.py:219",
+          "has": "self._session.post("
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE account service",
+          "kind": "trasforma",
+          "data": "Validate the signature and issuer of the access token",
+          "cite": "service/esiAccess.py:257",
+          "has": "return jwt.decode("
+        },
+        {
+          "from": "EVE account service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save the connected character",
+          "cite": "service/esi.py:210",
+          "has": "eos.db.save(currentCharacter)"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE account connection",
+          "kind": "invia",
+          "data": "Announce the completed sign-in",
+          "cite": "service/esi.py:211",
+          "has": "GE.SsoLogin(character=currentCharacter)"
         }
       ],
       "entries": [
         {
           "node": "Fitting editor user",
           "kind": "controllo dell'interfaccia",
-          "what": "Choose account authorization for optional EVE imports."
+          "what": "Add a character in the EVE account window."
         }
       ],
       "effects": [
         {
+          "node": "Saved fittings and characters",
+          "what": "The character and its tokens are saved, the refresh token encrypted."
+        },
+        {
           "node": "EVE account connection",
-          "what": "The character connection is available after successful external sign-in."
+          "what": "The character appears among the connected accounts."
         }
       ]
     },
     {
-      "name": "Fetch EVE skills and game fittings",
+      "name": "Sign in to EVE by pasting the callback text",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "EVE account connection",
+        "EVE account service",
+        "EVE Single Sign-On",
+        "Sign-in callback page",
+        "Saved fittings and characters"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "EVE account connection",
+          "kind": "attiva",
+          "data": "Add a character",
+          "cite": "gui/esiFittings.py:438",
+          "has": "self.addChar"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "EVE account service",
+          "kind": "chiama",
+          "data": "Start the sign-in without a local server",
+          "cite": "gui/esiFittings.py:494",
+          "has": "sEsi.login()"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "EVE Single Sign-On",
+          "kind": "chiama",
+          "data": "Open the EVE login in the browser, after a logoff page for Serenity",
+          "cite": "gui/ssoLogin.py:69",
+          "has": "webbrowser.open(uri)"
+        },
+        {
+          "from": "EVE Single Sign-On",
+          "to": "Sign-in callback page",
+          "kind": "trasferisce",
+          "data": "Return to the callback page with code and state (Tranquility)",
+          "cite": "docs/callback.html:62",
+          "has": "Object.fromEntries(urlSearchParams.entries())"
+        },
+        {
+          "from": "Sign-in callback page",
+          "to": "Fitting editor user",
+          "kind": "trasferisce",
+          "data": "Encoded text to copy",
+          "cite": "docs/callback.html:81",
+          "has": "btoa(JSON.stringify(params))"
+        },
+        {
+          "from": "Fitting editor user",
+          "to": "EVE account connection",
+          "kind": "attiva",
+          "data": "Paste the callback text",
+          "cite": "gui/ssoLogin.py:41",
+          "has": "self.OnTextEnter"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "EVE account service",
+          "kind": "trasferisce",
+          "data": "Encoded code and state of the pasted text",
+          "cite": "service/esi.py:155",
+          "has": "dlg.ssoInfoCtrl.Value.strip()"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Single Sign-On",
+          "kind": "chiama",
+          "data": "Exchange the code for tokens",
+          "cite": "service/esiAccess.py:219",
+          "has": "self._session.post("
+        },
+        {
+          "from": "EVE account service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save the connected character",
+          "cite": "service/esi.py:210",
+          "has": "eos.db.save(currentCharacter)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Sign in with the manual method, or on the Serenity server, and paste the text shown by the browser."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The character and its tokens are saved."
+        }
+      ]
+    },
+    {
+      "name": "Refresh expired EVE tokens",
+      "area": "accesso e identità",
+      "types": [
+        "tecnico",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop fitting editor",
+        "EVE account service",
+        "Saved fittings and characters",
+        "EVE Single Sign-On"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop fitting editor",
+          "to": "EVE account service",
+          "kind": "chiama",
+          "data": "Check the tokens on a background thread",
+          "cite": "pyfa.py:162",
+          "has": "esi.startTokenValidation()"
+        },
+        {
+          "from": "Saved fittings and characters",
+          "to": "EVE account service",
+          "kind": "legge",
+          "data": "Connected characters with their encrypted refresh tokens",
+          "cite": "eos/db/saveddata/queries.py:489",
+          "has": "query(SsoCharacter)"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Single Sign-On",
+          "kind": "chiama",
+          "data": "Request a new access token",
+          "cite": "service/esi.py:47",
+          "has": "esi.refresh(char)"
+        },
+        {
+          "from": "EVE account service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save the new tokens",
+          "cite": "service/esi.py:48",
+          "has": "eos.db.save, char"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE account service",
+          "kind": "trasforma",
+          "data": "Check the expiry again before each request for a character",
+          "cite": "service/esiAccess.py:284",
+          "has": "ssoChar.is_token_expired()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop fitting editor",
+          "kind": "avvio di un processo",
+          "what": "Start the app with connected characters whose access token has expired. Each API call does the same check."
+        },
+        {
+          "node": "EVE account service",
+          "kind": "cambio di un dato",
+          "what": "A request for a character finds its access token expired."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The connected characters have a valid access token."
+        }
+      ]
+    },
+    {
+      "name": "Disconnect an EVE account",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "EVE account connection",
+        "EVE account service",
+        "Saved fittings and characters"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "EVE account connection",
+          "kind": "attiva",
+          "data": "Remove the selected character",
+          "cite": "gui/esiFittings.py:439",
+          "has": "self.delChar"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "EVE account service",
+          "kind": "chiama",
+          "data": "Delete the connection",
+          "cite": "gui/esiFittings.py:503",
+          "has": "sEsi.delSsoCharacter(charID)"
+        },
+        {
+          "from": "EVE account service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Delete the stored character",
+          "cite": "service/esi.py:101",
+          "has": "eos.db.remove(char)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Remove a character in the EVE account window."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The connected character and its tokens are deleted."
+        }
+      ]
+    },
+    {
+      "name": "Synchronize character skills from EVE",
       "area": "integrazioni esterne",
       "types": [
         "funzionale",
         "dati"
       ],
       "nodes": [
+        "Fitting editor user",
+        "Character editor",
+        "Character service",
         "EVE account connection",
+        "EVE account service",
         "EVE Online ESI",
-        "Fitting service"
+        "Saved fittings and characters"
       ],
       "arrows": [
         {
+          "from": "Fitting editor user",
+          "to": "Character editor",
+          "kind": "attiva",
+          "data": "Fetch skills",
+          "cite": "gui/characterEditor.py:813",
+          "has": "self.fetchSkills"
+        },
+        {
+          "from": "Character editor",
+          "to": "Character service",
+          "kind": "chiama",
+          "data": "Synchronize on a worker thread",
+          "cite": "gui/characterEditor.py:860",
+          "has": "sChar.apiFetch("
+        },
+        {
           "from": "EVE account connection",
+          "to": "Character service",
+          "kind": "chiama",
+          "data": "Synchronize after a completed sign-in",
+          "cite": "gui/esiFittings.py:461",
+          "has": "sChar.apiFetch("
+        },
+        {
+          "from": "Character service",
+          "to": "EVE account service",
+          "kind": "chiama",
+          "data": "Skills of the connected character",
+          "cite": "service/character.py:511",
+          "has": "sEsi.getSkills(ssoChar.ID)"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Online ESI",
+          "kind": "chiama",
+          "data": "Read the authorized character skills",
+          "cite": "service/esiAccess.py:325",
+          "has": "EsiEndpoints.CHAR_SKILLS"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Online ESI",
+          "kind": "chiama",
+          "data": "Read the security status",
+          "cite": "service/esiAccess.py:328",
+          "has": "EsiEndpoints.CHAR.value"
+        },
+        {
+          "from": "EVE Online ESI",
+          "to": "Character service",
+          "kind": "trasferisce",
+          "data": "Apply the retrieved skill levels to the local character model",
+          "cite": "service/character.py:519",
+          "has": "char.addSkill(Skill("
+        },
+        {
+          "from": "Character service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Commit the synchronized character",
+          "cite": "service/character.py:388",
+          "has": "eos.db.commit()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Get Skills in the character editor. A completed sign-in fetches the skills too."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The local character has the skills and security status of the EVE character."
+        }
+      ]
+    },
+    {
+      "name": "List the fittings stored in the game",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "EVE account connection",
+        "EVE account service",
+        "EVE Online ESI"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "EVE account connection",
+          "kind": "attiva",
+          "data": "Fetch the in-game fittings",
+          "cite": "gui/esiFittings.py:76",
+          "has": "self.fetchFittings"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "EVE account service",
+          "kind": "chiama",
+          "data": "Fittings of the chosen character",
+          "cite": "gui/esiFittings.py:123",
+          "has": "sEsi.getFittings(activeChar)"
+        },
+        {
+          "from": "EVE account service",
           "to": "EVE Online ESI",
           "kind": "chiama",
           "data": "Read fittings associated with an authorized character",
@@ -667,35 +3966,883 @@
           "data": "Populate the remote fitting list",
           "cite": "gui/esiFittings.py:127",
           "has": "self.fitTree.populateSkillTree(self.fittings)"
-        },
-        {
-          "from": "EVE account connection",
-          "to": "EVE Online ESI",
-          "kind": "chiama",
-          "data": "Read the authorized character skills",
-          "cite": "service/esiAccess.py:325",
-          "has": "EsiEndpoints.CHAR_SKILLS"
-        },
-        {
-          "from": "EVE Online ESI",
-          "to": "Fitting service",
-          "kind": "trasferisce",
-          "data": "Apply the retrieved character skill levels to the local character model",
-          "cite": "service/character.py:519",
-          "has": "char.addSkill(Skill("
         }
       ],
       "entries": [
         {
-          "node": "EVE account connection",
+          "node": "Fitting editor user",
           "kind": "controllo dell'interfaccia",
-          "what": "Fetch fittings or character skills using a connected EVE account."
+          "what": "Press Fetch Fits in the EVE fittings window."
         }
       ],
       "effects": [
         {
           "node": "EVE account connection",
-          "what": "The selected data can be used in the local fitting editor."
+          "what": "The fittings stored in the game are listed."
+        }
+      ]
+    },
+    {
+      "name": "Save a fitting stored in the game as a local fit",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "EVE account connection",
+        "Fitting import and export",
+        "Saved fittings and characters",
+        "Desktop fitting editor"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "EVE account connection",
+          "kind": "attiva",
+          "data": "Import the selected fitting",
+          "cite": "gui/esiFittings.py:77",
+          "has": "self.importFitting"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "Fitting import and export",
+          "kind": "chiama",
+          "data": "JSON of the chosen fitting",
+          "cite": "gui/esiFittings.py:149",
+          "has": "sPort.importFitFromBuffer(data)"
+        },
+        {
+          "from": "Fitting import and export",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save the imported fit",
+          "cite": "service/port/port.py:210",
+          "has": "db.save(fit)"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "Desktop fitting editor",
+          "kind": "trasferisce",
+          "data": "Fit to open",
+          "cite": "gui/esiFittings.py:150",
+          "has": "self.mainFrame._openAfterImport(fits)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Import on a listed fitting of the EVE account."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The chosen in-game fitting is saved as a local fit."
+        },
+        {
+          "node": "Desktop fitting editor",
+          "what": "The new fit is opened."
+        }
+      ]
+    },
+    {
+      "name": "Delete a fitting stored in the game",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "EVE account connection",
+        "EVE account service",
+        "EVE Online ESI"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "EVE account connection",
+          "kind": "attiva",
+          "data": "Delete the selected fitting",
+          "cite": "gui/esiFittings.py:78",
+          "has": "self.deleteFitting"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "EVE account service",
+          "kind": "chiama",
+          "data": "Fitting to delete after confirmation",
+          "cite": "gui/esiFittings.py:170",
+          "has": "sEsi.delFitting(activeChar"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Online ESI",
+          "kind": "chiama",
+          "data": "Delete request",
+          "cite": "service/esiAccess.py:338",
+          "has": "EsiEndpoints.CHAR_DEL_FIT"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Delete in the EVE fittings window and confirm."
+        }
+      ],
+      "effects": [
+        {
+          "node": "EVE Online ESI",
+          "what": "The fitting is removed from the EVE account."
+        }
+      ]
+    },
+    {
+      "name": "Export the active fit to the EVE account",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "EVE account connection",
+        "Fitting import and export",
+        "EVE account service",
+        "EVE Online ESI"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "EVE account connection",
+          "kind": "attiva",
+          "data": "Export to the chosen character",
+          "cite": "gui/esiFittings.py:303",
+          "has": "self.exportFitting"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "Fitting import and export",
+          "kind": "chiama",
+          "data": "Convert the fit to ESI JSON with the chosen options",
+          "cite": "gui/esiFittings.py:369",
+          "has": "sPort.exportESI("
+        },
+        {
+          "from": "EVE account connection",
+          "to": "EVE account service",
+          "kind": "chiama",
+          "data": "Send the fitting",
+          "cite": "gui/esiFittings.py:385",
+          "has": "sEsi.postFitting(activeChar, data)"
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Online ESI",
+          "kind": "chiama",
+          "data": "Create the fitting",
+          "cite": "service/esiAccess.py:335",
+          "has": "return self.post(char, EsiEndpoints.CHAR_FITTINGS"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Export in the Export to EVE window."
+        }
+      ],
+      "effects": [
+        {
+          "node": "EVE Online ESI",
+          "what": "The EVE account has a new stored fitting."
+        }
+      ]
+    },
+    {
+      "name": "Show fit prices with fallback between market sources",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Fitting statistics panel",
+        "Price service",
+        "Saved fittings and characters",
+        "Network access control",
+        "Fuzzwork market",
+        "EVE Tycoon",
+        "ceve-market.org"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting statistics panel",
+          "to": "Price service",
+          "kind": "chiama",
+          "data": "Prices of all items of the fit",
+          "cite": "gui/builtinStatsViews/priceViewFull.py:88",
+          "has": "getPrices(fit_items, self.processPrices"
+        },
+        {
+          "from": "Saved fittings and characters",
+          "to": "Price service",
+          "kind": "legge",
+          "data": "Cached price of an item",
+          "cite": "eos/gamedata.py:456",
+          "has": "eos.db.getPrice(self.ID)"
+        },
+        {
+          "from": "Price service",
+          "to": "Network access control",
+          "kind": "chiama",
+          "data": "Request to the chosen source, by default Fuzzwork",
+          "cite": "service/marketSources/fuzzwork.py:58",
+          "has": "network.get(url=baseurl"
+        },
+        {
+          "from": "Network access control",
+          "to": "Fuzzwork market",
+          "kind": "chiama",
+          "data": "Send the allowed request",
+          "cite": "service/network.py:80",
+          "has": "requests.get(url"
+        },
+        {
+          "from": "Network access control",
+          "to": "EVE Tycoon",
+          "kind": "chiama",
+          "data": "Ask for the prices still missing",
+          "cite": "service/marketSources/evetycoon.py:54",
+          "has": "network.get(url=url"
+        },
+        {
+          "from": "Network access control",
+          "to": "ceve-market.org",
+          "kind": "chiama",
+          "data": "Ask for the prices still missing, or all of them for Serenity",
+          "cite": "service/marketSources/cevemarket.py:42",
+          "has": "network.get(url=baseurl"
+        },
+        {
+          "from": "Price service",
+          "to": "Fitting statistics panel",
+          "kind": "trasferisce",
+          "data": "Prices, or a timeout or failure status",
+          "cite": "gui/builtinStatsViews/priceViewFull.py:160",
+          "has": "def processPrices("
+        },
+        {
+          "from": "Price service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Keep the fetched prices and their status",
+          "cite": "service/price.py:190",
+          "has": "db.commit()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting statistics panel",
+          "kind": "cambio di un dato",
+          "what": "The active fit changes while the price panel is shown."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Fitting statistics panel",
+          "what": "Shows the price of the ship, the fitting and the total."
+        },
+        {
+          "node": "Saved fittings and characters",
+          "what": "Prices are kept with their age and fetch status."
+        }
+      ]
+    },
+    {
+      "name": "Replace fit items with cheaper equivalents",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Price service",
+        "Market service",
+        "Fit commands"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Optimize command",
+          "cite": "gui/mainFrame.py:555",
+          "has": "self.optimizeFitPrice"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Price service",
+          "kind": "chiama",
+          "data": "Items of the active fit",
+          "cite": "gui/mainFrame.py:731",
+          "has": "findCheaperReplacements(fitItems"
+        },
+        {
+          "from": "Price service",
+          "to": "Market service",
+          "kind": "chiama",
+          "data": "Equivalent variations of each item",
+          "cite": "service/price.py:215",
+          "has": "sMkt.getReplacements("
+        },
+        {
+          "from": "Price service",
+          "to": "Desktop fitting editor",
+          "kind": "trasferisce",
+          "data": "Replacements that cost less",
+          "cite": "service/price.py:228",
+          "has": "callback(replacementsCheaper)"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fit commands",
+          "kind": "chiama",
+          "data": "Swap the items in the fit",
+          "cite": "gui/mainFrame.py:726",
+          "has": "cmd.GuiRebaseItemsCommand("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Optimize Fit Price."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop fitting editor",
+          "what": "The fit uses the cheapest equivalent variations, as one undoable command."
+        }
+      ]
+    },
+    {
+      "name": "Import and share damage patterns, target profiles and implant sets",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Pattern, profile and implant set editors",
+        "Saved fittings and characters"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Pattern, profile and implant set editors",
+          "kind": "attiva",
+          "data": "Import or export button",
+          "cite": "gui/patternEditor.py:186",
+          "has": "Patterns\".format(attr)"
+        },
+        {
+          "from": "Pattern, profile and implant set editors",
+          "to": "Pattern, profile and implant set editors",
+          "kind": "trasforma",
+          "data": "Parse the damage patterns of the clipboard",
+          "cite": "gui/patternEditor.py:275",
+          "has": "sDP.importPatterns(text)"
+        },
+        {
+          "from": "Pattern, profile and implant set editors",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save the imported damage patterns",
+          "cite": "eos/saveddata/damagePattern.py:323",
+          "has": "eos.db.save(pattern)"
+        },
+        {
+          "from": "Pattern, profile and implant set editors",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save the imported target profiles",
+          "cite": "eos/saveddata/targetProfile.py:412",
+          "has": "eos.db.save(pattern)"
+        },
+        {
+          "from": "Pattern, profile and implant set editors",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save an imported implant set",
+          "cite": "service/implantSet.py:128",
+          "has": "eos.db.save(implant_set)"
+        },
+        {
+          "from": "Pattern, profile and implant set editors",
+          "to": "Fitting editor user",
+          "kind": "trasferisce",
+          "data": "Text placed on the clipboard",
+          "cite": "gui/patternEditor.py:294",
+          "has": "toClipboard(sDP.exportPatterns())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Import or Export in one of the three editors."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The imported patterns, profiles or sets are saved."
+        },
+        {
+          "node": "Fitting editor user",
+          "what": "The clipboard holds the exported text."
+        }
+      ]
+    },
+    {
+      "name": "Override item attributes and exchange them as CSV",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Attribute override editor",
+        "User-chosen files",
+        "Saved fittings and characters",
+        "Desktop fitting editor",
+        "Fitting service"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Attribute override editor",
+          "kind": "attiva",
+          "data": "Import a CSV file",
+          "cite": "gui/propertyEditor.py:45",
+          "has": "self.OnImport"
+        },
+        {
+          "from": "User-chosen files",
+          "to": "Attribute override editor",
+          "kind": "legge",
+          "data": "Rows of item, attribute and value",
+          "cite": "gui/propertyEditor.py:114",
+          "has": "csv.reader(csvfile)"
+        },
+        {
+          "from": "Attribute override editor",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save each override",
+          "cite": "eos/gamedata.py:303",
+          "has": "eos.db.save(override)"
+        },
+        {
+          "from": "Attribute override editor",
+          "to": "User-chosen files",
+          "kind": "scrive",
+          "data": "Export the saved overrides",
+          "cite": "gui/propertyEditor.py:141",
+          "has": "writer.writerow([item.ID"
+        },
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Turn the overrides on or off",
+          "cite": "gui/mainFrame.py:567",
+          "has": "self.toggleOverrides"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Recalculate the loaded fits",
+          "cite": "gui/mainFrame.py:693",
+          "has": "processOverrideToggle()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Import, edit or export overrides in the attribute editor."
+        },
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Turn Overrides On or Off."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The overrides are saved and replace the game values when overrides are on."
+        },
+        {
+          "node": "User-chosen files",
+          "what": "The CSV file lists item, attribute and value."
+        },
+        {
+          "node": "Desktop fitting editor",
+          "what": "The loaded fits are recalculated with or without the overrides."
+        }
+      ]
+    },
+    {
+      "name": "Change preferences and clear stored data",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Preferences",
+        "Saved fittings and characters",
+        "Settings files"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Preferences command",
+          "cite": "gui/mainFrame.py:539",
+          "has": "self.OnShowPreferenceDialog"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Preferences",
+          "kind": "attiva",
+          "data": "Open the preference pages",
+          "cite": "gui/mainFrame.py:495",
+          "has": "PreferenceDialog(self)"
+        },
+        {
+          "from": "Preferences",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Delete the cached prices",
+          "cite": "gui/builtinPreferenceViews/pyfaDatabasePreferences.py:109",
+          "has": "clearPrices()"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Settings files",
+          "kind": "scrive",
+          "data": "Save all settings on close",
+          "cite": "gui/mainFrame.py:405",
+          "has": "saveAll()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open Preferences."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings files",
+          "what": "The choices are written when the app closes."
+        },
+        {
+          "node": "Saved fittings and characters",
+          "what": "Cached prices, damage patterns or target profiles are deleted after confirmation."
+        }
+      ]
+    },
+    {
+      "name": "Limit network access and use a proxy",
+      "area": "esercizio",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Preferences",
+        "Network access control",
+        "Settings files",
+        "Desktop fitting editor",
+        "EVE account service"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Preferences",
+          "kind": "attiva",
+          "data": "Apply the proxy settings",
+          "cite": "gui/builtinPreferenceViews/pyfaNetworkPreferences.py:167",
+          "has": "self.OnBtnApply"
+        },
+        {
+          "from": "Preferences",
+          "to": "Network access control",
+          "kind": "trasferisce",
+          "data": "Proxy mode and address for the next requests",
+          "cite": "gui/builtinPreferenceViews/pyfaNetworkPreferences.py:223",
+          "has": "self.settings.setMode("
+        },
+        {
+          "from": "Settings files",
+          "to": "Network access control",
+          "kind": "legge",
+          "data": "Permissions and proxy kept from the former session",
+          "cite": "service/settings.py:81",
+          "has": "pickle.load(f)"
+        },
+        {
+          "from": "Network access control",
+          "to": "Network access control",
+          "kind": "trasforma",
+          "data": "Refuse a request whose permission is off",
+          "cite": "service/network.py:132",
+          "has": "raise Error('Access not enabled"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Settings files",
+          "kind": "scrive",
+          "data": "Save the network settings on close",
+          "cite": "gui/mainFrame.py:405",
+          "has": "saveAll()"
+        },
+        {
+          "from": "Settings files",
+          "to": "EVE account service",
+          "kind": "legge",
+          "data": "Proxy of the EVE sign-in and API sessions, read when the service starts",
+          "cite": "service/esiAccess.py:74",
+          "has": "getProxySettingsInRequestsFormat()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Change the permissions or the proxy in the network preferences."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Network access control",
+          "what": "Price and update requests are refused when their permission is off and go through the chosen proxy."
+        },
+        {
+          "node": "EVE account service",
+          "what": "The EVE sessions use the same proxy after a restart; the permission check does not cover them."
+        }
+      ]
+    },
+    {
+      "name": "Switch the EVE server",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Preferences",
+        "EVE account service",
+        "EVE Single Sign-On"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Preferences",
+          "kind": "attiva",
+          "data": "Choose the server",
+          "cite": "gui/builtinPreferenceViews/pyfaEsiPreferences.py:77",
+          "has": "self.OnServerChange"
+        },
+        {
+          "from": "Preferences",
+          "to": "EVE account service",
+          "kind": "chiama",
+          "data": "Prepare the client for the chosen server",
+          "cite": "gui/builtinPreferenceViews/pyfaEsiPreferences.py:102",
+          "has": "esiService.init("
+        },
+        {
+          "from": "EVE account service",
+          "to": "EVE Single Sign-On",
+          "kind": "chiama",
+          "data": "Read the metadata of the sign-in of that server",
+          "cite": "service/esiAccess.py:95",
+          "has": "/.well-known/oauth-authorization-server"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Tranquility or Serenity in the ESI preferences."
+        }
+      ],
+      "effects": [
+        {
+          "node": "EVE account service",
+          "what": "New sign-ins go to the chosen server."
+        }
+      ]
+    },
+    {
+      "name": "Check for a new release at startup",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop fitting editor",
+        "Update check",
+        "Network access control",
+        "pyfa.io update endpoint",
+        "GitHub",
+        "Settings files",
+        "Bootstrap CDN"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop fitting editor",
+          "to": "Update check",
+          "kind": "chiama",
+          "data": "Check on a background thread",
+          "cite": "gui/mainFrame.py:234",
+          "has": "self.sUpdate.CheckUpdate(self.ShowUpdateBox)"
+        },
+        {
+          "from": "Update check",
+          "to": "Network access control",
+          "kind": "chiama",
+          "data": "Request allowed by the update permission",
+          "cite": "service/update.py:51",
+          "has": "network.get("
+        },
+        {
+          "from": "Network access control",
+          "to": "pyfa.io update endpoint",
+          "kind": "chiama",
+          "data": "App version and a client hash",
+          "cite": "service/update.py:52",
+          "has": "https://www.pyfa.io/update_check"
+        },
+        {
+          "from": "Network access control",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Release list, when the project site fails",
+          "cite": "service/update.py:58",
+          "has": "https://api.github.com/repos/pyfa-org/Pyfa/releases"
+        },
+        {
+          "from": "Settings files",
+          "to": "Update check",
+          "kind": "legge",
+          "data": "Suppressed version and pre-release choice",
+          "cite": "service/update.py:80",
+          "has": "self.settings.get('version')"
+        },
+        {
+          "from": "Update check",
+          "to": "Bootstrap CDN",
+          "kind": "chiama",
+          "data": "Stylesheet of the release notes, where the embedded web view is available",
+          "cite": "gui/updateDialog.py:36",
+          "has": "maxcdn.bootstrapcdn.com"
+        },
+        {
+          "from": "Update check",
+          "to": "Settings files",
+          "kind": "scrive",
+          "data": "Version the user does not want to see again, written on close",
+          "cite": "gui/updateDialog.py:205",
+          "has": "self.UpdateSettings.set('version'"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop fitting editor",
+          "kind": "avvio di un processo",
+          "what": "Open the main window."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Update check",
+          "what": "A window shows the notes of a newer release, unless that version is suppressed."
+        }
+      ]
+    },
+    {
+      "name": "Report an unhandled error",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop fitting editor",
+        "Error window",
+        "Application log"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop fitting editor",
+          "to": "Error window",
+          "kind": "attiva",
+          "data": "Route unhandled exceptions to the window",
+          "cite": "pyfa.py:100",
+          "has": "sys.excepthook = ErrorHandler.HandleException"
+        },
+        {
+          "from": "Error window",
+          "to": "Application log",
+          "kind": "scrive",
+          "data": "Traceback, with the records held back until then",
+          "cite": "gui/errorDialog.py:46",
+          "has": "pyfalog.critical("
+        },
+        {
+          "from": "Error window",
+          "to": "Error window",
+          "kind": "trasforma",
+          "data": "Format the traceback for display",
+          "cite": "gui/errorDialog.py:59",
+          "has": "addException("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop fitting editor",
+          "kind": "cambio di un dato",
+          "what": "An exception reaches the top of the program."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Error window",
+          "what": "Shows the traceback and version details to copy into a report."
+        },
+        {
+          "node": "Application log",
+          "what": "The traceback is in the log file."
         }
       ]
     },
@@ -707,12 +4854,25 @@
       ],
       "nodes": [
         "Github Actions",
+        "PyPI",
         "Translation preparation",
+        "Translation catalogues",
         "Crowdin",
         "Game data builder",
-        "Platform artifacts"
+        "Release version stamp",
+        "GitHub",
+        "Platform artifacts",
+        "Ubuntu package archives"
       ],
       "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "PyPI",
+          "kind": "chiama",
+          "data": "Install the locked dependencies",
+          "cite": ".github/workflows/build.yml:55",
+          "has": "uv sync --frozen"
+        },
         {
           "from": "Github Actions",
           "to": "Translation preparation",
@@ -723,11 +4883,27 @@
         },
         {
           "from": "Translation preparation",
+          "to": "Translation catalogues",
+          "kind": "scrive",
+          "data": "Compiled catalogues",
+          "cite": "scripts/compile_lang.py:14",
+          "has": "msgfmt.main()"
+        },
+        {
+          "from": "Translation preparation",
           "to": "Crowdin",
           "kind": "chiama",
           "data": "Read optional translation progress metadata",
           "cite": "scripts/dump_crowdin_progress.py:46",
           "has": "session.get("
+        },
+        {
+          "from": "Translation preparation",
+          "to": "Translation catalogues",
+          "kind": "scrive",
+          "data": "Progress of each language",
+          "cite": "scripts/dump_crowdin_progress.py:113",
+          "has": "locale/progress.json"
         },
         {
           "from": "Github Actions",
@@ -739,24 +4915,131 @@
         },
         {
           "from": "Github Actions",
+          "to": "Release version stamp",
+          "kind": "attiva",
+          "data": "Write the version of the build",
+          "cite": ".github/workflows/build.yml:64",
+          "has": "scripts/dump_version.py"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Download the AppImage builder",
+          "cite": ".github/workflows/build.yml:69",
+          "has": "https://github.com/AppImageCrafters/appimage-builder"
+        },
+        {
+          "from": "Github Actions",
           "to": "Platform artifacts",
           "kind": "attiva",
-          "data": "Build platform packaging artifacts",
+          "data": "Build the Linux AppImage",
+          "cite": ".github/workflows/build.yml:74",
+          "has": "--recipe dist_assets/linux/AppImageBuilder.yml"
+        },
+        {
+          "from": "Platform artifacts",
+          "to": "Ubuntu package archives",
+          "kind": "chiama",
+          "data": "Python 3.14 and the libraries of wxPython",
+          "cite": "dist_assets/linux/AppImageBuilder.yml:25",
+          "has": "deadsnakes/ppa/ubuntu jammy main"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Platform artifacts",
+          "kind": "attiva",
+          "data": "Build the Windows program",
           "cite": ".github/workflows/build.yml:122",
           "has": "python -m PyInstaller"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Platform artifacts",
+          "kind": "attiva",
+          "data": "Build the Windows installer",
+          "cite": ".github/workflows/build.yml:126",
+          "has": "ISCC.exe"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Platform artifacts",
+          "kind": "attiva",
+          "data": "Build the macOS app",
+          "cite": ".github/workflows/build.yml:190",
+          "has": "dist_assets/mac/pyfa.spec"
         }
       ],
       "entries": [
         {
           "node": "Github Actions",
           "kind": "evento del repository",
-          "what": "Trigger the build workflow for the platform packages."
+          "what": "Push to master, a v* tag or a manual start of the build workflow."
         }
       ],
       "effects": [
         {
           "node": "Platform artifacts",
-          "what": "Produces the configured platform release artifacts."
+          "what": "Uploads the AppImage, the Windows installer and zip, and two macOS zips as workflow artifacts."
+        }
+      ]
+    },
+    {
+      "name": "Draft a GitHub release for a version tag",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Platform artifacts",
+        "Github Actions",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Platform artifacts",
+          "to": "Github Actions",
+          "kind": "trasferisce",
+          "data": "Packages of the platform jobs",
+          "cite": ".github/workflows/build.yml:244",
+          "has": "actions/download-artifact"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Look for an existing draft of the tag",
+          "cite": ".github/workflows/build.yml:255",
+          "has": "gh release view"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Replace the files of the draft",
+          "cite": ".github/workflows/build.yml:261",
+          "has": "gh release upload"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Create the draft with the packages",
+          "cite": ".github/workflows/build.yml:263",
+          "has": "gh release create"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A v* tag, after the three platform jobs succeed."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "A draft release holds the packages. An already published release is not changed."
         }
       ]
     },
@@ -767,13 +5050,13 @@
         "devops"
       ],
       "nodes": [
-        "Fitting editor user",
+        "Contributor",
         "Pytest suite",
         "EOS fitting calculator"
       ],
       "arrows": [
         {
-          "from": "Fitting editor user",
+          "from": "Contributor",
           "to": "Pytest suite",
           "kind": "attiva",
           "data": "Invoke the optional pytest runner",
@@ -791,7 +5074,7 @@
       ],
       "entries": [
         {
-          "node": "Fitting editor user",
+          "node": "Contributor",
           "kind": "comando",
           "what": "Run the documented pytest entry point in a prepared environment."
         }
@@ -799,7 +5082,7 @@
       "effects": [
         {
           "node": "Pytest suite",
-          "what": "Collects unit and fixture-based checks."
+          "what": "Reports the checks that pass and the ones whose fixtures or imports are missing."
         }
       ]
     }
@@ -847,8 +5130,8 @@
   ],
   "gaps": [
     {
-      "what": "Legacy fit test fixture setup",
-      "why": "Some existing tests name DB and sample fitting fixtures, but the pinned tree does not declare those fixture definitions."
+      "what": "Which tests of the documented suite can pass is not known without a run.",
+      "why": "No conftest.py or pytest_plugins loads the fixtures of _development/helpers_fits.py, helpers_items.py and helpers.py, those fixtures ask for a fixture named DB that no file defines, and tests/test_unread_desc.py:20 imports IPortUser, which service/port does not define."
     }
   ]
 }
