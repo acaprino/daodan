@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:12 |
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 12:12 |
 | [git-tui](../../examples/git-tui/) | 1 | 7 | 0 | 6 → 6 | 12 → 12 | 2 → 2 | 8 → 8 | 23/12 12:12 |
+| [files-winui](../../examples/files-winui/) | 466 | 74 | 12 | 6 → 95 | 25 → 46 | 2 → 3 | 9 → 19 | 23/12 12:12 |
 | [fiber-go-template](../../examples/fiber-go-template/) | 48 | 70 | 8 | 21 → 24 | 25 → 29 | 0 → 0 | 40 → 47 | 23/12 12:12 |
 | [fastify-demo](../../examples/fastify-demo/) | 78 | 55 | 16 | 18 → 32 | 20 → 20 | 0 → 0 | 22 → 23 | 23/12 12:12 |
 | [express](../../examples/express/) | 141 | 53 | 35 | 18 → 43 | 39 → 42 | 1 → 1 | 18 → 25 | 23/12 12:12 |
@@ -179,7 +180,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [memos](../../examples/memos/) | 445 | 86 | 22 | 51 → 126 | 34 → 70 | 3 → 8 | 45 → 47 | 23/12 11:56 |
 | [mealie](../../examples/mealie/) | 378 | 100 | 14 | 126 → 152 | 71 → 108 | 5 → 10 | 39 → 45 | 23/12 11:56 |
 | [jellyfin](../../examples/jellyfin/) | 249 | 207 | 23 | 91 → 138 | 63 → 68 | 2 → 5 | 42 → 53 | 23/12 11:56 |
-| [files-winui](../../examples/files-winui/) | 466 | 74 | 12 | 6 → 95 | 25 → 46 | 2 → 3 | 9 → 19 | 23/12 11:56 |
 | [dex](../../examples/dex/) | 786 | 71 | 15 | 28 → 40 | 53 → 97 | 1 → 5 | 26 → 27 | 23/12 11:56 |
 | [yaak](../../examples/yaak/) | 1069 | 237 | 34 | 24 → 96 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 11:55 |
 | [subtitleedit](../../examples/subtitleedit/) | 852 | 59 | 10 | 7 → 94 | 25 → 97 | 4 → 4 | 4 → 25 | 23/12 11:55 |
