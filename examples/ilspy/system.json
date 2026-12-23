@@ -1277,8 +1277,8 @@
      "to": "Avalonia desktop window",
      "kind": "legge",
      "data": "dock layout of the last session",
-     "cite": "ILSpy/Docking/ILSpyDockFactory.cs:252",
-     "has": "File.OpenRead"
+     "cite": "ILSpy/Docking/ILSpyDockFactory.cs:254",
+     "has": "JsonSerializer.Deserialize<IRootDock>"
     },
     {
      "from": "Avalonia desktop window",
@@ -1440,8 +1440,8 @@
      "to": "Assembly loading and metadata",
      "kind": "legge",
      "data": "local assembly file",
-     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:116",
-     "has": "new FileStream"
+     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:124",
+     "has": "loader.Load(fileName, stream, context)"
     },
     {
      "from": "ILSpy command-line tool",
@@ -1527,8 +1527,8 @@
      "to": "Assembly loading and metadata",
      "kind": "legge",
      "data": "local assembly file",
-     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:116",
-     "has": "new FileStream"
+     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:124",
+     "has": "loader.Load(fileName, stream, context)"
     },
     {
      "from": "Assembly loading and metadata",
@@ -2733,8 +2733,8 @@
      "to": "Local export folder",
      "kind": "scrive",
      "data": "decompiled text",
-     "cite": "ILSpy/Commands/SaveCodeHelper.cs:135",
-     "has": "new StreamWriter(path)"
+     "cite": "ILSpy/Commands/SaveCodeHelper.cs:139",
+     "has": "node.Decompile(language, output, options)"
     }
    ]
   },
@@ -2840,8 +2840,8 @@
      "to": "Local export folder",
      "kind": "scrive",
      "data": "PDB file beside the project",
-     "cite": "ILSpy/Commands/ProjectExporter.cs:219",
-     "has": "FileMode.Create"
+     "cite": "ILSpy/Commands/ProjectExporter.cs:225",
+     "has": ".WritePdb(file, decompiler, settingsClone, stream)"
     }
    ]
   },
@@ -3843,8 +3843,8 @@
      "to": "Assembly loading and metadata",
      "kind": "legge",
      "data": "local assembly file",
-     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:116",
-     "has": "new FileStream"
+     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:124",
+     "has": "loader.Load(fileName, stream, context)"
     },
     {
      "from": "ILSpy command-line tool",
@@ -3972,8 +3972,8 @@
      "to": "Assembly loading and metadata",
      "kind": "legge",
      "data": "local assembly file",
-     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:116",
-     "has": "new FileStream"
+     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:124",
+     "has": "loader.Load(fileName, stream, context)"
     },
     {
      "from": "Assembly loading and metadata",
@@ -4059,8 +4059,8 @@
      "to": "Assembly loading and metadata",
      "kind": "legge",
      "data": "local assembly file",
-     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:116",
-     "has": "new FileStream"
+     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:124",
+     "has": "loader.Load(fileName, stream, context)"
     },
     {
      "from": "ILSpy command-line tool",

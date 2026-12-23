@@ -2567,6 +2567,617 @@
     {
       "at": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:5",
       "what": "Editor tasks of the diagrammer template"
+    },
+    {
+      "at": "ICSharpCode.ILSpyCmd/AsContainer/sbob/Directory.Build.props:1",
+      "what": "Local MSBuild settings for scripts under ICSharpCode.ILSpyCmd/AsContainer/sbob."
+    },
+    {
+      "at": "ICSharpCode.ILSpyCmd/AsContainer/sbob/Directory.Packages.props:1",
+      "what": "Local MSBuild settings for scripts under ICSharpCode.ILSpyCmd/AsContainer/sbob."
+    },
+    {
+      "at": "TestTools/Directory.Build.props:1",
+      "what": "Local MSBuild settings for scripts under TestTools."
+    },
+    {
+      "key": "BuildPlatform",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:89",
+        ".github/workflows/build-ilspy.yml:95"
+      ]
+    },
+    {
+      "key": "DOTNET_gcServer",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:108"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:108"
+      ]
+    },
+    {
+      "key": "DOTNET_CLI_USE_MSBUILD_SERVER",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:176"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:176"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:220",
+        ".github/workflows/build-ilspy.yml:235",
+        ".github/workflows/build-ilspy.yml:250"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:220",
+        ".github/workflows/build-ilspy.yml:235",
+        ".github/workflows/build-ilspy.yml:250"
+      ]
+    },
+    {
+      "key": "DOTNET_ROOT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:61",
+        ".github/workflows/build-ilspy.yml:344",
+        ".github/workflows/build-ilspy.yml:504",
+        ".github/workflows/build-ilspy.yml:594"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:347"
+      ]
+    },
+    {
+      "key": "DOTNET_INSTALL_DIR",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:60",
+        ".github/workflows/build-ilspy.yml:343",
+        ".github/workflows/build-ilspy.yml:503",
+        ".github/workflows/build-ilspy.yml:593"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:60",
+        ".github/workflows/build-ilspy.yml:343",
+        ".github/workflows/build-ilspy.yml:503",
+        ".github/workflows/build-ilspy.yml:593"
+      ]
+    },
+    {
+      "key": "NUGET_PACKAGES",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:63"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:63",
+        "TestTools/decompdiff.cs:601",
+        "TestTools/nugetfuzz.cs:86"
+      ]
+    },
+    {
+      "key": "MONO_GAC_PREFIX",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs:839"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs:839"
+      ]
+    },
+    {
+      "key": "ILSPY_LOG",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy/AppEnv/AppLog.cs:183"
+      ],
+      "reads": [
+        "ILSpy/AppEnv/AppLog.cs:183"
+      ]
+    },
+    {
+      "key": "TERMINAL",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:99"
+      ],
+      "reads": [
+        "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:99"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy/TextView/SystemScrollSettings.cs:71"
+      ],
+      "reads": [
+        "ILSpy/TextView/SystemScrollSettings.cs:71"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy/Util/ShellHelper.cs:170"
+      ],
+      "reads": [
+        "ILSpy/Util/ShellHelper.cs:170",
+        "ICSharpCode.Decompiler.Tests/Helpers/Tester.cs:191",
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:377",
+        "BuildTools/update-assemblyinfo.ps1:40"
+      ]
+    },
+    {
+      "key": "PATHEXT",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy/Util/ShellHelper.cs:181"
+      ],
+      "reads": [
+        "ILSpy/Util/ShellHelper.cs:181"
+      ]
+    },
+    {
+      "key": "WINDIR",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:134"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:134",
+        "TestTools/nugetfuzz.cs:451"
+      ]
+    },
+    {
+      "key": "ILSPY_TESTS_VISIBLE",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy.Tests/TestAppBuilder.cs:41"
+      ],
+      "reads": [
+        "ILSpy.Tests/TestAppBuilder.cs:41",
+        "ILSpy.Tests/TestCaptureExtensions.cs:60"
+      ]
+    },
+    {
+      "key": "ILSPY_TEST_CAPTURES",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy.Tests/TestCaptureExtensions.cs:53"
+      ],
+      "reads": [
+        "ILSpy.Tests/TestCaptureExtensions.cs:53"
+      ]
+    },
+    {
+      "key": "ILSPY_ACCEPT_PDB_RESIDUAL",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.Decompiler.Tests/PdbGenerationTestRunner.cs:647"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler.Tests/PdbGenerationTestRunner.cs:647"
+      ]
+    },
+    {
+      "key": "NUGETFUZZ_VERBOSE",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/nugetfuzz.cs:95"
+      ],
+      "reads": [
+        "TestTools/nugetfuzz.cs:95"
+      ]
+    },
+    {
+      "key": "NUGETFUZZ_DUMP",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/nugetfuzz.cs:96"
+      ],
+      "reads": [
+        "TestTools/nugetfuzz.cs:96"
+      ]
+    },
+    {
+      "key": "NUGETFUZZ_LEDGER",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/nugetfuzz-all.ps1:27"
+      ],
+      "reads": [
+        "TestTools/nugetfuzz.cs:266",
+        "TestTools/nugetfuzz-all.ps1:26"
+      ]
+    },
+    {
+      "key": "NUGETFUZZ_HTML",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/nugetfuzz.cs:278"
+      ],
+      "reads": [
+        "TestTools/nugetfuzz.cs:278"
+      ]
+    },
+    {
+      "key": "NUGETFUZZ_FRAMEWORKS",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/nugetfuzz.cs:453"
+      ],
+      "reads": [
+        "TestTools/nugetfuzz.cs:453"
+      ]
+    },
+    {
+      "key": "DOTNET_EnableEventPipe",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/allocview.md:25"
+      ],
+      "reads": [
+        "TestTools/allocview.md:25"
+      ]
+    },
+    {
+      "key": "DOTNET_EventPipeConfig",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/allocview.md:26"
+      ],
+      "reads": [
+        "TestTools/allocview.md:26"
+      ]
+    },
+    {
+      "key": "DOTNET_EventPipeOutputPath",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/allocview.md:27"
+      ],
+      "reads": [
+        "TestTools/allocview.md:27"
+      ]
+    },
+    {
+      "key": "SBOB_WORK",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:17"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:17"
+      ]
+    },
+    {
+      "key": "SBOB_IMAGE",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:18"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:18"
+      ]
+    },
+    {
+      "key": "PODMAN_SOCK",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:19"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:19"
+      ]
+    },
+    {
+      "key": "IG",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:20"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:20"
+      ]
+    },
+    {
+      "key": "BOBCTL",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:21"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:21"
+      ]
+    },
+    {
+      "key": "SBOB_OUT",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:23"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:23"
+      ]
+    },
+    {
+      "key": "OPENSSL_ENABLE_SHA1_SIGNATURES",
+      "kind": "environment",
+      "declared_in": [
+        "restore.ps1:5",
+        "build.ps1:9",
+        "clean.ps1:4",
+        "publish.ps1:17",
+        "publishlocaldev.ps1:5",
+        "updatedeps.ps1:6",
+        "BuildTools/format.ps1:5",
+        "BuildTools/pre-commit:11",
+        "TestTools/nugetfuzz-all.ps1:31",
+        "TestTools/nuget-top.ps1:25"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler/CSharp/Syntax/README.md:162",
+        "TestTools/nugetfuzz-all.ps1:30",
+        "TestTools/nuget-top.ps1:24"
+      ]
+    },
+    {
+      "key": "ILSPY_VERSION_NUMBER",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/ghactions-install.ps1:47"
+      ],
+      "reads": [
+        "BuildTools/package-linux.ps1:33",
+        "BuildTools/package-macos.ps1:26"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/ghactions-install.ps1:28"
+      ],
+      "reads": [
+        "BuildTools/ghactions-install.ps1:28",
+        "BuildTools/ghactions-install.ps1:31",
+        "BuildTools/ghactions-install.ps1:34"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:80"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:80",
+        "ICSharpCode.BamlDecompiler/ICSharpCode.BamlDecompiler.csproj:54",
+        "ICSharpCode.ILSpyX/ICSharpCode.ILSpyX.csproj:62",
+        "ILSpy/ILSpy.csproj:198"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:82"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:82",
+        ".github/workflows/build-ilspy.yml:350",
+        ".github/workflows/build-ilspy.yml:510",
+        ".github/workflows/pr-build-gate.yml:32"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pr-build-gate.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/pr-build-gate.yml:26"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pr-build-gate.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/pr-build-gate.yml:26",
+        ".github/workflows/pr-build-gate.yml:29"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pr-build-gate.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/pr-build-gate.yml:28"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY_OWNER",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pr-build-gate.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/pr-build-gate.yml:29"
+      ]
+    },
+    {
+      "key": "APPVEYOR_REPO_BRANCH",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/update-assemblyinfo.ps1:92"
+      ],
+      "reads": [
+        "BuildTools/update-assemblyinfo.ps1:92"
+      ]
+    },
+    {
+      "key": "BUILD_SOURCEBRANCHNAME",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/update-assemblyinfo.ps1:94"
+      ],
+      "reads": [
+        "BuildTools/update-assemblyinfo.ps1:94"
+      ]
+    },
+    {
+      "key": "PROGRAMFILES",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/update-assemblyinfo.ps1:33"
+      ],
+      "reads": [
+        "BuildTools/update-assemblyinfo.ps1:33"
+      ]
+    },
+    {
+      "key": "ARCH",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/package-linux.ps1:174"
+      ],
+      "reads": [
+        "BuildTools/package-linux.ps1:174"
+      ]
+    },
+    {
+      "key": "DOTNET_SDK_VERSION",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:55",
+        ".github/workflows/build-ilspy.yml:338",
+        ".github/workflows/build-ilspy.yml:498",
+        ".github/workflows/build-ilspy.yml:588"
+      ]
+    },
+    {
+      "key": "DOTNET_SDK_QUALITY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:56",
+        ".github/workflows/build-ilspy.yml:339",
+        ".github/workflows/build-ilspy.yml:499",
+        ".github/workflows/build-ilspy.yml:589"
+      ]
+    },
+    {
+      "key": "StagingDirectory",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:44",
+        ".github/workflows/build-ilspy.yml:152",
+        ".github/workflows/build-ilspy.yml:158",
+        ".github/workflows/build-ilspy.yml:164",
+        ".github/workflows/build-ilspy.yml:328",
+        ".github/workflows/build-ilspy.yml:420"
+      ]
+    },
+    {
+      "key": "BuildAndPublishVsix",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:190",
+        ".github/workflows/build-ilspy.yml:201"
+      ]
+    },
+    {
+      "key": "DOTNET_FORMAT_VERSION",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:68",
+        "BuildTools/pre-commit:9"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:70",
+        "BuildTools/pre-commit:28"
+      ]
+    },
+    {
+      "key": "DOTNET_FORMAT_SOURCE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:69",
+        "BuildTools/pre-commit:10"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:70"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/pre-commit:19"
+      ],
+      "reads": [
+        "BuildTools/pre-commit:19"
+      ]
+    },
+    {
+      "key": "XDG_DATA_HOME",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/pre-commit:23"
+      ],
+      "reads": [
+        "BuildTools/pre-commit:23"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/pre-commit:23"
+      ],
+      "reads": [
+        "BuildTools/pre-commit:23",
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:17"
+      ]
+    },
+    {
+      "key": "ide",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy.Installer/ILSpy.Installer.csproj:32"
+      ],
+      "reads": [
+        "ILSpy.Installer/ILSpy.Installer.csproj:32"
+      ]
     }
   ],
   "gaps": [

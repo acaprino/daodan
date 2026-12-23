@@ -4592,7 +4592,7 @@
         ".github/workflows/build-ilspy.yml:89",
         ".github/workflows/build-ilspy.yml:95"
       ],
-      "default_in": ".github/workflows/build-ilspy.yml:36",
+      "default_in": null,
       "what": "The Windows workflow sets the MSBuild platform to Any CPU.",
       "set_in": [
         {

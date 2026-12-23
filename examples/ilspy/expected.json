@@ -131,7 +131,8 @@
         "ICSharpCode.Decompiler.PowerShell"
       ],
       "depends_on": [
-        "ICSharpCode.Decompiler"
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX"
       ]
     },
     {
@@ -226,7 +227,9 @@
       "source_roots": [
         "ILSpy.AddIn.VS2022"
       ],
-      "depends_on": []
+      "depends_on": [
+        "ICSharpCode.Decompiler"
+      ]
     },
     {
       "name": "ILSpy.BamlDecompiler.Tests.Windows",
@@ -262,7 +265,9 @@
         "ILSpy.Installer"
       ],
       "depends_on": [
-        "ICSharpCode.Decompiler"
+        "ICSharpCode.Decompiler",
+        "ILSpy",
+        "ILSpy.ReadyToRun"
       ]
     },
     {
@@ -405,7 +410,9 @@
       "source_roots": [
         "ICSharpCode.ILSpyCmd/AsContainer"
       ],
-      "depends_on": []
+      "depends_on": [
+        "ICSharpCode.ILSpyCmd"
+      ]
     }
   ],
   "workspace": [
