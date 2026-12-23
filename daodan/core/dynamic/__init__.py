@@ -1207,7 +1207,8 @@ def given_port(entry: dict, choices: list[dict] | None) -> int | None:
     another start of the folder, does not take it."""
     named = {**entry, "kind": "starts", "root": slot(entry)[0], "source": source(entry)}
     choice = _slot_choice(choices, "starts", named["root"]) or {}
-    return choice.get("port") if choice.get("argv") == entry.get("argv") and _same(choice, named) else None
+    # a choice kept without its words names the start by its place alone (`_same`)
+    return choice.get("port") if choice.get("argv") in (None, entry.get("argv")) and _same(choice, named) else None
 
 
 def _test_roots(record):
