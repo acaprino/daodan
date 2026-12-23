@@ -1902,3 +1902,47 @@ modal run tests/modal_engine_pytest.py \
 ```
 
 The controls leave the pilot and all default selections unchanged.
+
+### Checking a lock with an inherited frozen setting
+
+**Example.** Cedar's release job uses the exact dependency versions in its
+lockfile. Its test job first checks whether the manifest still agrees with that
+lockfile. uv rejects asking for both behaviours on the same command.
+
+In the original pair Mealie inherited the setting from its own configuration.
+In a separate control at `14a5450ef`, set just `plan["beside"]["env"]["UV_FROZEN"] = "1"`
+after planning Paperless 40 with `--uv-extra webserver`. That is a controlled
+input on a second project. Paperless did not supply it. No temporary key was
+used in this pair. The [first harness](https://modal.com/apps/alfio-caprino/main/ap-YtweeHmv5N6Psaefsuebj9)
+lost command quoting before the launch. It yielded no observation.
+
+| Project | Before | After the scoped change |
+| --- | --- | --- |
+| Paperless 40, controlled | [194.7 s](https://modal.com/apps/alfio-caprino/main/ap-D6jCd4XL0Z4YaApciUCV8M), conflicting lock options | [161.7 s](https://modal.com/apps/alfio-caprino/main/ap-NUJ4UW3ylDFjlwyLlR2QFQ), Granian ran up to the same Django setting as in the original [extra selection](#two-optional-python-dependencies-in-kiri) |
+| Mealie 27 | [315.1 s](https://modal.com/apps/alfio-caprino/main/ap-xkq5O1PppMVcsaEB6THmEY), conflicting lock options | [202.7 s](https://modal.com/apps/alfio-caprino/main/ap-DHjftZaUvEzKanKlHgD5UV), failed to build `python-ldap` 3.4.8 |
+| Mealie 27 with `pgsql` | [313.3 s](https://modal.com/apps/alfio-caprino/main/ap-B3pOx3NYZ5erj7vYywgSll), conflict and missing LDAP header | [205.6 s](https://modal.com/apps/alfio-caprino/main/ap-uf67kRyijcLf3XNQSamK5J), same build failure, `lber.h` still missing |
+
+[Rich 6](https://modal.com/apps/alfio-caprino/main/ap-bKSYcuE11a2ZSCNvKMPP92)
+stopped before its tests with unavailable coverage options.
+[Harlequin 12](https://modal.com/apps/alfio-caprino/main/ap-A3aVPYRydcytVMcXrCBhbQ)
+was unavailable for selection. Neither established a frozen setting conflict.
+
+**Decision.** Keep the existing [lock policy](../../docs/adr/2026-12-21-share-the-prepared-python-environment-within-each-module.md)
+for the `uv sync --locked` commands Daodan generates. Exclude the inherited variable
+from those invocations. Leave the original start, CI steps and the application environment
+alone. With the pinned uv the inherited setting [prevented the test server from starting](https://modal.com/apps/alfio-caprino/main/ap-Mgcg33mJQIIKkhh8muObQt).
+[Both cases passed](https://modal.com/apps/alfio-caprino/main/ap-T6VZyAthziULUQYINSvxH2)
+afterwards. The server saw `UV_FROZEN=1` and the prepared Python prefix in both runs.
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME \
+  --args 'tests/test_findings_execution.py::test_real_kiri_a_uv_run_start_uses_the_prepared_environment -q'
+```
+
+The [wider run](https://modal.com/apps/alfio-caprino/main/ap-4lTtSae5XyTeuYjf4Nt084)
+caught a stale recorded command. With `UV_FROZEN=1` set in Kiri, the
+[recording](https://modal.com/apps/alfio-caprino/main/ap-gaqZx9owgsjX7v3i7Flx8I)
+of [two lockfiles](../../tests/fixtures/premap/restore/uv.json) had the original result.
+The valid environment was created. Only the outdated lock was refused.
+[585 cases passed](https://modal.com/apps/alfio-caprino/main/ap-fNE0geGuo89dR8ngELcJxL)
+with 28 environment-dependent skips.

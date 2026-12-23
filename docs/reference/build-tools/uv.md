@@ -60,13 +60,17 @@ in each folder `$f`, with `$v` its environment (`v=/daodan/state/venvs/<key>`, w
 
 ```sh
 UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="$v" \
-  uv sync --locked --all-packages --no-install-project
+  /usr/bin/env -u UV_FROZEN uv sync --locked --all-packages --no-install-project
 # second attempt, when the project declares VCS requirements and the first fails:
-... uv sync --locked --all-packages --no-install-project --no-install-package <name> ...
+... /usr/bin/env -u UV_FROZEN uv sync --locked --all-packages --no-install-project --no-install-package <name> ...
 # the tests' groups and extras, declared apart:
-UV_PROJECT_ENVIRONMENT=/daodan/state/venvs/<key> uv sync -q --locked --inexact --all-packages \
-  --no-install-project [--group <g>] [--extra <e>]
+UV_PROJECT_ENVIRONMENT=/daodan/state/venvs/<key> /usr/bin/env -u UV_FROZEN uv sync --locked \
+  -q --inexact --all-packages --no-install-project [--group <g>] [--extra <e>]
 ```
+
+**Example.** Cedar starts with `UV_FROZEN=1`. Only the three commands above
+clear that setting for [lock validation](../../adr/2026-12-21-share-the-prepared-python-environment-within-each-module.md).
+The application still receives it.
 
 Step 2, on the host, with `--no-config --cache-dir <Daodan's shared cache>/uv`:
 

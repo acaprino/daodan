@@ -2602,6 +2602,15 @@ il gruppo `webserver` rende Granian disponibile a Paperless. Poi manca una chiav
 Mealie imposta `UV_FROZEN` e il ripristino chiede `--locked`. uv rifiuta la combinazione
 con e senza il gruppo `pgsql`. Nel secondo caso manca anche un file di sviluppo per LDAP.
 
+**Esempio.** Il gestionale di Cedar usa le versioni delle librerie indicate nel file di blocco.
+Prima di avviarlo Daodan controlla che quelle versioni siano ancora compatibili con la lista delle dipendenze.
+Se le due indicazioni non concordano, la preparazione deve fermarsi.
+
+**Controllo del 23 dicembre, giro 100.** Durante i [ripristini gestiti da Daodan](../../../benchmarks/module-runtime/README.md#checking-a-lock-with-an-inherited-frozen-setting)
+uv esegue il controllo anche se il progetto ha scelto `UV_FROZEN` per l’avvio. Rimossi i conflitti su
+Mealie e nella prova che riproduce la stessa impostazione su Paperless. Il controllo con un file
+obsoleto dà ancora l’errore previsto. Resta distinta la compilazione di `python-ldap`.
+
 **Obiettivo.** Chiudere il rilievo F4 della deep review: l'ambiente del modulo è uno solo.
 
 **File da avere davanti** (esistono su `develop`):

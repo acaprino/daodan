@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 99.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 100.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -106,7 +106,9 @@ Nella [visita con build e test di QBit](../../../benchmarks/module-runtime/READM
 passano 360 test. Il server risponde con HTTP 404. Resta da verificare la pagina.
 Nella [prova separata sul backend](../../../benchmarks/module-runtime/README.md#two-optional-python-dependencies-in-kiri)
 Paperless risponde con HTTP 302 dopo la scelta del gruppo `webserver` e di una chiave temporanea.
-Il processo di importazione non parte. Su Mealie due opzioni incompatibili di uv fermano la preparazione.
+Il processo di importazione non parte. Il [ripristino di uv](../../../benchmarks/module-runtime/README.md#checking-a-lock-with-an-inherited-frozen-setting)
+ora controlla il file di blocco anche quando l’applicazione imposta `UV_FROZEN`.
+Il conflitto è risolto su Mealie e nella prova controllata su Paperless.
 Con il [registratore configurato solo da Cargo](../../../benchmarks/module-runtime/README.md#what-recording-changes-in-cargo-tests)
 Bottom passa da 2 a 68 test superati su 68 e assert_cmd da 5 a 6 su 6. LLDAP risponde con HTTP 200
 in una prova separata con valori temporanei. Due test del server scadono ancora sotto registrazione.

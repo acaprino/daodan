@@ -646,6 +646,7 @@ UV_INDEX = ("error: Request failed after 3 retries in 6.6s\n"
             "  Caused by: Failed to fetch: `https://pypi.example.org/simple/gunicorn/`\n")
 FAKE_UV = """#!/bin/sh
 echo "uv $*" >> "$CALLS"
+if [ "$1" = sync ] && [ "${UV_FROZEN+x}" ]; then exit 2; fi
 case "$*" in
   venv*) exit 0;;
   *--overrides*|*--no-install-package*) [ -f "$AGAIN" ] || exit 0; cat "$AGAIN" >&2; exit 1;;
@@ -683,6 +684,7 @@ def test_a_python_folder_whose_install_fails_is_installed_again_without_its_vcs_
         script = script.replace(preparation.LOG, str(tmp_path / "restore.log")).replace(preparation.STATE, str(state))
         done = subprocess.run(["sh", "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=60,
                               env={**os.environ, "PATH": f"{programs}:{os.environ['PATH']}", "CALLS": str(calls),
+                                   "UV_FROZEN": "1",
                                    "FIRST": str(tmp_path / "first"), "AGAIN": str(tmp_path / ("again" if again
                                                                                            else "none"))})
         (state / preparation.WITHOUT.rsplit("/", 1)[1]).unlink(missing_ok=True)

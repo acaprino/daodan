@@ -2313,7 +2313,9 @@
     "daodan/core/dynamic/runner.py",
     "tests/test_codebase_map_dynamic_app.py",
     "docs/reference/build-tools/families/node.md",
-    "tests/test_module_runtime_report.py"
+    "tests/test_module_runtime_report.py",
+    "tests/fixtures/premap/restore/uv.json",
+    "tests/test_findings_execution.py"
    ],
    "madre": null,
    "storia": [
@@ -2352,6 +2354,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Con webserver Paperless supera l’assenza di Granian. Mealie incontra un conflitto fra UV_FROZEN e --locked in entrambi i tentativi e manca un file di sviluppo LDAP nella prova pgsql."
+    },
+    {
+     "giro": 100,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Eliminato il conflitto fra UV_FROZEN e --locked nei ripristini di Daodan. Verifica su Mealie e su Paperless con impostazione controllata. Il file obsoleto viene rifiutato, l’app mantiene la sua impostazione."
     }
    ]
   },
@@ -7467,6 +7475,17 @@
    "eseguite": [
     "D07.5",
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 100,
+   "data": "2026-12-23",
+   "testa": "14a5450ef022c54e917e039b779a3ebd129cab60",
+   "eseguite": [
+    "D07.5"
    ],
    "chiuse": [],
    "riparazione": false,

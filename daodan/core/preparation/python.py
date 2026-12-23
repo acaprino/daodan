@@ -127,7 +127,11 @@ def _venv_line(env: str) -> str:
 
 
 UV_ENV = "export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1"
-UV_SYNC = 'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="$v"'
+# uv 0.11.28 rejects --locked with UV_FROZEN. Check the lock in our own syncs
+# and keep the caller's setting for project commands (including uv run).
+UV_LOCKED_SYNC = "/usr/bin/env -u UV_FROZEN uv sync --locked"
+UV_RESTORE = (f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="$v" {UV_LOCKED_SYNC}'
+              " --all-packages --no-install-project")
 UV_CAUSES = "^ *[×│├╰]|^ *Caused by"
 PYTHON_LOCAL = ("pyproject.toml", "uv.lock", "poetry.lock")
 # What a folder's pip environment is restored from: `$r`, the first of these it holds, then every other requirements file.
@@ -176,11 +180,8 @@ RESTORES = {
         "error": f"^error|needs to be updated|No solution|{UV_CAUSES}",
         "hosts": ("releases.astral.sh",),
         "each": _venv_line,
-        "line": f"{UV_SYNC} uv sync --locked --all-packages --no-install-project",
-        "without": (
-            f"{UV_SYNC} uv sync --locked --all-packages --no-install-project"
-            f" $(sed 's/ .*//; s/^/--no-install-package /' {WITHOUT})"
-        ),
+        "line": UV_RESTORE,
+        "without": f"{UV_RESTORE} $(sed 's/ .*//; s/^/--no-install-package /' {WITHOUT})",
     },
     "poetry": {
         "marks": PYTHON,
@@ -328,7 +329,7 @@ def suite_installs(env: str | None, manager: str | None, deps: dict, python: str
              for word in (flag, name)]
     if manager == "uv" and env is not None and named:
         environment = shlex.quote(venv(env))
-        found.append((env, f"UV_PROJECT_ENVIRONMENT={environment} uv sync -q --locked --inexact --all-packages"
+        found.append((env, f"UV_PROJECT_ENVIRONMENT={environment} {UV_LOCKED_SYNC} -q --inexact --all-packages"
                            f" --no-install-project {shlex.join(named)}"))
         deps = {"declared_in": deps["declared_in"], "requirements": deps.get("requirements", ())}
     words = [word for line in deps.get("requirements", ()) if not TOX_ONLY.search(line)

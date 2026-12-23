@@ -298,8 +298,8 @@ def test_the_tests_dependencies_the_project_declares_are_installed_in_their_envi
     planned, prepare, _execute = scripts_of(tests, ["pyproject.toml", "uv.lock", "tox.ini"],
                                             texts={"pyproject.toml": PACKAGED})
     venv = preparation.python.venv(".")
-    synced = (f"( cd /work/. && UV_PROJECT_ENVIRONMENT={venv} uv sync -q --locked --inexact --all-packages"
-              " --no-install-project --group dev --extra test )")
+    synced = (f"( cd /work/. && UV_PROJECT_ENVIRONMENT={venv} /usr/bin/env -u UV_FROZEN"
+              " uv sync --locked -q --inexact --all-packages --no-install-project --group dev --extra test )")
     installed = f"( cd /work/. && uv pip install -q --python {venv}/bin/python pytest -r ./requirements.txt )"
     assert prepare.index(preparation.restore("uv", ["."])) < prepare.index(synced) < prepare.index(installed) \
         < prepare.index("--no-deps -e")

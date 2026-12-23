@@ -272,23 +272,27 @@ UV_FILES = {  # a uv project (virtual, no dependencies) with uv.lock; its start 
     "uvapp/pyproject.toml": '[project]\nname = "uvapp"\nversion = "0.1.0"\nrequires-python = ">=3.12"\ndependencies = []\n',
     "uvapp/uv.lock": ('version = 1\nrevision = 3\nrequires-python = ">=3.12"\n\n[[package]]\nname = "uvapp"\n'
                       'version = "0.1.0"\nsource = { virtual = "." }\n'),
-    "uvapp/serve.py": ("import os, sys, http.server\nprint('PREFIX', sys.prefix, flush=True)\n"
+    "uvapp/serve.py": ("import os, sys, http.server\nassert os.environ.get('UV_FROZEN') == '1'\n"
+                       "print('PREFIX', sys.prefix, flush=True)\n"
                        "v = '/daodan/state/venvs'\nprint('VENVS', sorted(os.listdir(v)) if os.path.isdir(v) else None, flush=True)\n"
                        "http.server.ThreadingHTTPServer(('127.0.0.1', 8010), http.server.SimpleHTTPRequestHandler)"
                        ".serve_forever()\n"),
 }
 
 
-def test_real_kiri_a_uv_run_start_uses_the_prepared_environment(tmp_path):
+@pytest.mark.parametrize("inherited_frozen", [False, True])
+def test_real_kiri_a_uv_run_start_uses_the_prepared_environment(tmp_path, inherited_frozen):
     """`uvapp` with pyproject and uv.lock (restored by `uv sync --locked` under `/daodan/state/venvs`), the start
     `uv run python serve.py`, which prints `sys.prefix`. Correct: the start runs in the prepared environment (its
-    prefix under `preparation.python.VENVS`), and no new `.venv` appears in the copy."""
+    prefix under `preparation.python.VENVS`) with a frozen lock even if the setting was already present."""
     from daodan.core.preparation import python as prepared
     project = write(tmp_path / "proj", UV_FILES)
     record = {"units": [{"kind": "python-project", "root": "uvapp", "name": "uvapp", "manifest": "uvapp/pyproject.toml"}],
               "starts": [{"root": "uvapp", "mode": "start", "runner": "uv", "argv": ["uv", "run", "python", "serve.py"],
                           "declared_in": "uvapp/pyproject.toml", "port": 8010, "needs_build": False}]}
     planned = app.plan(record, verify=True, project=project)
+    if inherited_frozen:
+        planned["beside"]["env"]["UV_FROZEN"] = "1"
     if not planned["apps"]:
         pytest.fail(f"setup: nothing planned: {planned['gaps']}")
     out = tmp_path / "runs"
