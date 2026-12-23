@@ -65,6 +65,16 @@
   ],
   "units": [
     {
+      "name": "Flow.Launcher.sln",
+      "kind": "dotnet-solution",
+      "root": ".",
+      "manifest": "Flow.Launcher.sln",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": []
+    },
+    {
       "name": "Flow.Launcher.Core",
       "kind": "dotnet-project",
       "root": "Flow.Launcher.Core",
@@ -380,6 +390,21 @@
       "tool": "dotnet",
       "version": "9.0.x",
       "declared_in": ".github/workflows/dotnet.yml#jobs.build.steps"
+    },
+    {
+      "tool": "dotnet",
+      "version": "9.0.x",
+      "declared_in": ".github/workflows/default_plugins.yml#L17"
+    },
+    {
+      "tool": "dotnet",
+      "version": "3.1.100",
+      "declared_in": "azure-pipelines.yml#L23"
+    },
+    {
+      "tool": "python",
+      "version": "3.x",
+      "declared_in": ".github/workflows/release_pr.yml#L18"
     }
   ],
   "dependencies": [
@@ -596,7 +621,7 @@
       "name": "Microsoft.SourceLink.GitHub",
       "declared": "10.0.300",
       "resolved": "10.0.300",
-      "scope": "runtime",
+      "scope": "build",
       "declared_in": "Flow.Launcher.Plugin/Flow.Launcher.Plugin.csproj"
     },
     {
@@ -1039,17 +1064,148 @@
       "evidence": "Flow.Launcher/Flow.Launcher.csproj#L5"
     },
     {
+      "name": "Windows Forms",
+      "unit": "Flow.Launcher",
+      "evidence": "Flow.Launcher/MainWindow.xaml.cs#L34"
+    },
+    {
       "name": "NUnit",
       "unit": "Flow.Launcher.Test",
       "evidence": "Flow.Launcher.Test/Flow.Launcher.Test.csproj#L57"
     },
     {
+      "name": "Windows Forms",
+      "unit": "Flow.Launcher.Test",
+      "evidence": "Flow.Launcher.Test/Flow.Launcher.Test.csproj#L6"
+    },
+    {
       "name": "StreamJsonRpc",
       "unit": "Flow.Launcher.Core",
       "evidence": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs#L101"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Core",
+      "evidence": "Flow.Launcher.Core/Flow.Launcher.Core.csproj#L4"
+    },
+    {
+      "name": "Windows Forms",
+      "unit": "Flow.Launcher.Core",
+      "evidence": "Flow.Launcher.Core/Flow.Launcher.Core.csproj#L5"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Infrastructure",
+      "evidence": "Flow.Launcher.Infrastructure/Flow.Launcher.Infrastructure.csproj#L6"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin",
+      "evidence": "Flow.Launcher.Plugin/Flow.Launcher.Plugin.csproj#L5"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin.BrowserBookmark",
+      "evidence": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Flow.Launcher.Plugin.BrowserBookmark.csproj#L5"
+    },
+    {
+      "name": "Windows Forms",
+      "unit": "Flow.Launcher.Plugin.BrowserBookmark",
+      "evidence": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Flow.Launcher.Plugin.BrowserBookmark.csproj#L13"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin.Calculator",
+      "evidence": "Plugins/Flow.Launcher.Plugin.Calculator/Flow.Launcher.Plugin.Calculator.csproj#L9"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin.Explorer",
+      "evidence": "Plugins/Flow.Launcher.Plugin.Explorer/Flow.Launcher.Plugin.Explorer.csproj#L5"
+    },
+    {
+      "name": "Windows Forms",
+      "unit": "Flow.Launcher.Plugin.Explorer",
+      "evidence": "Plugins/Flow.Launcher.Plugin.Explorer/Flow.Launcher.Plugin.Explorer.csproj#L6"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin.PluginsManager",
+      "evidence": "Plugins/Flow.Launcher.Plugin.PluginsManager/Flow.Launcher.Plugin.PluginsManager.csproj#L4"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin.ProcessKiller",
+      "evidence": "Plugins/Flow.Launcher.Plugin.ProcessKiller/Flow.Launcher.Plugin.ProcessKiller.csproj#L15"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin.Program",
+      "evidence": "Plugins/Flow.Launcher.Plugin.Program/Flow.Launcher.Plugin.Program.csproj#L9"
+    },
+    {
+      "name": "Windows Forms",
+      "unit": "Flow.Launcher.Plugin.Program",
+      "evidence": "Plugins/Flow.Launcher.Plugin.Program/Flow.Launcher.Plugin.Program.csproj#L10"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin.Shell",
+      "evidence": "Plugins/Flow.Launcher.Plugin.Shell/Flow.Launcher.Plugin.Shell.csproj#L10"
+    },
+    {
+      "name": "Windows Forms",
+      "unit": "Flow.Launcher.Plugin.Shell",
+      "evidence": "Plugins/Flow.Launcher.Plugin.Shell/Flow.Launcher.Plugin.Shell.csproj#L9"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin.Sys",
+      "evidence": "Plugins/Flow.Launcher.Plugin.Sys/Flow.Launcher.Plugin.Sys.csproj#L10"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin.Url",
+      "evidence": "Plugins/Flow.Launcher.Plugin.Url/Flow.Launcher.Plugin.Url.csproj#L6"
+    },
+    {
+      "name": "WPF",
+      "unit": "Flow.Launcher.Plugin.WebSearch",
+      "evidence": "Plugins/Flow.Launcher.Plugin.WebSearch/Flow.Launcher.Plugin.WebSearch.csproj#L7"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "HTTPS",
+      "evidence": "Flow.Launcher.Core/Updater.cs#L136"
+    },
+    {
+      "name": "jsDelivr",
+      "kind": "HTTPS",
+      "evidence": "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs#L16"
+    },
+    {
+      "name": "Google",
+      "kind": "HTTPS",
+      "evidence": "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Google.cs#L19"
+    },
+    {
+      "name": "Bing",
+      "kind": "HTTPS",
+      "evidence": "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Bing.cs#L19"
+    },
+    {
+      "name": "DuckDuckGo",
+      "kind": "HTTPS",
+      "evidence": "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/DuckDuckGo.cs#L26"
+    },
+    {
+      "name": "Baidu",
+      "kind": "HTTP",
+      "evidence": "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Baidu.cs#L24"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The Windows solution requires the .NET SDK, Windows desktop APIs, and Windows Search for Explorer NUnit coverage. There are no repository-managed containers."
@@ -1060,7 +1216,10 @@
     "Lockfiles are checked in for the launcher, core, infrastructure and SDK projects only.",
     "Windows Search and Everything are alternative file-search integrations. Explorer NUnit tests require the Windows Search service.",
     "The post-build script publishes a self-contained win-x64 app and uses Squirrel.Windows 1.9.0 to package it. The workflow also installs vpk, but the pinned post-build script uses Squirrel.",
-    "Community plugins can use an external interpreter and local RPC. Those plugins and their dependency graphs are outside the bundled solution."
+    "Community plugins can use an external interpreter and local RPC. Those plugins and their dependency graphs are outside the bundled solution.",
+    "YamlDotNet is used in Flow.Launcher.Core (Plugin/JsonRPCPluginBase.cs) but no project declares it. It arrives through Droplex, as the lockfile shows.",
+    "Flow.Launcher sets UseWindowsForms to false but uses NotifyIcon of Windows Forms (MainWindow.xaml.cs), because Flow.Launcher.Core turns Windows Forms on.",
+    "The solution lists the plugins as build-order dependencies of the launcher. They are not project references: the host loads their assemblies at run time from the Plugins folder."
   ],
   "cases": [
     "nested-module",

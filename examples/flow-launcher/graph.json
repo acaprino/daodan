@@ -3,6 +3,47 @@
   "case": "flow-launcher",
   "modules": [
     {
+      "name": "Flow.Launcher.sln",
+      "root": ".",
+      "manifest": "Flow.Launcher.sln",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "xml",
+        "powershell",
+        "python",
+        "yaml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "powershell",
+        "python"
+      ],
+      "runnable": false,
+      "description": "Solution that groups the seventeen projects, with the shared build properties, the packaging script and the CI files of the root folder.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        },
+        {
+          "tool": "python",
+          "version": "3.x",
+          "declared_in": ".github/workflows/release_pr.yml:18"
+        },
+        {
+          "tool": "dotnet",
+          "version": "3.1.100",
+          "declared_in": "azure-pipelines.yml:23"
+        }
+      ]
+    },
+    {
       "name": "Flow.Launcher.Core",
       "root": "Flow.Launcher.Core",
       "manifest": "Flow.Launcher.Core/Flow.Launcher.Core.csproj",
@@ -15,6 +56,8 @@
       "technologies": [
         "dotnet",
         "nuget",
+        "wpf",
+        "winforms",
         "Droplex",
         "Flow.Launcher.Localization",
         "FSharp.Core",
@@ -22,13 +65,21 @@
         "Microsoft.IO.RecyclableMemoryStream",
         "SemanticVersioning",
         "squirrel.windows",
-        "StreamJsonRpc"
+        "StreamJsonRpc",
+        "YamlDotNet"
       ],
       "runnable": false,
-      "description": "Core library of the launcher: plugin loading and JSON-RPC plugin hosts, external plugin environments, updater, themes and localisation resources.",
+      "description": "Core library of the launcher: plugin loading and JSON-RPC plugin hosts, Python and Node.js environments for external plugins, plugin catalog and installer, updater, themes and localisation resources.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Infrastructure",
@@ -43,6 +94,7 @@
       "technologies": [
         "dotnet",
         "nuget",
+        "wpf",
         "Ben.Demystifier",
         "BitFaster.Caching",
         "CommunityToolkit.Mvvm",
@@ -62,10 +114,17 @@
         "ToolGood.Words.Pinyin"
       ],
       "runnable": false,
-      "description": "Infrastructure library: settings storage, logging, hotkeys, image loading, fuzzy string matching and Win32 helpers.",
+      "description": "Infrastructure library: settings and cache storage, HTTP client with the proxy, logging, hotkeys, image loading, fuzzy string matching and Win32 helpers.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin",
@@ -88,10 +147,17 @@
         "PropertyChanged.Fody"
       ],
       "runnable": false,
-      "description": "The plugin SDK: the library a Flow Launcher plugin references to implement its interfaces.",
+      "description": "The plugin SDK, packed as a NuGet package: the library a Flow Launcher plugin references to implement its interfaces.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Test",
@@ -106,6 +172,7 @@
       "technologies": [
         "dotnet",
         "nuget",
+        "winforms",
         "Moq",
         "nunit",
         "NUnit3TestAdapter",
@@ -115,7 +182,14 @@
       "description": "NUnit test project for the launcher, its core libraries and several bundled plugins.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher",
@@ -131,6 +205,7 @@
         "dotnet",
         "nuget",
         "wpf",
+        "winforms",
         "ChefKeys",
         "CommunityToolkit.Mvvm",
         "Flow.Launcher.Localization",
@@ -156,6 +231,13 @@
       "kind": "app",
       "surfaces": [
         "windows"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
       ]
     },
     {
@@ -172,6 +254,7 @@
         "dotnet",
         "nuget",
         "wpf",
+        "winforms",
         "CommunityToolkit.Mvvm",
         "Flow.Launcher.Localization",
         "Microsoft.Data.Sqlite",
@@ -190,7 +273,14 @@
       "description": "Bundled plugin that searches browser bookmarks.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.Calculator",
@@ -221,7 +311,14 @@
       "description": "Bundled plugin that evaluates mathematical expressions.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.Explorer",
@@ -237,6 +334,7 @@
         "dotnet",
         "nuget",
         "wpf",
+        "winforms",
         "CommunityToolkit.Mvvm",
         "Droplex",
         "Flow.Launcher.Localization",
@@ -260,7 +358,14 @@
       "description": "Bundled plugin that searches files and folders through Windows Search or Everything.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.PluginIndicator",
@@ -289,7 +394,14 @@
       "description": "Bundled plugin that suggests the action keywords of the installed plugins.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.PluginsManager",
@@ -320,7 +432,14 @@
       "description": "Bundled plugin that installs, updates and uninstalls Flow Launcher plugins.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.ProcessKiller",
@@ -351,7 +470,14 @@
       "description": "Bundled plugin that kills running processes.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.Program",
@@ -366,6 +492,8 @@
       "technologies": [
         "dotnet",
         "nuget",
+        "wpf",
+        "winforms",
         "ini-parser",
         "MemoryPack",
         "Microsoft.Extensions.Caching.Memory",
@@ -384,7 +512,14 @@
       "description": "Bundled plugin that indexes and launches installed programs.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.Shell",
@@ -399,6 +534,8 @@
       "technologies": [
         "dotnet",
         "nuget",
+        "wpf",
+        "winforms",
         "Flow.Launcher.Localization",
         "InputSimulator"
       ],
@@ -414,7 +551,14 @@
       "description": "Bundled plugin that runs shell commands.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.Sys",
@@ -429,6 +573,7 @@
       "technologies": [
         "dotnet",
         "nuget",
+        "wpf",
         "Flow.Launcher.Localization",
         "Microsoft.Windows.CsWin32"
       ],
@@ -444,7 +589,14 @@
       "description": "Bundled plugin with system commands such as shutdown, lock and settings.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.Url",
@@ -474,7 +626,14 @@
       "description": "Bundled plugin that opens a typed URL in the browser.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.WebSearch",
@@ -524,7 +683,14 @@
       "description": "Bundled plugin that searches the web through configurable search engines.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "Flow.Launcher.Plugin.WindowsSettings",
@@ -552,7 +718,14 @@
       "description": "Bundled plugin that searches Windows settings and Control Panel entries.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "9.0.*",
+          "declared_in": "global.json:3"
+        }
+      ]
     }
   ],
   "module_edges": [
@@ -729,6 +902,264 @@
       "to": "Flow.Launcher.Plugin",
       "kind": "project-reference",
       "at": "Plugins/Flow.Launcher.Plugin.WindowsSettings/Flow.Launcher.Plugin.WindowsSettings.csproj:68"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:5"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Test",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:21"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:26"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Infrastructure",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:30"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Core",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:32"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.Program",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:34"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.WebSearch",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:36"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.PluginIndicator",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:38"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.Sys",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:40"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.Url",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:42"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.Shell",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:60"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.BrowserBookmark",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:62"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.Calculator",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:64"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.Explorer",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:66"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.ProcessKiller",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:68"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.PluginsManager",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:70"
+    },
+    {
+      "from": "Flow.Launcher.sln",
+      "to": "Flow.Launcher.Plugin.WindowsSettings",
+      "kind": "workspace-member",
+      "at": "Flow.Launcher.sln:72"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.Sys",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:7"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.PluginsManager",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:8"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.Program",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:9"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.Explorer",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:10"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.Calculator",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:11"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.Shell",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:12"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.BrowserBookmark",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:13"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.PluginIndicator",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:14"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.Url",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:15"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.WindowsSettings",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:16"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.WebSearch",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:17"
+    },
+    {
+      "from": "Flow.Launcher",
+      "to": "Flow.Launcher.Plugin.ProcessKiller",
+      "kind": "build-dependency",
+      "at": "Flow.Launcher.sln:18"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.BrowserBookmark",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1001",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.Calculator",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1002",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.Explorer",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1003",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.PluginIndicator",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1004",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.PluginsManager",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1005",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.ProcessKiller",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1006",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.Program",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1007",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.Shell",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1008",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.Sys",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1009",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.Url",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1010",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.WebSearch",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1011",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
+    },
+    {
+      "from": "Flow.Launcher.Core",
+      "to": "Flow.Launcher.Plugin.WindowsSettings",
+      "kind": "embeds",
+      "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:1012",
+      "loaded_at": "Flow.Launcher.Core/Plugin/PluginsLoader.cs:73"
     }
   ],
   "externals": [
@@ -737,6 +1168,11 @@
       "type": "servizio o API",
       "declared_in": [
         "Flow.Launcher.Infrastructure/Hotkey/GlobalHotkey.cs:34"
+      ],
+      "used_by": [
+        "Flow.Launcher.Infrastructure/Hotkey/GlobalHotkey.cs:34",
+        "Flow.Launcher/Helper/HotKeyMapper.cs:81",
+        "Flow.Launcher/Helper/HotKeyMapper.cs:55"
       ]
     },
     {
@@ -745,6 +1181,11 @@
       "declared_in": [
         "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndexSearchManager.cs:52",
         "Flow.Launcher.Test/Plugins/ExplorerTest.cs:19"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndexSearchManager.cs:52",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/QueryConstructor.cs:47",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndex.cs:96"
       ]
     },
     {
@@ -752,6 +1193,11 @@
       "type": "servizio o API",
       "declared_in": [
         "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingAPI.cs:109"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingAPI.cs:109",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingApiV3.cs:240",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingSearchManager.cs:180"
       ]
     },
     {
@@ -760,6 +1206,21 @@
       "declared_in": [
         "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:49",
         "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:110"
+      ],
+      "used_by": [
+        "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:49",
+        "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:39",
+        "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:66",
+        "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:117",
+        "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:137",
+        "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:29",
+        "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:238",
+        "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:37",
+        "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:95",
+        "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:140",
+        "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:173",
+        "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:48",
+        "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:70"
       ]
     },
     {
@@ -768,6 +1229,12 @@
       "declared_in": [
         "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs:74",
         "Flow.Launcher/PublicAPIInstance.cs:499"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs:74",
+        "Plugins/Flow.Launcher.Plugin.Url/Main.cs:85",
+        "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Main.cs:123",
+        "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:77"
       ]
     },
     {
@@ -779,7 +1246,31 @@
       ],
       "registry": "github",
       "used_by": [
-        "Flow.Launcher/ReleaseNotesWindow.xaml.cs:139"
+        "Flow.Launcher/ReleaseNotesWindow.xaml.cs:139",
+        "Flow.Launcher.Core/Updater.cs:136",
+        "Flow.Launcher.Core/ExternalPlugins/CommunityPluginSource.cs:47",
+        "Flow.Launcher.Core/Updater.cs:50",
+        "Flow.Launcher.Core/Updater.cs:69",
+        "Flow.Launcher/SettingPages/ViewModels/SettingsPaneProxyViewModel.cs:48",
+        ".github/workflows/release_deploy.yml:20",
+        ".github/workflows/release_deploy.yml:33",
+        ".github/workflows/release_deploy.yml:46",
+        ".github/workflows/default_plugins.yml:50",
+        ".github/workflows/default_plugins.yml:73",
+        ".github/workflows/default_plugins.yml:96",
+        ".github/workflows/default_plugins.yml:119",
+        ".github/workflows/default_plugins.yml:142",
+        ".github/workflows/default_plugins.yml:165",
+        ".github/workflows/default_plugins.yml:188",
+        ".github/workflows/default_plugins.yml:211",
+        ".github/workflows/default_plugins.yml:234",
+        ".github/workflows/default_plugins.yml:257",
+        ".github/workflows/default_plugins.yml:280",
+        ".github/workflows/default_plugins.yml:303",
+        "appveyor.yml:69",
+        "appveyor.yml:90",
+        ".github/update_release_pr.py:40",
+        ".github/update_release_pr.py:170"
       ]
     },
     {
@@ -787,14 +1278,27 @@
       "type": "servizio o API",
       "declared_in": [
         "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:16",
-        "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:18"
-      ]
+        "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:18",
+        "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:17"
+      ],
+      "used_by": [
+        "Flow.Launcher.Core/ExternalPlugins/CommunityPluginSource.cs:47"
+      ],
+      "registry": "jsdelivr"
     },
     {
       "name": "Plugin download hosts",
       "type": "servizio o API",
       "declared_in": [
         "Flow.Launcher.Core/Plugin/PluginInstaller.cs:62"
+      ],
+      "used_by": [
+        "Flow.Launcher.Core/Plugin/PluginInstaller.cs:60",
+        "Plugins/Flow.Launcher.Plugin.PluginsManager/PluginsManager.cs:229",
+        "Plugins/Flow.Launcher.Plugin.PluginsManager/PluginsManager.cs:236",
+        "Plugins/Flow.Launcher.Plugin.PluginsManager/PluginsManager.cs:240",
+        "Flow.Launcher.Core/Plugin/PluginInstaller.cs:455",
+        "Flow.Launcher.Core/Plugin/PluginInstaller.cs:459"
       ]
     },
     {
@@ -803,7 +1307,383 @@
       "declared_in": [
         ".github/workflows/dotnet.yml:17"
       ],
-      "registry": "github.actions"
+      "registry": "github.actions",
+      "used_by": [
+        ".github/workflows/dotnet.yml:17",
+        ".github/workflows/default_plugins.yml:10",
+        ".github/workflows/release_deploy.yml:12",
+        ".github/workflows/release_pr.yml:12",
+        ".github/workflows/winget.yml:8",
+        ".github/workflows/stale.yml:16",
+        ".github/workflows/top-ranking-issues.yml:10",
+        ".github/workflows/pr_assignee.yml:14",
+        ".github/workflows/pr_milestone.yml:14"
+      ]
+    },
+    {
+      "name": "Windows event hooks",
+      "type": "servizio o API",
+      "declared_in": [
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:196"
+      ],
+      "used_by": [
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:196",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:204",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:212",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:220",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:228",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:419"
+      ]
+    },
+    {
+      "name": "Google search suggestions",
+      "type": "servizio o API",
+      "declared_in": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Google.cs:19"
+      ],
+      "registry": "google",
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Google.cs:21"
+      ]
+    },
+    {
+      "name": "Bing search suggestions",
+      "type": "servizio o API",
+      "declared_in": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Bing.cs:19"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Bing.cs:21"
+      ]
+    },
+    {
+      "name": "DuckDuckGo search suggestions",
+      "type": "servizio o API",
+      "declared_in": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/DuckDuckGo.cs:26"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/DuckDuckGo.cs:28"
+      ]
+    },
+    {
+      "name": "Baidu search suggestions",
+      "type": "servizio o API",
+      "declared_in": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Baidu.cs:24"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Baidu.cs:25"
+      ]
+    },
+    {
+      "name": "Droplex download hosts",
+      "type": "servizio o API",
+      "declared_in": [
+        "Flow.Launcher.Core/Flow.Launcher.Core.csproj:57",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Flow.Launcher.Plugin.Explorer.csproj:49"
+      ],
+      "note": "The addresses are inside the Droplex package, not in this repository.",
+      "used_by": [
+        "Flow.Launcher.Core/ExternalPlugins/Environments/PythonEnvironment.cs:48",
+        "Flow.Launcher.Core/ExternalPlugins/Environments/TypeScriptEnvironment.cs:43",
+        "Flow.Launcher.Core/ExternalPlugins/Environments/TypeScriptV2Environment.cs:43",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingDownloadHelper.cs:47"
+      ]
+    },
+    {
+      "name": "Image hosts named by results",
+      "type": "servizio o API",
+      "declared_in": [
+        "Flow.Launcher.Infrastructure/Image/ImageLoader.cs:184"
+      ],
+      "used_by": [
+        "Flow.Launcher.Infrastructure/Image/ImageLoader.cs:187"
+      ]
+    },
+    {
+      "name": "HTTP proxy set by the person",
+      "type": "gateway",
+      "declared_in": [
+        "Flow.Launcher.Infrastructure/Http/Http.cs:45"
+      ],
+      "optional": true,
+      "used_by": [
+        "Flow.Launcher.Infrastructure/Http/Http.cs:57"
+      ]
+    },
+    {
+      "name": "Windows Task Scheduler",
+      "type": "servizio o API",
+      "declared_in": [
+        "Flow.Launcher/Helper/AutoStartup.cs:57"
+      ],
+      "used_by": [
+        "Flow.Launcher/Helper/AutoStartup.cs:194",
+        "Flow.Launcher/Helper/AutoStartup.cs:209"
+      ]
+    },
+    {
+      "name": "Windows registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "Flow.Launcher/Helper/AutoStartup.cs:235"
+      ],
+      "used_by": [
+        "Flow.Launcher/Helper/AutoStartup.cs:236",
+        "Flow.Launcher/Helper/AutoStartup.cs:229",
+        "Flow.Launcher.Infrastructure/Win32Helper.cs:674",
+        "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:21",
+        "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:31",
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:534",
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:535",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingDownloadHelper.cs:62",
+        "Flow.Launcher.Core/Configuration/Portable.cs:118",
+        "Flow.Launcher.Core/Configuration/Portable.cs:122",
+        "Flow.Launcher.Core/Configuration/Portable.cs:88",
+        "Flow.Launcher.Core/Updater.cs:84",
+        "Flow.Launcher.Core/Resource/Theme.cs:887",
+        "Flow.Launcher/Helper/WallpaperPathRetrieval.cs:115",
+        "Flow.Launcher/Helper/WindowsMediaPlayerHelper.cs:14",
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/Helper/UnsupportedSettingsHelper.cs:68",
+        "Flow.Launcher.Infrastructure/Exception/ExceptionFormatter.cs:113",
+        "Flow.Launcher.Infrastructure/Exception/ExceptionFormatter.cs:153",
+        "Flow.Launcher.Infrastructure/Exception/ExceptionFormatter.cs:194",
+        "Flow.Launcher.Infrastructure/Win32Helper.cs:603",
+        "Flow.Launcher.Infrastructure/Win32Helper.cs:693",
+        "Flow.Launcher/Helper/AutoStartup.cs:93",
+        "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:27"
+      ]
+    },
+    {
+      "name": "Windows notifications",
+      "type": "servizio o API",
+      "declared_in": [
+        "Flow.Launcher/Notification.cs:22"
+      ],
+      "used_by": [
+        "Flow.Launcher/Notification.cs:66"
+      ]
+    },
+    {
+      "name": "Windows package manager API",
+      "type": "servizio o API",
+      "declared_in": [
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/UWPPackage.cs:257"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/UWPPackage.cs:266",
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/UWPPackage.cs:299"
+      ]
+    },
+    {
+      "name": "Windows power and session control",
+      "type": "servizio o API",
+      "declared_in": [
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:336"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:336",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:338",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:361",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:363",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:388",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:390",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:410",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:288",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:421"
+      ]
+    },
+    {
+      "name": "Command shells",
+      "type": "applicazione",
+      "declared_in": [
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:234",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:244",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:254"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:84",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:124",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:154",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:179",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:603",
+        "Flow.Launcher/PublicAPIInstance.cs:180",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:592"
+      ]
+    },
+    {
+      "name": "File manager",
+      "type": "applicazione",
+      "declared_in": [
+        "Flow.Launcher/PublicAPIInstance.cs:363"
+      ],
+      "used_by": [
+        "Flow.Launcher/PublicAPIInstance.cs:383",
+        "Flow.Launcher/PublicAPIInstance.cs:388",
+        "Flow.Launcher/PublicAPIInstance.cs:405"
+      ]
+    },
+    {
+      "name": "Windows Settings and Control Panel",
+      "type": "applicazione",
+      "declared_in": [
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/Helper/ResultHelper.cs:201"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/Helper/ResultHelper.cs:201",
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/Helper/ResultHelper.cs:210",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:454",
+        "Plugins/Flow.Launcher.Plugin.Explorer/ContextMenu.cs:447",
+        "Plugins/Flow.Launcher.Plugin.Explorer/ViewModels/SettingsViewModel.cs:515",
+        "Flow.Launcher.Infrastructure/Win32Helper.cs:711"
+      ]
+    },
+    {
+      "name": "Browser profile folders",
+      "type": "filesystem",
+      "declared_in": [
+        "Plugins/Flow.Launcher.Plugin.BrowserBookmark/ChromiumBookmarkLoader.cs:34",
+        "Plugins/Flow.Launcher.Plugin.BrowserBookmark/ChromiumBookmarkLoader.cs:68",
+        "Plugins/Flow.Launcher.Plugin.BrowserBookmark/FirefoxBookmarkLoader.cs:85"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.BrowserBookmark/ChromiumBookmarkLoader.cs:91",
+        "Plugins/Flow.Launcher.Plugin.BrowserBookmark/ChromiumBookmarkLoader.cs:181",
+        "Plugins/Flow.Launcher.Plugin.BrowserBookmark/FirefoxBookmarkLoader.cs:69",
+        "Plugins/Flow.Launcher.Plugin.BrowserBookmark/FirefoxBookmarkLoader.cs:156"
+      ]
+    },
+    {
+      "name": "AppVeyor",
+      "type": "servizio o API",
+      "declared_in": [
+        "appveyor.yml:27"
+      ],
+      "registry": "appveyor",
+      "used_by": [
+        "appveyor.yml:42"
+      ]
+    },
+    {
+      "name": "Azure Pipelines",
+      "type": "servizio o API",
+      "declared_in": [
+        "azure-pipelines.yml:11"
+      ],
+      "registry": "azure-pipelines",
+      "used_by": [
+        "azure-pipelines.yml:32"
+      ]
+    },
+    {
+      "name": "NuGet",
+      "type": "servizio o API",
+      "declared_in": [
+        "appveyor.yml:62"
+      ],
+      "registry": "nuget",
+      "used_by": [
+        "appveyor.yml:62",
+        ".github/workflows/dotnet.yml:44",
+        "appveyor.yml:32",
+        "azure-pipelines.yml:28",
+        ".github/workflows/dotnet.yml:42"
+      ]
+    },
+    {
+      "name": "Crowdin",
+      "type": "servizio o API",
+      "declared_in": [
+        "crowdin.yml:2"
+      ],
+      "registry": "crowdin",
+      "used_by": [
+        "crowdin.yml:3"
+      ]
+    },
+    {
+      "name": "WinGet package repository",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/winget.yml:12"
+      ],
+      "used_by": [
+        ".github/workflows/winget.yml:10"
+      ]
+    },
+    {
+      "name": "Windows shell",
+      "type": "servizio o API",
+      "declared_in": [
+        "Flow.Launcher.Plugin/SharedCommands/FilesFolders.cs:317",
+        "Flow.Launcher.Infrastructure/Image/ImageLoader.cs:40"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:206",
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:230",
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:250",
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/UWPPackage.cs:518",
+        "Flow.Launcher.Plugin/SharedCommands/FilesFolders.cs:326",
+        "Flow.Launcher.Plugin/SharedCommands/FilesFolders.cs:294",
+        "Flow.Launcher.Infrastructure/Image/ImageLoader.cs:40",
+        "Plugins/Flow.Launcher.Plugin.Explorer/ContextMenu.cs:282",
+        "Plugins/Flow.Launcher.Plugin.Explorer/ContextMenu.cs:299",
+        "Plugins/Flow.Launcher.Plugin.Explorer/ContextMenu.cs:471",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:468",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:487"
+      ]
+    },
+    {
+      "name": "Windows clipboard",
+      "type": "servizio o API",
+      "declared_in": [
+        "Flow.Launcher/PublicAPIInstance.cs:228"
+      ],
+      "used_by": [
+        "Flow.Launcher/PublicAPIInstance.cs:203",
+        "Flow.Launcher/PublicAPIInstance.cs:228",
+        "Flow.Launcher.Infrastructure/UserSettings/Settings.cs:529",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Exceptions/EngineNotAvailableException.cs:27",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Exceptions/EngineNotAvailableException.cs:54"
+      ]
+    },
+    {
+      "name": "File Explorer and file dialogs",
+      "type": "applicazione",
+      "declared_in": [
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:196",
+        "Flow.Launcher.Infrastructure/DialogJump/Models/WindowsExplorer.cs:53"
+      ],
+      "used_by": [
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:830",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:356",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:1031",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:1014"
+      ]
+    },
+    {
+      "name": "Running Windows processes",
+      "type": "altro",
+      "declared_in": [
+        "Plugins/Flow.Launcher.Plugin.ProcessKiller/ProcessHelper.cs:62"
+      ],
+      "used_by": [
+        "Plugins/Flow.Launcher.Plugin.ProcessKiller/ProcessHelper.cs:62",
+        "Plugins/Flow.Launcher.Plugin.ProcessKiller/ProcessHelper.cs:142",
+        "Plugins/Flow.Launcher.Plugin.ProcessKiller/ProcessHelper.cs:151"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:8",
+        ".github/dependabot.yml:19"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:7"
+      ]
     }
   ],
   "entry_points": {
@@ -812,84 +1692,332 @@
         "module": "Flow.Launcher",
         "symbol": "Flow.Launcher/App.xaml.cs::Main",
         "at": "Flow.Launcher/App.xaml.cs:129",
-        "what": "Custom single-instance WPF startup"
+        "what": "Custom single-instance WPF startup",
+        "how": "Loads the settings, then starts only when it is the first instance"
       }
     ],
     "screen": [
       {
         "module": "Flow.Launcher",
-        "at": "Flow.Launcher/MainWindow.xaml",
+        "at": "Flow.Launcher/ActionKeywords.xaml:2",
+        "what": "Action keywords of a plugin"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/CustomQueryHotkeySetting.xaml:2",
+        "what": "Hotkey of a custom query"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/CustomShortcutSetting.xaml:2",
+        "what": "Custom query shortcut"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/HotkeyControlDialog.xaml:2",
+        "what": "Hotkey recorder"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/MainWindow.xaml:2",
         "what": "Search and results window"
       },
       {
         "module": "Flow.Launcher",
-        "at": "Flow.Launcher/SettingWindow.xaml",
+        "at": "Flow.Launcher/MessageBoxEx.xaml:2",
+        "what": "Message box"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/Msg.xaml:2",
+        "what": "Popup notification for old Windows versions"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/MsgWithButton.xaml:2",
+        "what": "Popup notification with a button"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/PluginSettingsWindow.xaml:2",
+        "what": "Settings of one plugin"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/PluginUpdateWindow.xaml:2",
+        "what": "Choice of the plugin updates to install"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/ProgressBoxEx.xaml:2",
+        "what": "Progress of a download"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/ReleaseNotesWindow.xaml:2",
+        "what": "Release notes"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/ReportWindow.xaml:2",
+        "what": "Report of an unhandled error"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/SelectBrowserWindow.xaml:2",
+        "what": "Choice of the browser"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/SelectFileManagerWindow.xaml:2",
+        "what": "Choice of the file manager"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/SettingWindow.xaml:2",
         "what": "Settings and plugin controls"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/WelcomeWindow.xaml:2",
+        "what": "Welcome guide of the first start"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/SettingPages/Views/SettingsPaneAbout.xaml:2",
+        "what": "Settings: version, updates, logs and caches"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:2",
+        "what": "Settings: general"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/SettingPages/Views/SettingsPaneHotkey.xaml:2",
+        "what": "Settings: hotkeys"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/SettingPages/Views/SettingsPanePluginStore.xaml:2",
+        "what": "Settings: plugin store"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/SettingPages/Views/SettingsPanePlugins.xaml:2",
+        "what": "Settings: installed plugins"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/SettingPages/Views/SettingsPaneProxy.xaml:2",
+        "what": "Settings: HTTP proxy"
+      },
+      {
+        "module": "Flow.Launcher",
+        "at": "Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:2",
+        "what": "Settings: appearance"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.BrowserBookmark",
+        "at": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Views/CustomBrowserSetting.xaml:2",
+        "what": "Custom browser profile"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.Explorer",
+        "at": "Plugins/Flow.Launcher.Plugin.Explorer/Views/ActionKeywordSetting.xaml:2",
+        "what": "Action keyword of a search mode"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.Explorer",
+        "at": "Plugins/Flow.Launcher.Plugin.Explorer/Views/QuickAccessLinkSettings.xaml:2",
+        "what": "Quick access link"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.Program",
+        "at": "Plugins/Flow.Launcher.Plugin.Program/AddProgramSource.xaml:2",
+        "what": "Program source folder"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.Program",
+        "at": "Plugins/Flow.Launcher.Plugin.Program/ProgramSuffixes.xaml:2",
+        "what": "File suffixes to index"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.Sys",
+        "at": "Plugins/Flow.Launcher.Plugin.Sys/CommandKeywordSetting.xaml:2",
+        "what": "Keyword of a system command"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.WebSearch",
+        "at": "Plugins/Flow.Launcher.Plugin.WebSearch/SearchSourceSetting.xaml:2",
+        "what": "Search engine"
       }
     ],
     "plugin": [
       {
         "module": "Flow.Launcher.Plugin.BrowserBookmark",
-        "at": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/plugin.json",
-        "what": "Browser Bookmarks"
+        "at": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Main.cs:17",
+        "what": "Browser Bookmarks",
+        "symbol": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.Calculator",
-        "at": "Plugins/Flow.Launcher.Plugin.Calculator/plugin.json",
-        "what": "Calculator"
+        "at": "Plugins/Flow.Launcher.Plugin.Calculator/Main.cs:15",
+        "what": "Calculator",
+        "symbol": "Plugins/Flow.Launcher.Plugin.Calculator/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.Calculator/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.Explorer",
-        "at": "Plugins/Flow.Launcher.Plugin.Explorer/plugin.json",
-        "what": "Explorer"
+        "at": "Plugins/Flow.Launcher.Plugin.Explorer/Main.cs:18",
+        "what": "Explorer",
+        "symbol": "Plugins/Flow.Launcher.Plugin.Explorer/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.Explorer/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.PluginIndicator",
-        "at": "Plugins/Flow.Launcher.Plugin.PluginIndicator/plugin.json",
-        "what": "Plugin Indicator"
+        "at": "Plugins/Flow.Launcher.Plugin.PluginIndicator/Main.cs:6",
+        "what": "Plugin Indicator",
+        "symbol": "Plugins/Flow.Launcher.Plugin.PluginIndicator/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.PluginIndicator/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.PluginsManager",
-        "at": "Plugins/Flow.Launcher.Plugin.PluginsManager/plugin.json",
-        "what": "Plugins Manager"
+        "at": "Plugins/Flow.Launcher.Plugin.PluginsManager/Main.cs:11",
+        "what": "Plugins Manager",
+        "symbol": "Plugins/Flow.Launcher.Plugin.PluginsManager/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.PluginsManager/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.ProcessKiller",
-        "at": "Plugins/Flow.Launcher.Plugin.ProcessKiller/plugin.json",
-        "what": "Process Killer"
+        "at": "Plugins/Flow.Launcher.Plugin.ProcessKiller/Main.cs:10",
+        "what": "Process Killer",
+        "symbol": "Plugins/Flow.Launcher.Plugin.ProcessKiller/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.ProcessKiller/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.Program",
-        "at": "Plugins/Flow.Launcher.Plugin.Program/plugin.json",
-        "what": "Program"
+        "at": "Plugins/Flow.Launcher.Plugin.Program/Main.cs:18",
+        "what": "Program",
+        "symbol": "Plugins/Flow.Launcher.Plugin.Program/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.Program/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.Shell",
-        "at": "Plugins/Flow.Launcher.Plugin.Shell/plugin.json",
-        "what": "Shell"
+        "at": "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:17",
+        "what": "Shell",
+        "symbol": "Plugins/Flow.Launcher.Plugin.Shell/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.Shell/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.Sys",
-        "at": "Plugins/Flow.Launcher.Plugin.Sys/plugin.json",
-        "what": "System Commands"
+        "at": "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:18",
+        "what": "System Commands",
+        "symbol": "Plugins/Flow.Launcher.Plugin.Sys/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.Sys/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.Url",
-        "at": "Plugins/Flow.Launcher.Plugin.Url/plugin.json",
-        "what": "URL"
+        "at": "Plugins/Flow.Launcher.Plugin.Url/Main.cs:10",
+        "what": "URL",
+        "symbol": "Plugins/Flow.Launcher.Plugin.Url/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.Url/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.WebSearch",
-        "at": "Plugins/Flow.Launcher.Plugin.WebSearch/plugin.json",
-        "what": "Web Searches"
+        "at": "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs:12",
+        "what": "Web Searches",
+        "symbol": "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.WebSearch/plugin.json"
       },
       {
         "module": "Flow.Launcher.Plugin.WindowsSettings",
-        "at": "Plugins/Flow.Launcher.Plugin.WindowsSettings/plugin.json",
-        "what": "Windows Settings"
+        "at": "Plugins/Flow.Launcher.Plugin.WindowsSettings/Main.cs:14",
+        "what": "Windows Settings",
+        "symbol": "Plugins/Flow.Launcher.Plugin.WindowsSettings/Main.cs::Main",
+        "metadata": "Plugins/Flow.Launcher.Plugin.WindowsSettings/plugin.json"
       }
     ],
     "test": [
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/ChineseDetectionPerformanceTest.cs:23",
+        "runner": "NUnit",
+        "what": "Chinese Detection Performance tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/CodeHighlightThemeTest.cs:8",
+        "runner": "NUnit",
+        "what": "Code Highlight Theme tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/FilesFoldersTest.cs:8",
+        "runner": "NUnit",
+        "what": "Files Folders tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/FuzzyMatcherTest.cs:14",
+        "runner": "NUnit",
+        "what": "Fuzzy Matcher tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/HttpTest.cs:9",
+        "runner": "NUnit",
+        "what": "Http tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/ImageLoaderTests.cs:13",
+        "runner": "NUnit",
+        "what": "Image Loader tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/JsonStorageTest.cs:9",
+        "runner": "NUnit",
+        "what": "Json Storage tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/MainViewModelPreviewTest.cs:13",
+        "runner": "NUnit",
+        "what": "Main View Model Preview tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/MouseWheelTest.cs:11",
+        "runner": "NUnit",
+        "what": "Mouse Wheel tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/PinyinAlphabetTest.cs:11",
+        "runner": "NUnit",
+        "what": "Pinyin Alphabet tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/PluginInstallerTest.cs:8",
+        "runner": "NUnit",
+        "what": "Plugin Installer tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/PluginLoadTest.cs:10",
+        "runner": "NUnit",
+        "what": "Plugin Load tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/Plugins/CalculatorTest.cs:13",
+        "runner": "NUnit",
+        "what": "Calculator tests"
+      },
       {
         "module": "Flow.Launcher.Test",
         "at": "Flow.Launcher.Test/Plugins/ExplorerTest.cs:21",
@@ -898,25 +2026,605 @@
       },
       {
         "module": "Flow.Launcher.Test",
-        "at": "Flow.Launcher.Test/Plugins/JsonRPCPluginTest.cs:39",
+        "at": "Flow.Launcher.Test/Plugins/JsonRPCPluginTest.cs:15",
         "runner": "NUnit",
         "what": "JSON-RPC plugin behavior"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/Plugins/ProgramPluginTest.cs:22",
+        "runner": "NUnit",
+        "what": "Program Plugin tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/Plugins/ShellPluginTest.cs:10",
+        "runner": "NUnit",
+        "what": "Shell Plugin tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/Plugins/UrlPluginTest.cs:7",
+        "runner": "NUnit",
+        "what": "Url Plugin tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/Plugins/WebSearchPluginTest.cs:10",
+        "runner": "NUnit",
+        "what": "Web Search Plugin tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/PreviewMarkdownScrollViewerTest.cs:14",
+        "runner": "NUnit",
+        "what": "Preview Markdown Scroll Viewer tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/PreviewMarkdownStyleTest.cs:9",
+        "runner": "NUnit",
+        "what": "Preview Markdown Style tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/QueryBuilderTest.cs:11",
+        "runner": "NUnit",
+        "what": "Query Builder tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/QueryHistoryTest.cs:6",
+        "runner": "NUnit",
+        "what": "Query History tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/ResultsViewModelNavigationTest.cs:12",
+        "runner": "NUnit",
+        "what": "Results View Model Navigation tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/ThemePreviewTest.cs:20",
+        "runner": "NUnit",
+        "what": "Theme Preview tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/TranslationMappingTest.cs:9",
+        "runner": "NUnit",
+        "what": "Translation Mapping tests"
+      },
+      {
+        "module": "Flow.Launcher.Test",
+        "at": "Flow.Launcher.Test/WindowsDialogTest.cs:22",
+        "runner": "NUnit",
+        "what": "Windows Dialog tests"
+      }
+    ],
+    "script": [
+      {
+        "module": "Flow.Launcher.sln",
+        "at": "Scripts/post_build.ps1:116",
+        "symbol": "Scripts/post_build.ps1::Main",
+        "what": "Self-contained publish, Squirrel installer and portable zip"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "at": ".github/update_release_pr.py:183",
+        "what": "Writes the description of the release pull request from its merged pull requests"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "Flow.Launcher",
+        "transport": "named pipe",
+        "name": "Signal of a second instance",
+        "at": "Flow.Launcher/Helper/SingleInstance.cs:96",
+        "caller": "Flow.Launcher/Helper/SingleInstance.cs:123",
+        "handler": "Flow.Launcher/Helper/SingleInstance.cs::ActivateFirstInstance",
+        "what": "The second instance connects and exits, and the first one shows its window"
+      },
+      {
+        "module": "Flow.Launcher.Core",
+        "transport": "stdin and stdout of the plugin process",
+        "name": "JSON-RPC version 2",
+        "at": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:101",
+        "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs",
+        "what": "The methods an external plugin can call on the host are listed in routes"
+      },
+      {
+        "module": "Flow.Launcher.Core",
+        "transport": "answer on stdout of the plugin process",
+        "name": "JSON-RPC version 1",
+        "at": "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:88",
+        "handler": "Flow.Launcher.Core/Plugin/JsonRPCPluginBase.cs::ExecuteFlowLauncherAPI",
+        "what": "An action named Flow.Launcher.<method> runs that method of IPublicAPI by reflection"
+      }
+    ],
+    "event": [
+      {
+        "module": "Flow.Launcher",
+        "name": "Toggle hotkey",
+        "at": "Flow.Launcher/Helper/HotKeyMapper.cs:25",
+        "handler": "Flow.Launcher/Helper/HotKeyMapper.cs::OnToggleHotkey",
+        "what": "Show or hide the launcher"
+      },
+      {
+        "module": "Flow.Launcher",
+        "name": "Dialog Jump hotkey",
+        "at": "Flow.Launcher/Helper/HotKeyMapper.cs:28",
+        "handler": "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs::OnToggleHotkey",
+        "what": "Bring a file dialog to the folder of the file manager"
+      },
+      {
+        "module": "Flow.Launcher",
+        "name": "Custom query hotkey",
+        "at": "Flow.Launcher/Helper/HotKeyMapper.cs:140",
+        "what": "Show the launcher with the saved query"
+      },
+      {
+        "module": "Flow.Launcher",
+        "name": "Toast notification chosen",
+        "at": "Flow.Launcher/Notification.cs:22",
+        "what": "Run the action of the notification"
+      },
+      {
+        "module": "Flow.Launcher.Infrastructure",
+        "name": "Foreground, move, close, hide and end of a dialog",
+        "at": "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:196",
+        "what": "Keep the launcher beside a file dialog"
+      },
+      {
+        "module": "Flow.Launcher",
+        "name": "Results queue",
+        "at": "Flow.Launcher/ViewModel/MainViewModel.cs:212",
+        "what": "In-memory channel that groups the results of the plugins before the list is redrawn"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.BrowserBookmark",
+        "name": "Bookmark file changed",
+        "at": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Main.cs:181",
+        "handler": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Main.cs::MonitorRefreshQueueAsync",
+        "what": "Reload the bookmarks through a channel of one place"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.Program",
+        "name": "Program file created or deleted",
+        "at": "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:809",
+        "what": "Index the Win32 programs again through a channel of one place"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.Program",
+        "name": "Store app installed, removed or updated",
+        "at": "Plugins/Flow.Launcher.Plugin.Program/Programs/UWPPackage.cs:300",
+        "handler": "Plugins/Flow.Launcher.Plugin.Program/Programs/UWPPackage.cs::WatchPackageChangeAsync",
+        "what": "Index the store apps again through a channel of one place"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.Shell",
+        "name": "Win+R pressed",
+        "at": "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:522",
+        "handler": "Plugins/Flow.Launcher.Plugin.Shell/Main.cs::API_GlobalKeyboardEvent",
+        "what": "Open the launcher with the shell keyword when the plugin replaces Win+R"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "Flow.Launcher",
+        "name": "Launcher update check",
+        "at": "Flow.Launcher/App.xaml.cs:316",
+        "schedule": "at start, then every 5 hours",
+        "what": "Only in Release builds with automatic updates on"
+      },
+      {
+        "module": "Flow.Launcher",
+        "name": "Plugin update check",
+        "at": "Flow.Launcher/App.xaml.cs:334",
+        "schedule": "at start, then every 5 hours",
+        "what": "Only in Release builds with automatic plugin updates on"
+      },
+      {
+        "module": "Flow.Launcher",
+        "name": "Clock and date",
+        "at": "Flow.Launcher/ViewModel/MainViewModel.cs:320",
+        "schedule": "every second",
+        "what": "Refresh the clock and the date of the window"
+      },
+      {
+        "module": "Flow.Launcher.Infrastructure",
+        "name": "Dialog Jump window position",
+        "at": "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:117",
+        "schedule": "every 10 ms while a dialog is moved",
+        "what": "Move the launcher with the file dialog"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.Calculator",
+        "name": "Calculator history",
+        "at": "Plugins/Flow.Launcher.Plugin.Calculator/Storage/History.cs:86",
+        "schedule": "once, after the typing stops",
+        "what": "Keep the last expression in the history"
+      },
+      {
+        "module": "Flow.Launcher.Plugin.Program",
+        "name": "Program index",
+        "at": "Plugins/Flow.Launcher.Plugin.Program/Main.cs:307",
+        "schedule": "at start, when the last index is older than 30 hours",
+        "what": "Index the installed programs again"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Mark stale issues and pull requests",
+        "at": ".github/workflows/stale.yml:7",
+        "schedule": "30 1 * * *",
+        "what": "Workflow that runs actions/stale"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Top-ranking issues",
+        "at": ".github/workflows/top-ranking-issues.yml:4",
+        "schedule": "0 0 */1 * *",
+        "what": "Workflow that labels the most voted issues"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Build",
+        "at": ".github/workflows/dotnet.yml:4",
+        "what": "Push to dev or master, pull request or by hand: build, test, package and keep the files as artifacts"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Publish Default Plugins",
+        "at": ".github/workflows/default_plugins.yml:1",
+        "what": "Push to master or by hand: publish the twelve bundled plugins"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "New Release Deployments",
+        "at": ".github/workflows/release_deploy.yml:3",
+        "what": "Published release or by hand: three repository dispatches"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Update release PR",
+        "at": ".github/workflows/release_pr.yml:1",
+        "what": "Pull request to master or by hand"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Publish to Winget",
+        "at": ".github/workflows/winget.yml:1",
+        "what": "By hand"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Mark stale issues and pull requests",
+        "at": ".github/workflows/stale.yml:3",
+        "what": "Every day"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Top-Ranking Issues",
+        "at": ".github/workflows/top-ranking-issues.yml:1",
+        "what": "Every day or by hand"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Assign PR to creator",
+        "at": ".github/workflows/pr_assignee.yml:1",
+        "what": "Opened pull request"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Set Milestone",
+        "at": ".github/workflows/pr_milestone.yml:1",
+        "what": "Opened pull request"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "AppVeyor build",
+        "at": "appveyor.yml:42",
+        "what": "Build, test, package and publish to NuGet and GitHub"
+      },
+      {
+        "module": "Flow.Launcher.sln",
+        "name": "Azure Pipelines build",
+        "at": "azure-pipelines.yml:32",
+        "what": "Push to master or dev: build and test"
       }
     ]
   },
   "routes": [
     {
       "method": "RPC",
-      "path": "query",
-      "caller": "Flow.Launcher.Core/Plugin/PluginManager.cs:448",
-      "handler": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:49",
-      "what": "Host adapter dispatches a selected plugin query"
+      "path": "UpdateResults",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:103",
+      "what": "Host callback registered for results pushed by an external plugin",
+      "module": "Flow.Launcher.Core",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:103"
     },
     {
       "method": "RPC",
-      "path": "UpdateResults",
-      "handler": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:103",
-      "what": "Host callback registered for results pushed by an external plugin"
+      "path": "ChangeQuery",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::ChangeQuery",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:22",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "RestartApp",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::RestartApp",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:27",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "ShellRun",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::ShellRun",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:32",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "CopyToClipboard",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::CopyToClipboard",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:37",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "SaveAppAllSettings",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::SaveAppAllSettings",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:42",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "SavePluginSettings",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::SavePluginSettings",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:47",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "ReloadAllPluginDataAsync",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::ReloadAllPluginDataAsync",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:52",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "CheckForNewUpdate",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::CheckForNewUpdate",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:57",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "ShowMsgError",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::ShowMsgError",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:62",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "ShowMainWindow",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::ShowMainWindow",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:67",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "HideMainWindow",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::HideMainWindow",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:72",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "IsMainWindowVisible",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::IsMainWindowVisible",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:77",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "ShowMsg",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::ShowMsg",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:82",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "OpenSettingDialog",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::OpenSettingDialog",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:92",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "OpenPluginSettingsWindow",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::OpenPluginSettingsWindow",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:97",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "GetTranslation",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::GetTranslation",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:102",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "GetAllPlugins",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::GetAllPlugins",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:107",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "FuzzySearch",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::FuzzySearch",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:112",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "HttpGetStringAsync",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::HttpGetStringAsync",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:117",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "HttpGetStreamAsync",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::HttpGetStreamAsync",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:122",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "HttpDownloadAsync",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::HttpDownloadAsync",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:127",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "AddActionKeyword",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::AddActionKeyword",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:133",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "RemoveActionKeyword",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::RemoveActionKeyword",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:138",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "ActionKeywordAssigned",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::ActionKeywordAssigned",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:143",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "LogDebug",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::LogDebug",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:148",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "LogInfo",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::LogInfo",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:153",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "LogWarn",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::LogWarn",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:158",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "LogError",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::LogError",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:163",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "OpenDirectory",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::OpenDirectory",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:168",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "OpenUrl",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::OpenUrl",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:173",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "OpenAppUri",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::OpenAppUri",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:178",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "BackToQueryResults",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::BackToQueryResults",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:183",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "StartLoadingBar",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::StartLoadingBar",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:188",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "StopLoadingBar",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::StopLoadingBar",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:193",
+      "what": "Method of the public API offered to version 2 plugin processes"
+    },
+    {
+      "method": "RPC",
+      "path": "SavePluginCaches",
+      "module": "Flow.Launcher.Core",
+      "handler": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs::SavePluginCaches",
+      "at": "Flow.Launcher.Core/Plugin/JsonRPCV2Models/JsonRPCPublicAPI.cs:198",
+      "what": "Method of the public API offered to version 2 plugin processes"
     }
   ],
   "external_calls": [
@@ -930,8 +2638,8 @@
     {
       "to": "Windows Search",
       "caller": "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndexSearchManager.cs:52",
-      "at": "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndexSearchManager.cs:52",
-      "kind": "Windows Search API",
+      "at": "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndex.cs:32",
+      "kind": "OLE DB",
       "operation": "query index files and folders"
     },
     {
@@ -951,7 +2659,7 @@
     {
       "to": "Default or configured web browser",
       "caller": "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs:74",
-      "at": "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs:74",
+      "at": "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:122",
       "kind": "desktop URL launch",
       "operation": "OpenWebUrl"
     },
@@ -977,20 +2685,720 @@
       "at": "Flow.Launcher.Core/ExternalPlugins/CommunityPluginSource.cs:47",
       "kind": "HTTP",
       "method": "GET",
-      "operation": "configured manifest mirror fallback"
+      "operation": "configured manifest mirror fallback",
+      "url": "https://fastly.jsdelivr.net/gh/Flow-Launcher/Flow.Launcher.PluginsManifest@main/plugins.json"
     },
     {
       "to": "Plugin download hosts",
-      "caller": "Flow.Launcher.Core/Plugin/PluginInstaller.cs:62",
-      "at": "Flow.Launcher.Core/Plugin/PluginInstaller.cs:62",
-      "kind": "download",
-      "operation": "retrieve archive using plugin UrlDownload"
+      "caller": "Flow.Launcher.Core/Plugin/PluginInstaller.cs:60",
+      "at": "Flow.Launcher.Core/Plugin/PluginInstaller.cs:448",
+      "kind": "HTTP",
+      "operation": "retrieve archive using plugin UrlDownload",
+      "method": "GET"
     },
     {
       "caller": "Flow.Launcher/ReleaseNotesWindow.xaml.cs:139",
       "to": "GitHub release and catalog hosting",
       "kind": "http",
       "what": "Load the release notes in the desktop release window"
+    },
+    {
+      "to": "Windows hotkey API",
+      "caller": "Flow.Launcher/Helper/HotKeyMapper.cs:81",
+      "kind": "Windows API",
+      "what": "Register the toggle, Dialog Jump and custom query hotkeys through NHotkey"
+    },
+    {
+      "to": "Windows hotkey API",
+      "caller": "Flow.Launcher/Helper/HotKeyMapper.cs:55",
+      "kind": "Windows API",
+      "what": "Register the Windows key alone as the toggle hotkey through ChefKeys"
+    },
+    {
+      "to": "Windows event hooks",
+      "caller": [
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:196",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:204",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:212",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:220",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:228",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:419"
+      ],
+      "kind": "Windows API",
+      "what": "Follow foreground, move, close, hide and end of file dialogs for Dialog Jump"
+    },
+    {
+      "to": "Windows Search",
+      "caller": "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/QueryConstructor.cs:47",
+      "kind": "COM",
+      "what": "Get the SystemIndex catalog and its query helper"
+    },
+    {
+      "to": "Windows Search",
+      "caller": "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndex.cs:96",
+      "kind": "COM",
+      "what": "Ask whether a path is indexed"
+    },
+    {
+      "to": "Everything desktop index",
+      "caller": "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingApiV3.cs:240",
+      "kind": "local IPC",
+      "what": "Search with the Everything 1.5 SDK when its support is enabled"
+    },
+    {
+      "to": "Everything desktop index",
+      "caller": "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingSearchManager.cs:180",
+      "kind": "process",
+      "what": "Start Everything after the person picks or installs it"
+    },
+    {
+      "to": "External JSON-RPC plugin process",
+      "caller": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:39",
+      "kind": "RPC",
+      "what": "context_menu: list the context menu of a result",
+      "protocol": "JSON-RPC v2 over stdin and stdout"
+    },
+    {
+      "to": "External JSON-RPC plugin process",
+      "caller": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:66",
+      "kind": "RPC",
+      "what": "initialize: send the plugin context after the start",
+      "protocol": "JSON-RPC v2 over stdin and stdout"
+    },
+    {
+      "to": "External JSON-RPC plugin process",
+      "caller": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:117",
+      "kind": "RPC",
+      "what": "reload_data: reload the data of the plugin",
+      "protocol": "JSON-RPC v2 over stdin and stdout"
+    },
+    {
+      "to": "External JSON-RPC plugin process",
+      "caller": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:137",
+      "kind": "RPC",
+      "what": "close: ask the plugin to end",
+      "protocol": "JSON-RPC v2 over stdin and stdout"
+    },
+    {
+      "to": "External JSON-RPC plugin process",
+      "caller": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:29",
+      "kind": "RPC",
+      "what": "Run the method named by the action of the chosen result",
+      "protocol": "JSON-RPC v2 over stdin and stdout"
+    },
+    {
+      "to": "External JSON-RPC plugin process",
+      "caller": "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:238",
+      "kind": "RPC",
+      "what": "query: one process for each request",
+      "protocol": "JSON-RPC v1, one process for each request"
+    },
+    {
+      "to": "External JSON-RPC plugin process",
+      "caller": "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:37",
+      "kind": "RPC",
+      "what": "context_menu: one process for each request",
+      "protocol": "JSON-RPC v1, one process for each request"
+    },
+    {
+      "to": "External JSON-RPC plugin process",
+      "caller": "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:95",
+      "kind": "RPC",
+      "what": "Run the method named by the action of the chosen result",
+      "protocol": "JSON-RPC v1, one process for each request"
+    },
+    {
+      "to": "External JSON-RPC plugin process",
+      "caller": [
+        "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:140",
+        "Flow.Launcher.Core/Plugin/JsonRPCPlugin.cs:173"
+      ],
+      "kind": "process",
+      "what": "Start a version 1 plugin (Python, Node.js or executable) for one request"
+    },
+    {
+      "to": "External JSON-RPC plugin process",
+      "caller": [
+        "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:48",
+        "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:70"
+      ],
+      "kind": "process",
+      "what": "Start, or restart on reload, a version 2 plugin process that stays up"
+    },
+    {
+      "to": "Default or configured web browser",
+      "caller": "Plugins/Flow.Launcher.Plugin.Url/Main.cs:85",
+      "kind": "desktop URL launch",
+      "what": "Open the typed URL",
+      "at": "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:122"
+    },
+    {
+      "to": "Default or configured web browser",
+      "caller": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Main.cs:123",
+      "kind": "desktop URL launch",
+      "what": "Open the chosen bookmark",
+      "at": "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:122"
+    },
+    {
+      "to": "Default or configured web browser",
+      "caller": "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:77",
+      "kind": "desktop URL launch",
+      "what": "Open a new browser window when tabs are turned off"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": "Flow.Launcher.Core/Updater.cs:50",
+      "kind": "HTTP",
+      "what": "Read the RELEASES file of the latest release with Squirrel",
+      "method": "GET"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": "Flow.Launcher.Core/Updater.cs:69",
+      "kind": "HTTP",
+      "what": "Download the packages of the new version with Squirrel",
+      "method": "GET"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": "Flow.Launcher/SettingPages/ViewModels/SettingsPaneProxyViewModel.cs:48",
+      "kind": "HTTP",
+      "what": "Test the configured proxy with a request to the repository page",
+      "method": "GET",
+      "url": "https://github.com/Flow-Launcher/Flow.Launcher"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": ".github/workflows/release_deploy.yml:20",
+      "kind": "HTTP",
+      "what": "Repository dispatch after a release: regenerate the API documentation",
+      "method": "POST",
+      "url": "https://api.github.com/repos/Flow-Launcher/docs/dispatches"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": ".github/workflows/release_deploy.yml:33",
+      "kind": "HTTP",
+      "what": "Repository dispatch after a release: deploy the website",
+      "method": "POST",
+      "url": "https://api.github.com/repos/Flow-Launcher/flow-launcher.github.io/dispatches"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": ".github/workflows/release_deploy.yml:46",
+      "kind": "HTTP",
+      "what": "Repository dispatch after a release: publish the Chocolatey package",
+      "method": "POST",
+      "url": "https://api.github.com/repos/Flow-Launcher/chocolatey-package/dispatches"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": [
+        ".github/workflows/default_plugins.yml:50",
+        ".github/workflows/default_plugins.yml:73",
+        ".github/workflows/default_plugins.yml:96",
+        ".github/workflows/default_plugins.yml:119",
+        ".github/workflows/default_plugins.yml:142",
+        ".github/workflows/default_plugins.yml:165",
+        ".github/workflows/default_plugins.yml:188",
+        ".github/workflows/default_plugins.yml:211",
+        ".github/workflows/default_plugins.yml:234",
+        ".github/workflows/default_plugins.yml:257",
+        ".github/workflows/default_plugins.yml:280",
+        ".github/workflows/default_plugins.yml:303"
+      ],
+      "kind": "HTTP",
+      "what": "Publish each of the twelve bundled plugins as a release of its own repository"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": "appveyor.yml:69",
+      "kind": "HTTP",
+      "what": "Publish the early access build in the Prereleases repository from the dev branch"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": "appveyor.yml:90",
+      "kind": "HTTP",
+      "what": "Create the draft release from the master branch"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": ".github/update_release_pr.py:40",
+      "kind": "HTTP",
+      "what": "Read the pull requests of the release",
+      "method": "GET",
+      "url": "https://api.github.com/repos/{owner}/{repo}/issues"
+    },
+    {
+      "to": "GitHub release and catalog hosting",
+      "caller": ".github/update_release_pr.py:170",
+      "kind": "HTTP",
+      "what": "Write the description of the release pull request",
+      "method": "PATCH",
+      "url": "https://api.github.com/repos/{owner}/{repo}/pulls/{pr_number}"
+    },
+    {
+      "to": "Plugin download hosts",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.PluginsManager/PluginsManager.cs:229",
+        "Plugins/Flow.Launcher.Plugin.PluginsManager/PluginsManager.cs:236",
+        "Plugins/Flow.Launcher.Plugin.PluginsManager/PluginsManager.cs:240"
+      ],
+      "kind": "HTTP",
+      "what": "Download the archive of a plugin chosen with the pm keyword",
+      "method": "GET"
+    },
+    {
+      "to": "Google search suggestions",
+      "caller": "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Google.cs:21",
+      "kind": "HTTP",
+      "what": "Ask for suggestions while a web search is typed",
+      "method": "GET",
+      "url": "https://www.google.com/complete/search?output=chrome&q="
+    },
+    {
+      "to": "Bing search suggestions",
+      "caller": "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Bing.cs:21",
+      "kind": "HTTP",
+      "what": "Ask for suggestions while a web search is typed",
+      "method": "GET",
+      "url": "https://api.bing.com/qsonhs.aspx?q="
+    },
+    {
+      "to": "DuckDuckGo search suggestions",
+      "caller": "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/DuckDuckGo.cs:28",
+      "kind": "HTTP",
+      "what": "Ask for suggestions while a web search is typed",
+      "method": "GET",
+      "url": "https://duckduckgo.com/ac/?type=list&q="
+    },
+    {
+      "to": "Baidu search suggestions",
+      "caller": "Plugins/Flow.Launcher.Plugin.WebSearch/SuggestionSources/Baidu.cs:25",
+      "kind": "HTTP",
+      "what": "Ask for suggestions while a web search is typed",
+      "method": "GET",
+      "url": "http://suggestion.baidu.com/su?json=1&wd="
+    },
+    {
+      "to": "Droplex download hosts",
+      "caller": "Flow.Launcher.Core/ExternalPlugins/Environments/PythonEnvironment.cs:48",
+      "kind": "download",
+      "what": "Download the embeddable Python 3.11.4 for Python plugins"
+    },
+    {
+      "to": "Droplex download hosts",
+      "caller": "Flow.Launcher.Core/ExternalPlugins/Environments/TypeScriptEnvironment.cs:43",
+      "kind": "download",
+      "what": "Download Node.js 16.18.0 for version 1 JavaScript and TypeScript plugins"
+    },
+    {
+      "to": "Droplex download hosts",
+      "caller": "Flow.Launcher.Core/ExternalPlugins/Environments/TypeScriptV2Environment.cs:43",
+      "kind": "download",
+      "what": "Download Node.js 16.18.0 for version 2 JavaScript and TypeScript plugins"
+    },
+    {
+      "to": "Droplex download hosts",
+      "caller": "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingDownloadHelper.cs:47",
+      "kind": "download",
+      "what": "Download and install Everything 1.4.1.1009"
+    },
+    {
+      "to": "Image hosts named by results",
+      "caller": "Flow.Launcher.Infrastructure/Image/ImageLoader.cs:187",
+      "kind": "HTTP",
+      "what": "Load the icon or preview of a result, or the icon of a catalog plugin, from its http address",
+      "method": "GET"
+    },
+    {
+      "to": "HTTP proxy set by the person",
+      "caller": "Flow.Launcher.Infrastructure/Http/Http.cs:57",
+      "kind": "HTTP proxy",
+      "what": "Send the requests of the launcher through the configured server, with a user name when given"
+    },
+    {
+      "to": "Windows Task Scheduler",
+      "caller": "Flow.Launcher/Helper/AutoStartup.cs:194",
+      "kind": "Windows API",
+      "what": "Create the logon task that starts the launcher"
+    },
+    {
+      "to": "Windows Task Scheduler",
+      "caller": "Flow.Launcher/Helper/AutoStartup.cs:209",
+      "kind": "Windows API",
+      "what": "Delete the logon task"
+    },
+    {
+      "to": "Windows registry",
+      "caller": "Flow.Launcher/Helper/AutoStartup.cs:236",
+      "kind": "Windows API",
+      "what": "Write the Run value that starts the launcher at logon"
+    },
+    {
+      "to": "Windows registry",
+      "caller": "Flow.Launcher/Helper/AutoStartup.cs:229",
+      "kind": "Windows API",
+      "what": "Remove the Run value"
+    },
+    {
+      "to": "Windows registry",
+      "caller": "Flow.Launcher.Infrastructure/Win32Helper.cs:674",
+      "kind": "Windows API",
+      "what": "Turn the legacy Korean input method on or off"
+    },
+    {
+      "to": "Windows registry",
+      "caller": [
+        "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:21",
+        "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:31",
+        "Flow.Launcher.Plugin/SharedCommands/SearchWeb.cs:27"
+      ],
+      "kind": "Windows API",
+      "what": "Find the default browser"
+    },
+    {
+      "to": "Windows registry",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:534",
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:535"
+      ],
+      "kind": "Windows API",
+      "what": "List the programs of App Paths"
+    },
+    {
+      "to": "Windows registry",
+      "caller": "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingDownloadHelper.cs:62",
+      "kind": "Windows API",
+      "what": "Find the installed Everything"
+    },
+    {
+      "to": "Windows notifications",
+      "caller": "Flow.Launcher/Notification.cs:66",
+      "kind": "Windows API",
+      "what": "Show a toast notification"
+    },
+    {
+      "to": "Windows package manager API",
+      "caller": "Plugins/Flow.Launcher.Plugin.Program/Programs/UWPPackage.cs:266",
+      "kind": "Windows API",
+      "what": "List the store apps of the person"
+    },
+    {
+      "to": "Windows package manager API",
+      "caller": "Plugins/Flow.Launcher.Plugin.Program/Programs/UWPPackage.cs:299",
+      "kind": "Windows API",
+      "what": "Follow the installation and removal of store apps"
+    },
+    {
+      "to": "Windows power and session control",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:336",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:338",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:361",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:363",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:388",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:390",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:410"
+      ],
+      "kind": "Windows API",
+      "what": "Shut down, restart, restart with boot options and sign out"
+    },
+    {
+      "to": "Windows power and session control",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:288",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:421"
+      ],
+      "kind": "Windows API",
+      "what": "Sleep or hibernate, and lock"
+    },
+    {
+      "to": "Command shells",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:84",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:124",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:154",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:179",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:603",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:592"
+      ],
+      "kind": "process",
+      "what": "Run the typed command in cmd, PowerShell, pwsh, Windows Terminal, the Run command or a custom shell"
+    },
+    {
+      "to": "Command shells",
+      "caller": "Flow.Launcher/PublicAPIInstance.cs:180",
+      "kind": "process",
+      "what": "Run the command a plugin passes to ShellRun"
+    },
+    {
+      "to": "File manager",
+      "caller": [
+        "Flow.Launcher/PublicAPIInstance.cs:383",
+        "Flow.Launcher/PublicAPIInstance.cs:388",
+        "Flow.Launcher/PublicAPIInstance.cs:405"
+      ],
+      "kind": "process",
+      "what": "Open a folder in File Explorer or in the configured file manager"
+    },
+    {
+      "to": "Windows Settings and Control Panel",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/Helper/ResultHelper.cs:201",
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/Helper/ResultHelper.cs:210"
+      ],
+      "kind": "process",
+      "what": "Open the chosen settings page or control panel item"
+    },
+    {
+      "to": "Browser profile folders",
+      "caller": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/ChromiumBookmarkLoader.cs:91",
+      "kind": "file",
+      "what": "Read the Bookmarks JSON of each Chromium profile"
+    },
+    {
+      "to": "Browser profile folders",
+      "caller": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/ChromiumBookmarkLoader.cs:181",
+      "kind": "SQLite",
+      "what": "Read the icons from a copy of the Favicons database of Chromium"
+    },
+    {
+      "to": "Browser profile folders",
+      "caller": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/FirefoxBookmarkLoader.cs:69",
+      "kind": "SQLite",
+      "what": "Read the bookmarks from a copy of places.sqlite of Firefox"
+    },
+    {
+      "to": "Browser profile folders",
+      "caller": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/FirefoxBookmarkLoader.cs:156",
+      "kind": "SQLite",
+      "what": "Read the icons from a copy of favicons.sqlite of Firefox"
+    },
+    {
+      "to": "NuGet",
+      "caller": "appveyor.yml:62",
+      "kind": "package publication",
+      "what": "Publish the Flow.Launcher.Plugin package from the master branch"
+    },
+    {
+      "to": "NuGet",
+      "caller": [
+        ".github/workflows/dotnet.yml:44",
+        "appveyor.yml:32",
+        "azure-pipelines.yml:28"
+      ],
+      "kind": "package restore",
+      "what": "Restore the packages of the solution"
+    },
+    {
+      "to": "NuGet",
+      "caller": ".github/workflows/dotnet.yml:42",
+      "kind": "package restore",
+      "what": "Install the vpk tool"
+    },
+    {
+      "to": "WinGet package repository",
+      "caller": ".github/workflows/winget.yml:10",
+      "kind": "package publication",
+      "what": "Submit the released version to WinGet, started by hand"
+    },
+    {
+      "to": "Windows shell",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:206",
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:230",
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:250",
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/UWPPackage.cs:518"
+      ],
+      "kind": "process",
+      "what": "Start the chosen program, also as administrator or as another user"
+    },
+    {
+      "to": "Windows shell",
+      "caller": "Flow.Launcher.Plugin/SharedCommands/FilesFolders.cs:326",
+      "kind": "process",
+      "what": "Open a file with its program"
+    },
+    {
+      "to": "Windows shell",
+      "caller": "Flow.Launcher.Plugin/SharedCommands/FilesFolders.cs:294",
+      "kind": "process",
+      "what": "Open a folder or a path in File Explorer"
+    },
+    {
+      "to": "Windows shell",
+      "caller": "Flow.Launcher.Infrastructure/Image/ImageLoader.cs:40",
+      "kind": "Windows API",
+      "what": "Get the icon or the thumbnail of a file"
+    },
+    {
+      "to": "Windows shell",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.Explorer/ContextMenu.cs:282",
+        "Plugins/Flow.Launcher.Plugin.Explorer/ContextMenu.cs:299"
+      ],
+      "kind": "Windows API",
+      "what": "List and run the Windows context menu entries of a file"
+    },
+    {
+      "to": "Windows shell",
+      "caller": "Plugins/Flow.Launcher.Plugin.Explorer/ContextMenu.cs:471",
+      "kind": "process",
+      "what": "Show the Open with dialog of a file"
+    },
+    {
+      "to": "Windows shell",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:468",
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:487"
+      ],
+      "kind": "Windows API",
+      "what": "Empty or open the recycle bin"
+    },
+    {
+      "to": "Windows clipboard",
+      "caller": [
+        "Flow.Launcher/PublicAPIInstance.cs:203",
+        "Flow.Launcher/PublicAPIInstance.cs:228"
+      ],
+      "kind": "Windows API",
+      "what": "Copy a text, a file or a folder"
+    },
+    {
+      "to": "Windows clipboard",
+      "caller": "Flow.Launcher.Infrastructure/UserSettings/Settings.cs:529",
+      "kind": "Windows API",
+      "what": "Read the text for the {clipboard} shortcut of a query"
+    },
+    {
+      "to": "Windows clipboard",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.Explorer/Exceptions/EngineNotAvailableException.cs:27",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Exceptions/EngineNotAvailableException.cs:54"
+      ],
+      "kind": "Windows API",
+      "what": "Copy the details of a search engine error"
+    },
+    {
+      "to": "File Explorer and file dialogs",
+      "caller": [
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:830",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:356"
+      ],
+      "kind": "COM",
+      "what": "Read the folder open in File Explorer"
+    },
+    {
+      "to": "File Explorer and file dialogs",
+      "caller": [
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:1031",
+        "Flow.Launcher.Infrastructure/DialogJump/DialogJump.cs:1014"
+      ],
+      "kind": "window messages",
+      "what": "Take an open file dialog to a folder or a file"
+    },
+    {
+      "to": "Running Windows processes",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.ProcessKiller/ProcessHelper.cs:62",
+        "Plugins/Flow.Launcher.Plugin.ProcessKiller/ProcessHelper.cs:142"
+      ],
+      "kind": "Windows API",
+      "what": "List the running processes"
+    },
+    {
+      "to": "Running Windows processes",
+      "caller": "Plugins/Flow.Launcher.Plugin.ProcessKiller/ProcessHelper.cs:151",
+      "kind": "Windows API",
+      "what": "End the chosen process"
+    },
+    {
+      "to": "Windows registry",
+      "caller": [
+        "Flow.Launcher.Core/Configuration/Portable.cs:118",
+        "Flow.Launcher.Core/Configuration/Portable.cs:122",
+        "Flow.Launcher.Core/Configuration/Portable.cs:88",
+        "Flow.Launcher.Core/Updater.cs:84"
+      ],
+      "kind": "Windows API",
+      "what": "Write or remove the uninstaller entry"
+    },
+    {
+      "to": "Windows registry",
+      "caller": "Flow.Launcher.Core/Resource/Theme.cs:887",
+      "kind": "Windows API",
+      "what": "Read whether Windows uses the dark mode"
+    },
+    {
+      "to": "Windows registry",
+      "caller": "Flow.Launcher/Helper/WallpaperPathRetrieval.cs:115",
+      "kind": "Windows API",
+      "what": "Read the desktop colour for the theme preview"
+    },
+    {
+      "to": "Windows registry",
+      "caller": "Flow.Launcher/Helper/WindowsMediaPlayerHelper.cs:14",
+      "kind": "Windows API",
+      "what": "Find out whether Windows Media Player is installed, for the sounds"
+    },
+    {
+      "to": "Windows registry",
+      "caller": "Plugins/Flow.Launcher.Plugin.WindowsSettings/Helper/UnsupportedSettingsHelper.cs:68",
+      "kind": "Windows API",
+      "what": "Read the Windows build to leave out the settings pages it does not have"
+    },
+    {
+      "to": "Windows registry",
+      "caller": [
+        "Flow.Launcher.Infrastructure/Exception/ExceptionFormatter.cs:113",
+        "Flow.Launcher.Infrastructure/Exception/ExceptionFormatter.cs:153",
+        "Flow.Launcher.Infrastructure/Exception/ExceptionFormatter.cs:194"
+      ],
+      "kind": "Windows API",
+      "what": "Read the .NET and Windows versions for the error report"
+    },
+    {
+      "to": "Windows registry",
+      "caller": [
+        "Flow.Launcher.Infrastructure/Win32Helper.cs:603",
+        "Flow.Launcher.Infrastructure/Win32Helper.cs:693"
+      ],
+      "kind": "Windows API",
+      "what": "Read the keyboard language and the state of the Korean input method"
+    },
+    {
+      "to": "Windows registry",
+      "caller": "Flow.Launcher/Helper/AutoStartup.cs:93",
+      "kind": "Windows API",
+      "what": "Check the Run value at the start"
+    },
+    {
+      "to": "Plugin download hosts",
+      "caller": [
+        "Flow.Launcher.Core/Plugin/PluginInstaller.cs:455",
+        "Flow.Launcher.Core/Plugin/PluginInstaller.cs:459"
+      ],
+      "kind": "HTTP",
+      "what": "Download the archive without the progress window, also when that window failed",
+      "method": "GET"
+    },
+    {
+      "to": "Windows Settings and Control Panel",
+      "caller": [
+        "Plugins/Flow.Launcher.Plugin.Sys/Main.cs:454",
+        "Plugins/Flow.Launcher.Plugin.Explorer/ContextMenu.cs:447",
+        "Plugins/Flow.Launcher.Plugin.Explorer/ViewModels/SettingsViewModel.cs:515"
+      ],
+      "kind": "process",
+      "what": "Open the indexing options of Windows"
+    },
+    {
+      "to": "Windows Settings and Control Panel",
+      "caller": "Flow.Launcher.Infrastructure/Win32Helper.cs:711",
+      "kind": "process",
+      "what": "Open the language settings for the input method"
     }
   ],
   "stores": {
@@ -998,22 +3406,110 @@
       "kind": "filesystem",
       "declared_in": "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:33",
       "reads": [
+        "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs:73",
         "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs:148"
       ],
       "writes": [
         "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs:219",
-        "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs:242"
-      ]
+        "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs:229",
+        "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs:242",
+        "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs:247"
+      ],
+      "holds": "Settings, query history, selected results and pinned results of the launcher, and one folder for the settings of each plugin"
     },
     "installed plugin files": {
       "kind": "filesystem",
       "declared_in": "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:34",
       "reads": [
-        "Flow.Launcher.Core/Plugin/PluginConfig.cs:26"
+        "Flow.Launcher.Core/Plugin/PluginConfig.cs:26",
+        "Flow.Launcher.Core/Plugin/PluginConfig.cs:190",
+        "Flow.Launcher.Core/Plugin/PluginsLoader.cs:68"
       ],
       "writes": [
-        "Flow.Launcher.Core/Plugin/PluginManager.cs:943"
+        "Flow.Launcher.Core/Plugin/PluginManager.cs:1022",
+        "Flow.Launcher.Core/Plugin/PluginManager.cs:1144",
+        "Flow.Launcher.Core/Plugin/PluginConfig.cs:35"
+      ],
+      "path_note": "Installed plugins are in Plugins of the data folder, bundled ones in Plugins beside the program (Flow.Launcher.Infrastructure/Constant.cs:22)"
+    },
+    "settings of external plugins": {
+      "kind": "filesystem",
+      "declared_in": "Flow.Launcher.Core/Plugin/JsonRPCPluginBase.cs:31",
+      "reads": [
+        "Flow.Launcher.Core/Plugin/JsonRPCPluginSettings.cs:44"
+      ],
+      "writes": [
+        "Flow.Launcher.Core/Plugin/JsonRPCPluginSettings.cs:142"
+      ],
+      "holds": "Values of the settings form that a JSON-RPC plugin declares in SettingsTemplate.yaml"
+    },
+    "binary cache files": {
+      "kind": "filesystem",
+      "declared_in": "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:32",
+      "reads": [
+        "Flow.Launcher.Infrastructure/Storage/BinaryStorage.cs:69",
+        "Flow.Launcher.Infrastructure/Storage/BinaryStorage.cs:108",
+        "Flow.Launcher.Infrastructure/Image/ImageLoader.cs:100",
+        "Plugins/Flow.Launcher.Plugin.Program/Main.cs:280",
+        "Plugins/Flow.Launcher.Plugin.Program/Main.cs:291"
+      ],
+      "writes": [
+        "Flow.Launcher.Infrastructure/Storage/BinaryStorage.cs:146",
+        "Flow.Launcher.Infrastructure/Storage/BinaryStorage.cs:159",
+        "Flow.Launcher.Infrastructure/Image/ImageLoader.cs:87",
+        "Plugins/Flow.Launcher.Plugin.Program/Main.cs:357",
+        "Plugins/Flow.Launcher.Plugin.Program/Main.cs:388"
+      ],
+      "holds": "MemoryPack files with the image paths in use and the indexed Win32 and store programs"
+    },
+    "favicon cache": {
+      "kind": "filesystem",
+      "declared_in": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Main.cs:37",
+      "reads": [],
+      "writes": [
+        "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Helper/FaviconHelper.cs:62"
+      ],
+      "note": "The files are shown as icons of the results, so the image loader reads them by path"
+    },
+    "web search icons": {
+      "kind": "filesystem",
+      "declared_in": "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs:186",
+      "reads": [],
+      "writes": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/SearchSourceViewModel.cs:36"
+      ],
+      "holds": "Pictures the person chooses for the search engines",
+      "note": "The files are shown as icons of the results, so the image loader reads them by path"
+    },
+    "log files": {
+      "kind": "filesystem",
+      "declared_in": "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:30",
+      "reads": [
+        "Flow.Launcher/ReportWindow.xaml.cs:48"
+      ],
+      "writes": [
+        "Flow.Launcher.Infrastructure/Logger/Log.cs:37"
       ]
+    },
+    "plugin runtimes": {
+      "kind": "filesystem",
+      "declared_in": "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:44",
+      "reads": [],
+      "writes": [
+        "Flow.Launcher.Core/ExternalPlugins/Environments/PythonEnvironment.cs:48",
+        "Flow.Launcher.Core/ExternalPlugins/Environments/TypeScriptEnvironment.cs:43",
+        "Flow.Launcher.Core/ExternalPlugins/Environments/TypeScriptV2Environment.cs:43"
+      ],
+      "holds": "Python and Node.js downloaded for external plugins"
+    },
+    "theme files": {
+      "kind": "filesystem",
+      "declared_in": "Flow.Launcher.Core/Resource/Theme.cs:45",
+      "reads": [
+        "Flow.Launcher.Core/Resource/Theme.cs:254"
+      ],
+      "writes": [],
+      "note": "Bundled themes are beside the program, the person adds others to the data folder"
     }
   },
   "config": [
@@ -1030,7 +3526,7 @@
       "what": "plugin project-reference output handling"
     },
     {
-      "at": "Flow.Launcher.sln",
+      "at": "Flow.Launcher.sln:5",
       "what": "17 Visual Studio project memberships"
     },
     {
@@ -1040,16 +3536,68 @@
     {
       "at": "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:14",
       "what": "portable data selection"
+    },
+    {
+      "at": "Flow.Launcher/Properties/Settings.settings:6",
+      "what": "repository the launcher takes its updates from"
+    },
+    {
+      "at": "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:37",
+      "what": "FLOW_VERSION, FLOW_PROGRAM_DIRECTORY and FLOW_APPLICATION_DIRECTORY passed to external plugin processes"
+    },
+    {
+      "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:28",
+      "what": "PYTHONPATH and PYTHONDONTWRITEBYTECODE passed to version 1 Python plugins"
+    },
+    {
+      "at": "SolutionAssemblyInfo.cs:20",
+      "what": "version shared by the assemblies, replaced by the CI"
+    },
+    {
+      "at": "Scripts/flowlauncher.nuspec:4",
+      "what": "Squirrel package definition"
+    },
+    {
+      "at": "Flow.Launcher.Infrastructure/FodyWeavers.xml:3",
+      "what": "property change code added at build time, one file in each of four projects"
+    },
+    {
+      "at": "Flow.Launcher.Infrastructure/NativeMethods.txt:1",
+      "what": "Win32 functions generated by CsWin32, one file in each of five projects"
+    },
+    {
+      "at": "crowdin.yml:2",
+      "what": "source and target files of the translations"
+    },
+    {
+      "at": ".github/dependabot.yml:8",
+      "what": "daily update of the NuGet packages and of the actions"
     }
   ],
   "gaps": [
     {
       "what": "No hosted web or HTTP API routes.",
-      "why": "Flow Launcher is a WPF app. Network calls are outbound, and plugin RPC is local."
+      "why": "Flow Launcher is a WPF app. Network calls are outbound, and plugin RPC is local. The routes listed are the methods the host offers to version 2 plugin processes. Version 1 plugins reach every method of IPublicAPI by name through reflection (Flow.Launcher.Core/Plugin/JsonRPCPluginBase.cs:88), so those are not listed one by one."
     },
     {
       "what": "Unknown third-party plugin callers and runtime packages.",
-      "why": "The catalog points to separately managed plugins, so only the checked-in host adapter and contracts can be cited."
+      "why": "The catalog points to separately managed plugins, so only the checked-in host adapter and contracts can be cited. For the same reason the RPC routes have no caller, and the hosts of the plugin archives depend on the UrlDownload of each catalog entry."
+    },
+    {
+      "what": "Addresses of the Python, Node.js and Everything downloads.",
+      "why": "The code names only the package entries of Droplex 1.7.0. The addresses are compiled in that NuGet package, which is not in the repository."
+    },
+    {
+      "what": "Controls, pages of the welcome guide and commands of the screens are not listed.",
+      "why": "The entry points hold the 24 windows of the launcher and of its plugins and the 7 settings pages. Left out are 5 welcome pages, the user controls, which include the settings panels of the plugins, and 83 lines with a RelayCommand attribute."
+    },
+    {
+      "what": "Win32 functions are represented by purpose, not one by one.",
+      "why": "The five NativeMethods.txt files hold 153 lines, most of them for window handling. The graph lists the calls that reach a system service: hotkeys, event hooks, file dialogs, the shell, clipboard, processes, registry, scheduler, notifications, packages and power."
+    },
+    {
+      "what": "Whether the AppVeyor, Azure Pipelines and Crowdin projects are still active.",
+      "why": "Their files are in the repository but the state of the accounts is outside. azure-pipelines.yml installs SDK 3.1.100 (azure-pipelines.yml:23), older than the 9.0 that global.json asks for."
     }
   ]
 }
