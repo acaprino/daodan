@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 174 di 238** · in corso 64 · da iniziare 0 · terzo passaggio fatto su 35 · aggiornato il 23/12/2026 alle 11:49, ora italiana
+**Chiusi 174 di 238** · in corso 64 · da iniziare 0 · terzo passaggio fatto su 36 · aggiornato il 23/12/2026 alle 11:49, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 54001 voci aggiunte, 15061 corrette e 3980 rimosse. Una voce sostituita con una più precisa conta
+In tutto 54016 voci aggiunte, 15062 corrette e 3980 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -23,6 +23,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [sharex](../../examples/sharex/) | 588 | 98 | 29 | 8 → 71 | 15 → 22 | 2 → 2 | 10 → 18 | 23/12 11:49 |
 | [screentogif](../../examples/screentogif/) | 54 | 28 | 10 | 21 → 24 | 13 → 23 | 0 → 0 | 27 → 29 | 23/12 11:49 |
 | [opengym](../../examples/opengym/) | 769 | 236 | 50 | 34 → 100 | 85 → 143 | 4 → 14 | 46 → 52 | 23/12 11:49 |
+| [glances](../../examples/glances/) | 459 | 102 | 22 | 22 → 49 | 58 → 104 | 3 → 4 | 11 → 12 | 23/12 11:49 |
 | [flow-launcher](../../examples/flow-launcher/) | 539 | 86 | 38 | 9 → 61 | 41 → 67 | 15 → 19 | 8 → 27 | 23/12 11:49 |
 | [flameshot](../../examples/flameshot/) | 141 | 48 | 16 | 17 → 24 | 37 → 98 | 2 → 3 | 26 → 30 | 23/12 11:49 |
 | [clash-verge-rev](../../examples/clash-verge-rev/) | 577 | 124 | 16 | 8 → 49 | 37 → 63 | 7 → 14 | 13 → 20 | 23/12 11:49 |
@@ -166,7 +167,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [antennapod](../../examples/antennapod/) | 277 | 92 | 17 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 20 | 23/12 09:08 |
 | [czkawka](../../examples/czkawka/) | 392 | 59 | 24 | 22 → 75 | 63 → 169 | 8 → 8 | 22 → 34 | 23/12 09:07 |
 | [pocket-id](../../examples/pocket-id/) | 433 | 105 | 30 | 32 → 60 | 51 → 73 | 6 → 9 | 27 → 30 | 23/12 09:06 |
-| [glances](../../examples/glances/) | 444 | 101 | 22 | 22 → 49 | 58 → 104 | 3 → 4 | 11 → 12 | 23/12 09:05 |
 | [symfony-demo](../../examples/symfony-demo/) | 54 | 58 | 14 | 30 → 32 | 20 → 20 | 0 → 0 | 57 → 49 | 23/12 08:59 |
 | [streamlit-uber-pickups](../../examples/streamlit-uber-pickups/) | 8 | 13 | 6 | 3 → 4 | 6 → 4 | 0 → 0 | 16 → 17 | 23/12 08:59 |
 | [solid-hackernews](../../examples/solid-hackernews/) | 22 | 21 | 11 | 8 → 8 | 6 → 7 | 0 → 1 | 23 → 24 | 23/12 08:59 |

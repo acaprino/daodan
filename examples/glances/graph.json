@@ -1915,7 +1915,8 @@
         "Makefile:17"
       ],
       "reads": [
-        "docker-compose/docker-compose.yml:54"
+        "docker-compose/docker-compose.yml:54",
+        "Makefile:17"
       ]
     },
     {
@@ -1981,6 +1982,147 @@
       ],
       "reads": [
         "glances/plugins/ip/model.py:271"
+      ]
+    },
+    {
+      "key": "IMAGE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-files/alpine.Dockerfile:12",
+        "docker-files/ubuntu.Dockerfile:11"
+      ],
+      "reads": [
+        "docker-files/alpine.Dockerfile:19",
+        "docker-files/ubuntu.Dockerfile:18"
+      ]
+    },
+    {
+      "key": "SNAP_USER_DATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "snap/local/launchers/glances-launch:21"
+      ],
+      "reads": [
+        "snap/local/launchers/glances-launch:21",
+        "snap/local/launchers/glances-launch:22"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:49",
+        ".github/workflows/build_docker.yml:98"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:98",
+        ".github/workflows/ci.yml:49"
+      ]
+    },
+    {
+      "key": "DOCKER_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:50",
+        ".github/workflows/build_docker.yml:99"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:99",
+        ".github/workflows/ci.yml:50"
+      ]
+    },
+    {
+      "key": "DEFAULT_DOCKER_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:6"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:79",
+        ".github/workflows/build_docker.yml:105"
+      ]
+    },
+    {
+      "key": "PUSH_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:7"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:96",
+        ".github/workflows/build_docker.yml:104"
+      ]
+    },
+    {
+      "key": "DOCKER_PLATFORMS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:10"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:110"
+      ]
+    },
+    {
+      "key": "DOCKER_PLATFORMS_UBUNTU",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:110"
+      ]
+    },
+    {
+      "key": "GLANCES_TEST_PG",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/test_phase3_cve.py:123"
+      ],
+      "reads": [
+        "tests/test_phase3_cve.py:123"
+      ]
+    },
+    {
+      "key": "NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/needs_contributor.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/needs_contributor.yml:18"
+      ]
+    },
+    {
+      "key": "BODY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/needs_contributor.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/needs_contributor.yml:18"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:38",
+        ".github/workflows/build_docker.yml:39",
+        ".github/workflows/build_docker.yml:48"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:55"
       ]
     }
   ],
