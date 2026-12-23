@@ -3087,6 +3087,17 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 conserva gli obiettivi precedenti. Superate 2 suite su 15, rispondono 2 avvii su 6 e uno ha anche lo stato
 `ready`. La variante di avvio documentata di NormCap apre la finestra con tre test falliti.
 
+**Esempio.** Un test di Cedar apre un altro programma e controlla la risposta. Se il programma
+riceve la configurazione del registratore può tentare di avviarlo di nuovo e fallire.
+
+**Controllo del 23 dicembre, giro 84.** Con il [runner limitato a Cargo](../../../benchmarks/module-runtime/README.md#what-recording-changes-in-cargo-tests)
+Bottom supera 68 test su 68 e assert_cmd 6 su 6. Indicatif e Bandwhich conservano i 104 successi.
+I due test del server LLDAP che scadono con la registrazione riescono senza. Escludere i processi
+figli perderebbe 389 posizioni su 724. Si mantiene la registrazione completa. Nelle
+[prove isolate](../../../benchmarks/module-runtime/README.md#checking-one-start-on-its-own) il server risponde con
+HTTP 200 usando tre valori temporanei. A Paperless manca Granian, ad Alacritty una prova di interazione.
+Le prove isolate non cambiano i totali del pilota.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):

@@ -106,6 +106,34 @@ def test_temporary_launch_inputs_are_erased_and_cannot_reach_the_receipt(tmp_pat
     assert updates[1] == {"kind": "starts", "root": ".", "values": {"INPUT": None}}
 
 
+def test_cargo_control_keeps_the_build_and_changes_only_the_runner(tmp_path, monkeypatch):
+    from daodan.core.dynamic import rust
+
+    folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
+    monkeypatch.syspath_prepend(str(folder))
+    control = runpy.run_path(str(folder / "selected_command.py"))["cargo_control"]
+    entry = {"root": ".", "argv": ["cargo", "test", "--workspace"]}
+    plan = {"runs": [entry]}
+    variable = rust.RUNNER_VARIABLE
+    prepare, recorded, needs = rust.scripts(plan)
+
+    def measure(project, target, record, observer, selected, execute):
+        assert selected == entry and observer is rust and execute
+        return observer.scripts(plan)
+
+    monkeypatch.setitem(control.__globals__, "measure", measure)
+    setup, plain, inputs = control(tmp_path, tmp_path / "out", {}, entry, "plain")
+    assert rust.RUNNER_VARIABLE == variable
+    assert setup == prepare and inputs == needs
+    assert variable in recorded and variable not in plain
+    assert plain == recorded.replace(variable, "DAODAN_UNUSED_CARGO_RUNNER")
+    setup, parent, inputs = control(tmp_path, tmp_path / "out", {}, entry, "parent")
+    assert setup == prepare and inputs == needs
+    assert "--trace-children=yes" not in parent and "--trace-children=no" in parent
+    assert parent == recorded.replace("--trace-children=yes", "--trace-children=no")
+    assert rust.scripts(plan)[1] == recorded
+
+
 def test_suite_environment_requires_the_pinned_job_and_records_only_counts(monkeypatch):
     from daodan.core import commands, dynamic
 

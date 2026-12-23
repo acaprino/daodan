@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 83.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 84.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -96,6 +96,9 @@ La [verifica dei test Python](../../../benchmarks/module-runtime/README.md#disti
 distingue tre arresti in preparazione dai test falliti. Con scelta esplicita, Healthchecks conclude 1.786 test.
 Daodan offre le [impostazioni di due job della CI](../../../benchmarks/module-runtime/README.md#choosing-an-unbound-jobs-settings)
 solo su scelta esplicita. Wger conclude 2.512 test, 36 dei quali saltati. Bakerydemo si ferma al ripristino.
+Con il [registratore configurato solo da Cargo](../../../benchmarks/module-runtime/README.md#what-recording-changes-in-cargo-tests)
+Bottom passa da 2 a 68 test superati su 68 e assert_cmd da 5 a 6 su 6. LLDAP risponde con HTTP 200
+in una prova separata con valori temporanei. Due test del server scadono ancora sotto registrazione.
 Nella [prova desktop separata](../../../benchmarks/minimum-product/pilot.md#supplementary-desktop-check) NormCap registra una pressione con chiamate collegate.
 Alacritty supera 267 test e apre la finestra, ma manca la prova di interazione.
 Paperless e Healthchecks partono anche nel [`Daodan.exe` su Windows](../../../benchmarks/minimum-product/pilot.md#two-of-the-projects-in-daodanexe-on-windows).

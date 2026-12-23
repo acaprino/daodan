@@ -7,10 +7,12 @@ import secrets
 import sys
 import tempfile
 import time
+from unittest.mock import patch
 
 from daodan.core import commands, container, container_runner, dynamic, egress
 from daodan.core import node_preparation, pipeline, preparation, snapshot, stack_recognition
 from daodan.core.analysis_services import checked_plan
+from daodan.core.dynamic import rust
 from observer_suites import flag_choice, source_reader
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,6 +75,8 @@ def measure(project, folder, record, observer, reference, execute, control=None,
         result["cause"] = observed["cause"]
     result["state"] = observed["state"]
     result["runs"] = observed.get("runs", [])
+    if observer is rust:
+        result["locations"] = [[site["file"], site["line"], site["column"]] for site in observed.get("sites", [])]
     result["gaps"] = [*gaps, *services["gaps"], *observed.get("gaps", []), *dynamic._step_gaps(said.ci_steps)]
     return result
 
@@ -156,6 +160,22 @@ def references(case, numbers, kind="tests"):
     return source, entries
 
 
+def cargo_control(project, target, record, entry, mode):
+    """Keep the image, recorder self-test and build environment identical. Change one recording setting."""
+    from daodan.core.dynamic import callgrind
+
+    if mode == "plain":
+        change = patch.object(rust, "RUNNER_VARIABLE", "DAODAN_UNUSED_CARGO_RUNNER")
+    elif mode == "parent":
+        options = callgrind.OPTIONS.copy()
+        options[options.index("--trace-children=yes")] = "--trace-children=no"
+        change = patch.object(callgrind, "OPTIONS", options)
+    else:
+        raise ValueError("unknown Cargo control")
+    with change:
+        return measure(project, target, record, rust, entry, True)
+
+
 def main():
     sys.path.insert(0, str(ROOT / "tests"))
     from real_build_tools import checkout_source
@@ -168,6 +188,7 @@ def main():
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--explore", action="store_true")
     parser.add_argument("--fresh", action="append", default=[], metavar="VARIABLE")
+    parser.add_argument("--cargo-control", choices=("plain", "parent"))
     parser.add_argument("--environment", choices=("inspect", "user", "ci"))
     args = parser.parse_args()
     starts = args.observer == dynamic.APP
@@ -175,6 +196,9 @@ def main():
         parser.error("--explore and --fresh require app, --environment requires a test observer")
     if args.fresh and (not args.execute or len(args.numbers) != 1):
         parser.error("--fresh requires one explicit start with --execute")
+    if args.cargo_control:
+        if not args.execute or args.observer != rust.NAME or args.environment:
+            parser.error("--cargo-control requires an isolated Rust execution")
     source, entries = references(args.case, args.numbers, "starts" if starts else "tests")
     control = None
     if args.environment:
@@ -195,6 +219,9 @@ def main():
                 target = Path(work) / str(number)
                 if starts:
                     measured = launch(project, target, record, entry, args.execute, args.explore, args.fresh)
+                elif args.cargo_control:
+                    measured = cargo_control(project, target, record, entry, args.cargo_control)
+                    report["control"] = args.cargo_control
                 else:
                     measured = measure(project, target, record, observers[args.observer], entry, args.execute,
                                        control, args.environment)
@@ -211,8 +238,9 @@ def main():
 def tail(path):
     """Only for the private receipt, including test totals from wrappers."""
     with path.open("rb") as stream:
-        stream.seek(max(0, path.stat().st_size - 3200))
-        return stream.read(3200).decode(errors="replace")
+        size = 65536 if path.parent.name == "dynamic-rust" and path.name.startswith("tests-") else 3200
+        stream.seek(max(0, path.stat().st_size - size))
+        return stream.read(size).decode(errors="replace")
 
 
 if __name__ == "__main__":

@@ -1295,3 +1295,98 @@ that needs test credentials, `--fresh NAME` generates a temporary value in the d
 Repeat the flag per variable. This mode exports only the selection, timing and outcome fields.
 The [regression check](https://modal.com/apps/alfio-caprino/main/ap-mz9Bw4soJxXkdTVoJLYoqu)
 includes cleanup after interruption and suppression of the temporary value from diagnostics.
+
+**23 December 2026.** Use these arguments with `selected_command.py` inside the engine VM.
+
+| Arguments | Outcome |
+| --- | --- |
+| [`lldap app 18 --execute`](https://modal.com/apps/alfio-caprino/main/ap-74tkU5KXAQuMv4kkYaTz1Q) | `cargo run -- run` reached the server. Its configuration needed the JWT secret |
+| [Same start with temporary inputs](https://modal.com/apps/alfio-caprino/main/ap-AWqkY5sZqrOrred3MUFUsE) | HTTP 200 on port 17170 after 63 s. The full check took 160 s |
+| [`paperless-ngx app 40 --execute`](https://modal.com/apps/alfio-caprino/main/ap-DmssQQQXu5z0uGfjXzUq0i) | The Python environment lacked the `granian` executable. No backend response |
+| [`alacritty app 33 --execute --explore`](https://modal.com/apps/alfio-caprino/main/ap-VoZGlZI3e8XzFM2K2TOC3F) | The window opened in 33 s. The visit reported `window_not_explored` |
+
+For LLDAP use `--fresh LLDAP_JWT_SECRET --fresh LLDAP_KEY_SEED --fresh LLDAP_LDAP_USER_PASS`
+with the [documented start](https://github.com/lldap/lldap/blob/99c510a7a603df1cdaca00a9ffff95ec73b296eb/docs/install.md#L389).
+The client stopped during the run. The completed receipt came from the same VM before shutdown.
+The HTTP check establishes neither a working frontend nor a successful LDAP query. Service gaps
+remain. The [test fixture](https://github.com/lldap/lldap/blob/99c510a7a603df1cdaca00a9ffff95ec73b296eb/server/tests/common/fixture.rs#L46-L64)
+starts its own binary and runs its own checks. That distinction led to the recording controls below.
+
+Paperless declares Granian in the [webserver extra](https://github.com/paperless-ngx/paperless-ngx/blob/c3fa454ffad47388277823f90ea48e1abd17b7a0/pyproject.toml#L94-L96).
+The UI's Playwright server separately invokes `uv` through `npm run e2e:backend`.
+Installing every optional dependency in every Python project would change unrelated environments.
+All four checks are explicit selections outside the paired pilot.
+
+### What recording changes in Cargo tests
+
+**Example.** Cedar's test invokes a command and checks its output. Cargo starts the test
+under the recorder. If the test also tries to start a recorder from the environment, the
+extra process can fail before Cedar's command prints anything.
+
+**Rule fixed before measuring.** Compare the same command in Kiri with and without the
+recorder. Require interference on two projects before changing execution. Keep the
+selected command, test totals, failures and child call evidence. An alternative that
+stops following whole processes and loses recorded locations fails the coverage check.
+Never substitute an unrecorded pass for a recorded run.
+
+Use the [selection command](#checking-an-explicit-suite-selection) with
+`<case> dynamic-callgrind-rust <number> --execute`. Compare the ordinary execution,
+`--cargo-control plain` (Cargo gets no recording runner) and `--cargo-control parent`
+(Callgrind leaves child executables alone). The earlier plain control used the flag
+`--without-callgrind`. All arms keep the same preparation and recorder self-test.
+Locations below count distinct source file, line and column triples before the graph join.
+
+**Example.** Cedar's test starts a server and imposes a five-second response deadline.
+Tracing the server may change how long it takes to reply. Skipping the server's trace
+also removes evidence for calls that the client never makes itself.
+
+LLDAP's [workspace reference 3](https://modal.com/apps/alfio-caprino/main/ap-jtgsXahw28RhlH49Ofqmu4)
+stopped at two GraphQL timeouts after ten passes. The
+[plain control](https://modal.com/apps/alfio-caprino/main/ap-5P3QoWVvFA4uOinbudoCeI)
+passed 175 tests. For server reference 4 the same comparison gave
+[10 passed, 2 failed](https://modal.com/apps/alfio-caprino/main/ap-EEtKbHwyfs0uCPgcsphWnC)
+and [15 passed](https://modal.com/apps/alfio-caprino/main/ap-Re7mvPSupcQUsNlAPIuXNi).
+In the [full trace](https://modal.com/apps/alfio-caprino/main/ap-z83gM1fIErNVoUrTqoRVqx)
+the observer placed 724 locations. The
+[parent-only control](https://modal.com/apps/alfio-caprino/main/ap-ijSE51xHeuS9FJy9XEnBpR)
+passed all 15 tests and placed 542 locations. Only 335 were common. Losing 389
+locations, including 81 in `server/src/jwt_sql_tables.rs`, rules out this change.
+
+On Bottom 6 the [full](https://modal.com/apps/alfio-caprino/main/ap-VyEyNJvEFPcSUn0doX7oQr)
+and [parent-only](https://modal.com/apps/alfio-caprino/main/ap-QwVRM5sGjU4ZyYe2AIdQZj)
+arms each gave 2 passes, 66 failures and the same 304 locations. The helper used
+the entire runner string as an executable path and returned 127. Independently,
+[assert_cmd](https://github.com/assert-rs/assert_cmd/blob/bc7285432afc6d441e23addb3ae15c83fd6d7cda/tests/cargo.rs#L15-L18)
+parsed the runner and tried to start Valgrind again with an empty environment.
+That child could not load Callgrind.
+
+**Decision.** Remove only Daodan's Cargo runner variable as the test starts.
+Keep recording children. The [initial Bottom control](https://modal.com/apps/alfio-caprino/main/ap-AR8IwheKzvofgOnu1HaELk)
+retained 293 locations and gained 862. The 11 absent locations in the helper include
+the path that tried to run the recorder again. In
+[assert_cmd](https://modal.com/apps/alfio-caprino/main/ap-lBb0ix6bStpmoRBmZ2UVIo),
+79 locations were common, 27 were absent in runner selection and failure reporting,
+and 10 appeared on the normal path. The regression check also requires calls in
+both the suite and its child executable. See the [decision](../../docs/adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md).
+
+**Final controls, 23 December 2026.** The cells give passed / failed. Both
+recorded arms follow children. The plain arm is a separate diagnostic.
+
+| Selection | Original | Plain | Scoped runner |
+| --- | ---: | ---: | ---: |
+| Bottom 6 | [2 / 66](https://modal.com/apps/alfio-caprino/main/ap-UTXzf1Utbhj3MKWlgzQ9MZ) | [68 / 0](https://modal.com/apps/alfio-caprino/main/ap-xHJjjUNbdvkfUSWPJhokLR) | [68 / 0](https://modal.com/apps/alfio-caprino/main/ap-D7gMasrxllX0v0QEC5EX7k) |
+| assert_cmd, cargo target | [5 / 1](https://modal.com/apps/alfio-caprino/main/ap-zdq8XRMeLYqIyfGg4GQWsK) | — | [6 / 0](https://modal.com/apps/alfio-caprino/main/ap-PdzoCKM6w5X5wvZczRsTY3) |
+| Indicatif 2 | [90 / 0](https://modal.com/apps/alfio-caprino/main/ap-DIYwFCvM6xpIFgksNhpQ5Z) | [90 / 0](https://modal.com/apps/alfio-caprino/main/ap-YIJyeDObJvA6W11N5DZO5m) | [90 / 0](https://modal.com/apps/alfio-caprino/main/ap-XtpOCskZ2EH9HjBHzDptbm) |
+| Bandwhich 2 | [14 / 0](https://modal.com/apps/alfio-caprino/main/ap-U65dCLgCbNx3bzTJpDSrHI) | — | [14 / 0](https://modal.com/apps/alfio-caprino/main/ap-uxFT2d9Dz7Glj04W7bn15w) |
+| LLDAP 4 | 10 / 2 | 15 / 0 | [10 / 2](https://modal.com/apps/alfio-caprino/main/ap-D5EGRNjmLdrMdKV2lMFgNu) |
+
+In the final runs Bottom reached 2,347 locations, retaining 293 of the original 304.
+All 11 differences on the original side are in the runner helper. LLDAP kept the same
+724 locations and the two timeouts. Location counts vary across runs and cannot
+prove graph edges by themselves. The [regression suite](https://modal.com/apps/alfio-caprino/main/ap-pScprF5D81FS6VeHLB5T87)
+passed 431 tests with 30 skips. To verify child recording on the pinned assert_cmd suite, run
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke CARGO_RUNNER \
+  --args "tests/test_codebase_map_dynamic_rust.py::test_the_cargo_runner_stays_out_of_a_real_suites_child_commands -q"
+```

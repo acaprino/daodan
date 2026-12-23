@@ -28,7 +28,12 @@ standard library they compile against, `RUST_STD`), Valgrind unpacked, `cargo fe
 execution, behind the run's proxy: Cargo runs each test executable under Callgrind (its runner,
 `CARGO_TARGET_<triple>_RUNNER`, which `cargo test` applies to the executables it runs, never to build scripts),
 with line tables in every build (`ENV`), each root stopped after `LIMIT` seconds; Valgrind writes its trace
-when the process ends, a stopped one included. Then the traces are read in the container (`callgrind.symbolize`).
+when the process ends, a stopped one included. The runner removes its own Cargo setting before the test sees it.
+Callgrind follows child processes itself. The traces are read in the container (`callgrind.symbolize`).
+
+`preparation.resources` uses Kiri's CPU grant for RUST_TEST_THREADS and caps CARGO_BUILD_JOBS overrides.
+Cargo's default follows available parallelism. The build and tests share the container's memory limit.
+`callgrind.stopped` reports a killed process as tests_killed with the run's memory allowance.
 
 A crate's root is the folder the pre-map names, `.` or the empty path for the project's. Not observed, beside
 what `callgrind.py` says: a doctest's calls (its code is in a doc comment, where no call expression is read); a
@@ -141,7 +146,8 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     needs = preparation.setup(["rust"])  # Daodan's Rust runs the tests where no rustup file names one
     prepare = ["# dynamic-rust prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
                pkgconfig.SETUP, STD_SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]
-    runner = " ".join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
+    # Test helpers also read Cargo's runner to start child binaries. A second Valgrind would change their command.
+    runner = " ".join(["/usr/bin/env", "-u", RUNNER_VARIABLE, callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
     execute = ["# dynamic-rust execute", "set -u", *(f"export {key}={value}" for key, value in ENV.items()),
                f"export {RUNNER_VARIABLE}={shlex.quote(runner)}", f"OUT={OUT}", "mkdir -p $OUT",
                *callgrind.recorder("$OUT"), 'if [ "$(cat $OUT/recorder.code)" = 0 ]; then']
@@ -187,8 +193,10 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -
         return entry, [gap("no_tests", f"{command} built no test executable to run")]
     entry["state"] = "ran"
     if entry["exit_code"]:
-        return entry, [gap("tests_failed", f"{command}: {tests['failed']} tests failed, and a test that fails may "
-                                           f"stop before its calls: {tail}")]
+        return entry, [gap("tests_failed", f"{command}: recorded run exited {entry['exit_code']} "
+                                           f"with {tests['failed']} reported test failures. "
+                                           f"Callgrind slows execution and can affect timeouts. "
+                                           f"Calls before the failure are retained: {tail}")]
     return entry, []
 
 

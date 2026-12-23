@@ -89,6 +89,14 @@ Every recorder is exact: a site is `{file, line, column, name, role, callees}`, 
 no call site
 ([Observe calls with exact recorders injected through the command's environment](../../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)).
 
+**Example.** Cedar's Rust test launches the shop binary and checks its status.
+Cargo starts the test under Callgrind once. The child is followed by that recorder
+even if the test starts it with a clean environment.
+
+The [Cargo runner removes its own setting](../../adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md)
+before starting the test. A failed suite reports its recorded outcome. Instrumentation
+can affect timed assertions. Daodan keeps the recorded calls and does not repeat the command.
+
 ### The run
 
 1. **Discover commands** (`RunAndObserve.discover_commands` → `script_discovery.assist`). The `commands`

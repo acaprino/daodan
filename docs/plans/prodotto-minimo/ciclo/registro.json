@@ -2923,7 +2923,13 @@
     "benchmarks/minimum-product/pilot.md#evening-control-on-22-december-2026",
     "benchmarks/minimum-product/results/pilot-2026-12-22-evening.jsonl",
     "https://modal.com/apps/alfio-caprino/main/ap-VkWavzSxEt2Ugb0QpL3TLi",
-    "https://modal.com/apps/alfio-caprino/main/ap-8hYsyxzpdx5w6fso3eppII"
+    "https://modal.com/apps/alfio-caprino/main/ap-8hYsyxzpdx5w6fso3eppII",
+    "benchmarks/module-runtime/selected_command.py",
+    "daodan/core/dynamic/rust.py",
+    "docs/architecture/steps/07-run-and-observe.md",
+    "docs/adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md",
+    "tests/test_codebase_map_dynamic_rust.py",
+    "tests/test_module_runtime_report.py"
    ],
    "madre": null,
    "storia": [
@@ -2998,6 +3004,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "Sul pilota serale ed66600d3 si confermano 2 suite su 15, 2 risposte su 6 e 1 avvio verificato. Nessun obiettivo guadagnato o perso. La prova separata di NormCap 2 conserva la suite e apre la finestra, restano tre fallimenti e manca una pressione nella stessa prova."
+    },
+    {
+     "giro": 84,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Limitata a Cargo la variabile del registratore. Bottom 68/68 e assert_cmd 6/6, con tracce anche nei processi figli. LLDAP risponde con HTTP 200 in una prova isolata, due test con registrazione scadono ancora. Scartata la riduzione delle tracce. Nessuna modifica ai totali del pilota."
     }
    ]
   },
@@ -7043,6 +7055,17 @@
    "testa": "703b03b390e101222567e397b7cc07a3fe99fb7a",
    "eseguite": [
     "D19.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 84,
+   "data": "2026-12-23",
+   "testa": "9e6d09ce0a2f909bb0e3d36407af6253f263aa76",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

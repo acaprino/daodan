@@ -543,8 +543,8 @@ def recorded(tmp_path_factory):
     traces = folder / "traces"
     traces.mkdir()
     options = [option.replace(callgrind.TRACES, str(traces)) for option in callgrind.OPTIONS]
-    env = {**os.environ, "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER": " ".join(["valgrind", *options]),
-           **observer.ENV}
+    runner = " ".join(["env", "-u", observer.RUNNER_VARIABLE, "valgrind", *options])
+    env = {**os.environ, observer.RUNNER_VARIABLE: runner, **observer.ENV}
     env.pop("CARGO_NET_OFFLINE")
     done = subprocess.run(observer.ARGV, cwd=copy, env=env, capture_output=True, text=True, timeout=900)
     assert done.returncode == 0, done.stdout + done.stderr
@@ -591,6 +591,24 @@ def test_valgrind_comes_from_the_archives_pool_and_from_launchpad_when_the_pool_
             callgrind.inputs()
     assert archive in raised.value.cause and launchpad in raised.value.cause
     assert raised.value.remedy == "check the network"
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_CARGO_RUNNER_SMOKE"), reason="needs Cargo and Valgrind in Kiri")
+def test_the_cargo_runner_stays_out_of_a_real_suites_child_commands(tmp_path):
+    """assert_cmd uses Cargo's runner again if it reaches the suite. Its empty-environment fixture then fails."""
+    from real_build_tools import checkout_source
+
+    project = tmp_path / "project"
+    checkout_source(project, {"repo": "https://github.com/assert-rs/assert_cmd",
+                              "commit": "bc7285432afc6d441e23addb3ae15c83fd6d7cda"})
+    run = {"root": ".", "runner": observer.RUNNER, "argv": ["cargo", "test", "--test", "cargo"],
+           "declared_in": "tests/cargo.rs"}
+    with egress.analysis(str(project), allow_all_hosts=True), egress.asking(observer.NAME), egress.within(str(project)):
+        result = observer.observe(project, {"runs": [run]}, tmp_path / "out")
+    [entry] = result["runs"]
+    assert entry["exit_code"] == 0 and entry["tests"] == {"passed": 6, "failed": 0}
+    assert {"tests/cargo.rs", "src/bin/bin_fixture.rs"} <= {site["file"] for site in result["sites"]}
+
 
 class ObserveTest(unittest.TestCase):
     def setUp(self):
@@ -698,8 +716,10 @@ class ObserveTest(unittest.TestCase):
         self.assertIn("export CARGO_NET_OFFLINE=true", executed)
         self.assertNotIn("cargo fetch", executed)
         runner = "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="
-        self.assertIn(runner, executed)
-        self.assertIn("--tool=callgrind", executed.split(runner, 1)[1].split("\n", 1)[0])
+        setting = executed.split(runner, 1)[1].split("\n", 1)[0]
+        self.assertIn("/usr/bin/env -u " + observer.RUNNER_VARIABLE + " " + callgrind.VALGRIND_BIN, setting)
+        self.assertIn("--tool=callgrind", setting)
+        self.assertIn("--trace-children=yes", setting)
         self.assertLess(executed.index("recorder.code"), executed.index("cargo test --workspace"))
         self.assertLess(executed.index("cargo test --workspace"), executed.index("callgrind_sites.py"))
 
@@ -744,6 +764,7 @@ class ObserveTest(unittest.TestCase):
         result = self.observe()
         [gap] = result["gaps"]
         self.assertEqual((gap["kind"], gap["path"]), ("tests_failed", "."))
+        self.assertIn("Callgrind", gap["detail"])
         self.assertEqual((result["runs"][0]["state"], result["runs"][0]["tests"]), ("ran", {"passed": 1, "failed": 1}))
         self.assertTrue(result["sites"])
 
