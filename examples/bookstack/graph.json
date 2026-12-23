@@ -275,7 +275,8 @@
    "used_by": [
     "app/Uploads/FileStorage.php::FileStorage.getStorageDisk",
     "app/Uploads/ImageStorage.php::ImageStorage.getDisk",
-    "app/Uploads/ImageStorage.php::ImageStorage.getPublicBaseUrl"
+    "app/Uploads/ImageStorage.php::ImageStorage.getPublicBaseUrl",
+    "app/Uploads/ImageStorageDisk.php"
    ]
   },
   {
@@ -287,7 +288,12 @@
     ".env.example.complete:79"
    ],
    "used_by": [
-    "app/App/MailNotification.php::MailNotification.via"
+    "app/App/MailNotification.php::MailNotification.via",
+    "app/Activity/Notifications/Handlers/BaseNotificationHandler.php",
+    "app/Access/EmailConfirmationService.php",
+    "app/Access/UserInviteService.php",
+    "app/Users/Models/User.php",
+    "app/Settings/MaintenanceController.php"
    ]
   },
   {
@@ -9061,7 +9067,8 @@
     ".forgejo/workflows/sync-translations.yml:33"
    ],
    "reads": [
-    ".forgejo/workflows/sync-translations.yml:23"
+    ".forgejo/workflows/sync-translations.yml:23",
+    ".forgejo/workflows/sync-translations.yml:33"
    ]
   },
   {
@@ -9081,7 +9088,1003 @@
    ],
    "reads": [
     ".forgejo/workflows/update-snyk.yml:22",
-    ".forgejo/workflows/update-snyk.yml:29"
+    ".forgejo/workflows/update-snyk.yml:29",
+    ".forgejo/workflows/update-snyk.yml:24"
+   ]
+  },
+  {
+   "key": "AZURE_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:163"
+   ],
+   "reads": [
+    "app/Config/services.php:72"
+   ]
+  },
+  {
+   "key": "AZURE_APP_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:164"
+   ],
+   "reads": [
+    "app/Config/services.php:73"
+   ]
+  },
+  {
+   "key": "AZURE_TENANT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:165"
+   ],
+   "reads": [
+    "app/Config/services.php:74"
+   ]
+  },
+  {
+   "key": "AZURE_AUTO_REGISTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:166"
+   ],
+   "reads": [
+    "app/Config/services.php:77"
+   ]
+  },
+  {
+   "key": "AZURE_AUTO_CONFIRM_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:167"
+   ],
+   "reads": [
+    "app/Config/services.php:78"
+   ]
+  },
+  {
+   "key": "DISCORD_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:169"
+   ],
+   "reads": [
+    "app/Config/services.php:111"
+   ]
+  },
+  {
+   "key": "DISCORD_APP_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:170"
+   ],
+   "reads": [
+    "app/Config/services.php:112"
+   ]
+  },
+  {
+   "key": "DISCORD_AUTO_REGISTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:171"
+   ],
+   "reads": [
+    "app/Config/services.php:115"
+   ]
+  },
+  {
+   "key": "DISCORD_AUTO_CONFIRM_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:172"
+   ],
+   "reads": [
+    "app/Config/services.php:116"
+   ]
+  },
+  {
+   "key": "FACEBOOK_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:174"
+   ],
+   "reads": [
+    "app/Config/services.php:54"
+   ]
+  },
+  {
+   "key": "FACEBOOK_APP_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:175"
+   ],
+   "reads": [
+    "app/Config/services.php:55"
+   ]
+  },
+  {
+   "key": "FACEBOOK_AUTO_REGISTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:176"
+   ],
+   "reads": [
+    "app/Config/services.php:58"
+   ]
+  },
+  {
+   "key": "FACEBOOK_AUTO_CONFIRM_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:177"
+   ],
+   "reads": [
+    "app/Config/services.php:59"
+   ]
+  },
+  {
+   "key": "GITHUB_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:179",
+    "phpunit.xml:57"
+   ],
+   "reads": [
+    "app/Config/services.php:26"
+   ]
+  },
+  {
+   "key": "GITHUB_APP_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:180",
+    "phpunit.xml:58"
+   ],
+   "reads": [
+    "app/Config/services.php:27"
+   ]
+  },
+  {
+   "key": "GITHUB_AUTO_REGISTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:181",
+    "phpunit.xml:59"
+   ],
+   "reads": [
+    "app/Config/services.php:30"
+   ]
+  },
+  {
+   "key": "GITHUB_AUTO_CONFIRM_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:182",
+    "phpunit.xml:60"
+   ],
+   "reads": [
+    "app/Config/services.php:31"
+   ]
+  },
+  {
+   "key": "GITLAB_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:184"
+   ],
+   "reads": [
+    "app/Config/services.php:92"
+   ]
+  },
+  {
+   "key": "GITLAB_APP_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:185"
+   ],
+   "reads": [
+    "app/Config/services.php:93"
+   ]
+  },
+  {
+   "key": "GITLAB_BASE_URI",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:186"
+   ],
+   "reads": [
+    "app/Config/services.php:95"
+   ]
+  },
+  {
+   "key": "GITLAB_AUTO_REGISTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:187"
+   ],
+   "reads": [
+    "app/Config/services.php:97"
+   ]
+  },
+  {
+   "key": "GITLAB_AUTO_CONFIRM_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:188"
+   ],
+   "reads": [
+    "app/Config/services.php:98"
+   ]
+  },
+  {
+   "key": "GOOGLE_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:190",
+    "phpunit.xml:61"
+   ],
+   "reads": [
+    "app/Config/services.php:35"
+   ]
+  },
+  {
+   "key": "GOOGLE_APP_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:191",
+    "phpunit.xml:62"
+   ],
+   "reads": [
+    "app/Config/services.php:36"
+   ]
+  },
+  {
+   "key": "GOOGLE_SELECT_ACCOUNT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:192",
+    "phpunit.xml:65"
+   ],
+   "reads": [
+    "app/Config/services.php:41"
+   ]
+  },
+  {
+   "key": "GOOGLE_AUTO_REGISTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:193",
+    "phpunit.xml:63"
+   ],
+   "reads": [
+    "app/Config/services.php:39"
+   ]
+  },
+  {
+   "key": "GOOGLE_AUTO_CONFIRM_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:194",
+    "phpunit.xml:64"
+   ],
+   "reads": [
+    "app/Config/services.php:40"
+   ]
+  },
+  {
+   "key": "OKTA_BASE_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:196"
+   ],
+   "reads": [
+    "app/Config/services.php:85"
+   ]
+  },
+  {
+   "key": "OKTA_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:197"
+   ],
+   "reads": [
+    "app/Config/services.php:82"
+   ]
+  },
+  {
+   "key": "OKTA_APP_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:198"
+   ],
+   "reads": [
+    "app/Config/services.php:83"
+   ]
+  },
+  {
+   "key": "OKTA_AUTO_REGISTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:199"
+   ],
+   "reads": [
+    "app/Config/services.php:87"
+   ]
+  },
+  {
+   "key": "OKTA_AUTO_CONFIRM_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:200"
+   ],
+   "reads": [
+    "app/Config/services.php:88"
+   ]
+  },
+  {
+   "key": "SLACK_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:202"
+   ],
+   "reads": [
+    "app/Config/services.php:45"
+   ]
+  },
+  {
+   "key": "SLACK_APP_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:203"
+   ],
+   "reads": [
+    "app/Config/services.php:46"
+   ]
+  },
+  {
+   "key": "SLACK_AUTO_REGISTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:204"
+   ],
+   "reads": [
+    "app/Config/services.php:49"
+   ]
+  },
+  {
+   "key": "SLACK_AUTO_CONFIRM_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:205"
+   ],
+   "reads": [
+    "app/Config/services.php:50"
+   ]
+  },
+  {
+   "key": "TWITCH_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:207"
+   ],
+   "reads": [
+    "app/Config/services.php:102"
+   ]
+  },
+  {
+   "key": "TWITCH_APP_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:208"
+   ],
+   "reads": [
+    "app/Config/services.php:103"
+   ]
+  },
+  {
+   "key": "TWITCH_AUTO_REGISTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:209"
+   ],
+   "reads": [
+    "app/Config/services.php:106"
+   ]
+  },
+  {
+   "key": "TWITCH_AUTO_CONFIRM_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:210"
+   ],
+   "reads": [
+    "app/Config/services.php:107"
+   ]
+  },
+  {
+   "key": "TWITTER_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:212"
+   ],
+   "reads": [
+    "app/Config/services.php:63"
+   ]
+  },
+  {
+   "key": "TWITTER_APP_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:213"
+   ],
+   "reads": [
+    "app/Config/services.php:64"
+   ]
+  },
+  {
+   "key": "TWITTER_AUTO_REGISTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:214"
+   ],
+   "reads": [
+    "app/Config/services.php:67"
+   ]
+  },
+  {
+   "key": "TWITTER_AUTO_CONFIRM_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:215"
+   ],
+   "reads": [
+    "app/Config/services.php:68"
+   ]
+  },
+  {
+   "key": "LDAP_SERVER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:219"
+   ],
+   "reads": [
+    "app/Config/services.php:120"
+   ]
+  },
+  {
+   "key": "LDAP_BASE_DN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:220"
+   ],
+   "reads": [
+    "app/Config/services.php:125"
+   ]
+  },
+  {
+   "key": "LDAP_DN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:221"
+   ],
+   "reads": [
+    "app/Config/services.php:123"
+   ]
+  },
+  {
+   "key": "LDAP_PASS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:222"
+   ],
+   "reads": [
+    "app/Config/services.php:124"
+   ]
+  },
+  {
+   "key": "LDAP_USER_FILTER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:223"
+   ],
+   "reads": [
+    "app/Config/services.php:126"
+   ]
+  },
+  {
+   "key": "LDAP_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:224",
+    "phpunit.xml:50"
+   ],
+   "reads": [
+    "app/Config/services.php:127"
+   ]
+  },
+  {
+   "key": "LDAP_START_TLS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:225",
+    "phpunit.xml:49"
+   ],
+   "reads": [
+    "app/Config/services.php:137"
+   ]
+  },
+  {
+   "key": "LDAP_TLS_INSECURE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:226"
+   ],
+   "reads": [
+    "app/Config/services.php:135"
+   ]
+  },
+  {
+   "key": "LDAP_TLS_CA_CERT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:227"
+   ],
+   "reads": [
+    "app/Config/services.php:136"
+   ]
+  },
+  {
+   "key": "LDAP_ID_ATTRIBUTE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:228"
+   ],
+   "reads": [
+    "app/Config/services.php:128"
+   ]
+  },
+  {
+   "key": "LDAP_EMAIL_ATTRIBUTE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:229"
+   ],
+   "reads": [
+    "app/Config/services.php:129"
+   ]
+  },
+  {
+   "key": "LDAP_DISPLAY_NAME_ATTRIBUTE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:230"
+   ],
+   "reads": [
+    "app/Config/services.php:130"
+   ]
+  },
+  {
+   "key": "LDAP_THUMBNAIL_ATTRIBUTE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:231"
+   ],
+   "reads": [
+    "app/Config/services.php:138"
+   ]
+  },
+  {
+   "key": "LDAP_FOLLOW_REFERRALS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:232"
+   ],
+   "reads": [
+    "app/Config/services.php:131"
+   ]
+  },
+  {
+   "key": "LDAP_DUMP_USER_DETAILS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:233",
+    "phpunit.xml:51"
+   ],
+   "reads": [
+    "app/Config/services.php:121"
+   ]
+  },
+  {
+   "key": "LDAP_USER_TO_GROUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:237"
+   ],
+   "reads": [
+    "app/Config/services.php:132"
+   ]
+  },
+  {
+   "key": "LDAP_GROUP_ATTRIBUTE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:238"
+   ],
+   "reads": [
+    "app/Config/services.php:133"
+   ]
+  },
+  {
+   "key": "LDAP_REMOVE_FROM_GROUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:239"
+   ],
+   "reads": [
+    "app/Config/services.php:134"
+   ]
+  },
+  {
+   "key": "LDAP_DUMP_USER_GROUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:240",
+    "phpunit.xml:52"
+   ],
+   "reads": [
+    "app/Config/services.php:122"
+   ]
+  },
+  {
+   "key": "SAML2_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:244"
+   ],
+   "reads": [
+    "app/Config/saml2.php:9"
+   ]
+  },
+  {
+   "key": "SAML2_EMAIL_ATTRIBUTE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:245"
+   ],
+   "reads": [
+    "app/Config/saml2.php:15"
+   ]
+  },
+  {
+   "key": "SAML2_DISPLAY_NAME_ATTRIBUTES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:246"
+   ],
+   "reads": [
+    "app/Config/saml2.php:17"
+   ]
+  },
+  {
+   "key": "SAML2_EXTERNAL_ID_ATTRIBUTE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:247"
+   ],
+   "reads": [
+    "app/Config/saml2.php:19"
+   ]
+  },
+  {
+   "key": "SAML2_IDP_ENTITYID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:248"
+   ],
+   "reads": [
+    "app/Config/saml2.php:91"
+   ]
+  },
+  {
+   "key": "SAML2_IDP_SSO",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:249"
+   ],
+   "reads": [
+    "app/Config/saml2.php:95"
+   ]
+  },
+  {
+   "key": "SAML2_IDP_SLO",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:250"
+   ],
+   "reads": [
+    "app/Config/saml2.php:104"
+   ]
+  },
+  {
+   "key": "SAML2_ONELOGIN_OVERRIDES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:252"
+   ],
+   "reads": [
+    "app/Config/saml2.php:33"
+   ]
+  },
+  {
+   "key": "SAML2_DUMP_USER_DETAILS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:253"
+   ],
+   "reads": [
+    "app/Config/saml2.php:12"
+   ]
+  },
+  {
+   "key": "SAML2_AUTOLOAD_METADATA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:254"
+   ],
+   "reads": [
+    "app/Config/saml2.php:30"
+   ]
+  },
+  {
+   "key": "SAML2_IDP_AUTHNCONTEXT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:255"
+   ],
+   "reads": [
+    "app/Config/saml2.php:3"
+   ]
+  },
+  {
+   "key": "SAML2_USER_TO_GROUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:261"
+   ],
+   "reads": [
+    "app/Config/saml2.php:23"
+   ]
+  },
+  {
+   "key": "SAML2_GROUP_ATTRIBUTE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:262"
+   ],
+   "reads": [
+    "app/Config/saml2.php:25"
+   ]
+  },
+  {
+   "key": "SAML2_REMOVE_FROM_GROUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:263"
+   ],
+   "reads": [
+    "app/Config/saml2.php:27"
+   ]
+  },
+  {
+   "key": "OIDC_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:267"
+   ],
+   "reads": [
+    "app/Config/oidc.php:6"
+   ]
+  },
+  {
+   "key": "OIDC_DISPLAY_NAME_CLAIMS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:268"
+   ],
+   "reads": [
+    "app/Config/oidc.php:12"
+   ]
+  },
+  {
+   "key": "OIDC_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:269"
+   ],
+   "reads": [
+    "app/Config/oidc.php:18"
+   ]
+  },
+  {
+   "key": "OIDC_CLIENT_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:270"
+   ],
+   "reads": [
+    "app/Config/oidc.php:21"
+   ]
+  },
+  {
+   "key": "OIDC_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:271"
+   ],
+   "reads": [
+    "app/Config/oidc.php:25"
+   ]
+  },
+  {
+   "key": "OIDC_ISSUER_DISCOVER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:272"
+   ],
+   "reads": [
+    "app/Config/oidc.php:29"
+   ]
+  },
+  {
+   "key": "OIDC_PUBLIC_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:273"
+   ],
+   "reads": [
+    "app/Config/oidc.php:33"
+   ]
+  },
+  {
+   "key": "OIDC_AUTH_ENDPOINT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:274"
+   ],
+   "reads": [
+    "app/Config/oidc.php:36"
+   ]
+  },
+  {
+   "key": "OIDC_TOKEN_ENDPOINT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:275"
+   ],
+   "reads": [
+    "app/Config/oidc.php:37"
+   ]
+  },
+  {
+   "key": "OIDC_USERINFO_ENDPOINT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:276"
+   ],
+   "reads": [
+    "app/Config/oidc.php:38"
+   ]
+  },
+  {
+   "key": "OIDC_ADDITIONAL_SCOPES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:277"
+   ],
+   "reads": [
+    "app/Config/oidc.php:48"
+   ]
+  },
+  {
+   "key": "OIDC_DUMP_USER_DETAILS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:278"
+   ],
+   "reads": [
+    "app/Config/oidc.php:9"
+   ]
+  },
+  {
+   "key": "OIDC_USER_TO_GROUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:279"
+   ],
+   "reads": [
+    "app/Config/oidc.php:58"
+   ]
+  },
+  {
+   "key": "OIDC_GROUPS_CLAIM",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:280"
+   ],
+   "reads": [
+    "app/Config/oidc.php:60"
+   ]
+  },
+  {
+   "key": "OIDC_REMOVE_FROM_GROUPS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:281"
+   ],
+   "reads": [
+    "app/Config/oidc.php:62"
+   ]
+  },
+  {
+   "key": "OIDC_EXTERNAL_ID_CLAIM",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:282"
+   ],
+   "reads": [
+    "app/Config/oidc.php:15"
+   ]
+  },
+  {
+   "key": "OIDC_END_SESSION_ENDPOINT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example.complete:283"
+   ],
+   "reads": [
+    "app/Config/oidc.php:44"
+   ]
+  },
+  {
+   "key": "OIDC_FETCH_AVATAR",
+   "kind": "environment variable",
+   "declared_in": [
+    "app/Config/oidc.php:54"
+   ],
+   "reads": [
+    "app/Config/oidc.php:54"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".forgejo/workflows/test-php.yml:53"
+   ],
+   "reads": [
+    ".forgejo/workflows/test-php.yml:53",
+    ".forgejo/workflows/test-migrations.yml:51",
+    ".forgejo/workflows/analyse-php.yml:30"
+   ]
+  },
+  {
+   "key": "USER",
+   "kind": "environment variable",
+   "declared_in": [
+    "package.json:14"
+   ],
+   "reads": [
+    "package.json:14"
+   ]
+  },
+  {
+   "key": "PHP_INI_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/Dockerfile:36"
+   ],
+   "reads": [
+    "dev/docker/Dockerfile:36"
    ]
   }
  ],
