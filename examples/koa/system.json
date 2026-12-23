@@ -3,7 +3,7 @@
  "root": "koa",
  "scope": "sistema",
  "commit": "22eb9fa6262c33a2083d64b5de0271aa6948bb92",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Koa",
@@ -14,19 +14,19 @@
    "what": "Expressive HTTP middleware framework for Node.js.",
    "proof": [
     {
-     "at": "lib/application.js:188",
-     "has": "callback ()"
+     "at": "package.json:4",
+     "has": "Koa web app framework"
     }
    ]
   },
   {
    "name": "Koa application interface",
    "type": "funzionalità",
-   "what": "Creates the HTTP callback from the ordered middleware stack.",
+   "what": "Keeps the settings and the ordered middleware stack, creates the HTTP callback from them and is the emitter of application errors.",
    "proof": [
     {
-     "at": "lib/application.js:188",
-     "has": "callback ()"
+     "at": "lib/application.js:71",
+     "has": "class Application extends Emitter"
     }
    ],
    "members": [
@@ -37,7 +37,7 @@
   {
    "name": "HTTP request context",
    "type": "funzionalità",
-   "what": "Wraps each Node request and response with independent Koa context and state.",
+   "what": "Wraps each Node request and response with independent Koa context and state, and delegates to the request and response helpers.",
    "proof": [
     {
      "at": "lib/application.js:237",
@@ -46,14 +46,14 @@
    ],
    "inside": "Koa application interface",
    "members": [
-    "lib/context.js",
-    "lib/request.js"
+    "lib/application.js::createContext",
+    "lib/context.js"
    ]
   },
   {
    "name": "Application middleware",
    "type": "funzionalità",
-   "what": "Runs middleware selected by the consuming application.",
+   "what": "The functions the consuming application registers with use(), composed by koa-compose into one chain and run for each request.",
    "proof": [
     {
      "at": "lib/application.js:225",
@@ -62,7 +62,7 @@
    ],
    "inside": "Koa application interface",
    "members": [
-    "lib/application.js"
+    "lib/application.js::use"
    ]
   },
   {
@@ -77,13 +77,14 @@
    ],
    "inside": "Koa application interface",
    "members": [
-    "lib/response.js"
+    "lib/application.js::respond",
+    "lib/is-stream.js"
    ]
   },
   {
    "name": "Error handling",
    "type": "funzionalità",
-   "what": "Handles middleware rejection and forwards application error events.",
+   "what": "Turns a middleware rejection or a response failure into an application error event and a plain text error response; ctx.throw and ctx.assert raise the HTTP errors.",
    "proof": [
     {
      "at": "lib/context.js:106",
@@ -96,19 +97,172 @@
    ]
   },
   {
-   "name": "CI and packaging",
-   "type": "altro",
-   "what": "Installs locked dependencies, tests Node versions, collects coverage and builds the ESM wrapper.",
+   "name": "Request helpers",
+   "type": "funzionalità",
+   "what": "Reads the Node request for the middleware: address, host, protocol, query, freshness and content negotiation.",
    "proof": [
     {
-     "at": "package.json:25",
-     "has": "gen-esm-wrapper"
+     "at": "lib/request.js:28",
+     "has": "module.exports = {"
     }
    ],
    "members": [
-    ".github/workflows",
-    "tests",
+    "lib/request.js",
+    "lib/search-params.js"
+   ],
+   "inside": "Koa application interface"
+  },
+  {
+   "name": "Response helpers",
+   "type": "funzionalità",
+   "what": "Sets the status, headers and body of the Node response for the middleware, with redirects and attachments.",
+   "proof": [
+    {
+     "at": "lib/response.js:41",
+     "has": "module.exports = {"
+    }
+   ],
+   "members": [
+    "lib/response.js"
+   ],
+   "inside": "Koa application interface"
+  },
+  {
+   "name": "Signed cookies",
+   "type": "funzionalità",
+   "what": "Reads and sets the cookies of the request through the cookies package, signed with the keys of the application.",
+   "proof": [
+    {
+     "at": "lib/context.js:178",
+     "has": "get cookies ()"
+    }
+   ],
+   "members": [
+    "lib/context.js::cookies"
+   ],
+   "inside": "Koa application interface"
+  },
+  {
+   "name": "Current context storage",
+   "type": "entità",
+   "what": "Per-request AsyncLocalStorage that holds the current context when the asyncLocalStorage option is on; an application saved in a V8 startup snapshot gets it when the snapshot is restored (lib/application.js:116).",
+   "proof": [
+    {
+     "at": "lib/application.js:119",
+     "has": "this.ctxStorage = getAsyncLocalStorage(options)"
+    }
+   ],
+   "members": [
+    "lib/application.js::ctxStorage"
+   ],
+   "inside": "Koa application interface"
+  },
+  {
+   "name": "Package build",
+   "type": "funzionalità",
+   "what": "Generates dist/koa.mjs, the ES module wrapper of the CommonJS entry, on every npm prepare.",
+   "proof": [
+    {
+     "at": "package.json:25",
+     "has": "gen-esm-wrapper . ./dist/koa.mjs"
+    }
+   ],
+   "members": [
     "package.json"
+   ],
+   "inside": "Koa"
+  },
+  {
+   "name": "CI workflow",
+   "type": "funzionalità",
+   "what": "Installs the locked dependencies on Node.js 22, 24 and 26, runs the tests on each, lint, coverage and the benchmark smoke check only on 26, and compares each benchmark component with the base revision.",
+   "proof": [
+    {
+     "at": ".github/workflows/node.js.yml:9",
+     "has": "jobs:"
+    }
+   ],
+   "members": [
+    ".github/workflows/node.js.yml"
+   ],
+   "inside": "Koa"
+  },
+  {
+   "name": "npm release workflow",
+   "type": "funzionalità",
+   "what": "Publishes the package when a version tag is pushed or a tag is given by hand.",
+   "proof": [
+    {
+     "at": ".github/workflows/npm-publish.yml:1",
+     "has": "name: NPM Publish"
+    }
+   ],
+   "members": [
+    ".github/workflows/npm-publish.yml"
+   ],
+   "inside": "Koa"
+  },
+  {
+   "name": "Dependency update configuration",
+   "type": "funzionalità",
+   "what": "Asks for daily npm updates and weekly GitHub Actions updates.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: npm"
+    }
+   ],
+   "members": [
+    ".github/dependabot.yml"
+   ],
+   "inside": "Koa"
+  },
+  {
+   "name": "Test suite",
+   "type": "funzionalità",
+   "what": "The 75 files that node --test discovers: 74 of unit tests, which call the library directly or, in 17 files, send it requests with supertest, and one of the benchmark harness.",
+   "proof": [
+    {
+     "at": "package.json:19",
+     "has": "node --test"
+    }
+   ],
+   "members": [
+    "tests/unit",
+    "tests/bench/index.test.js",
+    "tests/utils/context.js",
+    "tests/utils/stream.js"
+   ],
+   "inside": "Koa"
+  },
+  {
+   "name": "Benchmark harness",
+   "type": "funzionalità",
+   "what": "Compares two checkouts of Koa on 13 workloads for latency, throughput, CPU and parse time, each sample in a process of its own.",
+   "proof": [
+    {
+     "at": "tests/bench/index.js:505",
+     "has": "function main ()"
+    }
+   ],
+   "members": [
+    "tests/bench",
+    "tests/utils/http.js"
+   ],
+   "inside": "Koa"
+  },
+  {
+   "name": "Benchmark evidence",
+   "type": "filesystem",
+   "what": "Samples, reports, environment and CPU profiles of a run, in coverage/bench/run-* by default.",
+   "proof": [
+    {
+     "at": "tests/bench/index.js:516",
+     "has": "fs.mkdtempSync(path.join(output, 'run-'))"
+    }
+   ],
+   "members": [
+    "tests/bench/index.js"
    ],
    "inside": "Koa"
   },
@@ -139,7 +293,7 @@
   {
    "name": "Github Actions",
    "type": "servizio o API",
-   "what": "Executes the Node CI matrix.",
+   "what": "Runs the Node CI, benchmark and npm release workflows, and keeps the benchmark artifacts.",
    "proof": [
     {
      "at": ".github/workflows/node.js.yml:1",
@@ -150,7 +304,7 @@
    "registry": "github.actions",
    "family": "provider",
    "role": "continuous integration",
-   "mode": "repository workflow"
+   "mode": "workflow files run on pushes, pull requests, version tags and by hand"
   },
   {
    "name": "Codecov",
@@ -186,6 +340,50 @@
      "has": "http.createServer(this.callback())"
     }
    ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "what": "Pushes the version tag, or names one in a manual run, to release the package.",
+   "proof": [
+    {
+     "at": ".github/workflows/npm-publish.yml:21",
+     "has": "workflow_dispatch:"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "what": "Gives the locked dependencies and the latest published Koa, and receives the releases of the package.",
+   "proof": [
+    {
+     "at": ".github/workflows/npm-publish.yml:50",
+     "has": "npm publish"
+    }
+   ],
+   "position": "external",
+   "registry": "npm",
+   "family": "provider",
+   "role": "package registry of the dependencies and of the published package",
+   "mode": "npm ci and npm install in the workflows, npm publish with trusted publishing"
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "what": "Opens the pull requests that update the npm dependencies and the actions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:1",
+     "has": "version: 2"
+    }
+   ],
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "dependency update pull requests",
+   "mode": "repository configuration file"
   }
  ],
  "flows": [
@@ -200,6 +398,7 @@
     "Koa application interface",
     "HTTP request context",
     "Application middleware",
+    "Response helpers",
     "HTTP response writer"
    ],
    "entries": [
@@ -236,17 +435,33 @@
     },
     {
      "from": "Application middleware",
+     "to": "Response helpers",
+     "kind": "chiama",
+     "data": "Status, headers and body the middleware sets on the context",
+     "cite": "lib/context.js:221",
+     "has": ".access('body')"
+    },
+    {
+     "from": "Application middleware",
      "to": "HTTP response writer",
      "kind": "chiama",
      "data": "Successful middleware completion",
-     "cite": "lib/application.js:223",
-     "has": "respond(ctx)"
+     "cite": "lib/application.js:225",
+     "has": "then(handleResponse)"
+    },
+    {
+     "from": "Response helpers",
+     "to": "HTTP response writer",
+     "kind": "legge",
+     "data": "Body and status of the response",
+     "cite": "lib/application.js:300",
+     "has": "let body = ctx.body"
     },
     {
      "from": "HTTP response writer",
      "to": "HTTP client",
      "kind": "scrive",
-     "data": "Response body",
+     "data": "Response body: a string or a buffer as it is, any other object as JSON (line 360)",
      "cite": "lib/application.js:341",
      "has": "res.end(body)"
     }
@@ -268,7 +483,8 @@
     "HTTP client",
     "Koa application interface",
     "Application middleware",
-    "Error handling"
+    "Error handling",
+    "Calling Node application"
    ],
    "entries": [
     {
@@ -298,9 +514,33 @@
      "from": "Application middleware",
      "to": "Error handling",
      "kind": "chiama",
+     "data": "HTTP error raised by ctx.throw with the status, message and properties given",
+     "cite": "lib/context.js:96",
+     "has": "throw createError(...args)"
+    },
+    {
+     "from": "Application middleware",
+     "to": "Error handling",
+     "kind": "chiama",
      "data": "Rejected promise forwarded to context error handling",
      "cite": "lib/application.js:227",
      "has": "return onerror(err)"
+    },
+    {
+     "from": "Error handling",
+     "to": "Koa application interface",
+     "kind": "invia",
+     "data": "error event with the error and its context",
+     "cite": "lib/context.js:134",
+     "has": "this.app.emit('error', err, this)"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Calling Node application",
+     "kind": "scrive",
+     "data": "Error stack on standard error by the default listener, unless the error is a 404, is exposed or the application is silent",
+     "cite": "lib/application.js:275",
+     "has": "console.error("
     },
     {
      "from": "Error handling",
@@ -314,7 +554,11 @@
    "effects": [
     {
      "node": "HTTP client",
-     "what": "Receives the normal error response when headers can still be written."
+     "what": "Receives a plain text response with the status of the error, 500 when it has none, and its message only when the error is exposed; nothing when the headers are already sent."
+    },
+    {
+     "node": "Calling Node application",
+     "what": "Sees the error in its own error listener or on standard error."
     }
    ]
   },
@@ -352,12 +596,852 @@
      "data": "Creates the Node server with the composed Koa callback",
      "cite": "lib/application.js:136",
      "has": "http.createServer(this.callback())"
+    },
+    {
+     "from": "Host HTTP server",
+     "to": "Calling Node application",
+     "kind": "trasferisce",
+     "data": "The listening server, on the port and address the caller gives",
+     "cite": "lib/application.js:137",
+     "has": "return server.listen(...args)"
     }
    ],
    "effects": [
     {
      "node": "Host HTTP server",
-     "what": "Creates a Node HTTP server with a Koa request callback."
+     "what": "Listens on the port and address of the caller, with a Koa request callback."
+    }
+   ]
+  },
+  {
+   "name": "Answer 404 when no middleware responds",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Koa application interface",
+    "Application middleware",
+    "HTTP response writer"
+   ],
+   "entries": [
+    {
+     "node": "HTTP client",
+     "kind": "messaggio",
+     "what": "Requests something no middleware answers."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Koa application interface",
+     "kind": "chiama",
+     "data": "HTTP request",
+     "cite": "lib/application.js:193",
+     "has": "handleRequest = (req, res)"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Application middleware",
+     "kind": "chiama",
+     "data": "Middleware chain, after the status is set to 404 (line 221)",
+     "cite": "lib/application.js:225",
+     "has": "fnMiddleware(ctx)"
+    },
+    {
+     "from": "Application middleware",
+     "to": "HTTP response writer",
+     "kind": "chiama",
+     "data": "Chain completed without a body",
+     "cite": "lib/application.js:225",
+     "has": "then(handleResponse)"
+    },
+    {
+     "from": "HTTP response writer",
+     "to": "HTTP client",
+     "kind": "scrive",
+     "data": "Status 404 with its message as plain text",
+     "cite": "lib/application.js:335",
+     "has": "return res.end(body)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "what": "Receives 404 and the text Not Found."
+    }
+   ]
+  },
+  {
+   "name": "Answer a HEAD request without a body",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Koa application interface",
+    "Application middleware",
+    "Response helpers",
+    "HTTP response writer"
+   ],
+   "entries": [
+    {
+     "node": "HTTP client",
+     "kind": "messaggio",
+     "what": "Sends a HEAD request."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Koa application interface",
+     "kind": "chiama",
+     "data": "HTTP request",
+     "cite": "lib/application.js:193",
+     "has": "handleRequest = (req, res)"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Application middleware",
+     "kind": "chiama",
+     "data": "Middleware invocation",
+     "cite": "lib/application.js:225",
+     "has": "fnMiddleware(ctx)"
+    },
+    {
+     "from": "Application middleware",
+     "to": "Response helpers",
+     "kind": "chiama",
+     "data": "Body the same GET would send",
+     "cite": "lib/context.js:221",
+     "has": ".access('body')"
+    },
+    {
+     "from": "Response helpers",
+     "to": "HTTP response writer",
+     "kind": "legge",
+     "data": "Length computed from the body when Content-Length is not set",
+     "cite": "lib/application.js:312",
+     "has": "const { length } = ctx.response"
+    },
+    {
+     "from": "HTTP response writer",
+     "to": "HTTP client",
+     "kind": "scrive",
+     "data": "Headers with the length, and no body",
+     "cite": "lib/application.js:315",
+     "has": "return res.end()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "what": "Receives the headers and, when it can be known, the length of the body."
+    }
+   ]
+  },
+  {
+   "name": "Stream a response body",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Koa application interface",
+    "Application middleware",
+    "Response helpers",
+    "HTTP response writer",
+    "Error handling"
+   ],
+   "entries": [
+    {
+     "node": "HTTP client",
+     "kind": "messaggio",
+     "what": "Requests a resource the middleware streams."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Koa application interface",
+     "kind": "chiama",
+     "data": "HTTP request",
+     "cite": "lib/application.js:193",
+     "has": "handleRequest = (req, res)"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Application middleware",
+     "kind": "chiama",
+     "data": "Middleware invocation",
+     "cite": "lib/application.js:225",
+     "has": "fnMiddleware(ctx)"
+    },
+    {
+     "from": "Application middleware",
+     "to": "Response helpers",
+     "kind": "chiama",
+     "data": "Node stream, web ReadableStream, Blob or fetch Response as the body",
+     "cite": "lib/context.js:221",
+     "has": ".access('body')"
+    },
+    {
+     "from": "Response helpers",
+     "to": "Response helpers",
+     "kind": "trasforma",
+     "data": "A replaced stream is destroyed, and the current one too when the response finishes",
+     "cite": "lib/response.js:204",
+     "has": "onFinish(this.res, destroy.bind(null, val))"
+    },
+    {
+     "from": "Response helpers",
+     "to": "HTTP response writer",
+     "kind": "legge",
+     "data": "Body, turned into a Node stream when it is a web one",
+     "cite": "lib/application.js:344",
+     "has": "Stream.Readable.from(body.stream())"
+    },
+    {
+     "from": "HTTP response writer",
+     "to": "HTTP client",
+     "kind": "scrive",
+     "data": "Chunks of the stream",
+     "cite": "lib/application.js:350",
+     "has": "Stream.pipeline(stream, res"
+    },
+    {
+     "from": "HTTP response writer",
+     "to": "Error handling",
+     "kind": "chiama",
+     "data": "Failure of the stream, only when the application has an error listener",
+     "cite": "lib/application.js:351",
+     "has": "ctx.onerror(err)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "what": "Receives the body as it is produced."
+    },
+    {
+     "node": "Error handling",
+     "what": "Reports a stream that breaks."
+    }
+   ]
+  },
+  {
+   "name": "Redirect the client back to the referring page",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Koa application interface",
+    "Application middleware",
+    "Response helpers",
+    "Request helpers",
+    "HTTP response writer"
+   ],
+   "entries": [
+    {
+     "node": "HTTP client",
+     "kind": "messaggio",
+     "what": "Sends a request with a Referrer header."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Koa application interface",
+     "kind": "chiama",
+     "data": "HTTP request",
+     "cite": "lib/application.js:193",
+     "has": "handleRequest = (req, res)"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Application middleware",
+     "kind": "chiama",
+     "data": "Middleware invocation",
+     "cite": "lib/application.js:225",
+     "has": "fnMiddleware(ctx)"
+    },
+    {
+     "from": "Application middleware",
+     "to": "Response helpers",
+     "kind": "chiama",
+     "data": "ctx.back, with the address to use when there is no safe referrer",
+     "cite": "lib/context.js:218",
+     "has": ".method('back')"
+    },
+    {
+     "from": "Request helpers",
+     "to": "Response helpers",
+     "kind": "legge",
+     "data": "Referrer header of the request",
+     "cite": "lib/response.js:354",
+     "has": "this.ctx.get('Referrer')"
+    },
+    {
+     "from": "Response helpers",
+     "to": "Response helpers",
+     "kind": "trasforma",
+     "data": "Referrer kept only when its host is the one of the request",
+     "cite": "lib/response.js:358",
+     "has": "url.host === this.ctx.host"
+    },
+    {
+     "from": "Response helpers",
+     "to": "HTTP response writer",
+     "kind": "trasferisce",
+     "data": "Encoded Location header, status 302 and a short body",
+     "cite": "lib/response.js:322",
+     "has": "this.set('Location', encodeUrl(url))"
+    },
+    {
+     "from": "HTTP response writer",
+     "to": "HTTP client",
+     "kind": "scrive",
+     "data": "Redirect response",
+     "cite": "lib/application.js:341",
+     "has": "res.end(body)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "what": "Is sent to the referrer of the same host, or to the alternative address or / otherwise."
+    }
+   ]
+  },
+  {
+   "name": "Send a response as a file to download",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Koa application interface",
+    "Application middleware",
+    "Response helpers",
+    "HTTP response writer"
+   ],
+   "entries": [
+    {
+     "node": "HTTP client",
+     "kind": "messaggio",
+     "what": "Requests a file."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Koa application interface",
+     "kind": "chiama",
+     "data": "HTTP request",
+     "cite": "lib/application.js:193",
+     "has": "handleRequest = (req, res)"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Application middleware",
+     "kind": "chiama",
+     "data": "Middleware invocation",
+     "cite": "lib/application.js:225",
+     "has": "fnMiddleware(ctx)"
+    },
+    {
+     "from": "Application middleware",
+     "to": "Response helpers",
+     "kind": "chiama",
+     "data": "ctx.attachment with the file name",
+     "cite": "lib/context.js:210",
+     "has": ".method('attachment')"
+    },
+    {
+     "from": "Response helpers",
+     "to": "Response helpers",
+     "kind": "trasforma",
+     "data": "Content type from the extension of the file, when none is set",
+     "cite": "lib/response.js:380",
+     "has": "this.type = extname(filename)"
+    },
+    {
+     "from": "Response helpers",
+     "to": "HTTP response writer",
+     "kind": "trasferisce",
+     "data": "Content-Disposition header",
+     "cite": "lib/response.js:382",
+     "has": "this.set('Content-Disposition'"
+    },
+    {
+     "from": "HTTP response writer",
+     "to": "HTTP client",
+     "kind": "scrive",
+     "data": "Headers and body of the response",
+     "cite": "lib/application.js:341",
+     "has": "res.end(body)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "what": "Is told to save the body under the given name."
+    }
+   ]
+  },
+  {
+   "name": "Set a signed cookie",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Calling Node application",
+    "Koa application interface",
+    "Application middleware",
+    "Signed cookies",
+    "Request helpers",
+    "HTTP client"
+   ],
+   "entries": [
+    {
+     "node": "Calling Node application",
+     "kind": "comando",
+     "what": "Gives the application its cookie keys."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Node application",
+     "to": "Koa application interface",
+     "kind": "trasferisce",
+     "data": "Keys that sign the cookies",
+     "cite": "lib/application.js:102",
+     "has": "this.keys = options.keys"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Application middleware",
+     "kind": "chiama",
+     "data": "Middleware that sets a cookie",
+     "cite": "lib/application.js:225",
+     "has": "fnMiddleware(ctx)"
+    },
+    {
+     "from": "Application middleware",
+     "to": "Signed cookies",
+     "kind": "chiama",
+     "data": "Cookie name, value and options",
+     "cite": "lib/context.js:178",
+     "has": "get cookies ()"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Signed cookies",
+     "kind": "legge",
+     "data": "Keys of the application",
+     "cite": "lib/context.js:181",
+     "has": "keys: this.app.keys"
+    },
+    {
+     "from": "Request helpers",
+     "to": "Signed cookies",
+     "kind": "legge",
+     "data": "Whether the request came over HTTPS",
+     "cite": "lib/context.js:182",
+     "has": "secure: this.request.secure"
+    },
+    {
+     "from": "Signed cookies",
+     "to": "HTTP client",
+     "kind": "scrive",
+     "data": "Set-Cookie headers on the Node response",
+     "cite": "lib/context.js:180",
+     "has": "new Cookies(this.req, this.res"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "what": "Receives the cookie and its signature."
+    }
+   ]
+  },
+  {
+   "name": "Read a cookie the client sends",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application middleware",
+    "Signed cookies",
+    "HTTP client",
+    "Koa application interface"
+   ],
+   "entries": [
+    {
+     "node": "HTTP client",
+     "kind": "messaggio",
+     "what": "Sends a request with a Cookie header."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Signed cookies",
+     "kind": "trasferisce",
+     "data": "Cookie header of the Node request",
+     "cite": "lib/context.js:180",
+     "has": "new Cookies(this.req, this.res"
+    },
+    {
+     "from": "Application middleware",
+     "to": "Signed cookies",
+     "kind": "chiama",
+     "data": "Cookie name, and whether it must be signed",
+     "cite": "lib/context.js:178",
+     "has": "get cookies ()"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Signed cookies",
+     "kind": "legge",
+     "data": "Keys of the application, for a signed cookie",
+     "cite": "lib/context.js:181",
+     "has": "keys: this.app.keys"
+    },
+    {
+     "from": "Signed cookies",
+     "to": "Application middleware",
+     "kind": "trasferisce",
+     "data": "Cookies object of the request, whose get gives the value",
+     "cite": "lib/context.js:185",
+     "has": "return this[COOKIES]"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application middleware",
+     "what": "Reads the value of the cookie."
+    }
+   ]
+  },
+  {
+   "name": "Resolve the client address, host and protocol behind a proxy",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Calling Node application",
+    "Koa application interface",
+    "Request helpers",
+    "HTTP client",
+    "Application middleware"
+   ],
+   "entries": [
+    {
+     "node": "Calling Node application",
+     "kind": "comando",
+     "what": "Creates the application with the proxy option on."
+    },
+    {
+     "node": "HTTP client",
+     "kind": "messaggio",
+     "what": "Sends a request through a proxy."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Node application",
+     "to": "Koa application interface",
+     "kind": "trasferisce",
+     "data": "proxy option: the forwarded headers are trusted only when it is on",
+     "cite": "lib/application.js:95",
+     "has": "this.proxy = options.proxy || false"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Request helpers",
+     "kind": "legge",
+     "data": "proxy, proxyIpHeader and maxIpsCount settings",
+     "cite": "lib/request.js:455",
+     "has": "const proxy = this.app.proxy"
+    },
+    {
+     "from": "HTTP client",
+     "to": "Request helpers",
+     "kind": "trasferisce",
+     "data": "Forwarded addresses, host and protocol of the request headers",
+     "cite": "lib/request.js:456",
+     "has": "this.get(this.app.proxyIpHeader)"
+    },
+    {
+     "from": "Request helpers",
+     "to": "Request helpers",
+     "kind": "trasforma",
+     "data": "First forwarded address, or the address of the socket",
+     "cite": "lib/request.js:477",
+     "has": "this.ips[0] || this.socket.remoteAddress"
+    },
+    {
+     "from": "Request helpers",
+     "to": "Application middleware",
+     "kind": "trasferisce",
+     "data": "Address, host and protocol through the context",
+     "cite": "lib/context.js:262",
+     "has": ".getter('ip')"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application middleware",
+     "what": "Reads the address, host and protocol of the client in place of those of the proxy."
+    }
+   ]
+  },
+  {
+   "name": "Parse the query string",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Request helpers",
+    "Application middleware"
+   ],
+   "entries": [
+    {
+     "node": "HTTP client",
+     "kind": "messaggio",
+     "what": "Sends a request with a query."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Request helpers",
+     "kind": "trasferisce",
+     "data": "Query part of the request address",
+     "cite": "lib/request.js:200",
+     "has": "parse(this.req).query"
+    },
+    {
+     "from": "Request helpers",
+     "to": "Request helpers",
+     "kind": "trasforma",
+     "data": "Object with an array for a repeated key, kept for the same query",
+     "cite": "lib/request.js:177",
+     "has": "sp.parse(str)"
+    },
+    {
+     "from": "Request helpers",
+     "to": "Application middleware",
+     "kind": "trasferisce",
+     "data": "Parsed query through the context",
+     "cite": "lib/context.js:245",
+     "has": ".access('query')"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application middleware",
+     "what": "Reads the parameters of the request."
+    }
+   ]
+  },
+  {
+   "name": "Negotiate the representation of a response",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Request helpers",
+    "Application middleware"
+   ],
+   "entries": [
+    {
+     "node": "HTTP client",
+     "kind": "messaggio",
+     "what": "Sends the Accept headers it understands."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Request helpers",
+     "kind": "trasferisce",
+     "data": "Accept, Accept-Encoding, Accept-Charset and Accept-Language headers",
+     "cite": "lib/request.js:526",
+     "has": "accepts(this.req)"
+    },
+    {
+     "from": "Application middleware",
+     "to": "Request helpers",
+     "kind": "chiama",
+     "data": "Types, encodings, charsets or languages the application can give",
+     "cite": "lib/context.js:237",
+     "has": ".method('accepts')"
+    },
+    {
+     "from": "Request helpers",
+     "to": "Application middleware",
+     "kind": "trasferisce",
+     "data": "Best match, or false",
+     "cite": "lib/request.js:582",
+     "has": "return this.accept.types(...args)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application middleware",
+     "what": "Chooses what to send, or refuses the request."
+    }
+   ]
+  },
+  {
+   "name": "Check whether the copy of the client is fresh",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Request helpers",
+    "Application middleware",
+    "Response helpers",
+    "HTTP response writer"
+   ],
+   "entries": [
+    {
+     "node": "HTTP client",
+     "kind": "messaggio",
+     "what": "Sends a conditional GET or HEAD request."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Request helpers",
+     "kind": "trasferisce",
+     "data": "Conditional headers of the request",
+     "cite": "lib/request.js:38",
+     "has": "return this.req.headers"
+    },
+    {
+     "from": "Application middleware",
+     "to": "Request helpers",
+     "kind": "chiama",
+     "data": "ctx.fresh after the ETag or Last-Modified header is set",
+     "cite": "lib/context.js:260",
+     "has": ".getter('fresh')"
+    },
+    {
+     "from": "Response helpers",
+     "to": "Request helpers",
+     "kind": "legge",
+     "data": "ETag and Last-Modified headers of the response",
+     "cite": "lib/request.js:338",
+     "has": "fresh(this.header, this.response.header)"
+    },
+    {
+     "from": "Request helpers",
+     "to": "Application middleware",
+     "kind": "trasferisce",
+     "data": "True when the copy of the client is still good",
+     "cite": "lib/request.js:338",
+     "has": "return fresh("
+    },
+    {
+     "from": "Application middleware",
+     "to": "HTTP response writer",
+     "kind": "chiama",
+     "data": "Completed chain, with the status 304 the application sets when the copy is fresh (docs/api/request.md:170)",
+     "cite": "lib/application.js:225",
+     "has": "then(handleResponse)"
+    },
+    {
+     "from": "HTTP response writer",
+     "to": "HTTP client",
+     "kind": "scrive",
+     "data": "Response with an empty status, without a body",
+     "cite": "lib/application.js:307",
+     "has": "return res.end()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "what": "Receives 304 without a body and keeps its copy, when the application answers so."
+    }
+   ]
+  },
+  {
+   "name": "Read the current context outside a middleware",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Calling Node application",
+    "Koa application interface",
+    "Current context storage"
+   ],
+   "entries": [
+    {
+     "node": "Calling Node application",
+     "kind": "comando",
+     "what": "Turns the asyncLocalStorage option on."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Node application",
+     "to": "Koa application interface",
+     "kind": "trasferisce",
+     "data": "asyncLocalStorage option: true or a storage of its own",
+     "cite": "lib/application.js:112",
+     "has": "if (options.asyncLocalStorage)"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Current context storage",
+     "kind": "scrive",
+     "data": "Context of the request, for as long as it is handled",
+     "cite": "lib/application.js:198",
+     "has": "this.ctxStorage.run(ctx"
+    },
+    {
+     "from": "Current context storage",
+     "to": "Koa application interface",
+     "kind": "legge",
+     "data": "Context of the request being handled",
+     "cite": "lib/application.js:210",
+     "has": "this.ctxStorage.getStore()"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Calling Node application",
+     "kind": "trasferisce",
+     "data": "app.currentContext",
+     "cite": "lib/application.js:209",
+     "has": "get currentContext ()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Node application",
+     "what": "Reads the context from any function called during the request."
     }
    ]
   },
@@ -369,30 +1453,83 @@
    ],
    "nodes": [
     "Github Actions",
-    "CI and packaging",
-    "Codecov"
+    "CI workflow",
+    "npm registry",
+    "Package build",
+    "Test suite",
+    "Benchmark harness",
+    "Codecov",
+    "Koa application interface"
    ],
    "entries": [
     {
      "node": "Github Actions",
      "kind": "evento del repository",
-     "what": "Runs Node CI on the configured repository event."
+     "what": "A push to master or a pull request against it."
     }
    ],
    "arrows": [
     {
      "from": "Github Actions",
-     "to": "CI and packaging",
+     "to": "CI workflow",
      "kind": "attiva",
-     "data": "Workflow test steps",
+     "data": "Push or pull request on master, for Node.js 22, 24 and 26",
+     "cite": ".github/workflows/node.js.yml:18",
+     "has": "node-version: [22.x, 24.x, 26.x]"
+    },
+    {
+     "from": "npm registry",
+     "to": "CI workflow",
+     "kind": "legge",
+     "data": "Locked dependencies",
+     "cite": ".github/workflows/node.js.yml:28",
+     "has": "run: npm ci"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Package build",
+     "kind": "chiama",
+     "data": "prepare script of the install, which writes the ES module wrapper the export tests import",
+     "cite": "package.json:26",
+     "has": "npm run build"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Test suite",
+     "kind": "attiva",
+     "data": "Tests on Node.js 22 and 24, and with coverage on 26",
      "cite": ".github/workflows/node.js.yml:33",
      "has": "run: npm test"
     },
     {
-     "from": "CI and packaging",
+     "from": "Test suite",
+     "to": "Koa application interface",
+     "kind": "usa",
+     "data": "Applications and contexts the unit tests build",
+     "cite": "tests/utils/context.js:4",
+     "has": "require('../../lib/application')"
+    },
+    {
+     "from": "Package build",
+     "to": "Test suite",
+     "kind": "legge",
+     "data": "ES module wrapper, compared with the CommonJS entry",
+     "cite": "tests/unit/exports.test.js:6",
+     "has": "import('koa')"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Benchmark harness",
+     "kind": "attiva",
+     "data": "Smoke check of every workload on Node.js 26",
+     "cite": ".github/workflows/node.js.yml:31",
+     "has": "npm run bench -- --smoke"
+    },
+    {
+     "from": "CI workflow",
      "to": "Codecov",
      "kind": "trasferisce",
-     "data": "Coverage upload step",
+     "data": "Coverage report of the Node.js 26 leg",
      "cite": ".github/workflows/node.js.yml:41",
      "has": "codecov/codecov-action@v7"
     }
@@ -401,6 +1538,244 @@
     {
      "node": "Codecov",
      "what": "Receives the coverage report from the Node 26 job."
+    }
+   ]
+  },
+  {
+   "name": "Compare the benchmarks with the base revision",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI workflow",
+    "npm registry",
+    "Benchmark harness",
+    "Koa application interface",
+    "Benchmark evidence"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to master or a pull request against it."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI workflow",
+     "kind": "attiva",
+     "data": "One job for each component",
+     "cite": ".github/workflows/node.js.yml:52",
+     "has": "component: [application, request, response, search-params]"
+    },
+    {
+     "from": "npm registry",
+     "to": "CI workflow",
+     "kind": "legge",
+     "data": "Locked production dependencies of the base revision",
+     "cite": ".github/workflows/node.js.yml:69",
+     "has": "npm ci --prefix .bench-base"
+    },
+    {
+     "from": "npm registry",
+     "to": "CI workflow",
+     "kind": "legge",
+     "data": "Latest published release of Koa, on pull requests only; the job goes on without it when the install fails (line 74)",
+     "cite": ".github/workflows/node.js.yml:76",
+     "has": "koa@latest"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Benchmark harness",
+     "kind": "attiva",
+     "data": "Base checkout, head checkout and component",
+     "cite": ".github/workflows/node.js.yml:88",
+     "has": ".bench-base . \"$COMPONENT\""
+    },
+    {
+     "from": "Benchmark harness",
+     "to": "Koa application interface",
+     "kind": "usa",
+     "data": "Application of each checkout, served on a free local port to a load generator process",
+     "cite": "tests/utils/http.js:154",
+     "has": "require(path.join(root, 'lib/application.js'))"
+    },
+    {
+     "from": "Benchmark harness",
+     "to": "Benchmark harness",
+     "kind": "trasforma",
+     "data": "Verdict of each metric: up to three attempts, a slowdown beyond the noise of the control must be confirmed twice",
+     "cite": "tests/bench/index.js:416",
+     "has": "recordVotes(tolerance, attempt, votes, verdict)"
+    },
+    {
+     "from": "Benchmark harness",
+     "to": "Benchmark evidence",
+     "kind": "scrive",
+     "data": "Samples, environment and verdicts of the run",
+     "cite": "tests/bench/index.js:526",
+     "has": "fs.writeFileSync(reportPath"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Artifact with the evidence of the component",
+     "cite": ".github/workflows/node.js.yml:92",
+     "has": "actions/upload-artifact@"
+    },
+    {
+     "from": "Benchmark harness",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Table of the results in the summary of the job",
+     "cite": "tests/bench/index.js:280",
+     "has": "GITHUB_STEP_SUMMARY"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI workflow",
+     "kind": "trasferisce",
+     "data": "Artifacts of all the components, for the final job",
+     "cite": ".github/workflows/node.js.yml:124",
+     "has": "actions/download-artifact@"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Benchmark harness",
+     "kind": "attiva",
+     "data": "Check of the whole suite",
+     "cite": ".github/workflows/node.js.yml:130",
+     "has": "--check coverage/bench"
+    },
+    {
+     "from": "Benchmark evidence",
+     "to": "Benchmark harness",
+     "kind": "legge",
+     "data": "Reports of all the components, checked together",
+     "cite": "tests/bench/index.js:186",
+     "has": "fs.readFileSync(filename"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "Keeps the evidence, shows the summary and fails on a confirmed slowdown."
+    }
+   ]
+  },
+  {
+   "name": "Publish the package to npm",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "npm release workflow",
+    "Package build",
+    "Koa application interface",
+    "npm registry"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Pushes a version tag, or starts the workflow with a tag."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Version tag",
+     "cite": ".github/workflows/npm-publish.yml:18",
+     "has": "'v[0-9]+.[0-9]+.[0-9]+'"
+    },
+    {
+     "from": "Github Actions",
+     "to": "npm release workflow",
+     "kind": "attiva",
+     "data": "Tag to check out",
+     "cite": ".github/workflows/npm-publish.yml:39",
+     "has": "ref: ${{ inputs.tag || github.ref }}"
+    },
+    {
+     "from": "npm registry",
+     "to": "npm release workflow",
+     "kind": "legge",
+     "data": "Locked dependencies",
+     "cite": ".github/workflows/npm-publish.yml:47",
+     "has": "run: npm ci"
+    },
+    {
+     "from": "npm release workflow",
+     "to": "Package build",
+     "kind": "chiama",
+     "data": "Install, whose prepare script builds the ES module wrapper",
+     "cite": ".github/workflows/npm-publish.yml:47",
+     "has": "run: npm ci"
+    },
+    {
+     "from": "Koa application interface",
+     "to": "Package build",
+     "kind": "legge",
+     "data": "Exports of the CommonJS entry",
+     "cite": "package.json:25",
+     "has": "gen-esm-wrapper ."
+    },
+    {
+     "from": "npm release workflow",
+     "to": "npm registry",
+     "kind": "scrive",
+     "data": "Package with lib and dist",
+     "cite": ".github/workflows/npm-publish.yml:50",
+     "has": "run: npm publish"
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "what": "Holds the new version of koa."
+    }
+   ]
+  },
+  {
+   "name": "Propose dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependency update configuration",
+    "Dependabot"
+   ],
+   "entries": [
+    {
+     "node": "Dependency update configuration",
+     "kind": "orario",
+     "what": "Every day for npm, every week for the actions."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Dependency update configuration",
+     "to": "Dependabot",
+     "kind": "attiva",
+     "data": "Ecosystems, folder and schedule",
+     "cite": ".github/dependabot.yml:6",
+     "has": "interval: daily"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Dependabot",
+     "what": "Opens at most five npm update pull requests at a time."
     }
    ]
   }
@@ -449,7 +1824,19 @@
  "gaps": [
   {
    "what": "Server routes and ports are supplied by the consuming application.",
-   "why": "The repo contains the framework and a listening example in the README, without a shipped server entry point."
+   "why": "lib/application.js:137 passes the arguments of the caller to the Node server and no file of lib/ registers a path; the hello sample is only in Readme.md:28-38. The benchmark serves / on a free port of 127.0.0.1 (tests/utils/http.js:161)."
+  },
+  {
+   "what": "HTTPS and HTTP/2 servers are not shown as flows.",
+   "why": "listen() creates only a plain HTTP server (lib/application.js:136). docs/guide.md:271 and docs/api/index.md:144 pass app.callback() to a server the application creates, and the code only adapts to the version of the request (lib/application.js:326, lib/request.js:257, lib/response.js:104)."
+  },
+  {
+   "what": "Whether npm accepts the publication and which GitHub settings require the CI checks.",
+   "why": "npm-publish.yml:31 only asks for an identity token: the trusted publisher is set on npmjs.com and the branch protection on GitHub, outside the repository."
+  },
+  {
+   "what": "The helpers that only read or set one part of a message, and the bypass of the response, are not shown as flows.",
+   "why": "ctx.redirect to a given address, vary, append, remove, flushHeaders, is, charset, subdomains and the setters of the request address are single accessors (lib/context.js:209-262, lib/request.js, lib/response.js), without an effect of their own beside the flows shown. With ctx.respond = false Koa writes nothing (lib/application.js:294): the middleware writes the Node response itself, outside lib/."
   }
  ]
 }

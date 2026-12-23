@@ -57,8 +57,28 @@
   "toolchains": [
     {
       "tool": "node",
-      "version": ">=18",
+      "version": ">= 18",
       "declared_in": "package.json#engines.node"
+    },
+    {
+      "tool": "node",
+      "version": "22.x",
+      "declared_in": ".github/workflows/node.js.yml:18"
+    },
+    {
+      "tool": "node",
+      "version": "24.x",
+      "declared_in": ".github/workflows/node.js.yml:18"
+    },
+    {
+      "tool": "node",
+      "version": "26.x",
+      "declared_in": ".github/workflows/node.js.yml:18"
+    },
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": ".github/workflows/npm-publish.yml:44"
     }
   ],
   "dependencies": [
@@ -270,15 +290,38 @@
       "evidence": "package.json#L2"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "Codecov",
+      "kind": "coverage",
+      "evidence": ".github/workflows/node.js.yml#L41"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/node.js.yml#L1"
+    },
+    {
+      "name": "npm registry",
+      "kind": "package registry",
+      "evidence": ".github/workflows/npm-publish.yml#L50"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "dependency updates",
+      "evidence": ".github/dependabot.yml#L1"
+    }
+  ],
   "needs": {
     "container": false,
-    "reason": "The framework does not specify a runtime server dependency. Tests construct local HTTP fixtures."
+    "reason": "The framework does not specify a runtime server dependency. Tests and benchmarks construct local HTTP fixtures on free ports."
   },
   "traps": [
     "The package root is a library, not the sample HTTP server in Readme.md.",
     "The npm prepare lifecycle generates the exported ESM wrapper; CommonJS uses lib/application.js directly.",
     "CI uses newer Node versions than the package's minimum runtime version.",
-    "The component benchmark jobs compare baselines and require extra harness setup beyond the unit test script."
+    "The component benchmark jobs compare baselines and require extra harness setup beyond the unit test script.",
+    "tests/unit/exports.test.js:6 imports koa by its own name, so npm test needs dist/koa.mjs, which an install with --ignore-scripts does not build.",
+    "The commands of docs/guide.md:222 and tests/proofs/README.md:22 name files the repository does not hold."
   ]
 }

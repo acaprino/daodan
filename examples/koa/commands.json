@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "koa",
   "commit": "22eb9fa6262c33a2083d64b5de0271aa6948bb92",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -16,8 +16,110 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/node.js.yml:28",
       "has": "npm ci",
-      "what": "Installs the locked project dependencies and runs the prepare lifecycle.",
-      "in_daodan": "not measured"
+      "what": "Installs the locked project dependencies and runs the prepare lifecycle, which writes dist/koa.mjs.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/npm-publish.yml:47"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node >= 18",
+            "at": "package.json:69"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:26"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "ci",
+        "--ignore-scripts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:68",
+      "has": "npm ci --ignore-scripts",
+      "what": "Installs the locked dependencies for the benchmark jobs, without the prepare lifecycle.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/node.js.yml:123"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 26.x",
+            "at": ".github/workflows/node.js.yml:59"
+          }
+        ]
+      },
+      "note": "dist/koa.mjs is not built: enough for tests/bench, which loads lib/, not for npm test."
+    },
+    {
+      "kind": "prepares",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "ci",
+        "--prefix",
+        ".bench-base",
+        "--omit=dev",
+        "--ignore-scripts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:69",
+      "has": "npm ci --prefix .bench-base --omit=dev --ignore-scripts",
+      "what": "Installs the production dependencies of the base revision of the benchmark.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "node 26.x",
+            "at": ".github/workflows/node.js.yml:59"
+          }
+        ]
+      },
+      "note": ".bench-base is a second checkout made by the workflow (line 64)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--prefix",
+        ".bench-release",
+        "--save-exact",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "koa@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:76",
+      "has": "npm install --prefix .bench-release",
+      "what": "Installs the latest published Koa as a further benchmark baseline, on pull requests.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "node 26.x",
+            "at": ".github/workflows/node.js.yml:59"
+          }
+        ]
+      },
+      "note": "The job goes on without it when it fails (line 74)."
     },
     {
       "kind": "builds",
@@ -32,7 +134,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:25",
       "has": "gen-esm-wrapper . ./dist/koa.mjs",
-      "what": "Rebuilds the package root's ESM wrapper.",
+      "what": "Rebuilds the package root's ESM wrapper dist/koa.mjs; npm runs it by itself through prepare.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -46,7 +148,19 @@
       ],
       "also_in": [
         "package.json:26"
-      ]
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node >= 18",
+            "at": "package.json:69"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:26"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -60,7 +174,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/node.js.yml:33",
       "has": "run: npm test",
-      "what": "Runs the Node test-runner suite in ordinary CI legs.",
+      "what": "Runs the 75 test files that node --test discovers, on the Node.js 22 and 24 CI legs.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -74,9 +188,23 @@
       ],
       "runner": "node:test",
       "also_in": [
-        "package.json:19"
+        "package.json:19",
+        "Readme.md:168"
       ],
-      "scope": "unit"
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "node >= 18",
+            "at": "package.json:69"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:26"
+          }
+        ]
+      },
+      "note": "tests/unit/exports.test.js:6 needs dist/koa.mjs. tests/bench/index.test.js starts child processes and is partly skipped below Node.js 20 (line 12)."
     },
     {
       "kind": "tests",
@@ -91,7 +219,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/node.js.yml:38",
       "has": "npm run test:coverage",
-      "what": "Runs Node tests with LCOV and text summary on the Node 26 CI leg.",
+      "what": "Runs the same tests under c8, with LCOV and text summary, on the Node 26 CI leg.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -107,7 +235,20 @@
       "also_in": [
         "package.json:20"
       ],
-      "scope": "unit"
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "node ^20.19.0 || ^22.12.0 || >=23",
+            "at": "package-lock.json:658"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:26"
+          }
+        ]
+      },
+      "note": "c8 12 asks for a newer Node.js than the package. tests/unit/exports.test.js:6 needs dist/koa.mjs."
     },
     {
       "kind": "tests",
@@ -124,7 +265,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/node.js.yml:31",
       "has": "npm run bench -- --smoke",
-      "what": "Smoke-checks the declared benchmark fixtures on the Node 26 CI leg.",
+      "what": "Smoke check of the benchmark: one request per phase for each of the 13 workloads of this checkout, on the Node 26 CI leg.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -136,7 +277,184 @@
           "declared_in": ".github/workflows/node.js.yml:28"
         }
       ],
-      "runner": "Node benchmark harness"
+      "runner": "tests/bench",
+      "needs": {
+        "tools": [
+          {
+            "name": "node >= 20",
+            "at": "package-lock.json:4767"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:26"
+          }
+        ]
+      },
+      "also_in": [
+        "package.json:18"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "bench",
+        "--",
+        ".",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/bench/constants.js:52",
+      "has": "npm run bench -- <base> [head]",
+      "what": "Benchmark: compares the four components of a base checkout with those of a head checkout; two dots compare this checkout with itself as a control.",
+      "in_daodan": "not measured",
+      "runner": "tests/bench",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/node.js.yml:28"
+        }
+      ],
+      "also_in": [
+        "package.json:18"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node >= 20",
+            "at": "package-lock.json:4767"
+          },
+          {
+            "name": "git",
+            "at": "tests/bench/index.js:479"
+          }
+        ]
+      },
+      "note": "A third argument names one component (application, request, response or search-params). It writes coverage/bench/run-*."
+    },
+    {
+      "kind": "tests",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "node",
+        "$BENCH_HARNESS/tests/bench",
+        ".bench-base",
+        ".",
+        "$COMPONENT"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:88",
+      "has": "node \"$BENCH_HARNESS/tests/bench\" .bench-base . \"$COMPONENT\"",
+      "what": "Benchmark: compares one component of this revision with the base revision, and with the latest release on pull requests, in one job per component.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "runner": "tests/bench",
+      "env": {
+        "BENCH_HARNESS": ".",
+        "BENCH_DEFER_EVIDENCE": "true"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci",
+            "--ignore-scripts"
+          ],
+          "declared_in": ".github/workflows/node.js.yml:68"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci",
+            "--prefix",
+            ".bench-base",
+            "--omit=dev",
+            "--ignore-scripts"
+          ],
+          "declared_in": ".github/workflows/node.js.yml:69"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 26.x",
+            "at": ".github/workflows/node.js.yml:59"
+          },
+          {
+            "name": "git",
+            "at": "tests/bench/index.js:479"
+          }
+        ],
+        "env": [
+          {
+            "name": "BENCH_HARNESS",
+            "at": ".github/workflows/node.js.yml:70"
+          },
+          {
+            "name": "COMPONENT",
+            "at": ".github/workflows/node.js.yml:86"
+          },
+          {
+            "name": "BENCH_DEFER_EVIDENCE",
+            "at": ".github/workflows/node.js.yml:87"
+          },
+          {
+            "name": "BENCH_RELEASE",
+            "at": ".github/workflows/node.js.yml:79"
+          }
+        ]
+      },
+      "note": "The base revision is checked out in .bench-base by the workflow (lines 60 to 65)."
+    },
+    {
+      "kind": "tests",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "node",
+        "tests/bench",
+        "--check",
+        "coverage/bench"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:130",
+      "has": "node tests/bench --check coverage/bench",
+      "what": "Benchmark: checks that the reports of all the components are complete, conclusive and without a confirmed slowdown.",
+      "in_daodan": "not measured",
+      "runner": "tests/bench",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci",
+            "--ignore-scripts"
+          ],
+          "declared_in": ".github/workflows/node.js.yml:123"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 26.x",
+            "at": ".github/workflows/node.js.yml:122"
+          }
+        ]
+      },
+      "note": "The reports come from the artifacts of the component jobs (lines 124 to 128)."
     },
     {
       "kind": "deploys",
@@ -151,30 +469,564 @@
         "type": "run",
         "command": "npm publish",
         "job": "publish",
-        "step": 4
+        "step": 4,
+        "trigger": "version tag, or by hand with a tag"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/npm-publish.yml:50",
       "has": "npm publish",
-      "what": "Publish the npm package.",
-      "in_daodan": "not measured"
+      "what": "Publishes koa to the npm registry, when a version tag is pushed or by hand for a given tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:47"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".github/workflows/npm-publish.yml:44"
+          }
+        ]
+      },
+      "note": "No npm token: the job has the id-token permission of trusted publishing (line 31). History.md:3 says releases are made with np, which no script or dependency names."
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "lib/application.js:100"
+      ],
+      "required": false,
+      "default_in": "lib/application.js:100",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tests/unit/application/inspect.test.js:8",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tests/unit/application/index.test.js:40",
+          "how": "empty"
+        }
+      ],
+      "what": "Value of app.env when the env option is not given; development by default."
+    },
+    {
+      "name": "NODE_DEBUG",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": [
+        "lib/application.js:8"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/guide.md:222",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Node's util.debuglog: koa* or koa:application prints the registered middleware and the listen call."
+    },
+    {
+      "name": "BENCH_RELEASE",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:511"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.js.yml:79",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of a published Koa to measure beside the two checkouts."
+    },
+    {
+      "name": "BENCH_OUTPUT",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:514"
+      ],
+      "required": false,
+      "default_in": "tests/bench/index.js:514",
+      "set_in": [],
+      "what": "Folder of the benchmark evidence, coverage/bench by default."
+    },
+    {
+      "name": "BENCH_PROFILES",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:527"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With true, writes CPU profiles also for the workloads that pass."
+    },
+    {
+      "name": "BENCH_DEFER_EVIDENCE",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:530"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.js.yml:87",
+          "how": "literal"
+        }
+      ],
+      "what": "With true, a component without conclusive results does not fail by itself: the final check decides."
+    },
+    {
+      "name": "BENCH_HARNESS",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/node.js.yml:88",
+        ".github/workflows/node.js.yml:104",
+        "tests/bench/index.js:277",
+        "tests/bench/index.js:278"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.js.yml:70",
+          "how": "literal"
+        }
+      ],
+      "what": "Checkout whose benchmark harness is used; the summary says which one it was.",
+      "feature": "component benchmarks of the CI"
+    },
+    {
+      "name": "COMPONENT",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/node.js.yml:88"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.js.yml:86",
+          "how": "reference"
+        }
+      ],
+      "what": "Component measured by the job, from the matrix.",
+      "feature": "component benchmarks of the CI"
+    },
+    {
+      "name": "REPORT",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:266"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.js.yml:100",
+          "how": "reference"
+        }
+      ],
+      "what": "Path of report.json for the benchmark summary."
+    },
+    {
+      "name": "RESULT",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:269",
+        ".github/workflows/node.js.yml:116"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.js.yml:101",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.js.yml:115",
+          "how": "reference"
+        }
+      ],
+      "what": "Outcome of the benchmark step in the summary, and of the component jobs in the final check."
+    },
+    {
+      "name": "ARTIFACT_ID",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:266"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.js.yml:102",
+          "how": "reference"
+        }
+      ],
+      "what": "Artifact the summary links to."
+    },
+    {
+      "name": "PR_HEAD_SHA",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:276"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.js.yml:103",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit of the pull request named by the summary."
+    },
+    {
+      "name": "ImageVersion",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:489"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Version of the GitHub runner image, written in environment.json."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/utils/http.js:14"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tests/bench/index.test.js:22",
+          "how": "literal"
+        }
+      ],
+      "what": "With true, the benchmark uses its shorter profile."
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/utils/http.js:14"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tests/bench/index.test.js:22",
+          "how": "variable"
+        }
+      ],
+      "what": "With pull_request, the benchmark uses its shorter profile."
+    },
+    {
+      "name": "GITHUB_SERVER_URL",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:268"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "First part of the run address in the benchmark summary."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:268"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Repository in the run address of the benchmark summary."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:268"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Run in the run address of the benchmark summary."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:280",
+        ".github/workflows/node.js.yml:82"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where the benchmark table and the notice of a missing release are written."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/bench/index.js:518"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner that carries the report path to the later steps."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/node.js.yml:70",
+        ".github/workflows/node.js.yml:79"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner that gives BENCH_HARNESS and BENCH_RELEASE to the later steps."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/node.js.yml:79"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the checkout, start of the BENCH_RELEASE path."
+    },
+    {
+      "name": "CODECOV_TOKEN",
+      "secret": true,
+      "units": [
+        "koa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/node.js.yml:43"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.js.yml:43",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the Codecov upload.",
+      "feature": "coverage upload to Codecov"
+    }
+  ],
   "logins": [],
   "gaps": [
     {
       "class": "no_debug",
       "unit": "koa",
       "what": "No standalone debugger launcher is defined.",
-      "why": "The repository exposes npm test scripts and a library API."
+      "why": "The tracked files hold no launch configuration, inspector flag or debug script. docs/guide.md:222 prints the debug log with NODE_DEBUG=koa* node --harmony examples/simple, but the repository has no examples folder."
+    },
+    {
+      "class": "not_started",
+      "unit": "koa",
+      "what": "Koa has no start command.",
+      "why": "It is a library: the consumer writes the program and calls listen. The samples of Readme.md:28-38 and docs/api/index.md:8-10 run a file of the consumer, after npm install koa (Readme.md:23)."
     },
     {
       "class": "other_kind",
       "unit": "koa",
-      "what": "Full performance comparisons and linting.",
-      "why": "These run separately from the functional tests."
+      "what": "npm run lint, lint:fix and lint:pretty (package.json:21-23, .github/workflows/node.js.yml:35), npm run authors (package.json:24), and the CI steps that write the benchmark summary (.github/workflows/node.js.yml:104) and check the component jobs (line 116).",
+      "why": "Linting, the list of authors and the report of a finished run are outside the six command kinds."
+    },
+    {
+      "class": "no_login",
+      "unit": "koa",
+      "what": "Koa has no login.",
+      "why": "lib/ checks no account: the cookies are signed with keys of the consuming application (lib/context.js:181), and authentication is left to its middleware."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "koa",
+      "what": "The npm publication and the Codecov upload need accounts set outside the repository.",
+      "why": ".github/workflows/npm-publish.yml:31 only asks for an identity token, so the trusted publisher is set on npmjs.com, and the Codecov token is a secret of the GitHub repository (.github/workflows/node.js.yml:43)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "koa",
+      "what": "lean tests/proofs/HeadLength.lean",
+      "why": "tests/proofs/README.md:18-22 proposes the command for a proof that is not written: the folder holds only the README."
     }
   ]
 }

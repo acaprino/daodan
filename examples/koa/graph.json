@@ -14,17 +14,48 @@
       "toolchains": [
         {
           "tool": "node",
-          "version": ">=18",
+          "version": ">= 18",
           "declared_in": "package.json:69"
+        },
+        {
+          "tool": "node",
+          "version": "22.x",
+          "declared_in": ".github/workflows/node.js.yml:18"
+        },
+        {
+          "tool": "node",
+          "version": "24.x",
+          "declared_in": ".github/workflows/node.js.yml:18"
+        },
+        {
+          "tool": "node",
+          "version": "26.x",
+          "declared_in": ".github/workflows/node.js.yml:18"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/npm-publish.yml:44"
         }
       ],
       "technologies": [
-        "Node.js",
-        "Koa",
+        "nodejs",
+        "koa",
+        "npm",
         "koa-compose",
+        "cookies",
+        "http-errors",
         "gen-esm-wrapper",
-        "node:test",
-        "c8"
+        "node-test",
+        "supertest",
+        "c8",
+        "standard",
+        "snazzy",
+        "ajv",
+        "tinybench",
+        "github.actions",
+        "codecov",
+        "dependabot"
       ],
       "runnable": false,
       "description": "Koa web app framework: an HTTP middleware library for Node.js that builds a context per request and runs an async middleware chain.",
@@ -39,13 +70,47 @@
       "name": "Github Actions",
       "type": "servizio o API",
       "registry": "github.actions",
-      "declared_in": ".github/workflows/node.js.yml:1"
+      "declared_in": [
+        ".github/workflows/node.js.yml:1",
+        ".github/workflows/npm-publish.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/node.js.yml",
+        ".github/workflows/npm-publish.yml"
+      ]
     },
     {
       "name": "Codecov",
       "type": "servizio o API",
       "registry": "codecov",
-      "declared_in": ".github/workflows/node.js.yml:41"
+      "declared_in": ".github/workflows/node.js.yml:41",
+      "used_by": [
+        ".github/workflows/node.js.yml:41"
+      ]
+    },
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "registry": "npm",
+      "declared_in": ".github/workflows/npm-publish.yml:50",
+      "used_by": [
+        ".github/workflows/node.js.yml:28",
+        ".github/workflows/node.js.yml:68",
+        ".github/workflows/node.js.yml:69",
+        ".github/workflows/node.js.yml:76",
+        ".github/workflows/node.js.yml:123",
+        ".github/workflows/npm-publish.yml:47",
+        ".github/workflows/npm-publish.yml:50"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "registry": "dependabot",
+      "declared_in": ".github/dependabot.yml:1",
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
     }
   ],
   "entry_points": {
@@ -53,32 +118,122 @@
       {
         "module": "koa",
         "symbol": "lib/application.js",
-        "at": "package.json:5",
-        "what": "CommonJS application export."
+        "at": "package.json:8",
+        "what": "CommonJS application export, also named by main (package.json:5)."
       },
       {
         "module": "koa",
-        "at": "package.json:25",
-        "what": "Build produces the ESM wrapper named by package.json exports."
+        "at": "package.json:9",
+        "what": "ES module export: the generated wrapper dist/koa.mjs, not in the repository."
+      },
+      {
+        "module": "koa",
+        "at": "package.json:12",
+        "what": "Subpath exports: any file of the package can be required, such as koa/lib/request."
       }
     ],
     "runtime API": [
       {
         "module": "koa",
+        "symbol": "lib/application.js::Application",
+        "at": "lib/application.js:71",
+        "what": "Application constructor with its options: env, keys, proxy, subdomainOffset, proxyIpHeader, maxIpsCount, compose and asyncLocalStorage."
+      },
+      {
+        "module": "koa",
+        "symbol": "lib/application.js::use",
+        "at": "lib/application.js:173",
+        "what": "Registers a middleware function."
+      },
+      {
+        "module": "koa",
         "symbol": "lib/application.js::listen",
-        "at": "lib/application.js:134"
+        "at": "lib/application.js:134",
+        "what": "Creates a Node HTTP server and listens on the arguments of the caller."
       },
       {
         "module": "koa",
         "symbol": "lib/application.js::callback",
-        "at": "lib/application.js:188"
+        "at": "lib/application.js:188",
+        "what": "Gives the request handler for a server the caller creates."
+      },
+      {
+        "module": "koa",
+        "symbol": "lib/application.js::currentContext",
+        "at": "lib/application.js:209",
+        "what": "Gives the context of the current request when asyncLocalStorage is on."
+      },
+      {
+        "module": "koa",
+        "symbol": "lib/application.js::createHttpError",
+        "at": "lib/application.js:367",
+        "what": "Exports the http-errors factory, with HttpError and isHttpError (lines 368 and 369)."
       }
     ],
     "test": [
       {
         "module": "koa",
+        "at": "package.json:19",
+        "what": "node --test discovers 75 *.test.js files: 74 in tests/unit and tests/bench/index.test.js."
+      },
+      {
+        "module": "koa",
         "at": "tests/unit/application/context.test.js",
         "what": "Node test-runner fixture."
+      }
+    ],
+    "event": [
+      {
+        "module": "koa",
+        "at": "lib/context.js:134",
+        "what": "The application emits error with the error and the context; Koa adds its own listener when the consumer has none (lib/application.js:191)."
+      }
+    ],
+    "process": [
+      {
+        "module": "koa",
+        "symbol": "tests/bench/index.js::run",
+        "at": "tests/bench/index.js:534",
+        "what": "node tests/bench: comparison of two checkouts, or --smoke, --check and --sample."
+      },
+      {
+        "module": "koa",
+        "symbol": "tests/utils/http.js::runClient",
+        "at": "tests/utils/http.js:180",
+        "what": "Load generator process the harness starts with the address of its server."
+      }
+    ],
+    "socket": [
+      {
+        "module": "koa",
+        "at": "tests/utils/http.js:161",
+        "what": "Benchmark server on a free port of 127.0.0.1, for the time of one sample."
+      }
+    ],
+    "workflow": [
+      {
+        "module": "koa",
+        "at": ".github/workflows/node.js.yml:1",
+        "what": "Tests on Node.js 22, 24 and 26 and component benchmarks, on pushes to master and pull requests against it."
+      },
+      {
+        "module": "koa",
+        "at": ".github/workflows/npm-publish.yml:1",
+        "what": "npm publication, on a version tag or by hand with a tag."
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "koa",
+        "at": ".github/dependabot.yml:6",
+        "schedule": "daily",
+        "what": "Dependabot updates of the npm dependencies."
+      },
+      {
+        "module": "koa",
+        "at": ".github/dependabot.yml:12",
+        "schedule": "weekly",
+        "what": "Dependabot updates of the actions."
       }
     ]
   },
@@ -89,9 +244,74 @@
       "to": "Codecov",
       "kind": "CI action",
       "what": "Uploads coverage from the CI test leg."
+    },
+    {
+      "caller": ".github/workflows/node.js.yml:28",
+      "to": "npm registry",
+      "kind": "package install",
+      "what": "Installs the locked dependencies; the other installs are at lines 68, 69 and 123 and at .github/workflows/npm-publish.yml:47."
+    },
+    {
+      "caller": ".github/workflows/node.js.yml:76",
+      "to": "npm registry",
+      "kind": "package install",
+      "what": "Installs the latest published Koa as a benchmark baseline, on pull requests only."
+    },
+    {
+      "caller": ".github/workflows/npm-publish.yml:50",
+      "to": "npm registry",
+      "kind": "package publication",
+      "what": "Publishes the package with the identity token of the workflow."
+    },
+    {
+      "caller": ".github/workflows/node.js.yml:92",
+      "to": "Github Actions",
+      "kind": "CI action",
+      "what": "Uploads the measurements and CPU profiles of a component."
+    },
+    {
+      "caller": ".github/workflows/node.js.yml:124",
+      "to": "Github Actions",
+      "kind": "CI action",
+      "what": "Downloads the measurements of all the components for the final check."
     }
   ],
-  "stores": {},
+  "stores": {
+    "memory/koa/ctx-storage": {
+      "node_type": "entità",
+      "kind": "AsyncLocalStorage with the context of the current request, only with the asyncLocalStorage option",
+      "declared_in": [
+        "lib/application.js:119",
+        "lib/application.js:116"
+      ],
+      "writes": [
+        "lib/application.js:198"
+      ],
+      "reads": [
+        "lib/application.js:210"
+      ]
+    },
+    "file/coverage/bench": {
+      "node_type": "filesystem",
+      "kind": "one run-* folder for each benchmark run, with samples.jsonl, environment.json, report.json and CPU profiles; ignored by git",
+      "declared_in": [
+        "tests/bench/index.js:514"
+      ],
+      "writes": [
+        "tests/bench/index.js:321",
+        "tests/bench/index.js:474",
+        "tests/bench/index.js:519",
+        "tests/bench/index.js:526",
+        ".github/workflows/node.js.yml:78"
+      ],
+      "reads": [
+        "tests/bench/index.js:186",
+        "tests/bench/index.js:267",
+        "tests/bench/index.js:274",
+        ".github/workflows/node.js.yml:95"
+      ]
+    }
+  },
   "config": [
     {
       "at": "package.json:25",
@@ -104,12 +324,48 @@
     {
       "at": ".github/workflows/node.js.yml:18",
       "what": "Tests a 22.x, 24.x and 26.x Node matrix."
+    },
+    {
+      "at": "lib/application.js:100",
+      "what": "NODE_ENV gives app.env, development by default."
+    },
+    {
+      "at": "lib/application.js:8",
+      "what": "NODE_DEBUG with koa:application prints the registered middleware and the listen call."
+    },
+    {
+      "at": "tests/bench/index.js:511",
+      "what": "The benchmark reads BENCH_RELEASE, BENCH_OUTPUT (line 514), BENCH_PROFILES (line 527) and BENCH_DEFER_EVIDENCE (line 530)."
+    },
+    {
+      "at": "tests/utils/http.js:14",
+      "what": "Chooses the shorter benchmark profile in GitHub Actions, the full one elsewhere (tests/bench/index.json)."
+    },
+    {
+      "at": ".github/workflows/node.js.yml:52",
+      "what": "One benchmark job for each of four components."
+    },
+    {
+      "at": ".codecov.yml:4",
+      "what": "Codecov counts partially covered lines."
+    },
+    {
+      "at": "package.json:71",
+      "what": "The published package holds only dist and lib."
+    },
+    {
+      "at": ".github/workflows/npm-publish.yml:31",
+      "what": "Identity token of the workflow, for the npm publication without a stored token."
     }
   ],
   "gaps": [
     {
       "what": "No fixed framework routes.",
-      "why": "Consumers choose middleware and routing at runtime."
+      "why": "Consumers choose middleware and routing at runtime: lib/ matches no path or method (docs/faq.md:25). The routes of tests and benchmarks are fixtures made by each file, not listed one by one."
+    },
+    {
+      "what": "The content of dist/koa.mjs.",
+      "why": "gen-esm-wrapper writes it at every prepare and .gitignore:7 leaves it out, so its exact exports are known only after a build."
     }
   ]
 }
