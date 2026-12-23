@@ -285,6 +285,31 @@ def test_real_stage_a_ci_step_builds_by_name_is_built_as_its_tests(tmp_path, mon
     assert run["state"] == "passed", seen
 
 
+@pytest.mark.parametrize(("case", "compose_file", "service", "dockerfile", "key", "value"), [
+    (("fastapi/full-stack-fastapi-template", "aabb90126964a164e02aff39e7c385bb0598236d"),
+     "compose.yml", "playwright", "frontend/Dockerfile.playwright", "NODE_ENV", "production"),
+    (("pocket-id/pocket-id", "6f00a50bc603812d68d9e44ceed7ccd17fae9028"),
+     "packages/tests/setup/docker-compose.yml", "pocket-id", "docker/Dockerfile", "BUILD_TAGS", "e2etest"),
+])
+def test_real_compose_list_args_reach_buildkit(tmp_path, case, compose_file, service, dockerfile, key, value):
+    """Keep the service's build and its declared argument through both Compose models."""
+    project = tmp_path / "project"
+    checkout(project, *case)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.compose, premap.dockerfile),
+                          runner=container_runner.runner(manifest))
+    site = f"{compose_file}#services.{service}.build"
+    builds = [b for b in record.get("docker_builds", ()) if b.get("declared_in") == site]
+    errors = [g["detail"] for g in record["gaps"] if g["kind"] == "model_failed" and g["path"] == compose_file]
+    assert not errors, errors
+    [build] = builds
+    assert build["dockerfile"] == dockerfile and build["args"].get(key) == value and build["stages"]
+    report("buildkit", *case, "compose-args", ["daodan-dockerfile", "--compose", posixpath.basename(compose_file)],
+           cwd=posixpath.dirname(compose_file) or ".", returncode=0,
+           evidence=f"{site} uses {dockerfile} with {key}={value}, {len(build['stages'])} stages")
+
+
 @pytest.mark.parametrize(("case", "compose_file", "service"), [
     (TUDUDI, "docker-compose.yml", "tududi"),  # `${DB_PASSWORD:?}`: its example leaves it to set
 ])

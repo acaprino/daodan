@@ -957,3 +957,38 @@ case of a missing `coverage` executable. Keep both controls outside the five-pro
 The [176 passing checks](https://modal.com/apps/alfio-caprino/main/ap-xeTL1B8pCgGeYYoCeb9Rtb)
 include a [replay of both visits](test_pilot_comparison.py). It checks gains and losses
 by module and command, including the change of ready service at a constant total.
+
+### When a service starts from an image
+
+**Example.** Cedar's store responds on port 8000. Its checkout has a test command,
+but the image only contains the deployed store. Report the HTTP response, the test
+required for the launch and the outcome of a separate test run independently.
+
+**Control.** Look for a second checkout with an image, at least one required test
+marked `not_run` and `module_tests_need_image_runner` for the same start. A failed
+build or a missing execution record does not confirm the same gap. The
+[launch decision](../../docs/adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md)
+keeps the result of an independent observer separate from verification of that start.
+
+On Healthchecks both visits above recorded the gap on `docker/docker-compose.yml#services.web`.
+The web image answered HTTP 400. The [standalone observer](../module-runtime/observer_suites.py)
+tried the selected Django suite. The installation in `coverage.yml#jobs.test.steps.2`
+requests APT packages for Ubuntu 26.04, while Kiri prepares Ubuntu 24.04.
+The [APT rule](../../docs/adr/2026-12-22-verify-apt-installs-within-their-ci-job.md)
+skipped that step, including [installation of coverage](../../examples/healthchecks/commands.json#L194-L217).
+The next step exited 127 with no test process. Restoring that executable alone would
+leave the image check unresolved.
+
+On 23 December the [Full Stack FastAPI control](https://modal.com/apps/alfio-caprino/main/ap-4u3zl59sldKSrd9hI7r2xK)
+used Daodan `591b552d1` and the [same checkout as on 11 December](../ui-flows-auth/measure.json#L465-L588).
+Run the [corpus driver](../module-runtime/modal_corpus.py) with `--only full-stack-fastapi --parallel 1`,
+verification on, exploration and the planner off. It took 438.3 VM seconds and eight one-time
+approvals. Of five declarations, the three selected starts needed a Bun version missing from
+the plan. Neither image was attempted. The separate backend pytest invocation stopped before
+testing with exit 4. The older image gap remains unconfirmed on this run.
+
+The [11 controlled checks](https://modal.com/apps/alfio-caprino/main/ap-9HgATEnjH4S7OiCzaUaow8)
+cover launch selection, image verification and CI prerequisites. The control also exposed
+a [separate Compose reader error](../tool-coverage/task-runners-and-containers.md#compose-build-arguments).
+Its reproduction on Pocket ID concerns build declarations only. Both projects stay outside
+the five-project totals.

@@ -309,6 +309,12 @@ def test_smoke_the_helper_s_go_test_passes_and_its_answers_are_the_fixtures(tmp_
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text((FIXTURES / source).read_text(encoding="utf-8"), encoding="utf-8")
     (project / ".env").write_text("ENV_TEST_KEY=helper-only\n", encoding="utf-8")
+    (project / "Dockerfile").write_text("FROM scratch\nARG NOTE\nENV TEXT=$NOTE\n", encoding="utf-8")
+    (project / "compose.yaml").write_text(
+        'services:\n'
+        '  app:\n    build:\n      context: .\n      args: ["NOTE=prefix=${ENV_TEST_KEY}"]\n'
+        '  other:\n    build:\n      context: .\n      args: ["${ENV_TEST_KEY}=private"]\n',
+        encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     test = (container_runner.BUILD_SCRIPTS / "dockerfile_stages_test.go").read_text(encoding="utf-8")
@@ -319,11 +325,19 @@ def test_smoke_the_helper_s_go_test_passes_and_its_answers_are_the_fixtures(tmp_
     cases = [("dispatch/Dockerfile", {}, "robot-shop-dispatch.json"),
              ("src/currency/Dockerfile", {"OPENTELEMETRY_CPP_VERSION": "1.28.0"}, "otel-demo-currency.json"),
              ("src/currency/Dockerfile", {}, "otel-demo-currency-no-args.json")]
-    tested, *answers = container_runner.runner(manifest, engine=container.find_engine())([
+    tested, composed, *answers = container_runner.runner(manifest, engine=container.find_engine())([
         {"tool": "daodan-dockerfile", "argv": ["sh", "-c", script], "cwd": ".", "env": {}, "phase": "execute",
          "inputs": {"dockerfile_stages_test.go": test}},
+        *dockerfile.commands(context("compose.yaml")),
         *(command(rel, json.dumps(args)) for rel, args, _ in cases)])
     assert tested["returncode"] == 0, tested
+    assert composed["returncode"] == 0, composed["stderr"]
+    assert "helper-only" not in composed["stdout"]
+    model = json.loads(composed["stdout"])
+    [build] = model["builds"]
+    assert build["service"] == "app" and build["args"] == {"NOTE": "prefix=${ENV_TEST_KEY}"}
+    assert build["dotenv"] == {"ENV_TEST_KEY": ".env"}
+    assert [error["service"] for error in model["errors"]] == ["other"]
     for (rel, _, fixture), answer in zip(cases, answers):
         assert answer["returncode"] == 0, answer
         assert json.loads(answer["stdout"])["stages"] == json.loads(

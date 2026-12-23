@@ -3058,7 +3058,12 @@
     "benchmarks/module-runtime/pilot-targets.tsv",
     "benchmarks/module-runtime/modal_corpus.py",
     "benchmarks/minimum-product/results/pilot-2026-12-23-catalogue-base.jsonl",
-    "benchmarks/minimum-product/results/pilot-2026-12-23-catalogue-django.json"
+    "benchmarks/minimum-product/results/pilot-2026-12-23-catalogue-django.json",
+    "benchmarks/tool-coverage/task-runners-and-containers.md",
+    "benchmarks/tool-coverage/results/compose-build-args.json",
+    "tests/test_real_native_task_tools.py",
+    "tests/test_codebase_map_premap_dockerfile.py",
+    "daodan/core/premap/dockerfile_stages_test.go"
    ],
    "madre": null,
    "storia": [
@@ -3241,6 +3246,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Pilota automatico sui cinque progetti. Passano 4 obiettivi di test su 15, due in più. Dei 4 avvii osservati su 6 solo Paperless UI risponde con stato ready. Healthchecks perde questo stato. Wger e NetBox restano fuori dai conteggi. W3 resta aperta."
+    },
+    {
+     "giro": 107,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Healthchecks avvia l’immagine senza test. Nella verifica separata salta l’installazione di coverage per la diversa versione di Ubuntu. Su Full Stack FastAPI e Pocket ID la lettura delle liste di argomenti Compose recupera le dichiarazioni di build. Nessun avvio in più. W3 resta aperta."
     }
    ]
   },
@@ -7614,6 +7625,17 @@
    "eseguite": [
     "D07.4",
     "D19.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 107,
+   "data": "2026-12-23",
+   "testa": "171abe9d9bdca3abb9e2ead720514d1e5372fb4f",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

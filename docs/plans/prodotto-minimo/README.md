@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 106.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 107.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -91,6 +91,10 @@ Nel [confronto assistito](../../../benchmarks/minimum-product/pilot.md#one-assis
 Le due correzioni eseguite su LLDAP lasciano fermo il server.
 La [verifica dei riferimenti](../../../benchmarks/module-runtime/README.md#resolving-pilot-labels-after-a-catalogue-review)
 dopo la PR #199 ritrova tutti i 101 comandi del pilota, inclusi i 39 spostati in Paperless.
+Il [controllo sulle immagini](../../../benchmarks/minimum-product/pilot.md#when-a-service-starts-from-an-image)
+distingue l’avvio di Healthchecks dalla preparazione della suite. Fuori dal pilota, il
+[lettore di Compose](../../../benchmarks/tool-coverage/task-runners-and-containers.md#compose-build-arguments)
+recupera gli argomenti di build di Full Stack FastAPI e Pocket ID. I conteggi degli avvii restano invariati.
 
 D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
 D07.4 si chiude con un [avvio recuperato ma non verificato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), l’interfaccia di Paperless, per decisione del proprietario. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)

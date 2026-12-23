@@ -1,0 +1,38 @@
+{
+  "args": "tests/test_real_native_task_tools.py::test_real_compose_list_args_reach_buildkit -q --tb=short -rs",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "buildkit",
+      "repository": "fastapi/full-stack-fastapi-template",
+      "commit": "aabb90126964a164e02aff39e7c385bb0598236d",
+      "phase": "compose-args",
+      "cwd": ".",
+      "argv": [
+        "daodan-dockerfile",
+        "--compose",
+        "compose.yml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "compose.yml#services.playwright.build uses frontend/Dockerfile.playwright with NODE_ENV=production, 1 stages",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "pocket-id/pocket-id",
+      "commit": "6f00a50bc603812d68d9e44ceed7ccd17fae9028",
+      "phase": "compose-args",
+      "cwd": "packages/tests/setup",
+      "argv": [
+        "daodan-dockerfile",
+        "--compose",
+        "docker-compose.yml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "packages/tests/setup/docker-compose.yml#services.pocket-id.build uses docker/Dockerfile with BUILD_TAGS=e2etest, 3 stages",
+      "gap": ""
+    }
+  ]
+}
