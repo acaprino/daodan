@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 163 · aggiornato il 23/12/2026 alle 12:04, ora italiana
+**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 164 · aggiornato il 23/12/2026 alle 12:04, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -30,6 +30,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [electron-fiddle](../../examples/electron-fiddle/) | 297 | 5 | 5 | 4 → 8 | 17 → 41 | 2 → 4 | 7 → 5 | 23/12 12:04 |
 | [bruno](../../examples/bruno/) | 1168 | 138 | 13 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:04 |
 | [bluesky-social-app](../../examples/bluesky-social-app/) | 614 | 127 | 38 | 25 → 83 | 91 → 135 | 7 → 14 | 47 → 57 | 23/12 12:04 |
+| [atuin](../../examples/atuin/) | 392 | 85 | 20 | 68 → 75 | 90 → 126 | 6 → 15 | 43 → 46 | 23/12 12:04 |
 | [supersonic](../../examples/supersonic/) | 18 | 6 | 1 | 24 → 24 | 55 → 56 | 1 → 1 | 22 → 23 | 23/12 12:03 |
 | [spring-petclinic](../../examples/spring-petclinic/) | 26 | 4 | 2 | 21 → 21 | 34 → 35 | 1 → 1 | 46 → 47 | 23/12 12:03 |
 | [spring-boot-admin](../../examples/spring-boot-admin/) | 85 | 8 | 1 | 20 → 20 | 67 → 67 | 10 → 10 | 13 → 13 | 23/12 12:03 |
@@ -245,7 +246,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [mremoteng](../../examples/mremoteng/) | 329 | 54 | 19 | 13 → 41 | 27 → 53 | 1 → 6 | 21 → 32 | 23/12 11:45 |
 | [chalk](../../examples/chalk/) | 27 | 28 | 6 | 7 → 10 | 3 → 7 | 0 → 0 | 14 → 16 | 23/12 11:45 |
 | [beszel](../../examples/beszel/) | 256 | 73 | 25 | 32 → 50 | 63 → 97 | 3 → 16 | 24 → 27 | 23/12 11:45 |
-| [atuin](../../examples/atuin/) | 392 | 85 | 20 | 68 → 75 | 90 → 126 | 6 → 15 | 43 → 46 | 23/12 11:45 |
 
 ## In corso
 

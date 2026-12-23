@@ -7393,7 +7393,8 @@
       "read_in": [
         ".github/workflows/devcontainer.yaml:31",
         ".github/workflows/docker.yaml:40",
-        ".github/workflows/release.yml:155"
+        ".github/workflows/release.yml:155",
+        ".github/build-setup.yml:26"
       ],
       "required": false,
       "default_in": null,
@@ -7437,7 +7438,8 @@
       ],
       "read_in": [
         ".github/workflows/release.yml:132",
-        ".github/workflows/release.yml:154"
+        ".github/workflows/release.yml:154",
+        ".github/build-setup.yml:25"
       ],
       "required": false,
       "default_in": null,
@@ -7457,7 +7459,11 @@
         ".github/workflows/release.yml:153",
         ".github/workflows/release.yml:154",
         ".github/workflows/release.yml:308",
-        ".github/workflows/release.yml:310"
+        ".github/workflows/release.yml:310",
+        ".github/build-setup.yml:22",
+        ".github/build-setup.yml:23",
+        ".github/build-setup.yml:24",
+        ".github/build-setup.yml:25"
       ],
       "required": false,
       "default_in": null,
