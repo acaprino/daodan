@@ -1180,10 +1180,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -1257,10 +1257,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -1335,10 +1335,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -1736,10 +1736,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -1824,10 +1824,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -1918,10 +1918,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "App startup and services",
@@ -2783,10 +2783,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -2909,10 +2909,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -3043,10 +3043,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -3151,10 +3151,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -3387,10 +3387,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -3711,8 +3711,8 @@
      "to": "Configuration library",
      "data": "YAML text",
      "kind": "legge",
-     "cite": "AutoDarkModeLib/AdmConfigBuilder.cs:169",
-     "has": "new(File.Open(path, FileMode.Open"
+     "cite": "AutoDarkModeLib/AdmConfigBuilder.cs:170",
+     "has": "dataReader.ReadToEnd()"
     },
     {
      "from": "Configuration library",
@@ -3813,10 +3813,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -3949,10 +3949,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -4291,10 +4291,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -4622,10 +4622,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -4723,10 +4723,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -4793,10 +4793,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
@@ -4891,10 +4891,10 @@
     {
      "from": "Pipe client",
      "to": "Command API",
-     "data": "command string on the request pipe",
+     "data": "Write the command followed by the pipe identifier to the connected request pipe.",
      "kind": "chiama",
-     "cite": "AutoDarkModeComms/PipeClient.cs:30",
-     "has": "NamedPipeClientStream"
+     "cite": "AutoDarkModeComms/PipeClient.cs:37",
+     "has": "sw.WriteLine(message)"
     },
     {
      "from": "Command API",
