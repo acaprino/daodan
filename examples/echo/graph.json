@@ -582,6 +582,17 @@
         ".golangci.yaml:1"
       ],
       "reads": []
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:69"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:69",
+        ".github/workflows/checks.yml:58"
+      ]
     }
   ],
   "gaps": [
