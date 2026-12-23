@@ -2010,6 +2010,16 @@
    "name": "Publish profiles",
    "at": "AutoDarkModeApp/Properties/PublishProfiles/AppPublish.pubxml:11",
    "note": "Each published project has an x64 and an ARM64 FileSystem profile; AutoDarkModeApp.csproj:12 names win-$(Platform).pubxml, which is not tracked."
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/stale.yml:23"
+   ],
+   "reads": [
+    ".github/workflows/stale.yml:23"
+   ]
   }
  ],
  "gaps": [
