@@ -7343,7 +7343,7 @@
       ],
       "read_in": "scripts/docker-entrypoint.sh:9",
       "required": false,
-      "default_in": "Dockerfile:52",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -7365,7 +7365,7 @@
       ],
       "read_in": "scripts/docker-entrypoint.sh:8",
       "required": false,
-      "default_in": "Dockerfile:51",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -8245,10 +8245,10 @@
         "user": "test@tududi.com"
       },
       "needed_for": [
-        "tests of tududi",
         "Local end-to-end Playwright browser testing"
       ],
-      "what": "Email and password login using the disposable E2E fixture account seeded by e2e/bin/run-e2e.sh."
+      "what": "Email and password login using the disposable E2E fixture account seeded by e2e/bin/run-e2e.sh.",
+      "note": "Command context · tests of tududi."
     },
     {
       "interface": "Web app",

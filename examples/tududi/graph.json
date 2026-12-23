@@ -434,7 +434,8 @@
       "used_by": [
         "Dockerfile",
         ".github/workflows/docker-publish.yml",
-        "backend/modules/landing/stats.js"
+        "backend/modules/landing/stats.js",
+        ".github/workflows/ci.yml:18"
       ]
     },
     {
