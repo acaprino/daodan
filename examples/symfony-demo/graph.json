@@ -77,7 +77,8 @@
         "lato-font",
         "php-cs-fixer",
         "dama doctrine test bundle",
-        "doctrine fixtures bundle"
+        "doctrine fixtures bundle",
+        "sass"
       ],
       "javascript": {
         "declared_in": "importmap.php",
@@ -2534,7 +2535,8 @@
       "reads": [
         "src/Repository/PostRepository.php::PostRepository.findLatest",
         "templates/blog/_post_tags.html.twig:3",
-        "templates/blog/index.xml.twig:19"
+        "templates/blog/index.xml.twig:19",
+        "src/Form/PostType.php:69"
       ]
     },
     "sqlite/symfony_demo_comment": {
@@ -2570,7 +2572,8 @@
         "src/Form/DataTransformer/TagArrayToStringTransformer.php::TagArrayToStringTransformer.reverseTransform",
         "src/Repository/PostRepository.php::PostRepository.findLatest",
         "templates/blog/_post_tags.html.twig:3",
-        "templates/blog/index.xml.twig:19"
+        "templates/blog/index.xml.twig:19",
+        "src/Form/PostType.php:69"
       ],
       "through": {
         "writes": [
@@ -2888,6 +2891,85 @@
         "tests/Controller/BlogControllerTest.php:39",
         "tests/Controller/BlogControllerTest.php:53"
       ]
+    },
+    {
+      "key": "NEEDS_CONTEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:166"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:169"
+      ]
+    },
+    {
+      "key": "GITHUB_SERVER_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:57"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:57",
+        ".github/workflows/end_to_end_tests.yaml:104",
+        ".github/workflows/end_to_end_tests.yaml:148",
+        ".github/workflows/end_to_end_tests.yaml:58",
+        ".github/workflows/end_to_end_tests.yaml:105",
+        ".github/workflows/end_to_end_tests.yaml:149"
+      ]
+    },
+    {
+      "key": "XDG_DATA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:58"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:58",
+        ".github/workflows/end_to_end_tests.yaml:105",
+        ".github/workflows/end_to_end_tests.yaml:149"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:58"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:58",
+        ".github/workflows/end_to_end_tests.yaml:105",
+        ".github/workflows/end_to_end_tests.yaml:149"
+      ]
     }
   ],
   "gaps": [
@@ -2964,7 +3046,7 @@
       "class": "indirect_call"
     },
     {
-      "what": "the links of doclinks.js to the Symfony and Twig documentation and the two links of the footer are followed by the visitor: they are not external calls",
+      "what": "the links of doclinks.js to the Symfony and Twig documentation and the two links of the footer are followed by the visitor: they are not external calls The about page also renders a translated link via help.more_information (templates/blog/about.html.twig:7).",
       "class": "plain_link"
     }
   ]

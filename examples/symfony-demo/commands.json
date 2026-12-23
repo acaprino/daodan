@@ -1506,8 +1506,8 @@
     {
       "class": "not_established",
       "unit": "symfony/symfony-demo",
-      "what": "How APP_SHARE_DIR, KERNEL_CLASS, SHELL_VERBOSITY, SYMFONY_TRUSTED_PROXIES and SYMFONY_TRUSTED_HEADERS are read, and the defaults of APP_ENV, APP_DEBUG and VAR_DUMPER_SERVER.",
-      "why": "Only vendor code, which is not tracked, reads or defaults them: read_in is the line of the project that binds the reader, and what each is for is Symfony's documented meaning."
+      "what": "How APP_SHARE_DIR, KERNEL_CLASS, SHELL_VERBOSITY, SYMFONY_TRUSTED_PROXIES and SYMFONY_TRUSTED_HEADERS are read, and the defaults of APP_DEBUG and VAR_DUMPER_SERVER.",
+      "why": "Only vendor code, which is not tracked, reads or defaults them: read_in is the line of the project that binds the reader, and what each is for is Symfony's documented meaning. The project sets APP_ENV in .env:18."
     },
     {
       "class": "not_established",
