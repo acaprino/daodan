@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:21, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:24, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63386 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63390 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [clash-verge-rev](../../examples/clash-verge-rev/) | 581 | 124 | 16 | 8 → 49 | 37 → 63 | 7 → 14 | 13 → 20 | 23/12 12:24 |
 | [wger](../../examples/wger/) | 103 | 48 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 52 | 23/12 12:21 |
 | [netnewswire](../../examples/netnewswire/) | 265 | 103 | 43 | 22 → 51 | 34 → 45 | 0 → 5 | 17 → 28 | 23/12 12:21 |
 | [mealie](../../examples/mealie/) | 379 | 107 | 14 | 126 → 152 | 71 → 108 | 5 → 10 | 39 → 46 | 23/12 12:21 |
@@ -241,7 +242,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [antennapod](../../examples/antennapod/) | 291 | 92 | 17 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 21 | 23/12 11:50 |
 | [sharex](../../examples/sharex/) | 588 | 98 | 29 | 8 → 71 | 15 → 22 | 2 → 2 | 10 → 18 | 23/12 11:49 |
 | [flow-launcher](../../examples/flow-launcher/) | 539 | 86 | 38 | 9 → 61 | 41 → 67 | 15 → 19 | 8 → 27 | 23/12 11:49 |
-| [clash-verge-rev](../../examples/clash-verge-rev/) | 577 | 124 | 16 | 8 → 49 | 37 → 63 | 7 → 14 | 13 → 20 | 23/12 11:49 |
 | [transmission](../../examples/transmission/) | 422 | 124 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 11:48 |
 | [tqdm](../../examples/tqdm/) | 336 | 32 | 11 | 5 → 37 | 20 → 75 | 7 → 14 | 4 → 22 | 23/12 11:48 |
 | [peopleinspace](../../examples/peopleinspace/) | 63 | 48 | 3 | 21 → 23 | 44 → 54 | 2 → 2 | 62 → 70 | 23/12 11:48 |

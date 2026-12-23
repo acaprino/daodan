@@ -5624,6 +5624,48 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the value of RUNNER_ENVIRONMENT provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_AW_OTEL_TRACE_ID",
+      "units": [],
+      "used_for": [],
+      "secret": false,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "read_in": [
+        ".github/workflows/pr-ai-slop-review.lock.yml:961",
+        ".github/workflows/pr-ai-slop-review.lock.yml:1124",
+        ".github/workflows/pr-ai-slop-review.lock.yml:1963",
+        ".github/workflows/pr-verify-fix.lock.yml:963",
+        ".github/workflows/pr-verify-fix.lock.yml:1125",
+        ".github/workflows/pr-verify-fix.lock.yml:1965",
+        ".github/workflows/renovate-minor-review.lock.yml:947",
+        ".github/workflows/renovate-minor-review.lock.yml:1114",
+        ".github/workflows/renovate-minor-review.lock.yml:1959"
+      ],
+      "what": "Optional trace context read by the generated review workflows. Repository automation only."
+    },
+    {
+      "name": "GITHUB_AW_OTEL_PARENT_SPAN_ID",
+      "units": [],
+      "used_for": [],
+      "secret": false,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "read_in": [
+        ".github/workflows/pr-ai-slop-review.lock.yml:962",
+        ".github/workflows/pr-ai-slop-review.lock.yml:1124",
+        ".github/workflows/pr-ai-slop-review.lock.yml:1963",
+        ".github/workflows/pr-verify-fix.lock.yml:964",
+        ".github/workflows/pr-verify-fix.lock.yml:1125",
+        ".github/workflows/pr-verify-fix.lock.yml:1965",
+        ".github/workflows/renovate-minor-review.lock.yml:948",
+        ".github/workflows/renovate-minor-review.lock.yml:1114",
+        ".github/workflows/renovate-minor-review.lock.yml:1959"
+      ],
+      "what": "Optional trace context read by the generated review workflows. Repository automation only."
     }
   ],
   "logins": [
@@ -5746,7 +5788,7 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Upkeep of the repository: the weekly mihomo changelog pull request (sync-mihomo-changelog.yml:43 and 47), the Renovate helper (renovate-assist.yml:43), pr-ownership-trigger.yml, ai-slop-gate.yml with its six PR variables (lines 29-34), copilot-setup-steps.yml, and the three agent workflows compiled from Markdown to .lock.yml files, whose GH_AW_ and runner variables are generated: about 265 names, of which only the five repository secrets are listed.",
+      "what": "Upkeep of the repository: the weekly mihomo changelog pull request (sync-mihomo-changelog.yml:43 and 47), the Renovate helper (renovate-assist.yml:43), pr-ownership-trigger.yml, ai-slop-gate.yml with its six PR variables (lines 29-34), copilot-setup-steps.yml, and the three agent workflows compiled from Markdown to .lock.yml files, whose GH_AW_ and runner variables are generated: about 265 names, including the two trace context identifiers and the five repository secrets are listed.",
       "why": "They work on pull requests and not on the program; the generated variables come from the gh aw compiler and nobody sets them."
     },
     {

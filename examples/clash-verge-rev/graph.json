@@ -4197,6 +4197,42 @@
     ".github/workflows/pr-verify-fix.lock.yml:1296",
     ".github/workflows/renovate-minor-review.lock.yml:1290"
    ]
+  },
+  {
+   "key": "GITHUB_AW_OTEL_TRACE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:961"
+   ],
+   "reads": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:961",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1124",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1963",
+    ".github/workflows/pr-verify-fix.lock.yml:963",
+    ".github/workflows/pr-verify-fix.lock.yml:1125",
+    ".github/workflows/pr-verify-fix.lock.yml:1965",
+    ".github/workflows/renovate-minor-review.lock.yml:947",
+    ".github/workflows/renovate-minor-review.lock.yml:1114",
+    ".github/workflows/renovate-minor-review.lock.yml:1959"
+   ]
+  },
+  {
+   "key": "GITHUB_AW_OTEL_PARENT_SPAN_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:962"
+   ],
+   "reads": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:962",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1124",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1963",
+    ".github/workflows/pr-verify-fix.lock.yml:964",
+    ".github/workflows/pr-verify-fix.lock.yml:1125",
+    ".github/workflows/pr-verify-fix.lock.yml:1965",
+    ".github/workflows/renovate-minor-review.lock.yml:948",
+    ".github/workflows/renovate-minor-review.lock.yml:1114",
+    ".github/workflows/renovate-minor-review.lock.yml:1959"
+   ]
   }
  ],
  "gaps": [
