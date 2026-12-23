@@ -235,7 +235,9 @@
       "used_by": [
         "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::upload",
         "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::handleReply",
-        "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::deleteImage"
+        "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::deleteImage",
+        "src/tools/imgupload/storages/imguploaderbase.cpp:161",
+        "src/widgets/uploadlineitem.cpp:42"
       ]
     },
     {
