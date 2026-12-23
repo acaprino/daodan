@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
   askRequests, stopAskRequests, sourceRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
-  releaseRequests, respond, run, selectRequests, stream, viewRequests, visualJsonRequests,
+  releaseRequests, respond, REVIEW, run, selectRequests, stream, viewRequests, visualJsonRequests,
 } from './serve.mjs';
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
@@ -1310,6 +1310,44 @@ try {
     await detail('Struttura').getByRole('button', { name: /^refund/ }).click();
     await code.getByText('src/main.ts:8', { exact: true }).waitFor();
     assert.deepEqual(sourceRequests, ['src/main.ts']);  // another line of the same file asks nothing
+    // What changed since another commit: a file at a time, ticked as it is read, and the other commit chosen. The list's switch stays put.
+    const lists = name => code.getByRole('group', { name: 'Che cosa elenca', exact: true }).getByRole('button', { name, exact: true });
+    const held = await lists('Problemi').boundingBox();
+    await lists('Modifiche').click();
+    const changed = code.getByRole('list', { name: 'File modificati', exact: true });
+    await changed.getByRole('button', { name: /^main\.ts/ }).waitFor();
+    assert.equal((await lists('Problemi').boundingBox()).x, held.x);
+    await code.getByText('000000000000 → 111111111111', { exact: true }).waitFor();
+    await code.getByText('await store.save(order);').waitFor();
+    await code.getByRole('checkbox').check();
+    await code.getByText('5 file modificati · 1 letti', { exact: true }).waitFor();
+    await changed.getByRole('button', { name: /^package-lock/ }).click();
+    await code.getByText('La modifica è troppo lunga per essere mostrata qui.').waitFor();
+    mode.changesCause = 'Git refused the comparison: no route to host';
+    await code.getByRole('combobox', { name: 'Confronta con' }).click();
+    await page.getByRole('option', { name: /^Analizzato/ }).click();
+    await code.getByText(/no route to host/).waitFor();
+    mode.changesCause = null;
+    await button(code, 'Riprova').click();
+    await changed.getByRole('button', { name: /^util\.ts/ }).click();
+    await button(code, 'Leggi il file intero').click();
+    await code.getByRole('treeitem', { name: /util\.ts/ }).waitFor();
+    // The problems of the review and of the dependencies, the worst first: each opens its file at its line and says what is known of it.
+    mode.findings = REVIEW;
+    await lists('Problemi').click();
+    await code.getByRole('list', { name: 'Critici', exact: true }).getByRole('button', { name: /^Il pagamento si ripete/ }).click();
+    await code.getByText('src/main.ts:3', { exact: true }).first().waitFor();
+    await detail('Problema').getByText('Passa l’id dell’ordine come chiave di idempotenza.').waitFor();
+    await code.getByRole('button', { name: /^lib-ciao 20\.1\.7: pacchetto malevolo.*20 avvisi/ }).waitFor();
+    await code.getByText('1 parte non controllata').waitFor();
+    await page.keyboard.press('Escape');
+    // Left and come back to, the screen is as it was.
+    await tab('Panoramica').click();
+    await overview.getByRole('button', { name: /^3 problemi dalla review.*1 critico, 1 medio, 1 lieve/ }).waitFor();
+    await tab('Codice').click();
+    await code.getByRole('list', { name: 'Critici', exact: true }).waitFor();
+    await lists('File').click();
+    mode.findings = { findings: [], gaps: [] };
     await tab('Grafo').click();
     await thing('Client').waitFor();
     // Renamed node shows original analysis name in details and «Modifiche a mano», matches both names in search, and restores it via release (T2.D.13).

@@ -1,8 +1,8 @@
-// The code: the files of the run as a tree, the text of the one chosen, read at the line an evidence, a symbol or a step of a flow
-// names, and beside it what the run knows of the file. Nothing of the project is run: the text is read as the engine reads it.
+// The code: at the start the files of the run as a tree, what changed since another commit, or the problems found; beside the list the
+// text of the file chosen, read at the line an evidence, a symbol, a step of a flow or a problem names, or its change. Nothing of the project is run: the text is read as the engine reads it.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusKept } from '@acaprino/sigrid/shell';
-import { Button, Cell, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
+import { Button, Cell, Cluster, Column, Icon, Section, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
 import { Empty, ItemList, ItemRow } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';
 import { Tree } from '@acaprino/sigrid/assemblies';
@@ -17,9 +17,12 @@ import { Failed, Loading } from '../src/states.tsx';
 import { number, plural } from '../src/words.ts';
 import { callOutline, canRead, codeFiles, fileState, fileTree, flowPlaces, FOLDER, foldersOf, holderOf, placeAt, siteOf, symbolOutline } from './code.ts';
 import type { OutlineRow } from './code.ts';
+import { ChangesList, ChangeView, useComparison } from './code-changes.tsx';
+import { problemDetail, PROBLEM, ProblemsList, useProblems } from './code-problems.tsx';
 import { ScreenPanel, useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import { ctx, isOpenedFile } from './snapshot.ts';
+import type { CodeMode } from './storage.ts';
 import { model, useModelSlice, useSource, useSymbols } from './use-model.ts';
 
 const muted = (text: string) => <Text as="p" variant="muted">{text}</Text>;
@@ -62,9 +65,14 @@ function Outline() {
   const file = useModelSlice(s => s.kept.codeFile);
   const found = useSymbols(file ? `file:${file}` : null);
   const graph = useModelSlice(s => s.graph), holder = holderOf(graph, file);
-  const { go } = useFrame();
+  const { go, show } = useFrame();
+  const problems = useProblems().filter(item => item.file === file);
   if (!file) return muted('Scegli un file per vederne la struttura.');
   return <Column gap="lg">
+    {problems.length > 0 && <Section title={`Problemi · ${number(problems.length)}`} level={3} icon={<Icon name="alert" />} gap="xs">
+      <ItemList aria-label="Problemi del file">{problems.map(item => <ItemRow key={item.key} title={item.title} wrapTitle description={item.line > 0 ? `riga ${item.line}` : undefined}
+        onClick={() => { model.showProblem(item.key, item.file, item.line); show(problemDetail(item)); }} />)}</ItemList>
+    </Section>}
     {found?.error !== undefined ? <Failed title="Simboli non disponibili." cause={found.error} retry={() => model.retrySymbols(`file:${file}`)} />
       : !found || found.loading ? <Loading label="Lettura dei simboli…" />
       : <>
@@ -115,6 +123,8 @@ function Start() {
 
 export const codeActions = () => null;
 
+const MODES: readonly { mode: CodeMode; label: string }[] = [{ mode: 'files', label: 'File' }, { mode: 'changes', label: 'Modifiche' }, { mode: 'problems', label: 'Problemi' }];
+
 export function CodeScreen() {
   const { detail, show, close, asking, go } = useFrame();
   const context = useModelSlice(ctx), opened = useModelSlice(isOpenedFile), read = useModelSlice(s => s.server !== null), serverError = useModelSlice(s => s.serverError);
@@ -122,21 +132,32 @@ export function CodeScreen() {
   const file = useModelSlice(s => s.kept.codeFile), line = useModelSlice(s => s.kept.codeLine);
   const files = useMemo(() => codeFiles({ premap, graph }), [premap, graph]);
   const tree = useMemo(() => fileTree(files, mark => model.markUrl(mark)), [files]);
+  const mode = useModelSlice(s => s.kept.codeMode), problems = useProblems(), comparison = useComparison();
   const [expanded, setExpanded] = useState<string[]>(() => foldersOf(file));
   const [panes, setPanes] = useState<1 | 2>(2);
   useEffect(() => setExpanded(open => [...new Set([...open, ...foldersOf(file)])]), [file]);  // a file opened from elsewhere is in sight in the tree
-  useFocusKept(panes, file);
+  useFocusKept(panes, file, mode);
   const outlined = detail?.id === OUTLINE && !asking;
   useEffect(() => { if (outlined && detail?.key !== file) show(outlineDetail(file)); }, [file]);  // the outline follows the file read
   const state = fileState({ premap }, file), reading = Boolean(context) && !opened;  // a place kept from another run is not shown
-  const list = <Tree aria-label="File" nodes={tree} fill={panes === 2} search searchLabel="Cerca un file" virtual={panes === 2} selected={file || null}
+  const fileList = <Tree aria-label="File" nodes={tree} fill={panes === 2} search searchLabel="Cerca un file" virtual={panes === 2} selected={file || null}
     expanded={expanded} onExpandedChange={setExpanded} onSelect={id => { if (!id.endsWith(FOLDER)) at(id); }} />;
+  const lists: Record<CodeMode, { name: string; list: React.ReactNode }> = {
+    files: { name: `File · ${number(files.length)}`, list: fileList },
+    changes: { name: 'File modificati', list: <ChangesList /> },
+    problems: { name: `Problemi · ${number(problems.length)}`, list: <ProblemsList /> },
+  };
+  const { name, list } = lists[mode];
+  const pick = (next: CodeMode) => { if (detail?.id === (next === 'problems' ? OUTLINE : PROBLEM) && !asking) close(); model.showCode(next); };
   return <ScreenPanel title="Codice"
-    subtitle={file && reading ? <Text pre data-selectable="">{file}{line > 0 ? `:${line}` : ''}</Text> : reading ? plural(files.length, 'file', 'file') : undefined}
+    subtitle={mode === 'changes' && reading ? comparison : file && reading ? <Text pre data-selectable="">{file}{line > 0 ? `:${line}` : ''}</Text> : reading ? plural(files.length, 'file', 'file') : undefined}
     actions={<>
-      <Walk />
-      <Button variant="ghost" size="sm" disabled={!file || !reading} aria-pressed={outlined} onClick={() => (outlined ? close() : show(outlineDetail(file)))}>
+      {mode === 'files' && <Walk />}
+      <Button variant="ghost" size="sm" disabled={!file || !reading || mode === 'changes'} aria-pressed={outlined} onClick={() => (outlined ? close() : show(outlineDetail(file)))}>
         <Icon name="structure" />Struttura</Button>
+      <ToggleGroup aria-label="Che cosa elenca" value={mode} onValueChange={next => pick(next as CodeMode)}>
+        {MODES.map(item => <ToggleGroupItem key={item.mode} value={item.mode} disabled={!reading}>{item.label}</ToggleGroupItem>)}
+      </ToggleGroup>
     </>}>
     {!read ? !serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>
       : !context ? <Empty fill title="Nessun codice" description="Seleziona una repository: il suo sorgente si legge qui, senza eseguirlo."
@@ -144,11 +165,13 @@ export function CodeScreen() {
       : opened ? <Empty fill title="Sorgente non disponibile" description="Un file .daodan aperto da solo non porta il sorgente: serve una repository analizzata."
           action={<Button variant="outline" size="sm" onClick={() => go(() => model.navigate('graph'))}>Apri il grafo</Button>} />
       : <Cell grow>
-          <SplitPane start={list} startLabel="File" endLabel="Sorgente" label="Ridimensiona: file" defaultSize={280} minStart={200} minEnd={360}
+          <SplitPane start={list} startLabel={name} endLabel={mode === 'changes' ? 'Modifica' : 'Sorgente'} label="Ridimensiona: elenco" defaultSize={300} minStart={200} minEnd={360}
             show="end" storageKey="daodan.split.code" onPanesChange={setPanes}>
             <Column fill>
-              {panes === 1 && <Column pad="sm"><Fold label={`File · ${number(files.length)}`}>{list}</Fold></Column>}
-              {!file ? <Start /> : state.kind === 'excluded' || state.kind === 'absent'
+              {panes === 1 && <Column pad="sm"><Fold key={mode} label={name}>{list}</Fold></Column>}
+              {mode === 'changes' ? <ChangeView />
+                : !file ? mode === 'files' ? <Start /> : <Empty fill title={problems.length ? 'Scegli un problema' : 'Nessun file da leggere'}
+                    description={problems.length ? 'Il sorgente si apre alla sua riga; quelli senza un file si leggono nel dettaglio.' : 'Quando un problema indica un file, il sorgente si apre qui.'} /> : state.kind === 'excluded' || state.kind === 'absent'
                 ? <Column pad="lg"><Empty title={state.kind === 'excluded' ? 'File escluso dalla lettura' : 'File non in questo run'}
                     description={state.kind === 'excluded' ? `${file} · ${state.why}` : file}
                     action={<Button variant="outline" size="sm" onClick={() => at('')}>Scegli un altro file</Button>} /></Column>

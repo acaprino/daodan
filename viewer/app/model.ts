@@ -10,6 +10,7 @@ import {
   commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, memoryField, removeBody, removedWords, runBody,
   runOff, runWords, setBody, setWords, withMemory, workOf,
 } from './commands.ts';
+import type { Changes } from './changes.ts';
 import type { CommandDraft, EnvDraft } from './commands.ts';
 import { behind, joined, NO_DIALOGUE } from './dialogue.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
@@ -21,12 +22,14 @@ import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
 import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, objectQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
 import type { Conflict, Field, FieldEntry, Keep, ObjectHistory, NetworkAnswer, Project, ProjectLogs, RecordKind, Records, Revision } from './project.ts';
+import type { Findings } from './problems.ts';
+import type { SecurityReport } from './security.ts';
 import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
-import type { Kept, Place, Stage } from './storage.ts';
+import type { CodeMode, Kept, Place, Stage } from './storage.ts';
 
 const RECONNECT_MS = 4000;  // a stream that said nothing is opened again after this
 const ANSWER_MS = 700;
@@ -57,7 +60,8 @@ export function createModel(host: Host) {
     graph: null, graphError: '', graphLoading: false,
     flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null, flowWanted: false, codeAsked: 0,
     groupWanted: false,
-    engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
+    engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, findings: null, findingsError: '', security: null, securityError: '', problem: '',
+    changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], events: [],
     engineDraft: null, engineSaid: '', engineSaidAt: 0, engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {}, memoryDraft: null,
@@ -65,7 +69,7 @@ export function createModel(host: Host) {
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
   // choice in course, and where the stream arrived.
-  let graphRun = '', graphAsked = 0;
+  let graphRun = '', graphAsked = 0, changesRun = '', changesAsked = 0;
   // The records asked and not answered yet: their run, head and kind; an answer for other ones is dropped (`loadRecords`).
   let recordsAsked = '';
   let dialogueAsked = false;  // the conversation is being read: one reading at a time
@@ -176,7 +180,7 @@ export function createModel(host: Host) {
     void loadDialogue();
     if (ready && c) say(`Contesto pronto: ${slug(c)} · ${c.branch}`);
     if (grown) {
-      for (const page of [premapPage, entriesPage, unlinkedPage]) page.stale();
+      for (const page of [premapPage, entriesPage, unlinkedPage, securityPage]) page.stale();
       flowsRun = '';
       flowDetailKey = '';
     }
@@ -233,6 +237,11 @@ export function createModel(host: Host) {
     if (viewingPaths(now) && !now.pathPage) loadPathPage();
     const stage = now.kept.analysisStage;
     if (SHOWS_PREMAP.includes(stage) || (c && !isOpenedFile(now) && ['overview', 'code', 'graph'].includes(now.kept.screen))) premapPage.load();  // the graph's ways into the code ask which files are read
+    if (c && !isOpenedFile(now) && ['overview', 'code'].includes(now.kept.screen)) {
+      findingsPage.load();
+      if (now.kept.screen === 'code' && now.kept.codeMode === 'problems' && over('check_dependencies')) securityPage.load();
+      if (now.kept.screen === 'code' && now.kept.codeMode === 'changes') loadChanges();
+    }
     if (stage === 'find_entry_points' && over(stage)) entriesPage.load();
     if (stage === 'link_calls' && now.server?.links?.state === 'done') unlinkedPage.load();
   }
@@ -251,14 +260,17 @@ export function createModel(host: Host) {
     graphRun = '';
     flowsRun = '';
     flowDetailKey = '';
-    for (const page of [premapPage, entriesPage, unlinkedPage]) page.drop();
+    for (const page of [premapPage, entriesPage, unlinkedPage, findingsPage, securityPage]) page.drop();
+    changesRun = '';
+    changesAsked += 1;
     graphAsked += 1;
     flowsAsked += 1;
     flowDetailAsked += 1;
     recordsAsked = '';
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
+      flowWanted: false, planGraph: false, symbols: null, source: null, findings: null, findingsError: '', security: null, securityError: '', problem: '',
+      changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -288,6 +300,35 @@ export function createModel(host: Host) {
     found => ({ premap: { ...found, dependencies: found.units.flatMap(u => u.dependencies.map(d => ({ ...d, unit: u.name }))) } }), premapError => ({ premapError }));
   const entriesPage = reader<{ entries: Entry[] }>('/api/app/entries', ({ entries }) => ({ entries }), entriesError => ({ entriesError }));
   const unlinkedPage = reader<Unlinked>('/api/app/unlinked', unlinked => ({ unlinked }), unlinkedError => ({ unlinkedError }));
+  const findingsPage = reader<Findings>('/api/findings', findings => ({ findings }), findingsError => ({ findingsError }));
+  const securityPage = reader<SecurityReport>('/api/app/security', security => ({ security }), securityError => ({ securityError }));
+
+  // The comparison with the commit chosen, once for each: another one asked meanwhile takes its place.
+  async function loadChanges(): Promise<void> {
+    const run = ctx(now)?.run_id, key = `${run} ${now.changeBase}`;
+    if (!run || changesRun === key) return;
+    changesRun = key;
+    const mine = ++changesAsked, wanted = () => mine === changesAsked;
+    set({ changesLoading: true, changesError: '' });
+    const query = now.changeBase ? `?${new URLSearchParams({ base: now.changeBase })}` : '';
+    try {
+      const changes = await whenFree(() => get<Changes>(`/api/app/changes${query}`), sayBusy, wanted);
+      if (changes && wanted()) set({ changes, changesLoading: false });
+    } catch (error) {
+      if (wanted()) set({ changesLoading: false, changesError: causeOf(error) });
+    }
+  }
+  function compareWith(changeBase: string) {
+    set({ changeBase, changeFile: '', changeReviewed: [] });
+    loadChanges();
+  }
+  // What the code screen lists. The problems are read again each time they are opened: a review can have ended meanwhile.
+  function showCode(codeMode: CodeMode) {
+    if (codeMode === 'problems') findingsPage.stale();
+    keep({ codeMode });
+    if (now.kept.screen !== 'code') navigate('code');
+    else loadViews();
+  }
 
   async function loadGraph(): Promise<void> {
     const run = ctx(now)?.run_id;
@@ -681,6 +722,7 @@ export function createModel(host: Host) {
     }
   }
   function navigate(screen: Place) {
+    if (screen === 'overview') findingsPage.stale();
     set({ kept: { ...now.kept, screen }, groupWanted: false, engineFromStep: false });
     loadViews();  // the graph screen draws its level, the analysis the first one
     settle();
@@ -1064,6 +1106,7 @@ export function createModel(host: Host) {
     set({ codeAsked: now.codeAsked + 1 });
   }
   function openCode(codeFile: string, codeLine = 0) {
+    keep({ codeMode: 'files' });
     readAt(codeFile, codeLine);
     navigate('code');
   }
@@ -1087,7 +1130,12 @@ export function createModel(host: Host) {
     explorerUrl: () => `/?${new URLSearchParams({ token: host.token, run: ctx(now)?.run_id ?? '' })}`,
     markUrl: (mark: string | null | undefined) => markAddress('/api/app/mark', mark, host.token),
     setRepositoryUrl, verifyRepositoryUrl, selectRepository, setBranch: (branch: string) => set({ branch }),
-    recheckSecurity: () => get<import('./security.ts').SecurityReport>('/api/app/security'),
+    recheckSecurity: () => get<SecurityReport>('/api/app/security'),
+    showCode, compareWith, retryChanges() { changesRun = ''; loadChanges(); },
+    refreshProblems() { findingsPage.stale(); securityPage.stale(); loadViews(); },
+    showChange: (changeFile: string) => set({ changeFile }), setReviewed: (changeReviewed: readonly string[]) => set({ changeReviewed }),
+    // A problem chosen: its file is read at its line, or none is where it names none.
+    showProblem(problem: string, file: string, line: number) { set({ problem }); readAt(file, line); },
     retryPremap() { premapPage.load(); }, retryEntries() { entriesPage.load(); }, retryUnlinked() { unlinkedPage.load(); },
     retryGraph() { graphRun = ''; set({ graphError: '' }); loadGraph(); },
     selectNode: (id: string) => chosen(id), groupShown: () => set({ groupWanted: false }), flowShown: () => set({ flowWanted: false }), openGroup, closeGroup, toggleGroup,

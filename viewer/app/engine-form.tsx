@@ -101,7 +101,7 @@ export function EngineForm() {
             onChange={event => model.editEngine({ api_key: event.target.value })} />
         </FormField>}
         <Cluster>
-          <Button type="submit" variant="outline" loading={s.engineBusy.includes('save')} disabled={s.engineBusy.includes('forget')}><Icon name="check" />Salva</Button>
+          <Button type="submit" loading={s.engineBusy.includes('save')} disabled={s.engineBusy.includes('forget')}><Icon name="check" />Salva</Button>
           <Button variant="outline" loading={s.engineBusy.includes('probe')}
             disabled={!activeEngine || s.engineBusy.includes('forget')}
             onClick={() => { model.probeEngine(); }}>

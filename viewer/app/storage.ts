@@ -8,6 +8,7 @@ export const STORAGE = 'daodan-app-v3';  // v3: the step of the analysis is an i
 export type Place = 'overview' | 'analysis' | 'graph' | 'code' | 'exploration' | 'engine';
 // The step of the analysis in view: «repository», or the id of a step of the plan (`pipeline.IDS`).
 export type Stage = string;
+export type CodeMode = 'files' | 'changes' | 'problems';
 export type Kept = {
   screen: Place; analysisStage: Stage; repositoryUrl: string; runId: string;
   treeSelected: string; treeOpen: Record<string, boolean>;
@@ -26,6 +27,7 @@ export type Kept = {
   graphAround: string[];  // what the person chose, opened or closed last: an open group too, which `graphRoot` never is
   graphDirection: 'out' | 'in' | 'both'; graphKind: 'all' | 'calls' | 'imports' | 'uses';
   graphMinimap: boolean;  // the small map of the whole graph, in a corner of the canvas
+  codeMode: CodeMode;  // what the code screen lists: the files, what changed in them, the problems found
   codeFile: string; codeLine: number;  // the file read on the code screen, and the line it is read at (0: none)
 };
 
@@ -34,7 +36,7 @@ export const DEFAULTS: Kept = {
   screen: 'analysis', analysisStage: 'repository', repositoryUrl: '', runId: '',
   treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, graphCompact: false, requestsClosed: [], desktopNotices: true, dynamicStep: true,
   graphSearch: '', graphRoot: '', graphOpen: [], natures: [], natureMode: 'highlight', graphProfile: null, graphDirection: 'both', graphDepth: 'all', graphAround: [], graphKind: 'all',
-  graphMinimap: true, codeFile: '', codeLine: 0,
+  graphMinimap: true, codeMode: 'files', codeFile: '', codeLine: 0,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -61,6 +63,7 @@ export function readKept(storage: Host['storage']): { kept: Kept; available: boo
   if (typeof kept.desktopNotices !== 'boolean') kept.desktopNotices = true;
   if (typeof kept.dynamicStep !== 'boolean') kept.dynamicStep = true;
   if (typeof kept.graphMinimap !== 'boolean') kept.graphMinimap = true;
+  if (!['files', 'changes', 'problems'].includes(kept.codeMode)) kept.codeMode = 'files';
   if (typeof kept.codeFile !== 'string') kept.codeFile = '';
   if (!Number.isInteger(kept.codeLine) || kept.codeLine < 0) kept.codeLine = 0;
   return { kept, available };
