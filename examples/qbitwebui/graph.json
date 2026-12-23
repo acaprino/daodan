@@ -44,7 +44,6 @@
         "typescript",
         "vite",
         "tailwind",
-        "tanstack-react-query",
         "colord",
         "jszip",
         "lucide-react",
@@ -62,8 +61,8 @@
         "sqlite",
         "docker",
         "github.actions",
-        "github-pages",
-        "tanstackquery"
+        "tanstackquery",
+        "github.pages"
       ],
       "start": {
         "command": "bun run src/server/index.ts",
@@ -271,6 +270,7 @@
     },
     {
       "name": "Google Fonts",
+      "registry": "googlefonts",
       "type": "servizio o API",
       "url": "https://fonts.googleapis.com/css2",
       "declared_in": [
@@ -289,7 +289,11 @@
         ".github/workflows/docker.yml",
         ".github/workflows/docs.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/tests.yml",
+        ".github/workflows/docker.yml",
+        ".github/workflows/docs.yml"
+      ]
     },
     {
       "name": "GitHub Container Registry",
@@ -1320,7 +1324,11 @@
       "method": "POST",
       "path": "/api/instances/:id/qbt/*",
       "handler": "src/server/routes/proxy.ts:60",
-      "note": "POST /torrents/add multipart upload"
+      "note": "POST /torrents/add multipart upload",
+      "used_by": [
+        "src/hooks/useTorrents.ts:65",
+        "src/hooks/useRSSManager.ts:366"
+      ]
     },
     {
       "caller": "src/api/qbittorrent.ts:331",
@@ -1328,7 +1336,10 @@
       "method": "GET",
       "path": "/api/instances/:id/qbt/*",
       "handler": "src/server/routes/proxy.ts:60",
-      "note": "GET /torrents/export binary download"
+      "note": "GET /torrents/export binary download",
+      "used_by": [
+        "src/hooks/useTorrents.ts:224"
+      ]
     },
     {
       "caller": "src/api/qbittorrent.ts:361",
@@ -1336,7 +1347,11 @@
       "method": "GET",
       "path": "/api/instances/:id/qbt/*",
       "handler": "src/server/routes/proxy.ts:60",
-      "note": "GET /transfer/speedLimitsMode"
+      "note": "GET /transfer/speedLimitsMode",
+      "used_by": [
+        "src/components/StatusBar.tsx:81",
+        "src/mobile/MobileApp.tsx:74"
+      ]
     },
     {
       "caller": "src/api/qbittorrent.ts:366",
@@ -1344,7 +1359,11 @@
       "method": "POST",
       "path": "/api/instances/:id/qbt/*",
       "handler": "src/server/routes/proxy.ts:60",
-      "note": "POST /transfer/toggleSpeedLimitsMode"
+      "note": "POST /transfer/toggleSpeedLimitsMode",
+      "used_by": [
+        "src/components/StatusBar.tsx:95",
+        "src/mobile/MobileApp.tsx:88"
+      ]
     },
     {
       "caller": "src/api/qbittorrent.ts:377",
@@ -1352,7 +1371,10 @@
       "method": "POST",
       "path": "/api/instances/:id/qbt/*",
       "handler": "src/server/routes/proxy.ts:60",
-      "note": "POST /app/setPreferences"
+      "note": "POST /app/setPreferences",
+      "used_by": [
+        "src/components/SettingsPanel.tsx:153"
+      ]
     },
     {
       "caller": "src/api/qbittorrent.ts:393",
@@ -1997,6 +2019,16 @@
       "what": "installs dependencies from bun.lock via bun install"
     },
     {
+      "caller": ".github/workflows/tests.yml:18",
+      "to": "npm",
+      "what": "installs dependencies from bun.lock in the CI job"
+    },
+    {
+      "caller": ".github/workflows/docs.yml:28",
+      "to": "npm",
+      "what": "installs dependencies from bun.lock before the documentation build"
+    },
+    {
       "caller": "net-agent/Dockerfile:1",
       "to": "Docker Hub",
       "what": "pulls golang:1.22-alpine base image at build"
@@ -2009,7 +2041,12 @@
     {
       "caller": ".github/workflows/docker.yml:45",
       "to": "GitHub Container Registry",
-      "what": "pushes multi-arch qbitwebui and qbitwebui-agent images to ghcr.io"
+      "what": "pushes multi-arch qbitwebui image to ghcr.io"
+    },
+    {
+      "caller": ".github/workflows/docker.yml:82",
+      "to": "GitHub Container Registry",
+      "what": "pushes multi-arch qbitwebui-agent image to ghcr.io"
     },
     {
       "caller": ".github/workflows/docs.yml:45",
@@ -2250,6 +2287,7 @@
       "node_type": "filesystem",
       "kind": "cached candidate .torrent files under DATA_PATH/cross-seed-cache",
       "declared_in": [
+        "src/server/utils/crossSeedCache.ts:9",
         "src/server/utils/crossSeedCache.ts:10"
       ],
       "writes": [
@@ -2265,6 +2303,7 @@
       "node_type": "filesystem",
       "kind": "dry-run output .torrent files under DATA_PATH/cross-seeds",
       "declared_in": [
+        "src/server/utils/crossSeedCache.ts:9",
         "src/server/utils/crossSeedCache.ts:10"
       ],
       "writes": [
@@ -2288,7 +2327,7 @@
         "src/server/utils/crossSeedWorker.ts:76"
       ],
       "reads": [
-        "src/server/routes/crossSeed.ts:104",
+        "src/server/routes/crossSeed.ts:106",
         "src/server/utils/crossSeedWorker.ts:99"
       ]
     },
@@ -2351,9 +2390,39 @@
         "src/server/utils/logger.ts:36"
       ]
     },
+    "memory/loginRateLimits": {
+      "node_type": "altro",
+      "kind": "in-memory Map counting the sign-in attempts per client, five per minute",
+      "declared_in": [
+        "src/server/utils/rateLimit.ts:6"
+      ],
+      "writes": [
+        "src/server/utils/rateLimit.ts:16",
+        "src/server/utils/rateLimit.ts:24",
+        "src/server/utils/rateLimit.ts:29",
+        "src/server/utils/rateLimit.ts:36"
+      ],
+      "reads": [
+        "src/server/utils/rateLimit.ts:13"
+      ]
+    },
+    "memory/instanceBackoff": {
+      "node_type": "altro",
+      "kind": "in-memory Map holding the pause of 10, 15 or 30 seconds of an instance that does not answer",
+      "declared_in": [
+        "src/server/routes/instances.ts:17"
+      ],
+      "writes": [
+        "src/server/routes/instances.ts:114",
+        "src/server/routes/instances.ts:147"
+      ],
+      "reads": [
+        "src/server/routes/instances.ts:107"
+      ]
+    },
     "localStorage/preferences": {
       "node_type": "entità",
-      "kind": "browser localStorage keys for themes, customViews, columns, sort, pagination, path history, ratio threshold, date settings, and mobile compact mode",
+      "kind": "browser localStorage keys for theme and custom themes, customViews, columns, sort, pagination, details panel height, path history, ratio threshold, hidden added time, mobile compact mode, single-instance auto-open, and quick settings",
       "declared_in": [
         "src/contexts/ThemeProvider.tsx:5",
         "src/utils/customViews.ts:6"
@@ -2363,6 +2432,10 @@
         "src/components/InstanceManager.tsx:364",
         "src/components/TorrentDetailsPanel.tsx:900",
         "src/components/TorrentList.tsx:156",
+        "src/components/TorrentList.tsx:161",
+        "src/components/TorrentList.tsx:311",
+        "src/components/TorrentList.tsx:454",
+        "src/components/TorrentList.tsx:458",
         "src/contexts/PaginationProvider.tsx:17",
         "src/contexts/ThemeProvider.tsx:53",
         "src/contexts/ThemeProvider.tsx:60",
@@ -2377,6 +2450,11 @@
         "src/components/InstanceManager.tsx:133",
         "src/components/InstanceManager.tsx:136",
         "src/components/TorrentList.tsx:99",
+        "src/components/TorrentList.tsx:104",
+        "src/components/TorrentList.tsx:111",
+        "src/components/TorrentList.tsx:123",
+        "src/components/TorrentList.tsx:129",
+        "src/components/TorrentList.tsx:147",
         "src/contexts/PaginationProvider.tsx:7",
         "src/contexts/ThemeProvider.tsx:26",
         "src/contexts/ThemeProvider.tsx:31",
@@ -2535,7 +2613,7 @@
       "class": "client_hash_routing"
     },
     {
-      "what": "Four backend routes have frontend wrappers in src/api/ that are covered by unit tests but not yet called by any UI component: GET /api/cross-seed/status (getSchedulerStatus), GET /api/cross-seed/history/:instanceId (getSearchHistory), GET /api/cross-seed/history/:instanceId/:searcheeId/decisions (getDecisions), and GET /api/stats/periods (getPeriods); likewise moveRSSItem, markRSSAsRead, and renameRSSRule in src/api/qbittorrent.ts have no UI caller",
+      "what": "Four backend routes have frontend wrappers in src/api/ that are covered by unit tests but not yet called by any UI component: GET /api/cross-seed/status (getSchedulerStatus), GET /api/cross-seed/history/:instanceId (getSearchHistory), GET /api/cross-seed/history/:instanceId/:searcheeId/decisions (getDecisions), and GET /api/stats/periods (getPeriods); likewise moveRSSItem, markRSSAsRead, and renameRSSRule in src/api/qbittorrent.ts have no UI caller; getCachedTorrent and hasCachedTorrent (src/server/utils/crossSeedCache.ts:55 and 61) are called only by tests, so the cached .torrent files are written, counted and deleted but never read back",
       "class": "no_caller_in_repository"
     },
     {
@@ -2553,6 +2631,10 @@
     {
       "what": "Full dynamic observation requires external qBittorrent and Prowlarr instances and an ENCRYPTION_KEY of at least 32 characters",
       "class": "needs_live_service"
+    },
+    {
+      "what": "DATA_PATH is read only at src/server/utils/crossSeedCache.ts:9 and no Dockerfile, workflow or document sets it: in the published image it falls back to ./data under /app, while the declared volume is /data (Dockerfile:9,17,18,21), so whether the cached .torrent files survive a new container depends on a setting outside the repository",
+      "class": "address_from_environment"
     }
   ]
 }

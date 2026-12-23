@@ -3,7 +3,7 @@
  "root": "qbitwebui",
  "scope": "sistema",
  "commit": "a45d1d4ba7e2e4098e3197dd2fb843c9913842ef",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "qbitwebui",
@@ -515,7 +515,7 @@
     "src/utils/ratioThresholds.ts",
     "store:localStorage/preferences"
    ],
-   "what": "User interface state persisted in browser localStorage: active and custom themes, saved torrent views, column layout, pagination size, ratio threshold, date format, path history, and mobile compact mode.",
+   "what": "User interface state persisted in browser localStorage: active and custom themes, saved torrent views, column layout and sort order, pagination size, details panel height, ratio threshold, hidden time of the added date, path history, mobile compact mode, and dashboard switches (single-instance auto-open and quick settings).",
    "proof": [
     {
      "at": "src/contexts/ThemeProvider.tsx:5",
@@ -896,8 +896,12 @@
     "store:files/cross-seeds",
     "store:files/link-dir"
    ],
-   "what": "Disk directories under DATA_PATH (default ./data) holding cached candidate .torrent files (cross-seed-cache/), dry-run outputs (cross-seeds/), and optional flexible-mode hardlinks (link_dir).",
+   "what": "Directories of the cross-seed scan: cached candidate .torrent files (cross-seed-cache/) and dry-run outputs (cross-seeds/) under DATA_PATH (default ./data, not set by the container image), and the hardlink directory chosen per instance (link_dir) for flexible matching.",
    "proof": [
+    {
+     "at": "src/server/utils/crossSeedCache.ts:9",
+     "has": "process.env.DATA_PATH || './data'"
+    },
     {
      "at": "src/server/utils/crossSeedCache.ts:10",
      "has": "cross-seed-cache"
@@ -1394,6 +1398,7 @@
    "name": "Google Fonts",
    "type": "servizio o API",
    "position": "external",
+   "registry": "googlefonts",
    "family": "provider",
    "role": "web font stylesheets for JetBrains Mono and Outfit",
    "mode": "CSS @import fetched by the browser",
@@ -1538,8 +1543,8 @@
      "to": "Sign In",
      "data": "username and password submission in register mode",
      "kind": "attiva",
-     "cite": "src/components/AuthForm.tsx:25",
-     "has": "async function handleSubmit"
+     "cite": "src/components/AuthForm.tsx:62",
+     "has": "onSubmit={handleSubmit}"
     },
     {
      "from": "Sign In",
@@ -1645,8 +1650,8 @@
      "to": "Sign In",
      "data": "username and password submission",
      "kind": "attiva",
-     "cite": "src/components/AuthForm.tsx:25",
-     "has": "async function handleSubmit"
+     "cite": "src/components/AuthForm.tsx:62",
+     "has": "onSubmit={handleSubmit}"
     },
     {
      "from": "Sign In",
@@ -1762,8 +1767,8 @@
      "to": "Mobile web app",
      "data": "tap on Logout in mobile menu",
      "kind": "attiva",
-     "cite": "src/mobile/MobileApp.tsx:227",
-     "has": "Logout"
+     "cite": "src/mobile/MobileApp.tsx:301",
+     "has": "handleLogout()"
     },
     {
      "from": "Mobile web app",
@@ -1853,8 +1858,8 @@
      "to": "Instances",
      "data": "current and new password in Change Password modal",
      "kind": "attiva",
-     "cite": "src/components/InstanceManager.tsx:367",
-     "has": "handlePasswordChange"
+     "cite": "src/components/InstanceManager.tsx:1086",
+     "has": "onSubmit={handlePasswordChange}"
     },
     {
      "from": "Instances",
@@ -2049,100 +2054,261 @@
     "Auth middleware and crypto",
     "Encryption salt file",
     "Instance",
-    "qBittorrent",
-    "Agent HTTP API"
+    "qBittorrent"
    ],
    "arrows": [
     {
      "from": "Person",
      "to": "Instances",
-     "data": "instance URL, credentials, agent settings, or test click",
+     "data": "instance label, URL, sign-in and agent settings",
      "kind": "attiva",
-     "cite": "src/components/InstanceManager.tsx:186",
-     "has": "async function handleSubmit"
+     "cite": "src/components/InstanceManager.tsx:682",
+     "has": "onSubmit={handleSubmit}"
     },
     {
      "from": "Instances",
      "to": "Frontend API client",
-     "data": "create, update, or delete instance call",
+     "data": "create call, or update call when editing",
      "kind": "chiama",
      "cite": "src/components/InstanceManager.tsx:198",
-     "has": "await createInstance(submitData)"
+     "has": "createInstance(submitData)"
+    },
+    {
+     "from": "Person",
+     "to": "Instances",
+     "data": "click on Delete in the confirmation dialog",
+     "kind": "attiva",
+     "cite": "src/components/InstanceManager.tsx:1063",
+     "has": "onClick={handleDelete}"
+    },
+    {
+     "from": "Instances",
+     "to": "Frontend API client",
+     "data": "delete call",
+     "kind": "chiama",
+     "cite": "src/components/InstanceManager.tsx:223",
+     "has": "deleteInstance("
     },
     {
      "from": "Frontend API client",
      "to": "Instance routes",
-     "data": "POST/PUT/DELETE /api/instances request",
+     "data": "POST /api/instances, or PUT for an edit",
      "kind": "chiama",
      "cite": "src/api/instances.ts:41",
      "has": "fetch('/api/instances'"
     },
     {
-     "from": "Instances",
+     "from": "Frontend API client",
      "to": "Instance routes",
-     "data": "POST /api/instances/test, /:id/test, or /test-agent",
+     "data": "DELETE /api/instances/:id",
      "kind": "chiama",
-     "cite": "src/components/InstanceManager.tsx:242",
-     "has": "fetch('/api/instances/test'"
+     "cite": "src/api/instances.ts:69",
+     "has": "/api/instances/${id}"
     },
     {
      "from": "Instance routes",
      "to": "Auth middleware and crypto",
-     "data": "URL validation and AES-256-GCM encryption of qbt_password",
+     "data": "check of the instance address",
+     "kind": "chiama",
+     "cite": "src/server/routes/instances.ts:206",
+     "has": "validateUrl(body.url)"
+    },
+    {
+     "from": "Instance routes",
+     "to": "Auth middleware and crypto",
+     "data": "AES-256-GCM encryption of the qBittorrent sign-in",
      "kind": "chiama",
      "cite": "src/server/routes/instances.ts:211",
-     "has": "encrypt(body.qbt_password)"
+     "has": "encrypt("
     },
     {
      "from": "Encryption salt file",
      "to": "Auth middleware and crypto",
-     "data": "PBKDF2 salt for encryption key derivation",
+     "data": "PBKDF2 salt for the encryption key",
      "kind": "legge",
      "cite": "src/server/utils/crypto.ts:27",
      "has": "readFileSync(SALT_PATH)"
     },
     {
+     "from": "Auth middleware and crypto",
+     "to": "Encryption salt file",
+     "data": "new random salt, the first time",
+     "kind": "scrive",
+     "cite": "src/server/utils/crypto.ts:31",
+     "has": "writeFileSync(SALT_PATH"
+    },
+    {
      "from": "Instance routes",
      "to": "Instance",
-     "data": "inserted, updated, or deleted instance record",
+     "data": "new instance row",
      "kind": "scrive",
      "cite": "src/server/routes/instances.ts:215",
      "has": "INSERT INTO instances"
     },
     {
      "from": "Instance routes",
+     "to": "Instance",
+     "data": "changed fields of the instance row",
+     "kind": "scrive",
+     "cite": "src/server/routes/instances.ts:306",
+     "has": "UPDATE instances SET"
+    },
+    {
+     "from": "Instance routes",
+     "to": "Instance",
+     "data": "deletion of the instance row",
+     "kind": "scrive",
+     "cite": "src/server/routes/instances.ts:417",
+     "has": "DELETE FROM instances"
+    },
+    {
+     "from": "Person",
+     "to": "Instances",
+     "data": "click on Test Connection",
+     "kind": "attiva",
+     "cite": "src/components/InstanceManager.tsx:863",
+     "has": "onClick={testConnection}"
+    },
+    {
+     "from": "Instances",
+     "to": "Instance routes",
+     "data": "POST /api/instances/test with the values of the form",
+     "kind": "chiama",
+     "cite": "src/components/InstanceManager.tsx:242",
+     "has": "'/api/instances/test'"
+    },
+    {
+     "from": "Instances",
+     "to": "Instance routes",
+     "data": "POST /api/instances/:id/test when editing without a new password",
+     "kind": "chiama",
+     "cite": "src/components/InstanceManager.tsx:237",
+     "has": "/test`"
+    },
+    {
+     "from": "Instance",
+     "to": "Instance routes",
+     "data": "stored instance to test",
+     "kind": "legge",
+     "cite": "src/server/routes/instances.ts:323",
+     "has": "FROM instances WHERE id = ?"
+    },
+    {
+     "from": "Instance routes",
      "to": "qBittorrent",
-     "data": "POST /api/v2/auth/login and GET /api/v2/app/version test",
+     "data": "sign-in with the values of the form",
      "kind": "chiama",
      "cite": "src/server/utils/qbt.ts:80",
      "has": "/api/v2/auth/login"
     },
     {
      "from": "Instance routes",
-     "to": "Agent HTTP API",
-     "data": "GET /health probe on port 9876 or custom agent URL",
+     "to": "qBittorrent",
+     "data": "version request",
      "kind": "chiama",
-     "cite": "src/server/routes/instances.ts:397",
-     "has": "${targetUrl}/health"
+     "cite": "src/server/utils/qbt.ts:101",
+     "has": "/api/v2/app/version"
+    },
+    {
+     "from": "Instance routes",
+     "to": "Instances",
+     "data": "success with the qBittorrent version",
+     "kind": "trasferisce",
+     "cite": "src/server/routes/instances.ts:367",
+     "has": "version: result.version"
     }
    ],
    "entries": [
     {
      "node": "Instances",
      "kind": "controllo dell'interfaccia",
-     "what": "Add/Edit/Delete Instance and Test Connection buttons"
+     "what": "instance form to add or edit, and Delete confirmation"
+    },
+    {
+     "node": "Instances",
+     "kind": "controllo dell'interfaccia",
+     "what": "Test Connection button of the instance form"
     }
    ],
    "effects": [
     {
      "node": "Instance",
      "kind": "state change",
-     "what": "qBittorrent instance persisted or removed"
+     "what": "qBittorrent instance inserted, updated or deleted"
     },
     {
      "node": "Instances",
      "kind": "shown value",
-     "what": "updated instance cards and connection test status"
+     "what": "qBittorrent version, or the reason of the failure"
+    }
+   ]
+  },
+  {
+   "name": "Network agent reachability test",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Person",
+    "Instances",
+    "Instance routes",
+    "Agent HTTP API"
+   ],
+   "arrows": [
+    {
+     "from": "Person",
+     "to": "Instances",
+     "data": "click on Test beside the agent address",
+     "kind": "attiva",
+     "cite": "src/components/InstanceManager.tsx:826",
+     "has": "onClick={testAgentConnection}"
+    },
+    {
+     "from": "Person",
+     "to": "Instances",
+     "data": "agent switched on in the instance form",
+     "kind": "attiva",
+     "cite": "src/components/InstanceManager.tsx:782",
+     "has": "onChange={handleAgentToggle}"
+    },
+    {
+     "from": "Instances",
+     "to": "Instance routes",
+     "data": "POST /api/instances/test-agent",
+     "kind": "chiama",
+     "cite": "src/components/InstanceManager.tsx:304",
+     "has": "/api/instances/test-agent"
+    },
+    {
+     "from": "Instance routes",
+     "to": "Agent HTTP API",
+     "data": "GET /health on the custom address or on port 9876 of the qBittorrent host",
+     "kind": "chiama",
+     "cite": "src/server/routes/instances.ts:397",
+     "has": "/health`"
+    },
+    {
+     "from": "Instance routes",
+     "to": "Instances",
+     "data": "success, or agent not responding",
+     "kind": "trasferisce",
+     "cite": "src/server/routes/instances.ts:398",
+     "has": "success: true"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Instances",
+     "kind": "controllo dell'interfaccia",
+     "what": "agent toggle and Test button of the agent address"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Instances",
+     "kind": "shown value",
+     "what": "whether the agent is reachable"
     }
    ]
   },
@@ -2157,9 +2323,34 @@
     "Instances",
     "Instance routes",
     "Instance",
-    "qBittorrent"
+    "qBittorrent",
+    "Frontend API client"
    ],
    "arrows": [
+    {
+     "from": "Instances",
+     "to": "Frontend API client",
+     "data": "list of the instances on opening",
+     "kind": "chiama",
+     "cite": "src/components/InstanceManager.tsx:148",
+     "has": "getInstances()"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Instance routes",
+     "data": "GET /api/instances",
+     "kind": "chiama",
+     "cite": "src/api/instances.ts:33",
+     "has": "fetch('/api/instances'"
+    },
+    {
+     "from": "Instance",
+     "to": "Instance routes",
+     "data": "instances of the signed-in user",
+     "kind": "legge",
+     "cite": "src/server/routes/instances.ts:50",
+     "has": "FROM instances WHERE user_id = ?"
+    },
     {
      "from": "Instances",
      "to": "Instance routes",
@@ -2183,6 +2374,14 @@
      "kind": "chiama",
      "cite": "src/server/routes/instances.ts:130",
      "has": "/api/v2/torrents/info"
+    },
+    {
+     "from": "Instance routes",
+     "to": "Instance routes",
+     "data": "pause of 10, 15 or 30 seconds for an instance that does not answer",
+     "kind": "trasforma",
+     "cite": "src/server/routes/instances.ts:114",
+     "has": "instanceBackoff.set("
     },
     {
      "from": "Instance routes",
@@ -2212,6 +2411,144 @@
    "name": "Torrent listing and control",
    "area": "funzioni principali",
    "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Torrent workspace",
+    "Frontend API client",
+    "qBittorrent and agent proxy",
+    "Instance",
+    "qBittorrent",
+    "Person"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent workspace",
+     "to": "Frontend API client",
+     "data": "torrent list query with the active filters",
+     "kind": "chiama",
+     "cite": "src/components/TorrentList.tsx:322",
+     "has": "useTorrents("
+    },
+    {
+     "from": "Torrent workspace",
+     "to": "Frontend API client",
+     "data": "transfer status query",
+     "kind": "chiama",
+     "cite": "src/components/StatusBar.tsx:107",
+     "has": "useTransferInfo()"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "qBittorrent and agent proxy",
+     "data": "GET torrents/info and transfer/info under /api/instances/:id/qbt/v2",
+     "kind": "chiama",
+     "cite": "src/api/qbittorrent.ts:13",
+     "has": "getBase(instanceId)"
+    },
+    {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "qBittorrent address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
+    },
+    {
+     "from": "qBittorrent and agent proxy",
+     "to": "qBittorrent",
+     "data": "forwarded torrent and transfer reads",
+     "kind": "chiama",
+     "cite": "src/server/routes/proxy.ts:104",
+     "has": "fetchWithTls(targetUrl"
+    },
+    {
+     "from": "Torrent workspace",
+     "to": "Person",
+     "data": "download and upload speed",
+     "kind": "trasferisce",
+     "cite": "src/components/StatusBar.tsx:163",
+     "has": "data?.dl_info_speed"
+    },
+    {
+     "from": "Person",
+     "to": "Torrent workspace",
+     "data": "click on Stop, Start or Delete in the toolbar",
+     "kind": "attiva",
+     "cite": "src/components/TorrentList.tsx:514",
+     "has": "onClick={handleStop}"
+    },
+    {
+     "from": "Person",
+     "to": "Torrent workspace",
+     "data": "choice of an action in the context menu",
+     "kind": "attiva",
+     "cite": "src/components/ContextMenu.tsx:310",
+     "has": "handleRecheck"
+    },
+    {
+     "from": "Torrent workspace",
+     "to": "Frontend API client",
+     "data": "hashes of the torrents to stop",
+     "kind": "chiama",
+     "cite": "src/components/TorrentList.tsx:464",
+     "has": "stopMutation.mutate("
+    },
+    {
+     "from": "Torrent workspace",
+     "to": "Frontend API client",
+     "data": "hashes of the torrents to recheck",
+     "kind": "chiama",
+     "cite": "src/components/ContextMenu.tsx:114",
+     "has": "recheckMutation.mutate("
+    },
+    {
+     "from": "Frontend API client",
+     "to": "qBittorrent and agent proxy",
+     "data": "POST torrents/start, stop, recheck, reannounce, rename, setLocation, limits or delete",
+     "kind": "chiama",
+     "cite": "src/api/qbittorrent.ts:32",
+     "has": "getBase(instanceId)"
+    },
+    {
+     "from": "qBittorrent and agent proxy",
+     "to": "qBittorrent",
+     "data": "forwarded torrent action",
+     "kind": "chiama",
+     "cite": "src/server/routes/proxy.ts:104",
+     "has": "fetchWithTls(targetUrl"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Torrent workspace",
+     "kind": "orario",
+     "what": "torrent and transfer queries repeated every 2 seconds"
+    },
+    {
+     "node": "Torrent workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "toolbar buttons and context menu of the selected torrents"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Torrent workspace",
+     "kind": "shown value",
+     "what": "torrent table and transfer speeds"
+    },
+    {
+     "node": "qBittorrent",
+     "kind": "state change",
+     "what": "torrents started, stopped, rechecked, announced, moved, renamed, limited or deleted"
+    }
+   ]
+  },
+  {
+   "name": "Category and tag management",
+   "area": "funzioni principali",
+   "types": [
     "funzionale"
    ],
    "nodes": [
@@ -2226,74 +2563,181 @@
     {
      "from": "Person",
      "to": "Torrent workspace",
-     "data": "filter, start, stop, recheck, reannounce, tag, categorize, speed limit, or delete selection",
+     "data": "click on delete beside a category",
      "kind": "attiva",
-     "cite": "src/components/TorrentList.tsx:334",
-     "has": "useStopTorrents()"
+     "cite": "src/components/CategoryTagManager.tsx:205",
+     "has": "deleteCategoryMutation.mutate(name)"
+    },
+    {
+     "from": "Person",
+     "to": "Torrent workspace",
+     "data": "choice of a category for the selected torrents",
+     "kind": "attiva",
+     "cite": "src/components/ContextMenu.tsx:322",
+     "has": "handleSetCategory(cat)"
     },
     {
      "from": "Torrent workspace",
      "to": "Frontend API client",
-     "data": "torrent query and action mutations",
+     "data": "name and save path of a new category",
      "kind": "chiama",
-     "cite": "src/components/TorrentList.tsx:322",
-     "has": "useTorrents("
+     "cite": "src/components/CategoryTagManager.tsx:41",
+     "has": "createCategoryMutation.mutate("
+    },
+    {
+     "from": "Torrent workspace",
+     "to": "Frontend API client",
+     "data": "category to assign to the selected torrents",
+     "kind": "chiama",
+     "cite": "src/components/ContextMenu.tsx:124",
+     "has": "setCategoryMutation.mutate("
     },
     {
      "from": "Frontend API client",
      "to": "qBittorrent and agent proxy",
-     "data": "GET/POST /api/instances/:id/qbt/v2/* requests",
+     "data": "POST torrents/createCategory, editCategory, removeCategories, createTags, deleteTags, setCategory, addTags or removeTags",
      "kind": "chiama",
-     "cite": "src/api/qbittorrent.ts:13",
-     "has": "fetch(`${getBase(instanceId)}${endpoint}`"
+     "cite": "src/api/qbittorrent.ts:32",
+     "has": "getBase(instanceId)"
     },
     {
      "from": "Instance",
      "to": "qBittorrent and agent proxy",
-     "data": "target qBittorrent URL and encrypted credentials",
+     "data": "qBittorrent address and stored sign-in of the instance",
      "kind": "legge",
      "cite": "src/server/routes/proxy.ts:69",
-     "has": "SELECT * FROM instances WHERE id = ? AND user_id = ?"
+     "has": "FROM instances WHERE id = ?"
     },
     {
      "from": "qBittorrent and agent proxy",
      "to": "qBittorrent",
-     "data": "authenticated proxied Web API v2 requests with SID cookie",
+     "data": "forwarded category or tag change",
      "kind": "chiama",
      "cite": "src/server/routes/proxy.ts:104",
      "has": "fetchWithTls(targetUrl"
-    },
-    {
-     "from": "Torrent workspace",
-     "to": "Person",
-     "data": "live torrent list and transfer status bar",
-     "kind": "trasferisce",
-     "cite": "src/components/StatusBar.tsx:107",
-     "has": "useTransferInfo()"
     }
    ],
    "entries": [
     {
      "node": "Torrent workspace",
      "kind": "controllo dell'interfaccia",
-     "what": "context menu, toolbar, category/tag manager, and alt-speed toggle"
-    },
-    {
-     "node": "Torrent workspace",
-     "kind": "orario",
-     "what": "TanStack Query polling of torrents and transfer info"
+     "what": "category and tag manager, and the category and tag entries of the context menu"
     }
    ],
    "effects": [
     {
      "node": "qBittorrent",
      "kind": "state change",
-     "what": "torrents started, stopped, rechecked, tagged, categorized, limited, or deleted"
+     "what": "categories and tags created, edited, deleted or assigned to torrents"
+    }
+   ]
+  },
+  {
+   "name": "Alternative speed limits toggle",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Person",
+    "Torrent workspace",
+    "Frontend API client",
+    "qBittorrent and agent proxy",
+    "Instance",
+    "qBittorrent",
+    "Mobile web app"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent workspace",
+     "to": "Frontend API client",
+     "data": "current mode, asked every 2 seconds",
+     "kind": "chiama",
+     "cite": "src/components/StatusBar.tsx:81",
+     "has": "getSpeedLimitsMode(instanceId)"
     },
     {
+     "from": "Frontend API client",
+     "to": "qBittorrent and agent proxy",
+     "data": "GET transfer/speedLimitsMode",
+     "kind": "chiama",
+     "cite": "src/api/qbittorrent.ts:361",
+     "has": "/transfer/speedLimitsMode"
+    },
+    {
+     "from": "Person",
+     "to": "Torrent workspace",
+     "data": "click on the alternative speed button",
+     "kind": "attiva",
+     "cite": "src/components/StatusBar.tsx:201",
+     "has": "onClick={altSpeed.toggle}"
+    },
+    {
+     "from": "Torrent workspace",
+     "to": "Frontend API client",
+     "data": "toggle call",
+     "kind": "chiama",
+     "cite": "src/components/StatusBar.tsx:95",
+     "has": "toggleSpeedLimitsMode(instanceId)"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "qBittorrent and agent proxy",
+     "data": "POST transfer/toggleSpeedLimitsMode",
+     "kind": "chiama",
+     "cite": "src/api/qbittorrent.ts:366",
+     "has": "/transfer/toggleSpeedLimitsMode"
+    },
+    {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "qBittorrent address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
+    },
+    {
+     "from": "qBittorrent and agent proxy",
+     "to": "qBittorrent",
+     "data": "forwarded toggle",
+     "kind": "chiama",
+     "cite": "src/server/routes/proxy.ts:104",
+     "has": "fetchWithTls(targetUrl"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on the alternative speed button",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileApp.tsx:259",
+     "has": "onClick={altSpeed.toggle}"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "toggle call",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileApp.tsx:88",
+     "has": "toggleSpeedLimitsMode(instanceId)"
+    }
+   ],
+   "entries": [
+    {
      "node": "Torrent workspace",
-     "kind": "shown value",
-     "what": "updated torrent table and transfer speeds"
+     "kind": "controllo dell'interfaccia",
+     "what": "alternative speed button of the status bar"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "alternative speed button of the mobile header"
+    }
+   ],
+   "effects": [
+    {
+     "node": "qBittorrent",
+     "kind": "state change",
+     "what": "alternative speed limits switched on or off"
     }
    ]
   },
@@ -2308,29 +2752,63 @@
     "Torrent workspace",
     "Frontend API client",
     "qBittorrent and agent proxy",
-    "qBittorrent"
+    "Instance",
+    "qBittorrent",
+    "Mobile web app"
    ],
    "arrows": [
     {
      "from": "Person",
      "to": "Torrent workspace",
-     "data": "magnet URL or .torrent files, or torrent row selection for details",
+     "data": "magnet links or .torrent files, with options",
      "kind": "attiva",
-     "cite": "src/components/AddTorrentModal.tsx:31",
-     "has": "function handleSubmit"
+     "cite": "src/components/AddTorrentModal.tsx:120",
+     "has": "onSubmit={handleSubmit}"
     },
     {
      "from": "Torrent workspace",
      "to": "Frontend API client",
-     "data": "addTorrent upload and properties/trackers/peers/files/webseeds queries",
+     "data": "addTorrent call",
      "kind": "chiama",
      "cite": "src/components/AddTorrentModal.tsx:36",
      "has": "addMutation.mutate("
     },
     {
+     "from": "Frontend API client",
+     "to": "qBittorrent and agent proxy",
+     "data": "multipart POST torrents/add",
+     "kind": "chiama",
+     "cite": "src/api/qbittorrent.ts:147",
+     "has": "/torrents/add"
+    },
+    {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "qBittorrent address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
+    },
+    {
+     "from": "qBittorrent and agent proxy",
+     "to": "qBittorrent",
+     "data": "forwarded multipart upload",
+     "kind": "chiama",
+     "cite": "src/server/routes/proxy.ts:104",
+     "has": "fetchWithTls(targetUrl"
+    },
+    {
+     "from": "Person",
+     "to": "Torrent workspace",
+     "data": "click on a torrent row",
+     "kind": "attiva",
+     "cite": "src/components/TorrentRow.tsx:335",
+     "has": "onSelect(torrent.hash"
+    },
+    {
      "from": "Torrent workspace",
      "to": "Frontend API client",
-     "data": "detail tab queries and file priority or tracker mutations",
+     "data": "details query of the open tab",
      "kind": "chiama",
      "cite": "src/components/TorrentDetailsPanel.tsx:162",
      "has": "useTorrentProperties(hash)"
@@ -2338,37 +2816,134 @@
     {
      "from": "Frontend API client",
      "to": "qBittorrent and agent proxy",
-     "data": "POST /torrents/add and detail endpoints under /api/instances/:id/qbt/v2/*",
+     "data": "GET torrents/properties, trackers, files, webseeds and sync/torrentPeers",
      "kind": "chiama",
-     "cite": "src/api/qbittorrent.ts:147",
-     "has": "/torrents/add"
+     "cite": "src/api/qbittorrent.ts:13",
+     "has": "getBase(instanceId)"
     },
     {
      "from": "qBittorrent and agent proxy",
      "to": "qBittorrent",
-     "data": "multipart torrent upload and detail queries/updates",
+     "data": "forwarded details read",
      "kind": "chiama",
-     "cite": "src/server/routes/proxy.ts:91",
-     "has": "c.req.formData()"
+     "cite": "src/server/routes/proxy.ts:104",
+     "has": "fetchWithTls(targetUrl"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on the add button",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileApp.tsx:405",
+     "has": "setShowAddModal(true)"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Torrent workspace",
+     "data": "the same add dialog",
+     "kind": "usa",
+     "cite": "src/mobile/MobileApp.tsx:439",
+     "has": "<AddTorrentModal"
     }
    ],
    "entries": [
     {
      "node": "Torrent workspace",
      "kind": "controllo dell'interfaccia",
-     "what": "Add Torrent modal and TorrentDetailsPanel tabs"
+     "what": "Add Torrent dialog"
+    },
+    {
+     "node": "Torrent workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "row selection and tabs of the details panel"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "add button of the mobile bar"
     }
    ],
    "effects": [
     {
      "node": "qBittorrent",
      "kind": "state change",
-     "what": "torrent added or file priority/trackers modified"
+     "what": "torrent added with its category, tags and save path"
     },
     {
      "node": "Torrent workspace",
      "kind": "shown value",
-     "what": "general, trackers, peers, files, and webseeds details"
+     "what": "properties, trackers, peers, files and web seeds"
+    }
+   ]
+  },
+  {
+   "name": "Torrent details editing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Person",
+    "Torrent workspace",
+    "Frontend API client",
+    "qBittorrent and agent proxy",
+    "Instance",
+    "qBittorrent"
+   ],
+   "arrows": [
+    {
+     "from": "Person",
+     "to": "Torrent workspace",
+     "data": "new priority for a file or folder",
+     "kind": "attiva",
+     "cite": "src/components/TorrentDetailsPanel.tsx:837",
+     "has": "handlePriorityChange("
+    },
+    {
+     "from": "Torrent workspace",
+     "to": "Frontend API client",
+     "data": "file indices and priority",
+     "kind": "chiama",
+     "cite": "src/components/TorrentDetailsPanel.tsx:736",
+     "has": "setPriorityMutation.mutate("
+    },
+    {
+     "from": "Frontend API client",
+     "to": "qBittorrent and agent proxy",
+     "data": "POST torrents/filePrio, addTrackers, removeTrackers, setLocation or limits",
+     "kind": "chiama",
+     "cite": "src/api/qbittorrent.ts:32",
+     "has": "getBase(instanceId)"
+    },
+    {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "qBittorrent address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
+    },
+    {
+     "from": "qBittorrent and agent proxy",
+     "to": "qBittorrent",
+     "data": "forwarded change",
+     "kind": "chiama",
+     "cite": "src/server/routes/proxy.ts:104",
+     "has": "fetchWithTls(targetUrl"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Torrent workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "file priority, tracker, limit and path fields of the details panel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "qBittorrent",
+     "kind": "state change",
+     "what": "file priority, trackers, limits or paths of the torrent changed"
     }
    ]
   },
@@ -2383,16 +2958,25 @@
     "Instances",
     "Frontend API client",
     "qBittorrent and agent proxy",
-    "qBittorrent"
+    "qBittorrent",
+    "Instance"
    ],
    "arrows": [
     {
+     "from": "Instances",
+     "to": "Frontend API client",
+     "data": "current preferences on opening",
+     "kind": "chiama",
+     "cite": "src/components/SettingsPanel.tsx:126",
+     "has": "getPreferences("
+    },
+    {
      "from": "Person",
      "to": "Instances",
-     "data": "opening SettingsPanel and editing qBittorrent preferences",
+     "data": "edited preferences, then click on Save",
      "kind": "attiva",
-     "cite": "src/components/SettingsPanel.tsx:126",
-     "has": "getPreferences(instance.id)"
+     "cite": "src/components/SettingsPanel.tsx:274",
+     "has": "onClick={handleSave}"
     },
     {
      "from": "Instances",
@@ -2409,6 +2993,14 @@
      "kind": "chiama",
      "cite": "src/api/qbittorrent.ts:377",
      "has": "/app/setPreferences"
+    },
+    {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "qBittorrent address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
     },
     {
      "from": "qBittorrent and agent proxy",
@@ -2445,32 +3037,58 @@
     "RSS Manager",
     "Frontend API client",
     "qBittorrent and agent proxy",
-    "qBittorrent"
+    "qBittorrent",
+    "Instance",
+    "Mobile web app"
    ],
    "arrows": [
     {
      "from": "Person",
      "to": "RSS Manager",
-     "data": "adding feeds/folders, refreshing feeds, editing rules, or grabbing articles",
+     "data": "address and folder of a feed",
      "kind": "attiva",
      "cite": "src/components/RSSManager.tsx:188",
-     "has": "rss.handleAddFeed"
+     "has": "onSubmit={rss.handleAddFeed}"
+    },
+    {
+     "from": "Person",
+     "to": "RSS Manager",
+     "data": "edited download rule, then click on Save",
+     "kind": "attiva",
+     "cite": "src/components/RSSManager.tsx:802",
+     "has": "onClick={rss.handleSaveRule}"
     },
     {
      "from": "RSS Manager",
      "to": "Frontend API client",
-     "data": "RSS feed, rule, and article operations via useRSSManager",
+     "data": "feed to add, and the same shape to refresh or remove one",
      "kind": "chiama",
      "cite": "src/hooks/useRSSManager.ts:198",
      "has": "addRSSFeed("
     },
     {
+     "from": "RSS Manager",
+     "to": "Frontend API client",
+     "data": "download rule to save",
+     "kind": "chiama",
+     "cite": "src/hooks/useRSSManager.ts:285",
+     "has": "setRSSRule("
+    },
+    {
      "from": "Frontend API client",
      "to": "qBittorrent and agent proxy",
-     "data": "GET/POST /api/instances/:id/qbt/v2/rss/* and /torrents/add",
+     "data": "POST rss/* to add, refresh or remove a feed and to save or delete a rule",
      "kind": "chiama",
      "cite": "src/api/qbittorrent.ts:393",
-     "has": "fetch(`${getBase(instanceId)}${endpoint}`"
+     "has": "getBase(instanceId)"
+    },
+    {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "qBittorrent address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
     },
     {
      "from": "qBittorrent and agent proxy",
@@ -2479,6 +3097,30 @@
      "kind": "chiama",
      "cite": "src/server/routes/proxy.ts:104",
      "has": "fetchWithTls(targetUrl"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "address and folder of a feed",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileRSSManager.tsx:204",
+     "has": "onSubmit={rss.handleAddFeed}"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "edited download rule, then tap on Save",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileRSSManager.tsx:673",
+     "has": "onClick={rss.handleSaveRule}"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "the same feed and rule calls",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileRSSManager.tsx:99",
+     "has": "useRSSManager("
     }
    ],
    "entries": [
@@ -2486,13 +3128,111 @@
      "node": "RSS Manager",
      "kind": "controllo dell'interfaccia",
      "what": "RSS feeds and rules controls"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "feed and rule forms of the mobile RSS tool"
     }
    ],
    "effects": [
     {
      "node": "qBittorrent",
      "kind": "state change",
-     "what": "RSS feeds, folders, download rules, or grabbed torrents updated"
+     "what": "RSS feeds, folders and download rules changed"
+    }
+   ]
+  },
+  {
+   "name": "RSS article download",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Person",
+    "RSS Manager",
+    "Frontend API client",
+    "qBittorrent and agent proxy",
+    "Instance",
+    "qBittorrent",
+    "Mobile web app"
+   ],
+   "arrows": [
+    {
+     "from": "Person",
+     "to": "RSS Manager",
+     "data": "click on Download beside an article, with the target instance",
+     "kind": "attiva",
+     "cite": "src/components/RSSManager.tsx:41",
+     "has": "rss.handleGrabArticle("
+    },
+    {
+     "from": "RSS Manager",
+     "to": "Frontend API client",
+     "data": "torrent address of the article",
+     "kind": "chiama",
+     "cite": "src/hooks/useRSSManager.ts:366",
+     "has": "addTorrent(instanceId"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "qBittorrent and agent proxy",
+     "data": "POST torrents/add with the address",
+     "kind": "chiama",
+     "cite": "src/api/qbittorrent.ts:147",
+     "has": "/torrents/add"
+    },
+    {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "qBittorrent address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
+    },
+    {
+     "from": "qBittorrent and agent proxy",
+     "to": "qBittorrent",
+     "data": "forwarded addition",
+     "kind": "chiama",
+     "cite": "src/server/routes/proxy.ts:104",
+     "has": "fetchWithTls(targetUrl"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on the download of an article",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileRSSManager.tsx:42",
+     "has": "rss.handleGrabArticle("
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "torrent address of the article",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileRSSManager.tsx:99",
+     "has": "useRSSManager("
+    }
+   ],
+   "entries": [
+    {
+     "node": "RSS Manager",
+     "kind": "controllo dell'interfaccia",
+     "what": "Download button of an article"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "download button of an article in the mobile RSS tool"
+    }
+   ],
+   "effects": [
+    {
+     "node": "qBittorrent",
+     "kind": "state change",
+     "what": "torrent of the article added to the chosen instance"
     }
    ]
   },
@@ -2509,16 +3249,17 @@
     "Instance",
     "Frontend API client",
     "qBittorrent and agent proxy",
-    "qBittorrent"
+    "qBittorrent",
+    "Mobile web app"
    ],
    "arrows": [
     {
      "from": "Person",
      "to": "Orphan Manager",
-     "data": "click on Scan for Orphans or Delete selected",
+     "data": "click on Scan",
      "kind": "attiva",
-     "cite": "src/components/OrphanManager.tsx:36",
-     "has": "/api/tools/orphans/scan"
+     "cite": "src/components/OrphanManager.tsx:108",
+     "has": "onClick={scan}"
     },
     {
      "from": "Orphan Manager",
@@ -2545,12 +3286,28 @@
      "has": "/torrents/trackers?hash="
     },
     {
+     "from": "Person",
+     "to": "Orphan Manager",
+     "data": "click on Delete in the confirmation dialog",
+     "kind": "attiva",
+     "cite": "src/components/OrphanManager.tsx:277",
+     "has": "onClick={handleDelete}"
+    },
+    {
      "from": "Orphan Manager",
      "to": "Frontend API client",
      "data": "selected orphan torrent hashes to delete",
      "kind": "chiama",
      "cite": "src/components/OrphanManager.tsx:77",
      "has": "deleteTorrents("
+    },
+    {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
     },
     {
      "from": "Frontend API client",
@@ -2567,6 +3324,38 @@
      "kind": "chiama",
      "cite": "src/server/routes/proxy.ts:104",
      "has": "fetchWithTls(targetUrl"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on Scan",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileOrphanManager.tsx:119",
+     "has": "onClick={scan}"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Orphan scan route",
+     "data": "POST /api/tools/orphans/scan",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileOrphanManager.tsx:39",
+     "has": "/api/tools/orphans/scan"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on Delete in the confirmation",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileOrphanManager.tsx:341",
+     "has": "onClick={handleDelete}"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "selected orphan torrent hashes to delete",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileOrphanManager.tsx:82",
+     "has": "deleteTorrents("
     }
    ],
    "entries": [
@@ -2574,6 +3363,11 @@
      "node": "Orphan Manager",
      "kind": "controllo dell'interfaccia",
      "what": "Scan and Delete Orphans buttons"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "Scan and Delete buttons of the mobile orphan tool"
     }
    ],
    "effects": [
@@ -2600,67 +3394,305 @@
     "File Browser",
     "Frontend API client",
     "File browser routes",
-    "Downloads directory"
+    "Downloads directory",
+    "Mobile web app"
    ],
    "arrows": [
     {
      "from": "Person",
      "to": "File Browser",
-     "data": "directory navigation, download link click, or move/copy/rename/delete action",
+     "data": "click on a folder",
      "kind": "attiva",
+     "cite": "src/components/FileBrowser.tsx:507",
+     "has": "handleNavigate(file.name)"
+    },
+    {
+     "from": "File Browser",
+     "to": "Frontend API client",
+     "data": "path to list",
+     "kind": "chiama",
+     "cite": "src/components/FileBrowser.tsx:167",
+     "has": "listFiles(path)"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "File browser routes",
+     "data": "GET /api/files?path=...",
+     "kind": "chiama",
+     "cite": "src/api/files.ts:9",
+     "has": "/api/files?path="
+    },
+    {
+     "from": "Downloads directory",
+     "to": "File browser routes",
+     "data": "entries of the folder",
+     "kind": "legge",
+     "cite": "src/server/routes/files.ts:45",
+     "has": "readdir(safePath)"
+    },
+    {
+     "from": "File Browser",
+     "to": "Frontend API client",
+     "data": "write check on opening",
+     "kind": "chiama",
+     "cite": "src/components/FileBrowser.tsx:159",
+     "has": "checkWritable()"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "File browser routes",
+     "data": "GET /api/files/writable",
+     "kind": "chiama",
+     "cite": "src/api/files.ts:24",
+     "has": "/api/files/writable"
+    },
+    {
+     "from": "File browser routes",
+     "to": "Downloads directory",
+     "data": "temporary file created and removed to test write access",
+     "kind": "scrive",
+     "cite": "src/server/routes/files.ts:222",
+     "has": "writeFile(testFile"
+    },
+    {
+     "from": "Person",
+     "to": "File Browser",
+     "data": "click on Delete in the confirmation dialog",
+     "kind": "attiva",
+     "cite": "src/components/FileBrowser.tsx:641",
+     "has": "onClick={handleDelete}"
+    },
+    {
+     "from": "Person",
+     "to": "File Browser",
+     "data": "destination folder of a move or copy",
+     "kind": "attiva",
+     "cite": "src/components/FileBrowser.tsx:129",
+     "has": "onConfirm(pickerPath)"
+    },
+    {
+     "from": "File Browser",
+     "to": "Frontend API client",
+     "data": "paths to delete",
+     "kind": "chiama",
      "cite": "src/components/FileBrowser.tsx:246",
      "has": "deleteFiles("
     },
     {
      "from": "File Browser",
      "to": "Frontend API client",
-     "data": "list, writability check, download URL, move, copy, rename, or delete calls",
+     "data": "paths and destination of a move, or of a copy",
      "kind": "chiama",
      "cite": "src/components/FileBrowser.tsx:263",
-     "has": "moveFiles(paths, destination)"
+     "has": "moveFiles(paths"
     },
     {
      "from": "Frontend API client",
      "to": "File browser routes",
-     "data": "GET/POST /api/files/* requests",
+     "data": "POST /api/files/delete",
      "kind": "chiama",
-     "cite": "src/api/files.ts:9",
-     "has": "fetch(`/api/files?path="
+     "cite": "src/api/files.ts:31",
+     "has": "/api/files/delete"
     },
     {
-     "from": "Downloads directory",
+     "from": "Frontend API client",
      "to": "File browser routes",
-     "data": "directory entries, file bytes, or tar-streamed folder contents",
-     "kind": "legge",
-     "cite": "src/server/routes/files.ts:45",
-     "has": "readdir(safePath)"
+     "data": "POST /api/files/move, and the same shape for copy and rename",
+     "kind": "chiama",
+     "cite": "src/api/files.ts:44",
+     "has": "/api/files/move"
     },
     {
      "from": "File browser routes",
      "to": "Downloads directory",
-     "data": "write-test probe, rm, rename, or recursive cp mutations",
+     "data": "recursive deletion",
      "kind": "scrive",
      "cite": "src/server/routes/files.ts:251",
-     "has": "rm(safePath, { recursive: true })"
+     "has": "rm(safePath"
+    },
+    {
+     "from": "File browser routes",
+     "to": "Downloads directory",
+     "data": "move of a path",
+     "kind": "scrive",
+     "cite": "src/server/routes/files.ts:295",
+     "has": "rename(safePath, newPath)"
+    },
+    {
+     "from": "File browser routes",
+     "to": "Downloads directory",
+     "data": "recursive copy",
+     "kind": "scrive",
+     "cite": "src/server/routes/files.ts:339",
+     "has": "cp(safePath, newPath"
+    },
+    {
+     "from": "File browser routes",
+     "to": "Downloads directory",
+     "data": "new name of a path",
+     "kind": "scrive",
+     "cite": "src/server/routes/files.ts:374",
+     "has": "rename(safePath, newPath)"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on a folder",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileFileBrowser.tsx:317",
+     "has": "handleNavigate(file.name)"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "path to list",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileFileBrowser.tsx:61",
+     "has": "listFiles(path)"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "paths to delete",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileFileBrowser.tsx:132",
+     "has": "deleteFiles("
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "paths and destination of a move, or of a copy",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileFileBrowser.tsx:151",
+     "has": "moveFiles(paths"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "new name of a path",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileFileBrowser.tsx:172",
+     "has": "renameFile("
     }
    ],
    "entries": [
     {
      "node": "File Browser",
      "kind": "controllo dell'interfaccia",
-     "what": "directory browser and file action controls"
+     "what": "folder rows and breadcrumb"
+    },
+    {
+     "node": "File Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "Move, Copy, Rename and Delete actions, shown when the folder is writable"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "rows and action sheet of the mobile file browser"
     }
    ],
    "effects": [
     {
      "node": "File Browser",
      "kind": "shown value",
-     "what": "directory listing or downloaded file/tar archive"
+     "what": "content of the folder, with sizes and dates"
     },
     {
      "node": "Downloads directory",
      "kind": "state change",
-     "what": "files or directories moved, copied, renamed, or deleted"
+     "what": "files or folders moved, copied, renamed or deleted"
+    }
+   ]
+  },
+  {
+   "name": "Downloads file or folder download",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Person",
+    "File Browser",
+    "File browser routes",
+    "Downloads directory",
+    "Mobile web app"
+   ],
+   "arrows": [
+    {
+     "from": "Person",
+     "to": "File Browser",
+     "data": "click on the download link",
+     "kind": "attiva",
+     "cite": "src/components/FileBrowser.tsx:529",
+     "has": "href={getDownloadUrl("
+    },
+    {
+     "from": "File Browser",
+     "to": "File browser routes",
+     "data": "GET /api/files/download opened by the browser",
+     "kind": "chiama",
+     "cite": "src/components/FileBrowser.tsx:529",
+     "has": "href={getDownloadUrl("
+    },
+    {
+     "from": "Downloads directory",
+     "to": "File browser routes",
+     "data": "bytes of a single file",
+     "kind": "legge",
+     "cite": "src/server/routes/files.ts:198",
+     "has": "Bun.file(safePath)"
+    },
+    {
+     "from": "Downloads directory",
+     "to": "File browser routes",
+     "data": "files of the folder, packed in a tar stream",
+     "kind": "legge",
+     "cite": "src/server/routes/files.ts:159",
+     "has": "createReadStream(file.fullPath)"
+    },
+    {
+     "from": "File browser routes",
+     "to": "Person",
+     "data": "attachment sent to the browser",
+     "kind": "trasferisce",
+     "cite": "src/server/routes/files.ts:199",
+     "has": "new Response(file"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on the download link",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileFileBrowser.tsx:355",
+     "has": "href={getDownloadUrl("
+    },
+    {
+     "from": "Mobile web app",
+     "to": "File browser routes",
+     "data": "GET /api/files/download opened by the browser",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileFileBrowser.tsx:355",
+     "has": "href={getDownloadUrl("
+    }
+   ],
+   "entries": [
+    {
+     "node": "File Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "download link of a row"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "download link of a row of the mobile file browser"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Person",
+     "kind": "returned value",
+     "what": "the file, or a tar archive of the folder"
     }
    ]
   },
@@ -2671,22 +3703,89 @@
     "funzionale"
    ],
    "nodes": [
-    "Person",
     "Cross-Seed",
     "Frontend API client",
     "Cross-seed routes",
     "Cross-seed configuration",
+    "Integration",
     "Cross-seed scheduler and worker",
-    "Cross-seed torrent files",
-    "Cross-seed history",
     "Prowlarr",
-    "qBittorrent"
+    "Person",
+    "Instance",
+    "qBittorrent",
+    "Cross-seed history",
+    "Cross-seed torrent files",
+    "Mobile web app"
    ],
    "arrows": [
     {
+     "from": "Cross-Seed",
+     "to": "Frontend API client",
+     "data": "current settings on opening",
+     "kind": "chiama",
+     "cite": "src/hooks/useCrossSeed.ts:51",
+     "has": "getCrossSeedConfig(inst)"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Cross-seed routes",
+     "data": "GET /api/cross-seed/config/:instanceId",
+     "kind": "chiama",
+     "cite": "src/api/crossSeed.ts:86",
+     "has": "/api/cross-seed/config/"
+    },
+    {
+     "from": "Cross-seed configuration",
+     "to": "Cross-seed routes",
+     "data": "current settings of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/crossSeed.ts:65",
+     "has": "FROM cross_seed_config"
+    },
+    {
+     "from": "Cross-Seed",
+     "to": "Frontend API client",
+     "data": "indexers of the chosen integration",
+     "kind": "chiama",
+     "cite": "src/hooks/useCrossSeed.ts:70",
+     "has": "getIndexers(inst"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Cross-seed routes",
+     "data": "GET /api/cross-seed/indexers/:instanceId",
+     "kind": "chiama",
+     "cite": "src/api/crossSeed.ts:110",
+     "has": "/api/cross-seed/indexers/"
+    },
+    {
+     "from": "Integration",
+     "to": "Cross-seed routes",
+     "data": "Prowlarr URL and encrypted API key",
+     "kind": "legge",
+     "cite": "src/server/routes/crossSeed.ts:293",
+     "has": "FROM integrations"
+    },
+    {
+     "from": "Cross-seed routes",
+     "to": "Cross-seed scheduler and worker",
+     "data": "request for the enabled torrent indexers",
+     "kind": "chiama",
+     "cite": "src/server/routes/crossSeed.ts:302",
+     "has": "getTorznabIndexers("
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Prowlarr",
+     "data": "GET /api/v1/indexer",
+     "kind": "chiama",
+     "cite": "src/server/utils/torznab.ts:44",
+     "has": "/api/v1/indexer"
+    },
+    {
      "from": "Person",
      "to": "Cross-Seed",
-     "data": "saving settings, starting or stopping a scan, or clearing cache",
+     "data": "click on Save",
      "kind": "attiva",
      "cite": "src/components/CrossSeedManager.tsx:385",
      "has": "onClick={handleSave}"
@@ -2694,63 +3793,191 @@
     {
      "from": "Cross-Seed",
      "to": "Frontend API client",
-     "data": "config, indexers, scan, stop, cache, and log API calls via useCrossSeed",
+     "data": "settings to save",
      "kind": "chiama",
-     "cite": "src/hooks/useCrossSeed.ts:161",
-     "has": "triggerScan(selectedInstance, force)"
+     "cite": "src/hooks/useCrossSeed.ts:127",
+     "has": "updateCrossSeedConfig("
     },
     {
      "from": "Frontend API client",
      "to": "Cross-seed routes",
-     "data": "GET/PUT/POST /api/cross-seed/* requests",
+     "data": "PUT /api/cross-seed/config/:instanceId",
+     "kind": "chiama",
+     "cite": "src/api/crossSeed.ts:95",
+     "has": "/api/cross-seed/config/"
+    },
+    {
+     "from": "Cross-seed routes",
+     "to": "Cross-seed configuration",
+     "data": "updated settings row, inserted the first time",
+     "kind": "scrive",
+     "cite": "src/server/routes/crossSeed.ts:220",
+     "has": "UPDATE cross_seed_config SET"
+    },
+    {
+     "from": "Cross-seed routes",
+     "to": "Cross-seed scheduler and worker",
+     "data": "new schedule, or its removal when disabled",
+     "kind": "chiama",
+     "cite": "src/server/routes/crossSeed.ts:266",
+     "has": "updateInstanceSchedule("
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed configuration",
+     "data": "time of the next run",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedScheduler.ts:211",
+     "has": "SET next_run = ?"
+    },
+    {
+     "from": "Person",
+     "to": "Cross-Seed",
+     "data": "click on Scan, or on the forced scan",
+     "kind": "attiva",
+     "cite": "src/components/CrossSeedManager.tsx:405",
+     "has": "handleScan(false)"
+    },
+    {
+     "from": "Cross-Seed",
+     "to": "Frontend API client",
+     "data": "scan call for the chosen instance",
+     "kind": "chiama",
+     "cite": "src/hooks/useCrossSeed.ts:161",
+     "has": "triggerScan(selectedInstance"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Cross-seed routes",
+     "data": "POST /api/cross-seed/scan/:instanceId",
      "kind": "chiama",
      "cite": "src/api/crossSeed.ts:119",
      "has": "/api/cross-seed/scan/"
     },
     {
      "from": "Cross-seed routes",
-     "to": "Cross-seed configuration",
-     "data": "persisted per-instance cross-seed settings",
-     "kind": "scrive",
-     "cite": "src/server/routes/crossSeed.ts:220",
-     "has": "UPDATE cross_seed_config SET"
-    },
-    {
-     "from": "Cross-seed configuration",
-     "to": "Cross-seed routes",
-     "data": "current instance cross-seed settings",
-     "kind": "legge",
-     "cite": "src/server/routes/crossSeed.ts:65",
-     "has": "SELECT * FROM cross_seed_config WHERE instance_id = ?"
-    },
-    {
-     "from": "Cross-seed routes",
      "to": "Cross-seed scheduler and worker",
-     "data": "schedule update, manual scan trigger, abort signal, or cache clear",
+     "data": "scan started, the answer waits for its end",
      "kind": "chiama",
      "cite": "src/server/routes/crossSeed.ts:324",
      "has": "triggerManualScan("
     },
     {
+     "from": "Cross-seed configuration",
+     "to": "Cross-seed scheduler and worker",
+     "data": "integration, indexers, matching mode, blocklist, link directory and dry-run flag",
+     "kind": "legge",
+     "cite": "src/server/utils/crossSeedWorker.ts:574",
+     "has": "FROM cross_seed_config"
+    },
+    {
+     "from": "Integration",
+     "to": "Cross-seed scheduler and worker",
+     "data": "Prowlarr URL and encrypted API key",
+     "kind": "legge",
+     "cite": "src/server/utils/crossSeedWorker.ts:592",
+     "has": "FROM integrations"
+    },
+    {
+     "from": "Instance",
+     "to": "Cross-seed scheduler and worker",
+     "data": "qBittorrent address and stored sign-in",
+     "kind": "legge",
+     "cite": "src/server/utils/crossSeedWorker.ts:602",
+     "has": "FROM instances"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "qBittorrent",
+     "data": "list of torrents, then the files of each completed one",
+     "kind": "chiama",
+     "cite": "src/server/utils/crossSeedWorker.ts:626",
+     "has": "'/torrents/info'"
+    },
+    {
+     "from": "Cross-seed history",
+     "to": "Cross-seed scheduler and worker",
+     "data": "torrents already searched, skipped unless the scan is forced",
+     "kind": "legge",
+     "cite": "src/server/utils/crossSeedWorker.ts:640",
+     "has": "FROM cross_seed_searchee"
+    },
+    {
+     "from": "Cross-seed history",
+     "to": "Cross-seed scheduler and worker",
+     "data": "indexers snoozed after an earlier failure, which are skipped",
+     "kind": "legge",
+     "cite": "src/server/utils/torznab.ts:72",
+     "has": "FROM cross_seed_indexer"
+    },
+    {
+     "from": "Cross-seed history",
+     "to": "Cross-seed scheduler and worker",
+     "data": "decision already taken for a candidate",
+     "kind": "legge",
+     "cite": "src/server/utils/crossSeedWorker.ts:760",
+     "has": "FROM cross_seed_decision"
+    },
+    {
      "from": "Cross-seed scheduler and worker",
      "to": "Prowlarr",
-     "data": "Torznab indexer queries and .torrent snatches",
+     "data": "Torznab search per torrent",
      "kind": "chiama",
      "cite": "src/server/utils/torznab.ts:186",
      "has": "fetchWithTls(url"
     },
     {
      "from": "Cross-seed scheduler and worker",
-     "to": "Cross-seed torrent files",
-     "data": "cached .torrent files, dry-run outputs, hardlinks, or cache cleanup",
+     "to": "Cross-seed history",
+     "data": "snooze of an indexer that failed or refused for too many requests",
      "kind": "scrive",
-     "cite": "src/server/utils/crossSeedCache.ts:51",
-     "has": "writeFileSync(path, data)"
+     "cite": "src/server/utils/torznab.ts:85",
+     "has": "INSERT INTO cross_seed_indexer"
     },
     {
      "from": "Cross-seed scheduler and worker",
      "to": "Cross-seed history",
-     "data": "searchee records, candidate match decisions, and indexer snooze status",
+     "data": "end of the snooze after a good answer",
+     "kind": "scrive",
+     "cite": "src/server/utils/torznab.ts:106",
+     "has": "UPDATE cross_seed_indexer SET"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Prowlarr",
+     "data": "download of the candidate .torrent file",
+     "kind": "chiama",
+     "cite": "src/server/utils/torznab.ts:266",
+     "has": "fetchWithTls(link"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed torrent files",
+     "data": "cached candidate .torrent file",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedWorker.ts:821",
+     "has": "cacheTorrent("
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed torrent files",
+     "data": "hardlinks to the source files, for a size-only match with a link directory",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedWorker.ts:76",
+     "has": "await link("
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed torrent files",
+     "data": ".torrent file of a match found in a dry run",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedWorker.ts:925",
+     "has": "saveTorrentToOutput("
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed history",
+     "data": "match decision for the candidate",
      "kind": "scrive",
      "cite": "src/server/utils/crossSeedWorker.ts:829",
      "has": "INSERT INTO cross_seed_decision"
@@ -2758,34 +3985,403 @@
     {
      "from": "Cross-seed scheduler and worker",
      "to": "qBittorrent",
-     "data": "fetching completed torrents/files and injecting matched cross-seed torrents",
+     "data": "upload of the matched .torrent when the scan is not a dry run",
      "kind": "chiama",
      "cite": "src/server/utils/crossSeedWorker.ts:311",
      "has": "/api/v2/torrents/add"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed history",
+     "data": "searched torrent with its file sizes",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedWorker.ts:545",
+     "has": "INSERT INTO cross_seed_searchee"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed configuration",
+     "data": "time of the last run",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedWorker.ts:946",
+     "has": "SET last_run = ?"
+    },
+    {
+     "from": "Cross-seed routes",
+     "to": "Cross-Seed",
+     "data": "result of the scan",
+     "kind": "trasferisce",
+     "cite": "src/server/routes/crossSeed.ts:325",
+     "has": "c.json(result)"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on Save",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileCrossSeedManager.tsx:372",
+     "has": "onClick={handleSave}"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on Scan, or on the forced scan",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileCrossSeedManager.tsx:390",
+     "has": "handleScan(false)"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "the same settings and scan calls",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileCrossSeedManager.tsx:37",
+     "has": "useCrossSeed(instances)"
     }
    ],
    "entries": [
     {
      "node": "Cross-Seed",
      "kind": "controllo dell'interfaccia",
-     "what": "Save, Scan, Stop, and Clear Cache buttons"
+     "what": "settings form and Save button"
+    },
+    {
+     "node": "Cross-Seed",
+     "kind": "controllo dell'interfaccia",
+     "what": "Scan and forced scan buttons"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "settings, Save and Scan buttons of the mobile Cross-Seed tool"
     }
    ],
    "effects": [
     {
      "node": "Cross-seed configuration",
      "kind": "state change",
-     "what": "schedule and matching configuration updated"
+     "what": "settings of the instance saved and next run planned"
+    },
+    {
+     "node": "Cross-Seed",
+     "kind": "shown value",
+     "what": "number of matches and of added torrents"
     },
     {
      "node": "Cross-seed history",
      "kind": "state change",
-     "what": "searchees and match decisions recorded"
+     "what": "searched torrents and decisions recorded"
     },
     {
      "node": "qBittorrent",
      "kind": "state change",
-     "what": "matched cross-seed torrents added (outside dry-run)"
+     "what": "matched torrents added, unless dry run is on"
+    },
+    {
+     "node": "Cross-seed torrent files",
+     "kind": "state change",
+     "what": "candidate files cached, dry-run files or hardlinks created"
+    }
+   ]
+  },
+  {
+   "name": "Cross-seed scan stop",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Person",
+    "Cross-Seed",
+    "Frontend API client",
+    "Cross-seed routes",
+    "Cross-seed scheduler and worker",
+    "Cross-seed configuration",
+    "Mobile web app"
+   ],
+   "arrows": [
+    {
+     "from": "Person",
+     "to": "Cross-Seed",
+     "data": "click on Stop",
+     "kind": "attiva",
+     "cite": "src/components/CrossSeedManager.tsx:428",
+     "has": "onClick={handleStop}"
+    },
+    {
+     "from": "Cross-Seed",
+     "to": "Frontend API client",
+     "data": "stop call",
+     "kind": "chiama",
+     "cite": "src/hooks/useCrossSeed.ts:180",
+     "has": "stopScan(selectedInstance)"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Cross-seed routes",
+     "data": "POST /api/cross-seed/stop/:instanceId",
+     "kind": "chiama",
+     "cite": "src/api/crossSeed.ts:179",
+     "has": "/api/cross-seed/stop/"
+    },
+    {
+     "from": "Cross-seed routes",
+     "to": "Cross-seed scheduler and worker",
+     "data": "abort signal for the running scan",
+     "kind": "chiama",
+     "cite": "src/server/routes/crossSeed.ts:342",
+     "has": "stopScan(instanceId)"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed configuration",
+     "data": "time of the next run",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedScheduler.ts:46",
+     "has": "SET next_run = ?"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on Stop",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileCrossSeedManager.tsx:406",
+     "has": "onClick={handleStop}"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "the same call",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileCrossSeedManager.tsx:37",
+     "has": "useCrossSeed(instances)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Cross-Seed",
+     "kind": "controllo dell'interfaccia",
+     "what": "Stop button while a scan runs"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "Stop button of the mobile Cross-Seed tool"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cross-seed scheduler and worker",
+     "kind": "state change",
+     "what": "running scan aborted"
+    },
+    {
+     "node": "Cross-seed configuration",
+     "kind": "state change",
+     "what": "next run planned again"
+    }
+   ]
+  },
+  {
+   "name": "Cross-seed cache clearing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Person",
+    "Cross-Seed",
+    "Frontend API client",
+    "Cross-seed routes",
+    "Cross-seed scheduler and worker",
+    "Cross-seed torrent files",
+    "Mobile web app"
+   ],
+   "arrows": [
+    {
+     "from": "Person",
+     "to": "Cross-Seed",
+     "data": "click on Clear Cache",
+     "kind": "attiva",
+     "cite": "src/components/CrossSeedManager.tsx:439",
+     "has": "onClick={handleClearCache}"
+    },
+    {
+     "from": "Cross-Seed",
+     "to": "Frontend API client",
+     "data": "clear call",
+     "kind": "chiama",
+     "cite": "src/hooks/useCrossSeed.ts:192",
+     "has": "clearCache(selectedInstance)"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Cross-seed routes",
+     "data": "POST /api/cross-seed/cache/:instanceId/clear",
+     "kind": "chiama",
+     "cite": "src/api/crossSeed.ts:145",
+     "has": "/clear`"
+    },
+    {
+     "from": "Cross-seed routes",
+     "to": "Cross-seed scheduler and worker",
+     "data": "removal of the cached files of the instance",
+     "kind": "chiama",
+     "cite": "src/server/routes/crossSeed.ts:386",
+     "has": "clearCacheForInstance("
+    },
+    {
+     "from": "Cross-seed routes",
+     "to": "Cross-seed scheduler and worker",
+     "data": "removal of the dry-run files of the instance",
+     "kind": "chiama",
+     "cite": "src/server/routes/crossSeed.ts:387",
+     "has": "clearOutputForInstance("
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed torrent files",
+     "data": "deletion of the .torrent files",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedCache.ts:75",
+     "has": "unlinkSync("
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on Clear Cache",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileCrossSeedManager.tsx:417",
+     "has": "onClick={handleClearCache}"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "the same call",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileCrossSeedManager.tsx:37",
+     "has": "useCrossSeed(instances)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Cross-Seed",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clear Cache button"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clear Cache button of the mobile Cross-Seed tool"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cross-seed torrent files",
+     "kind": "state change",
+     "what": "cached and dry-run .torrent files of the instance deleted"
+    }
+   ]
+  },
+  {
+   "name": "Cross-seed progress and log polling",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Cross-Seed",
+    "Frontend API client",
+    "Cross-seed routes",
+    "Auth middleware and crypto",
+    "Cross-seed scheduler and worker",
+    "Cross-seed configuration",
+    "Mobile web app"
+   ],
+   "arrows": [
+    {
+     "from": "Cross-Seed",
+     "to": "Frontend API client",
+     "data": "last 200 log entries",
+     "kind": "chiama",
+     "cite": "src/hooks/useCrossSeed.ts:89",
+     "has": "getLogs(200)"
+    },
+    {
+     "from": "Cross-Seed",
+     "to": "Frontend API client",
+     "data": "status of the chosen instance",
+     "kind": "chiama",
+     "cite": "src/hooks/useCrossSeed.ts:100",
+     "has": "getInstanceStatus(selectedInstance)"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Cross-seed routes",
+     "data": "GET /api/cross-seed/logs",
+     "kind": "chiama",
+     "cite": "src/api/crossSeed.ts:197",
+     "has": "/api/cross-seed/logs"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Cross-seed routes",
+     "data": "GET /api/cross-seed/status/:instanceId",
+     "kind": "chiama",
+     "cite": "src/api/crossSeed.ts:139",
+     "has": "/api/cross-seed/status/"
+    },
+    {
+     "from": "Cross-seed routes",
+     "to": "Auth middleware and crypto",
+     "data": "cross-seed messages kept in memory by the logger",
+     "kind": "chiama",
+     "cite": "src/server/routes/crossSeed.ts:348",
+     "has": "getLogs('[CrossSeed'"
+    },
+    {
+     "from": "Cross-seed routes",
+     "to": "Cross-seed scheduler and worker",
+     "data": "state of the schedule and of the running scan",
+     "kind": "chiama",
+     "cite": "src/server/routes/crossSeed.ts:365",
+     "has": "getInstanceStatus(instanceId)"
+    },
+    {
+     "from": "Cross-seed configuration",
+     "to": "Cross-seed scheduler and worker",
+     "data": "last and next run of the instance",
+     "kind": "legge",
+     "cite": "src/server/utils/crossSeedScheduler.ts:297",
+     "has": "FROM cross_seed_config"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "the same status and log requests",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileCrossSeedManager.tsx:37",
+     "has": "useCrossSeed(instances)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Cross-Seed",
+     "kind": "orario",
+     "what": "status and log requests every 2 seconds"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "orario",
+     "what": "status and log requests every 2 seconds"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cross-Seed",
+     "kind": "shown value",
+     "what": "running state, last and next run, and recent scan messages"
     }
    ]
   },
@@ -2802,7 +4398,8 @@
     "Stats routes",
     "Instance",
     "Transfer stat",
-    "qBittorrent"
+    "qBittorrent",
+    "Mobile web app"
    ],
    "arrows": [
     {
@@ -2852,6 +4449,22 @@
      "kind": "chiama",
      "cite": "src/server/routes/stats.ts:40",
      "has": "fetchInstanceTransferStats(instance)"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "instance to show",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileStatistics.tsx:43",
+     "has": "setSelectedInstance("
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "the same period queries",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileStatistics.tsx:11",
+     "has": "useStats()"
     }
    ],
    "entries": [
@@ -2859,6 +4472,11 @@
      "node": "Transfer Statistics",
      "kind": "controllo dell'interfaccia",
      "what": "Transfer Statistics tool view"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "mobile statistics tool"
     }
    ],
    "effects": [
@@ -2880,16 +4498,18 @@
     "Log Viewer",
     "Frontend API client",
     "qBittorrent and agent proxy",
-    "qBittorrent"
+    "qBittorrent",
+    "Instance",
+    "Mobile web app"
    ],
    "arrows": [
     {
      "from": "Person",
      "to": "Log Viewer",
-     "data": "selecting instance, severity filters, or Peer Log tab",
+     "data": "severity filter, tab or instance to read",
      "kind": "attiva",
-     "cite": "src/components/LogViewer.tsx:41",
-     "has": "getLog(selectedInstance"
+     "cite": "src/components/LogViewer.tsx:210",
+     "has": "toggleFilter(key)"
     },
     {
      "from": "Log Viewer",
@@ -2908,12 +4528,36 @@
      "has": "/log/main"
     },
     {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "qBittorrent address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
+    },
+    {
      "from": "qBittorrent and agent proxy",
      "to": "qBittorrent",
      "data": "proxied log retrieval requests",
      "kind": "chiama",
      "cite": "src/server/routes/proxy.ts:104",
      "has": "fetchWithTls(targetUrl"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "severity filter, tab or instance to read",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileLogViewer.tsx:253",
+     "has": "toggleFilter(key)"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "log entries after the last one read",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileLogViewer.tsx:42",
+     "has": "getLog(selectedInstance"
     }
    ],
    "entries": [
@@ -2921,6 +4565,11 @@
      "node": "Log Viewer",
      "kind": "controllo dell'interfaccia",
      "what": "Log Viewer filters and auto-refresh"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "filters of the mobile log viewer"
     }
    ],
    "effects": [
@@ -2948,24 +4597,49 @@
     "qBittorrent",
     "IPinfo",
     "Ookla Speedtest",
-    "DNS resolver config"
+    "DNS resolver config",
+    "Mobile web app"
    ],
    "arrows": [
     {
+     "from": "Network Diagnostics",
+     "to": "Frontend API client",
+     "data": "health check of the agent of the chosen instance",
+     "kind": "chiama",
+     "cite": "src/components/NetworkTools.tsx:100",
+     "has": "checkAgentHealth("
+    },
+    {
      "from": "Person",
      "to": "Network Diagnostics",
-     "data": "triggering IP check, speedtest, DNS, interfaces, or shell command",
+     "data": "click on Run for the public IP, and the same for DNS, interfaces and speed test",
      "kind": "attiva",
-     "cite": "src/components/NetworkTools.tsx:136",
-     "has": "runSpeedtest("
+     "cite": "src/components/NetworkTools.tsx:284",
+     "has": "onClick={handleRunIpInfo}"
     },
     {
      "from": "Network Diagnostics",
      "to": "Frontend API client",
-     "data": "agent diagnostic requests",
+     "data": "request of the public IP, and the same shape for the other checks",
      "kind": "chiama",
      "cite": "src/components/NetworkTools.tsx:125",
      "has": "getIpInfo(selectedInstance.id)"
+    },
+    {
+     "from": "Person",
+     "to": "Network Diagnostics",
+     "data": "command to execute",
+     "kind": "attiva",
+     "cite": "src/components/NetworkTools.tsx:598",
+     "has": "handleRunCommand()"
+    },
+    {
+     "from": "Network Diagnostics",
+     "to": "Frontend API client",
+     "data": "command to execute on the agent",
+     "kind": "chiama",
+     "cite": "src/components/NetworkTools.tsx:171",
+     "has": "execCommand("
     },
     {
      "from": "Frontend API client",
@@ -2996,8 +4670,8 @@
      "to": "qBittorrent",
      "data": "GET /api/v2/app/version with SID cookie to validate session",
      "kind": "chiama",
-     "cite": "net-agent/main.go:121",
-     "has": "qbtURL+\"/api/v2/app/version\""
+     "cite": "net-agent/main.go:126",
+     "has": "httpClient.Do(req)"
     },
     {
      "from": "Agent HTTP API",
@@ -3010,7 +4684,7 @@
     {
      "from": "Agent HTTP API",
      "to": "Ookla Speedtest",
-     "data": "speedtest CLI server list and bandwidth measurement",
+     "data": "speedtest command that measures the bandwidth",
      "kind": "chiama",
      "cite": "net-agent/main.go:162",
      "has": "exec.Command(\"speedtest\""
@@ -3022,6 +4696,46 @@
      "kind": "legge",
      "cite": "net-agent/main.go:192",
      "has": "exec.Command(\"cat\", \"/etc/resolv.conf\")"
+    },
+    {
+     "from": "Agent HTTP API",
+     "to": "Ookla Speedtest",
+     "data": "list of the nearby test servers",
+     "kind": "chiama",
+     "cite": "net-agent/main.go:177",
+     "has": "\"--servers\""
+    },
+    {
+     "from": "Agent HTTP API",
+     "to": "Agent HTTP API",
+     "data": "network interfaces read with the ip command",
+     "kind": "trasforma",
+     "cite": "net-agent/main.go:213",
+     "has": "exec.Command(\"ip\""
+    },
+    {
+     "from": "Agent HTTP API",
+     "to": "Agent HTTP API",
+     "data": "output of an allowed command: curl, wget, dig, nslookup, ping or traceroute",
+     "kind": "trasforma",
+     "cite": "net-agent/main.go:245",
+     "has": "exec.CommandContext("
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on Run for the public IP, and the same for the other checks",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileNetworkTools.tsx:312",
+     "has": "onClick={handleRunIpInfo}"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "the same agent requests",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileNetworkTools.tsx:122",
+     "has": "getIpInfo("
     }
    ],
    "entries": [
@@ -3029,6 +4743,11 @@
      "node": "Network Diagnostics",
      "kind": "controllo dell'interfaccia",
      "what": "IP, Speedtest, DNS, Interfaces, and Exec controls"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "Run buttons and terminal of the mobile network tool"
     }
    ],
    "effects": [
@@ -3040,36 +4759,37 @@
    ]
   },
   {
-   "name": "Mobile torrent monitoring and tools",
+   "name": "Mobile torrent monitoring and control",
    "area": "funzioni principali",
    "types": [
-    "funzionale"
+    "funzionale",
+    "tecnico"
    ],
    "nodes": [
     "Person",
     "Mobile web app",
     "Frontend API client",
     "Instance routes",
+    "Instance",
     "qBittorrent and agent proxy",
-    "Orphan scan route",
     "qBittorrent"
    ],
    "arrows": [
     {
      "from": "Person",
      "to": "Mobile web app",
-     "data": "browsing torrents, toggling start/stop/alt-speed, or opening mobile tools",
+     "data": "tap on the torrents tab",
      "kind": "attiva",
-     "cite": "src/mobile/MobileApp.tsx:129",
-     "has": "handleMainTabChange"
+     "cite": "src/mobile/MobileApp.tsx:397",
+     "has": "handleMainTabChange('torrents')"
     },
     {
      "from": "Mobile web app",
      "to": "Frontend API client",
-     "data": "instance listing, torrent controls, and mobile tool API calls",
+     "data": "instances of the person",
      "kind": "chiama",
-     "cite": "src/mobile/MobileTorrentList.tsx:180",
-     "has": "api.getTorrents(instance.id)"
+     "cite": "src/mobile/MobileApp.tsx:167",
+     "has": "getInstances()"
     },
     {
      "from": "Frontend API client",
@@ -3080,42 +4800,132 @@
      "has": "fetch('/api/instances'"
     },
     {
-     "from": "Frontend API client",
-     "to": "qBittorrent and agent proxy",
-     "data": "qBittorrent and net-agent proxy requests",
-     "kind": "chiama",
-     "cite": "src/api/qbittorrent.ts:13",
-     "has": "fetch(`${getBase(instanceId)}${endpoint}`"
+     "from": "Instance",
+     "to": "Instance routes",
+     "data": "instances of the signed-in user",
+     "kind": "legge",
+     "cite": "src/server/routes/instances.ts:50",
+     "has": "FROM instances WHERE user_id = ?"
     },
     {
      "from": "Mobile web app",
-     "to": "Orphan scan route",
-     "data": "POST /api/tools/orphans/scan from MobileOrphanManager",
+     "to": "Frontend API client",
+     "data": "torrents of each instance, every 2 seconds",
      "kind": "chiama",
-     "cite": "src/mobile/MobileOrphanManager.tsx:39",
-     "has": "/api/tools/orphans/scan"
+     "cite": "src/mobile/MobileTorrentList.tsx:180",
+     "has": "api.getTorrents(instance.id)"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "transfer state of each instance, every 2 seconds",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileStats.tsx:23",
+     "has": "api.getTransferInfo(instance.id)"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on a torrent",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileTorrentList.tsx:300",
+     "has": "onSelectTorrent("
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "properties of the torrent, and the same for trackers, peers, files and web seeds",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileTorrentDetail.tsx:78",
+     "has": "api.getTorrentProperties("
+    },
+    {
+     "from": "Frontend API client",
+     "to": "qBittorrent and agent proxy",
+     "data": "GET torrents/info, transfer/info and the detail reads",
+     "kind": "chiama",
+     "cite": "src/api/qbittorrent.ts:13",
+     "has": "getBase(instanceId)"
+    },
+    {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "qBittorrent address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
     },
     {
      "from": "qBittorrent and agent proxy",
      "to": "qBittorrent",
-     "data": "proxied torrent and transfer API calls",
+     "data": "forwarded reads and actions",
      "kind": "chiama",
      "cite": "src/server/routes/proxy.ts:104",
      "has": "fetchWithTls(targetUrl"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on the stop or start button",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileTorrentList.tsx:388",
+     "has": "handleToggle(torrent, e)"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "torrent to stop, or to start",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileTorrentList.tsx:235",
+     "has": "stopMutation.mutate("
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on Delete in the confirmation",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileTorrentDetail.tsx:640",
+     "has": "onClick={handleDelete}"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "torrent to delete, with or without its files",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileTorrentDetail.tsx:107",
+     "has": "api.deleteTorrents("
+    },
+    {
+     "from": "Frontend API client",
+     "to": "qBittorrent and agent proxy",
+     "data": "POST torrents/stop, start, delete, setLocation or limits",
+     "kind": "chiama",
+     "cite": "src/api/qbittorrent.ts:32",
+     "has": "getBase(instanceId)"
     }
    ],
    "entries": [
     {
      "node": "Mobile web app",
+     "kind": "orario",
+     "what": "torrent, transfer and status queries repeated every 2 seconds"
+    },
+    {
+     "node": "Mobile web app",
      "kind": "controllo dell'interfaccia",
-     "what": "mobile torrent list, detail drawer, and tools tab"
+     "what": "mobile torrent list and detail drawer"
     }
    ],
    "effects": [
     {
      "node": "Mobile web app",
      "kind": "shown value",
-     "what": "multi-instance mobile torrent view and tool results"
+     "what": "torrents and speeds of every instance in one list"
+    },
+    {
+     "node": "qBittorrent",
+     "kind": "state change",
+     "what": "torrents started, stopped, moved, limited or deleted"
     }
    ]
   },
@@ -3138,26 +4948,26 @@
     {
      "from": "Person",
      "to": "Instances",
-     "data": "theme switch, custom theme edit, or quick-settings toggle",
+     "data": "choice of a theme",
      "kind": "attiva",
-     "cite": "src/components/ThemeManager.tsx:16",
-     "has": "addTheme, updateTheme, deleteTheme"
+     "cite": "src/components/ThemeSwitcher.tsx:114",
+     "has": "onClick={onSelect}"
     },
     {
      "from": "Instances",
      "to": "Frontend API client",
-     "data": "theme state updates",
+     "data": "theme to apply",
      "kind": "chiama",
-     "cite": "src/components/ThemeSwitcher.tsx:7",
-     "has": "useTheme()"
+     "cite": "src/components/ThemeSwitcher.tsx:54",
+     "has": "setTheme(t.id)"
     },
     {
      "from": "Frontend API client",
      "to": "Browser preferences",
-     "data": "theme ID, custom themes, pagination, custom views, ratio threshold, date format, and path history",
+     "data": "theme, custom themes, page size, saved views, ratio threshold, hidden time of the added date and recent paths",
      "kind": "scrive",
      "cite": "src/contexts/ThemeProvider.tsx:53",
-     "has": "localStorage.setItem(STORAGE_KEY, id)"
+     "has": "localStorage.setItem("
     },
     {
      "from": "Browser preferences",
@@ -3198,6 +5008,30 @@
      "kind": "legge",
      "cite": "src/mobile/MobileApp.tsx:123",
      "has": "localStorage.getItem('mobileCompactMode')"
+    },
+    {
+     "from": "Instances",
+     "to": "Browser preferences",
+     "data": "automatic opening of a single instance and visibility of the quick settings",
+     "kind": "scrive",
+     "cite": "src/components/InstanceManager.tsx:358",
+     "has": "'autoSelectSingleInstance'"
+    },
+    {
+     "from": "Browser preferences",
+     "to": "Instances",
+     "data": "restored quick settings",
+     "kind": "legge",
+     "cite": "src/components/InstanceManager.tsx:136",
+     "has": "'showQuickSettings'"
+    },
+    {
+     "from": "Person",
+     "to": "Torrent workspace",
+     "data": "column to show or hide, or header to sort",
+     "kind": "attiva",
+     "cite": "src/components/TorrentList.tsx:633",
+     "has": "handleSort('name')"
     }
    ],
    "entries": [
@@ -3231,24 +5065,25 @@
     "Torrent workspace",
     "Frontend API client",
     "qBittorrent and agent proxy",
-    "qBittorrent"
+    "qBittorrent",
+    "Instance"
    ],
    "arrows": [
     {
      "from": "Person",
      "to": "Torrent workspace",
-     "data": "click on Export .torrent in torrent context menu",
+     "data": "click on Export in the context menu",
      "kind": "attiva",
-     "cite": "src/components/ContextMenu.tsx:58",
-     "has": "useExportTorrents()"
+     "cite": "src/components/ContextMenu.tsx:372",
+     "has": "onClick={handleExport}"
     },
     {
      "from": "Torrent workspace",
      "to": "Frontend API client",
      "data": "selected torrent hashes and names",
      "kind": "chiama",
-     "cite": "src/hooks/useTorrents.ts:224",
-     "has": "api.exportTorrents("
+     "cite": "src/components/ContextMenu.tsx:201",
+     "has": "exportMutation.mutate("
     },
     {
      "from": "Frontend API client",
@@ -3257,6 +5092,14 @@
      "kind": "chiama",
      "cite": "src/api/qbittorrent.ts:331",
      "has": "/torrents/export?hash="
+    },
+    {
+     "from": "Instance",
+     "to": "qBittorrent and agent proxy",
+     "data": "qBittorrent address and stored sign-in of the instance",
+     "kind": "legge",
+     "cite": "src/server/routes/proxy.ts:69",
+     "has": "FROM instances WHERE id = ?"
     },
     {
      "from": "qBittorrent and agent proxy",
@@ -3301,52 +5144,60 @@
     "Indexer Search",
     "Frontend API client",
     "Integration routes",
-    "Auth middleware and crypto",
     "Integration",
-    "Instance",
     "Prowlarr",
-    "qBittorrent"
+    "Instance",
+    "qBittorrent",
+    "Mobile web app"
    ],
    "arrows": [
     {
-     "from": "Person",
-     "to": "Indexer Search",
-     "data": "adding Prowlarr server, running search query, or grabbing a release",
-     "kind": "attiva",
-     "cite": "src/components/SearchPanel.tsx:126",
-     "has": "search(selectedIntegration.id"
-    },
-    {
      "from": "Indexer Search",
      "to": "Frontend API client",
-     "data": "integration CRUD, test, search, and grabRelease calls",
+     "data": "indexers and categories of the chosen integration",
      "kind": "chiama",
-     "cite": "src/components/SearchPanel.tsx:228",
-     "has": "await grabRelease("
+     "cite": "src/components/SearchPanel.tsx:91",
+     "has": "getIndexers(selectedIntegration.id)"
     },
     {
      "from": "Frontend API client",
      "to": "Integration routes",
-     "data": "GET/POST/DELETE /api/integrations/* requests",
+     "data": "GET /api/integrations/:id/indexers, and the same for categories",
+     "kind": "chiama",
+     "cite": "src/api/integrations.ts:90",
+     "has": "/indexers`"
+    },
+    {
+     "from": "Integration routes",
+     "to": "Prowlarr",
+     "data": "GET /api/v1/indexer and /api/v1/indexer/categories",
+     "kind": "chiama",
+     "cite": "src/server/routes/integrations.ts:134",
+     "has": "/api/v1/${endpoint}"
+    },
+    {
+     "from": "Person",
+     "to": "Indexer Search",
+     "data": "search text, indexer and category",
+     "kind": "attiva",
+     "cite": "src/components/SearchPanel.tsx:461",
+     "has": "onSubmit={handleSearch}"
+    },
+    {
+     "from": "Indexer Search",
+     "to": "Frontend API client",
+     "data": "search call",
+     "kind": "chiama",
+     "cite": "src/components/SearchPanel.tsx:126",
+     "has": "search(selectedIntegration.id"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Integration routes",
+     "data": "GET /api/integrations/:id/search",
      "kind": "chiama",
      "cite": "src/api/integrations.ts:111",
-     "has": "/api/integrations/${integrationId}/search"
-    },
-    {
-     "from": "Integration routes",
-     "to": "Auth middleware and crypto",
-     "data": "encryption and decryption of Prowlarr API key",
-     "kind": "chiama",
-     "cite": "src/server/routes/integrations.ts:62",
-     "has": "encrypt(body.api_key)"
-    },
-    {
-     "from": "Integration routes",
-     "to": "Integration",
-     "data": "created or deleted Prowlarr integration row",
-     "kind": "scrive",
-     "cite": "src/server/routes/integrations.ts:66",
-     "has": "INSERT INTO integrations"
+     "has": "/search?"
     },
     {
      "from": "Integration",
@@ -3354,38 +5205,291 @@
      "data": "Prowlarr URL and encrypted API key",
      "kind": "legge",
      "cite": "src/server/routes/integrations.ts:90",
-     "has": "SELECT * FROM integrations WHERE id = ? AND user_id = ?"
+     "has": "FROM integrations WHERE id = ?"
     },
     {
      "from": "Integration routes",
      "to": "Prowlarr",
-     "data": "REST API v1 status, indexer, category, search, and release download calls",
+     "data": "GET /api/v1/search",
      "kind": "chiama",
      "cite": "src/server/routes/integrations.ts:186",
-     "has": "/api/v1/search?"
+     "has": "/api/v1/search"
+    },
+    {
+     "from": "Person",
+     "to": "Indexer Search",
+     "data": "click on Grab in the dialog",
+     "kind": "attiva",
+     "cite": "src/components/SearchPanel.tsx:1111",
+     "has": "onClick={handleGrab}"
+    },
+    {
+     "from": "Indexer Search",
+     "to": "Frontend API client",
+     "data": "release, instance and options",
+     "kind": "chiama",
+     "cite": "src/components/SearchPanel.tsx:228",
+     "has": "grabRelease("
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Integration routes",
+     "data": "POST /api/integrations/:id/grab",
+     "kind": "chiama",
+     "cite": "src/api/integrations.ts:125",
+     "has": "/grab`"
     },
     {
      "from": "Instance",
      "to": "Integration routes",
-     "data": "destination qBittorrent instance credentials",
+     "data": "address and stored sign-in of the chosen instance",
      "kind": "legge",
      "cite": "src/server/routes/integrations.ts:232",
-     "has": "FROM instances WHERE id = ? AND user_id = ?"
+     "has": "SELECT id, url"
+    },
+    {
+     "from": "Integration routes",
+     "to": "Prowlarr",
+     "data": "download of the .torrent file, or redirect to its magnet link",
+     "kind": "chiama",
+     "cite": "src/server/routes/integrations.ts:266",
+     "has": "fetch(fetchUrl"
     },
     {
      "from": "Integration routes",
      "to": "qBittorrent",
-     "data": "POST /api/v2/torrents/add with magnet URL or downloaded .torrent blob",
+     "data": "POST /api/v2/torrents/add with the magnet link or the file",
      "kind": "chiama",
      "cite": "src/server/routes/integrations.ts:285",
      "has": "/api/v2/torrents/add"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "search text on the phone",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileSearchPanel.tsx:417",
+     "has": "onSubmit={handleSearch}"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "search call",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileSearchPanel.tsx:131",
+     "has": "search(selectedIntegration.id"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "tap on the grab button of the sheet",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileSearchPanel.tsx:949",
+     "has": "handleGrab(showGrabSheet"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "release, instance and options",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileSearchPanel.tsx:207",
+     "has": "grabRelease("
     }
    ],
    "entries": [
     {
      "node": "Indexer Search",
      "kind": "controllo dell'interfaccia",
-     "what": "Add Integration, Search, and Grab Release actions"
+     "what": "search form with indexer and category filters"
+    },
+    {
+     "node": "Indexer Search",
+     "kind": "controllo dell'interfaccia",
+     "what": "Grab dialog with instance, category and save path"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "search form and grab sheet of the mobile search tool"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Indexer Search",
+     "kind": "shown value",
+     "what": "releases with size, seeders and age"
+    },
+    {
+     "node": "qBittorrent",
+     "kind": "state change",
+     "what": "release added to the chosen instance"
+    }
+   ]
+  },
+  {
+   "name": "Prowlarr integration setup",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Person",
+    "Indexer Search",
+    "Frontend API client",
+    "Integration routes",
+    "Prowlarr",
+    "Auth middleware and crypto",
+    "Integration",
+    "Mobile web app"
+   ],
+   "arrows": [
+    {
+     "from": "Person",
+     "to": "Indexer Search",
+     "data": "click on Test Connection",
+     "kind": "attiva",
+     "cite": "src/components/SearchPanel.tsx:391",
+     "has": "onClick={handleTestConnection}"
+    },
+    {
+     "from": "Indexer Search",
+     "to": "Frontend API client",
+     "data": "address and key to test",
+     "kind": "chiama",
+     "cite": "src/components/SearchPanel.tsx:179",
+     "has": "testIntegrationConnection("
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Integration routes",
+     "data": "POST /api/integrations/test",
+     "kind": "chiama",
+     "cite": "src/api/integrations.ts:76",
+     "has": "/api/integrations/test"
+    },
+    {
+     "from": "Integration routes",
+     "to": "Prowlarr",
+     "data": "GET /api/v1/system/status",
+     "kind": "chiama",
+     "cite": "src/server/routes/integrations.ts:116",
+     "has": "/api/v1/system/status"
+    },
+    {
+     "from": "Person",
+     "to": "Indexer Search",
+     "data": "label, URL and API key of the Prowlarr server",
+     "kind": "attiva",
+     "cite": "src/components/SearchPanel.tsx:301",
+     "has": "onSubmit={handleAddIntegration}"
+    },
+    {
+     "from": "Indexer Search",
+     "to": "Frontend API client",
+     "data": "integration to create",
+     "kind": "chiama",
+     "cite": "src/components/SearchPanel.tsx:144",
+     "has": "createIntegration("
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Integration routes",
+     "data": "POST /api/integrations",
+     "kind": "chiama",
+     "cite": "src/api/integrations.ts:51",
+     "has": "fetch('/api/integrations'"
+    },
+    {
+     "from": "Integration routes",
+     "to": "Auth middleware and crypto",
+     "data": "encryption of the API key",
+     "kind": "chiama",
+     "cite": "src/server/routes/integrations.ts:62",
+     "has": "encrypt("
+    },
+    {
+     "from": "Integration routes",
+     "to": "Integration",
+     "data": "new integration row",
+     "kind": "scrive",
+     "cite": "src/server/routes/integrations.ts:66",
+     "has": "INSERT INTO integrations"
+    },
+    {
+     "from": "Person",
+     "to": "Indexer Search",
+     "data": "click on Delete in the confirmation dialog",
+     "kind": "attiva",
+     "cite": "src/components/SearchPanel.tsx:897",
+     "has": "onClick={handleDeleteIntegration}"
+    },
+    {
+     "from": "Indexer Search",
+     "to": "Frontend API client",
+     "data": "integration to delete",
+     "kind": "chiama",
+     "cite": "src/components/SearchPanel.tsx:163",
+     "has": "deleteIntegration("
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Integration routes",
+     "data": "DELETE /api/integrations/:id",
+     "kind": "chiama",
+     "cite": "src/api/integrations.ts:65",
+     "has": "/api/integrations/${id}"
+    },
+    {
+     "from": "Integration routes",
+     "to": "Integration",
+     "data": "deletion of the integration row",
+     "kind": "scrive",
+     "cite": "src/server/routes/integrations.ts:98",
+     "has": "DELETE FROM integrations"
+    },
+    {
+     "from": "Person",
+     "to": "Mobile web app",
+     "data": "label, URL and API key typed on the phone",
+     "kind": "attiva",
+     "cite": "src/mobile/MobileSearchPanel.tsx:252",
+     "has": "onSubmit={handleAddIntegration}"
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "integration to create",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileSearchPanel.tsx:149",
+     "has": "createIntegration("
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "address and key to test",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileSearchPanel.tsx:166",
+     "has": "testIntegrationConnection("
+    },
+    {
+     "from": "Mobile web app",
+     "to": "Frontend API client",
+     "data": "integration to delete",
+     "kind": "chiama",
+     "cite": "src/mobile/MobileSearchPanel.tsx:182",
+     "has": "deleteIntegration("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Indexer Search",
+     "kind": "controllo dell'interfaccia",
+     "what": "integration form, Test Connection and Delete"
+    },
+    {
+     "node": "Mobile web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "integration form of the mobile search tool"
     }
    ],
    "effects": [
@@ -3395,9 +5499,9 @@
      "what": "Prowlarr integration saved or deleted"
     },
     {
-     "node": "qBittorrent",
-     "kind": "state change",
-     "what": "grabbed release added to chosen qBittorrent instance"
+     "node": "Indexer Search",
+     "kind": "shown value",
+     "what": "result of the connection test"
     }
    ]
   },
@@ -3431,11 +5535,19 @@
     },
     {
      "from": "GitHub",
-     "to": "Instances",
-     "data": "latest release tag, markdown notes, and release URL",
+     "to": "Frontend API client",
+     "data": "latest release with tag, notes and address",
      "kind": "trasferisce",
-     "cite": "src/components/Header.tsx:87",
-     "has": "Release notes"
+     "cite": "src/hooks/useUpdateCheck.ts:27",
+     "has": "return res.json()"
+    },
+    {
+     "from": "Frontend API client",
+     "to": "Instances",
+     "data": "badge shown when a newer version exists",
+     "kind": "trasferisce",
+     "cite": "src/components/Header.tsx:74",
+     "has": "hasUpdate ?"
     }
    ],
    "entries": [
@@ -3503,7 +5615,8 @@
     "User",
     "Cross-seed scheduler and worker",
     "Transfer stats recorder",
-    "Session cleanup job"
+    "Session cleanup job",
+    "SQLite"
    ],
    "arrows": [
     {
@@ -3524,6 +5637,14 @@
     },
     {
      "from": "Database",
+     "to": "SQLite",
+     "data": "database opened in process, then set to WAL mode",
+     "kind": "usa",
+     "cite": "src/server/db/index.ts:11",
+     "has": "new Database(dbPath)"
+    },
+    {
+     "from": "Database",
      "to": "SQLite database file",
      "data": "creation and DDL migration of qbitwebui.db",
      "kind": "scrive",
@@ -3533,10 +5654,10 @@
     {
      "from": "Database",
      "to": "User",
-     "data": "optional guest user (DISABLE_AUTH) or seeded default admin (DISABLE_REGISTRATION)",
+     "data": "guest user with id 1 when DISABLE_AUTH is true",
      "kind": "scrive",
-     "cite": "src/server/db/index.ts:368",
-     "has": "INSERT INTO users (username, password_hash)"
+     "cite": "src/server/db/index.ts:336",
+     "has": "INSERT INTO users"
     },
     {
      "from": "Database",
@@ -3584,6 +5705,267 @@
    ]
   },
   {
+   "name": "Default administrator creation",
+   "area": "accesso e identità",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "User",
+    "Database",
+    "Auth middleware and crypto",
+    "HTTP entrypoint and static host",
+    "Developer"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Database",
+     "data": "number of registered users",
+     "kind": "legge",
+     "cite": "src/server/db/index.ts:363",
+     "has": "COUNT(*) as count FROM users"
+    },
+    {
+     "from": "Database",
+     "to": "Auth middleware and crypto",
+     "data": "bcrypt hash of the generated password",
+     "kind": "chiama",
+     "cite": "src/server/db/index.ts:367",
+     "has": "hashPassword("
+    },
+    {
+     "from": "Database",
+     "to": "User",
+     "data": "admin row",
+     "kind": "scrive",
+     "cite": "src/server/db/index.ts:368",
+     "has": "INSERT INTO users"
+    },
+    {
+     "from": "Database",
+     "to": "HTTP entrypoint and static host",
+     "data": "name and generated password kept until they are printed",
+     "kind": "trasferisce",
+     "cite": "src/server/index.ts:61",
+     "has": "if (defaultCredentials)"
+    },
+    {
+     "from": "HTTP entrypoint and static host",
+     "to": "Developer",
+     "data": "account printed in the server log",
+     "kind": "trasferisce",
+     "cite": "src/server/index.ts:63",
+     "has": "Default admin account created"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Database",
+     "kind": "avvio di un processo",
+     "what": "first start with DISABLE_REGISTRATION and no user"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "kind": "state change",
+     "what": "admin account with a generated password"
+    },
+    {
+     "node": "Developer",
+     "kind": "shown value",
+     "what": "account shown once in the server log"
+    }
+   ]
+  },
+  {
+   "name": "Web app delivery in production",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "HTTP entrypoint and static host",
+    "Web app"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "HTTP entrypoint and static host",
+     "data": "GET of a built file from ./dist",
+     "kind": "chiama",
+     "cite": "src/server/index.ts:51",
+     "has": "serveStatic("
+    },
+    {
+     "from": "HTTP entrypoint and static host",
+     "to": "Browser",
+     "data": "index.html for any other path",
+     "kind": "trasferisce",
+     "cite": "src/server/index.ts:52",
+     "has": "./dist/index.html"
+    },
+    {
+     "from": "Browser",
+     "to": "Web app",
+     "data": "module script that mounts the application",
+     "kind": "attiva",
+     "cite": "index.html:11",
+     "has": "/src/main.tsx"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET of a page or asset"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "application page with its scripts and styles"
+    }
+   ]
+  },
+  {
+   "name": "Network agent startup",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Agent container image",
+    "Agent HTTP API",
+    "qBittorrent"
+   ],
+   "arrows": [
+    {
+     "from": "Agent container image",
+     "to": "Agent HTTP API",
+     "data": "net-agent program run by the image",
+     "kind": "attiva",
+     "cite": "net-agent/Dockerfile:39",
+     "has": "/usr/local/bin/net-agent"
+    },
+    {
+     "from": "Agent HTTP API",
+     "to": "qBittorrent",
+     "data": "version request without a session",
+     "kind": "chiama",
+     "cite": "net-agent/main.go:67",
+     "has": "httpClient.Do(req)"
+    },
+    {
+     "from": "Agent HTTP API",
+     "to": "Agent HTTP API",
+     "data": "session check skipped when qBittorrent answers 200",
+     "kind": "trasforma",
+     "cite": "net-agent/main.go:43",
+     "has": "skipAuth = detectSkipAuth()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Agent container image",
+     "kind": "avvio di un processo",
+     "what": "container of the agent started"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Agent HTTP API",
+     "kind": "state change",
+     "what": "listener ready, with the session check on or off"
+    }
+   ]
+  },
+  {
+   "name": "qBittorrent session renewal in the proxy",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "qBittorrent and agent proxy",
+    "qBittorrent",
+    "Instance routes",
+    "Auth middleware and crypto"
+   ],
+   "arrows": [
+    {
+     "from": "qBittorrent and agent proxy",
+     "to": "qBittorrent",
+     "data": "first request with the cached session",
+     "kind": "chiama",
+     "cite": "src/server/routes/proxy.ts:104",
+     "has": "fetchWithTls(targetUrl"
+    },
+    {
+     "from": "qBittorrent and agent proxy",
+     "to": "Instance routes",
+     "data": "new sign-in after the refusal",
+     "kind": "chiama",
+     "cite": "src/server/routes/proxy.ts:117",
+     "has": "loginToQbt(instance)"
+    },
+    {
+     "from": "Instance routes",
+     "to": "Auth middleware and crypto",
+     "data": "decryption of the stored sign-in",
+     "kind": "chiama",
+     "cite": "src/server/utils/qbt.ts:34",
+     "has": "decrypt("
+    },
+    {
+     "from": "Instance routes",
+     "to": "qBittorrent",
+     "data": "sign-in request",
+     "kind": "chiama",
+     "cite": "src/server/utils/qbt.ts:35",
+     "has": "/api/v2/auth/login"
+    },
+    {
+     "from": "qBittorrent and agent proxy",
+     "to": "qBittorrent and agent proxy",
+     "data": "session cookie kept with its expiry",
+     "kind": "trasforma",
+     "cite": "src/server/routes/proxy.ts:32",
+     "has": "qbtSessions.set("
+    },
+    {
+     "from": "qBittorrent and agent proxy",
+     "to": "qBittorrent",
+     "data": "same request with the new session",
+     "kind": "chiama",
+     "cite": "src/server/routes/proxy.ts:118",
+     "has": "makeRequest(cookie)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "qBittorrent and agent proxy",
+     "kind": "rotta",
+     "what": "request answered 401 or 403 by qBittorrent"
+    }
+   ],
+   "effects": [
+    {
+     "node": "qBittorrent and agent proxy",
+     "kind": "state change",
+     "what": "new session kept for 30 minutes"
+    },
+    {
+     "node": "qBittorrent",
+     "kind": "state change",
+     "what": "refused request sent again"
+    }
+   ]
+  },
+  {
    "name": "Scheduled cross-seed scan",
    "area": "esercizio",
    "types": [
@@ -3627,15 +6009,55 @@
     {
      "from": "Cross-seed history",
      "to": "Cross-seed scheduler and worker",
-     "data": "previously searched torrents, decisions, and snoozed indexers",
+     "data": "torrents already searched",
      "kind": "legge",
      "cite": "src/server/utils/crossSeedWorker.ts:640",
      "has": "SELECT * FROM cross_seed_searchee WHERE instance_id = ?"
     },
     {
+     "from": "Cross-seed history",
+     "to": "Cross-seed scheduler and worker",
+     "data": "indexers snoozed after an earlier failure, which are skipped",
+     "kind": "legge",
+     "cite": "src/server/utils/torznab.ts:72",
+     "has": "FROM cross_seed_indexer"
+    },
+    {
+     "from": "Cross-seed history",
+     "to": "Cross-seed scheduler and worker",
+     "data": "decision already taken for a candidate",
+     "kind": "legge",
+     "cite": "src/server/utils/crossSeedWorker.ts:760",
+     "has": "FROM cross_seed_decision"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Prowlarr",
+     "data": "Torznab search per torrent",
+     "kind": "chiama",
+     "cite": "src/server/utils/torznab.ts:186",
+     "has": "fetchWithTls(url"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed history",
+     "data": "snooze of an indexer that failed or refused for too many requests",
+     "kind": "scrive",
+     "cite": "src/server/utils/torznab.ts:85",
+     "has": "INSERT INTO cross_seed_indexer"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed history",
+     "data": "end of the snooze after a good answer",
+     "kind": "scrive",
+     "cite": "src/server/utils/torznab.ts:106",
+     "has": "UPDATE cross_seed_indexer SET"
+    },
+    {
      "from": "Cross-seed scheduler and worker",
      "to": "qBittorrent",
-     "data": "fetch completed torrents/files and add matched torrents",
+     "data": "list of torrents, then the files of each completed one",
      "kind": "chiama",
      "cite": "src/server/utils/crossSeedWorker.ts:626",
      "has": "'/torrents/info'"
@@ -3643,7 +6065,7 @@
     {
      "from": "Cross-seed scheduler and worker",
      "to": "Prowlarr",
-     "data": "Torznab XML search and candidate .torrent snatch",
+     "data": "download of the candidate .torrent file, tried up to five times",
      "kind": "chiama",
      "cite": "src/server/utils/torznab.ts:266",
      "has": "fetchWithTls(link"
@@ -3651,15 +6073,47 @@
     {
      "from": "Cross-seed scheduler and worker",
      "to": "Cross-seed torrent files",
-     "data": "cached .torrent files, dry-run outputs, and optional hardlinks",
+     "data": "cached candidate .torrent file",
      "kind": "scrive",
      "cite": "src/server/utils/crossSeedWorker.ts:821",
      "has": "cacheTorrent("
     },
     {
      "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed torrent files",
+     "data": "hardlinks to the source files, for a size-only match with a link directory",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedWorker.ts:76",
+     "has": "await link("
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed torrent files",
+     "data": ".torrent file of a match found in a dry run",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedWorker.ts:925",
+     "has": "saveTorrentToOutput("
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
      "to": "Cross-seed history",
-     "data": "new searchee rows, decisions, and rate-limit snoozes",
+     "data": "match decision for the candidate",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedWorker.ts:829",
+     "has": "INSERT INTO cross_seed_decision"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "qBittorrent",
+     "data": "upload of the matched .torrent when the scan is not a dry run",
+     "kind": "chiama",
+     "cite": "src/server/utils/crossSeedWorker.ts:311",
+     "has": "/api/v2/torrents/add"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed history",
+     "data": "searched torrent with its file sizes",
      "kind": "scrive",
      "cite": "src/server/utils/crossSeedWorker.ts:545",
      "has": "INSERT INTO cross_seed_searchee"
@@ -3667,10 +6121,18 @@
     {
      "from": "Cross-seed scheduler and worker",
      "to": "Cross-seed configuration",
-     "data": "updated last_run and next_run timestamps",
+     "data": "time of the last run",
      "kind": "scrive",
      "cite": "src/server/utils/crossSeedWorker.ts:946",
      "has": "UPDATE cross_seed_config SET last_run = ?"
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "Cross-seed configuration",
+     "data": "time of the next run",
+     "kind": "scrive",
+     "cite": "src/server/utils/crossSeedScheduler.ts:46",
+     "has": "SET next_run = ?"
     }
    ],
    "entries": [
@@ -3694,7 +6156,63 @@
     {
      "node": "qBittorrent",
      "kind": "state change",
-     "what": "matched torrents injected and optionally rechecked"
+     "what": "matched torrents added, unless dry run is on"
+    },
+    {
+     "node": "Cross-seed torrent files",
+     "kind": "state change",
+     "what": "candidate files cached, dry-run files or hardlinks created"
+    }
+   ]
+  },
+  {
+   "name": "Cross-seed recheck and resume",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Cross-seed scheduler and worker",
+    "qBittorrent"
+   ],
+   "arrows": [
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "qBittorrent",
+     "data": "recheck of the torrent added in a stopped state",
+     "kind": "chiama",
+     "cite": "src/server/utils/crossSeedWorker.ts:240",
+     "has": "/torrents/recheck"
+    },
+    {
+     "from": "qBittorrent",
+     "to": "Cross-seed scheduler and worker",
+     "data": "state and missing bytes of the torrent",
+     "kind": "trasferisce",
+     "cite": "src/server/utils/crossSeedWorker.ts:255",
+     "has": "getTorrentInfo("
+    },
+    {
+     "from": "Cross-seed scheduler and worker",
+     "to": "qBittorrent",
+     "data": "resume of the complete torrent",
+     "kind": "chiama",
+     "cite": "src/server/utils/crossSeedWorker.ts:279",
+     "has": "resumeEndpoint"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Cross-seed scheduler and worker",
+     "kind": "orario",
+     "what": "check every 15 seconds, for one hour at most, after an added torrent"
+    }
+   ],
+   "effects": [
+    {
+     "node": "qBittorrent",
+     "kind": "state change",
+     "what": "added torrent checked, then resumed when no data is missing"
     }
    ]
   },
@@ -3951,9 +6469,17 @@
     {
      "from": "Docker publish workflow",
      "to": "GitHub Container Registry",
-     "data": "pushed multi-arch qbitwebui and qbitwebui-agent images",
+     "data": "pushed multi-arch qbitwebui image",
      "kind": "scrive",
      "cite": ".github/workflows/docker.yml:45",
+     "has": "push: true"
+    },
+    {
+     "from": "Docker publish workflow",
+     "to": "GitHub Container Registry",
+     "data": "pushed multi-arch qbitwebui-agent image",
+     "kind": "scrive",
+     "cite": ".github/workflows/docker.yml:82",
      "has": "push: true"
     }
    ],

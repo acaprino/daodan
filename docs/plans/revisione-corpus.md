@@ -7,15 +7,16 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 146 di 238** · in corso 17 · da iniziare 75 · aggiornato il 23/12/2026 alle 10:53, ora italiana
+**Chiusi 147 di 238** · in corso 16 · da iniziare 75 · aggiornato il 23/12/2026 alle 10:54, ora italiana
 
 ## Chiusi
 
-In tutto 44484 voci aggiunte, 12854 corrette e 3400 rimosse. Una voce sostituita con una più precisa conta
+In tutto 44570 voci aggiunte, 12915 corrette e 3407 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [qbitwebui](../../examples/qbitwebui/) | 86 | 61 | 7 | 30 → 45 | 30 → 35 | 3 → 3 | 18 → 21 | 23/12 10:54 |
 | [zls](../../examples/zls/) | 121 | 31 | 22 | 15 → 29 | 17 → 28 | 1 → 2 | 19 → 15 | 23/12 10:53 |
 | [wallabag](../../examples/wallabag/) | 278 | 72 | 21 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 10:53 |
 | [vaultwarden](../../examples/vaultwarden/) | 224 | 319 | 16 | 26 → 63 | 30 → 75 | 1 → 4 | 26 → 24 | 23/12 10:53 |
@@ -165,7 +166,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[bank-of-anthos](../../examples/bank-of-anthos/), [betterdiscord-installer](../../examples/betterdiscord-installer/), [bluesky-social-app](../../examples/bluesky-social-app/), [bruno](../../examples/bruno/), [elk](../../examples/elk/), [ilspy](../../examples/ilspy/), [indicatif](../../examples/indicatif/), [ionic-conference](../../examples/ionic-conference/), [javapoet](../../examples/javapoet/), [nx-examples](../../examples/nx-examples/), [petclinic-microservices](../../examples/petclinic-microservices/), [qbitwebui](../../examples/qbitwebui/), [rn-template-obytes](../../examples/rn-template-obytes/), [semver](../../examples/semver/), [spotify-player](../../examples/spotify-player/), [tilt-example-microservices](../../examples/tilt-example-microservices/), [tiny-rdm](../../examples/tiny-rdm/)
+[bank-of-anthos](../../examples/bank-of-anthos/), [betterdiscord-installer](../../examples/betterdiscord-installer/), [bluesky-social-app](../../examples/bluesky-social-app/), [bruno](../../examples/bruno/), [elk](../../examples/elk/), [ilspy](../../examples/ilspy/), [indicatif](../../examples/indicatif/), [ionic-conference](../../examples/ionic-conference/), [javapoet](../../examples/javapoet/), [nx-examples](../../examples/nx-examples/), [petclinic-microservices](../../examples/petclinic-microservices/), [rn-template-obytes](../../examples/rn-template-obytes/), [semver](../../examples/semver/), [spotify-player](../../examples/spotify-player/), [tilt-example-microservices](../../examples/tilt-example-microservices/), [tiny-rdm](../../examples/tiny-rdm/)
 
 ## Da iniziare
 

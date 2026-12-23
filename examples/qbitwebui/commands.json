@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "qbitwebui",
   "commit": "a45d1d4ba7e2e4098e3197dd2fb843c9913842ef",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -24,11 +24,11 @@
         "files": [
           {
             "name": "package.json",
-            "at": "Dockerfile:3"
+            "at": "package.json:1"
           },
           {
             "name": "bun.lock",
-            "at": "Dockerfile:3"
+            "at": "bun.lock:1"
           }
         ],
         "tools": [
@@ -73,7 +73,8 @@
         ]
       },
       "what": "Installs locked JavaScript and TypeScript dependencies in the container builder image.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs in the builder stage of the root Dockerfile, in /app of the image."
     },
     {
       "kind": "prepares",
@@ -104,6 +105,66 @@
       },
       "what": "Installs dependencies for local development.",
       "note": "package.json:11 runs preinstall 'npx only-allow bun' to reject non-Bun package managers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "qbitwebui",
+      "root": ".",
+      "argv": [
+        "openssl",
+        "rand",
+        "-hex",
+        "32"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/guide/configuration.md:13",
+      "has": "openssl rand -hex 32",
+      "also_in": [
+        "docs/guide/getting-started.md:75",
+        "README.md:84",
+        "docs/guide/docker.md:19",
+        "docs/guide/getting-started.md:15"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "docs/guide/configuration.md:13"
+          }
+        ]
+      },
+      "what": "Makes a value for ENCRYPTION_KEY, which the server needs before it stores a credential.",
+      "note": "README.md:84 and the two docker run commands run it inline as the value of the variable; the same value must be kept, or the stored credentials can no longer be read (docs/guide/getting-started.md:79).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "pull"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/guide/docker.md:300",
+      "has": "docker compose pull",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/guide/docker.md:300"
+          }
+        ]
+      },
+      "what": "Downloads the newer published images when an installation is updated.",
+      "note": "In the folder of the installation, whose compose file the person writes from the examples of the page; the repository tracks none (.gitignore:7).",
       "in_daodan": "not measured"
     },
     {
@@ -335,7 +396,8 @@
         ]
       },
       "what": "Builds the frontend assets into dist/ inside the container build stage.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs in the builder stage of the root Dockerfile, in /app of the image."
     },
     {
       "kind": "builds",
@@ -537,7 +599,8 @@
         ]
       },
       "what": "Starts only the Bun Hono API server with live reload on port 3000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Server"
     },
     {
       "kind": "starts",
@@ -569,7 +632,7 @@
     {
       "kind": "starts",
       "unit": "qbitwebui",
-      "interface": "Web app",
+      "interface": "Server",
       "root": ".",
       "argv": [
         "bun",
@@ -580,12 +643,8 @@
       "grade": "dichiarato",
       "declared_in": "package.json:16",
       "has": "\"start\": \"bun run src/server/index.ts\"",
-      "also_in": [
-        "Dockerfile:23"
-      ],
       "port": 3000,
       "port_in": "src/server/index.ts:55",
-      "surface": "web",
       "needs": {
         "env": [
           {
@@ -595,8 +654,8 @@
         ],
         "commands": [
           {
-            "name": "bun run build",
-            "at": "Dockerfile:6"
+            "name": "bun install",
+            "at": "README.md:86"
           }
         ],
         "tools": [
@@ -606,7 +665,186 @@
           }
         ]
       },
-      "what": "Starts the Bun Hono server on port 3000; serves built ./dist assets when NODE_ENV=production.",
+      "what": "Starts the Bun Hono server on port 3000, with the API and the background jobs.",
+      "in_daodan": "not measured",
+      "note": "The script does not set NODE_ENV: the built pages of ./dist are served only when it is production (src/server/index.ts:50-53)."
+    },
+    {
+      "kind": "starts",
+      "unit": "qbitwebui",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "bun",
+        "run",
+        "src/server/index.ts"
+      ],
+      "env": {
+        "NODE_ENV": "production",
+        "PORT": "3000",
+        "DATABASE_PATH": "/data/qbitwebui.db",
+        "SALT_PATH": "/data/.salt"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:23",
+      "has": "CMD [\"bun\", \"run\", \"src/server/index.ts\"]",
+      "port": 3000,
+      "port_in": "Dockerfile:16",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "build"
+          ],
+          "declared_in": "Dockerfile:6"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "ENCRYPTION_KEY",
+            "at": "src/server/utils/crypto.ts:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": "Dockerfile:8"
+          }
+        ]
+      },
+      "what": "Starts the server in the production image, where it serves both the API and the built pages.",
+      "note": "Runs in /app of the image, with the database and the salt on the volume /data (Dockerfile:21).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "qbitwebui",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "qbitwebui",
+        "-p",
+        "3000:3000",
+        "-v",
+        "./data:/data",
+        "-e",
+        "ENCRYPTION_KEY=$(openssl rand -hex 32)",
+        "ghcr.io/mkbula/qbitwebui:latest"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/guide/getting-started.md:11",
+      "has": "docker run -d",
+      "also_in": [
+        "docs/guide/docker.md:15"
+      ],
+      "port": 3000,
+      "port_in": "docs/guide/getting-started.md:13",
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "ENCRYPTION_KEY",
+            "at": "docs/guide/getting-started.md:15"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/guide/getting-started.md:11"
+          },
+          {
+            "name": "openssl",
+            "at": "docs/guide/getting-started.md:15"
+          }
+        ]
+      },
+      "what": "Starts the published image of the web app with a data folder of the host.",
+      "note": "It pulls the published image, not the checkout. The key is generated by the command itself.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/guide/docker.md:301",
+      "has": "docker compose up -d",
+      "configured_in": "docs/guide/docker.md:64",
+      "surface": "web",
+      "ports": [
+        {
+          "service": "qbitwebui",
+          "port": 3000,
+          "port_in": "docs/guide/docker.md:97"
+        },
+        {
+          "service": "qbittorrent",
+          "port": 8080,
+          "port_in": "docs/guide/docker.md:77"
+        },
+        {
+          "service": "net-agent",
+          "port": 9876,
+          "port_in": "docs/guide/docker.md:80"
+        }
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "compose",
+            "pull"
+          ],
+          "declared_in": "docs/guide/docker.md:300"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "ENCRYPTION_KEY",
+            "at": "docs/guide/docker.md:102"
+          },
+          {
+            "name": "QBT_URL",
+            "at": "docs/guide/docker.md:88"
+          },
+          {
+            "name": "DOWNLOADS_PATH",
+            "at": "docs/guide/docker.md:103"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/guide/docker.md:301"
+          }
+        ]
+      },
+      "what": "Starts, or restarts after an update, the published images of an installation; the ports are those of the full example with qBittorrent, the network agent and the web app.",
+      "note": "The compose file is one the person writes from the examples in docs/guide/docker.md, docs/guide/getting-started.md, docs/guide/network-agent/index.md and the two README files; the repository tracks none (.gitignore:7). The examples name the images ghcr.io/mkbula/..., except net-agent/README.md:18, which names ghcr.io/mac-torreon/qbitwebui-agent.",
       "in_daodan": "not measured"
     },
     {
@@ -695,7 +933,7 @@
     {
       "kind": "debug",
       "unit": "qbitwebui",
-      "interface": "Web app",
+      "interface": "Server",
       "root": ".",
       "argv": [
         "bun",
@@ -704,7 +942,6 @@
       ],
       "source": "proposal",
       "grade": "proposto",
-      "surface": "web",
       "before": [
         {
           "root": ".",
@@ -733,9 +970,11 @@
         "package.json:16",
         "src/server/index.ts:55"
       ],
-      "why": "Bun's documented inspector flag --inspect attaches a debugger to the declared server entrypoint src/server/index.ts.",
+      "why": "The repository declares no debugger (no .vscode, .idea or .run folder, no inspector flag in package.json or the documents). Bun's own flag --inspect opens the inspector on the server entry that package.json:16 runs.",
       "what": "Starts the Bun Hono server with the WebKit inspector enabled.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "port": 3000,
+      "port_in": "src/server/index.ts:55"
     },
     {
       "kind": "builds",
@@ -797,7 +1036,8 @@
         ]
       },
       "what": "Compiles a stripped static Linux binary for net-agent.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs in the builder stage of net-agent/Dockerfile, in /build of the image."
     },
     {
       "kind": "builds",
@@ -852,7 +1092,9 @@
         ]
       },
       "what": "Starts the compiled net-agent HTTP diagnostic server inside its container.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Agent HTTP API",
+      "note": "The binary, the network tools and the Ookla speedtest program are inside the image of net-agent/Dockerfile."
     },
     {
       "kind": "starts",
@@ -879,7 +1121,9 @@
         ]
       },
       "what": "Runs the net-agent HTTP server locally on port 9876.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Agent HTTP API",
+      "note": "Outside the image, the speedtest, ip, dig and traceroute programs the endpoints call must be on the host (net-agent/main.go:162, 213, 245)."
     },
     {
       "kind": "debug",
@@ -897,10 +1141,6 @@
           {
             "name": "go",
             "at": "net-agent/go.mod:3"
-          },
-          {
-            "name": "dlv",
-            "at": "net-agent/go.mod:3"
           }
         ]
       },
@@ -909,10 +1149,13 @@
         "net-agent/main.go:22",
         "net-agent/README.md:61"
       ],
-      "why": "Delve (dlv debug) is the standard Go debugger convention for attaching to net-agent's main package.",
+      "why": "The repository declares no debugger. Delve is the standard Go debugger and builds and runs the same main package that net-agent/README.md:61 runs.",
       "what": "Compiles and launches net-agent under the Delve debugger.",
       "note": "Delve (dlv) is not declared by the repository and must be installed on the host.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Agent HTTP API",
+      "port": 9876,
+      "port_in": "net-agent/main.go:27"
     },
     {
       "kind": "deploys",
@@ -921,52 +1164,111 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "actions/deploy-pages@v4"
+        "type": "actions/deploy-pages@v4",
+        "job": "deploy",
+        "step": 1
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docs.yml:45",
       "has": "actions/deploy-pages@v4",
-      "what": "Publish the generated site to GitHub Pages.",
-      "in_daodan": "not measured"
+      "what": "Publishes the VitePress site built into docs/.vitepress/dist on GitHub Pages.",
+      "in_daodan": "not measured",
+      "interface": "Documentation site",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "docs:build"
+          ],
+          "declared_in": ".github/workflows/docs.yml:30"
+        }
+      ],
+      "note": "Runs on a push to master that touches docs/ or this workflow, or by hand; it signs in with the identity token of the run (line 14)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "qbitwebui",
       "root": ".",
       "argv": [],
       "launcher": {
         "tool": "github-actions",
         "type": "docker/build-push-action@v6",
         "job": "build",
-        "step": 6
+        "step": 6,
+        "context": ".",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker.yml:42",
       "has": "docker/build-push-action@v6",
-      "what": "Build and push the container image.",
-      "in_daodan": "not measured"
+      "what": "Builds the image of the web app and its server for amd64 and arm64 and pushes it to the GitHub container registry as ghcr.io/<repository>, with the version, major.minor and latest tags.",
+      "in_daodan": "not measured",
+      "configured_in": "Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker.yml:25"
+          },
+          {
+            "name": "REGISTRY",
+            "at": ".github/workflows/docker.yml:9"
+          },
+          {
+            "name": "IMAGE_NAME",
+            "at": ".github/workflows/docker.yml:10"
+          }
+        ]
+      },
+      "note": "Runs on the push of a tag v* or by hand (lines 5-6)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
+      "unit": "github.com/mac-torreon/qbitwebui/net-agent",
+      "root": "net-agent",
       "argv": [],
       "launcher": {
         "tool": "github-actions",
         "type": "docker/build-push-action@v6",
         "job": "agent",
-        "step": 6
+        "step": 6,
+        "context": "./net-agent",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker.yml:79",
       "has": "docker/build-push-action@v6",
-      "what": "Build and push the container image.",
-      "in_daodan": "not measured"
+      "what": "Builds the image of the network agent for amd64 and arm64 and pushes it to the GitHub container registry as ghcr.io/<repository>-agent, with the version, major.minor and latest tags.",
+      "in_daodan": "not measured",
+      "configured_in": "net-agent/Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker.yml:62"
+          },
+          {
+            "name": "REGISTRY",
+            "at": ".github/workflows/docker.yml:9"
+          },
+          {
+            "name": "IMAGE_NAME",
+            "at": ".github/workflows/docker.yml:10"
+          }
+        ]
+      },
+      "note": "Runs on the push of a tag v* or by hand (lines 5-6)."
     }
   ],
   "environment": [
@@ -983,8 +1285,69 @@
       "read_in": "src/server/utils/crypto.ts:12",
       "required": true,
       "default_in": null,
-      "set_in": [],
-      "what": "Passphrase of at least 32 characters used with PBKDF2 to derive the AES-256-GCM key encrypting stored qBittorrent passwords and Prowlarr API keys."
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:63",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:84",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/getting-started.md:15",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/getting-started.md:48",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/getting-started.md:65",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:19",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:37",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:54",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:102",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:169",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:226",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:290",
+          "how": "literal"
+        }
+      ],
+      "what": "Passphrase of at least 32 characters used with PBKDF2 to derive the AES-256-GCM key encrypting stored qBittorrent passwords and Prowlarr API keys. It is read at the first encryption or decryption, not at start: without it, or with a shorter one, the server starts and fails when a credential is saved or used."
     },
     {
       "name": "PORT",
@@ -1026,6 +1389,11 @@
           "where": "docs",
           "at": "net-agent/README.md:48",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/network-agent/index.md:134",
+          "how": "literal"
         }
       ],
       "what": "HTTP listening port (defaults to 3000 for the Bun server and 9876 for net-agent)."
@@ -1037,7 +1405,8 @@
         "qbitwebui"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "debug"
       ],
       "read_in": [
         "src/server/index.ts:50",
@@ -1080,7 +1449,7 @@
           "how": "literal"
         }
       ],
-      "what": "Filesystem path to the SQLite database file (defaults to ./data/qbitwebui.db)."
+      "what": "Filesystem path to the SQLite database file (defaults to ./data/qbitwebui.db). The tables are created and upgraded when the server starts, with no migration command."
     },
     {
       "name": "SALT_PATH",
@@ -1130,7 +1499,7 @@
           "how": "reference"
         }
       ],
-      "what": "Base directory for cross-seed-cache/ and cross-seeds/ torrent directories (defaults to ./data)."
+      "what": "Base directory for cross-seed-cache/ and cross-seeds/ torrent directories (defaults to ./data). No document names it and the image does not set it, so in the container these folders are in /app/data, outside the volume /data."
     },
     {
       "name": "DISABLE_AUTH",
@@ -1150,6 +1519,11 @@
         {
           "where": "docs",
           "at": "docs/guide/configuration.md:37",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:291",
           "how": "literal"
         }
       ],
@@ -1200,6 +1574,26 @@
           "where": "docs",
           "at": "docs/guide/configuration.md:66",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/getting-started.md:66",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:55",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:103",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:170",
+          "how": "literal"
         }
       ],
       "what": "Host directory exposed through /api/files when configured."
@@ -1220,16 +1614,26 @@
         "net-agent/main.go:34"
       ],
       "required": false,
-      "feature": "accepting self-signed TLS certificates for qBittorrent, Prowlarr, and net-agent",
+      "feature": "accepting self-signed TLS certificates of qBittorrent, of the network agent and of Prowlarr in cross-seed searches",
       "default_in": null,
       "set_in": [
         {
           "where": "docs",
           "at": "docs/guide/configuration.md:79",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "net-agent/README.md:50",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/network-agent/index.md:136",
+          "how": "literal"
         }
       ],
-      "what": "When set to true, disables TLS certificate verification on outbound HTTP clients."
+      "what": "When set to true, turns off certificate verification in the calls of fetchWithTls and in the calls of net-agent to qBittorrent. The Prowlarr routes of src/server/routes/integrations.ts (lines 116, 134, 186, 266) and their push of a torrent to qBittorrent (line 285) use plain fetch and still refuse such certificates."
     },
     {
       "name": "QBT_URL",
@@ -1253,6 +1657,26 @@
         {
           "where": "docs",
           "at": "net-agent/README.md:21",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:88",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/docker.md:155",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/network-agent/index.md:48",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/network-agent/index.md:109",
           "how": "literal"
         }
       ],
@@ -1305,7 +1729,10 @@
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "qbitwebui",
+        "github.com/mac-torreon/qbitwebui/net-agent"
+      ],
       "used_for": [
         "release"
       ],
@@ -1328,6 +1755,58 @@
         }
       ],
       "what": "GitHub Actions token authenticating docker/login-action to push images to ghcr.io."
+    },
+    {
+      "name": "REGISTRY",
+      "secret": false,
+      "units": [
+        "qbitwebui",
+        "github.com/mac-torreon/qbitwebui/net-agent"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker.yml:23",
+        ".github/workflows/docker.yml:30",
+        ".github/workflows/docker.yml:60",
+        ".github/workflows/docker.yml:67"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Container registry the two image jobs sign in to and push to, ghcr.io."
+    },
+    {
+      "name": "IMAGE_NAME",
+      "secret": false,
+      "units": [
+        "qbitwebui",
+        "github.com/mac-torreon/qbitwebui/net-agent"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker.yml:30",
+        ".github/workflows/docker.yml:67"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:10",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the image, the repository name; the network agent adds -agent to it."
     }
   ],
   "logins": [
@@ -1348,20 +1827,30 @@
         "User sign-out",
         "Password change",
         "Instance setup and connection check",
+        "Network agent reachability test",
         "Instance dashboard stats polling",
         "Torrent listing and control",
+        "Category and tag management",
+        "Alternative speed limits toggle",
         "Torrent addition and details inspection",
+        "Torrent details editing",
         "qBittorrent preferences update",
         "RSS feeds and auto-download rules",
+        "RSS article download",
         "Orphan torrent scan and deletion",
         "Downloads file browsing and operations",
+        "Downloads file or folder download",
         "Cross-seed setup and manual scan",
+        "Cross-seed scan stop",
+        "Cross-seed cache clearing",
+        "Cross-seed progress and log polling",
         "Transfer statistics lookup",
         "qBittorrent log inspection",
         "Network diagnostics via agent",
-        "Mobile torrent monitoring and tools",
+        "Mobile torrent monitoring and control",
         "Torrent file export",
-        "Prowlarr indexer search and release grab"
+        "Prowlarr indexer search and release grab",
+        "Prowlarr integration setup"
       ],
       "what": "Default username/password form authentication backed by an HttpOnly session cookie; anyone can self-register unless DISABLE_REGISTRATION=true (or bypass login entirely with DISABLE_AUTH=true)."
     },
@@ -1404,6 +1893,103 @@
         "Network diagnostics via agent"
       ],
       "what": "net-agent endpoints other than /health require a valid qBittorrent SID passed in header X-QBT-SID or cookie SID, verified against QBT_URL unless qBittorrent localhost auth bypass is detected."
+    },
+    {
+      "interface": "Instances",
+      "unit": "qbitwebui",
+      "external": "qBittorrent",
+      "method": "form",
+      "at": "src/server/utils/qbt.ts:35",
+      "has": "/api/v2/auth/login",
+      "checked_at": "src/server/utils/qbt.ts:50",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "src/server/utils/qbt.ts:39",
+        "documented_in": "docs/guide/getting-started.md:27"
+      },
+      "needed_for": [
+        "Instance setup and connection check",
+        "Instance dashboard stats polling",
+        "Torrent listing and control",
+        "Category and tag management",
+        "Alternative speed limits toggle",
+        "Torrent addition and details inspection",
+        "Torrent details editing",
+        "qBittorrent preferences update",
+        "RSS feeds and auto-download rules",
+        "RSS article download",
+        "Orphan torrent scan and deletion",
+        "Cross-seed setup and manual scan",
+        "Transfer statistics lookup",
+        "qBittorrent log inspection",
+        "Network diagnostics via agent",
+        "Mobile torrent monitoring and control",
+        "Torrent file export",
+        "Prowlarr indexer search and release grab",
+        "qBittorrent session renewal in the proxy",
+        "Scheduled cross-seed scan",
+        "Cross-seed recheck and resume",
+        "Periodic transfer statistics recording"
+      ],
+      "what": "The server signs in to each qBittorrent instance with the user name and password the person saved for it, stored encrypted, and keeps the session cookie. An instance with Skip Authentication relies on the IP bypass of qBittorrent and sends none."
+    },
+    {
+      "interface": "Indexer Search",
+      "unit": "qbitwebui",
+      "external": "Prowlarr",
+      "method": "api key",
+      "at": "src/server/routes/integrations.ts:135",
+      "has": "X-Api-Key",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "src/server/routes/integrations.ts:133",
+        "documented_in": "docs/guide/features.md:97"
+      },
+      "needed_for": [
+        "Cross-seed setup and manual scan",
+        "Prowlarr indexer search and release grab",
+        "Prowlarr integration setup",
+        "Scheduled cross-seed scan"
+      ],
+      "what": "The server calls Prowlarr with the API key the person saved in the integration, stored encrypted; the cross-seed searches send it from src/server/utils/torznab.ts:45 and 177."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub Container Registry",
+      "method": "token",
+      "at": ".github/workflows/docker.yml:21",
+      "has": "docker/login-action@v3",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ],
+        "at": ".github/workflows/docker.yml:25"
+      },
+      "needed_for": [
+        "Container image publication"
+      ],
+      "what": "The two image jobs sign in to ghcr.io as the author of the run with its token, the second one at line 58."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Github Pages",
+      "method": "token",
+      "at": ".github/workflows/docs.yml:45",
+      "has": "actions/deploy-pages@v4",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": ".github/workflows/docs.yml:14"
+      },
+      "needed_for": [
+        "Documentation site publication"
+      ],
+      "what": "The deploy job publishes the site with the identity token of the run, which the permission id-token: write allows."
     }
   ],
   "gaps": [
@@ -1411,7 +1997,7 @@
       "class": "no_ui_tests",
       "unit": "qbitwebui",
       "what": "Web app and Documentation site have no browser or E2E UI tests",
-      "why": "__tests__/ contains only Vitest unit tests with mocked fetch and mocked bun:sqlite"
+      "why": "The 24 test files of __tests__/ are Vitest unit tests with mocked fetch and mocked bun:sqlite, and package.json lists no browser test tool."
     },
     {
       "class": "no_tests",
@@ -1422,8 +2008,8 @@
     {
       "class": "other_kind",
       "unit": "qbitwebui",
-      "what": "preinstall (npx only-allow bun, package.json:11), check (tsc -b --noEmit, package.json:17), lint (eslint ., package.json:18 and bun run lint in .github/workflows/tests.yml:19), and format (prettier --write src/, package.json:19)",
-      "why": "package manager guard, type checking, linting, and formatting are none of the five command kinds"
+      "what": "preinstall (npx only-allow bun, package.json:11), check (tsc -b --noEmit, package.json:17), lint (eslint ., package.json:18 and bun run lint in .github/workflows/tests.yml:19), and format (prettier --write src/, package.json:19); the backup and the restore of the database by copying its file (docs/guide/configuration.md:96 and 102); the container health check on /api/config that the guide proposes (docs/guide/docker.md:339)",
+      "why": "A package manager guard that install runs by itself, type checking, linting, formatting, a file backup and a health check are none of the six command kinds."
     },
     {
       "class": "port_not_declared",
@@ -1438,10 +2024,22 @@
       "why": "torrent management, stats recording, cross-seeding, Prowlarr search, and net-agent SID verification depend on external self-hosted qBittorrent and Prowlarr services"
     },
     {
-      "class": "secret_in_source",
-      "unit": "qbitwebui",
-      "what": "synthetic fixture passwords, API keys, and mock SID values in __tests__/api/auth.test.ts, __tests__/api/instances.test.ts, __tests__/api/integrations.test.ts, __tests__/server/crossSeedWorker.test.ts, and __tests__/server/proxy.test.ts",
-      "why": "unit tests pass hardcoded test strings to mocked fetch and cookie parsers; values were masked and not copied"
+      "class": "other_kind",
+      "unit": "github.com/mac-torreon/qbitwebui/net-agent",
+      "what": "the troubleshooting commands docker ps, docker logs net-agent and curl on /health (docs/guide/network-agent/index.md:163, 168 and 177)",
+      "why": "They look at a running agent; they start, build or test nothing."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "the publication of the GitHub Releases that the update check of the web app reads (src/hooks/useUpdateCheck.ts:25) and of the tags v* that start the image workflow",
+      "why": "The three workflows and the scripts of package.json were read: none creates a tag or a release, so they are made by hand or elsewhere."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "the variables that the example compose files give to images of others: PUID, PGID, TZ and WEBUI_PORT for qBittorrent (docs/guide/docker.md:69-72), VPN_SERVICE_PROVIDER, VPN_TYPE, WIREGUARD_PRIVATE_KEY, WIREGUARD_ADDRESSES and SERVER_COUNTRIES for Gluetun (docs/guide/docker.md:123-127), WATCHTOWER_CLEANUP and WATCHTOWER_SCHEDULE for Watchtower (docs/guide/docker.md:314-315)",
+      "why": "No file of the repository reads them: they are read inside those images, so the register of variables does not list them."
     }
   ]
 }
