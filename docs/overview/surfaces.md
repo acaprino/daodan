@@ -98,6 +98,26 @@ What it cannot do: analyze a local folder or a private repository, or have more 
 at a time. When a fresh analysis ends and an engine is configured, the App also asks the engine for the link rules and
 the system map; Daodan checks them against the snapshot before it stores them.
 
+### Read the code, its changes and its problems
+
+**Codice** shows one source at a time. The list beside it has three views:
+
+- **File**: the files the analysis read, as a tree. **Struttura** lists the symbols, calls and problems of the open file.
+- **Modifiche**: the files that differ between the analysed commit and another one, and the change of the chosen file
+  line by line. The other commit is the previous one, or one this computer has already analysed for the same branch.
+  Text that looks like a secret is masked, as in every source the App shows. A change too large to show is named
+  without its lines. **Verificato** marks a file as read while the App stays open.
+- **Problemi**: the findings of finished Senior Reviews and the advisories on dependencies, the most severe first. A
+  finding with a file opens it at its line.
+
+**Example.** The shop's last commit makes `charge` save the order and then write an audit line. **Modifiche** shows the
+removed line and the two added ones in `src/main.ts`. A review found that a payment can repeat: **Problemi** lists it
+under **Critici**, and choosing it opens `src/main.ts` at line 3 with the cause and the remedy beside the code.
+
+The comparison reads Git objects and runs nothing of the project
+([ADR](../adr/2026-12-23-compare-the-analysed-commit-on-request.md)). It can fetch the previous commit from GitHub
+the first time it is asked for.
+
 ### Read a project's history
 
 The App records the graph when the selected analysis finishes. For a local project, publish a completed run with

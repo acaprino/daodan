@@ -1319,7 +1319,7 @@ try {
     assert.equal((await lists('Problemi').boundingBox()).x, held.x);
     await code.getByText('000000000000 → 111111111111', { exact: true }).waitFor();
     await code.getByText('await store.save(order);').waitFor();
-    await code.getByRole('checkbox').check();
+    await code.getByRole('checkbox').press(' ');
     await code.getByText('5 file modificati · 1 letti', { exact: true }).waitFor();
     await changed.getByRole('button', { name: /^package-lock/ }).click();
     await code.getByText('La modifica è troppo lunga per essere mostrata qui.').waitFor();

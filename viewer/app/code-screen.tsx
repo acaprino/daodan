@@ -132,11 +132,11 @@ export function CodeScreen() {
   const file = useModelSlice(s => s.kept.codeFile), line = useModelSlice(s => s.kept.codeLine);
   const files = useMemo(() => codeFiles({ premap, graph }), [premap, graph]);
   const tree = useMemo(() => fileTree(files, mark => model.markUrl(mark)), [files]);
-  const mode = useModelSlice(s => s.kept.codeMode), problems = useProblems(), comparison = useComparison();
+  const mode = useModelSlice(s => s.kept.codeMode), problems = useProblems(), problem = useModelSlice(s => s.problem), comparison = useComparison();
   const [expanded, setExpanded] = useState<string[]>(() => foldersOf(file));
   const [panes, setPanes] = useState<1 | 2>(2);
   useEffect(() => setExpanded(open => [...new Set([...open, ...foldersOf(file)])]), [file]);  // a file opened from elsewhere is in sight in the tree
-  useFocusKept(panes, file, mode);
+  useFocusKept(panes, file, mode, problem);
   const outlined = detail?.id === OUTLINE && !asking;
   useEffect(() => { if (outlined && detail?.key !== file) show(outlineDetail(file)); }, [file]);  // the outline follows the file read
   const state = fileState({ premap }, file), reading = Boolean(context) && !opened;  // a place kept from another run is not shown
@@ -168,7 +168,7 @@ export function CodeScreen() {
           <SplitPane start={list} startLabel={name} endLabel={mode === 'changes' ? 'Modifica' : 'Sorgente'} label="Ridimensiona: elenco" defaultSize={300} minStart={200} minEnd={360}
             show="end" storageKey="daodan.split.code" onPanesChange={setPanes}>
             <Column fill>
-              {panes === 1 && <Column pad="sm"><Fold key={mode} label={name}>{list}</Fold></Column>}
+              {panes === 1 && <Column pad="sm"><Fold key={`${mode} ${problem}`} label={name} start={mode === 'problems' && !problem}>{list}</Fold></Column>}
               {mode === 'changes' ? <ChangeView />
                 : !file ? mode === 'files' ? <Start /> : <Empty fill title={problems.length ? 'Scegli un problema' : 'Nessun file da leggere'}
                     description={problems.length ? 'Il sorgente si apre alla sua riga; quelli senza un file si leggono nel dettaglio.' : 'Quando un problema indica un file, il sorgente si apre qui.'} /> : state.kind === 'excluded' || state.kind === 'absent'

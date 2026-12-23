@@ -21,12 +21,11 @@ export function ChangesList() {
   const changes = useModelSlice(s => s.changes), loading = useModelSlice(s => s.changesLoading), reviewed = useModelSlice(s => s.changeReviewed);
   const chosen = useModelSlice(s => s.changeFile), base = useModelSlice(s => s.changeBase);
   const shown = changeShown(changes, chosen);
-  if (!changes) return <Column pad="sm">{loading ? <Loading label="Confronto dei commit…" /> : muted('Il confronto non è disponibile.')}</Column>;
   return <Column pad="sm" gap="md">
-    {changes.bases.length > 0 && <FormField label="Confronta con">
+    {changes && changes.bases.length > 0 && <FormField label="Confronta con">
       <Select size="sm" value={base || changes.base || ''} options={baseOptions(changes.bases)} onValueChange={model.compareWith} />
     </FormField>}
-    {loading ? <Loading label="Confronto dei commit…" /> : <>
+    {loading ? <Loading label="Confronto dei commit…" /> : !changes ? muted('Il confronto non è disponibile.') : <>
       {changes.files.length > 0 && <Text variant="note" role="status">{plural(changes.total, 'file modificato', 'file modificati')} · {number(reviewed.length)} letti</Text>}
       <ItemList aria-label="File modificati">{changes.files.map(file => {
         const row = changeRow(file);

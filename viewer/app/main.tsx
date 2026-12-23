@@ -46,7 +46,7 @@ import { toggleWhole } from './work.tsx';
 // `brief`: the word at the foot of a phone, where six places share the width and the whole one would be cut.
 type Screen = AppView<Place> & { brief?: string; Screen: ComponentType; actions: (s: Snapshot, narrow: boolean) => ReactNode };
 const PLACES: Screen[] = [
-  { id: 'overview', label: 'Panoramica', brief: 'Riepilogo', icon: 'home', command: 'Vai alla Panoramica', Screen: OverviewScreen, actions: overviewActions },
+  { id: 'overview', label: 'Panoramica', brief: 'Sintesi', icon: 'home', command: 'Vai alla Panoramica', Screen: OverviewScreen, actions: overviewActions },
   { id: 'analysis', label: 'Analisi', icon: 'layers', command: 'Vai ad Analisi', Screen: AnalysisScreen, actions: analysisActions },
   { id: 'graph', label: 'Grafo', icon: 'graph', command: 'Vai al Grafo', Screen: GraphScreen, actions: graphActions },
   { id: 'code', label: 'Codice', icon: 'code', command: 'Vai al Codice', Screen: CodeScreen, actions: codeActions },
