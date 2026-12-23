@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 189 di 238** · in corso 49 · da iniziare 0 · terzo passaggio fatto su 75 · aggiornato il 23/12/2026 alle 11:55, ora italiana
+**Chiusi 189 di 238** · in corso 49 · da iniziare 0 · terzo passaggio fatto su 76 · aggiornato il 23/12/2026 alle 11:55, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,13 +15,14 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 55644 voci aggiunte, 15412 corrette e 4015 rimosse. Una voce sostituita con una più precisa conta
+In tutto 55667 voci aggiunte, 15412 corrette e 4015 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [quarkus-super-heroes](../../examples/quarkus-super-heroes/) | 544 | 139 | 27 | 47 → 59 | 176 → 218 | 54 → 58 | 45 → 43 | 23/12 11:55 |
 | [microbin](../../examples/microbin/) | 62 | 62 | 6 | 26 → 31 | 13 → 18 | 2 → 2 | 22 → 33 | 23/12 11:55 |
+| [fd](../../examples/fd/) | 158 | 29 | 2 | 3 → 20 | 12 → 34 | 1 → 5 | 4 → 15 | 23/12 11:55 |
 | [tududi](../../examples/tududi/) | 1163 | 294 | 18 | 40 → 78 | 53 → 77 | 2 → 10 | 29 → 29 | 23/12 11:54 |
 | [symfony-demo](../../examples/symfony-demo/) | 64 | 61 | 17 | 30 → 32 | 20 → 20 | 0 → 0 | 57 → 49 | 23/12 11:54 |
 | [superfile](../../examples/superfile/) | 426 | 35 | 3 | 2 → 63 | 18 → 65 | 0 → 2 | 3 → 20 | 23/12 11:54 |
@@ -207,7 +208,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [jellyfin-ios](../../examples/jellyfin-ios/) | 56 | 21 | 14 | 38 → 41 | 22 → 27 | 1 → 2 | 45 → 46 | 23/12 08:59 |
 | [gum](../../examples/gum/) | 300 | 27 | 11 | 4 → 28 | 10 → 57 | 1 → 2 | 5 → 14 | 23/12 08:59 |
 | [fastify-demo](../../examples/fastify-demo/) | 75 | 51 | 16 | 18 → 32 | 20 → 20 | 0 → 0 | 22 → 22 | 23/12 08:59 |
-| [fd](../../examples/fd/) | 135 | 29 | 2 | 3 → 20 | 12 → 34 | 1 → 5 | 4 → 15 | 23/12 08:58 |
 | [yaak](../../examples/yaak/) | 1044 | 198 | 34 | 24 → 94 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 08:55 |
 
 ## In corso

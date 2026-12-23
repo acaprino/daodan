@@ -1702,7 +1702,13 @@
         "scripts/create-deb.sh:129",
         ".github/workflows/CICD.yml:201",
         ".github/workflows/CICD.yml:214",
-        ".github/workflows/CICD.yml:269"
+        ".github/workflows/CICD.yml:269",
+        ".github/workflows/CICD.yml:30",
+        ".github/workflows/CICD.yml:31",
+        ".github/workflows/CICD.yml:32",
+        ".github/workflows/CICD.yml:33",
+        ".github/workflows/CICD.yml:34",
+        ".github/workflows/CICD.yml:202"
       ],
       "default_in": null,
       "units": [

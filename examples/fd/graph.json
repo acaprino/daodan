@@ -397,6 +397,257 @@
     {
       "at": "Cargo.toml:102",
       "what": "Address and form of the release archives that cargo binstall downloads."
+    },
+    {
+      "key": "NO_COLOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/main.rs:279"
+      ],
+      "reads": [
+        "src/main.rs:279"
+      ]
+    },
+    {
+      "key": "LS_COLORS",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/testenv/mod.rs:327"
+      ],
+      "reads": [
+        "src/main.rs:285"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/main.rs:269"
+      ],
+      "reads": [
+        "src/main.rs:269"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:287"
+      ],
+      "reads": [
+        ".github/workflows/CICD.yml:287"
+      ]
+    },
+    {
+      "key": "MSYSTEM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/filesystem.rs:173"
+      ],
+      "reads": [
+        "src/filesystem.rs:173"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:165"
+      ],
+      "reads": [
+        ".github/workflows/CICD.yml:165"
+      ]
+    },
+    {
+      "key": "PROFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/create-archive.sh:29"
+      ],
+      "reads": [
+        "scripts/create-archive.sh:29"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/create-archive.sh:34"
+      ],
+      "reads": [
+        "scripts/create-archive.sh:34"
+      ]
+    },
+    {
+      "key": "ARCHIVE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:12",
+        ".github/workflows/CICD.yml:234"
+      ],
+      "reads": [
+        "scripts/create-archive.sh:32"
+      ]
+    },
+    {
+      "key": "TARGET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:233",
+        ".github/workflows/CICD.yml:243"
+      ],
+      "reads": [
+        "scripts/create-archive.sh:15",
+        "scripts/create-deb.sh:9"
+      ]
+    },
+    {
+      "key": "BIN_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:232",
+        ".github/workflows/CICD.yml:245"
+      ],
+      "reads": [
+        "scripts/create-archive.sh:28",
+        "scripts/create-deb.sh:39"
+      ]
+    },
+    {
+      "key": "PKG_STAGING",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:235"
+      ],
+      "reads": [
+        "scripts/create-archive.sh:39",
+        "scripts/create-archive.sh:66"
+      ]
+    },
+    {
+      "key": "CICD_INTERMEDIATES_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:4"
+      ],
+      "reads": [
+        "scripts/create-deb.sh:5",
+        ".github/workflows/CICD.yml:235"
+      ]
+    },
+    {
+      "key": "DPKG_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:244"
+      ],
+      "reads": [
+        "scripts/create-deb.sh:24"
+      ]
+    },
+    {
+      "key": "MSRV_FEATURES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:5"
+      ],
+      "reads": [
+        ".github/workflows/CICD.yml:82",
+        ".github/workflows/CICD.yml:84"
+      ]
+    },
+    {
+      "key": "BUILD_CMD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:114"
+      ],
+      "reads": [
+        ".github/workflows/CICD.yml:184",
+        ".github/workflows/CICD.yml:220"
+      ]
+    },
+    {
+      "key": "MSYS2_LOCATION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:136"
+      ],
+      "reads": [
+        ".github/workflows/CICD.yml:138"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:268"
+      ],
+      "reads": [
+        ".github/workflows/CICD.yml:268"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/create-archive.sh:63"
+      ],
+      "reads": [
+        "scripts/create-archive.sh:63",
+        "scripts/create-deb.sh:129",
+        ".github/workflows/CICD.yml:201",
+        ".github/workflows/CICD.yml:214",
+        ".github/workflows/CICD.yml:269",
+        ".github/workflows/CICD.yml:30",
+        ".github/workflows/CICD.yml:31",
+        ".github/workflows/CICD.yml:32",
+        ".github/workflows/CICD.yml:33",
+        ".github/workflows/CICD.yml:34",
+        ".github/workflows/CICD.yml:202"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:139"
+      ],
+      "reads": [
+        ".github/workflows/CICD.yml:139",
+        ".github/workflows/CICD.yml:170"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:140"
+      ],
+      "reads": [
+        ".github/workflows/CICD.yml:140",
+        ".github/workflows/CICD.yml:142"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:171"
+      ],
+      "reads": [
+        ".github/workflows/CICD.yml:171"
+      ]
+    },
+    {
+      "key": "WINGET_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CICD.yml:299"
+      ],
+      "reads": [
+        ".github/workflows/CICD.yml:299"
+      ]
     }
   ],
   "gaps": [
