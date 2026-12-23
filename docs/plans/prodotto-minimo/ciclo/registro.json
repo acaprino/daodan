@@ -2157,7 +2157,9 @@
     "https://modal.com/apps/alfio-caprino/main/ap-Xt9mXnYoyjzSFtDoWFH6pp",
     "benchmarks/module-runtime/README.md",
     "docs/adr/2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md",
-    "viewer/test/app-commands.test.ts"
+    "viewer/test/app-commands.test.ts",
+    "daodan/core/dynamic/module_runtime.py",
+    "tests/test_module_runtime_report.py"
    ],
    "madre": null,
    "storia": [
@@ -2190,6 +2192,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Il selettore distingue gli argomenti delle varianti. Le variabili dei job senza suite collegata richiedono una scelta esplicita per i test della cartella, con valori nascosti e nessuna nuova preselezione."
+    },
+    {
+     "giro": 87,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "La selezione esplicita prima dell’avvio conserva la fonte del test anche se la scelta arriva da riga di comando. Verificate le esclusioni per origine, argomenti e cartella."
     }
    ]
   },
@@ -3025,6 +3033,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Prova desktop separata in Kiri. Un gesto con chiamate collegate su NormCap, suite fallita. Nessun controllo su Alacritty. Le prove con avvio selezionato senza suite restano separate e il pilota conserva uno dei sei avvii verificati."
+    },
+    {
+     "giro": 87,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Scelte isolate nella preparazione desktop. CTk supera 24 prove, NormCap 340 con un fallimento. Restano fuori dal punteggio del pilota."
     }
    ]
   },
@@ -4412,6 +4426,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Ordine inverso su cinque moduli, 8 dichiarazioni a 32.768 di cui 5 già selezionate, 2 note e una nuova variante per NormCap. Una perdita su Koa e un controllo incompleto su Requests. Resta 16.384 per le ripetizioni."
+    },
+    {
+     "giro": 87,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Le ripetizioni fissate precedono la correzione della fonte. Si richiede una ricevuta per contare un test eseguito anche quando il piano lo include."
     }
    ]
   },
@@ -7117,6 +7137,19 @@
    "testa": "c06c1dd495a4e0a70ca5d0b73db25606dcf36b80",
    "eseguite": [
     "D19.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 87,
+   "data": "2026-12-23",
+   "testa": "f86f62d46bbb46042c2c8746b3a6aa6bb97ca064",
+   "eseguite": [
+    "D07.2",
+    "D07.4",
+    "D19.2"
    ],
    "chiuse": [],
    "riparazione": false,

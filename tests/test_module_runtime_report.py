@@ -50,6 +50,27 @@ def test_selected_suite_requires_the_exact_pin_and_never_substitutes_a_workspace
     assert missing["selected"] == 0 and "runs" not in missing
 
 
+@pytest.mark.parametrize("runner, args", [("pytest", ["-q"]), ("unittest", ["discover"])])
+def test_explicit_python_suite_uses_the_recorders_arguments_without_running_a_sibling(tmp_path, monkeypatch, runner, args):
+    from daodan.core import dynamic
+    from daodan.core.dynamic import python
+
+    folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
+    monkeypatch.syspath_prepend(str(folder))
+    measure = runpy.run_path(str(folder / "selected_command.py"))["measure"]
+    project = tmp_path / "checkout"
+    project.mkdir()
+    (project / "pyproject.toml").write_text("[project]\nname = 'cedar'\n")
+    suite = {"kind": "tests", "root": ".", "runner": runner, "argv": [runner, *args],
+             "declared_in": "ci.yml:12", "grade": "dichiarato"}
+    sibling = {**suite, "argv": [runner, "other"], "source": "ci"}
+    record = {"units": [{"root": ".", "kind": "python-project"}], "tests": [sibling]}
+    monkeypatch.setattr(dynamic, "_observe_tests", lambda *a: pytest.fail("selection probe must not execute"))
+    result = measure(project, tmp_path, record, python, suite, False)
+    assert result["selected"] == result["matched"] == 1 and result["preselected"] is False
+    assert suite["argv"] == [runner, *args]
+
+
 def test_isolated_launch_replaces_the_default_without_adding_tests(tmp_path, monkeypatch):
     from daodan.core.dynamic import app
 
@@ -73,6 +94,28 @@ def test_isolated_launch_replaces_the_default_without_adding_tests(tmp_path, mon
     launch(tmp_path, tmp_path / "out", given, reference, True)
     [selected] = observed
     assert selected["argv"] == reference["argv"] and selected["verify"] == []
+
+    suite = {"kind": "tests", "root": ".", "argv": ["cargo", "test", "--lib"], "declared_in": "docs.md:18"}
+    launch(tmp_path, tmp_path / "out", given, reference, True, check=suite)
+    [test] = observed[-1]["verify"]
+    assert test["argv"] == suite["argv"] and test["path"] == suite["declared_in"]
+    with pytest.raises(ValueError, match="same folder"):
+        launch(tmp_path, tmp_path / "out", given, reference, True, check={**suite, "root": "other"})
+    with pytest.raises(ValueError, match="temporary inputs"):
+        launch(tmp_path, tmp_path / "out", given, reference, True, fresh=["APP_TOKEN"], check=suite)
+    assert len(observed) == 2
+
+    original = app.plan
+
+    def changed(*args, **kwargs):
+        planned = original(*args, **kwargs)
+        planned["apps"][0]["verify"][0]["argv"] = ["cargo", "test", "--all-features"]
+        return planned
+
+    monkeypatch.setattr(app, "plan", changed)
+    with pytest.raises(ValueError, match="exactly the selected"):
+        launch(tmp_path, tmp_path / "out", given, reference, True, check=suite)
+    assert len(observed) == 2
 
 
 @pytest.mark.parametrize("interrupt", [False, True])

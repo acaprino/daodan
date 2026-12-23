@@ -191,6 +191,21 @@ def test_a_python_selection_still_checks_the_original_declaration_before_start()
     assert not module_runtime.tests(record, {"root": "other"}, choices=[choice])
 
 
+@pytest.mark.parametrize("source", ["ci", "assistant"])
+def test_who_selected_a_suite_cannot_change_which_source_is_authorized(source):
+    from daodan.core.dynamic import module_runtime
+
+    suite = {"root": "pkg", "runner": "pytest", "declared_in": "ci.yml:3", "argv": ["pytest", "-q"]}
+    declared = {**suite, "source": source}
+    if source == "assistant":
+        declared.update(by=source, grade=commands.GRADES[source])
+    choice = {**suite, "kind": "tests", "source": source, "by": "flag"}
+    checks = module_runtime.tests({"tests": [declared]}, {"root": "pkg"}, choices=[choice])
+    assert [row["argv"] for row in checks] == [suite["argv"]]
+    assert not module_runtime.tests({"tests": [suite]}, {"root": "pkg"}, choices=[choice])
+    assert not module_runtime.tests({"tests": [declared]}, {"root": "pkg"}, choices=[{**choice, "argv": ["pytest"]}])
+
+
 def test_the_person_s_build_runs_before_the_person_s_start(project):
     """In `web` the person states the start `npm run serve` and the build `npm run compile`. Correct: the planned app
     carries that build."""

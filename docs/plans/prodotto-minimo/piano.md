@@ -2511,6 +2511,13 @@ Le [variabili di un job senza una suite identificata](../../adr/2026-12-23-offer
 sono disponibili nella cartella del passo Linux, solo per i test e solo con scelta esplicita.
 I profili e gli avvii non le ricevono automaticamente.
 
+**Esempio.** Dal terminale scelgo una prova proposta per il negozio Cedar. Il terminale dice
+come l’ho scelta. La dichiarazione e gli argomenti identificano che cosa ho autorizzato.
+
+**Controllo del 23 dicembre, giro 87.** Nelle [scelte esplicite del pilota](../../../benchmarks/module-runtime/README.md#one-approved-test-before-one-start)
+il controllo prima dell’avvio legge l’origine selezionata anche quando l’autorizzazione arriva
+da riga di comando. Una dichiarazione di un’altra fonte nello stesso punto rimane esclusa.
+
 **Obiettivo.** Chiudere il rilievo F6 della deep review: ciò che gira coincide con ciò che la persona ha approvato.
 
 **File da avere davanti** (esistono su `develop`):
@@ -3104,6 +3111,11 @@ figli perderebbe 389 posizioni su 724. Si mantiene la registrazione completa. Ne
 [prove isolate](../../../benchmarks/module-runtime/README.md#checking-one-start-on-its-own) il server risponde con
 HTTP 200 usando tre valori temporanei. A Paperless manca Granian, ad Alacritty una prova di interazione.
 Le prove isolate non cambiano i totali del pilota.
+
+**Controllo del 23 dicembre, giro 87.** Con una [suite esplicita nell’ambiente dell’avvio](../../../benchmarks/module-runtime/README.md#one-approved-test-before-one-start)
+CTk supera 24 test e NormCap 340. Il test di NormCap che simula l’assenza di Tesseract
+trova il programma e fallisce. Entrambe le finestre si aprono. I test prima dell’avvio
+non danno prove di chiamate registrate dall’osservatore autonomo.
 
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
@@ -4506,6 +4518,10 @@ Durante la prova la finestra compare ma la suite fallisce. La persona guadagna u
 sette comandi su otto erano già disponibili. La nuova variante di NormCap apre la finestra e lascia tre test falliti.
 Koa perde un comando con il limite doppio. Manca il secondo esito di Requests dopo l’interruzione del client.
 Il [protocollo di D19.3](../../../benchmarks/module-runtime/README.md#d193--repeating-the-paired-pilot) mantiene 16.384 token.
+
+**Limite della misura, giro 87.** La revisione fissata precede la [correzione della fonte scelta](../../../benchmarks/module-runtime/README.md#one-approved-test-before-one-start).
+Una prova della CI o del modello poteva mancare prima dell’avvio anche dopo la selezione.
+Per il confronto valgono gli esiti registrati. Le proposte prive di una ricevuta restano senza prova.
 
 **Scheda originale del foglio Jira.** Titolo: Confrontare piano nativo, piano IA e correzioni. Bloccata da: D19.1, D07.3, D07.2. Sblocca: D19.3.
 

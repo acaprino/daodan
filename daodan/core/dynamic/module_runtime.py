@@ -95,7 +95,9 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
     selected = {}
     for choice in choices or ():
         if choice.get("kind") == "tests" and choice.get("source"):
-            selected.setdefault(_site(choice), set()).add(tuple(choice.get("argv") or ()))
+            # A choice names the selected source. Its 'by' records who made the choice, not the declaration.
+            site = dynamic.slot(choice), choice["source"], choice.get("declared_in")
+            selected.setdefault(site, set()).add(tuple(choice.get("argv") or ()))
     if choices is not None and not selected:
         return []
 

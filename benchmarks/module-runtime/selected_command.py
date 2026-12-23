@@ -12,7 +12,7 @@ from unittest.mock import patch
 from daodan.core import commands, container, container_runner, dynamic, egress
 from daodan.core import node_preparation, pipeline, preparation, snapshot, stack_recognition
 from daodan.core.analysis_services import checked_plan
-from daodan.core.dynamic import rust
+from daodan.core.dynamic import python as python_observer, rust
 from observer_suites import flag_choice, source_reader
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,6 +46,9 @@ def measure(project, folder, record, observer, reference, execute, control=None,
     read = source_reader(project)
     options = dynamic.offered(observer, given, files, read)
     choice = flag_choice(given, "tests", item)
+    # The observer offers a Python interpreter invocation. Keep the original declaration in the record.
+    if observer is python_observer and item["runner"] in ("pytest", "unittest"):
+        choice["argv"] = python_observer.invocation(item)["argv"]
     selected = dynamic.picked(options, [choice])
     defaults = dynamic.preselected(options)
     result = {"selected": len(selected), "preselected": any(one in defaults for one in selected),
@@ -54,7 +57,7 @@ def measure(project, folder, record, observer, reference, execute, control=None,
     if len(selected) != 1 or result["preselected"]:
         return result
     planned = checked_plan(observer.plan(dynamic._planned(given, options, selected), files, read))
-    runs = [r for r in planned["runs"] if dynamic._run_key(r) == dynamic._run_key(item)]
+    runs = [r for r in planned["runs"] if dynamic._run_key(r) == dynamic._run_key(selected[0])]
     result["matched"] = len(runs)
     if len(runs) != 1:
         return result
@@ -96,14 +99,22 @@ def temporary_inputs(project, root, names):
         commands.set_env_values(str(project), [{**slot, "values": dict.fromkeys(names)}])
 
 
-def launch(project, folder, record, reference, execute, explore=False, fresh=()):
-    """Isolate one start. A separately selected test cannot certify this launch."""
+def launch(project, folder, record, reference, execute, explore=False, fresh=(), check=None):
+    """Select one start and, on request, one declared check in the same module and visit."""
     from daodan.core.dynamic import app
 
     item = commands.entry(str(project), reference, "assistant")
     item.update(grade=commands.GRADES["assistant"], declared_in=reference["declared_in"],
                 runner=item["argv"][0], mode="start", needs_build=False)
     given = {**record, "starts": [item, *record.get("starts", [])]}
+    checks = []
+    if check is not None:
+        suite = commands.entry(str(project), check, "assistant")
+        if fresh or suite["kind"] != "tests" or suite["root"] != item["root"]:
+            raise ValueError("a paired check needs the same folder and no temporary inputs")
+        suite.update(grade=commands.GRADES["assistant"], declared_in=check["declared_in"])
+        given["tests"] = [suite, *record.get("tests", [])]
+        checks.append(flag_choice(given, "tests", suite))
     offered = dynamic.offered(None, given)
     choice = flag_choice(given, "starts", item)
     if fresh:
@@ -114,15 +125,18 @@ def launch(project, folder, record, reference, execute, explore=False, fresh=())
     if len(picked) != 1 or result["preselected"]:
         return result
     with temporary_inputs(project, item["root"], fresh):
-        plan = app.plan(given, picked=picked, project=project, choices=[choice], checks=[], verify=True, explore=explore)
+        plan = app.plan(given, picked=picked, project=project, choices=[choice, *checks], checks=checks,
+                        verify=True, explore=explore)
         result["gaps"] = [{"kind": g["kind"]} for g in plan["gaps"]] if fresh else plan["gaps"]
         keys = ("root", "declared_in", "argv", "surface", "port")
         result["matched"] = sum(all(one.get(k) == item.get(k) for k in keys) for one in plan["apps"])
         if len(plan["apps"]) != 1 or result["matched"] != 1:
             return result
         [target] = plan["apps"]
-        if target.get("verify") or target.get("build"):
-            raise ValueError("the isolated start cannot add checks or builds")
+        actual = [(test.get("path"), test.get("argv")) for test in target.get("verify", [])]
+        expected = [(check["declared_in"], check["argv"])] if check is not None else []
+        if actual != expected or target.get("build"):
+            raise ValueError("the start must keep exactly the selected checks and no build")
         if not execute:
             return result
         if fresh and not set(fresh) <= {key for root, key in plan["beside"].get("user_vars", ()) if root == item["root"]}:
@@ -187,6 +201,7 @@ def main():
     parser.add_argument("numbers", nargs="+", type=int)
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--explore", action="store_true")
+    parser.add_argument("--check", type=int, metavar="NUMBER", help="test reference to verify during one selected start")
     parser.add_argument("--fresh", action="append", default=[], metavar="VARIABLE")
     parser.add_argument("--cargo-control", choices=("plain", "parent"))
     parser.add_argument("--environment", choices=("inspect", "user", "ci"))
@@ -196,6 +211,8 @@ def main():
         parser.error("--explore and --fresh require app, --environment requires a test observer")
     if args.fresh and (not args.execute or len(args.numbers) != 1):
         parser.error("--fresh requires one explicit start with --execute")
+    if args.check is not None and (not starts or len(args.numbers) != 1 or args.fresh):
+        parser.error("--check requires one start without --fresh")
     if args.cargo_control:
         if not args.execute or args.observer != rust.NAME or args.environment:
             parser.error("--cargo-control requires an isolated Rust execution")
@@ -207,6 +224,11 @@ def main():
             parser.error("this environment is for another suite or checkout")
     section = "starts" if starts else "suites"
     report = {"case": args.case, "commit": source["commit"], "observer": args.observer, section: {}}
+    check = None
+    if args.check is not None:
+        _, suites = references(args.case, [args.check])
+        check = suites[args.check]
+        report["check"] = args.check
     started = time.monotonic()
     with tempfile.TemporaryDirectory() as work:
         project, manifest = Path(work) / "project", Path(work) / "map" / "manifest.sqlite"
@@ -218,7 +240,7 @@ def main():
             for number, entry in entries.items():
                 target = Path(work) / str(number)
                 if starts:
-                    measured = launch(project, target, record, entry, args.execute, args.explore, args.fresh)
+                    measured = launch(project, target, record, entry, args.execute, args.explore, args.fresh, check)
                 elif args.cargo_control:
                     measured = cargo_control(project, target, record, entry, args.cargo_control)
                     report["control"] = args.cargo_control

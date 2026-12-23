@@ -1352,6 +1352,49 @@ The UI's Playwright server separately invokes `uv` through `npm run e2e:backend`
 Installing every optional dependency in every Python project would change unrelated environments.
 All four checks are explicit selections outside the paired pilot.
 
+### One approved test before one start
+
+**Example.** Cedar's CI and a reviewer name a test in the same file. A person chooses
+the reviewer's version on the command line. The flag tells Daodan who selected the test.
+The source, folder, runner, file and arguments identify what it may run.
+
+**23 December 2026.** The pilot's explicit choices carry `by: flag`. Deriving the source
+from that field misclassified a CI or assistant selection as a project declaration.
+The [CTk](https://modal.com/apps/alfio-caprino/main/ap-MGi8zvxrWB0tSbamSZX2p2) and
+[NormCap](https://modal.com/apps/alfio-caprino/main/ap-7IchsJorBL9fGiIxqF6U8v) controls
+both stopped before execution because the selected test was missing. The pre-start check
+now uses the choice's explicit source. The [approval rule](../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
+still requires the exact proposed command. Choices from a different source cannot substitute
+for it. A proposal alone grants no permission.
+
+Use [selected_command.py](selected_command.py) with one numbered start and `--check` followed
+by one declared test number. The two references must share a revision and folder. The guard
+rejects extra checks, a changed declaration or arguments, a build and temporary inputs.
+For a standalone Python observer, match its interpreter arguments through
+[`invocation`](../../daodan/core/dynamic/python.py). Keep the original command for the start.
+
+| Selection | Standalone observer | Test in the start environment |
+| --- | --- | --- |
+| `ctk-theme-builder app 14 --check 13 --execute` | [No match](https://modal.com/apps/alfio-caprino/main/ap-7lFl90xIToPodB3WqIttPQ) for plain pytest before matching its interpreter arguments. [Three collection errors](https://modal.com/apps/alfio-caprino/main/ap-jn6PhbwFrI73OtmueKMxtD) without Tk afterwards | [24 passed](https://modal.com/apps/alfio-caprino/main/ap-DoI8nSW0dU2s2aG25j1SR0). The window opened in 2 s. |
+| `normcap app 2 --check 10 --execute` | [Exit 4](https://modal.com/apps/alfio-caprino/main/ap-wv5HBngDvs9CzB0YwDK6YB) before collection with `libGL.so.1` missing | [340 passed, 1 failed](https://modal.com/apps/alfio-caprino/main/ap-KHp1pwJNUnUZYrIcsxwmd6), 11 skipped and 62 deselected. The missing-binary test found Tesseract. The window opened in 2 s and stayed `not_verified`. |
+
+**Repeat with `--explore`.** Require passing tests, a ready window and a successful press
+with recorded calls in one visit. [CTk](https://modal.com/apps/alfio-caprino/main/ap-JdhFTG1WwbbwsWXE8huvsl)
+met all three. The same 24 tests passed. Both presses had calls and a second window stopped
+the remaining 48. [NormCap](https://modal.com/apps/alfio-caprino/main/ap-gnpH1BX5QKlYwRUYoWT1Sc)
+recorded its one eligible press. The same test failed, leaving the module unverified.
+
+These checks use the existing desktop preparation. The standalone observer retains its own
+environment and call recording. A passing pre-start test alone gives no trace evidence.
+The [selection tests](https://modal.com/apps/alfio-caprino/main/ap-mWGLLPE4ZxUN6C0w63y7L3)
+passed 323 cases and skipped 26. [All 16 Kiri cases](https://modal.com/apps/alfio-caprino/main/ap-umCpnirnFdwM73TEXFXiKE)
+passed separately. The remaining ten need saved data or source files. After merging #194,
+the [combined selection and outcome checks](https://modal.com/apps/alfio-caprino/main/ap-2MIPxKEvi3mfjDhWn1IKm5)
+passed 341 cases with the 16 Kiri cases excluded. Keep these visits
+separate from the fixed D19.3 trials at `703b03b39`, before the source fix and the
+[change to correction rounds](https://github.com/acaprino/daodan/pull/194).
+Require an actual check receipt before counting a planned proposal as executed.
+
 ### What recording changes in Cargo tests
 
 **Example.** Cedar's test invokes a command and checks its output. Cargo starts the test
