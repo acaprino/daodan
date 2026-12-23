@@ -7493,7 +7493,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:14",
           "how": "literal"
         },
         {
@@ -7524,7 +7524,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:15",
           "how": "literal"
         },
         {
@@ -7591,7 +7591,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:16",
           "how": "literal"
         },
         {
@@ -8041,7 +8041,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:11",
           "how": "literal"
         },
         {
@@ -8616,7 +8616,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:12",
           "how": "literal"
         },
         {
@@ -8754,7 +8754,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:1",
           "how": "literal"
         },
         {
@@ -8808,7 +8808,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:2",
           "how": "literal"
         },
         {
@@ -8911,7 +8911,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:5",
           "how": "literal"
         },
         {
@@ -9009,7 +9009,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:4",
           "how": "literal"
         },
         {
@@ -9440,7 +9440,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:6",
           "how": "literal"
         },
         {
@@ -9863,7 +9863,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:8",
           "how": "literal"
         },
         {
@@ -9906,7 +9906,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:9",
           "how": "literal"
         },
         {
@@ -10503,7 +10503,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:26",
           "how": "literal"
         },
         {
@@ -11520,7 +11520,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:19",
           "how": "literal"
         },
         {
@@ -11563,7 +11563,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:20",
           "how": "literal"
         },
         {
@@ -11871,7 +11871,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:21",
           "how": "literal"
         },
         {
@@ -11914,7 +11914,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:22",
           "how": "literal"
         },
         {
@@ -12037,7 +12037,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:25",
           "how": "literal"
         },
         {
@@ -12354,7 +12354,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:23",
           "how": "literal"
         },
         {
@@ -12429,7 +12429,7 @@
         },
         {
           "where": "env file",
-          "at": "server/.env.testing",
+          "at": "server/.env.testing:24",
           "how": "literal"
         },
         {
@@ -13379,7 +13379,7 @@
         },
         {
           "where": "env file",
-          "at": "clients/apps/web/.env.test",
+          "at": "clients/apps/web/.env.test:1",
           "how": "literal"
         },
         {
@@ -13450,7 +13450,7 @@
         },
         {
           "where": "env file",
-          "at": "clients/apps/web/.env.test",
+          "at": "clients/apps/web/.env.test:2",
           "how": "literal"
         },
         {
@@ -19980,7 +19980,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/agentic-review.yml:37",
+      "read_in": [
+        ".github/workflows/agentic-review.yml:42",
+        ".github/workflows/agentic-review.yml:45"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -20103,7 +20106,10 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/benchmark.yaml:66",
+      "read_in": [
+        ".github/workflows/benchmark.yaml:190",
+        ".github/workflows/benchmark.yaml:236"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -20672,9 +20678,10 @@
       },
       "external": null,
       "needed_for": [
-        "starts of @polar-sh/cli"
+        "CLI sign-in"
       ],
-      "what": "The CLI uses an organization access token from the environment."
+      "what": "The CLI uses an organization access token from the environment.",
+      "note": "Command context · starts of @polar-sh/cli."
     },
     {
       "interface": null,
@@ -20754,9 +20761,10 @@
       },
       "external": null,
       "needed_for": [
-        "tests of web"
+        "Checkout test in a browser"
       ],
-      "what": "The checkout tests create products and checkouts with an organization token that dev e2e setup prepares."
+      "what": "The checkout tests create products and checkouts with an organization token that dev e2e setup prepares.",
+      "note": "Command context · tests of web."
     },
     {
       "interface": "Sign in",

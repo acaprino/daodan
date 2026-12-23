@@ -1320,7 +1320,21 @@
    "source_roots": [
     "terraform/organization"
    ],
-   "depends_on": []
+   "depends_on": [
+    "terraform/modules/backups",
+    "terraform/modules/grafana_cloudwatch_role",
+    "terraform/modules/compliance_auditor",
+    "terraform/modules/guardduty_scan_forwarding",
+    "terraform/modules/permission_boundary",
+    "terraform/modules/s3_buckets",
+    "terraform/modules/malware_protection",
+    "terraform/modules/lambda_edge_resizer",
+    "terraform/modules/cloudfront_distribution",
+    "terraform/modules/github_oidc",
+    "terraform/modules/athena_spans",
+    "terraform/modules/terraform_cloud_run_role",
+    "terraform/modules/application_access"
+   ]
   },
   {
    "name": "terraform/production",
@@ -1330,7 +1344,30 @@
    "source_roots": [
     "terraform/production"
    ],
-   "depends_on": []
+   "depends_on": [
+    "terraform/modules/render_secrets_kms",
+    "terraform/modules/jwks_signing_key",
+    "terraform/modules/hash_secret",
+    "terraform/modules/ecr_repository",
+    "terraform/modules/aws_redis",
+    "terraform/modules/redis_private_link",
+    "terraform/modules/aws_task_worker",
+    "terraform/modules/github_oidc",
+    "terraform/modules/guardduty_scan_events",
+    "terraform/modules/grafana_cloudwatch_role",
+    "terraform/modules/ecs_cluster",
+    "terraform/modules/backend_environment",
+    "terraform/modules/static_egress_ip",
+    "terraform/modules/vpc",
+    "terraform/modules/planetscale_postgres",
+    "terraform/modules/planetscale_private_link",
+    "terraform/modules/planetscale_metrics",
+    "terraform/modules/cloudflare_ips",
+    "terraform/modules/render_service",
+    "terraform/modules/tailscale_router",
+    "terraform/modules/ec2_tailscale",
+    "terraform/modules/vercel"
+   ]
   },
   {
    "name": "terraform/sandbox",
@@ -1340,7 +1377,29 @@
    "source_roots": [
     "terraform/sandbox"
    ],
-   "depends_on": []
+   "depends_on": [
+    "terraform/modules/render_secrets_kms",
+    "terraform/modules/jwks_signing_key",
+    "terraform/modules/hash_secret",
+    "terraform/modules/ecr_repository",
+    "terraform/modules/aws_redis",
+    "terraform/modules/redis_private_link",
+    "terraform/modules/aws_task_worker",
+    "terraform/modules/github_oidc",
+    "terraform/modules/guardduty_scan_events",
+    "terraform/modules/grafana_cloudwatch_role",
+    "terraform/modules/ecs_cluster",
+    "terraform/modules/backend_environment",
+    "terraform/modules/static_egress_ip",
+    "terraform/modules/vpc",
+    "terraform/modules/planetscale_postgres",
+    "terraform/modules/planetscale_private_link",
+    "terraform/modules/planetscale_metrics",
+    "terraform/modules/cloudflare_ips",
+    "terraform/modules/render_service",
+    "terraform/modules/ec2_tailscale",
+    "terraform/modules/vercel"
+   ]
   },
   {
    "name": "terraform/security",
@@ -1350,7 +1409,9 @@
    "source_roots": [
     "terraform/security"
    ],
-   "depends_on": []
+   "depends_on": [
+    "terraform/modules/inspector"
+   ]
   },
   {
    "name": "terraform/test",
@@ -1360,7 +1421,30 @@
    "source_roots": [
     "terraform/test"
    ],
-   "depends_on": []
+   "depends_on": [
+    "terraform/modules/ecr_repository",
+    "terraform/modules/render_secrets_kms",
+    "terraform/modules/jwks_signing_key",
+    "terraform/modules/hash_secret",
+    "terraform/modules/aws_redis",
+    "terraform/modules/redis_private_link",
+    "terraform/modules/aws_task_worker",
+    "terraform/modules/github_oidc",
+    "terraform/modules/guardduty_scan_events",
+    "terraform/modules/grafana_cloudwatch_role",
+    "terraform/modules/ecs_cluster",
+    "terraform/modules/backend_environment",
+    "terraform/modules/static_egress_ip",
+    "terraform/modules/vpc",
+    "terraform/modules/planetscale_postgres",
+    "terraform/modules/planetscale_private_link",
+    "terraform/modules/planetscale_metrics",
+    "terraform/modules/cloudflare_ips",
+    "terraform/modules/render_service",
+    "terraform/modules/ec2_tailscale",
+    "terraform/modules/vercel_services",
+    "terraform/modules/vercel"
+   ]
   },
   {
    "name": "terraform/modules/application_access",
@@ -1600,7 +1684,9 @@
    "source_roots": [
     "terraform/modules/planetscale_metrics"
    ],
-   "depends_on": []
+   "depends_on": [
+    "terraform/modules/ecs_service"
+   ]
   },
   {
    "name": "terraform/modules/planetscale_migration",

@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16776 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16788 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [polar](../../examples/polar/) | 2013 | 531 | 66 | 83 → 194 | 234 → 311 | 20 → 35 | 78 → 87 | 23/12 12:14 |
 | [pocket-id](../../examples/pocket-id/) | 488 | 111 | 30 | 32 → 60 | 51 → 73 | 6 → 9 | 27 → 30 | 23/12 12:14 |
 | [plausible](../../examples/plausible/) | 377 | 151 | 27 | 131 → 147 | 101 → 135 | 4 → 6 | 49 → 46 | 23/12 12:14 |
 | [petclinic-microservices](../../examples/petclinic-microservices/) | 124 | 54 | 38 | 27 → 31 | 61 → 68 | 8 → 10 | 59 → 64 | 23/12 12:14 |
@@ -189,7 +190,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [mitmproxy](../../examples/mitmproxy/) | 538 | 119 | 28 | 11 → 51 | 33 → 86 | 2 → 17 | 25 → 36 | 23/12 11:59 |
 | [healthchecks](../../examples/healthchecks/) | 200 | 70 | 7 | 115 → 123 | 38 → 55 | 1 → 1 | 39 → 39 | 23/12 11:59 |
 | [anything-llm](../../examples/anything-llm/) | 850 | 285 | 36 | 18 → 120 | 55 → 92 | 3 → 13 | 30 → 38 | 23/12 11:59 |
-| [polar](../../examples/polar/) | 2013 | 519 | 66 | 83 → 194 | 234 → 311 | 20 → 35 | 78 → 87 | 23/12 11:58 |
 | [zustand](../../examples/zustand/) | 242 | 45 | 18 | 7 → 42 | 25 → 44 | 3 → 3 | 6 → 15 | 23/12 11:57 |
 | [yazi](../../examples/yazi/) | 270 | 318 | 38 | 14 → 56 | 40 → 58 | 7 → 11 | 38 → 43 | 23/12 11:57 |
 | [typer](../../examples/typer/) | 485 | 21 | 4 | 3 → 46 | 10 → 33 | 3 → 3 | 3 → 18 | 23/12 11:57 |
