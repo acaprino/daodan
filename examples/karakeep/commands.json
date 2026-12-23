@@ -10537,10 +10537,10 @@
       },
       "needed_for": [
         "Sign-in via credentials or OIDC",
-        "starts of the whole system",
         "Development worktree start with the seed snapshot"
       ],
-      "what": "The same form with the seed-snapshot users (test1@example.com admin, test2, test3) that pnpm dev:worktree applies; their password is a literal in the seed tool (see the secret_in_source gap)."
+      "what": "The same form with the seed-snapshot users (test1@example.com admin, test2, test3) that pnpm dev:worktree applies; their password is a literal in the seed tool (see the secret_in_source gap).",
+      "note": "Command context · starts of the whole system."
     },
     {
       "interface": "Sign-in and registration screens",
@@ -10678,9 +10678,10 @@
         "at": "packages/e2e_tests/setup/seed.ts:8"
       },
       "needed_for": [
-        "tests of @karakeep/e2e_tests"
+        "API key exchange and bearer authentication"
       ],
-      "what": "The e2e setup signs up admin@example.com and exchanges its password for an API key the tests use; the password is a literal (see the secret_in_source gap)."
+      "what": "The e2e setup signs up admin@example.com and exchanges its password for an API key the tests use; the password is a literal (see the secret_in_source gap).",
+      "note": "Command context · tests of @karakeep/e2e_tests."
     },
     {
       "interface": null,
