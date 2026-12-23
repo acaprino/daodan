@@ -2187,13 +2187,16 @@
       "before": [
         {
           "root": ".",
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:130",
           "argv": [
-            "npm",
-            "install",
-            "--global",
-            "@sentry/cli"
+            "msbuild",
+            "$env:SOLUTION_NAME",
+            "-t:Restore",
+            "-p:Platform=$plat",
+            "-p:Configuration=$env:CONFIGURATION",
+            "-p:PublishReadyToRun=true",
+            "-v:quiet"
           ],
-          "declared_in": ".github/workflows/cd-sideload-preview.yml:153",
           "shell": true
         },
         {
@@ -2212,6 +2215,17 @@
           ],
           "declared_in": ".github/workflows/cd-sideload-preview.yml:136",
           "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--global",
+            "@sentry/cli"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:153",
+          "shell": true
         }
       ],
       "needs": {
@@ -2220,9 +2234,23 @@
             "name": "SENTRY_AUTH_TOKEN",
             "at": ".github/workflows/cd-sideload-preview.yml:156"
           }
+        ],
+        "tools": [
+          {
+            "name": "msbuild",
+            "at": ".github/workflows/cd-sideload-preview.yml:130"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/cd-sideload-preview.yml:153"
+          },
+          {
+            "name": "sentry-cli",
+            "at": ".github/workflows/cd-sideload-preview.yml:154"
+          }
         ]
       },
-      "note": "Skipped when SENTRY_AUTH_TOKEN is empty (line 152)."
+      "note": "Skipped when SENTRY_AUTH_TOKEN is empty (line 152). For each platform the workflow restores the solution and builds the app before the symbol upload step installs the Sentry CLI."
     },
     {
       "kind": "builds",

@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [react-email](../../examples/react-email/) | 578 | 83 | 24 | 7 → 33 | 52 → 130 | 3 → 5 | 3 → 21 | 23/12 12:31 |
 | [qbitwebui](../../examples/qbitwebui/) | 101 | 61 | 7 | 30 → 45 | 30 → 35 | 3 → 3 | 18 → 22 | 23/12 12:31 |
 | [python-semver](../../examples/python-semver/) | 10 | 8 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:31 |
+| [files-winui](../../examples/files-winui/) | 466 | 74 | 12 | 6 → 95 | 25 → 46 | 2 → 3 | 9 → 19 | 23/12 12:31 |
 | [auth0-go](../../examples/auth0-go/) | 2 | 14 | 0 | 18 → 18 | 38 → 38 | 0 → 0 | 33 → 35 | 23/12 12:31 |
 | [alacritty](../../examples/alacritty/) | 31 | 4 | 0 | 16 → 16 | 40 → 43 | 1 → 1 | 22 → 22 | 23/12 12:31 |
 | [koel](../../examples/koel/) | 479 | 76 | 9 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 57 | 23/12 12:30 |
@@ -106,7 +107,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [geolibre](../../examples/geolibre/) | 1271 | 326 | 290 | 29 → 77 | 149 → 209 | 21 → 33 | 54 → 61 | 23/12 12:12 |
 | [frogmouth](../../examples/frogmouth/) | 78 | 42 | 9 | 19 → 28 | 12 → 20 | 0 → 0 | 17 → 17 | 23/12 12:12 |
 | [flameshot](../../examples/flameshot/) | 141 | 49 | 16 | 17 → 24 | 37 → 98 | 2 → 3 | 26 → 30 | 23/12 12:12 |
-| [files-winui](../../examples/files-winui/) | 466 | 74 | 12 | 6 → 95 | 25 → 46 | 2 → 3 | 9 → 19 | 23/12 12:12 |
 | [fiber-go-template](../../examples/fiber-go-template/) | 48 | 70 | 8 | 21 → 24 | 25 → 29 | 0 → 0 | 40 → 47 | 23/12 12:12 |
 | [fastify-demo](../../examples/fastify-demo/) | 78 | 55 | 16 | 18 → 32 | 20 → 20 | 0 → 0 | 22 → 23 | 23/12 12:12 |
 | [express](../../examples/express/) | 141 | 53 | 35 | 18 → 43 | 39 → 42 | 1 → 1 | 18 → 25 | 23/12 12:12 |
