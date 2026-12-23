@@ -1978,6 +1978,174 @@
       "what": "Creates the GitHub release of a v* tag as a draft, with the zip and the tar.gz of the built application.",
       "note": "The maintainers publish the draft by hand; the tag comes from php artisan koel:release.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "post-autoload-dump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:99",
+      "has": "\"post-autoload-dump\"",
+      "what": "Run Laravel autoload and discovery hooks.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:99"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:99"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "post-install-cmd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:103",
+      "has": "\"post-install-cmd\"",
+      "what": "Clear compiled caches and run the post-install setup.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:103"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:103"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "pre-update-cmd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:109",
+      "has": "\"pre-update-cmd\"",
+      "what": "Clear compiled files before an update.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:109"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:109"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "post-update-cmd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:112",
+      "has": "\"post-update-cmd\"",
+      "what": "Refresh caches and invoke the Boost updater.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:112"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:112"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "post-root-package-install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:116",
+      "has": "\"post-root-package-install\"",
+      "what": "Copy the environment template when installing the root package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:116"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:116"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "post-create-project-cmd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:119",
+      "has": "\"post-create-project-cmd\"",
+      "what": "Generate the Laravel application key after creating the project.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:119"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:119"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -7374,6 +7542,23 @@
       "default_in": null,
       "set_in": [],
       "what": "xAI key; the key of the settings replaces it."
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "resources/assets/js/utils/logger.ts:5"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by logger.ts for runtime configuration."
     }
   ],
   "logins": [
@@ -7814,6 +7999,12 @@
       "unit": "koel/koel",
       "what": "the watcher of the media folder with inotifywait, docs/usage/music-discovery.md:160",
       "why": "the page gives a sample script that each person writes; the repository does not hold it"
+    },
+    {
+      "what": "The legacy dev script in package.json only prints a warning.",
+      "why": "The script directs contributors to composer dev. It does not launch a server.",
+      "class": "other_kind",
+      "unit": "koel"
     }
   ]
 }
