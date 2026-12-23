@@ -3125,6 +3125,35 @@
         "apps/studio/src/handlers/tempHandlers.ts:42"
       ],
       "reads": []
+    },
+    "localStorage/export/directory": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "apps/studio/src/components/export/ExportModal.vue:229"
+      ],
+      "writes": [
+        "apps/studio/src/components/export/ExportModal.vue:229",
+        "apps/studio/src/components/importexportdatabase/ExportOptions.vue:213"
+      ],
+      "reads": [
+        "apps/studio/src/components/export/ExportModal.vue:272",
+        "apps/studio/src/components/importexportdatabase/ExportOptions.vue:189"
+      ]
+    },
+    "localStorage/dev.simulatePlatform": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "apps/studio/src/lib/events/AppEventHandler.js:114"
+      ],
+      "writes": [
+        "apps/studio/src/lib/events/AppEventHandler.js:114",
+        "apps/studio/src/lib/events/AppEventHandler.js:116"
+      ],
+      "reads": [
+        "apps/studio/src/config.ts:22"
+      ]
     }
   },
   "config": [
@@ -3193,6 +3222,767 @@
       "keys": [
         "Electron: Main",
         "Electron: Renderer"
+      ]
+    },
+    {
+      "key": "TEST_MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/package.json:19",
+        "bin/integration-tests.sh:9",
+        "apps/studio/package.json:17",
+        "apps/studio/package.json:21",
+        "apps/studio/package.json:22",
+        "apps/studio/package.json:23",
+        "apps/studio/package.json:24",
+        "apps/studio/package.json:25",
+        ".github/workflows/windows-login-tests.yaml:153",
+        "apps/studio/e2e/tests/confirmWindowClose.test.ts:17",
+        "apps/studio/e2e/tests/savedQueryRestore.test.ts:10",
+        "apps/studio/e2e/tests/tabConnectionScope.test.ts:10"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:49",
+        "apps/studio/src-commercial/entrypoints/preload.ts:16"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:220",
+        "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:227"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:39",
+        "apps/studio/esbuild.mjs:87",
+        "apps/studio/src-commercial/entrypoints/main.ts:159",
+        "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:215",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:115",
+        "apps/studio/src/lib/log/logLevel.ts:16"
+      ]
+    },
+    {
+      "key": "BKS_LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/support/troubleshooting.md:71"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:37",
+        "apps/studio/src/lib/log/logLevel.ts:14"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/support/troubleshooting.md:74"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:122",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:39",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:123",
+        "apps/studio/src/lib/log/logLevel.ts:16"
+      ]
+    },
+    {
+      "key": "BEEKEEPER_DISABLE_UPDATES",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:59"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:59"
+      ]
+    },
+    {
+      "key": "BKS_PLUGIN_GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/services/extension/ExtensionRepositoryService.ts:28"
+      ],
+      "reads": [
+        "apps/studio/src/services/extension/ExtensionRepositoryService.ts:28"
+      ]
+    },
+    {
+      "key": "BKS_PLUGIN_GITHUB_API_BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/services/extension/ExtensionRepositoryService.ts:26"
+      ],
+      "reads": [
+        "apps/studio/src/services/extension/ExtensionRepositoryService.ts:26"
+      ]
+    },
+    {
+      "key": "CLI_MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/package.json:29"
+      ],
+      "reads": [
+        "apps/studio/src/config/typesGenerator.ts:44",
+        "apps/studio/src/common/bksConfig/mainBksConfig.ts:234"
+      ]
+    },
+    {
+      "key": "PORTABLE_EXECUTABLE_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:72"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:72",
+        "apps/studio/src-commercial/entrypoints/preload.ts:18",
+        "apps/studio/src-commercial/entrypoints/preload.ts:19",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:73",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:105"
+      ]
+    },
+    {
+      "key": "ORACLE_CLI_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "bin/integration-tests.sh:33"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:82",
+        "apps/studio/tests/vitest/integration/lib/db/clients/oracle/roleTests.ts:11",
+        "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:297",
+        "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:318"
+      ]
+    },
+    {
+      "key": "GCP_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/studio-publish.yml:283"
+      ],
+      "reads": [
+        "apps/studio/build/win/sign.js:30"
+      ]
+    },
+    {
+      "key": "GCP_KMS_KEYRING",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/studio-publish.yml:281"
+      ],
+      "reads": [
+        "apps/studio/build/win/sign.js:11"
+      ]
+    },
+    {
+      "key": "GCP_KMS_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/studio-publish.yml:282"
+      ],
+      "reads": [
+        "apps/studio/build/win/sign.js:13"
+      ]
+    },
+    {
+      "key": "WIN_CERT_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/studio-publish.yml:149"
+      ],
+      "reads": [
+        "apps/studio/build/win/sign.js:16"
+      ]
+    },
+    {
+      "key": "R2_ENDPOINT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-published.yml:106",
+        ".github/workflows/release-published.yml:183"
+      ],
+      "reads": [
+        ".github/scripts/mirror_release_downloads.js:67",
+        ".github/scripts/publish_rpm.sh:35",
+        ".github/scripts/publish_rpm.sh:47",
+        ".github/scripts/publish_rpm.sh:53"
+      ]
+    },
+    {
+      "key": "LATEST_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-published.yml:104"
+      ],
+      "reads": [
+        ".github/scripts/mirror_release_downloads.js:133",
+        ".github/scripts/mirror_release_downloads.js:134"
+      ]
+    },
+    {
+      "key": "JSIGN_JAR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/studio-publish.yml:139"
+      ],
+      "reads": [
+        "apps/studio/build/win/sign.js:17"
+      ]
+    },
+    {
+      "key": "BKS_E2E_SCREENSHOT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/e2e/tests/confirmWindowClose.test.ts:7"
+      ],
+      "reads": [
+        "apps/studio/e2e/tests/confirmWindowClose.test.ts:7"
+      ]
+    },
+    {
+      "key": "ELECTRON_BUILDER_7Z_FILTER",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/electron-builder-config.js:36"
+      ],
+      "reads": [
+        "apps/studio/electron-builder-config.js:35"
+      ]
+    },
+    {
+      "key": "LD_LIBRARY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "bin/integration-tests.sh:34",
+        "apps/studio/src-commercial/entrypoints/main.ts:167"
+      ],
+      "reads": [
+        "apps/studio/src-commercial/entrypoints/main.ts:157",
+        "apps/studio/src-commercial/entrypoints/main.ts:167"
+      ]
+    },
+    {
+      "key": "IS_TEST",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src-commercial/entrypoints/main.ts:233"
+      ],
+      "reads": [
+        "apps/studio/src-commercial/entrypoints/main.ts:233"
+      ]
+    },
+    {
+      "key": "BKS_TEST_WINDOW_CLOSE_LISTENERS",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/e2e/tests/confirmWindowClose.test.ts:17"
+      ],
+      "reads": [
+        "apps/studio/src/background/WindowBuilder.ts:31"
+      ]
+    },
+    {
+      "key": "APPIMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/background/update_manager.ts:25"
+      ],
+      "reads": [
+        "apps/studio/src/background/update_manager.ts:22",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:108"
+      ]
+    },
+    {
+      "key": "ARGV0",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/background/update_manager.ts:23"
+      ],
+      "reads": [
+        "apps/studio/src/background/update_manager.ts:23",
+        "apps/studio/src/background/update_manager.ts:25"
+      ]
+    },
+    {
+      "key": "DESKTOPINTEGRATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:109"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:109"
+      ]
+    },
+    {
+      "key": "BKS_LOG_NO_REDACT",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:233",
+        "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:243"
+      ],
+      "reads": [
+        "apps/studio/src/lib/log/redact.ts:53",
+        "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:232"
+      ]
+    },
+    {
+      "key": "SSH_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/vendor/node-ssh-forward/index.ts:75"
+      ],
+      "reads": [
+        "apps/studio/src/vendor/node-ssh-forward/index.ts:75"
+      ]
+    },
+    {
+      "key": "USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/vendor/node-ssh-forward/index.ts:75"
+      ],
+      "reads": [
+        "apps/studio/src/vendor/node-ssh-forward/index.ts:75"
+      ]
+    },
+    {
+      "key": "SSH_AUTH_SOCK",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/tests/vitest/unit/vendor/node-ssh-forward.spec.ts:50"
+      ],
+      "reads": [
+        "apps/studio/src/vendor/node-ssh-forward/index.ts:202",
+        "apps/studio/tests/vitest/unit/vendor/node-ssh-forward.spec.ts:42",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:110"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/tests/vitest/integration/lib/db/backup-clients/tool-path-symlink.spec.ts:91",
+        "apps/studio/tests/vitest/integration/lib/db/backup-clients/tool-path-symlink.spec.ts:99"
+      ],
+      "reads": [
+        "apps/studio/src-commercial/backend/handlers/awsHandlers.ts:21",
+        "apps/studio/src-commercial/backend/handlers/cliHandlers.ts:31",
+        "apps/studio/tests/vitest/integration/lib/db/backup-clients/tool-path-symlink.spec.ts:90"
+      ]
+    },
+    {
+      "key": "MONGODB_KERBEROS_TEST",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_mongodb_kerberos/docker-compose.yml:111"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:25"
+      ]
+    },
+    {
+      "key": "MONGODB_KERBEROS_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_mongodb_kerberos/docker-compose.yml:112"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:27"
+      ]
+    },
+    {
+      "key": "MONGODB_KERBEROS_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_mongodb_kerberos/docker-compose.yml:113"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:28"
+      ]
+    },
+    {
+      "key": "KRB_REALM",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_mongodb_kerberos/docker-compose.yml:108",
+        "dev/docker_sqlserver_kerberos/docker-compose.yml:108"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:29",
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:29",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:17",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:18",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:22",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:30",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:17",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:18"
+      ]
+    },
+    {
+      "key": "KRB_TEST_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_mongodb_kerberos/docker-compose.yml:109",
+        "dev/docker_sqlserver_kerberos/docker-compose.yml:109"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:30",
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:30",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:17",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:18",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:22",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:30",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:17",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:18"
+      ]
+    },
+    {
+      "key": "KRB_TEST_PASS",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_mongodb_kerberos/docker-compose.yml:110",
+        "dev/docker_sqlserver_kerberos/docker-compose.yml:110"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:31",
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:31",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:18",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:18"
+      ]
+    },
+    {
+      "key": "MONGODB_KERBEROS_SERVICE",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_mongodb_kerberos/docker-compose.yml:114"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:32"
+      ]
+    },
+    {
+      "key": "SQLSERVER_KERBEROS_TEST",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_sqlserver_kerberos/docker-compose.yml:111"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:25"
+      ]
+    },
+    {
+      "key": "SQLSERVER_KERBEROS_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_sqlserver_kerberos/docker-compose.yml:112"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:27"
+      ]
+    },
+    {
+      "key": "SQLSERVER_KERBEROS_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_sqlserver_kerberos/docker-compose.yml:113"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:28"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh-agent.spec.js:77",
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh-agent.spec.js:127",
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:222",
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:278",
+        "apps/studio/tests/vitest/unit/backend/lib/connection-provider.spec.ts:52",
+        "apps/studio/tests/vitest/unit/backend/lib/connection-provider.spec.ts:60"
+      ],
+      "reads": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh-agent.spec.js:76",
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:221",
+        "apps/studio/tests/vitest/unit/backend/lib/connection-provider.spec.ts:50"
+      ]
+    },
+    {
+      "key": "VITEST",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/ui-kit/vite.config.ts:17"
+      ],
+      "reads": [
+        "apps/ui-kit/vite.config.ts:17",
+        "apps/ui-kit/vite.config.vue.ts:19"
+      ]
+    },
+    {
+      "key": "OS_OVERRIDE",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:48"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:48"
+      ]
+    },
+    {
+      "key": "XDG_SESSION_TYPE",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:82"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:82"
+      ]
+    },
+    {
+      "key": "ELECTRON_SNAP",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/electron-builder-config.js:254"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:103"
+      ]
+    },
+    {
+      "key": "FLATPAK_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:104"
+      ],
+      "reads": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:104"
+      ]
+    },
+    {
+      "key": "NETLIFY_AUTH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docs-deploy.yml:41"
+      ],
+      "reads": [
+        ".github/workflows/docs-deploy.yml:41"
+      ]
+    },
+    {
+      "key": "SLACK_WEBHOOK",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-published.yml:64",
+        ".github/workflows/release-published.yml:250",
+        ".github/workflows/release-published.yml:260"
+      ],
+      "reads": [
+        ".github/scripts/notify_slack.sh:12"
+      ]
+    },
+    {
+      "key": "R2_BUCKET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-published.yml:105",
+        ".github/workflows/release-published.yml:182"
+      ],
+      "reads": [
+        ".github/scripts/mirror_release_downloads.js:86",
+        ".github/scripts/publish_rpm.sh:35",
+        ".github/scripts/publish_rpm.sh:47",
+        ".github/scripts/publish_rpm.sh:53"
+      ]
+    },
+    {
+      "key": "PUBLIC_BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-published.yml:107"
+      ],
+      "reads": [
+        ".github/scripts/mirror_release_downloads.js:86"
+      ]
+    },
+    {
+      "key": "GPG_KEY_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-published.yml:181",
+        ".github/scripts/test_prepare_rpm_repo.sh:81"
+      ],
+      "reads": [
+        ".github/scripts/prepare_rpm_repo.sh:68",
+        ".github/scripts/prepare_rpm_repo.sh:90"
+      ]
+    },
+    {
+      "key": "PYTHON_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/studio-build-non-production.yml:30",
+        ".github/workflows/studio-publish.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/studio-build-non-production.yml:66",
+        ".github/workflows/studio-publish.yml:199"
+      ]
+    },
+    {
+      "key": "MSSQL_SA_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev/docker_sqlserver_kerberos/docker-compose.yml:76",
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver.spec.ts:55",
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:107"
+      ],
+      "reads": [
+        "dev/docker_sqlserver_kerberos/mssql/entrypoint.sh:59",
+        "dev/docker_sqlserver_kerberos/mssql/entrypoint.sh:64"
+      ]
+    },
+    {
+      "key": "SA_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:224",
+        "docker-compose.yml:236",
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver.spec.ts:54"
+      ],
+      "reads": [
+        "dev/docker_sqlserver/data.sh:11",
+        "dev/docker_sqlserver/data.sh:12"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/studio/build/launcher-script.sh:16"
+      ],
+      "reads": [
+        "apps/studio/build/launcher-script.sh:16"
+      ]
+    },
+    {
+      "key": "DISTRIBUTION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/studio-publish.yml:327"
+      ],
+      "reads": [
+        ".github/workflows/studio-publish.yml:322"
+      ]
+    },
+    {
+      "key": "DATA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/studio-publish.yml:258"
+      ],
+      "reads": [
+        ".github/workflows/studio-publish.yml:260"
+      ]
+    },
+    {
+      "key": "TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-published.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/release-published.yml:101",
+        ".github/workflows/release-published.yml:147",
+        ".github/workflows/release-published.yml:209"
+      ]
+    },
+    {
+      "key": "PYTHON",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/studio-build-non-production.yml:70",
+        ".github/workflows/studio-publish.yml:203",
+        ".github/workflows/e2e-smoke-test.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/studio-build-non-production.yml:64",
+        ".github/workflows/studio-publish.yml:197"
+      ]
+    },
+    {
+      "key": "DRY_RUN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/rc-branch-prs.yml:39"
+      ],
+      "reads": [
+        "bin/rc-prs/open-rc-pr.sh:30"
+      ]
+    },
+    {
+      "key": "REMOTE",
+      "kind": "environment variable",
+      "declared_in": [
+        "bin/rc-prs/sync-rc-prs.sh:25"
+      ],
+      "reads": [
+        "bin/rc-prs/sync-rc-prs.sh:25",
+        "bin/rc-prs/list-rc-branches.sh:13",
+        "bin/rc-prs/check-branch-ahead.sh:17"
+      ]
+    },
+    {
+      "key": "BASE_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "bin/rc-prs/sync-rc-prs.sh:26"
+      ],
+      "reads": [
+        "bin/rc-prs/sync-rc-prs.sh:26",
+        "bin/rc-prs/check-branch-ahead.sh:18",
+        "bin/rc-prs/check-open-pr.sh:20",
+        "bin/rc-prs/open-rc-pr.sh:16"
+      ]
+    },
+    {
+      "key": "SKIP_FETCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "bin/rc-prs/sync-rc-prs.sh:37"
+      ],
+      "reads": [
+        "bin/rc-prs/sync-rc-prs.sh:37"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-smoke-test.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/e2e-smoke-test.yml:44",
+        ".github/workflows/e2e-smoke-test.yml:51",
+        ".github/workflows/e2e-tests.yml:33",
+        ".github/workflows/e2e-tests.yml:80",
+        ".github/workflows/studio-build-non-production.yml:70",
+        ".github/workflows/studio-build-non-production.yml:77",
+        ".github/workflows/studio-publish.yml:203",
+        ".github/workflows/studio-test.yml:41",
+        ".github/workflows/studio-test.yml:76",
+        ".github/workflows/studio-test.yml:153"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-published.yml:96"
+      ],
+      "reads": [
+        ".github/workflows/release-published.yml:96",
+        ".github/workflows/studio-build-non-production.yml:172",
+        ".github/workflows/studio-test.yml:33"
       ]
     }
   ],

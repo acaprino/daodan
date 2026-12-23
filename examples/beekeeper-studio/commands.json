@@ -7163,6 +7163,43 @@
         }
       ],
       "what": "Gives sudo to the user of the SSH test containers."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/e2e-smoke-test.yml:44",
+        ".github/workflows/e2e-smoke-test.yml:51",
+        ".github/workflows/e2e-tests.yml:33",
+        ".github/workflows/e2e-tests.yml:80",
+        ".github/workflows/studio-build-non-production.yml:70",
+        ".github/workflows/studio-build-non-production.yml:77",
+        ".github/workflows/studio-publish.yml:203",
+        ".github/workflows/studio-test.yml:41",
+        ".github/workflows/studio-test.yml:76",
+        ".github/workflows/studio-test.yml:153"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/release-published.yml:96",
+        ".github/workflows/studio-build-non-production.yml:172",
+        ".github/workflows/studio-test.yml:33"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
