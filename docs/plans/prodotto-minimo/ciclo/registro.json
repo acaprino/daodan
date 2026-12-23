@@ -3050,7 +3050,8 @@
     "benchmarks/minimum-product/observed_calls.py",
     "benchmarks/minimum-product/results/observed-calls-2026-12-23-selected.jsonl",
     "examples/mealie/commands.json",
-    "examples/paperless-ngx/commands.json"
+    "examples/paperless-ngx/commands.json",
+    "tests/test_findings_execution.py"
    ],
    "madre": null,
    "storia": [
@@ -3203,6 +3204,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Mealie risponde su 9000 dopo la preparazione della CI e senza il servizio duplicato dei test. Se si toglie solo PostgreSQL la porta resta occupata. Su Paperless rispondono separatamente 4200 e 8001. Avviando il secondo servizio da npm manca uv."
+    },
+    {
+     "giro": 102,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Controllo di W3 ripetuto su 2ca5cc511. Superati tutti i 64 casi dei 52 test senza esclusioni. La seconda variante di uv protegge l’impostazione dell’applicazione. I risultati automatici sui cinque progetti restano distinti."
     }
    ]
   },
@@ -7503,6 +7510,17 @@
    "n": 101,
    "data": "2026-12-23",
    "testa": "2ca5cc5116013e29e21067a2b8ef7e6cb46c12b6",
+   "eseguite": [
+    "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 102,
+   "data": "2026-12-23",
+   "testa": "5c6dd3170a656f88b03634ac068e393f6f27ba80",
    "eseguite": [
     "D07.4"
    ],

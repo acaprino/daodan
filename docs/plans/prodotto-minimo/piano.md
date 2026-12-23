@@ -3213,6 +3213,11 @@ Daodan ha fatto bene a fermarsi. La risposta HTTP 404 lascia da verificare la pa
 In Paperless rispondono separatamente l’interfaccia sulla porta 4200 e il server
 per il browser sulla 8001. Tramite npm il secondo non trova `uv`. Nessuna esclusione automatica.
 
+**Controllo di uscita del 23 dicembre, giro 102.** Ripetuti i [52 test di W3](../../../benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026)
+dopo la modifica del ripristino Python. Passano 41 casi fuori da Kiri e 23 in Kiri. Nessun caso saltato.
+Il caso in più verifica che l’applicazione conservi la sua impostazione per uv. Restano da raggiungere
+gli obiettivi del pilota sui cinque progetti prima di aprire D28.3.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):

@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 101.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 102.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -122,7 +122,7 @@ distingue una lettura vuota da una visita interrotta dopo alcune azioni. Nessun 
 Paperless e Healthchecks partono anche nel [`Daodan.exe` su Windows](../../../benchmarks/minimum-product/pilot.md#two-of-the-projects-in-daodanexe-on-windows).
 Il [controllo di uscita di W3](../../../benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026)
 rimane aperto. A ogni progetto del pilota manca almeno un obiettivo. Passano i 52 test di W3
-con 63 casi eseguiti. Sulle [20 chiamate](../../../benchmarks/minimum-product/pilot.md#recorded-calls-on-23-december-2026)
+con 64 casi eseguiti, incluso il nuovo controllo su uv. Sulle [20 chiamate](../../../benchmarks/minimum-product/pilot.md#recorded-calls-on-23-december-2026)
 rimangono 29 destinazioni documentate su 30. In Ardalis un avviso di sicurezza ferma una suite
 anche sulla revisione precedente. D28.3 attende il superamento di W3 anche dopo la chiusura anticipata di W4.
 La [prova a tempo ridotto](../../../benchmarks/module-runtime/README.md#outcomes-with-the-shorter-timer)
