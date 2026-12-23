@@ -547,6 +547,11 @@
       "tool": "node",
       "version": "24.22.1",
       "declared_in": ".github/workflows/sync-openapi-docs.yml"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": ".github/workflows/dokploy.yml"
     }
   ],
   "dependencies": [
@@ -2910,7 +2915,7 @@
     {
       "name": "Stripe",
       "kind": "payments",
-      "evidence": "apps/dokploy/pages/api/stripe/webhook.ts#L12"
+      "evidence": "apps/dokploy/pages/api/stripe/webhook.ts#L54"
     },
     {
       "name": "DigitalOcean",
@@ -2950,7 +2955,7 @@
     {
       "name": "PostHog",
       "kind": "analytics",
-      "evidence": "packages/server/src/utils/tracking/posthog.ts#L7"
+      "evidence": "packages/server/src/utils/tracking/posthog.ts#L53"
     },
     {
       "name": "HubSpot",
@@ -2970,17 +2975,17 @@
     {
       "name": "AWS Route 53",
       "kind": "dns",
-      "evidence": "packages/server/src/utils/dns/route53.ts#L1"
+      "evidence": "packages/server/src/utils/dns/route53.ts#L18"
     },
     {
       "name": "AWS Secrets Manager",
       "kind": "secrets",
-      "evidence": "packages/server/src/utils/vault/aws.ts#L1"
+      "evidence": "packages/server/src/utils/vault/aws.ts#L29"
     },
     {
       "name": "HashiCorp Vault",
       "kind": "secrets",
-      "evidence": "packages/server/src/utils/vault/hashicorp.ts#L1"
+      "evidence": "packages/server/src/utils/vault/hashicorp.ts#L36"
     },
     {
       "name": "Azure Key Vault",
@@ -2990,12 +2995,12 @@
     {
       "name": "OpenAI",
       "kind": "ai",
-      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L31"
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L32"
     },
     {
       "name": "Anthropic",
       "kind": "ai",
-      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L56"
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L57"
     },
     {
       "name": "Datadog",
@@ -3005,17 +3010,17 @@
     {
       "name": "Slack",
       "kind": "notifications",
-      "evidence": "packages/server/src/utils/notifications/utils.ts#L167"
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L172"
     },
     {
       "name": "Discord",
       "kind": "notifications",
-      "evidence": "packages/server/src/utils/notifications/utils.ts#L82"
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L87"
     },
     {
       "name": "Telegram",
       "kind": "notifications",
-      "evidence": "packages/server/src/utils/notifications/utils.ts#L129"
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L138"
     },
     {
       "name": "Docker Hub",
@@ -3026,6 +3031,226 @@
       "name": "Vector",
       "kind": "telemetry-agent",
       "evidence": "packages/server/src/setup/vector-setup.ts#L34"
+    },
+    {
+      "name": "AWS SSM Parameter Store",
+      "kind": "secrets",
+      "evidence": "packages/server/src/utils/vault/aws-parameter-store.ts#L48"
+    },
+    {
+      "name": "Let's Encrypt",
+      "kind": "certificates",
+      "evidence": "packages/server/src/setup/traefik-setup.ts#L516"
+    },
+    {
+      "name": "Google sign-in",
+      "kind": "authentication",
+      "evidence": "packages/server/src/lib/auth.ts#L303"
+    },
+    {
+      "name": "OVH",
+      "kind": "dns",
+      "evidence": "packages/server/src/utils/dns/ovh.ts#L18"
+    },
+    {
+      "name": "Porkbun",
+      "kind": "dns",
+      "evidence": "packages/server/src/utils/dns/porkbun.ts#L12"
+    },
+    {
+      "name": "Infomaniak",
+      "kind": "dns",
+      "evidence": "packages/server/src/utils/dns/infomaniak.ts#L29"
+    },
+    {
+      "name": "Doppler",
+      "kind": "secrets",
+      "evidence": "packages/server/src/utils/vault/doppler.ts#L15"
+    },
+    {
+      "name": "Infisical",
+      "kind": "secrets",
+      "evidence": "packages/server/src/utils/vault/infisical.ts#L90"
+    },
+    {
+      "name": "Phase",
+      "kind": "secrets",
+      "evidence": "packages/server/src/utils/vault/phase.ts#L49"
+    },
+    {
+      "name": "Scaleway Secret Manager",
+      "kind": "secrets",
+      "evidence": "packages/server/src/utils/vault/scaleway.ts#L12"
+    },
+    {
+      "name": "Azure OpenAI",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L51"
+    },
+    {
+      "name": "Mistral AI",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L79"
+    },
+    {
+      "name": "Cohere",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L63"
+    },
+    {
+      "name": "Ollama",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L85"
+    },
+    {
+      "name": "Google Gemini",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L99"
+    },
+    {
+      "name": "Perplexity",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L69"
+    },
+    {
+      "name": "OpenRouter",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L108"
+    },
+    {
+      "name": "DeepInfra",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L93"
+    },
+    {
+      "name": "Z.ai",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L22"
+    },
+    {
+      "name": "MiniMax",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L23"
+    },
+    {
+      "name": "Better Stack",
+      "kind": "observability",
+      "evidence": "packages/server/src/services/logs-and-metrics/providers/betterstack.ts#L14"
+    },
+    {
+      "name": "Elasticsearch",
+      "kind": "observability",
+      "evidence": "packages/server/src/services/logs-and-metrics/providers/elasticsearch.ts#L60"
+    },
+    {
+      "name": "InfluxDB",
+      "kind": "observability",
+      "evidence": "packages/server/src/services/logs-and-metrics/providers/influxdb.ts#L13"
+    },
+    {
+      "name": "Grafana Loki",
+      "kind": "observability",
+      "evidence": "packages/server/src/services/logs-and-metrics/providers/loki.ts#L9"
+    },
+    {
+      "name": "New Relic",
+      "kind": "observability",
+      "evidence": "packages/server/src/services/logs-and-metrics/providers/new-relic.ts#L17"
+    },
+    {
+      "name": "Prometheus remote write",
+      "kind": "observability",
+      "evidence": "packages/server/src/services/logs-and-metrics/providers/prometheus-remote-write.ts#L42"
+    },
+    {
+      "name": "Splunk",
+      "kind": "observability",
+      "evidence": "packages/server/src/services/logs-and-metrics/providers/splunk.ts#L17"
+    },
+    {
+      "name": "AWS CloudWatch",
+      "kind": "observability",
+      "evidence": "packages/server/src/services/logs-and-metrics/providers/aws-cloudwatch.ts#L51"
+    },
+    {
+      "name": "Mattermost",
+      "kind": "notifications",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L263"
+    },
+    {
+      "name": "Gotify",
+      "kind": "notifications",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L195"
+    },
+    {
+      "name": "ntfy",
+      "kind": "notifications",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L227"
+    },
+    {
+      "name": "Lark",
+      "kind": "notifications",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L314"
+    },
+    {
+      "name": "Microsoft Teams",
+      "kind": "notifications",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L383"
+    },
+    {
+      "name": "Pushover",
+      "kind": "notifications",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L420"
+    },
+    {
+      "name": "Google Tag Manager",
+      "kind": "analytics",
+      "evidence": "apps/dokploy/components/shared/analytics.tsx#L52"
+    },
+    {
+      "name": "Gravatar",
+      "kind": "avatars",
+      "evidence": "apps/dokploy/components/dashboard/settings/profile/profile-form.tsx#L92"
+    },
+    {
+      "name": "Dokploy License API",
+      "kind": "licensing",
+      "evidence": "packages/server/src/utils/crons/enterprise.ts#L10"
+    },
+    {
+      "name": "Dokploy Templates Hub",
+      "kind": "template-catalog",
+      "evidence": "packages/server/src/templates/github.ts#L58"
+    },
+    {
+      "name": "OAuth2 Proxy",
+      "kind": "authentication",
+      "evidence": "packages/server/src/setup/forward-auth-setup.ts#L7"
+    },
+    {
+      "name": "cAdvisor",
+      "kind": "telemetry-agent",
+      "evidence": "packages/server/src/setup/vector-setup.ts#L40"
+    },
+    {
+      "name": "User container registry",
+      "kind": "container-registry",
+      "evidence": "packages/server/src/services/registry.ts#L47"
+    },
+    {
+      "name": "Custom webhook endpoint",
+      "kind": "notifications",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L290"
+    },
+    {
+      "name": "Customer identity provider",
+      "kind": "authentication",
+      "evidence": "packages/server/src/lib/auth.ts#L766"
+    },
+    {
+      "name": "Public IP lookup services",
+      "kind": "network",
+      "evidence": "packages/server/src/services/domain.ts#L264"
     }
   ],
   "connections": [
@@ -3053,7 +3278,7 @@
         "apps/dokploy"
       ],
       "evidence": [
-        "apps/api/src/index.ts#L155",
+        "apps/api/src/index.ts#L156",
         "apps/dokploy/server/utils/deploy.ts#L33"
       ]
     },
@@ -3124,7 +3349,7 @@
       ],
       "evidence": [
         "apps/monitoring/main.go#L65",
-        "apps/dokploy/server/api/routers/server.ts#L750"
+        "apps/dokploy/server/api/routers/server.ts#L752"
       ]
     },
     {
@@ -3138,7 +3363,7 @@
       ],
       "evidence": [
         "apps/monitoring/main.go#L107",
-        "apps/dokploy/server/api/routers/user.ts#L744"
+        "apps/dokploy/server/api/routers/user.ts#L747"
       ]
     },
     {
@@ -3152,7 +3377,7 @@
       ],
       "evidence": [
         "apps/dokploy/server/api/routers/notification.ts#L521",
-        "apps/monitoring/monitoring/monitor.go#L191"
+        "apps/monitoring/monitoring/monitor.go#L250"
       ]
     },
     {
