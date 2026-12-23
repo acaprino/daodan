@@ -559,7 +559,8 @@
         "apps/dokploy/pages/api/providers/github/setup.ts",
         "packages/server/src/utils/providers/github.ts",
         ".github/workflows/dokploy.yml",
-        "packages/server/src/services/github.ts"
+        "packages/server/src/services/github.ts",
+        "packages/server/src/lib/auth.ts:298"
       ]
     },
     {

@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [dokploy](../../examples/dokploy/) | 1097 | 265 | 226 | 18 → 102 | 93 → 129 | 12 → 22 | 29 → 38 | 23/12 12:09 |
 | [docuseal](../../examples/docuseal/) | 285 | 71 | 14 | 72 → 94 | 36 → 40 | 1 → 1 | 48 → 56 | 23/12 12:09 |
 | [ctfd](../../examples/ctfd/) | 685 | 182 | 30 | 56 → 74 | 44 → 61 | 1 → 2 | 49 → 40 | 23/12 12:09 |
 | [bookstack](../../examples/bookstack/) | 421 | 145 | 52 | 86 → 115 | 57 → 82 | 0 → 0 | 49 → 52 | 23/12 12:09 |
@@ -123,7 +124,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [indicatif](../../examples/indicatif/) | 139 | 24 | 1 | 3 → 26 | 5 → 28 | 0 → 0 | 4 → 15 | 23/12 12:00 |
 | [elk](../../examples/elk/) | 120 | 47 | 13 | 44 → 104 | 37 → 49 | 1 → 6 | 51 → 58 | 23/12 12:00 |
 | [echo](../../examples/echo/) | 127 | 31 | 6 | 11 → 38 | 17 → 23 | 0 → 0 | 18 → 20 | 23/12 12:00 |
-| [dokploy](../../examples/dokploy/) | 1097 | 265 | 226 | 18 → 102 | 93 → 129 | 12 → 22 | 29 → 38 | 23/12 12:00 |
 | [btop](../../examples/btop/) | 148 | 59 | 15 | 11 → 31 | 22 → 76 | 0 → 0 | 18 → 21 | 23/12 12:00 |
 | [zls](../../examples/zls/) | 132 | 33 | 22 | 15 → 29 | 17 → 28 | 1 → 2 | 19 → 15 | 23/12 11:59 |
 | [wallabag](../../examples/wallabag/) | 286 | 74 | 21 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 11:59 |

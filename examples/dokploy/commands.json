@@ -6009,7 +6009,6 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/upgrade-integration-test.yml:140",
         ".github/workflows/dokploy.yml:176"
       ],
       "required": false,
