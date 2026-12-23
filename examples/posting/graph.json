@@ -295,7 +295,14 @@
         "src/posting/app.py::Posting.command_export_to_curl",
         "src/posting/app.py::Posting.command_copy_request_yaml",
         "src/posting/widgets/text_area.py::PostingTextArea.action_copy_to_clipboard",
-        "src/posting/widgets/datatable.py"
+        "src/posting/widgets/datatable.py",
+        "internal/ui/response_table_copy.go",
+        "internal/ui/urlbar.go",
+        "internal/ui/response_json.go",
+        "internal/ui/response_body_keys.go",
+        "internal/ui/response_view.go",
+        "src/posting/widgets/request/url_bar.py",
+        "src/posting/widgets/variables_editor.py"
       ]
     },
     {
@@ -2324,7 +2331,8 @@
         "demo/record.sh:10"
       ],
       "reads": [
-        "demo/readme.tape:17"
+        "demo/readme.tape:17",
+        "demo/record.sh:15"
       ],
       "note": "Temporary home of the README recording, holding the built binary, config and data."
     },
@@ -2367,9 +2375,120 @@
         ".github/workflows/coverage.yml:26"
       ],
       "reads": [
-        ".github/workflows/release.yml:30"
+        ".github/workflows/release.yml:30",
+        ".github/workflows/coverage.yml:26"
       ],
       "note": "Actions token for the release and the coverage comment."
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/posting/app.py:1624"
+      ],
+      "reads": [
+        "src/posting/app.py:1624"
+      ]
+    },
+    {
+      "key": "RELEASE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:51"
+      ]
+    },
+    {
+      "key": "POSTING_TEST_SOCKET_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/posting/cleanup_unix_test.go:22"
+      ],
+      "reads": [
+        "cmd/posting/cleanup_unix_test.go:22"
+      ]
+    },
+    {
+      "key": "POSTING_HISTORY_TEST_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/history/shared_test.go:20"
+      ],
+      "reads": [
+        "internal/history/shared_test.go:20"
+      ]
+    },
+    {
+      "key": "POSTING_HISTORY_ACTION",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/history/shared_test.go:25"
+      ],
+      "reads": [
+        "internal/history/shared_test.go:25"
+      ]
+    },
+    {
+      "key": "POSTING_HISTORY_LABEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/history/shared_test.go:50"
+      ],
+      "reads": [
+        "internal/history/shared_test.go:50"
+      ]
+    },
+    {
+      "key": "POSTING_HISTORY_COUNT",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/history/shared_test.go:47"
+      ],
+      "reads": [
+        "internal/history/shared_test.go:47"
+      ]
+    },
+    {
+      "key": "POSTING_HISTORY_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/history/shared_test.go:75"
+      ],
+      "reads": [
+        "internal/history/shared_test.go:75"
+      ]
+    },
+    {
+      "key": "POSTING_HISTORY_GATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/history/shared_test.go:44"
+      ],
+      "reads": [
+        "internal/history/shared_test.go:44"
+      ]
+    },
+    {
+      "key": "POSTING_HISTORY_READY",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/history/shared_test.go:41"
+      ],
+      "reads": [
+        "internal/history/shared_test.go:41"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docs.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/docs.yml:20"
+      ]
     }
   ],
   "gaps": [

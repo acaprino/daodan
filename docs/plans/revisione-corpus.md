@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 138 · aggiornato il 23/12/2026 alle 12:01, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 139 · aggiornato il 23/12/2026 alle 12:01, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,12 +15,13 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 58198 voci aggiunte, 15821 corrette e 4076 rimosse. Una voce sostituita con una più precisa conta
+In tutto 58210 voci aggiunte, 15823 corrette e 4076 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [winui-gallery](../../examples/winui-gallery/) | 251 | 39 | 8 | 4 → 42 | 20 → 43 | 1 → 6 | 4 → 21 | 23/12 12:01 |
+| [posting](../../examples/posting/) | 533 | 53 | 19 | 18 → 59 | 41 → 67 | 2 → 2 | 26 → 27 | 23/12 12:01 |
 | [notepad-next](../../examples/notepad-next/) | 125 | 51 | 11 | 20 → 51 | 26 → 45 | 6 → 11 | 26 → 33 | 23/12 12:01 |
 | [netnewswire](../../examples/netnewswire/) | 264 | 103 | 43 | 22 → 51 | 34 → 45 | 0 → 5 | 17 → 27 | 23/12 12:01 |
 | [navidrome](../../examples/navidrome/) | 997 | 157 | 21 | 29 → 111 | 87 → 152 | 2 → 6 | 24 → 34 | 23/12 12:01 |
@@ -219,7 +220,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [htop](../../examples/htop/) | 185 | 67 | 14 | 14 → 41 | 37 → 74 | 2 → 2 | 14 → 15 | 23/12 10:49 |
 | [auto-dark-mode](../../examples/auto-dark-mode/) | 88 | 73 | 13 | 19 → 50 | 29 → 37 | 0 → 0 | 32 → 34 | 23/12 10:49 |
 | [zlib](../../examples/zlib/) | 217 | 67 | 12 | 24 → 40 | 55 → 110 | 0 → 0 | 33 → 44 | 23/12 10:44 |
-| [posting](../../examples/posting/) | 521 | 51 | 19 | 18 → 59 | 41 → 67 | 2 → 2 | 26 → 27 | 23/12 10:44 |
 
 ## In corso
 

@@ -3875,6 +3875,17 @@
         }
       ],
       "what": "Number of the week, part of the key of the MkDocs Material cache. The job writes it into GITHUB_ENV."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/docs.yml:20",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
