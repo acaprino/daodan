@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 105.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 106.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -81,18 +81,21 @@ D19.1 e D21.1 anticipano W7 con due misure sui dati salvati. D21.1 trova che [un
 Trova 11 nodi su 47 su Bank of Anthos e nessuno su 55 su Linkding. Nessun flusso su 26 in entrambi. Ora Daodan chiede le parti del sistema anche quando nessun flusso è provato.
 Prima di rifare le due mappe servono [quattro correzioni](../../../benchmarks/blind-discovery/README.md#what-the-two-runs-lost).
 
-**W3 · 23 dicembre · 13 attività su 13, cancello aperto.** Nel [pilota automatico dopo le correzioni](../../../benchmarks/minimum-product/pilot.md#automatic-recheck-on-23-december-2026)
-si osservano quattro avvii su sei. Due finestre si aprono, Paperless UI risponde HTTP 200 e Healthchecks HTTP 400.
-Passano due obiettivi di test su 15. Nessuno dei cinque progetti raggiunge tutti i suoi obiettivi.
+**W3 · 23 dicembre · 13 attività su 13, cancello aperto.** Nel [pilota dopo la revisione del catalogo](../../../benchmarks/minimum-product/pilot.md#pilot-after-the-catalogue-review)
+passano quattro obiettivi di test su 15, due in più grazie al terminale di Alacritty e al browser di Paperless.
+Si osservano ancora quattro avvii su sei. Solo Paperless UI risponde con stato `ready` (HTTP 200).
+Healthchecks risponde HTTP 400 e perde lo stato `ready` perché la suite Django non parte.
+Nessuno dei cinque progetti raggiunge tutti i suoi obiettivi.
 La [prova attiva separata](../../../benchmarks/minimum-product/pilot.md#active-desktop-recheck) registra un’interazione su NormCap.
-Il [confronto assistito](../../../benchmarks/minimum-product/pilot.md#assisted-recheck) non recupera né perde obiettivi.
+Nel [confronto assistito](../../../benchmarks/minimum-product/pilot.md#one-assisted-comparison) Janura risponde a 12 richieste su 23.
+Le due correzioni eseguite su LLDAP lasciano fermo il server.
 La [verifica dei riferimenti](../../../benchmarks/module-runtime/README.md#resolving-pilot-labels-after-a-catalogue-review)
 dopo la PR #199 ritrova tutti i 101 comandi del pilota, inclusi i 39 spostati in Paperless.
 
 D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
 D07.4 si chiude con un [avvio recuperato ma non verificato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), l’interfaccia di Paperless, per decisione del proprietario. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)
-conserva le suite e i moduli pronti. Paperless risponde con HTTP 200 su Modal e WSL 2, ma fallisce il test del browser.
-Rispondono due avvii su sei. Solo Healthchecks ha sia risposta sia stato `ready`.
+conserva le suite e i moduli pronti. Il 22 dicembre Paperless rispondeva con HTTP 200 su Modal e WSL 2,
+ma falliva il test del browser. Rispondevano due avvii su sei. Solo Healthchecks aveva sia risposta sia stato `ready`.
 La [ripetizione serale](../../../benchmarks/minimum-product/pilot.md#evening-control-on-22-december-2026)
 conferma gli stessi risultati. Le due esecuzioni dei 1.785 test di Angular valgono una suite.
 Con la [selezione esplicita di Cargo](../../../benchmarks/module-runtime/README.md#checking-an-explicit-suite-selection)

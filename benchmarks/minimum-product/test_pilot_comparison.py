@@ -283,3 +283,39 @@ def test_active_desktop_recheck_keeps_the_press_in_its_own_visit():
     assert terminal["window"] and terminal["controls"] == 0 and not terminal.get("explored")
     assert capture["window"] and capture["state"] == "not_verified"
     assert capture["explored"]["pressed"] == projects["normcap"]["presses_with_links"] == 1
+
+
+@pytest.mark.parametrize("arm", ["base", "janura"])
+def test_catalogue_replay_distinguishes_suite_gains_from_the_change_of_ready_service(arm):
+    ui = ("paperless-ngx", "src-ui", "src-ui/package.json#scripts.start")
+    web = ("healthchecks", ".", "docker/docker-compose.yml#services.web")
+    old, old_ready, old_checks, old_suites = observations(f"2026-12-23-recheck-{arm}")
+    apps, ready, checks, suites = observations(f"2026-12-23-catalogue-{arm}")
+    assert ready - old_ready == {ui}
+    assert old_ready - ready == {web}
+    assert apps[ui]["probe"] == old[ui]["probe"] == {"path": "/", "status": 200}
+    assert apps[web]["probe"] == old[web]["probe"] == {"path": "/", "status": 400}
+    assert apps[web]["state"] == "not_verified"
+    assert [t["state"] for t in apps[web]["tests"]] == ["not_run"]
+    assert old_checks <= checks and old_suites <= suites
+    assert checks - old_checks == {(ui, "src-ui/package.json#scripts.e2e")}
+    assert suites - old_suites == {("alacritty", ".", "cargo test", 132)}
+
+    rows = {r["case"]: r for r in records(f"2026-12-23-catalogue-{arm}")}
+    assert {r["daodan"][:9] for r in rows.values()} == {"a0b26b36f"}
+    assert all(r["state"] == "ran" for r in rows.values())
+    assert standalone(rows["healthchecks"]) == [(".", "django test", 127, None)]
+    if arm == "base":
+        terminal = ["cargo", "test", "-p", "alacritty_terminal", "--no-default-features"]
+        runs = [r for obs in rows["alacritty"]["other_tests"] for r in obs["runs"]]
+        assert [r["tests"] for r in runs if r["argv"] == terminal] == [{"passed": 132, "failed": 0}]
+    else:
+        assert all("argv" not in json.dumps(r) for r in rows.values())
+        assert {name for name, r in rows.items() if not r["planner"]["fallback"]} == {"lldap"}
+        plan = rows["lldap"]["planner"]
+        initial, first, second = plan["rounds"]
+        assert plan["end"] == "same_failure"
+        for turn in (initial, first, second):
+            assert [a["state"] for a in turn["apps"] if a["root"] == "server"] == ["not_started"]
+        meters = [r["planner"]["usage"] for r in rows.values()] + [first["usage"], second["usage"]]
+        assert (sum(m["answered"] for m in meters), sum(m["calls"] for m in meters)) == (12, 23)

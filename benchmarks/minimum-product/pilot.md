@@ -888,3 +888,72 @@ The [replay and related checks](https://modal.com/apps/alfio-caprino/main/ap-3s7
 passed 119 tests. The [replay](test_pilot_comparison.py) compares starts and suites by project,
 checks the four fallbacks and keeps the separate desktop visit out of the passive totals.
 
+## Pilot after the catalogue review
+
+**Four of 15 test objectives passed, up from two.** On 23 December 2026 both visits at
+[`a0b26b36f`](https://github.com/acaprino/daodan/commit/a0b26b36f765ad0f924e89a2bfb2ef9292a4bf7a)
+kept the [five project revisions and historical labels](../module-runtime/README.md#resolving-pilot-labels-after-a-catalogue-review).
+Compare with the [morning control](#automatic-recheck-on-23-december-2026) at `da98aa101`.
+The engine includes the [Django, Cargo and Playwright changes](https://github.com/acaprino/daodan/commit/ff792a789).
+The label check runs before the VMs and supplies no commands to either plan.
+
+**Example.** Cedar's homepage starts answering after its browser checks pass. Another service
+still answers but loses its ready status when a newly detected check cannot run.
+The total stays at one. Looking up the two services separately reveals both changes.
+
+| Target | Automatic result in both visits | Change since the morning |
+| --- | --- | --- |
+| Alacritty | Workspace passed 267 tests. The terminal package passed 132 with default features disabled | Gained suite 4. Suites 5 and 6 remain absent. The window opens without a recorded interaction |
+| Paperless UI | HTTP 200 on port 4200, `ready`. Each Angular invocation passed 1,785 tests. Playwright passed 31 | Gained the browser objective and a verified UI start. The two Angular invocations still count once |
+| Paperless backend | No planned start for label 40. The suite exited 1 with 13 skips and one error | Still missing. Base passed 3,995 tests and failed 142. Assisted passed 3,994 and failed 143 |
+| Healthchecks | HTTP 400 on port 8000, `not_verified` | Lost `ready`. The newly recognized Django suite could not run in the image. The separate observer exited 127 before testing because `coverage` was unavailable |
+| NormCap | Window opened. 398 tests passed, three failed and 13 skipped | Still unverified. Exploration was off |
+| LLDAP | Server exited 2, the image build failed. Cargo passed 170 tests and failed five | No server response or successful LDAP query |
+
+The two windows and two HTTP responses still give four observed starts out of six.
+Only Paperless UI combines a response with `ready` (1/6), replacing Healthchecks.
+Alacritty is the other module marked `ready`. Its window still lacks a recorded interaction.
+No previously passing suite was lost. None of the five projects meets all objectives.
+The UI's temporary Playwright server does not establish a separate backend start.
+
+### One assisted comparison
+
+Use the [single-pair protocol](../module-runtime/README.md#d192--paired-diagnostic-with-janura)
+with one reader and 16,384 tokens. The [live check](https://modal.com/apps/alfio-caprino/main/ap-0ap98ioWNySaM93j04UyC4)
+passed. The [base run](https://modal.com/apps/alfio-caprino/main/ap-eCjFjf6zEvPMQfPgEnRV2R)
+completed. The [assisted run](https://modal.com/apps/alfio-caprino/main/ap-aTpg9UmrwPLefkxiSEAbYl)
+returned all five execution records and exited 1 for four failed plans.
+
+| Plan | Ready modules | Test commands with exit / reached tests | Passing objectives | Kiri minutes | Input characters |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Base](results/pilot-2026-12-23-catalogue-base.jsonl) | 2 | 9 / 8 | 4/15 | 55.58 | 0 |
+| Assisted, first | 2 | 9 / 8 | 4/15 | ≈49.09 | 503,091 |
+| [Assisted, final](results/pilot-2026-12-23-catalogue-janura.jsonl) | 2 | 9 / 8 | 4/15 | 53.67 | 680,033 |
+
+Janura answered ten of 17 initial requests and two of six correction requests.
+The other 11 reached the limit before an answer began. Peak module input was 93,572
+characters in a round. Alacritty, Healthchecks, NormCap and Paperless used the base plan.
+Only LLDAP contributed a partial plan. Kiri ran two corrections. The server stayed
+`not_started` and the loop stopped at `same_failure`. No additional objective was
+gained or lost through assistance. Keep the [three-pair decision](#d193-on-23-december-2026).
+
+The initial time subtracts two correction intervals (137.1 and about 138.1 seconds)
+from the final total. The second interval ends at the case receipt. Count each VM once.
+Including waits, base and assisted VM times totalled 3,425.5 and 7,127.2 seconds.
+They recorded 26 and 33 one-time public host approvals respectively.
+
+### Django controls outside the pilot
+
+For [Wger and NetBox](results/pilot-2026-12-23-catalogue-django.json) use the base settings
+with `--only netbox,wger --parallel 2`. Both projects declare direct and coverage variants.
+The [control](https://modal.com/apps/alfio-caprino/main/ap-zdp9IlMrOm7uz5tEbcTwLy)
+took 2,111.1 VM seconds and recorded four one-time approvals on Wger.
+Wger selected the direct command and stopped during setup on a missing `DJANGO_DB_ENGINE`.
+The [explicit CI settings](../../docs/adr/2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md)
+remain a separate choice. NetBox returned exit −1 at the 1,800-second limit without a plan
+or test receipt. Its selection is unknown. These observations give no second confirmed
+case of a missing `coverage` executable. Keep both controls outside the five-project counts.
+
+The [176 passing checks](https://modal.com/apps/alfio-caprino/main/ap-xeTL1B8pCgGeYYoCeb9Rtb)
+include a [replay of both visits](test_pilot_comparison.py). It checks gains and losses
+by module and command, including the change of ready service at a constant total.

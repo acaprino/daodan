@@ -1206,7 +1206,8 @@ and start labels resolve uniquely. All 39 Paperless positions changed, including
 The [174 checks](https://modal.com/apps/alfio-caprino/main/ap-KevV3rEjzNiMzciwfhomNd) include
 the [full mapping and negative cases](../minimum-product/test_pilot_comparison.py),
 [preflight and explicit selections](../../tests/test_module_runtime_report.py).
-This checks the measuring tool. The five projects still need their own execution evidence.
+The [next automatic run](../minimum-product/pilot.md#pilot-after-the-catalogue-review)
+records what actually ran on the five projects.
 
 ### Checking an explicit suite selection
 
