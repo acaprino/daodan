@@ -4,10 +4,10 @@
 
 Revisione dei 238 progetti di [`examples/`](../../examples/), ricostruiti dai sorgenti originali al commit di `source.json`.
 Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passaggio, il file `.daodan` è rigenerato, i quattro
-livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
-ciò che resta non accertato è tra le lacune del progetto.
+livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
+le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 180 · aggiornato il 23/12/2026 alle 12:06, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 181 · aggiornato il 23/12/2026 alle 12:06, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63185 voci aggiunte, 16350 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63241 voci aggiunte, 16350 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -26,6 +26,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [requests](../../examples/requests/) | 96 | 5 | 3 | 3 → 6 | 9 → 43 | 3 → 3 | 3 → 3 | 23/12 12:06 |
 | [openfga](../../examples/openfga/) | 234 | 8 | 1 | 26 → 27 | 38 → 38 | 4 → 4 | 22 → 22 | 23/12 12:06 |
 | [nicegui-fastapi-template](../../examples/nicegui-fastapi-template/) | 14 | 9 | 0 | 9 → 10 | 6 → 6 | 0 → 0 | 4 → 5 | 23/12 12:06 |
+| [lazygit](../../examples/lazygit/) | 604 | 42 | 8 | 3 → 106 | 27 → 87 | 1 → 4 | 4 → 19 | 23/12 12:06 |
 | [ecopaste](../../examples/ecopaste/) | 126 | 2 | 4 | 8 → 8 | 22 → 24 | 8 → 5 | 8 → 8 | 23/12 12:06 |
 | [clsx](../../examples/clsx/) | 3 | 6 | 1 | 6 → 6 | 6 → 6 | 0 → 0 | 6 → 7 | 23/12 12:06 |
 | [caprine](../../examples/caprine/) | 6 | 4 | 1 | 23 → 23 | 21 → 24 | 1 → 1 | 27 → 28 | 23/12 12:06 |
@@ -238,7 +239,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [umami](../../examples/umami/) | 351 | 88 | 17 | 104 → 143 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 11:47 |
 | [owncast](../../examples/owncast/) | 287 | 110 | 33 | 123 → 150 | 115 → 149 | 0 → 9 | 55 → 51 | 23/12 11:47 |
 | [otel-demo](../../examples/otel-demo/) | 300 | 209 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 11:47 |
-| [lazygit](../../examples/lazygit/) | 548 | 42 | 8 | 3 → 106 | 27 → 87 | 1 → 4 | 4 → 19 | 23/12 11:47 |
 | [hexpm](../../examples/hexpm/) | 552 | 129 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 11:47 |
 | [gh-dash](../../examples/gh-dash/) | 301 | 30 | 9 | 6 → 35 | 37 → 43 | 1 → 2 | 8 → 17 | 23/12 11:47 |
 | [eshop-support](../../examples/eshop-support/) | 133 | 90 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 11:47 |

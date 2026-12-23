@@ -4310,7 +4310,8 @@
       "secret": false,
       "required": true,
       "read_in": [
-        ".github/workflows/release.yml:65"
+        ".github/workflows/release.yml:65",
+        ".github/workflows/release.yml:69"
       ],
       "units": [
         "github.com/jesseduffield/lazygit"

@@ -1825,6 +1825,595 @@
     {
       "at": "test/global_git_config:3",
       "what": "Global git configuration of the integration tests: test author, file protocol allowed and maintenance off."
+    },
+    {
+      "key": "CONFIG_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs-master/Config.md:1003"
+      ],
+      "reads": [
+        "pkg/config/app_config.go:791"
+      ]
+    },
+    {
+      "key": "LG_CONFIG_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs-master/Config.md:1012"
+      ],
+      "reads": [
+        "pkg/config/app_config.go:91"
+      ]
+    },
+    {
+      "key": "LAZYGIT_KEYBINDING_PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs-master/Config.md:1198"
+      ],
+      "reads": [
+        "pkg/config/app_config.go:153"
+      ]
+    },
+    {
+      "key": "LAZYGIT_NEW_DIR_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:560"
+      ],
+      "reads": [
+        "pkg/gui/controllers/helpers/record_directory_helper.go:31"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/app/entry_point.go:250"
+      ],
+      "reads": [
+        "pkg/app/entry_point.go:250"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/logs/logs.go:68"
+      ],
+      "reads": [
+        "pkg/logs/logs.go:68"
+      ]
+    },
+    {
+      "key": "LAZYGIT_LOG_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/logs/logs.go:26"
+      ],
+      "reads": [
+        "pkg/logs/logs.go:26",
+        "pkg/config/app_config.go:843"
+      ]
+    },
+    {
+      "key": "LAZYGIT_SLOW_RENDER",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/tasks/tasks.go:691"
+      ],
+      "reads": [
+        "pkg/tasks/tasks.go:691"
+      ]
+    },
+    {
+      "key": "SHOW_RECENT_REPOS",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/app/app.go:130"
+      ],
+      "reads": [
+        "pkg/app/app.go:130"
+      ]
+    },
+    {
+      "key": "GIT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/app/entry_point.go:239"
+      ],
+      "reads": [
+        "pkg/app/entry_point.go:239"
+      ]
+    },
+    {
+      "key": "GIT_WORK_TREE",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/app/entry_point.go:236"
+      ],
+      "reads": [
+        "pkg/app/entry_point.go:236"
+      ]
+    },
+    {
+      "key": "GIT_EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/git_commands/file.go:84"
+      ],
+      "reads": [
+        "pkg/commands/git_commands/file.go:84"
+      ]
+    },
+    {
+      "key": "VISUAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/git_commands/file.go:87"
+      ],
+      "reads": [
+        "pkg/commands/git_commands/file.go:87"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/git_commands/file.go:90"
+      ],
+      "reads": [
+        "pkg/commands/git_commands/file.go:90"
+      ]
+    },
+    {
+      "key": "SHELL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/oscommands/os_default_platform.go:32"
+      ],
+      "reads": [
+        "pkg/commands/oscommands/os_default_platform.go:32"
+      ]
+    },
+    {
+      "key": "FISH_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/editor_presets.go:59"
+      ],
+      "reads": [
+        "pkg/config/editor_presets.go:59"
+      ]
+    },
+    {
+      "key": "NU_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/editor_presets.go:63"
+      ],
+      "reads": [
+        "pkg/config/editor_presets.go:63"
+      ]
+    },
+    {
+      "key": "NVIM",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/editor_presets.go:83"
+      ],
+      "reads": [
+        "pkg/config/editor_presets.go:83"
+      ]
+    },
+    {
+      "key": "CONTAINER",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/config_linux.go:17"
+      ],
+      "reads": [
+        "pkg/config/config_linux.go:17"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gocui/color_scheme.go:120"
+      ],
+      "reads": [
+        "pkg/gocui/color_scheme.go:120",
+        "vendor/github.com/stefanhaller/tcell/v3/tscreen.go:445"
+      ]
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gocui/color_scheme.go:121"
+      ],
+      "reads": [
+        "pkg/gocui/color_scheme.go:121"
+      ]
+    },
+    {
+      "key": "TCELL_NEGOTIATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gocui/color_scheme.go:122"
+      ],
+      "reads": [
+        "pkg/gocui/color_scheme.go:122",
+        "vendor/github.com/stefanhaller/tcell/v3/tscreen.go:391"
+      ]
+    },
+    {
+      "key": "GH_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/git_commands/github.go:199"
+      ],
+      "reads": [
+        "pkg/commands/git_commands/github.go:199"
+      ]
+    },
+    {
+      "key": "LC_ALL",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:12"
+      ],
+      "reads": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:12"
+      ]
+    },
+    {
+      "key": "LANG",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:14"
+      ],
+      "reads": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:14"
+      ]
+    },
+    {
+      "key": "WAYLAND_DISPLAY",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/atotto/clipboard/clipboard_unix.go:52"
+      ],
+      "reads": [
+        "vendor/github.com/atotto/clipboard/clipboard_unix.go:52"
+      ]
+    },
+    {
+      "key": "TEST_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/injector/main.go:53"
+      ],
+      "reads": [
+        "pkg/integration/clients/injector/main.go:53"
+      ]
+    },
+    {
+      "key": "LAZYGIT_ROOT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/injector/main.go:61"
+      ],
+      "reads": [
+        "pkg/integration/clients/injector/main.go:61"
+      ]
+    },
+    {
+      "key": "SANDBOX",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gui/test_mode.go:22"
+      ],
+      "reads": [
+        "pkg/gui/test_mode.go:22",
+        "pkg/gui/gui.go:889"
+      ]
+    },
+    {
+      "key": "WAIT_FOR_DEBUGGER",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/injector/main.go:34"
+      ],
+      "reads": [
+        "pkg/integration/clients/injector/main.go:34",
+        "pkg/gui/test_mode.go:48",
+        "pkg/gui/gui.go:1003"
+      ]
+    },
+    {
+      "key": "LAZYGIT_HEADLESS",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gui/test_mode.go:63"
+      ],
+      "reads": [
+        "pkg/gui/test_mode.go:63"
+      ]
+    },
+    {
+      "key": "INPUT_DELAY",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/cli.go:28"
+      ],
+      "reads": [
+        "pkg/integration/clients/cli.go:28",
+        "pkg/integration/components/test.go:252"
+      ]
+    },
+    {
+      "key": "PARALLEL_TOTAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/go_test.go:30"
+      ],
+      "reads": [
+        "pkg/integration/clients/go_test.go:30"
+      ]
+    },
+    {
+      "key": "PARALLEL_INDEX",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/go_test.go:31"
+      ],
+      "reads": [
+        "pkg/integration/clients/go_test.go:31"
+      ]
+    },
+    {
+      "key": "LAZYGIT_RACE_DETECTOR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:107"
+      ],
+      "reads": [
+        "pkg/integration/clients/go_test.go:32"
+      ]
+    },
+    {
+      "key": "LAZYGIT_TEST_TIMING",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:111"
+      ],
+      "reads": [
+        "pkg/integration/clients/go_test.go:33",
+        "scripts/run_integration_tests.sh:28"
+      ]
+    },
+    {
+      "key": "LAZYGIT_GOCOVERDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/go_test.go:37"
+      ],
+      "reads": [
+        "pkg/integration/clients/go_test.go:37",
+        "scripts/run_integration_tests.sh:6"
+      ]
+    },
+    {
+      "key": "GIT_COMMITTER_DATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/components/shell.go:330"
+      ],
+      "reads": [
+        "pkg/integration/components/shell.go:330"
+      ]
+    },
+    {
+      "key": "GIT_AUTHOR_DATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/components/shell.go:331"
+      ],
+      "reads": [
+        "pkg/integration/components/shell.go:331"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/tests/misc/direnv_approves_envrc.go:18"
+      ],
+      "reads": [
+        "pkg/integration/tests/misc/direnv_approves_envrc.go:18"
+      ]
+    },
+    {
+      "key": "VARIANT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:4"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:5"
+      ]
+    },
+    {
+      "key": "GO_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:4"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:35",
+        ".github/workflows/ci.yml:100",
+        ".github/workflows/ci.yml:124",
+        ".github/workflows/ci.yml:151",
+        ".github/workflows/ci.yml:177"
+      ]
+    },
+    {
+      "key": "PR_FETCH_DEPTH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:194"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:201"
+      ]
+    },
+    {
+      "key": "LAZYGIT_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:350"
+      ],
+      "reads": [
+        "README.md:352"
+      ]
+    },
+    {
+      "key": "LAZYGIT_ARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:351"
+      ],
+      "reads": [
+        "README.md:352"
+      ]
+    },
+    {
+      "key": "LAZYGIT_RELEASE_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:58",
+        ".github/workflows/release.yml:130",
+        ".github/workflows/release.yml:185",
+        ".github/workflows/release.yml:204"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:58",
+        ".github/workflows/release.yml:130",
+        ".github/workflows/release.yml:185",
+        ".github/workflows/release.yml:204"
+      ]
+    },
+    {
+      "key": "LATEST_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:87",
+        ".github/workflows/release.yml:134"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:89",
+        ".github/workflows/release.yml:139"
+      ]
+    },
+    {
+      "key": "EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:135"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:141"
+      ]
+    },
+    {
+      "key": "VERSION_BUMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:136"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:142"
+      ]
+    },
+    {
+      "key": "NEW_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:184"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:189",
+        ".github/workflows/release.yml:190"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:65",
+        ".github/workflows/release.yml:69"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKFLOW_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:65",
+        ".github/workflows/release.yml:67"
+      ]
+    },
+    {
+      "key": "SPONSORS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sponsors.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/sponsors.yml:18"
+      ]
+    },
+    {
+      "key": "SPONSORS_PR_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sponsors.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/sponsors.yml:29"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:194"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:194",
+        ".github/workflows/release.yml:162",
+        ".github/workflows/release.yml:180",
+        ".github/workflows/release.yml:83"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:84"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:84",
+        ".github/workflows/ci.yml:85",
+        ".github/workflows/ci.yml:90"
+      ]
     }
   ],
   "gaps": [
