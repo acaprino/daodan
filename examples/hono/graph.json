@@ -1190,7 +1190,8 @@
         "adapters/cloudflare-workers/src/websocket.ts:5",
         "runtime-tests/workerd/index.test.ts:8",
         "adapters/cloudflare-workers/src/utils.ts:45",
-        "adapters/cloudflare-workers/test/websocket.test.ts:8"
+        "adapters/cloudflare-workers/test/websocket.test.ts:8",
+        "src/adapter/cloudflare-workers/utils.ts"
       ]
     },
     {
@@ -2428,7 +2429,8 @@
         "benchmarks/fetch/compare.sh:14"
       ],
       "reads": [
-        "benchmarks/fetch/compare.sh:29"
+        "benchmarks/fetch/compare.sh:29",
+        "benchmarks/fetch/compare.sh:14"
       ]
     },
     {
@@ -2438,7 +2440,8 @@
         "benchmarks/fetch/compare.sh:15"
       ],
       "reads": [
-        "benchmarks/fetch/compare.sh:32"
+        "benchmarks/fetch/compare.sh:32",
+        "benchmarks/fetch/compare.sh:15"
       ]
     },
     {
@@ -2519,7 +2522,42 @@
       "declared_in": [],
       "reads": [
         "perf-measures/.octocov.consolidated.perf-measures.main.yml:2",
-        "perf-measures/.octocov.consolidated.perf-measures.yml:2"
+        "perf-measures/.octocov.consolidated.perf-measures.yml:2",
+        "perf-measures/.octocov.consolidated.perf-measures.yml:11",
+        "perf-measures/.octocov.consolidated.perf-measures.main.yml:11"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:92"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:92",
+        ".github/workflows/release.yml:111"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:97"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:97",
+        ".github/workflows/release.yml:99"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:93"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:93",
+        ".github/workflows/release.yml:94"
       ]
     }
   ],
