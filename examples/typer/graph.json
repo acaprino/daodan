@@ -1910,7 +1910,8 @@
       ],
       "reads": [
         "scripts/docs.py:88",
-        "scripts/docs.py:97"
+        "scripts/docs.py:97",
+        "scripts/docs.py:23"
       ],
       "note": "passed to Zensical, for the Cairo library of Homebrew on macOS"
     },
@@ -1947,7 +1948,11 @@
         ".github/workflows/deploy-docs.yml:80"
       ],
       "reads": [
-        "scripts/deploy_docs_status.py:14"
+        "scripts/deploy_docs_status.py:14",
+        ".github/workflows/deploy-docs.yml:55",
+        ".github/workflows/smokeshow.yml:41",
+        ".github/workflows/conflict.yml:21",
+        ".github/workflows/issue-manager.yml:34"
       ],
       "note": "credential of the workflow run for the GitHub API"
     },
@@ -1980,7 +1985,8 @@
         ".github/workflows/smokeshow.yml:50"
       ],
       "reads": [
-        ".github/workflows/smokeshow.yml:43"
+        ".github/workflows/smokeshow.yml:43",
+        ".github/workflows/smokeshow.yml:50"
       ],
       "note": "repository secret read by the smokeshow command"
     },
@@ -1994,6 +2000,141 @@
         ".github/workflows/add-to-project.yml:21"
       ],
       "note": "repository secret given to the add-to-project action"
+    },
+    {
+      "key": "PROJECT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:62"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:68"
+      ]
+    },
+    {
+      "key": "BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:63"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:68"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-draft-release.yml:47",
+        ".github/workflows/prepare-release.yml:64"
+      ],
+      "reads": [
+        ".github/workflows/create-draft-release.yml:50",
+        ".github/workflows/prepare-release.yml:67"
+      ]
+    },
+    {
+      "key": "BASE_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump-pre-commit-hooks.yml:45"
+      ],
+      "reads": [
+        ".github/workflows/bump-pre-commit-hooks.yml:62"
+      ]
+    },
+    {
+      "key": "CAN_PUSH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pre-commit.yml:8"
+      ],
+      "reads": [
+        ".github/workflows/pre-commit.yml:24",
+        ".github/workflows/pre-commit.yml:35",
+        ".github/workflows/pre-commit.yml:68",
+        ".github/workflows/pre-commit.yml:71",
+        ".github/workflows/pre-commit.yml:86"
+      ]
+    },
+    {
+      "key": "GITHUB_BASE_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pre-commit.yml:56"
+      ],
+      "reads": [
+        ".github/workflows/pre-commit.yml:56"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/prepare-release.yml:67"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ATTEMPT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/prepare-release.yml:67"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-draft-release.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/create-draft-release.yml:43",
+        ".github/workflows/prepare-release.yml:57",
+        ".github/workflows/pre-commit.yml:62",
+        ".github/workflows/pre-commit.yml:64"
+      ]
+    },
+    {
+      "key": "GITHUB_CONTEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-docs.yml:49",
+        ".github/workflows/bump-pre-commit-hooks.yml:21",
+        ".github/workflows/create-draft-release.yml:23",
+        ".github/workflows/deploy-docs.yml:23",
+        ".github/workflows/issue-manager.yml:30",
+        ".github/workflows/pre-commit.yml:20",
+        ".github/workflows/pre-commit.yml:103",
+        ".github/workflows/prepare-release.yml:34",
+        ".github/workflows/publish.yml:20",
+        ".github/workflows/smokeshow.yml:21",
+        ".github/workflows/test-redistribute.yml:17",
+        ".github/workflows/test.yml:47",
+        ".github/workflows/test.yml:87",
+        ".github/workflows/test.yml:133"
+      ],
+      "reads": [
+        ".github/workflows/build-docs.yml:50",
+        ".github/workflows/bump-pre-commit-hooks.yml:22",
+        ".github/workflows/create-draft-release.yml:24",
+        ".github/workflows/deploy-docs.yml:24",
+        ".github/workflows/issue-manager.yml:31",
+        ".github/workflows/pre-commit.yml:21",
+        ".github/workflows/pre-commit.yml:104",
+        ".github/workflows/prepare-release.yml:35",
+        ".github/workflows/publish.yml:21",
+        ".github/workflows/smokeshow.yml:22",
+        ".github/workflows/test-redistribute.yml:18",
+        ".github/workflows/test.yml:48",
+        ".github/workflows/test.yml:88",
+        ".github/workflows/test.yml:134"
+      ]
     }
   ],
   "gaps": [
