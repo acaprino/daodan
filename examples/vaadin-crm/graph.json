@@ -110,7 +110,8 @@
         "src/main/java/com/example/application/data/ContactRepository.java::ContactRepository",
         "src/main/java/com/example/application/data/CompanyRepository.java::CompanyRepository",
         "src/main/java/com/example/application/data/StatusRepository.java::StatusRepository",
-        "src/main/java/com/example/application/services/CrmService.java::CrmService"
+        "src/main/java/com/example/application/services/CrmService.java::CrmService",
+        "src/main/resources/data.sql"
       ]
     },
     {
@@ -149,7 +150,8 @@
         "pom.xml",
         "mvnw:217",
         "mvnw.cmd:123",
-        ".mvn/wrapper/MavenWrapperDownloader.java:28"
+        ".mvn/wrapper/MavenWrapperDownloader.java:28",
+        ".mvn/wrapper/maven-wrapper.properties"
       ]
     },
     {
@@ -592,7 +594,8 @@
         ".github/workflows/validation.yml:37"
       ],
       "reads": [
-        ".github/workflows/validation.yml:39"
+        ".github/workflows/validation.yml:39",
+        ".github/workflows/validation.yml:37"
       ]
     },
     {
@@ -700,6 +703,128 @@
         ".github/workflows/validation.yml:41"
       ],
       "reads": []
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:119"
+      ],
+      "reads": [
+        "mvnw:119"
+      ]
+    },
+    {
+      "key": "JAVACMD",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:139"
+      ],
+      "reads": [
+        "mvnw:139"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:43"
+      ],
+      "reads": [
+        "mvnw:43"
+      ]
+    },
+    {
+      "key": "M2_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:75"
+      ],
+      "reads": [
+        "mvnw:75"
+      ]
+    },
+    {
+      "key": "MAVEN_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:285"
+      ],
+      "reads": [
+        "mvnw:285"
+      ]
+    },
+    {
+      "key": "MAVEN_CONFIG",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:310"
+      ],
+      "reads": [
+        "mvnw:310"
+      ]
+    },
+    {
+      "key": "MAVEN_BASEDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:281"
+      ],
+      "reads": [
+        "mvnw:281"
+      ]
+    },
+    {
+      "key": "MAVEN_SKIP_RC",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:37"
+      ],
+      "reads": [
+        "mvnw:37"
+      ]
+    },
+    {
+      "key": "MVNW_REPOURL",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:214"
+      ],
+      "reads": [
+        "mvnw:214"
+      ]
+    },
+    {
+      "key": "MVNW_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:235"
+      ],
+      "reads": [
+        "mvnw:235",
+        ".mvn/wrapper/MavenWrapperDownloader.java:99"
+      ]
+    },
+    {
+      "key": "MVNW_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:235"
+      ],
+      "reads": [
+        "mvnw:235",
+        ".mvn/wrapper/MavenWrapperDownloader.java:99"
+      ]
+    },
+    {
+      "key": "MVNW_VERBOSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:207"
+      ],
+      "reads": [
+        "mvnw:207"
+      ]
     }
   ],
   "gaps": [
