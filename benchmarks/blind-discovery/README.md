@@ -57,6 +57,23 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
 
 None is written. The benchmark reports the scores against the reference and decides nothing.
 
+### Store reads beside a directed path
+
+The separate offline check uses the flows in `examples/*/system.json`. Count a candidate only when the entries
+and effects are disjoint, all endpoints lie on directed entry-to-effect paths, those paths form one connected
+component ignoring direction, and every remaining node only supplies reads to those paths. Keep each arrow's
+direction. Count separately the candidates where every such source names a `store:` member.
+
+Adopt a change to the map check only if that narrower set occurs in at least two projects. A reference records
+intent. In a real map each read still needs precise evidence for the source and reader. A shared input must
+never join separate paths or prove a store effect. Keep the discovery score and the event-card rules fixed.
+
+**Result, 23 December 2026.** The exploratory count found 347 of 6,204 flows in 131 of 238 projects.
+Applying the store-member condition above left 148 flows in 64 projects, including five in Bank of Anthos
+and two in Linkding. These counts describe the references. They say nothing about how many links the
+engine has proved. Reproduce both counts from the repository root with
+`PYTHONPATH=. python benchmarks/blind-discovery/read_inputs.py` using Daodan's Python environment.
+
 ## Result
 
 ### Two references on one day
