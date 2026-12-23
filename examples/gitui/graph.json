@@ -253,6 +253,38 @@
       "used_by": [
         ".github/workflows/ci.yml:73"
       ]
+    },
+    {
+      "name": "AWS S3",
+      "registry": "aws.s3",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/nightly.yml:10"
+      ],
+      "used_by": [
+        ".github/workflows/nightly.yml:94",
+        ".github/workflows/nightly.yml:95",
+        ".github/workflows/nightly.yml:96",
+        ".github/workflows/nightly.yml:105",
+        ".github/workflows/nightly.yml:114",
+        ".github/workflows/nightly.yml:115",
+        ".github/workflows/nightly.yml:124",
+        ".github/workflows/nightly.yml:125"
+      ]
+    },
+    {
+      "name": "Configured Git remote",
+      "type": "servizio o API",
+      "declared_in": [
+        "asyncgit/src/sync/remotes/tags.rs:126"
+      ],
+      "used_by": [
+        "asyncgit/src/sync/remotes/tags.rs:141",
+        "asyncgit/src/sync/remotes/push.rs:186",
+        "asyncgit/src/sync/remotes/mod.rs:290",
+        "asyncgit/src/sync/remotes/mod.rs:292",
+        "asyncgit/src/sync/remotes/mod.rs:360"
+      ]
     }
   ],
   "entry_points": {
@@ -271,12 +303,94 @@
     ]
   },
   "routes": [],
-  "external_calls": [],
+  "external_calls": [
+    {
+      "to": "AWS S3",
+      "caller": ".github/workflows/nightly.yml:94",
+      "kind": "upload",
+      "operation": "Upload the nightly binary archive using aws s3 cp."
+    },
+    {
+      "to": "AWS S3",
+      "caller": ".github/workflows/nightly.yml:95",
+      "kind": "upload",
+      "operation": "Upload the nightly binary archive using aws s3 cp."
+    },
+    {
+      "to": "AWS S3",
+      "caller": ".github/workflows/nightly.yml:96",
+      "kind": "upload",
+      "operation": "Upload the nightly binary archive using aws s3 cp."
+    },
+    {
+      "to": "AWS S3",
+      "caller": ".github/workflows/nightly.yml:105",
+      "kind": "upload",
+      "operation": "Upload the nightly binary archive using aws s3 cp."
+    },
+    {
+      "to": "AWS S3",
+      "caller": ".github/workflows/nightly.yml:114",
+      "kind": "upload",
+      "operation": "Upload the nightly binary archive using aws s3 cp."
+    },
+    {
+      "to": "AWS S3",
+      "caller": ".github/workflows/nightly.yml:115",
+      "kind": "upload",
+      "operation": "Upload the nightly binary archive using aws s3 cp."
+    },
+    {
+      "to": "AWS S3",
+      "caller": ".github/workflows/nightly.yml:124",
+      "kind": "upload",
+      "operation": "Upload the nightly binary archive using aws s3 cp."
+    },
+    {
+      "to": "AWS S3",
+      "caller": ".github/workflows/nightly.yml:125",
+      "kind": "upload",
+      "operation": "Upload the nightly binary archive using aws s3 cp."
+    },
+    {
+      "caller": "asyncgit/src/sync/remotes/tags.rs:141",
+      "at": "asyncgit/src/sync/remotes/tags.rs:141",
+      "to": "Configured Git remote",
+      "what": "Push a ref to the selected Git remote."
+    },
+    {
+      "caller": "asyncgit/src/sync/remotes/push.rs:186",
+      "at": "asyncgit/src/sync/remotes/push.rs:186",
+      "to": "Configured Git remote",
+      "what": "Push a ref to the selected Git remote."
+    },
+    {
+      "caller": "asyncgit/src/sync/remotes/mod.rs:290",
+      "at": "asyncgit/src/sync/remotes/mod.rs:290",
+      "to": "Configured Git remote",
+      "what": "Fetch references from the selected Git remote."
+    },
+    {
+      "caller": "asyncgit/src/sync/remotes/mod.rs:292",
+      "at": "asyncgit/src/sync/remotes/mod.rs:292",
+      "to": "Configured Git remote",
+      "what": "Fetch references from the selected Git remote."
+    },
+    {
+      "caller": "asyncgit/src/sync/remotes/mod.rs:360",
+      "at": "asyncgit/src/sync/remotes/mod.rs:360",
+      "to": "Configured Git remote",
+      "what": "Fetch references from the selected Git remote."
+    }
+  ],
   "stores": {
     "git_index": {
       "kind": "Git staging index",
       "declared_in": "asyncgit/src/sync/staging/stage_tracked.rs:56",
-      "reads": [],
+      "reads": [
+        "asyncgit/src/sync/staging/stage_tracked.rs:30",
+        "asyncgit/src/sync/staging/stage_tracked.rs:32"
+      ],
       "writes": [
         "asyncgit/src/sync/staging/stage_tracked.rs:56"
       ]
@@ -306,6 +420,221 @@
     {
       "name": "VS Code LLDB debug launch",
       "at": ".vscode/launch.json:8"
+    },
+    {
+      "key": "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/ci.yml:219"
+      ]
+    },
+    {
+      "key": "RUST_BACKTRACE",
+      "declared_in": [],
+      "reads": [
+        "Makefile:16"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/cd.yml:25",
+        ".github/workflows/cd.yml:109"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/cd.yml:74",
+        ".github/workflows/cd.yml:75",
+        ".github/workflows/ci.yml:203",
+        ".github/workflows/ci.yml:204",
+        ".github/workflows/nightly.yml:66",
+        ".github/workflows/nightly.yml:67"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/cd.yml:68",
+        ".github/workflows/cd.yml:69",
+        ".github/workflows/cd.yml:71",
+        ".github/workflows/cd.yml:72",
+        ".github/workflows/cd.yml:74",
+        ".github/workflows/cd.yml:75",
+        ".github/workflows/ci.yml:197",
+        ".github/workflows/ci.yml:198",
+        ".github/workflows/ci.yml:200",
+        ".github/workflows/ci.yml:201",
+        ".github/workflows/ci.yml:203",
+        ".github/workflows/ci.yml:204",
+        ".github/workflows/nightly.yml:60",
+        ".github/workflows/nightly.yml:61",
+        ".github/workflows/nightly.yml:63",
+        ".github/workflows/nightly.yml:64",
+        ".github/workflows/nightly.yml:66",
+        ".github/workflows/nightly.yml:67"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/cd.yml:25"
+      ]
+    },
+    {
+      "key": "BUILD_GIT_COMMIT_ID",
+      "declared_in": [],
+      "reads": [
+        "build.rs:8"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION",
+      "declared_in": [],
+      "reads": [
+        "build.rs:37",
+        "build.rs:41"
+      ]
+    },
+    {
+      "key": "GITUI_BUILD_NAME",
+      "declared_in": [],
+      "reads": [
+        "src/args.rs:108",
+        "src/popups/help.rs:83"
+      ]
+    },
+    {
+      "key": "GITUI_RELEASE",
+      "declared_in": [],
+      "reads": [
+        "build.rs:36"
+      ]
+    },
+    {
+      "key": "GIT_DIR",
+      "declared_in": [],
+      "reads": [
+        "src/args.rs:182"
+      ]
+    },
+    {
+      "key": "GIT_WORK_TREE",
+      "declared_in": [],
+      "reads": [
+        "src/args.rs:190"
+      ]
+    },
+    {
+      "key": "GNUPGHOME",
+      "declared_in": [],
+      "reads": [
+        "asyncgit/src/sync/sign.rs:642",
+        "asyncgit/src/sync/sign.rs:760",
+        "asyncgit/src/sync/sign.rs:912"
+      ]
+    },
+    {
+      "key": "SOURCE_DATE_EPOCH",
+      "declared_in": [],
+      "reads": [
+        "build.rs:28"
+      ]
+    },
+    {
+      "key": "SSH_AUTH_SOCK",
+      "declared_in": [],
+      "reads": [
+        "asyncgit/src/sync/sign.rs:1078"
+      ]
+    },
+    {
+      "key": "WAYLAND_DISPLAY",
+      "declared_in": [],
+      "reads": [
+        "src/clipboard.rs:119"
+      ]
+    },
+    {
+      "key": "AWS_ACCESS_KEY_ID",
+      "declared_in": [
+        ".github/workflows/nightly.yml:90",
+        ".github/workflows/nightly.yml:101",
+        ".github/workflows/nightly.yml:110",
+        ".github/workflows/nightly.yml:120"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:90",
+        ".github/workflows/nightly.yml:101",
+        ".github/workflows/nightly.yml:110",
+        ".github/workflows/nightly.yml:120"
+      ]
+    },
+    {
+      "key": "AWS_SECRET_ACCESS_KEY",
+      "declared_in": [
+        ".github/workflows/nightly.yml:91",
+        ".github/workflows/nightly.yml:102",
+        ".github/workflows/nightly.yml:111",
+        ".github/workflows/nightly.yml:121"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:91",
+        ".github/workflows/nightly.yml:102",
+        ".github/workflows/nightly.yml:111",
+        ".github/workflows/nightly.yml:121"
+      ]
+    },
+    {
+      "key": "AWS_DEFAULT_REGION",
+      "declared_in": [
+        ".github/workflows/nightly.yml:92",
+        ".github/workflows/nightly.yml:103",
+        ".github/workflows/nightly.yml:112",
+        ".github/workflows/nightly.yml:122"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:92",
+        ".github/workflows/nightly.yml:103",
+        ".github/workflows/nightly.yml:112",
+        ".github/workflows/nightly.yml:122"
+      ]
+    },
+    {
+      "key": "AWS_BUCKET_NAME",
+      "declared_in": [
+        ".github/workflows/nightly.yml:10"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:94",
+        ".github/workflows/nightly.yml:95",
+        ".github/workflows/nightly.yml:96",
+        ".github/workflows/nightly.yml:105",
+        ".github/workflows/nightly.yml:114",
+        ".github/workflows/nightly.yml:115",
+        ".github/workflows/nightly.yml:124",
+        ".github/workflows/nightly.yml:125"
+      ]
+    },
+    {
+      "key": "COMMITTER_TOKEN",
+      "declared_in": [
+        ".github/workflows/brew.yml:18",
+        ".github/workflows/cd.yml:130"
+      ],
+      "reads": [
+        ".github/workflows/brew.yml:18",
+        ".github/workflows/cd.yml:130"
+      ]
+    },
+    {
+      "at": "wix/main.wxs:34",
+      "what": "Windows installer product definition."
     }
   ],
   "gaps": [
