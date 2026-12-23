@@ -1268,6 +1268,97 @@
      "has": "track.set('beta')"
     }
    ]
+  },
+  {
+   "name": "www.example.com",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "mode": "HTTPS HEAD",
+   "role": "Proxy test destination",
+   "what": "Test the configured proxy using an HTTPS HEAD request.",
+   "evidence": [
+    "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java:270"
+   ],
+   "proof": [
+    {
+     "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java:270",
+     "has": "https://www.example.com"
+    }
+   ]
+  },
+  {
+   "name": "picsum.photos",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "mode": "HTTPS GET",
+   "role": "Optional discovery image host",
+   "what": "Load a substitute discovery image only if the screenshot_mode preference is set.",
+   "evidence": [
+    "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java:66"
+   ],
+   "proof": [
+    {
+     "at": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java:66",
+     "has": "https://picsum.photos"
+    }
+   ]
+  },
+  {
+   "name": "Google Maven",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "mode": "Gradle repository resolution",
+   "role": "Gradle build inputs",
+   "what": "Google Maven supplies build inputs when local caches do not satisfy the build.",
+   "evidence": [
+    "settings.gradle:3"
+   ],
+   "proof": [
+    {
+     "at": "settings.gradle:3",
+     "has": "google()"
+    }
+   ]
+  },
+  {
+   "name": "Maven Central",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "mode": "Gradle repository resolution",
+   "role": "Gradle build inputs",
+   "what": "Maven Central supplies build inputs when local caches do not satisfy the build.",
+   "evidence": [
+    "settings.gradle:4"
+   ],
+   "proof": [
+    {
+     "at": "settings.gradle:4",
+     "has": "mavenCentral()"
+    }
+   ],
+   "registry": "maven-central"
+  },
+  {
+   "name": "Gradle plugin portal and distributions",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "mode": "Gradle repository resolution",
+   "role": "Gradle build inputs",
+   "what": "Gradle plugin portal and distributions supplies build inputs when local caches do not satisfy the build.",
+   "evidence": [
+    "settings.gradle:5"
+   ],
+   "proof": [
+    {
+     "at": "settings.gradle:5",
+     "has": "gradlePluginPortal()"
+    }
+   ]
   }
  ],
  "flows": [
@@ -1464,7 +1555,8 @@
     "Podcast search and discovery screen",
     "Discovery client",
     "Apple Podcasts directory",
-    "Feed"
+    "Feed",
+    "picsum.photos"
    ],
    "arrows": [
     {
@@ -1498,6 +1590,14 @@
      "kind": "legge",
      "cite": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/DiscoveryFragment.java:187",
      "has": "DBReader.getFeedList()"
+    },
+    {
+     "from": "Podcast search and discovery screen",
+     "to": "picsum.photos",
+     "kind": "chiama",
+     "cite": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java:71",
+     "has": ".load(imageUrl)",
+     "data": "Only if screenshot_mode is set, ask Glide for the substitute image at the URL on line 66."
     }
    ],
    "entries": [
@@ -1874,6 +1974,30 @@
     },
     {
      "from": "Scheduled feed update job",
+     "to": "Scheduled feed update job",
+     "kind": "trasforma",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:78",
+     "has": "feed.getPreferences().getKeepUpdated()",
+     "data": "Skip feeds without keep-updated or subscribed status."
+    },
+    {
+     "from": "Scheduled feed update job",
+     "to": "Scheduled feed update job",
+     "kind": "trasforma",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:84",
+     "has": "UserPreferences.getUpdateInterval()",
+     "data": "In an enabled automatic refresh skip feeds attempted within the configured interval plus the scheduling allowance."
+    },
+    {
+     "from": "Scheduled feed update job",
+     "to": "Scheduled feed update job",
+     "kind": "trasforma",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:110",
+     "has": "return Result.retry()",
+     "data": "If a remote feed is present without the mobile override and the network is unavailable or disallowed, retry before refreshing, downloading or syncing."
+    },
+    {
+     "from": "Scheduled feed update job",
      "to": "Podcast RSS and media servers",
      "data": "conditional HTTP GET for feed XML",
      "kind": "chiama",
@@ -1975,6 +2099,11 @@
      "node": "Sync worker",
      "kind": "state change",
      "what": "synchronization enqueued after the refresh"
+    },
+    {
+     "node": "Scheduled feed update job",
+     "kind": "state change",
+     "what": "A blocked remote refresh requests a retry and skips the subsequent work for that attempt."
     }
    ]
   },
@@ -2165,11 +2294,43 @@
     },
     {
      "from": "Automatic download manager",
+     "to": "Automatic download manager",
+     "kind": "trasforma",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/ConnectivityActionReceiver.java:27",
+     "has": "NetworkUtils.isNetworkRestricted()",
+     "data": "Check the network restriction before cancelling."
+    },
+    {
+     "from": "Automatic download manager",
      "to": "Episode download worker",
-     "data": "running downloads cancelled when the network becomes metered or the charger is removed",
+     "data": "When automatic download is disallowed on the new network, cancel running downloads only if the network is restricted.",
      "kind": "attiva",
      "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/ConnectivityActionReceiver.java:29",
      "has": "DownloadServiceInterface.get().cancelAll(context)"
+    },
+    {
+     "from": "Android phone or tablet",
+     "to": "Automatic download manager",
+     "kind": "attiva",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/PowerConnectionReceiver.java:26",
+     "has": "ACTION_POWER_CONNECTED",
+     "data": "On connection to power start the automatic download check."
+    },
+    {
+     "from": "Automatic download manager",
+     "to": "Automatic download manager",
+     "kind": "trasforma",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/PowerConnectionReceiver.java:36",
+     "has": "!UserPreferences.isEnableAutodownloadOnBattery()",
+     "data": "On power disconnection check whether automatic downloads on battery are disabled."
+    },
+    {
+     "from": "Automatic download manager",
+     "to": "Episode download worker",
+     "kind": "attiva",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/PowerConnectionReceiver.java:38",
+     "has": "cancelAll(context)",
+     "data": "On disconnection cancel running downloads only when automatic download on battery is disabled."
     }
    ],
    "entries": [
@@ -2209,7 +2370,8 @@
     "Queue",
     "Sync worker",
     "Android phone or tablet",
-    "Podcast database"
+    "Podcast database",
+    "Main screen and navigation"
    ],
    "arrows": [
     {
@@ -2286,11 +2448,51 @@
     },
     {
      "from": "Episode download worker",
+     "to": "Episode download worker",
+     "kind": "trasforma",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:258",
+     "has": "hasSubscriberForEvent(MessageEvent.class)",
+     "data": "If a subscriber is listening send an in-app message and skip the system notification."
+    },
+    {
+     "from": "Episode download worker",
+     "to": "Main screen and navigation",
+     "kind": "invia",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:238",
+     "has": "post(new MessageEvent",
+     "data": "Send a download message to an active EventBus subscriber when present."
+    },
+    {
+     "from": "Episode download worker",
+     "to": "Episode download worker",
+     "kind": "trasforma",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:274",
+     "has": "Manifest.permission.POST_NOTIFICATIONS",
+     "data": "Without a subscriber check the system notification permission first."
+    },
+    {
+     "from": "Episode download worker",
      "to": "Android phone or tablet",
-     "data": "notification when no screen is open, after the third failed attempt or at once for an error a retry cannot solve",
+     "data": "On terminal failure with no MessageEvent subscriber, post a system notification only if permission is granted.",
      "kind": "invia",
      "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:276",
      "has": "nm.notify(R.id.notification_download_report"
+    },
+    {
+     "from": "Episode download worker",
+     "to": "Episode download worker",
+     "kind": "trasforma",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/MediaDownloadedHandler.java:64",
+     "has": "ChapterUtils.loadChaptersFromMediaFile",
+     "data": "Load chapters from the downloaded media file."
+    },
+    {
+     "from": "Episode download worker",
+     "to": "Episode",
+     "kind": "scrive",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/MediaDownloadedHandler.java:105",
+     "has": "item.disableAutoDownload()",
+     "data": "Disable automatic downloading for the saved item."
     }
    ],
    "entries": [
@@ -2314,7 +2516,7 @@
     {
      "node": "Android phone or tablet",
      "kind": "shown value",
-     "what": "error notification when the download is given up"
+     "what": "On terminal failure use EventBus for a subscriber or a permitted system notification when there is no subscriber."
     }
    ]
   },
@@ -2494,7 +2696,8 @@
     "Sync worker",
     "Podcast RSS and media servers",
     "App cache files",
-    "Downloaded media files"
+    "Downloaded media files",
+    "Main screen and navigation"
    ],
    "arrows": [
     {
@@ -2616,6 +2819,30 @@
      "kind": "legge",
      "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/ExoPlayerUtils.java:187",
      "has": "return resolvingFactory;"
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Episode",
+     "kind": "scrive",
+     "cite": "app/src/main/java/de/danoeh/antennapod/actionbutton/PlayActionButton.java:49",
+     "has": "DBWriter.setMediaDownloadInformation",
+     "data": "If the file is absent, clear download state and remove its local URL."
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Main screen and navigation",
+     "kind": "invia",
+     "cite": "app/src/main/java/de/danoeh/antennapod/actionbutton/PlayActionButton.java:51",
+     "has": "post(new MessageEvent",
+     "data": "Report the missing file via EventBus and return before playback."
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Audio and video player screen",
+     "kind": "chiama",
+     "cite": "app/src/main/java/de/danoeh/antennapod/actionbutton/PlayActionButton.java:57",
+     "has": "context.startActivity",
+     "data": "For a video with an available file, open the player activity."
     }
    ],
    "entries": [
@@ -2764,6 +2991,38 @@
      "kind": "chiama",
      "cite": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBWriter.java:421",
      "has": "autodownloadUndownloadedItems(context)"
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Queue",
+     "kind": "scrive",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/episodeslist/EpisodeMultiSelectActionHandler.java:82",
+     "has": "DBWriter.addQueueItem",
+     "data": "Add the selected eligible episodes to the queue."
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Queue",
+     "kind": "scrive",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/episodeslist/EpisodeMultiSelectActionHandler.java:88",
+     "has": "DBWriter.removeQueueItem",
+     "data": "Remove the checked IDs in a batch."
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Queue",
+     "kind": "scrive",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/episodeslist/EpisodeMultiSelectActionHandler.java:224",
+     "has": "DBWriter.moveQueueItemsToTop",
+     "data": "Move the selected items to the top."
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Queue",
+     "kind": "scrive",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/episodeslist/EpisodeMultiSelectActionHandler.java:229",
+     "has": "DBWriter.moveQueueItemsToBottom",
+     "data": "Move the selected items to the bottom."
     }
    ],
    "entries": [
@@ -2826,6 +3085,22 @@
      "kind": "attiva",
      "cite": "app/src/main/java/de/danoeh/antennapod/ui/episodeslist/EpisodeMultiSelectActionHandler.java:117",
      "has": "enqueueEpisodeAction(actionPlay)"
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Episode",
+     "kind": "scrive",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/episodeslist/EpisodeMultiSelectActionHandler.java:187",
+     "has": "DBWriter.removeFavoriteItems",
+     "data": "Remove a group of selected episodes from favorites."
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Episode",
+     "kind": "scrive",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/swipeactions/RemoveFromHistorySwipeAction.java:44",
+     "has": "DBWriter.addItemToPlaybackHistory",
+     "data": "Undo a history removal by restoring the prior last-played time."
     }
    ],
    "entries": [
@@ -3595,7 +3870,7 @@
     {
      "from": "Listener",
      "to": "Home screen widget",
-     "data": "tap on play, rewind, forward or skip",
+     "data": "Tap the play or pause control.",
      "kind": "attiva",
      "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:111",
      "has": "views.setOnClickPendingIntent(R.id.butPlay,"
@@ -3603,10 +3878,74 @@
     {
      "from": "Home screen widget",
      "to": "Media3 playback service",
-     "data": "playback command of the button",
+     "data": "Send the play or pause media command.",
      "kind": "attiva",
      "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:112",
      "has": "MediaButtonStarter.createPendingIntent(context, Player.COMMAND_PLAY_PAUSE)"
+    },
+    {
+     "from": "Listener",
+     "to": "Home screen widget",
+     "kind": "attiva",
+     "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:113",
+     "has": "R.id.butPlayExtended",
+     "data": "Tap the widget control for extended play or pause."
+    },
+    {
+     "from": "Home screen widget",
+     "to": "Media3 playback service",
+     "kind": "attiva",
+     "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:114",
+     "has": "Player.COMMAND_PLAY_PAUSE",
+     "data": "Send the media command to extended play or pause."
+    },
+    {
+     "from": "Listener",
+     "to": "Home screen widget",
+     "kind": "attiva",
+     "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:115",
+     "has": "R.id.butRew",
+     "data": "Tap the widget control for seek back."
+    },
+    {
+     "from": "Home screen widget",
+     "to": "Media3 playback service",
+     "kind": "attiva",
+     "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:116",
+     "has": "Player.COMMAND_SEEK_BACK",
+     "data": "Send the media command to seek back."
+    },
+    {
+     "from": "Listener",
+     "to": "Home screen widget",
+     "kind": "attiva",
+     "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:117",
+     "has": "R.id.butFastForward",
+     "data": "Tap the widget control for seek forward."
+    },
+    {
+     "from": "Home screen widget",
+     "to": "Media3 playback service",
+     "kind": "attiva",
+     "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:118",
+     "has": "Player.COMMAND_SEEK_FORWARD",
+     "data": "Send the media command to seek forward."
+    },
+    {
+     "from": "Listener",
+     "to": "Home screen widget",
+     "kind": "attiva",
+     "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:119",
+     "has": "R.id.butSkip",
+     "data": "Tap the widget control for skip to the next item."
+    },
+    {
+     "from": "Home screen widget",
+     "to": "Media3 playback service",
+     "kind": "attiva",
+     "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:120",
+     "has": "Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM",
+     "data": "Send the media command to skip to the next item."
     }
    ],
    "entries": [
@@ -3736,6 +4075,14 @@
      "kind": "attiva",
      "cite": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:806",
      "has": "SearchFragment.newInstance(query)"
+    },
+    {
+     "from": "Main screen and navigation",
+     "to": "Subscriptions and episode lists",
+     "kind": "chiama",
+     "cite": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:738",
+     "has": "loadFeedFragmentById",
+     "data": "For a positive feed ID, replace the feed if clearing the back stack, otherwise open a child fragment."
     }
    ],
    "entries": [
@@ -3769,7 +4116,8 @@
     "Listener",
     "Statistics and Echo screen",
     "Episode",
-    "Feed"
+    "Feed",
+    "Main screen and navigation"
    ],
    "arrows": [
     {
@@ -3803,6 +4151,14 @@
      "kind": "scrive",
      "cite": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/StatisticsFragment.java:142",
      "has": "DBWriter.resetStatistics()"
+    },
+    {
+     "from": "Statistics and Echo screen",
+     "to": "Main screen and navigation",
+     "kind": "chiama",
+     "cite": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/feed/FeedStatisticsDialogFragment.java:37",
+     "has": "withOpenFeed(feedId)",
+     "data": "Open the selected feed from its statistics."
     }
    ],
    "entries": [
@@ -3851,7 +4207,7 @@
     {
      "from": "Settings and synchronization screen",
      "to": "gPodder and Nextcloud clients",
-     "data": "login and device list calls",
+     "data": "Sign in to the gPodder service.",
      "kind": "chiama",
      "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:169",
      "has": "service.login()"
@@ -3859,10 +4215,42 @@
     {
      "from": "gPodder and Nextcloud clients",
      "to": "gPodder.net",
-     "data": "login with HTTP Basic, then list and registration of devices",
+     "data": "Submit the HTTP Basic login request.",
      "kind": "chiama",
      "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:310",
      "has": "httpClient.newCall(authRequest).execute()"
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "gPodder and Nextcloud clients",
+     "kind": "chiama",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:170",
+     "has": "service.getDevices()",
+     "data": "After login retrieve the registered devices."
+    },
+    {
+     "from": "gPodder and Nextcloud clients",
+     "to": "gPodder.net",
+     "kind": "chiama",
+     "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:95",
+     "has": "executeRequest(request)",
+     "data": "GET the user device list from the endpoint built at line 93."
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "gPodder and Nextcloud clients",
+     "kind": "chiama",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:226",
+     "has": "service.configureDevice(",
+     "data": "When creating a new device with an unused name register the generated device ID."
+    },
+    {
+     "from": "gPodder and Nextcloud clients",
+     "to": "gPodder.net",
+     "kind": "chiama",
+     "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:133",
+     "has": "executeRequest(request)",
+     "data": "POST mobile device metadata to the per-device endpoint at line 117."
     },
     {
      "from": "Settings and synchronization screen",
@@ -3873,9 +4261,17 @@
      "has": "SynchronizationCredentials.setUsername(username)"
     },
     {
+     "from": "Listener",
+     "to": "Settings and synchronization screen",
+     "kind": "attiva",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:276",
+     "has": "sync.setOnClickListener",
+     "data": "Tap Sync Now after completing setup."
+    },
+    {
      "from": "Settings and synchronization screen",
      "to": "Sync worker",
-     "data": "immediate initial sync trigger",
+     "data": "Trigger an immediate initial sync when the listener chooses Sync Now after setup.",
      "kind": "attiva",
      "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:278",
      "has": "SynchronizationQueue.getInstance().syncImmediately()"
@@ -4796,7 +5192,8 @@
     "Listener",
     "Settings and synchronization screen",
     "SharedPreferences store",
-    "Scheduled feed update job"
+    "Scheduled feed update job",
+    "www.example.com"
    ],
    "arrows": [
     {
@@ -4806,6 +5203,14 @@
      "kind": "attiva",
      "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java:62",
      "has": "dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener("
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "www.example.com",
+     "kind": "chiama",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java:271",
+     "has": "client.newCall(request).execute()",
+     "data": "Test the proxy with the HEAD prepared at line 270."
     },
     {
      "from": "Settings and synchronization screen",
@@ -4870,7 +5275,10 @@
     "GitHub",
     "CI workflow",
     "Android app",
-    "Wear OS companion app"
+    "Wear OS companion app",
+    "Google Maven",
+    "Maven Central",
+    "Gradle plugin portal and distributions"
    ],
    "arrows": [
     {
@@ -4880,6 +5288,54 @@
      "kind": "attiva",
      "cite": ".github/workflows/checks.yml:4",
      "has": "pull_request:"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Gradle plugin portal and distributions",
+     "kind": "chiama",
+     "cite": "gradle/wrapper/gradle-wrapper.properties:3",
+     "has": "distributionUrl=",
+     "data": "Fetch the Gradle wrapper distribution if absent locally."
+    },
+    {
+     "from": "CI workflow",
+     "to": "Google Maven",
+     "kind": "chiama",
+     "cite": "settings.gradle:3",
+     "has": "google()",
+     "data": "Resolve uncached build plugins from the configured repository as needed."
+    },
+    {
+     "from": "CI workflow",
+     "to": "Google Maven",
+     "kind": "chiama",
+     "cite": "settings.gradle:13",
+     "has": "google()",
+     "data": "Resolve uncached application dependencies from the configured repository as needed."
+    },
+    {
+     "from": "CI workflow",
+     "to": "Maven Central",
+     "kind": "chiama",
+     "cite": "settings.gradle:4",
+     "has": "mavenCentral()",
+     "data": "Resolve uncached build plugins from the configured repository as needed."
+    },
+    {
+     "from": "CI workflow",
+     "to": "Maven Central",
+     "kind": "chiama",
+     "cite": "settings.gradle:14",
+     "has": "mavenCentral()",
+     "data": "Resolve uncached application dependencies from the configured repository as needed."
+    },
+    {
+     "from": "CI workflow",
+     "to": "Gradle plugin portal and distributions",
+     "kind": "chiama",
+     "cite": "settings.gradle:5",
+     "has": "gradlePluginPortal()",
+     "data": "Resolve uncached build plugins from the configured repository as needed."
     },
     {
      "from": "CI workflow",
@@ -5659,8 +6115,8 @@
    "why": "app/build.gradle:145-153 only configures the Play publisher. No workflow, script or page names the command, and nothing says how F-Droid receives a release."
   },
   {
-   "what": "Google Maven, Maven Central and the Gradle plugin portal and distributions have no node",
-   "why": "They only serve the libraries, the plugins and Gradle itself to every build (settings.gradle:3-5, settings.gradle:13-14, gradle/wrapper/gradle-wrapper.properties:3). graph.json lists them in externals; no function of the app and no step of a workflow names them."
+   "what": "Which remote repositories serve an individual CI run.",
+   "why": "settings.gradle:3-6 and 13-15 configure candidate repositories and gradle/wrapper/gradle-wrapper.properties:3 selects a distribution. The local caches restored at .github/workflows/checks.yml:31-36 determine which downloads are required."
   }
  ]
 }

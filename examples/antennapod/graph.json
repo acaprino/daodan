@@ -124,7 +124,7 @@
         "workmanager"
       ],
       "runnable": true,
-      "description": "The AntennaPod podcast manager for Android phones, tablets and Android Auto: activities, fragments and the application class, in free and play flavors.",
+      "description": "The AntennaPod podcast manager for Android phones, tablets and Android Auto: activities, fragments and the application class, in free and play flavors. The Android client exposes native component and deep-link entry points. The fragment and dialog lists identify concrete Fragment and DialogFragment classes. Inline dialogs belong to their calling screen.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -3556,7 +3556,8 @@
         "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/ExoPlayerUtils.java::ExoPlayerUtils",
         "app/src/main/java/de/danoeh/antennapod/ui/episodeslist/MediaSizeLoader.java::MediaSizeLoader",
         "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ApOkHttpUrlLoader.java::ApOkHttpUrlLoader",
-        "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ChapterImageModelLoader.java::ChapterImageModelLoader"
+        "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ChapterImageModelLoader.java::ChapterImageModelLoader",
+        "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ResizingOkHttpStreamFetcher.java::loadData"
       ],
       "type": "servizio o API"
     },
@@ -3712,6 +3713,28 @@
         "gradle/wrapper/gradle-wrapper.properties"
       ],
       "type": "servizio o API"
+    },
+    {
+      "name": "www.example.com",
+      "kind": "http",
+      "type": "servizio o API",
+      "declared_in": [
+        "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java:270"
+      ],
+      "used_by": [
+        "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java::test"
+      ]
+    },
+    {
+      "name": "picsum.photos",
+      "kind": "http",
+      "type": "servizio o API",
+      "declared_in": [
+        "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java:66"
+      ],
+      "used_by": [
+        "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java::getView"
+      ]
     }
   ],
   "entry_points": {
@@ -3932,6 +3955,20 @@
         "name": "PlayerWidget",
         "at": "ui/widget/src/main/AndroidManifest.xml:16",
         "handler": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/PlayerWidget.java::PlayerWidget"
+      },
+      {
+        "module": ":app",
+        "kind": "activity callback",
+        "name": "MainActivity.onNewIntent",
+        "at": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:781",
+        "handler": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java::MainActivity.onNewIntent"
+      },
+      {
+        "module": ":app",
+        "kind": "event bus",
+        "name": "MainActivity.onEventMainThread",
+        "at": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:678",
+        "handler": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java::MainActivity.onEventMainThread"
       }
     ],
     "deeplink": [
@@ -5415,10 +5452,10 @@
       "kind": "http",
       "method": "GET",
       "url": "{image_url}",
-      "caller": "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ApOkHttpUrlLoader.java::ApOkHttpUrlLoader",
-      "at": "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ApOkHttpUrlLoader.java:83",
+      "caller": "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ResizingOkHttpStreamFetcher.java::loadData",
+      "at": "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ResizingOkHttpStreamFetcher.java:41",
       "to": "Podcast RSS and media servers",
-      "what": "covers and chapter images loaded by Glide"
+      "what": "Glide prepares the image fetcher at ApOkHttpUrlLoader.java:83. The fetcher delegates an image GET to the OkHttp integration under the network policy at ApOkHttpUrlLoader.java:102-103."
     },
     {
       "kind": "http",
@@ -5478,6 +5515,24 @@
       "at": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastPlayerWrapper.java:35",
       "to": "Chromecast receiver",
       "what": "remote playback session of the play flavor"
+    },
+    {
+      "kind": "http",
+      "method": "HEAD",
+      "url": "https://www.example.com",
+      "caller": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java::test",
+      "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java:271",
+      "to": "www.example.com",
+      "what": "Test the configured proxy using an HTTPS HEAD request."
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://picsum.photos/400/400?random={position}",
+      "caller": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java::getView",
+      "at": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java:71",
+      "to": "picsum.photos",
+      "what": "Load a substitute discovery image only if the screenshot_mode preference is set."
     }
   ],
   "stores": {
@@ -5553,7 +5608,7 @@
     },
     "filesystem_media": {
       "kind": "filesystem",
-      "path_note": "App external/internal media directory holding downloaded podcast audio and video files and their transcripts",
+      "path_note": "App external/internal media directory holding downloaded podcast audio and video files and their transcripts. ExoPlayerUtils.java:187 selects a factory for local playback. The underlying player performs the media read.",
       "declared_in": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:53",
       "writes": [
         "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:140",
@@ -5561,9 +5616,9 @@
         "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java:101"
       ],
       "reads": [
-        "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/ExoPlayerUtils.java:187",
         "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java:277",
-        "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ChapterImageModelLoader.java:85"
+        "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ChapterImageModelLoader.java:85",
+        "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java:74"
       ]
     },
     "filesystem_exports": {
@@ -5618,10 +5673,11 @@
       "path_note": "crash-report.log in the data folder, written on an uncaught exception and shown by the bug report screen",
       "declared_in": "system/src/main/java/de/danoeh/antennapod/system/CrashReportWriter.java:20",
       "writes": [
-        "system/src/main/java/de/danoeh/antennapod/system/CrashReportWriter.java:24"
+        "system/src/main/java/de/danoeh/antennapod/system/CrashReportWriter.java:27"
       ],
       "reads": [
-        "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/bugreport/BugReportViewModel.java:67"
+        "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/bugreport/BugReportViewModel.java:67",
+        "system/src/main/java/de/danoeh/antennapod/system/CrashReportWriter.java:54"
       ]
     }
   },
@@ -5864,14 +5920,6 @@
   ],
   "gaps": [
     {
-      "what": "no HTTP server routes (routes is empty)",
-      "why": "AntennaPod is a native Android and Wear OS client application; its external interfaces are Android Activities, deep-link intent filters, Media3 MediaLibraryService, AppWidgetProvider, and Wearable MessageClient paths."
-    },
-    {
-      "what": "Dialogs that are not fragments are not listed in entry_points.dialog",
-      "why": "entry_points.fragment and entry_points.dialog hold every concrete Fragment and DialogFragment class of src/main. The plain dialogs (confirmations, choices and forms built with MaterialAlertDialogBuilder) have no class or address of their own and open from their screen."
-    },
-    {
       "what": "DBReader/DBWriter call sites across every UI fragment are not exhaustively enumerated in stores.sqlite",
       "why": "All database reads and writes go through the centralized DBReader, DBWriter, and FeedDatabaseWriter DAOs in :storage:database, cited at the DAO level."
     },
@@ -5880,8 +5928,8 @@
       "why": "No gradle.lockfile and no gradle/verification-metadata.xml is committed. The direct versions are exact in gradle/libs.versions.toml; the versions of the transitive dependencies are known only when Gradle resolves them."
     },
     {
-      "what": "Two hosts of special cases are not in externals: www.example.com and picsum.photos",
-      "why": "The proxy dialog sends one HEAD request to www.example.com to test a proxy (ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java:271), and the discovery list loads picsum.photos pictures only when the preference screenshot_mode is set for the store screenshots (ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java:66). No function of the app depends on them."
+      "what": "Whether screenshot_mode is enabled on a particular installation.",
+      "why": "FeedDiscoverAdapter.java:65 defaults to false. No writer of screenshot_mode was found in the app or scripts, including the preferences prepared by scripts/createScreenshots.sh:46-47."
     }
   ]
 }

@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:26, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:28, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63413 voci aggiunte, 16810 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63423 voci aggiunte, 16811 corrette e 4231 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [antennapod](../../examples/antennapod/) | 301 | 93 | 18 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 19 | 23/12 12:28 |
 | [yaak](../../examples/yaak/) | 1088 | 239 | 34 | 24 → 96 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 12:26 |
 | [mattermost-mobile](../../examples/mattermost-mobile/) | 675 | 270 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 12:26 |
 | [otel-demo](../../examples/otel-demo/) | 302 | 323 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 12:24 |
@@ -240,7 +241,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [harlequin](../../examples/harlequin/) | 295 | 52 | 18 | 20 → 49 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 11:50 |
 | [czkawka](../../examples/czkawka/) | 394 | 62 | 24 | 22 → 75 | 63 → 169 | 8 → 8 | 22 → 34 | 23/12 11:50 |
 | [bandwhich](../../examples/bandwhich/) | 65 | 39 | 16 | 9 → 17 | 23 → 39 | 3 → 3 | 12 → 11 | 23/12 11:50 |
-| [antennapod](../../examples/antennapod/) | 291 | 92 | 17 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 21 | 23/12 11:50 |
 | [sharex](../../examples/sharex/) | 588 | 98 | 29 | 8 → 71 | 15 → 22 | 2 → 2 | 10 → 18 | 23/12 11:49 |
 | [flow-launcher](../../examples/flow-launcher/) | 539 | 86 | 38 | 9 → 61 | 41 → 67 | 15 → 19 | 8 → 27 | 23/12 11:49 |
 | [transmission](../../examples/transmission/) | 422 | 124 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 11:48 |

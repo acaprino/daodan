@@ -764,13 +764,59 @@
         {
           "root": ".",
           "argv": [
+            "nohup",
             "$ANDROID_HOME/emulator/emulator",
             "-avd",
             "AntennaPodScreenshots",
-            "-no-snapshot"
+            "-no-snapshot",
+            "&"
           ],
           "declared_in": "scripts/createScreenshots.sh:16",
           "shell": true
+        },
+        {
+          "root": ".",
+          "declared_in": "scripts/createScreenshots.sh:17",
+          "shell": true,
+          "argv": [
+            "while",
+            "[",
+            "\"$(adb shell getprop sys.boot_completed)\"",
+            "!=",
+            "\"1\"",
+            "]",
+            "do",
+            "echo",
+            "\"Waiting for emulator\"",
+            "sleep",
+            "3",
+            "done"
+          ]
+        },
+        {
+          "root": ".",
+          "declared_in": "scripts/createScreenshots.sh:22",
+          "argv": [
+            "sleep",
+            "10"
+          ]
+        },
+        {
+          "root": ".",
+          "declared_in": "scripts/createScreenshots.sh:26",
+          "argv": [
+            "adb",
+            "root"
+          ]
+        },
+        {
+          "root": ".",
+          "declared_in": "scripts/createScreenshots.sh:28",
+          "argv": [
+            "adb",
+            "uninstall",
+            "de.danoeh.antennapod.debug"
+          ]
         },
         {
           "root": ".",
@@ -786,11 +832,46 @@
           {
             "name": "Android device or emulator reachable via adb",
             "at": "scripts/createScreenshots.sh:17"
+          },
+          {
+            "name": "AntennaPodScreenshots AVD",
+            "at": "scripts/createScreenshots.sh:5"
+          },
+          {
+            "name": "Android SDK emulator",
+            "at": "scripts/createScreenshots.sh:16"
+          },
+          {
+            "name": "nohup",
+            "at": "scripts/createScreenshots.sh:16"
+          },
+          {
+            "name": "adb",
+            "at": "scripts/createScreenshots.sh:17"
+          },
+          {
+            "name": "sleep",
+            "at": "scripts/createScreenshots.sh:20"
+          },
+          {
+            "name": "JDK 17 selected by the script",
+            "at": "scripts/createScreenshots.sh:25"
+          },
+          {
+            "name": "Gradle wrapper",
+            "at": "scripts/createScreenshots.sh:29"
+          }
+        ],
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:16"
           }
         ]
       },
       "what": "Launches the AntennaPod debug Android app MainActivity on a connected device or emulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The script creates the AVD with avdmanager and Java 8 at lines 4-5, starts it in the background and polls boot completion before switching to Java 17 for installation. The existing debug app is uninstalled at line 28."
     },
     {
       "kind": "starts",
