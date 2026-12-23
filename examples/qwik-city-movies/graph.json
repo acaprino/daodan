@@ -81,7 +81,14 @@
         "src/services/images.ts::getBackdrop",
         "src/services/images.ts::getPoster",
         "src/services/images.ts::getImage",
-        "src/services/images.ts::getProfile"
+        "src/services/images.ts::getProfile",
+        "src/modules/MovieHero/MovieHero.tsx",
+        "src/modules/TvHero/TvHero.tsx",
+        "src/modules/MediaGrid/MediaGrid.tsx",
+        "src/modules/MovieInfoCard/MovieInfoCard.tsx",
+        "src/modules/PersonCarousel/PersonCarousel.tsx",
+        "src/modules/PersonHero/PersonHero.tsx",
+        "src/routes/movie/[movieId]/photos/index.tsx"
       ]
     },
     {
@@ -97,7 +104,8 @@
       ],
       "used_by": [
         "src/entry.cloudflare-pages.tsx::fetch",
-        "src/routes/layout.tsx::onGet"
+        "src/routes/layout.tsx::onGet",
+        "package.json"
       ]
     },
     {
