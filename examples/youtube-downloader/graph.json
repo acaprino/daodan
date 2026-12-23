@@ -918,6 +918,92 @@
     "nuget": {
       "source": "https://api.nuget.org/v3/index.json",
       "declared_in": "NuGet.config:5"
+    },
+    "YOUTUBEDOWNLOADER_SETTINGS_PATH": {
+      "key": "YOUTUBEDOWNLOADER_SETTINGS_PATH",
+      "declared_in": [],
+      "reads": [
+        "YoutubeDownloader/StartOptions.cs:19"
+      ]
+    },
+    "YOUTUBEDOWNLOADER_ALLOW_AUTO_UPDATE": {
+      "key": "YOUTUBEDOWNLOADER_ALLOW_AUTO_UPDATE",
+      "declared_in": [],
+      "reads": [
+        "YoutubeDownloader/StartOptions.cs:26"
+      ]
+    },
+    "PATH": {
+      "key": "PATH",
+      "declared_in": [],
+      "reads": [
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs:29",
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs:44",
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs:57"
+      ]
+    },
+    "ENCRYPTION_SALT": {
+      "key": "ENCRYPTION_SALT",
+      "declared_in": [
+        ".github/workflows/main.yml:86"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:86"
+      ]
+    },
+    "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": {
+      "key": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
+      "declared_in": [
+        ".github/workflows/main.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:15"
+      ]
+    },
+    "DOTNET_NOLOGO": {
+      "key": "DOTNET_NOLOGO",
+      "declared_in": [
+        ".github/workflows/main.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:16"
+      ]
+    },
+    "DOTNET_CLI_TELEMETRY_OPTOUT": {
+      "key": "DOTNET_CLI_TELEMETRY_OPTOUT",
+      "declared_in": [
+        ".github/workflows/main.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:17"
+      ]
+    },
+    "GITHUB_TOKEN": {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/main.yml:131",
+        ".github/workflows/main.yml:186"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:131",
+        ".github/workflows/main.yml:186"
+      ]
+    },
+    "DISCORD_WEBHOOK": {
+      "key": "DISCORD_WEBHOOK",
+      "declared_in": [
+        ".github/workflows/main.yml:204"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:204"
+      ]
+    },
+    "HOME": {
+      "key": "HOME",
+      "declared_in": [],
+      "reads": [
+        ".devcontainer/onCreateCommand.sh:7"
+      ]
     }
   },
   "gaps": [
