@@ -82,7 +82,7 @@
    "runnable": false,
    "description": "Procedural macro crate that derives the conversion of UUID and id types from Rocket request parameters, used by the server.",
    "category": "module",
-   "kind": "plugin",
+   "kind": "library",
    "surfaces": []
   },
   {
@@ -96,13 +96,27 @@
     "yaml",
     "shell"
    ],
-   "toolchains": [],
+   "toolchains": [
+    {
+     "tool": "node",
+     "version": "26",
+     "declared_in": "playwright/compose/playwright/Dockerfile"
+    },
+    {
+     "tool": "node",
+     "version": "22",
+     "declared_in": "playwright/compose/warden/Dockerfile"
+    }
+   ],
    "technologies": [
     "playwright",
     "docker-compose",
     "maildev",
     "keycloak",
-    "dotenv"
+    "dotenv",
+    "mysql2",
+    "pg",
+    "otpauth"
    ],
    "runnable": false,
    "description": "Playwright end-to-end scenarios that drive the Web Vault against the server in a Docker Compose stack with mail, SSO and databases.",
@@ -127,6 +141,20 @@
    "via": "builds-image"
   },
   {
+   "from": "scenarios",
+   "to": "vaultwarden",
+   "kind": "tests",
+   "declared_in": "playwright/global-utils.ts:202",
+   "via": "Playwright drives the Web Vault and the admin panel of the server that docker compose starts"
+  },
+  {
+   "from": "scenarios",
+   "to": "vaultwarden",
+   "kind": "launches",
+   "declared_in": "playwright/global-utils.ts:202",
+   "via": "docker compose up -d Vaultwarden before each scenario file"
+  },
+  {
    "from": "vaultwarden",
    "to": "macros",
    "kind": "workspace-member",
@@ -142,7 +170,8 @@
     "src/config.rs:561"
    ],
    "used_by": [
-    "src/db/mod.rs"
+    "src/db/mod.rs:217",
+    "src/db/mod.rs:453"
    ]
   },
   {
@@ -153,7 +182,8 @@
     "playwright/docker-compose.yml:80"
    ],
    "used_by": [
-    "src/db/mod.rs"
+    "src/db/mod.rs:209",
+    "playwright/global-utils.ts:109"
    ]
   },
   {
@@ -163,7 +193,7 @@
     "playwright/docker-compose.yml:68"
    ],
    "used_by": [
-    "playwright/playwright.config.ts"
+    "playwright/global-utils.ts:79"
    ]
   },
   {
@@ -174,7 +204,8 @@
     "playwright/docker-compose.yml:92"
    ],
    "used_by": [
-    "src/db/mod.rs"
+    "src/db/mod.rs:213",
+    "playwright/global-utils.ts:145"
    ]
   },
   {
@@ -190,7 +221,7 @@
   },
   {
    "registry": "bitwarden",
-   "type": "autenticazione",
+   "type": "servizio o API",
    "declared_in": [
     "src/config.rs:585",
     "src/config.rs:587",
@@ -198,6 +229,8 @@
    ],
    "used_by": [
     "src/api/push.rs:62",
+    "src/api/push.rs:119",
+    "src/api/push.rs:149",
     "src/api/push.rs:293"
    ]
   },
@@ -205,10 +238,28 @@
    "registry": "github",
    "type": "servizio o API",
    "declared_in": [
-    "src/api/admin.rs:712"
+    "src/api/admin.rs:692",
+    "src/api/admin.rs:712",
+    "tools/global_domains.py:23"
    ],
    "used_by": [
-    "src/api/admin.rs::get_release_info"
+    "src/api/admin.rs::get_release_info",
+    "src/api/admin.rs:692",
+    "tools/global_domains.py:56",
+    ".github/workflows/sdk-live-tests.yml:93",
+    "playwright/compose/keycloak/Dockerfile:12",
+    ".github/workflows/trivy.yml:53",
+    ".github/workflows/release.yml:240"
+   ]
+  },
+  {
+   "registry": "cloudflare",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/api/admin.rs:747"
+   ],
+   "used_by": [
+    "src/api/admin.rs::get_ntp_time"
    ]
   },
   {
@@ -236,8 +287,14 @@
    "type": "servizio o API",
    "declared_in": [
     ".github/workflows/build.yml",
+    ".github/workflows/check-templates.yml",
+    ".github/workflows/hadolint.yml",
     ".github/workflows/release.yml",
-    ".github/workflows/sdk-live-tests.yml"
+    ".github/workflows/releasecache-cleanup.yml",
+    ".github/workflows/sdk-live-tests.yml",
+    ".github/workflows/trivy.yml",
+    ".github/workflows/typos.yml",
+    ".github/workflows/zizmor.yml"
    ],
    "used_by": [
     ".github/workflows/build.yml:152"
@@ -251,7 +308,33 @@
     "docker/docker-bake.hcl:48"
    ],
    "used_by": [
-    ".github/workflows/release.yml:188"
+    ".github/workflows/release.yml:188",
+    ".github/workflows/release.yml:350",
+    ".github/workflows/release.yml:368"
+   ]
+  },
+  {
+   "registry": "quay",
+   "type": "altro",
+   "declared_in": [
+    ".github/workflows/release.yml:142",
+    "playwright/docker-compose.yml:112"
+   ],
+   "used_by": [
+    ".github/workflows/release.yml:188",
+    ".github/workflows/release.yml:350",
+    ".github/workflows/release.yml:384"
+   ]
+  },
+  {
+   "registry": "npm",
+   "type": "altro",
+   "declared_in": [
+    ".github/workflows/sdk-live-tests.yml:76"
+   ],
+   "used_by": [
+    ".github/workflows/sdk-live-tests.yml:76",
+    ".github/workflows/sdk-live-tests.yml:148"
    ]
   },
   {
@@ -261,7 +344,8 @@
     "playwright/docker-compose.yml:112"
    ],
    "used_by": [
-    "playwright/compose/keycloak/setup.sh"
+    "playwright/compose/keycloak/setup.sh:22",
+    "playwright/tests/setups/sso-setup.ts:10"
    ]
   },
   {
@@ -272,7 +356,92 @@
     "playwright/package.json:14"
    ],
    "used_by": [
-    "playwright/global-utils.ts"
+    "playwright/tests/login.smtp.spec.ts:13",
+    "playwright/tests/sso_login.smtp.spec.ts:14",
+    "playwright/tests/emergency.spec.ts:12",
+    "playwright/tests/sso_organization.smtp.spec.ts:13",
+    "playwright/tests/organization.smtp.spec.ts:14"
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "altro",
+   "declared_in": [
+    ".github/workflows/release.yml:126",
+    "docker/Dockerfile.alpine:35"
+   ],
+   "used_by": [
+    ".github/workflows/release.yml:188",
+    ".github/workflows/release.yml:350",
+    ".github/workflows/release.yml:376",
+    ".github/workflows/releasecache-cleanup.yml:29"
+   ]
+  },
+  {
+   "name": "Have I Been Pwned",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/api/core/mod.rs:157"
+   ],
+   "used_by": [
+    "src/api/core/mod.rs:160"
+   ]
+  },
+  {
+   "name": "Duo Security",
+   "type": "autenticazione",
+   "declared_in": [
+    "src/api/core/two_factor/duo.rs:182"
+   ],
+   "used_by": [
+    "src/api/core/two_factor/duo.rs:182",
+    "src/api/core/two_factor/duo_oidc.rs:161",
+    "src/api/core/two_factor/duo_oidc.rs:262"
+   ]
+  },
+  {
+   "name": "YubiCloud",
+   "type": "autenticazione",
+   "declared_in": [
+    "src/api/core/two_factor/yubikey.rs:49"
+   ],
+   "used_by": [
+    "src/api/core/two_factor/yubikey.rs:49"
+   ]
+  },
+  {
+   "name": "OpenID Connect provider",
+   "type": "autenticazione",
+   "declared_in": [
+    "src/config.rs:907"
+   ],
+   "used_by": [
+    "src/sso_client.rs:121",
+    "src/sso.rs:282",
+    "src/sso.rs:285",
+    "src/sso_client.rs:297",
+    "src/sso_client.rs:332"
+   ]
+  },
+  {
+   "name": "Mail server",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/config.rs:961"
+   ],
+   "used_by": [
+    "src/mail.rs:702",
+    "src/mail.rs:686"
+   ]
+  },
+  {
+   "name": "Websites of saved logins",
+   "type": "altro",
+   "declared_in": [
+    "src/api/icons.rs:397"
+   ],
+   "used_by": [
+    "src/api/icons.rs:397"
    ]
   }
  ],
@@ -3280,6 +3449,13 @@
    "handler": "src/api/web.rs::alive"
   },
   {
+   "caller": "tools/sdk-live-tests/seed_vector.py:38",
+   "module": "vaultwarden",
+   "method": "POST",
+   "path": "/test/seeder/seed",
+   "handler": "src/api/test_seeder.rs::seed"
+  },
+  {
    "caller": "src/static/templates/admin/base.hbs:31",
    "module": "vaultwarden",
    "method": "GET",
@@ -3313,6 +3489,13 @@
    "method": "GET",
    "path": "/admin",
    "handler": "src/api/admin.rs::admin_page_login"
+  },
+  {
+   "caller": "playwright/global-utils.ts:205",
+   "module": "scenarios",
+   "method": "GET",
+   "path": "/",
+   "handler": "src/api/web.rs::web_index"
   },
   {
    "caller": "playwright/global-utils.ts:237",
@@ -3495,6 +3678,34 @@
    "method": "GET",
    "path": "/vw_static/<filename>",
    "handler": "src/api/web.rs::static_files"
+  },
+  {
+   "caller": "src/static/templates/admin/base.hbs:53",
+   "module": "vaultwarden",
+   "method": "GET",
+   "path": "/",
+   "handler": "src/api/web.rs::web_index"
+  },
+  {
+   "caller": "src/static/templates/404.hbs:17",
+   "module": "vaultwarden",
+   "method": "GET",
+   "path": "/",
+   "handler": "src/api/web.rs::web_index"
+  },
+  {
+   "caller": "src/static/templates/404.hbs:32",
+   "module": "vaultwarden",
+   "method": "GET",
+   "path": "/",
+   "handler": "src/api/web.rs::web_index"
+  },
+  {
+   "caller": "src/static/templates/404.hbs:33",
+   "module": "vaultwarden",
+   "method": "GET",
+   "path": "/",
+   "handler": "src/api/web.rs::web_index"
   }
  ],
  "external_calls": [
@@ -3539,6 +3750,11 @@
    "what": "latest Web Vault build release"
   },
   {
+   "caller": "src/api/admin.rs:747",
+   "to": "cloudflare",
+   "what": "current time read from the cdn-cgi/trace page, for the clock check of the diagnostics page"
+  },
+  {
    "caller": "src/api/core/mod.rs:160",
    "to": "Have I Been Pwned",
    "what": "breached account lookup"
@@ -3579,6 +3795,16 @@
    "what": "userinfo request"
   },
   {
+   "caller": "src/sso_client.rs:297",
+   "to": "OpenID Connect provider",
+   "what": "userinfo request that checks the access token of a session without a refresh token"
+  },
+  {
+   "caller": "src/sso_client.rs:332",
+   "to": "OpenID Connect provider",
+   "what": "refresh token exchange"
+  },
+  {
    "caller": "src/api/icons.rs:397",
    "to": "Websites of saved logins",
    "what": "page and favicon download"
@@ -3602,6 +3828,101 @@
    "caller": ".github/workflows/release.yml:188",
    "to": "docker-hub",
    "what": "release image build and push with buildx bake"
+  },
+  {
+   "caller": ".github/workflows/release.yml:188",
+   "to": "quay",
+   "what": "release image push by digest, when QUAY_REPO is set"
+  },
+  {
+   "caller": ".github/workflows/release.yml:188",
+   "to": "GitHub Container Registry",
+   "what": "release image push by digest and build cache, when GHCR_REPO is set"
+  },
+  {
+   "caller": ".github/workflows/release.yml:350",
+   "to": "docker-hub",
+   "what": "multi-platform manifest creation under the release tags"
+  },
+  {
+   "caller": ".github/workflows/release.yml:350",
+   "to": "quay",
+   "what": "multi-platform manifest creation under the release tags"
+  },
+  {
+   "caller": ".github/workflows/release.yml:350",
+   "to": "GitHub Container Registry",
+   "what": "multi-platform manifest creation under the release tags"
+  },
+  {
+   "caller": ".github/workflows/releasecache-cleanup.yml:29",
+   "to": "GitHub Container Registry",
+   "what": "weekly deletion of the vaultwarden-buildcache package versions"
+  },
+  {
+   "caller": ".github/workflows/sdk-live-tests.yml:76",
+   "to": "npm",
+   "what": "metadata of the @bitwarden/sdk-internal package: version and source commit"
+  },
+  {
+   "caller": ".github/workflows/sdk-live-tests.yml:148",
+   "to": "npm",
+   "what": "download of the @bitwarden/sdk-internal package"
+  },
+  {
+   "caller": ".github/workflows/sdk-live-tests.yml:93",
+   "to": "github",
+   "what": "checkout of bitwarden/sdk-internal with the live tests"
+  },
+  {
+   "caller": "tools/global_domains.py:56",
+   "to": "github",
+   "what": "Bitwarden server source with the equivalent domain types"
+  },
+  {
+   "caller": "tools/global_domains.py:63",
+   "to": "github",
+   "what": "Bitwarden server source with the equivalent domain lists"
+  },
+  {
+   "caller": "playwright/compose/keycloak/Dockerfile:12",
+   "to": "github",
+   "what": "download of the Keycloak release that gives kcadm.sh to the setup container"
+  },
+  {
+   "caller": ".github/workflows/release.yml:368",
+   "to": "docker-hub",
+   "what": "signed build attestation pushed next to the image, when DOCKERHUB_REPO is set"
+  },
+  {
+   "caller": ".github/workflows/release.yml:376",
+   "to": "GitHub Container Registry",
+   "what": "signed build attestation pushed next to the image, when GHCR_REPO is set"
+  },
+  {
+   "caller": ".github/workflows/release.yml:384",
+   "to": "quay",
+   "what": "signed build attestation pushed next to the image, when QUAY_REPO is set"
+  },
+  {
+   "caller": ".github/workflows/release.yml:240",
+   "to": "github",
+   "what": "signed build attestation of the server binary"
+  },
+  {
+   "caller": ".github/workflows/trivy.yml:53",
+   "to": "github",
+   "what": "findings of the Trivy scan for the Security tab"
+  },
+  {
+   "caller": "docker/Dockerfile.alpine:35",
+   "to": "GitHub Container Registry",
+   "what": "Rust musl images that build the Alpine variant"
+  },
+  {
+   "caller": "docker/Dockerfile.debian:30",
+   "to": "docker-hub",
+   "what": "Web Vault image copied into the server image"
   }
  ],
  "stores": {
@@ -3615,12 +3936,30 @@
     "src/db/models/user.rs:452",
     "src/api/core/accounts.rs:687",
     "src/api/admin.rs:338",
-    "src/api/test_seeder.rs:366"
+    "src/api/test_seeder.rs:366",
+    "src/api/core/two_factor/mod.rs:121",
+    "src/api/core/organizations.rs:1244",
+    "src/api/core/public.rs:94",
+    "src/api/core/emergency_access.rs:248",
+    "src/api/core/emergency_access.rs:748",
+    "src/api/admin.rs:458",
+    "src/api/core/accounts.rs:1039",
+    "src/api/core/accounts.rs:1798",
+    "src/api/core/accounts.rs:2160",
+    "src/api/core/organizations.rs:3500",
+    "src/api/core/accounts.rs:1967",
+    "src/api/core/accounts.rs:2026",
+    "src/api/core/accounts.rs:1173",
+    "src/api/core/mod.rs:135"
    ],
    "reads": [
     "src/api/identity.rs:414",
     "src/api/admin.rs:380",
-    "src/api/core/two_factor/mod.rs:238"
+    "src/api/core/two_factor/mod.rs:238",
+    "src/auth.rs:1570",
+    "src/api/identity.rs:820",
+    "src/api/core/webauthn_login.rs:207",
+    "src/api/core/accounts.rs:2195"
    ]
   },
   "database/user_signature_key_pairs": {
@@ -3641,7 +3980,15 @@
    ],
    "writes": [
     "src/db/models/device.rs:143",
-    "src/api/identity.rs:724"
+    "src/api/identity.rs:724",
+    "src/auth.rs:1568",
+    "src/api/admin.rs:519",
+    "src/api/identity.rs:868",
+    "src/api/core/accounts.rs:2425",
+    "src/api/push.rs:131"
+   ],
+   "reads": [
+    "src/auth.rs:1563"
    ]
   },
   "database/ciphers": {
@@ -3652,11 +3999,15 @@
    ],
    "writes": [
     "src/api/core/ciphers.rs:743",
-    "src/api/core/ciphers.rs:115"
+    "src/api/core/ciphers.rs:115",
+    "src/api/core/ciphers.rs:2487",
+    "src/api/core/ciphers.rs:2500",
+    "src/api/core/ciphers.rs:2575"
    ],
    "reads": [
     "src/api/core/ciphers.rs:132",
-    "src/api/core/emergency_access.rs:597"
+    "src/api/core/emergency_access.rs:597",
+    "src/api/core/organizations.rs:3830"
    ]
   },
   "database/ciphers_collections": {
@@ -3666,7 +4017,9 @@
     "src/db/schema.rs:31"
    ],
    "writes": [
-    "src/db/models/collection.rs:919"
+    "src/db/models/collection.rs:919",
+    "src/api/core/organizations.rs:2161",
+    "src/api/core/ciphers.rs:1601"
    ]
   },
   "database/favorites": {
@@ -3696,7 +4049,9 @@
     "src/db/schema.rs:377"
    ],
    "writes": [
-    "src/db/models/archive.rs:45"
+    "src/db/models/archive.rs:45",
+    "src/api/core/ciphers.rs:2699",
+    "src/api/core/ciphers.rs:2731"
    ]
   },
   "database/attachments": {
@@ -3706,7 +4061,8 @@
     "src/db/schema.rs:2"
    ],
    "writes": [
-    "src/api/core/ciphers.rs:1778"
+    "src/api/core/ciphers.rs:1778",
+    "src/db/models/cipher.rs:592"
    ]
   },
   "database/folders": {
@@ -3717,7 +4073,9 @@
    ],
    "writes": [
     "src/db/models/folder.rs:75",
-    "src/api/core/folders.rs:53"
+    "src/api/core/folders.rs:53",
+    "src/api/core/accounts.rs:1723",
+    "src/api/core/ciphers.rs:944"
    ],
    "reads": [
     "src/api/core/ciphers.rs:160"
@@ -3730,10 +4088,14 @@
     "src/db/schema.rs:38"
    ],
    "writes": [
-    "src/api/core/organizations.rs:234"
+    "src/api/core/organizations.rs:234",
+    "src/api/core/organizations.rs:2130",
+    "src/api/core/organizations.rs:547"
    ],
    "reads": [
-    "src/api/core/ciphers.rs:153"
+    "src/api/core/ciphers.rs:153",
+    "src/api/core/ciphers.rs:1566",
+    "src/api/core/organizations.rs:3829"
    ]
   },
   "database/users_collections": {
@@ -3743,7 +4105,8 @@
     "src/db/schema.rs:243"
    ],
    "writes": [
-    "src/db/models/collection.rs:762"
+    "src/db/models/collection.rs:762",
+    "src/api/core/organizations.rs:575"
    ]
   },
   "database/collections_groups": {
@@ -3753,7 +4116,10 @@
     "src/db/schema.rs:347"
    ],
    "writes": [
-    "src/db/models/group.rs:315"
+    "src/db/models/group.rs:315",
+    "src/api/core/organizations.rs:561",
+    "src/api/core/organizations.rs:3122",
+    "src/api/core/organizations.rs:3151"
    ]
   },
   "database/organizations": {
@@ -3764,7 +4130,11 @@
    ],
    "writes": [
     "src/db/models/organization.rs:687",
-    "src/api/core/organizations.rs:232"
+    "src/api/core/organizations.rs:232",
+    "src/api/admin.rs:670"
+   ],
+   "reads": [
+    "src/api/admin.rs:649"
    ]
   },
   "database/organization_api_key": {
@@ -3775,6 +4145,9 @@
    ],
    "writes": [
     "src/db/models/organization.rs:1587"
+   ],
+   "reads": [
+    "src/api/identity.rs:926"
    ]
   },
   "database/users_organizations": {
@@ -3786,7 +4159,14 @@
    "writes": [
     "src/db/models/organization.rs:1028",
     "src/api/core/organizations.rs:1273",
-    "src/api/core/public.rs:120"
+    "src/api/core/public.rs:120",
+    "src/api/core/organizations.rs:233",
+    "src/api/core/organizations.rs:1632",
+    "src/api/core/accounts.rs:1748",
+    "src/api/core/two_factor/mod.rs:196",
+    "src/api/core/organizations.rs:2650",
+    "src/api/core/organizations.rs:2789",
+    "src/api/core/organizations.rs:1937"
    ]
   },
   "database/groups": {
@@ -3797,7 +4177,8 @@
    ],
    "writes": [
     "src/db/models/group.rs:161",
-    "src/api/core/public.rs:145"
+    "src/api/core/public.rs:145",
+    "src/api/core/organizations.rs:3147"
    ],
    "reads": [
     "src/api/core/public.rs:141"
@@ -3810,7 +4191,8 @@
     "src/db/schema.rs:340"
    ],
    "writes": [
-    "src/db/models/group.rs:467"
+    "src/db/models/group.rs:467",
+    "src/api/core/organizations.rs:3156"
    ]
   },
   "database/org_policies": {
@@ -3820,7 +4202,8 @@
     "src/db/schema.rs:114"
    ],
    "writes": [
-    "src/db/models/org_policy.rs:135"
+    "src/db/models/org_policy.rs:135",
+    "src/api/core/organizations.rs:2598"
    ],
    "reads": [
     "src/api/core/ciphers.rs:166"
@@ -3850,11 +4233,15 @@
    "writes": [
     "src/db/models/send.rs:204",
     "src/api/core/sends.rs:220",
-    "src/api/core/sends.rs:64"
+    "src/api/core/sends.rs:64",
+    "src/api/core/sends.rs:404",
+    "src/api/core/accounts.rs:1761"
    ],
    "reads": [
     "src/api/core/ciphers.rs:163",
-    "src/api/core/sends.rs:63"
+    "src/api/core/sends.rs:63",
+    "src/api/core/sends.rs:396",
+    "src/auth/send.rs:82"
    ]
   },
   "database/twofactor": {
@@ -3866,7 +4253,18 @@
    "writes": [
     "src/api/core/two_factor/authenticator.rs:150",
     "src/api/core/two_factor/email.rs:208",
-    "src/api/core/two_factor/duo.rs:125"
+    "src/api/core/two_factor/duo.rs:125",
+    "src/api/core/two_factor/webauthn.rs:177",
+    "src/api/core/two_factor/webauthn.rs:311",
+    "src/api/admin.rs:551",
+    "src/api/identity.rs:1066",
+    "src/api/core/organizations.rs:3485",
+    "src/api/core/two_factor/protected_actions.rs:91",
+    "src/api/core/two_factor/protected_actions.rs:154"
+   ],
+   "reads": [
+    "src/api/identity.rs:973",
+    "src/api/core/two_factor/protected_actions.rs:127"
    ]
   },
   "database/twofactor_incomplete": {
@@ -3876,7 +4274,8 @@
     "src/db/schema.rs:170"
    ],
    "writes": [
-    "src/api/identity.rs:981"
+    "src/api/identity.rs:981",
+    "src/api/identity.rs:1096"
    ],
    "reads": [
     "src/api/core/two_factor/mod.rs:236"
@@ -3903,7 +4302,13 @@
    "writes": [
     "src/db/models/emergency_access.rs:162",
     "src/api/core/emergency_access.rs:271",
-    "src/api/core/emergency_access.rs:858"
+    "src/api/core/emergency_access.rs:858",
+    "src/api/core/emergency_access.rs:383",
+    "src/api/core/emergency_access.rs:439",
+    "src/api/core/emergency_access.rs:491",
+    "src/api/core/emergency_access.rs:535",
+    "src/api/core/emergency_access.rs:568",
+    "src/api/core/accounts.rs:1733"
    ],
    "reads": [
     "src/api/core/emergency_access.rs:819",
@@ -3918,7 +4323,12 @@
    ],
    "writes": [
     "src/db/models/event.rs:229",
-    "src/api/core/events.rs:446"
+    "src/api/core/events.rs:446",
+    "src/api/core/events.rs:393",
+    "src/api/core/events.rs:331"
+   ],
+   "reads": [
+    "src/api/core/events.rs:61"
    ]
   },
   "database/auth_requests": {
@@ -3929,7 +4339,13 @@
    ],
    "writes": [
     "src/db/models/auth_request.rs:104",
-    "src/api/core/accounts.rs:2655"
+    "src/api/core/accounts.rs:2655",
+    "src/api/core/accounts.rs:2512",
+    "src/api/core/accounts.rs:2578",
+    "src/api/identity.rs:500"
+   ],
+   "reads": [
+    "src/api/identity.rs:425"
    ]
   },
   "database/sso_auth": {
@@ -3940,7 +4356,14 @@
    ],
    "writes": [
     "src/db/models/sso_auth.rs:87",
-    "src/sso.rs:213"
+    "src/sso.rs:213",
+    "src/api/identity.rs:1456",
+    "src/sso.rs:320",
+    "src/sso.rs:335"
+   ],
+   "reads": [
+    "src/sso.rs:255",
+    "src/api/identity.rs:1438"
    ]
   },
   "database/sso_users": {
@@ -3963,7 +4386,15 @@
     "src/db/schema.rs:385"
    ],
    "writes": [
-    "src/db/models/webauthn_credential.rs:140"
+    "src/db/models/webauthn_credential.rs:140",
+    "src/api/core/webauthn_login.rs:361",
+    "src/api/core/webauthn_login.rs:223",
+    "src/api/core/webauthn_login.rs:394",
+    "src/api/core/webauthn_login.rs:408",
+    "src/api/core/accounts.rs:1753"
+   ],
+   "reads": [
+    "src/api/core/webauthn_login.rs:211"
    ]
   },
   "files/attachments": {
@@ -3973,10 +4404,12 @@
     "src/config.rs:565"
    ],
    "writes": [
-    "src/api/core/ciphers.rs:1893"
+    "src/api/core/ciphers.rs:1893",
+    "src/db/models/attachment.rs:137"
    ],
    "reads": [
-    "src/api/web.rs:237"
+    "src/api/web.rs:237",
+    "src/db/models/attachment.rs:64"
    ]
   },
   "files/sends": {
@@ -3986,7 +4419,12 @@
     "src/config.rs:567"
    ],
    "writes": [
-    "src/api/core/sends.rs:380"
+    "src/api/core/sends.rs:380",
+    "src/db/models/send.rs:282"
+   ],
+   "reads": [
+    "src/api/core/sends.rs:494",
+    "src/api/core/sends.rs:503"
    ]
   },
   "files/icon_cache": {
@@ -3996,10 +4434,12 @@
     "src/config.rs:563"
    ],
    "writes": [
-    "src/api/icons.rs:546"
+    "src/api/icons.rs:546",
+    "src/api/icons.rs:204"
    ],
    "reads": [
-    "src/api/icons.rs:177"
+    "src/api/icons.rs:177",
+    "src/api/icons.rs:187"
    ]
   },
   "files/rsa_key": {
@@ -4026,7 +4466,8 @@
     "src/config.rs:1753"
    ],
    "reads": [
-    "src/config.rs:276"
+    "src/config.rs:276",
+    "docker/healthcheck.sh:49"
    ]
   },
   "files/web_vault": {
@@ -4039,6 +4480,9 @@
    "reads": [
     "src/api/web.rs:225",
     "src/main.rs:530"
+   ],
+   "writes": [
+    "docker/Dockerfile.debian:198"
    ]
   },
   "files/sqlite_backup": {
@@ -4058,6 +4502,44 @@
     "src/config.rs:559"
    ],
    "writes": [],
+   "reads": [
+    "src/main.rs:447",
+    "src/main.rs:463"
+   ]
+  },
+  "files/tmp": {
+   "node_type": "filesystem",
+   "kind": "folder for uploads in progress",
+   "declared_in": [
+    "src/config.rs:569"
+   ],
+   "writes": [
+    "src/main.rs:88"
+   ],
+   "reads": [
+    "src/main.rs:563"
+   ]
+  },
+  "files/templates": {
+   "node_type": "filesystem",
+   "kind": "folder of optional Handlebars templates that replace the built-in ones",
+   "declared_in": [
+    "src/config.rs:571"
+   ],
+   "writes": [],
+   "reads": [
+    "src/config.rs:1637"
+   ]
+  },
+  "files/log": {
+   "node_type": "filesystem",
+   "kind": "log file, when LOG_FILE is set",
+   "declared_in": [
+    "src/config.rs:813"
+   ],
+   "writes": [
+    "src/main.rs:372"
+   ],
    "reads": []
   }
  },
@@ -4073,13 +4555,23 @@
    ]
   },
   {
+   "key": "CONFIG_FILE",
+   "declared_in": [
+    "src/config.rs:26"
+   ],
+   "reads": [
+    "src/config.rs:26"
+   ]
+  },
+  {
    "key": "DATA_FOLDER",
    "declared_in": [
     "src/config.rs:559"
    ],
    "reads": [
     "src/config.rs:264",
-    "docker/healthcheck.sh:5"
+    "docker/healthcheck.sh:5",
+    "src/config.rs:25"
    ]
   },
   {
@@ -4304,7 +4796,8 @@
     "src/config.rs:630"
    ],
    "reads": [
-    "src/config.rs:264"
+    "src/config.rs:264",
+    "docker/healthcheck.sh:60"
    ]
   },
   {
@@ -5467,7 +5960,9 @@
    ],
    "reads": [
     "src/auth.rs:613",
-    "src/main.rs:556"
+    "src/main.rs:556",
+    "docker/healthcheck.sh:61",
+    "src/auth.rs:1384"
    ]
   },
   {
@@ -5476,7 +5971,8 @@
     "docker/Dockerfile.debian:173"
    ],
    "reads": [
-    "src/main.rs:556"
+    "src/main.rs:556",
+    "docker/healthcheck.sh:56"
    ]
   },
   {
@@ -5542,11 +6038,47 @@
    "reads": [
     "src/config.rs:276"
    ]
+  },
+  {
+   "key": "HTTP_PROXY",
+   "declared_in": [
+    "src/api/admin.rs:821"
+   ],
+   "reads": [
+    "src/api/admin.rs:821"
+   ]
+  },
+  {
+   "key": "HTTPS_PROXY",
+   "declared_in": [
+    "src/api/admin.rs:823"
+   ],
+   "reads": [
+    "src/api/admin.rs:823"
+   ]
+  },
+  {
+   "key": "VW_VERSION",
+   "declared_in": [
+    "build.rs:29"
+   ],
+   "reads": [
+    "build.rs:29"
+   ]
+  },
+  {
+   "key": "BWRS_VERSION",
+   "declared_in": [
+    "build.rs:29"
+   ],
+   "reads": [
+    "build.rs:29"
+   ]
   }
  ],
  "gaps": [
   {
-   "what": "Callers of the 317 API routes: the Bitwarden clients (browser extension, desktop, mobile, CLI) and the Web Vault live outside this repository; only the admin panel scripts and templates, the health check, the SDK runner's /alive probes and the Playwright page navigations to / and /admin are joined",
+   "what": "Callers of the 317 API routes: the Bitwarden clients (browser extension, desktop, mobile, CLI) and the Web Vault live outside this repository; only the admin panel scripts and templates, the 404 page, the health check, the SDK runner's /alive probes and seeding request, and the Playwright page navigations to / and /admin are joined",
    "class": "no_caller_in_repository"
   },
   {
@@ -5558,7 +6090,7 @@
    "class": "framework_wiring"
   },
   {
-   "what": "Database backend chosen at build time by Cargo features (sqlite, mysql, postgresql) and at run time by the DATABASE_URL scheme; the three migration folders are not modelled per backend",
+   "what": "Database backend chosen at build time by Cargo features (sqlite, mysql, postgresql) and at run time by the DATABASE_URL scheme; the migration folders are not modelled per backend, and no feature selects the fourth one, migrations/cockroachdb",
    "class": "note"
   },
   {
@@ -5574,7 +6106,7 @@
    "class": "note"
   },
   {
-   "what": "Playwright scenarios and the SDK live tests reach the server through a compose stack and a fetched SDK checkout; apart from the Playwright navigations to / and /admin, their HTTP calls come from the external Web Vault bundle and the SDK and are not joined to routes",
+   "what": "Playwright scenarios and the SDK live tests reach the server through a compose stack and a fetched SDK checkout; apart from the Playwright navigations to / and /admin and the seeding request of tools/sdk-live-tests/seed_vector.py, their HTTP calls come from the external Web Vault bundle and the SDK and are not joined to routes",
    "class": "large_surface_not_enumerated"
   },
   {

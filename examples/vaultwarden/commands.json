@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "vaultwarden",
   "commit": "2b31cea14776d398dffe37056c27d22393a31eb9",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -218,12 +218,12 @@
       "needs": {
         "services": [
           {
-            "name": "Vaultwarden container with a Web Vault",
-            "at": "playwright/docker-compose.yml:14"
+            "name": "Vaultwarden container with a Web Vault, started by the tests",
+            "at": "playwright/global-utils.ts:202"
           },
           {
-            "name": "Maildev",
-            "at": "playwright/docker-compose.yml:101"
+            "name": "MariaDB, MySQL or Postgres container, started by the *-setup projects",
+            "at": "playwright/global-utils.ts:58"
           }
         ],
         "env": [
@@ -243,10 +243,16 @@
             "name": "ADMIN_TOKEN",
             "at": "playwright/tests/setups/admin.ts:9"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker with the compose plugin",
+            "at": "playwright/global-setup.ts:12"
+          }
         ]
       },
       "what": "Runs the Playwright scenarios in Firefox against the Web Vault and the admin panel, one project per database and SSO variant",
-      "note": "The image's ENTRYPOINT is npx playwright and its CMD is test (Dockerfile:38); the specs also drive the admin panel (tests/setups/admin.ts); Image WORKDIR /playwright (playwright/compose/playwright/Dockerfile:26)",
+      "note": "The image's ENTRYPOINT is npx playwright and its CMD is test (Dockerfile:38); image WORKDIR /playwright (Dockerfile:26). The specs that need mail start Maildev in process from the npm package (tests/emergency.spec.ts:12), not the compose service",
       "in_daodan": "not measured",
       "targets": [
         "vaultwarden"
@@ -278,7 +284,7 @@
           }
         ]
       },
-      "what": "The same Playwright run drives the admin panel (tests/setups/admin.ts, used by sso_login.smtp.spec.ts:52)",
+      "what": "The same Playwright run drives the admin panel: sso_login.smtp.spec.ts:56 signs in with ADMIN_TOKEN and invites a user (tests/setups/admin.ts)",
       "note": "One command, listed once per interface it tests; Image WORKDIR /playwright (playwright/compose/playwright/Dockerfile:26)",
       "in_daodan": "not measured",
       "targets": [
@@ -321,15 +327,15 @@
           }
         ]
       },
-      "what": "Builds the server image from a commit, starts the compose stack (databases, Maildev, Keycloak) and runs every Playwright project",
-      "note": "README lines 49-60 add --project=mariadb, mysql, postgres, sqlite or sso-sqlite",
+      "what": "Builds the server image from the checkout (global-setup.ts:12 and :16), then the tests start the databases, Keycloak and the server with docker compose and run every Playwright project",
+      "note": "README lines 49-52 and 60 add test --project=...; the container drives the host's Docker through the mounted socket (docker-compose.yml:62)",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
       "unit": "vaultwarden",
       "interface": "Web Vault",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "/start.sh"
       ],
@@ -359,7 +365,7 @@
       "kind": "starts",
       "unit": "vaultwarden",
       "interface": "Admin panel",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "/vaultwarden",
         "${@}"
@@ -430,16 +436,10 @@
       "env": {
         "WEB_VAULT_ENABLED": "false"
       },
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:35",
-        "Cargo.toml:23",
-        "src/main.rs:464",
-        "src/main.rs:538",
-        ".env.template:732"
-      ],
-      "why": "The default feature list is empty, so a database backend must be named; the data folder must exist, and without a Web Vault folder the server stops unless WEB_VAULT_ENABLED=false",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Cargo.toml:12",
+      "has": "name = \"vaultwarden\"",
       "before": [
         {
           "root": ".",
@@ -466,7 +466,7 @@
         ]
       },
       "what": "Local start of the server with SQLite in ./data, the API and the admin panel on port 8000 without a Web Vault",
-      "note": "Set ADMIN_TOKEN to reach the admin panel; to serve the Web Vault, put a web-vault build in web-vault/ and drop WEB_VAULT_ENABLED",
+      "note": "The default feature list is empty and build.rs:13 stops a build without a database backend, so --features sqlite is needed; the data folder must exist (src/main.rs:464), and without a Web Vault folder the server stops unless WEB_VAULT_ENABLED=false (src/main.rs:538). Set ADMIN_TOKEN to reach the admin panel; to serve the Web Vault, put a web-vault build in web-vault/ and drop WEB_VAULT_ENABLED",
       "in_daodan": "not measured"
     },
     {
@@ -497,8 +497,8 @@
       ],
       "from_docs": true,
       "configured_in": "playwright/docker-compose.yml:14",
-      "port": 8000,
-      "port_in": "playwright/README.md:95",
+      "port": 8003,
+      "port_in": "playwright/test.env:54",
       "surface": "web",
       "needs": {
         "files": [
@@ -509,10 +509,11 @@
         ]
       },
       "what": "Starts the test stack's server, built from the checkout with the sqlite, mysql, postgresql and unsafe_test_mode features (playwright/docker-compose.yml:9), with its Web Vault",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "README:95 opens port 8000, but the server takes its port from test.env, and README:115 uses 8003"
     },
     {
-      "kind": "tests",
+      "kind": "debug",
       "unit": "scenarios",
       "interface": "Web Vault",
       "root": "playwright",
@@ -532,8 +533,8 @@
       "interactive": true,
       "configured_in": "playwright/playwright.config.ts:39",
       "surface": "web",
-      "what": "Opens the Playwright UI to run the scenarios one by one outside Docker",
-      "note": "README:36 says it does not work in docker; it needs the stack started with up Vaultwarden (README:94) and the steps of README:18-20",
+      "what": "Opens the Playwright window outside Docker, to run the tests one at a time and debug them",
+      "note": "README:36 gives it for running single tests and debugging, and says it does not work in docker; it needs the steps of README:18-20 and Docker, because global setup builds the images and the tests start the server",
       "in_daodan": "not measured",
       "targets": [
         "vaultwarden"
@@ -587,7 +588,11 @@
       "from_docs": true,
       "configured_in": "playwright/docker-compose.yml:14",
       "what": "Rebuilds the test stack's server image from the checkout",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "playwright/global-setup.ts:16"
+      ],
+      "note": "global-setup.ts:16 runs the same build with --project-directory before every test run"
     },
     {
       "kind": "builds",
@@ -611,7 +616,18 @@
       "from_docs": true,
       "configured_in": "playwright/docker-compose.yml:14",
       "what": "Rebuilds the server images of the local SSO stack that uses playwright/.env",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "playwright",
+          "argv": [
+            "cp",
+            ".env.template",
+            ".env"
+          ],
+          "declared_in": "playwright/README.md:124"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -624,7 +640,7 @@
       "grade": "dichiarato",
       "declared_in": "playwright/compose/keycloak/Dockerfile:19",
       "has": "CMD \"/setup.sh\"",
-      "what": "The KeycloakSetup container waits for Keycloak, then creates the test realm, the SSO client and the three test users with kcadm.sh",
+      "what": "The KeycloakSetup container waits for Keycloak, creates the test realm, the SSO client and the three test users with kcadm.sh, then a second realm whose address tells the tests that the setup is over",
       "note": "setup.sh is copied to / of the image (Dockerfile:17); realm at setup.sh:22, client at :23, users at :25, :28 and :31",
       "in_daodan": "not measured"
     },
@@ -652,7 +668,7 @@
     {
       "kind": "builds",
       "unit": "vaultwarden",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "xx-cargo",
         "build",
@@ -669,7 +685,7 @@
       "also_in": [
         "docker/Dockerfile.debian:145"
       ],
-      "what": "Builds the release binary inside the image build, cross-compiled with xx",
+      "what": "Builds the server binary inside the Debian image build, cross-compiled with xx; the release profile unless CARGO_PROFILE says otherwise",
       "note": "DB defaults to the three backends in the Dockerfile build args; Image WORKDIR /app (docker/Dockerfile.debian:82)",
       "in_daodan": "not measured"
     },
@@ -695,8 +711,40 @@
       "grade": "dichiarato",
       "declared_in": "docker/bake.sh:15",
       "has": "docker buildx bake --progress plain",
-      "what": "Builds the Debian and Alpine images for the targets of docker-bake.hcl",
-      "in_daodan": "not measured"
+      "what": "Builds the image targets given as arguments; with none, the default group of docker-bake.hcl:54, which is Debian only",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docker/README.md:111",
+        "docker/README.md:116",
+        "docker/README.md:124"
+      ],
+      "note": "README:111 runs ./bake.sh alpine-multi from docker/ with CONTAINER_REGISTRIES on a local registry, README:116 runs it from the repository root, README:124 adds --print, which only shows the plan. The -multi targets push to their registry (docker-bake.hcl:100)",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": "docker/bake.sh:15"
+          }
+        ],
+        "env": [
+          {
+            "name": "CONTAINER_REGISTRIES",
+            "at": "docker/docker-bake.hcl:47"
+          },
+          {
+            "name": "BASE_TAGS",
+            "at": "docker/docker-bake.hcl:40"
+          },
+          {
+            "name": "DB",
+            "at": "docker/docker-bake.hcl:11"
+          },
+          {
+            "name": "CARGO_PROFILE",
+            "at": "docker/docker-bake.hcl:5"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -719,7 +767,7 @@
     {
       "kind": "builds",
       "unit": "vaultwarden",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "cargo",
         "build",
@@ -737,7 +785,7 @@
       "also_in": [
         "docker/Dockerfile.alpine:90"
       ],
-      "what": "Builds the static musl binary inside the Alpine image build",
+      "what": "Builds the static musl binary inside the Alpine image build; the release profile unless CARGO_PROFILE says otherwise",
       "in_daodan": "not measured",
       "note": "Image WORKDIR /app (docker/Dockerfile.alpine:66)"
     },
@@ -749,15 +797,55 @@
       "argv": [
         "podman",
         "buildx",
-        "build"
+        "build",
+        "--platform=${PLATFORM}",
+        "--tag=${CONTAINER_REGISTRIES}:${BASE_TAGS}",
+        "--format=docker",
+        "${LABEL_ARGS[@]}",
+        "${BUILD_ARGS[@]}",
+        "--file=${BASEDIR}/${DOCKERFILE}",
+        "$@",
+        "${BASEDIR}/.."
       ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/podman-bake.sh:98",
       "has": "podman buildx build",
-      "what": "Builds the images with podman for the targets of docker-bake.hcl",
-      "in_daodan": "not measured"
+      "what": "Builds the Debian or Alpine image for one platform with podman, straight from its Dockerfile; docker-bake.hcl is not read",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docker/README.md:151",
+        "docker/README.md:156",
+        "docker/README.md:161"
+      ],
+      "note": "README:151 runs ./podman-bake.sh alpine-arm64 with DB set, README:156 runs it from the repository root, README:161 adds --no-cache",
+      "needs": {
+        "tools": [
+          {
+            "name": "podman",
+            "at": "docker/podman-bake.sh:98"
+          }
+        ],
+        "env": [
+          {
+            "name": "DB",
+            "at": "docker/podman-bake.sh:41"
+          },
+          {
+            "name": "CARGO_PROFILE",
+            "at": "docker/podman-bake.sh:44"
+          },
+          {
+            "name": "BASE_TAGS",
+            "at": "docker/podman-bake.sh:52"
+          },
+          {
+            "name": "CONTAINER_REGISTRIES",
+            "at": "docker/podman-bake.sh:57"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -776,7 +864,10 @@
       "has": "npm ci --ignore-scripts --allow-git=none --allow-remote=none",
       "what": "Installs the scenario dependencies in the Playwright image.",
       "note": "playwright/README.md:18-20 writes the same steps for a run outside Docker; Image WORKDIR /playwright (playwright/compose/playwright/Dockerfile:26)",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "playwright/README.md:18"
+      ]
     },
     {
       "kind": "prepares",
@@ -791,13 +882,8 @@
       "grade": "dichiarato",
       "declared_in": "docker/Makefile:2",
       "has": "./render_template Dockerfile.j2",
-      "also_in": [
-        "docker/Makefile:3",
-        ".github/workflows/check-templates.yml:30",
-        ".pre-commit-config.yaml:59"
-      ],
-      "what": "Renders Dockerfile.debian and Dockerfile.alpine from the Jinja template",
-      "note": "check-templates.yml runs make and fails when the committed Dockerfiles differ",
+      "what": "Renders Dockerfile.debian from the Jinja template and DockerSettings.yaml",
+      "note": "Output redirected to Dockerfile.debian; run by make in docker/",
       "in_daodan": "not measured"
     },
     {
@@ -814,7 +900,8 @@
       "has": "npx playwright install-deps",
       "what": "Installs the system libraries the Playwright browsers need.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "from_docs": true
     },
     {
       "kind": "prepares",
@@ -831,12 +918,12 @@
       "has": "npx playwright install firefox",
       "what": "Installs the Firefox browser the scenarios run in.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "from_docs": true
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "vaultwarden",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -850,7 +937,1196 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:188",
       "has": "docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e",
-      "what": "Export the build as a registry image by digest.",
+      "what": "Builds the Debian or Alpine image for one platform and pushes it by digest, without a tag, to every registry whose repository variable is set (Docker Hub, ghcr.io, Quay.io); the binaries are only kept as workflow artifacts",
+      "in_daodan": "not measured",
+      "configured_in": "docker/docker-bake.hcl:96",
+      "note": "Only in dani-garcia/vaultwarden (release.yml:40), on a push to main or a version tag. The BASE_TAGS of line 190 names a step that does not exist, so it is empty; the public tags are given by the merge-manifests job",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_REPO",
+            "at": ".github/workflows/release.yml:113"
+          },
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/release.yml:111"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/release.yml:112"
+          },
+          {
+            "name": "GHCR_REPO",
+            "at": ".github/workflows/release.yml:129"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:128"
+          },
+          {
+            "name": "QUAY_REPO",
+            "at": ".github/workflows/release.yml:145"
+          },
+          {
+            "name": "QUAY_USERNAME",
+            "at": ".github/workflows/release.yml:143"
+          },
+          {
+            "name": "QUAY_TOKEN",
+            "at": ".github/workflows/release.yml:144"
+          },
+          {
+            "name": "CONTAINER_REGISTRIES",
+            "at": ".github/workflows/release.yml:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": "docker",
+      "argv": [
+        "./render_template",
+        "Dockerfile.j2",
+        "{\"base\": \"alpine\"}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Makefile:3",
+      "has": "./render_template Dockerfile.j2",
+      "note": "Output redirected to Dockerfile.alpine; run by make in docker/",
+      "what": "Renders Dockerfile.alpine from the Jinja template and DockerSettings.yaml",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": "docker",
+      "argv": [
+        "make"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-templates.yml:30",
+      "has": "run: make",
+      "configured_in": "docker/Makefile:1",
+      "also_in": [
+        ".pre-commit-config.yaml:59"
+      ],
+      "what": "Renders both Dockerfiles again; the next step fails when the committed ones differ",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "openssl",
+        "build-essential",
+        "libmariadb-dev-compat",
+        "libpq-dev",
+        "libssl-dev",
+        "pkg-config"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:62",
+      "has": "sudo apt-get install -y",
+      "platform": "linux",
+      "what": "Installs the compiler and the MariaDB, PostgreSQL and OpenSSL headers the build with every backend links to",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "install",
+        "${RUST_TOOLCHAIN}",
+        "--profile",
+        "minimal",
+        "--no-self-update"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:113",
+      "has": "rustup toolchain install",
+      "note": "Line 117 adds rustfmt and clippy on the rust-toolchain row, line 121 makes the toolchain the default",
+      "what": "Installs the toolchain of the matrix row: the one of rust-toolchain.toml or the minimum version of Cargo.toml:3",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "update",
+        "&&",
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "build-essential",
+        "libssl-dev",
+        "pkg-config"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sdk-live-tests.yml:45",
+      "has": "sudo apt-get install -y",
+      "platform": "linux",
+      "what": "Installs what the SQLite build of the SDK live tests needs",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sdk-live-tests.yml:103",
+      "has": "rustup toolchain install",
+      "note": "Lines 106-108 also install the SDK's toolchain, the wasm32 target and rust-src when the SDK is built from a git ref",
+      "what": "Installs the toolchain of rust-toolchain.toml for the SDK live tests",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "npm",
+        "pack",
+        "@bitwarden/sdk-internal@${SDK_VERSION}",
+        "--pack-destination",
+        "${RUNNER_TEMP}",
+        "--json"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sdk-live-tests.yml:148",
+      "has": "npm pack \"@bitwarden/sdk-internal@${SDK_VERSION}\"",
+      "needs": {
+        "env": [
+          {
+            "name": "SDK_VERSION",
+            "at": ".github/workflows/sdk-live-tests.yml:144"
+          }
+        ]
+      },
+      "what": "Downloads the published SDK package under test and unpacks it where the SDK's own build would put it",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "bash",
+        "${SDK_DIR}/crates/bitwarden-wasm-internal/build.sh"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/sdk-live-tests/run.sh:58",
+      "has": "crates/bitwarden-wasm-internal/build.sh",
+      "inside": "tools/sdk-live-tests/run.sh",
+      "note": "The script belongs to the sdk-internal repository",
+      "what": "Builds the SDK's WebAssembly package from a checkout of bitwarden/sdk-internal, unless --skip-sdk-build",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/sdk-live-tests/run.sh:60",
+      "has": "npm ci",
+      "inside": "tools/sdk-live-tests/run.sh",
+      "note": "Runs in e2e/wasm of the sdk-internal checkout, outside this repository",
+      "what": "Installs the dependencies of the SDK's live tests",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:live",
+        "--",
+        "${VITEST_ARGS[@]}"
+      ],
+      "shell": true,
+      "runner": "vitest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/sdk-live-tests/run.sh:100",
+      "has": "npm run test:live",
+      "inside": "tools/sdk-live-tests/run.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "BW_LIVE_SERVER_URL",
+            "at": "tools/sdk-live-tests/run.sh:100"
+          }
+        ]
+      },
+      "note": "Runs in e2e/wasm of the sdk-internal checkout, outside this repository",
+      "what": "The line of run.sh that runs the SDK's live tests against the server it started",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-I",
+        "${VW_DIR}/tools/sdk-live-tests/seed_vector.py",
+        "${vector_file}",
+        "${SEEDER_URL}",
+        "${SEEDER_USERNAME}",
+        "${SEEDER_PASSWORD}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/sdk-live-tests/run.sh:124",
+      "has": "tools/sdk-live-tests/seed_vector.py",
+      "inside": "tools/sdk-live-tests/run.sh",
+      "what": "Seeds one of the SDK's test accounts, vault included, through the test seeder, in vectors mode",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--privileged",
+        "--rm",
+        "tonistiigi/binfmt",
+        "--install",
+        "arm64,arm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:49",
+      "has": "tonistiigi/binfmt --install arm64,arm",
+      "from_docs": true,
+      "note": "Lines 32, 37 and 42 give the packages of Debian, Arch and Fedora instead; line 51 removes the emulation",
+      "what": "Installs QEMU emulation on the host, to build the ARM images",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "create",
+        "--name",
+        "vaultwarden",
+        "--use",
+        "--driver-opt",
+        "network=host"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:80",
+      "has": "docker buildx create --name vaultwarden",
+      "from_docs": true,
+      "note": "Line 83 checks it with docker buildx inspect --bootstrap",
+      "what": "Creates the buildx builder of the multi-platform builds",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "registry",
+        "--network",
+        "host",
+        "registry:2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:86",
+      "has": "docker run -d --name registry",
+      "from_docs": true,
+      "what": "Starts a registry on localhost, which the multi-platform builds push to",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "--file",
+        "docker/docker-bake.hcl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:61",
+      "has": "docker buildx bake --file docker/docker-bake.hcl",
+      "from_docs": true,
+      "configured_in": "docker/docker-bake.hcl:54",
+      "what": "Builds the Debian image for the host's architecture",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "--file",
+        "docker/docker-bake.hcl",
+        "debian-arm64"
+      ],
+      "env": {
+        "CARGO_PROFILE": "dev"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:66",
+      "has": "docker buildx bake --file docker/docker-bake.hcl debian-arm64",
+      "from_docs": true,
+      "needs": {
+        "env": [
+          {
+            "name": "SOURCE_COMMIT",
+            "at": "docker/README.md:65"
+          }
+        ]
+      },
+      "what": "Builds the Debian arm64 image with the dev profile",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "--file",
+        "docker/docker-bake.hcl",
+        "alpine-armv6"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:70",
+      "has": "docker buildx bake --file docker/docker-bake.hcl alpine-armv6",
+      "from_docs": true,
+      "needs": {
+        "env": [
+          {
+            "name": "SOURCE_COMMIT",
+            "at": "docker/README.md:69"
+          }
+        ]
+      },
+      "what": "Builds the Alpine armv6 image with the release profile",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "--file",
+        "docker/docker-bake.hcl",
+        "alpine-multi"
+      ],
+      "env": {
+        "CARGO_PROFILE": "dev",
+        "CONTAINER_REGISTRIES": "localhost:5000/vaultwarden/server"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:98",
+      "has": "docker buildx bake --file docker/docker-bake.hcl alpine-multi",
+      "from_docs": true,
+      "needs": {
+        "env": [
+          {
+            "name": "SOURCE_COMMIT",
+            "at": "docker/README.md:96"
+          }
+        ]
+      },
+      "what": "Builds the Alpine image for the four platforms with the dev profile and pushes it to the registry on localhost; nothing is published",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "vaultwarden",
+      "interface": "Web Vault",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-e",
+        "DISABLE_ADMIN_TOKEN=true",
+        "-e",
+        "I_REALLY_WANT_VOLATILE_STORAGE=true",
+        "-p8080:80",
+        "--platform=linux/arm64",
+        "vaultwarden/server:testing-arm64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:132",
+      "has": "docker run --rm -it",
+      "from_docs": true,
+      "port": 8080,
+      "port_in": "docker/README.md:135",
+      "surface": "web",
+      "what": "Tries an arm64 image built with bake.sh: admin panel open and data lost at the end",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "vaultwarden",
+      "interface": "Web Vault",
+      "root": ".",
+      "argv": [
+        "podman",
+        "run",
+        "--rm",
+        "-it",
+        "-e",
+        "DISABLE_ADMIN_TOKEN=true",
+        "-e",
+        "I_REALLY_WANT_VOLATILE_STORAGE=true",
+        "-p8080:80",
+        "--platform=linux/arm64",
+        "localhost/vaultwarden/server:testing-arm64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:171",
+      "has": "podman run --rm -it",
+      "from_docs": true,
+      "port": 8080,
+      "port_in": "docker/README.md:174",
+      "surface": "web",
+      "what": "Tries an arm64 image built with podman-bake.sh: admin panel open and data lost at the end",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "docker",
+        "pull",
+        "vaultwarden/server:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:84",
+      "has": "docker pull vaultwarden/server:latest",
+      "from_docs": true,
+      "what": "Downloads the published image",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "vaultwarden",
+      "interface": "Web Vault",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--detach",
+        "--name",
+        "vaultwarden",
+        "--env",
+        "DOMAIN=https://vw.domain.tld",
+        "--volume",
+        "/vw-data/:/data/",
+        "--restart",
+        "unless-stopped",
+        "--publish",
+        "127.0.0.1:8000:80",
+        "vaultwarden/server:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:85",
+      "has": "docker run --detach --name vaultwarden",
+      "from_docs": true,
+      "port": 8000,
+      "port_in": "README.md:89",
+      "surface": "web",
+      "note": "README.md:99-111 gives the same service as a compose file, which the repository does not hold",
+      "what": "Starts the published image with its data in /vw-data",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--features",
+        "sqlite"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.rs:13",
+      "has": "cargo build --features sqlite",
+      "what": "Debug build of the server with SQLite, the command the build script gives when no database backend is chosen",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "dbg",
+        "--features",
+        "sqlite"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Cargo.toml:302",
+      "has": "[profile.dbg]",
+      "note": "No script or page runs the profile; a database backend must be named (build.rs:13)",
+      "what": "Optimized build with full debug information, for valgrind or heaptrack",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "tools/global_domains.py",
+        "<OUTPUT-FILE>",
+        "[GIT-REF]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/global_domains.py:14",
+      "has": "<OUTPUT-FILE> [GIT-REF]",
+      "note": "The committed list is src/static/global_domains.json",
+      "what": "Rebuilds the list of equivalent domains from the sources of bitwarden/server on GitHub, main unless a ref is given",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vaultwarden",
+      "interface": "Command line",
+      "root": ".",
+      "argv": [
+        "vaultwarden",
+        "hash",
+        "--preset",
+        "owasp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/main.rs:110",
+      "has": "hash [--preset {bitwarden|owasp}]",
+      "interactive": true,
+      "note": "Without --preset it uses the bitwarden preset",
+      "what": "Asks for a password and prints the Argon2 string to use as ADMIN_TOKEN",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "vaultwarden",
+      "interface": "Command line",
+      "root": ".",
+      "argv": [
+        "vaultwarden",
+        "backup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/main.rs:111",
+      "has": "Create a backup of the SQLite database",
+      "what": "Copies the SQLite database beside the original and exits; SIGUSR1 asks a running server for the same copy",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web Vault",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "playwright",
+        "--env-file",
+        "test.env",
+        "run",
+        "Playwright",
+        "test",
+        "--project=mariadb"
+      ],
+      "env": {
+        "DOCKER_BUILDKIT": "1"
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:49",
+      "has": "docker compose --profile playwright --env-file test.env run Playwright test",
+      "from_docs": true,
+      "surface": "web",
+      "what": "Runs the scenarios on MariaDB only",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web Vault",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "playwright",
+        "--env-file",
+        "test.env",
+        "run",
+        "Playwright",
+        "test",
+        "--project=mysql"
+      ],
+      "env": {
+        "DOCKER_BUILDKIT": "1"
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:50",
+      "has": "docker compose --profile playwright --env-file test.env run Playwright test",
+      "from_docs": true,
+      "surface": "web",
+      "what": "Runs the scenarios on MySQL only",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web Vault",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "playwright",
+        "--env-file",
+        "test.env",
+        "run",
+        "Playwright",
+        "test",
+        "--project=postgres"
+      ],
+      "env": {
+        "DOCKER_BUILDKIT": "1"
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:51",
+      "has": "docker compose --profile playwright --env-file test.env run Playwright test",
+      "from_docs": true,
+      "surface": "web",
+      "what": "Runs the scenarios on Postgres only",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web Vault",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "playwright",
+        "--env-file",
+        "test.env",
+        "run",
+        "Playwright",
+        "test",
+        "--project=sqlite"
+      ],
+      "env": {
+        "DOCKER_BUILDKIT": "1"
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:52",
+      "has": "docker compose --profile playwright --env-file test.env run Playwright test",
+      "from_docs": true,
+      "surface": "web",
+      "what": "Runs the scenarios on SQLite only",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web Vault",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "playwright",
+        "--env-file",
+        "test.env",
+        "run",
+        "Playwright",
+        "test",
+        "--project",
+        "sso-sqlite"
+      ],
+      "env": {
+        "DOCKER_BUILDKIT": "1"
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:60",
+      "has": "docker compose --profile playwright --env-file test.env run Playwright test",
+      "from_docs": true,
+      "surface": "web",
+      "what": "Runs the single sign-on scenarios on SQLite, with Keycloak as the provider",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web Vault",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "playwright",
+        "--env-file",
+        "test.env",
+        "run",
+        "Playwright",
+        "test",
+        "--project=sqlite",
+        "tests/login.spec.ts"
+      ],
+      "env": {
+        "DOCKER_BUILDKIT": "1"
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:76",
+      "has": "docker compose --profile playwright --env-file test.env run Playwright test",
+      "from_docs": true,
+      "surface": "web",
+      "also_in": [
+        "playwright/README.md:77"
+      ],
+      "note": "Lines 83 and 84 choose one test, by title with -g or by line",
+      "what": "Runs one file of scenarios on SQLite",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "scenarios",
+      "interface": "Web Vault",
+      "root": "playwright",
+      "argv": [
+        "npx",
+        "playwright",
+        "test"
+      ],
+      "env": {
+        "PW_KEEP_SERVICE_RUNNING": "true"
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:68",
+      "has": "npx playwright test",
+      "from_docs": true,
+      "surface": "web",
+      "targets": [
+        "vaultwarden"
+      ],
+      "what": "Runs the scenarios outside Docker and leaves the databases and Keycloak running for the next run",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web Vault",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "vaultwarden",
+        "--env-file",
+        ".env",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:131",
+      "has": "docker compose --profile vaultwarden --env-file .env up",
+      "from_docs": true,
+      "configured_in": "playwright/docker-compose.yml:14",
+      "before": [
+        {
+          "root": "playwright",
+          "argv": [
+            "cp",
+            ".env.template",
+            ".env"
+          ],
+          "declared_in": "playwright/README.md:124"
+        }
+      ],
+      "port": 8000,
+      "port_in": "playwright/.env.template:49",
+      "surface": "web",
+      "note": "Keycloak answers on 8080 (.env.template:38) and Maildev's page on 1080 (docker-compose.yml:107); README:177 stops the stack",
+      "what": "Starts the local single sign-on stack: the server with its Web Vault, Keycloak and its setup, and Maildev",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "scenarios",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "keycloak",
+        "--env-file",
+        ".env",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:155",
+      "has": "docker compose --profile keycloak --env-file .env up",
+      "from_docs": true,
+      "configured_in": "playwright/docker-compose.yml:109",
+      "before": [
+        {
+          "root": "playwright",
+          "argv": [
+            "cp",
+            ".env.template",
+            ".env"
+          ],
+          "declared_in": "playwright/README.md:124"
+        }
+      ],
+      "port": 8080,
+      "port_in": "playwright/.env.template:38",
+      "what": "Starts only Keycloak and its setup, for a server run outside Docker",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "scenarios",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "keycloak",
+        "--env-file",
+        "test.env",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/tests/setups/sso-setup.ts:10",
+      "has": "docker compose --profile keycloak --env-file test.env up",
+      "configured_in": "playwright/docker-compose.yml:109",
+      "port": 8081,
+      "port_in": "playwright/test.env:44",
+      "what": "The setup of the sso-* projects starts Keycloak and its setup container",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "scenarios",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "playwright",
+        "--env-file",
+        "test.env",
+        "up",
+        "-d",
+        "${serviceName}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/global-utils.ts:58",
+      "has": "up -d ${serviceName}",
+      "configured_in": "playwright/docker-compose.yml:65",
+      "what": "The setup of a database project starts its container: Mariadb, Mysql or Postgres",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "vaultwarden",
+      "interface": "Web Vault",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "playwright",
+        "--env-file",
+        "test.env",
+        "up",
+        "-d",
+        "Vaultwarden"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/global-utils.ts:202",
+      "has": "up -d Vaultwarden",
+      "configured_in": "playwright/docker-compose.yml:14",
+      "port": 8003,
+      "port_in": "playwright/test.env:54",
+      "surface": "web",
+      "what": "Each file of scenarios starts the server with its own settings and database",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "vaultwarden",
+      "interface": "Web Vault",
+      "root": "playwright/compose/warden",
+      "argv": [
+        "/start.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/compose/warden/Dockerfile:41",
+      "has": "ENTRYPOINT [\"/start.sh\"]",
+      "port": 8003,
+      "port_in": "playwright/test.env:54",
+      "surface": "web",
+      "note": "Image WORKDIR / (Dockerfile:34); start.sh and the binary come from the prebuilt image",
+      "what": "Starts the server in the test image, over HTTPS with the certificate made at the build",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vaultwarden",
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "${path}",
+        "--profile",
+        "playwright",
+        "--env-file",
+        "test.env",
+        "build",
+        "VaultwardenPrebuild"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/global-setup.ts:12",
+      "has": "build VaultwardenPrebuild",
+      "configured_in": "playwright/docker-compose.yml:2",
+      "what": "Builds the server image from the checkout before the scenarios run",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vaultwarden",
+      "root": "playwright/compose/warden",
+      "argv": [
+        "/build.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/compose/warden/Dockerfile:14",
+      "has": "RUN /build.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "REPO_URL",
+            "at": "playwright/compose/warden/Dockerfile:5"
+          },
+          {
+            "name": "COMMIT_HASH",
+            "at": "playwright/compose/warden/Dockerfile:6"
+          }
+        ]
+      },
+      "note": "With REPO_URL and COMMIT_HASH set it first clones that Web Vault, runs npm ci (build.sh:17) and npm run dist:oss:selfhost (build.sh:20)",
+      "what": "Prepares the Web Vault of the test image: lowers its KDF iterations and makes a self-signed certificate",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "${TAG_ARGS[@]}",
+        "$(printf \"${IMAGES[0]}@sha256:%s \" *)"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:350",
+      "has": "docker buildx imagetools create",
+      "needs": {
+        "env": [
+          {
+            "name": "BASE_TAGS",
+            "at": ".github/workflows/release.yml:336"
+          },
+          {
+            "name": "CONTAINER_REGISTRIES",
+            "at": ".github/workflows/release.yml:337"
+          }
+        ]
+      },
+      "note": "Runs in the runner's temporary digests folder (release.yml:334); the Alpine image adds -alpine to its tags",
+      "what": "Joins the platform images in one manifest and publishes its tags on every registry in use: testing from main, latest and the version from a tag",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+        "job": "docker-build",
+        "step": 19
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:240",
+      "has": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+      "what": "Publishes on GitHub the provenance attestation of the binary of one platform",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+        "job": "merge-manifests",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:368",
+      "has": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+      "also_in": [
+        ".github/workflows/release.yml:376",
+        ".github/workflows/release.yml:384"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DIGEST_SHA",
+            "at": ".github/workflows/release.yml:371"
+          }
+        ]
+      },
+      "what": "Pushes the provenance attestation of the image beside it on Docker Hub, and by the same step on ghcr.io and Quay.io",
       "in_daodan": "not measured"
     }
   ],
@@ -901,6 +2177,11 @@
           "where": "script",
           "at": "tools/sdk-live-tests/run.sh:73",
           "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:26",
+          "how": "literal"
         }
       ],
       "what": "Data folder (or s3:// URL); must exist at start"
@@ -923,6 +2204,31 @@
           "where": "script",
           "at": "tools/sdk-live-tests/run.sh:73",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:29",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "playwright/global-utils.ts:159",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "playwright/global-utils.ts:162",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "playwright/global-utils.ts:165",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:57",
+          "how": "literal"
         }
       ],
       "what": "Database URL; its scheme picks SQLite, MySQL or PostgreSQL, defaults to db.sqlite3 in the data folder; may carry a password"
@@ -939,6 +2245,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:563",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:30",
+          "how": "literal"
+        }
+      ],
       "what": "Icon cache folder, icon_cache in the data folder by default"
     },
     {
@@ -953,6 +2266,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:565",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:31",
+          "how": "literal"
+        }
+      ],
       "what": "Attachment files folder"
     },
     {
@@ -967,6 +2287,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:567",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:32",
+          "how": "literal"
+        }
+      ],
       "what": "Send files folder"
     },
     {
@@ -981,6 +2308,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:569",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:36",
+          "how": "literal"
+        }
+      ],
       "what": "Temporary upload folder"
     },
     {
@@ -995,6 +2329,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:571",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:40",
+          "how": "literal"
+        }
+      ],
       "what": "Folder of custom e-mail and admin templates"
     },
     {
@@ -1009,6 +2350,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:573",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:29",
+          "how": "literal"
+        }
+      ],
       "what": "Path of the key that signs session JWTs, rsa_key in the data folder by default"
     },
     {
@@ -1023,6 +2371,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:575",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:45",
+          "how": "literal"
+        }
+      ],
       "what": "Folder of the prebuilt Web Vault"
     },
     {
@@ -1037,6 +2392,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:579",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:110",
+          "how": "literal"
+        }
+      ],
       "feature": "live sync notifications",
       "what": "Mounts the WebSocket notification hub"
     },
@@ -1052,6 +2414,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:583",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:119",
+          "how": "literal"
+        }
+      ],
       "feature": "mobile push notifications",
       "what": "Sends push notifications through the Bitwarden relay"
     },
@@ -1067,6 +2436,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:585",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:125",
+          "how": "literal"
+        }
+      ],
       "what": "Address of the Bitwarden push relay"
     },
     {
@@ -1081,6 +2457,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:587",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:126",
+          "how": "literal"
+        }
+      ],
       "what": "Address of the Bitwarden identity service for the relay token"
     },
     {
@@ -1095,6 +2478,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:589",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:120",
+          "how": "literal"
+        }
+      ],
       "feature": "mobile push notifications",
       "what": "Installation id issued by Bitwarden for the push relay"
     },
@@ -1110,6 +2500,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:591",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:121",
+          "how": "literal"
+        }
+      ],
       "feature": "mobile push notifications",
       "what": "Installation key issued by Bitwarden for the push relay"
     },
@@ -1125,6 +2522,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:596",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:150",
+          "how": "literal"
+        }
+      ],
       "what": "Poll interval of the job scheduler; 0 turns the jobs off"
     },
     {
@@ -1139,6 +2543,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:599",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:154",
+          "how": "literal"
+        }
+      ],
       "what": "Cron schedule of the expired Send purge"
     },
     {
@@ -1153,6 +2564,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:602",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:158",
+          "how": "literal"
+        }
+      ],
       "what": "Cron schedule of the trash purge"
     },
     {
@@ -1167,6 +2585,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:605",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:162",
+          "how": "literal"
+        }
+      ],
       "what": "Cron schedule of the incomplete two-step login notice"
     },
     {
@@ -1181,6 +2606,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:608",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:166",
+          "how": "literal"
+        }
+      ],
       "what": "Cron schedule of the emergency access reminder"
     },
     {
@@ -1195,6 +2627,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:611",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:170",
+          "how": "literal"
+        }
+      ],
       "what": "Cron schedule of the emergency request timeout"
     },
     {
@@ -1209,6 +2648,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:614",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:174",
+          "how": "literal"
+        }
+      ],
       "what": "Cron schedule of the event log cleanup"
     },
     {
@@ -1223,6 +2669,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:617",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:181",
+          "how": "literal"
+        }
+      ],
       "what": "Cron schedule of the device login request purge"
     },
     {
@@ -1237,6 +2690,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:620",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:185",
+          "how": "literal"
+        }
+      ],
       "what": "Cron schedule of the Duo context purge"
     },
     {
@@ -1251,6 +2711,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:623",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:189",
+          "how": "literal"
+        }
+      ],
       "what": "Cron schedule of the incomplete SSO sign-in purge"
     },
     {
@@ -1267,14 +2734,15 @@
       "read_in": [
         "src/config.rs:264",
         "playwright/playwright.config.ts:39",
-        "playwright/compose/keycloak/setup.sh:23"
+        "playwright/compose/keycloak/setup.sh:23",
+        "docker/healthcheck.sh:60"
       ],
       "required": false,
       "default_in": "src/config.rs:630",
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:56",
           "how": "literal"
         },
         {
@@ -1290,6 +2758,11 @@
         {
           "where": "template",
           "at": "playwright/.env.template:51",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:205",
           "how": "literal"
         }
       ],
@@ -1307,7 +2780,7 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:632",
-      "what": "Marks DOMAIN as set by the operator"
+      "what": "Whether DOMAIN is set; the server overwrites it at start (src/config.rs:342), so a value given here has no effect"
     },
     {
       "name": "DOMAIN_ORIGIN",
@@ -1344,11 +2817,24 @@
         "vaultwarden"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:638",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tools/sdk-live-tests/run.sh:74",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:46",
+          "how": "literal"
+        }
+      ],
       "feature": "Web Vault",
       "what": "Serves the Web Vault; the server stops at start when it is on and the folder is missing"
     },
@@ -1364,6 +2850,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:642",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:216",
+          "how": "literal"
+        }
+      ],
       "what": "Allows users to create Sends"
     },
     {
@@ -1378,6 +2871,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:645",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:398",
+          "how": "literal"
+        }
+      ],
       "what": "URL of the autofill rules given to clients"
     },
     {
@@ -1392,6 +2892,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:220",
+          "how": "empty"
+        }
+      ],
       "feature": "breach report",
       "what": "Have I Been Pwned API key"
     },
@@ -1407,6 +2914,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:229",
+          "how": "empty"
+        }
+      ],
       "what": "Attachment storage limit per user, in KB"
     },
     {
@@ -1421,6 +2935,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:225",
+          "how": "empty"
+        }
+      ],
       "what": "Attachment storage limit per organization, in KB"
     },
     {
@@ -1435,6 +2956,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:233",
+          "how": "empty"
+        }
+      ],
       "what": "Send file storage limit per user, in KB"
     },
     {
@@ -1449,6 +2977,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:238",
+          "how": "empty"
+        }
+      ],
       "what": "Days after which trashed items are deleted"
     },
     {
@@ -1463,6 +2998,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:667",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:245",
+          "how": "literal"
+        }
+      ],
       "what": "Minutes before an unfinished two-step login triggers a notice"
     },
     {
@@ -1477,6 +3019,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:673",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:252",
+          "how": "literal"
+        }
+      ],
       "what": "Serves only cached icons"
     },
     {
@@ -1496,6 +3045,11 @@
         {
           "where": "script",
           "at": "tools/sdk-live-tests/run.sh:75",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:255",
           "how": "literal"
         }
       ],
@@ -1520,6 +3074,11 @@
           "where": "script",
           "at": "tools/sdk-live-tests/run.sh:75",
           "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:262",
+          "how": "literal"
         }
       ],
       "what": "Requires e-mail verification before the first login"
@@ -1536,6 +3095,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:680",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:266",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds between verification e-mail resends"
     },
     {
@@ -1550,6 +3116,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:682",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:270",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum verification e-mail resends"
     },
     {
@@ -1564,6 +3137,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:684",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:274",
+          "how": "literal"
+        }
+      ],
       "what": "E-mail domains allowed to register even when signups are off"
     },
     {
@@ -1578,6 +3158,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:686",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:279",
+          "how": "literal"
+        }
+      ],
       "feature": "organization event log",
       "what": "Records organization events"
     },
@@ -1593,6 +3180,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:689",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:283",
+          "how": "empty"
+        }
+      ],
       "what": "Users allowed to create organizations"
     },
     {
@@ -1607,6 +3201,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:691",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:290",
+          "how": "literal"
+        }
+      ],
       "what": "Lets organization admins invite non-registered users"
     },
     {
@@ -1621,6 +3222,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:694",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:296",
+          "how": "literal"
+        }
+      ],
       "what": "Validity of invitation links"
     },
     {
@@ -1635,6 +3243,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:696",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:300",
+          "how": "literal"
+        }
+      ],
       "what": "Enables emergency access"
     },
     {
@@ -1649,6 +3264,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:698",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:304",
+          "how": "literal"
+        }
+      ],
       "what": "Lets users change their e-mail"
     },
     {
@@ -1667,7 +3289,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:61",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:35",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:308",
           "how": "literal"
         }
       ],
@@ -1685,6 +3317,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:703",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:311",
+          "how": "literal"
+        }
+      ],
       "what": "Lets users store a password hint"
     },
     {
@@ -1699,6 +3338,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:707",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:317",
+          "how": "literal"
+        }
+      ],
       "what": "Shows the password hint on the page when SMTP is not configured"
     },
     {
@@ -1721,7 +3367,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:59",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:27",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:465",
           "how": "literal"
         }
       ],
@@ -1740,6 +3396,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:713",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:292",
+          "how": "literal"
+        }
+      ],
       "what": "Organization name in invitation e-mails"
     },
     {
@@ -1754,6 +3417,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:177",
+          "how": "empty"
+        }
+      ],
       "what": "Days events are kept; unset keeps them forever"
     },
     {
@@ -1772,7 +3442,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:60",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:30",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:325",
           "how": "literal"
         }
       ],
@@ -1794,8 +3474,13 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:62",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:28",
+          "how": "reference"
         }
       ],
       "what": "Lowest KDF iteration count a client may set (accounts::post_kdf); only unsafe_test_mode builds let it be changed"
@@ -1812,6 +3497,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:730",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:333",
+          "how": "literal"
+        }
+      ],
       "what": "Header that carries the client IP behind a proxy"
     },
     {
@@ -1826,6 +3518,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:740",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:348",
+          "how": "literal"
+        }
+      ],
       "what": "Proxies whose IP header is trusted"
     },
     {
@@ -1840,6 +3539,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:747",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:361",
+          "how": "literal"
+        }
+      ],
       "what": "Icon source: internal, bitwarden, duckduckgo, google or a URL template"
     },
     {
@@ -1854,6 +3560,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:757",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:369",
+          "how": "literal"
+        }
+      ],
       "what": "HTTP redirect code for an external icon service"
     },
     {
@@ -1868,6 +3581,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:759",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:373",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds an icon stays cached"
     },
     {
@@ -1882,6 +3602,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:761",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:376",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds a missing icon stays cached"
     },
     {
@@ -1896,6 +3623,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:763",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:381",
+          "how": "literal"
+        }
+      ],
       "what": "Icon download timeout"
     },
     {
@@ -1938,6 +3672,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:387",
+          "how": "literal"
+        }
+      ],
       "what": "Hosts the server must not contact"
     },
     {
@@ -1952,6 +3693,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:776",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:392",
+          "how": "literal"
+        }
+      ],
       "what": "Blocks outgoing requests to non-global IPs"
     },
     {
@@ -1966,6 +3714,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:780",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:640",
+          "how": "literal"
+        }
+      ],
       "what": "Turns off remember-this-device for two-step login"
     },
     {
@@ -1980,6 +3735,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:782",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:643",
+          "how": "literal"
+        }
+      ],
       "what": "Days a remembered device skips two-step login"
     },
     {
@@ -1994,6 +3756,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:785",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:660",
+          "how": "literal"
+        }
+      ],
       "what": "Asks for user verification in WebAuthn two-step login"
     },
     {
@@ -2008,6 +3777,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:789",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:655",
+          "how": "literal"
+        }
+      ],
       "what": "Refuses TOTP codes from adjacent time steps"
     },
     {
@@ -2022,6 +3798,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:794",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:666",
+          "how": "literal"
+        }
+      ],
       "what": "Extra origins accepted for passkey sign-in"
     },
     {
@@ -2036,6 +3819,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:797",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:430",
+          "how": "empty"
+        }
+      ],
       "what": "Feature flags sent to clients"
     },
     {
@@ -2050,6 +3840,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:801",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:434",
+          "how": "literal"
+        }
+      ],
       "what": "Refuses logins when the new-device e-mail cannot be sent"
     },
     {
@@ -2064,6 +3861,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:805",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:42",
+          "how": "literal"
+        }
+      ],
       "what": "Reloads templates on every render"
     },
     {
@@ -2078,6 +3882,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:807",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:437",
+          "how": "literal"
+        }
+      ],
       "what": "Enables extended logging"
     },
     {
@@ -2092,6 +3903,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:809",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:441",
+          "how": "literal"
+        }
+      ],
       "what": "Timestamp format of the log"
     },
     {
@@ -2106,6 +3924,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:811",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:445",
+          "how": "literal"
+        }
+      ],
       "what": "Logs to syslog"
     },
     {
@@ -2120,6 +3945,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:448",
+          "how": "literal"
+        }
+      ],
       "what": "Also logs to this file"
     },
     {
@@ -2138,12 +3970,22 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:57",
           "how": "literal"
         },
         {
           "where": "template",
           "at": "playwright/.env.template:52",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:33",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:456",
           "how": "literal"
         }
       ],
@@ -2161,6 +4003,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:820",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:74",
+          "how": "literal"
+        }
+      ],
       "what": "SQLite write-ahead log mode"
     },
     {
@@ -2175,6 +4024,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:823",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:78",
+          "how": "literal"
+        }
+      ],
       "what": "Database connection retries at start"
     },
     {
@@ -2189,6 +4045,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:826",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:82",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds to wait for a pool connection"
     },
     {
@@ -2203,6 +4066,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:829",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:86",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds before an idle connection closes"
     },
     {
@@ -2217,6 +4087,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:832",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:94",
+          "how": "literal"
+        }
+      ],
       "what": "Pool maximum size"
     },
     {
@@ -2231,6 +4108,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:835",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:90",
+          "how": "literal"
+        }
+      ],
       "what": "Pool minimum size"
     },
     {
@@ -2245,6 +4129,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:838",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:103",
+          "how": "literal"
+        }
+      ],
       "what": "SQL run on every new connection"
     },
     {
@@ -2259,6 +4150,23 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:841",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docker/README.md:133",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/README.md:172",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:471",
+          "how": "literal"
+        }
+      ],
       "what": "Opens the admin panel without a token, for use behind an authenticating proxy"
     },
     {
@@ -2273,6 +4181,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:844",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:486",
+          "how": "empty"
+        }
+      ],
       "what": "Origins allowed to frame the Web Vault"
     },
     {
@@ -2287,6 +4202,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:847",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:494",
+          "how": "literal"
+        }
+      ],
       "what": "Extra connect-src origins of the CSP"
     },
     {
@@ -2301,6 +4223,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:850",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:497",
+          "how": "literal"
+        }
+      ],
       "what": "Login rate limit window"
     },
     {
@@ -2319,12 +4248,22 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:58",
           "how": "literal"
         },
         {
           "where": "script",
           "at": "tools/sdk-live-tests/run.sh:75",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:34",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:500",
           "how": "literal"
         }
       ],
@@ -2342,6 +4281,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:855",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:504",
+          "how": "literal"
+        }
+      ],
       "what": "Rate limit window of unauthenticated routes"
     },
     {
@@ -2356,6 +4302,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:857",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:507",
+          "how": "literal"
+        }
+      ],
       "what": "Unauthenticated requests allowed per window"
     },
     {
@@ -2370,6 +4323,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:860",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:474",
+          "how": "literal"
+        }
+      ],
       "what": "Admin login rate limit window"
     },
     {
@@ -2384,6 +4344,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:862",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:476",
+          "how": "literal"
+        }
+      ],
       "what": "Admin login attempts per window"
     },
     {
@@ -2398,6 +4365,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:865",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:479",
+          "how": "literal"
+        }
+      ],
       "what": "Minutes an admin session lasts"
     },
     {
@@ -2412,6 +4386,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:868",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:514",
+          "how": "literal"
+        }
+      ],
       "what": "Enables organization groups"
     },
     {
@@ -2426,6 +4407,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:872",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:523",
+          "how": "literal"
+        }
+      ],
       "what": "Enables custom member roles"
     },
     {
@@ -2440,6 +4428,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:876",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:529",
+          "how": "literal"
+        }
+      ],
       "what": "Raises the note size limit"
     },
     {
@@ -2454,6 +4449,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:883",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:535",
+          "how": "literal"
+        }
+      ],
       "what": "Requires the single-organization policy with account recovery"
     },
     {
@@ -2471,6 +4473,13 @@
       ],
       "required": false,
       "default_in": "src/config.rs:887",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:540",
+          "how": "literal"
+        }
+      ],
       "what": "Prefers IPv6 in DNS lookups"
     },
     {
@@ -2480,20 +4489,31 @@
         "vaultwarden"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:893",
-      "feature": "single sign-on",
-      "what": "Enables OpenID Connect sign-in",
       "set_in": [
         {
           "where": "template",
           "at": "playwright/.env.template:56",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:41",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:547",
+          "how": "literal"
         }
-      ]
+      ],
+      "feature": "single sign-on",
+      "what": "Enables OpenID Connect sign-in"
     },
     {
       "name": "SSO_ONLY",
@@ -2502,19 +4522,30 @@
         "vaultwarden"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:895",
-      "what": "Allows only SSO sign-in",
       "set_in": [
         {
           "where": "template",
           "at": "playwright/.env.template:57",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:43",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:550",
+          "how": "literal"
         }
-      ]
+      ],
+      "what": "Allows only SSO sign-in"
     },
     {
       "name": "SSO_SIGNUPS_ALLOWED",
@@ -2528,6 +4559,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:897",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:553",
+          "how": "literal"
+        }
+      ],
       "what": "Creates accounts on first SSO sign-in"
     },
     {
@@ -2542,6 +4580,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:899",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:556",
+          "how": "literal"
+        }
+      ],
       "what": "Links an SSO identity to an existing account by e-mail"
     },
     {
@@ -2556,13 +4601,21 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:901",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:559",
+          "how": "literal"
+        }
+      ],
       "what": "Accepts provider e-mails whose verification is unknown"
     },
     {
       "name": "SSO_CLIENT_ID",
       "secret": false,
       "units": [
-        "vaultwarden"
+        "vaultwarden",
+        "scenarios"
       ],
       "used_for": [
         "starts",
@@ -2577,12 +4630,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:69",
           "how": "literal"
         },
         {
           "where": "template",
           "at": "playwright/.env.template:58",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:579",
           "how": "literal"
         }
       ],
@@ -2592,7 +4650,8 @@
       "name": "SSO_CLIENT_SECRET",
       "secret": true,
       "units": [
-        "vaultwarden"
+        "vaultwarden",
+        "scenarios"
       ],
       "used_for": [
         "starts",
@@ -2607,12 +4666,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:70",
           "how": "literal"
         },
         {
           "where": "template",
           "at": "playwright/.env.template:59",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:580",
           "how": "literal"
         }
       ],
@@ -2638,12 +4702,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:71",
           "how": "literal"
         },
         {
           "where": "template",
           "at": "playwright/.env.template:60",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:564",
           "how": "literal"
         }
       ],
@@ -2656,11 +4725,24 @@
         "vaultwarden"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:909",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:44",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:567",
+          "how": "literal"
+        }
+      ],
       "what": "OIDC scopes requested"
     },
     {
@@ -2675,6 +4757,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:911",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:570",
+          "how": "literal"
+        }
+      ],
       "what": "Extra parameters of the authorize request"
     },
     {
@@ -2689,6 +4778,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:913",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:573",
+          "how": "literal"
+        }
+      ],
       "what": "Uses PKCE in the code flow"
     },
     {
@@ -2703,6 +4799,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:576",
+          "how": "literal"
+        }
+      ],
       "what": "Extra token audiences accepted"
     },
     {
@@ -2717,6 +4820,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:583",
+          "how": "literal"
+        }
+      ],
       "what": "Master password policy applied to SSO users"
     },
     {
@@ -2726,11 +4836,24 @@
         "vaultwarden"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:921",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:39",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:586",
+          "how": "literal"
+        }
+      ],
       "what": "Uses the provider only to authenticate, not for session length"
     },
     {
@@ -2745,6 +4868,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:923",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:589",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds the discovered OIDC client is cached"
     },
     {
@@ -2763,12 +4893,22 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:72",
           "how": "literal"
         },
         {
           "where": "template",
           "at": "playwright/.env.template:53",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:40",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:592",
           "how": "literal"
         }
       ],
@@ -2800,6 +4940,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:602",
+          "how": "literal"
+        }
+      ],
       "feature": "YubiKey OTP",
       "what": "YubiCloud client id"
     },
@@ -2815,6 +4962,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:603",
+          "how": "literal"
+        }
+      ],
       "feature": "YubiKey OTP",
       "what": "YubiCloud secret key"
     },
@@ -2830,6 +4984,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:604",
+          "how": "literal"
+        }
+      ],
       "what": "Validation server other than YubiCloud"
     },
     {
@@ -2858,6 +5019,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:612",
+          "how": "literal"
+        }
+      ],
       "feature": "Duo two-step login",
       "what": "Duo integration key (client id)"
     },
@@ -2873,6 +5041,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:613",
+          "how": "literal"
+        }
+      ],
       "feature": "Duo two-step login",
       "what": "Duo secret key"
     },
@@ -2888,6 +5063,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:614",
+          "how": "literal"
+        }
+      ],
       "feature": "Duo two-step login",
       "what": "Duo API host"
     },
@@ -2917,6 +5099,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:957",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:692",
+          "how": "literal"
+        }
+      ],
       "what": "Sends e-mail through a sendmail command instead of SMTP"
     },
     {
@@ -2931,6 +5120,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:694",
+          "how": "literal"
+        }
+      ],
       "what": "Path of the sendmail command"
     },
     {
@@ -2940,20 +5136,31 @@
         "vaultwarden"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
-      "feature": "outgoing e-mail",
-      "what": "SMTP server host",
       "set_in": [
         {
           "where": "template",
           "at": "playwright/.env.template:62",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:36",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:675",
+          "how": "literal"
         }
-      ]
+      ],
+      "feature": "outgoing e-mail",
+      "what": "SMTP server host"
     },
     {
       "name": "SMTP_SSL",
@@ -2999,12 +5206,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:64",
           "how": "literal"
         },
         {
           "where": "template",
           "at": "playwright/.env.template:64",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:688",
           "how": "literal"
         }
       ],
@@ -3014,7 +5226,8 @@
       "name": "SMTP_PORT",
       "secret": false,
       "units": [
-        "vaultwarden"
+        "vaultwarden",
+        "scenarios"
       ],
       "used_for": [
         "starts",
@@ -3029,16 +5242,21 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
-          "how": "literal"
+          "at": "playwright/test.env:65",
+          "how": "reference"
         },
         {
           "where": "template",
           "at": "playwright/.env.template:63",
           "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:689",
+          "how": "literal"
         }
       ],
-      "what": "SMTP port, derived from SMTP_SECURITY"
+      "what": "SMTP port, derived from SMTP_SECURITY; the compose Maildev is published on it too"
     },
     {
       "name": "SMTP_FROM",
@@ -3047,19 +5265,30 @@
         "vaultwarden"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:971",
-      "what": "Sender address",
       "set_in": [
         {
           "where": "template",
           "at": "playwright/.env.template:66",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:37",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:676",
+          "how": "literal"
         }
-      ]
+      ],
+      "what": "Sender address"
     },
     {
       "name": "SMTP_FROM_NAME",
@@ -3077,12 +5306,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:66",
           "how": "literal"
         },
         {
           "where": "template",
           "at": "playwright/.env.template:67",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:677",
           "how": "literal"
         }
       ],
@@ -3100,6 +5334,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:678",
+          "how": "literal"
+        }
+      ],
       "what": "SMTP user"
     },
     {
@@ -3114,6 +5355,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:679",
+          "how": "literal"
+        }
+      ],
       "what": "SMTP password"
     },
     {
@@ -3128,6 +5376,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:699",
+          "how": "empty"
+        }
+      ],
       "what": "SMTP authentication mechanisms"
     },
     {
@@ -3146,12 +5401,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:67",
           "how": "literal"
         },
         {
           "where": "template",
           "at": "playwright/.env.template:65",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:680",
           "how": "literal"
         }
       ],
@@ -3169,6 +5429,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:704",
+          "how": "empty"
+        }
+      ],
       "what": "Name sent in the SMTP HELO"
     },
     {
@@ -3183,6 +5450,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:985",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:707",
+          "how": "literal"
+        }
+      ],
       "what": "Embeds the e-mail images instead of linking them"
     },
     {
@@ -3192,11 +5466,24 @@
         "vaultwarden"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:989",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:38",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:712",
+          "how": "literal"
+        }
+      ],
       "what": "Logs the SMTP exchange"
     },
     {
@@ -3211,6 +5498,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:991",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:718",
+          "how": "literal"
+        }
+      ],
       "what": "Accepts invalid SMTP certificates"
     },
     {
@@ -3225,6 +5519,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:993",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:723",
+          "how": "literal"
+        }
+      ],
       "what": "Accepts SMTP certificates for other hostnames"
     },
     {
@@ -3253,6 +5554,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:1001",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:622",
+          "how": "literal"
+        }
+      ],
       "what": "Digits of the e-mail code"
     },
     {
@@ -3267,6 +5575,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:1003",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:626",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds an e-mail code stays valid"
     },
     {
@@ -3281,6 +5596,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:1005",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:629",
+          "how": "literal"
+        }
+      ],
       "what": "Wrong e-mail codes allowed"
     },
     {
@@ -3295,6 +5617,13 @@
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:1007",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.template:632",
+          "how": "literal"
+        }
+      ],
       "what": "Sets up e-mail two-step login at registration regardless of organization policy"
     },
     {
@@ -3304,11 +5633,24 @@
         "vaultwarden"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/config.rs:264",
       "required": false,
       "default_in": "src/config.rs:1009",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:31",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:634",
+          "how": "literal"
+        }
+      ],
       "what": "Sets up e-mail two-step login as a fallback provider when needed"
     },
     {
@@ -3340,19 +5682,26 @@
       ],
       "read_in": [
         "src/auth.rs:613",
-        "src/main.rs:556"
+        "src/main.rs:556",
+        "src/auth.rs:1384",
+        "docker/healthcheck.sh:61"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:55",
           "how": "literal"
         },
         {
           "where": "template",
           "at": "playwright/.env.template:50",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:734",
           "how": "literal"
         }
       ],
@@ -3369,7 +5718,10 @@
         "starts",
         "tests"
       ],
-      "read_in": "src/main.rs:556",
+      "read_in": [
+        "src/main.rs:556",
+        "docker/healthcheck.sh:56"
+      ],
       "required": false,
       "default_in": "docker/Dockerfile.debian:173",
       "set_in": [
@@ -3386,6 +5738,11 @@
         {
           "where": "template",
           "at": "playwright/.env.template:48",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.template:731",
           "how": "literal"
         }
       ],
@@ -3420,7 +5777,7 @@
         },
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:54",
           "how": "literal"
         },
         {
@@ -3464,24 +5821,47 @@
         "vaultwarden"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/main.rs:478",
       "required": false,
       "default_in": null,
-      "what": "Lets the container start without a mounted data volume",
       "set_in": [
         {
           "where": "template",
           "at": "playwright/.env.template:54",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:32",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docker/README.md:134",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/README.md:173",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "playwright/global-utils.ts:168",
+          "how": "literal"
         }
-      ]
+      ],
+      "what": "Lets the container start without a mounted data volume"
     },
     {
       "name": "UMASK",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "starts"
       ],
@@ -3543,7 +5923,14 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "build.rs:29",
+      "read_in": [
+        "build.rs:29",
+        "docker/docker-bake.hcl:34",
+        "docker/bake_env.sh:10",
+        "docker/podman-bake.sh:47",
+        "docker/Dockerfile.debian:122",
+        "docker/Dockerfile.alpine:97"
+      ],
       "required": false,
       "default_in": null,
       "what": "Version string compiled into the binary; falls back to BWRS_VERSION and then git"
@@ -3817,7 +6204,9 @@
     {
       "name": "ENV",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
@@ -3827,7 +6216,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:5",
           "how": "literal"
         },
         {
@@ -3841,17 +6230,23 @@
     {
       "name": "DC_ENV_FILE",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
-      "read_in": "playwright/docker-compose.yml:25",
+      "read_in": [
+        "playwright/docker-compose.yml:25",
+        "playwright/docker-compose.yml:116",
+        "playwright/docker-compose.yml:131"
+      ],
       "required": false,
       "default_in": "playwright/docker-compose.yml:25",
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:6",
           "how": "literal"
         },
         {
@@ -3865,26 +6260,32 @@
     {
       "name": "PW_VW_REPO_URL",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": "playwright/docker-compose.yml:23",
       "required": false,
       "default_in": null,
-      "what": "Repository of a Web Vault that the test image builds in place of the prebuilt one (playwright/compose/warden/build.sh)"
+      "what": "Repository of a Web Vault that the test image builds in place of the prebuilt one (playwright/compose/warden/build.sh)",
+      "documented_in": "playwright/test.env:75"
     },
     {
       "name": "PW_VW_COMMIT_HASH",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": "playwright/docker-compose.yml:24",
       "required": false,
       "default_in": null,
-      "what": "Commit of that Web Vault repository"
+      "what": "Commit of that Web Vault repository",
+      "documented_in": "playwright/test.env:76"
     },
     {
       "name": "PW_KEEP_SERVICE_RUNNING",
@@ -3895,13 +6296,22 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "playwright/global-utils.ts:210",
+      "read_in": [
+        "playwright/global-utils.ts:210",
+        "playwright/tests/setups/db-teardown.ts:8",
+        "playwright/tests/setups/sso-teardown.ts:9"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:13",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "playwright/README.md:68",
           "how": "literal"
         }
       ],
@@ -3922,7 +6332,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:14",
           "how": "literal"
         }
       ],
@@ -3943,11 +6353,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:19",
           "how": "literal"
         }
       ],
-      "what": "Maildev web port"
+      "what": "Web port of the Maildev that the tests start in process"
     },
     {
       "name": "MAILDEV_SMTP_PORT",
@@ -3964,11 +6374,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:20",
           "how": "literal"
         }
       ],
-      "what": "Maildev SMTP port"
+      "what": "SMTP port of the Maildev that the tests start in process"
     },
     {
       "name": "MAILDEV_HOST",
@@ -3985,7 +6395,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:21",
           "how": "literal"
         }
       ],
@@ -4009,7 +6419,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:26",
           "how": "literal"
         },
         {
@@ -4038,7 +6448,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:27",
           "how": "literal"
         },
         {
@@ -4067,8 +6477,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
-          "how": "literal"
+          "at": "playwright/test.env:28",
+          "how": "reference"
         },
         {
           "where": "template",
@@ -4096,7 +6506,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:30",
           "how": "literal"
         },
         {
@@ -4125,7 +6535,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:31",
           "how": "literal"
         },
         {
@@ -4154,8 +6564,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
-          "how": "literal"
+          "at": "playwright/test.env:32",
+          "how": "reference"
         },
         {
           "where": "template",
@@ -4183,7 +6593,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:34",
           "how": "literal"
         },
         {
@@ -4212,7 +6622,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:35",
           "how": "literal"
         },
         {
@@ -4241,8 +6651,8 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
-          "how": "literal"
+          "at": "playwright/test.env:36",
+          "how": "reference"
         },
         {
           "where": "template",
@@ -4255,7 +6665,9 @@
     {
       "name": "KC_BOOTSTRAP_ADMIN_USERNAME",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
@@ -4265,7 +6677,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:41",
           "how": "literal"
         },
         {
@@ -4279,7 +6691,9 @@
     {
       "name": "KC_BOOTSTRAP_ADMIN_PASSWORD",
       "secret": true,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
@@ -4289,7 +6703,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:42",
           "how": "reference"
         },
         {
@@ -4303,7 +6717,9 @@
     {
       "name": "KC_HTTP_HOST",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
@@ -4313,7 +6729,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:43",
           "how": "literal"
         },
         {
@@ -4327,7 +6743,9 @@
     {
       "name": "KC_HTTP_PORT",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
@@ -4337,7 +6755,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:44",
           "how": "literal"
         },
         {
@@ -4351,7 +6769,9 @@
     {
       "name": "TEST_REALM",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
@@ -4361,7 +6781,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:47",
           "how": "literal"
         },
         {
@@ -4375,7 +6795,9 @@
     {
       "name": "DUMMY_REALM",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
@@ -4385,7 +6807,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:48",
           "how": "literal"
         },
         {
@@ -4394,7 +6816,7 @@
           "how": "literal"
         }
       ],
-      "what": "Second Keycloak realm used for a wrong-authority test"
+      "what": "Realm the Keycloak setup creates last, as the mark that it is over"
     },
     {
       "name": "DUMMY_AUTHORITY",
@@ -4414,7 +6836,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:49",
           "how": "literal"
         },
         {
@@ -4423,7 +6845,7 @@
           "how": "literal"
         }
       ],
-      "what": "Issuer URL of the dummy realm"
+      "what": "Issuer URL of that last realm: the tests wait for it before they use Keycloak"
     },
     {
       "name": "MARIADB_PORT",
@@ -4443,7 +6865,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:81",
           "how": "literal"
         },
         {
@@ -4457,7 +6879,9 @@
     {
       "name": "MARIADB_ROOT_PASSWORD",
       "secret": true,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
@@ -4467,7 +6891,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:82",
           "how": "literal"
         }
       ],
@@ -4488,7 +6912,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:83",
           "how": "literal"
         }
       ],
@@ -4509,7 +6933,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:84",
           "how": "literal"
         }
       ],
@@ -4530,7 +6954,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:85",
           "how": "literal"
         }
       ],
@@ -4554,7 +6978,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:90",
           "how": "literal"
         },
         {
@@ -4568,7 +6992,9 @@
     {
       "name": "MYSQL_ROOT_PASSWORD",
       "secret": true,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
@@ -4578,7 +7004,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:91",
           "how": "literal"
         }
       ],
@@ -4599,7 +7025,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:92",
           "how": "literal"
         }
       ],
@@ -4620,7 +7046,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:93",
           "how": "literal"
         }
       ],
@@ -4641,7 +7067,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:94",
           "how": "literal"
         }
       ],
@@ -4665,7 +7091,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:99",
           "how": "literal"
         },
         {
@@ -4694,7 +7120,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:100",
           "how": "literal"
         }
       ],
@@ -4715,7 +7141,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:101",
           "how": "literal"
         }
       ],
@@ -4739,7 +7165,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:102",
           "how": "literal"
         }
       ],
@@ -4748,17 +7174,19 @@
     {
       "name": "COMPOSE_IGNORE_ORPHANS",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
-      "read_in": "playwright/test.env",
+      "read_in": "playwright/test.env:7",
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:7",
           "how": "literal"
         },
         {
@@ -4772,7 +7200,9 @@
     {
       "name": "DOCKER_BUILDKIT",
       "secret": false,
-      "units": [],
+      "units": [
+        "scenarios"
+      ],
       "used_for": [
         "tests"
       ],
@@ -4782,7 +7212,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "playwright/test.env",
+          "at": "playwright/test.env:8",
           "how": "literal"
         },
         {
@@ -4810,12 +7240,14 @@
       "read_in": "playwright/playwright.config.ts:17",
       "required": false,
       "default_in": null,
-      "what": "Set by CI systems; changes Playwright retries and workers"
+      "what": "Set by CI systems; it only makes Playwright refuse a test.only (forbidOnly)"
     },
     {
       "name": "DOCKERHUB_USERNAME",
       "secret": true,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
@@ -4823,7 +7255,7 @@
         ".github/workflows/release.yml:111",
         ".github/workflows/release.yml:277"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -4837,12 +7269,14 @@
           "how": "secret"
         }
       ],
-      "what": "Docker Hub login of the release job"
+      "what": "Docker Hub login of the release job; only for that registry, and any of the three is enough"
     },
     {
       "name": "DOCKERHUB_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
@@ -4850,7 +7284,7 @@
         ".github/workflows/release.yml:112",
         ".github/workflows/release.yml:278"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -4864,12 +7298,14 @@
           "how": "secret"
         }
       ],
-      "what": "Docker Hub token of the release job"
+      "what": "Docker Hub token of the release job; only for that registry, and any of the three is enough"
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
@@ -4877,7 +7313,7 @@
         ".github/workflows/release.yml:128",
         ".github/workflows/release.yml:294"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -4891,12 +7327,14 @@
           "how": "secret"
         }
       ],
-      "what": "Token for the ghcr.io login of the release job"
+      "what": "Token for the ghcr.io login of the release job; only for that registry, and any of the three is enough"
     },
     {
       "name": "QUAY_USERNAME",
       "secret": true,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
@@ -4904,7 +7342,7 @@
         ".github/workflows/release.yml:143",
         ".github/workflows/release.yml:309"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -4918,12 +7356,14 @@
           "how": "secret"
         }
       ],
-      "what": "Quay.io login of the release job"
+      "what": "Quay.io login of the release job; only for that registry, and any of the three is enough"
     },
     {
       "name": "QUAY_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
@@ -4931,7 +7371,7 @@
         ".github/workflows/release.yml:144",
         ".github/workflows/release.yml:310"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -4945,12 +7385,14 @@
           "how": "secret"
         }
       ],
-      "what": "Quay.io token of the release job"
+      "what": "Quay.io token of the release job; only for that registry, and any of the three is enough"
     },
     {
       "name": "DOCKERHUB_REPO",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
@@ -4960,7 +7402,7 @@
         ".github/workflows/release.yml:279",
         ".github/workflows/release.yml:284"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -4984,12 +7426,14 @@
           "how": "variable"
         }
       ],
-      "what": "Docker Hub repository the images are pushed to"
+      "what": "Docker Hub repository the images are pushed to; only for that registry, and any of the three is enough"
     },
     {
       "name": "GHCR_REPO",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
@@ -5000,7 +7444,7 @@
         ".github/workflows/release.yml:295",
         ".github/workflows/release.yml:300"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5029,12 +7473,14 @@
           "how": "variable"
         }
       ],
-      "what": "ghcr.io repository the images are pushed to"
+      "what": "ghcr.io repository the images are pushed to; only for that registry, and any of the three is enough"
     },
     {
       "name": "QUAY_REPO",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
@@ -5044,7 +7490,7 @@
         ".github/workflows/release.yml:311",
         ".github/workflows/release.yml:316"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5068,21 +7514,27 @@
           "how": "variable"
         }
       ],
-      "what": "Quay.io repository the images are pushed to"
+      "what": "Quay.io repository the images are pushed to; only for that registry, and any of the three is enough"
     },
     {
       "name": "SOURCE_COMMIT",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
+        "builds",
         "release"
       ],
       "read_in": [
         ".github/workflows/release.yml:52",
-        ".github/workflows/release.yml:191"
+        ".github/workflows/release.yml:191",
+        "docker/docker-bake.hcl:21",
+        "docker/bake_env.sh:4",
+        "docker/podman-bake.sh:32"
       ],
-      "required": true,
-      "default_in": null,
+      "required": false,
+      "default_in": "docker/bake_env.sh:5",
       "set_in": [
         {
           "where": "ci",
@@ -5095,20 +7547,25 @@
           "how": "reference"
         }
       ],
-      "what": "Commit stamped into the release images"
+      "what": "Commit stamped into the images"
     },
     {
       "name": "SOURCE_REPOSITORY_URL",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
+        "builds",
         "release"
       ],
       "read_in": [
         ".github/workflows/release.yml:53",
-        ".github/workflows/release.yml:193"
+        ".github/workflows/release.yml:193",
+        "docker/docker-bake.hcl:16",
+        "docker/podman-bake.sh:29"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5122,36 +7579,56 @@
           "how": "reference"
         }
       ],
-      "what": "Repository URL stamped into the release images"
+      "what": "Repository URL stamped into the images"
     },
     {
       "name": "SOURCE_VERSION",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
+        "builds",
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:192",
-      "required": true,
-      "default_in": null,
+      "read_in": [
+        ".github/workflows/release.yml:192",
+        "docker/docker-bake.hcl:28",
+        "docker/podman-bake.sh:35",
+        ".github/workflows/release.yml:247"
+      ],
+      "required": false,
+      "default_in": "docker/bake_env.sh:18",
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/release.yml:192",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:101",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:104",
+          "how": "reference"
         }
       ],
-      "what": "Version stamped into the release images"
+      "what": "Version stamped into the images, from the git tag unless VW_VERSION is set"
     },
     {
       "name": "MATRIX_ARCH",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
       "read_in": ".github/workflows/release.yml:89",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5165,7 +7642,9 @@
     {
       "name": "BASE_IMAGE",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
@@ -5173,7 +7652,7 @@
         ".github/workflows/release.yml:157",
         ".github/workflows/release.yml:210"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5192,15 +7671,24 @@
     {
       "name": "NORMALIZED_ARCH",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
       "read_in": [
         ".github/workflows/release.yml:158",
-        ".github/workflows/release.yml:234"
+        ".github/workflows/release.yml:234",
+        ".github/workflows/release.yml:163",
+        ".github/workflows/release.yml:164",
+        ".github/workflows/release.yml:227",
+        ".github/workflows/release.yml:236",
+        ".github/workflows/release.yml:242",
+        ".github/workflows/release.yml:247",
+        ".github/workflows/release.yml:248"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5212,6 +7700,11 @@
           "where": "ci",
           "at": ".github/workflows/release.yml:234",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:93",
+          "how": "reference"
         }
       ],
       "what": "Architecture name used in artifact names"
@@ -5219,16 +7712,21 @@
     {
       "name": "CONTAINER_REGISTRIES",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
+        "builds",
         "release"
       ],
       "read_in": [
         ".github/workflows/release.yml:174",
-        ".github/workflows/release.yml:337"
+        ".github/workflows/release.yml:337",
+        "docker/docker-bake.hcl:47",
+        "docker/podman-bake.sh:57"
       ],
-      "required": true,
-      "default_in": null,
+      "required": false,
+      "default_in": "docker/docker-bake.hcl:48",
       "set_in": [
         {
           "where": "ci",
@@ -5239,23 +7737,43 @@
           "where": "ci",
           "at": ".github/workflows/release.yml:337",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:120",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:136",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:152",
+          "how": "reference"
         }
       ],
-      "what": "Registries the bake targets tag for"
+      "what": "Registries and repositories the images are tagged for, comma separated"
     },
     {
       "name": "BASE_TAGS",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
+        "builds",
         "release"
       ],
       "read_in": [
         ".github/workflows/release.yml:190",
-        ".github/workflows/release.yml:336"
+        ".github/workflows/release.yml:336",
+        "docker/docker-bake.hcl:40",
+        "docker/podman-bake.sh:52"
       ],
-      "required": true,
-      "default_in": null,
+      "required": false,
+      "default_in": "docker/docker-bake.hcl:41",
       "set_in": [
         {
           "where": "ci",
@@ -5266,19 +7784,31 @@
           "where": "ci",
           "at": ".github/workflows/release.yml:336",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:328",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:330",
+          "how": "reference"
         }
       ],
-      "what": "Tags given to the release images"
+      "what": "Tags of the images, comma separated; testing by default"
     },
     {
       "name": "BAKE_METADATA",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
       "read_in": ".github/workflows/release.yml:209",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5292,17 +7822,37 @@
     {
       "name": "DIGEST_SHA",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:217",
-      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:217",
+        ".github/workflows/release.yml:367",
+        ".github/workflows/release.yml:371",
+        ".github/workflows/release.yml:375",
+        ".github/workflows/release.yml:379",
+        ".github/workflows/release.yml:383",
+        ".github/workflows/release.yml:387"
+      ],
+      "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/release.yml:217",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:213",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:363",
           "how": "reference"
         }
       ],
@@ -5311,12 +7861,14 @@
     {
       "name": "RUNNER_TEMP",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
       "read_in": ".github/workflows/release.yml:218",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5330,12 +7882,14 @@
     {
       "name": "BASE_IMAGE_TAG",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
       "read_in": ".github/workflows/release.yml:323",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5349,12 +7903,14 @@
     {
       "name": "REF_TYPE",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "release"
       ],
       "read_in": ".github/workflows/release.yml:324",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5368,7 +7924,9 @@
     {
       "name": "CHANNEL",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
@@ -5376,7 +7934,7 @@
         ".github/workflows/build.yml:91",
         ".github/workflows/build.yml:106"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5395,12 +7953,14 @@
     {
       "name": "RUST_TOOLCHAIN",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/build.yml:107",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5414,12 +7974,14 @@
     {
       "name": "TEST_DB_M_S3",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/build.yml:203",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5433,12 +7995,14 @@
     {
       "name": "TEST_DB",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/build.yml:204",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5452,12 +8016,14 @@
     {
       "name": "TEST_SQLITE",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/build.yml:205",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5471,12 +8037,14 @@
     {
       "name": "TEST_MYSQL",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/build.yml:206",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5490,12 +8058,14 @@
     {
       "name": "TEST_POSTGRESQL",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/build.yml:207",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5509,12 +8079,14 @@
     {
       "name": "CLIPPY",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/build.yml:208",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5528,12 +8100,14 @@
     {
       "name": "FMT",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/build.yml:209",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5547,12 +8121,14 @@
     {
       "name": "CARGO_PROFILE_DEV_DEBUG",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/sdk-live-tests.yml:42",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5566,12 +8142,14 @@
     {
       "name": "NPM_VERSION",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/sdk-live-tests.yml:56",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5585,12 +8163,14 @@
     {
       "name": "GIT_REF",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/sdk-live-tests.yml:57",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5604,7 +8184,9 @@
     {
       "name": "SDK_SOURCE",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
@@ -5612,7 +8194,7 @@
         ".github/workflows/sdk-live-tests.yml:101",
         ".github/workflows/sdk-live-tests.yml:158"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5631,12 +8213,14 @@
     {
       "name": "SDK_VERSION",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/sdk-live-tests.yml:144",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5650,12 +8234,14 @@
     {
       "name": "SDK_COMMIT",
       "secret": false,
-      "units": [],
+      "units": [
+        "vaultwarden"
+      ],
       "used_for": [
         "tests"
       ],
       "read_in": ".github/workflows/sdk-live-tests.yml:145",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5674,7 +8260,7 @@
         "tests"
       ],
       "read_in": ".github/workflows/trivy.yml:43",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5683,7 +8269,7 @@
           "how": "literal"
         }
       ],
-      "what": "Registry of the Trivy vulnerability database"
+      "what": "Registry of the Trivy vulnerability database, for the scan of trivy.yml, which has no kind of its own"
     },
     {
       "name": "TRIVY_JAVA_DB_REPOSITORY",
@@ -5693,7 +8279,7 @@
         "tests"
       ],
       "read_in": ".github/workflows/trivy.yml:44",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -5702,7 +8288,727 @@
           "how": "literal"
         }
       ],
-      "what": "Registry of the Trivy Java database"
+      "what": "Registry of the Trivy Java database, for the scan of trivy.yml, which has no kind of its own"
+    },
+    {
+      "name": "CONFIG_FILE",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/config.rs:26",
+      "required": false,
+      "default_in": "src/config.rs:26",
+      "what": "Path of the config.json that the admin panel saves; inside the data folder by default"
+    },
+    {
+      "name": "HTTP_PROXY",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/api/admin.rs:821",
+      "required": false,
+      "default_in": null,
+      "what": "Outbound proxy: the diagnostics page reports it and the HTTP client follows it; the lowercase name is read too",
+      "documented_in": ".env.template:391"
+    },
+    {
+      "name": "HTTPS_PROXY",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/api/admin.rs:823",
+      "required": false,
+      "default_in": null,
+      "what": "Outbound proxy: the diagnostics page reports it and the HTTP client follows it; the lowercase name is read too",
+      "documented_in": ".env.template:391"
+    },
+    {
+      "name": "VAULTWARDEN_ISOLATED_CONFIG_TEST",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "src/db/mod.rs:609",
+        "src/db/models/user.rs:797"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/db/mod.rs:612",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/db/models/user.rs:800",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by a unit test for the copy of itself it starts with its own configuration"
+    },
+    {
+      "name": "DB",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker/docker-bake.hcl:11",
+        "docker/podman-bake.sh:41",
+        "docker/Dockerfile.debian:94",
+        "docker/Dockerfile.alpine:84"
+      ],
+      "required": false,
+      "default_in": "docker/Dockerfile.debian:94",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Cargo features of the image build: the three database backends, plus mimalloc on Alpine"
+    },
+    {
+      "name": "CARGO_PROFILE",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker/docker-bake.hcl:5",
+        "docker/podman-bake.sh:44",
+        "docker/Dockerfile.debian:91",
+        "docker/Dockerfile.alpine:80"
+      ],
+      "required": false,
+      "default_in": "docker/Dockerfile.debian:91",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docker/README.md:64",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/README.md:95",
+          "how": "literal"
+        }
+      ],
+      "what": "Cargo profile of the image build, release by default"
+    },
+    {
+      "name": "CARGO_TARGET_DIR",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tools/sdk-live-tests/run.sh:24",
+      "required": false,
+      "default_in": "tools/sdk-live-tests/run.sh:24",
+      "what": "Cargo's output folder, where run.sh looks for the server and writes its logs"
+    },
+    {
+      "name": "PQ_LIB_DIR",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docker/Dockerfile.alpine:58",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile.alpine:58",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the PostgreSQL 17 client library for the static build, read by Cargo's build scripts"
+    },
+    {
+      "name": "SSL_CERT_DIR",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/Dockerfile.alpine:135",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile.alpine:135",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the certificate authorities in the Alpine image, read by OpenSSL"
+    },
+    {
+      "name": "TARGET_PKG_CONFIG_PATH",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docker/docker-bake.hcl:136",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker/docker-bake.hcl:136",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument with the pkg-config folder of the unsupported 386 target"
+    },
+    {
+      "name": "REPO_URL",
+      "secret": false,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "playwright/compose/warden/Dockerfile:5",
+        "playwright/compose/warden/build.sh:3"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:23",
+          "how": "reference"
+        }
+      ],
+      "what": "Build argument of the test image, from PW_VW_REPO_URL: the repository of a Web Vault to build in place of the prebuilt one"
+    },
+    {
+      "name": "COMMIT_HASH",
+      "secret": false,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "playwright/compose/warden/Dockerfile:6",
+        "playwright/compose/warden/build.sh:4"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:24",
+          "how": "reference"
+        }
+      ],
+      "what": "Build argument of the test image, from PW_VW_COMMIT_HASH: the commit of a Web Vault to build in place of the prebuilt one"
+    },
+    {
+      "name": "KEYCLOAK_VERSION",
+      "secret": false,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "playwright/compose/keycloak/Dockerfile:3",
+        "playwright/compose/keycloak/Dockerfile:12"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:127",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of the Keycloak release the setup container downloads from GitHub to get kcadm.sh"
+    },
+    {
+      "name": "PW_WV_REPO_URL",
+      "secret": false,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "playwright/docker-compose.yml:58",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:58",
+          "how": "reference"
+        }
+      ],
+      "what": "Passed to the Playwright container and read by nothing: the name used elsewhere is PW_VW_REPO_URL"
+    },
+    {
+      "name": "PW_WV_COMMIT_HASH",
+      "secret": false,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "playwright/docker-compose.yml:59",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:59",
+          "how": "reference"
+        }
+      ],
+      "what": "Passed to the Playwright container and read by nothing: the name used elsewhere is PW_VW_COMMIT_HASH"
+    },
+    {
+      "name": "TEST_USER4",
+      "secret": false,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "playwright/.env.template:24",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "playwright/.env.template:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of a fourth test user in the local stack's file; no script creates that user"
+    },
+    {
+      "name": "TEST_USER4_PASSWORD",
+      "secret": true,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "playwright/.env.template:25",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "playwright/.env.template:25",
+          "how": "reference"
+        }
+      ],
+      "what": "Password of a fourth test user in the local stack's file; no script creates that user"
+    },
+    {
+      "name": "TEST_USER4_MAIL",
+      "secret": false,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "playwright/.env.template:26",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "playwright/.env.template:26",
+          "how": "reference"
+        }
+      ],
+      "what": "E-mail of a fourth test user in the local stack's file; no script creates that user"
+    },
+    {
+      "name": "TEST_USER5",
+      "secret": false,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "playwright/.env.template:28",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "playwright/.env.template:28",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of a fifth test user in the local stack's file; no script creates that user"
+    },
+    {
+      "name": "TEST_USER5_PASSWORD",
+      "secret": true,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "playwright/.env.template:29",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "playwright/.env.template:29",
+          "how": "reference"
+        }
+      ],
+      "what": "Password of a fifth test user in the local stack's file; no script creates that user"
+    },
+    {
+      "name": "TEST_USER5_MAIL",
+      "secret": false,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "playwright/.env.template:30",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "playwright/.env.template:30",
+          "how": "reference"
+        }
+      ],
+      "what": "E-mail of a fifth test user in the local stack's file; no script creates that user"
+    },
+    {
+      "name": "BAKE_CACHE_FROM",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:200",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:163",
+          "how": "reference"
+        }
+      ],
+      "what": "Registry build cache of the release images, empty without GHCR_REPO"
+    },
+    {
+      "name": "BAKE_CACHE_TO",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:201",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:164",
+          "how": "reference"
+        }
+      ],
+      "what": "Registry build cache of the release images, empty without GHCR_REPO"
+    },
+    {
+      "name": "TAGS",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:203",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:177",
+          "how": "reference"
+        }
+      ],
+      "what": "One bake tag setting per registry in use"
+    },
+    {
+      "name": "GIT_EXACT_TAG",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "build.rs:47",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "build.rs:57",
+          "how": "reference"
+        }
+      ],
+      "what": "Exact git tag of the build, written by build.rs and read by no code"
+    },
+    {
+      "name": "GIT_LAST_TAG",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "build.rs:48",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "build.rs:63",
+          "how": "reference"
+        }
+      ],
+      "what": "Last git tag of the build, written by build.rs and read by no code"
+    },
+    {
+      "name": "GIT_BRANCH",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "build.rs:49",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "build.rs:67",
+          "how": "reference"
+        }
+      ],
+      "what": "Git branch of the build, written by build.rs and read by no code"
+    },
+    {
+      "name": "GIT_REV",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "src/api/core/mod.rs:224",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "build.rs:72",
+          "how": "reference"
+        }
+      ],
+      "what": "Short commit of the build, compiled in and given by the server info endpoint"
+    },
+    {
+      "name": "SSO_FRONTEND",
+      "secret": false,
+      "units": [
+        "scenarios"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "playwright/docker-compose.yml:42",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "playwright/docker-compose.yml:42",
+          "how": "reference"
+        }
+      ],
+      "what": "Passed to the test server's container and read by nothing in this version"
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:328",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Pushed branch or tag, set by the runner; its last part becomes the tag of the published image"
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:76",
+        ".github/workflows/release.yml:93",
+        ".github/workflows/release.yml:101",
+        ".github/workflows/release.yml:104",
+        ".github/workflows/release.yml:120",
+        ".github/workflows/release.yml:136",
+        ".github/workflows/release.yml:152",
+        ".github/workflows/release.yml:163",
+        ".github/workflows/release.yml:164",
+        ".github/workflows/release.yml:184",
+        ".github/workflows/release.yml:213",
+        ".github/workflows/release.yml:286",
+        ".github/workflows/release.yml:302",
+        ".github/workflows/release.yml:318",
+        ".github/workflows/release.yml:328",
+        ".github/workflows/release.yml:330",
+        ".github/workflows/release.yml:363"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where a step leaves variables for the next steps"
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:100",
+        ".github/workflows/sdk-live-tests.yml:67",
+        ".github/workflows/sdk-live-tests.yml:87"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where a step leaves its outputs"
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [
+        "vaultwarden"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:211",
+        ".github/workflows/build.yml:212",
+        ".github/workflows/build.yml:213",
+        ".github/workflows/build.yml:214",
+        ".github/workflows/build.yml:215",
+        ".github/workflows/build.yml:216",
+        ".github/workflows/build.yml:217",
+        ".github/workflows/build.yml:218",
+        ".github/workflows/build.yml:219",
+        ".github/workflows/build.yml:220",
+        ".github/workflows/build.yml:221",
+        ".github/workflows/build.yml:222",
+        ".github/workflows/build.yml:223",
+        ".github/workflows/build.yml:224",
+        ".github/workflows/build.yml:233",
+        ".github/workflows/build.yml:234",
+        ".github/workflows/sdk-live-tests.yml:68",
+        ".github/workflows/sdk-live-tests.yml:88"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner that holds the summary shown on the page of the run"
     }
   ],
   "logins": [
@@ -5727,7 +9033,7 @@
         "Admin diagnostics"
       ],
       "what": "The admin panel asks for the admin token, plain or an Argon2 PHC string made by vaultwarden hash; without ADMIN_TOKEN the panel is disabled",
-      "note": "The Playwright stack sets ADMIN_TOKEN in playwright/test.env and reads it in tests/setups/admin.ts:9"
+      "note": "The Playwright stack sets ADMIN_TOKEN in playwright/test.env and reads it in tests/setups/admin.ts:9; DISABLE_ADMIN_TOKEN opens the panel without a login (src/config.rs:841)"
     },
     {
       "interface": "Web Vault",
@@ -5764,7 +9070,8 @@
         "at": "playwright/global-utils.ts:18"
       },
       "needed_for": [
-        "tests of scenarios"
+        "Password sign-in",
+        "Account registration"
       ],
       "what": "The Playwright scenarios register and sign in three test users whose names and passwords come from playwright/test.env"
     },
@@ -5781,6 +9088,7 @@
         "at": "src/api/core/accounts.rs:2314"
       },
       "needed_for": [
+        "API key sign-in",
         "Directory import"
       ],
       "what": "Client credentials grant with a personal API key (CLI) or an organization API key (directory connector), each made by its owner"
@@ -5826,7 +9134,7 @@
         "user": "$TEST_USER"
       },
       "needed_for": [
-        "tests of scenarios"
+        "Single sign-on sign-in"
       ],
       "what": "The sso-* Playwright projects sign in through a Keycloak realm that the KeycloakSetup container fills with the test users"
     },
@@ -5846,9 +9154,76 @@
         "at": "tools/sdk-live-tests/run.sh:76"
       },
       "needed_for": [
-        "tests of vaultwarden"
+        "SDK live tests in CI"
       ],
       "what": "Basic authentication of the test seeder routes, built only with unsafe_test_mode; run.sh generates the pair and passes it to the server and the SDK tests"
+    },
+    {
+      "interface": "Web Vault",
+      "unit": "vaultwarden",
+      "method": "certificate",
+      "at": "src/api/identity.rs:103",
+      "has": "\"webauthn\" =>",
+      "checked_at": "src/api/identity.rs:517",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "src/api/identity.rs:1289"
+      },
+      "needed_for": [
+        "Passkey sign-in"
+      ],
+      "what": "Sign-in with a passkey (WebAuthn) that a signed-in user registered before; it replaces the password and two-step login"
+    },
+    {
+      "interface": "Web Vault",
+      "unit": "vaultwarden",
+      "method": "token",
+      "at": "src/api/core/accounts.rs:2483",
+      "has": "#[post(\"/auth-requests\"",
+      "checked_at": "src/api/identity.rs:424",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "src/api/identity.rs:1289"
+      },
+      "needed_for": [
+        "Login with another device"
+      ],
+      "what": "Sign-in with another device: a signed-in device approves the request, and its access code stands in for the password for five minutes"
+    },
+    {
+      "interface": "Web Vault",
+      "unit": "vaultwarden",
+      "method": "token",
+      "at": "src/api/identity.rs:966",
+      "has": "async fn twofactor_auth",
+      "checked_at": "src/api/identity.rs:966",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "src/api/identity.rs:1289"
+      },
+      "needed_for": [
+        "Second factor check at sign-in"
+      ],
+      "what": "Second step of a sign-in for an account that turned it on: authenticator app, e-mail code, WebAuthn key, YubiKey OTP, Duo or recovery code"
+    },
+    {
+      "interface": "Web Vault",
+      "unit": "vaultwarden",
+      "method": "token",
+      "at": "src/api/identity.rs:115",
+      "has": "\"send_access\" =>",
+      "checked_at": "src/auth/send.rs:98",
+      "account": {
+        "from": "none",
+        "env": []
+      },
+      "needed_for": [
+        "Send sharing"
+      ],
+      "what": "The recipient of a Send gets a two-minute token from its link, and gives the Send's password when it has one; no account is needed"
     }
   ],
   "gaps": [
@@ -5856,43 +9231,25 @@
       "class": "no_tests",
       "unit": "macros",
       "what": "The macros crate (macros/src/lib.rs) has no #[test] and no test files",
-      "why": "Only the main crate holds #[cfg(test)] modules"
+      "why": "A search for #[test] and cfg(test) under macros/ finds nothing; every build and test of the main crate compiles it"
     },
     {
       "class": "no_debug",
       "unit": "vaultwarden",
-      "what": "No debug configuration or attach command for the Rust server",
-      "why": "No launch.json, no documented debugger convention; the debug build of run.sh is a start, not a debug session"
-    },
-    {
-      "class": "no_debug",
-      "unit": "scenarios",
-      "what": "No debug command for the Playwright scenarios",
-      "why": "The README offers npx playwright test --ui (playwright/README.md:39), an interactive runner, not a debugger configuration"
+      "what": "No debugger configuration or attach command for the Rust server",
+      "why": "No launch.json, .run or .idea file in the repository and no page that names gdb, lldb or a debug port; the dbg profile (Cargo.toml:302) is a build for profiling, listed as builds"
     },
     {
       "class": "other_kind",
       "unit": "vaultwarden",
-      "what": "cargo clippy (.github/workflows/build.yml:185), cargo fmt --all -- --check (:194), hadolint and docker build --check (hadolint.yml), typos (typos.yml), zizmor (zizmor.yml), Trivy (trivy.yml), make plus git diff on the Dockerfiles (check-templates.yml:30), image release with docker/bake-action (release.yml:188) and cache cleanup (releasecache-cleanup.yml); the pre-commit hooks of .pre-commit-config.yaml (check-yaml, check-json, check-toml and the other file checks, typos :23, cargo fmt :31, cargo clippy :47)",
-      "why": "Lint, scan, template check and release steps: none of the five kinds"
-    },
-    {
-      "class": "environment_file",
-      "unit": "scenarios",
-      "what": "playwright/test.env",
-      "why": "A committed file of values for the Playwright stack; its names were read with the name-only command, its values were not"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "scenarios",
-      "what": "playwright/test.env lines 27, 31, 35, 59, 70, 82, 84, 91, 93 and 101 set the test users' passwords, ADMIN_TOKEN, SSO_CLIENT_SECRET and the MariaDB, MySQL and Postgres passwords to literal values; playwright/.env.template line 59 sets SSO_CLIENT_SECRET to a literal",
-      "why": "Test-only values in committed files; the values were not read"
+      "what": "Lint and format: cargo clippy (.github/workflows/build.yml:185), cargo fmt --all -- --check (:194), hadolint (hadolint.yml:43) and docker build --check (:58, :60), typos (typos.yml:26), zizmor (zizmor.yml:27), Trivy (trivy.yml:41), git diff on the rendered Dockerfiles (check-templates.yml:34) and the pre-commit hooks of .pre-commit-config.yaml (the file checks, typos :23, cargo fmt :31, cargo clippy :47). Others: the weekly deletion of the build cache on ghcr.io (releasecache-cleanup.yml:29), the Playwright recorder (playwright/README.md:95) and the stop of the local stack (:177)",
+      "why": "Checks, a scan, a cleanup, a recorder and a stop: none of the kinds"
     },
     {
       "class": "outside_repository",
       "unit": "vaultwarden",
-      "what": "The Web Vault build (vaultwarden/web-vault image, docker/Dockerfile.debian:30) and the SDK live tests (bitwarden/sdk-internal, fetched by sdk-live-tests.yml)",
-      "why": "The Web Vault is copied prebuilt into the image and the SDK tests are checked out from another repository; neither is built or declared here"
+      "what": "The Web Vault build (vaultwarden/web-vault image, docker/Dockerfile.debian:30) and the sources of the SDK live tests (bitwarden/sdk-internal, checked out by sdk-live-tests.yml)",
+      "why": "The Web Vault is copied prebuilt into the image and the SDK tests come from another repository; this one only starts them (tools/sdk-live-tests/run.sh:100)"
     },
     {
       "class": "outside_repository",
@@ -5902,9 +9259,15 @@
     },
     {
       "class": "not_established",
-      "unit": "scenarios",
-      "what": "playwright/README.md lines 131 and 156, the compose commands that start the local SSO stack with playwright/.env",
-      "why": "The lines match the secret-masking pattern and were not read"
+      "unit": "vaultwarden",
+      "what": "The credential variables of the S3 storage are not in environment",
+      "why": "With the s3 feature and an s3:// data folder the server hands the credentials to the AWS SDK's default chain (src/storage.rs:183); the names (AWS_*) are the SDK's and no file of the repository writes them"
+    },
+    {
+      "class": "not_established",
+      "unit": "vaultwarden",
+      "what": "Every option of src/config.rs is also read from a file named by <NAME>_FILE; those names are not listed one by one",
+      "why": "get_env_str_value (src/util.rs:467) builds the second name at run time for each option; both set at once stop the server"
     }
   ]
 }
