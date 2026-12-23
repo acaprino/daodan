@@ -2194,7 +2194,8 @@
     "tests/test_module_runtime_report.py",
     "benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026",
     "tests/test_kiri_dotenv.py",
-    "docs/architecture/steps/07-run-and-observe.md"
+    "docs/architecture/steps/07-run-and-observe.md",
+    "benchmarks/module-runtime/selected_command.py"
    ],
    "madre": null,
    "storia": [
@@ -2239,6 +2240,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Tre prove su Kiri distinguono consegna delle impostazioni dopo un test fallito, avvio bloccato per build fallita e stato HTTP oscurato per proteggere un valore privato."
+    },
+    {
+     "giro": 90,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Il benchmark accetta una build esplicita prima del test e dell’avvio solo se il piano conserva cartella, dichiarazione e argomenti di ogni comando."
     }
    ]
   },
@@ -3097,6 +3104,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Restano aperti gli obiettivi del pilota. Sulle 20 chiamate restano 29 destinazioni documentate con una perdita su Ardalis. Passano i 63 casi dei rilievi di W3."
+    },
+    {
+     "giro": 90,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Tre build completate. Solo Healthchecks supera anche la suite e risponde. NormCap registra una pressione ma due test falliscono. Paperless risponde senza avere avviato i test scelti. Pilota invariato."
     }
    ]
   },
@@ -7231,6 +7244,18 @@
    "eseguite": [
     "D07.4",
     "D07.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 90,
+   "data": "2026-12-23",
+   "testa": "9f28661cc63fabe16eddb705f17bc81d45537f91",
+   "eseguite": [
+    "D07.2",
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

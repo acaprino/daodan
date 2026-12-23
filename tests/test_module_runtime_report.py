@@ -124,17 +124,35 @@ def test_isolated_launch_replaces_the_default_without_adding_tests(tmp_path, mon
         launch(tmp_path, tmp_path / "out", given, reference, True, fresh=["APP_TOKEN"], check=suite)
     assert len(observed) == 2
 
+    build = {"kind": "builds", "root": ".", "argv": ["cargo", "build", "--release"], "declared_in": "ci.yml:14"}
+    sibling = {**build, "argv": ["cargo", "build"], "runner": "cargo"}
+    given["builds"] = [sibling]
+    launch(tmp_path, tmp_path / "out", given, reference, True, check=suite, build=build)
+    selected = observed[-1]
+    assert selected["build"]["argv"] == build["argv"] and selected["verify"][0]["argv"] == suite["argv"]
+    assert given["builds"] == [sibling] and "built_by" not in reference
+    with pytest.raises(ValueError, match="same folder"):
+        launch(tmp_path, tmp_path / "out", given, reference, True, build={**build, "root": "other"})
+    with pytest.raises(ValueError, match="temporary inputs"):
+        launch(tmp_path, tmp_path / "out", given, reference, True, fresh=["APP_TOKEN"], build=build)
+
     original = app.plan
 
     def changed(*args, **kwargs):
         planned = original(*args, **kwargs)
-        planned["apps"][0]["verify"][0]["argv"] = ["cargo", "test", "--all-features"]
+        target = planned["apps"][0]
+        if target.get("build"):
+            target["build"] = sibling
+        else:
+            target["verify"][0]["argv"] = ["cargo", "test", "--all-features"]
         return planned
 
     monkeypatch.setattr(app, "plan", changed)
     with pytest.raises(ValueError, match="exactly the selected"):
         launch(tmp_path, tmp_path / "out", given, reference, True, check=suite)
-    assert len(observed) == 2
+    with pytest.raises(ValueError, match="exactly the selected build"):
+        launch(tmp_path, tmp_path / "out", given, reference, True, build=build)
+    assert len(observed) == 3
 
 
 @pytest.mark.parametrize("interrupt", [False, True])

@@ -2518,6 +2518,10 @@ come l’ho scelta. La dichiarazione e gli argomenti identificano che cosa ho au
 il controllo prima dell’avvio legge l’origine selezionata anche quando l’autorizzazione arriva
 da riga di comando. Una dichiarazione di un’altra fonte nello stesso punto rimane esclusa.
 
+**Controllo del 23 dicembre, giro 90.** La [prova con build esplicita](../../../benchmarks/module-runtime/README.md#a-selected-build-test-and-start-in-one-visit)
+verifica anche la cartella, la riga dichiarata e gli argomenti di ciascuna scelta prima di eseguire il piano.
+Se due build della CI condividono una riga, una scelta della prima esclude la seconda.
+
 **Obiettivo.** Chiudere il rilievo F6 della deep review: ciò che gira coincide con ciò che la persona ha approvato.
 
 **File da avere davanti** (esistono su `develop`):
@@ -3131,6 +3135,12 @@ prova 4 siti diretti e 4 a scelta dinamica. Copre 4 degli 11 siti lasciati apert
 con una traccia per ciascuna delle 29 destinazioni. Una suite di Ardalis non parte per un avviso
 di sicurezza che il progetto tratta come errore. Nella prova dei cinque progetti restano
 2 obiettivi di test superati su 15 e 1 avvio verificato su 6. Il cancello resta aperto.
+
+**Controllo del 23 dicembre, giro 90.** Con [tre scelte nella stessa visita](../../../benchmarks/module-runtime/README.md#a-selected-build-test-and-start-in-one-visit)
+Healthchecks prepara i file statici, supera la suite di 1.786 test e risponde con HTTP 400.
+NormCap completa la build e registra una pressione con chiamate, ma fallisce due test.
+Paperless compila e risponde con HTTP 200. La shell non trova `ng` per avviare i test.
+Le tre visite restano separate dalle scelte automatiche del pilota.
 
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 

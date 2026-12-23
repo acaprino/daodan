@@ -99,8 +99,13 @@ def temporary_inputs(project, root, names):
         commands.set_env_values(str(project), [{**slot, "values": dict.fromkeys(names)}])
 
 
-def launch(project, folder, record, reference, execute, explore=False, fresh=(), check=None):
-    """Select one start and, on request, one declared check in the same module and visit."""
+def _step_key(step, path="declared_in"):
+    if step is not None:
+        return step["root"], step[path], step["argv"]
+
+
+def launch(project, folder, record, reference, execute, explore=False, fresh=(), check=None, build=None):
+    """Select one start and only the explicitly numbered prerequisites of that visit."""
     from daodan.core.dynamic import app
 
     item = commands.entry(str(project), reference, "assistant")
@@ -108,13 +113,19 @@ def launch(project, folder, record, reference, execute, explore=False, fresh=(),
                 runner=item["argv"][0], mode="start", needs_build=False)
     given = {**record, "starts": [item, *record.get("starts", [])]}
     checks = []
-    if check is not None:
-        suite = commands.entry(str(project), check, "assistant")
-        if fresh or suite["kind"] != "tests" or suite["root"] != item["root"]:
-            raise ValueError("a paired check needs the same folder and no temporary inputs")
-        suite.update(grade=commands.GRADES["assistant"], declared_in=check["declared_in"])
-        given["tests"] = [suite, *record.get("tests", [])]
-        checks.append(flag_choice(given, "tests", suite))
+    for kind, selected in (("builds", build), ("tests", check)):
+        if selected is None:
+            continue
+        step = commands.entry(str(project), selected, "assistant")
+        if fresh or step["kind"] != kind or step["root"] != item["root"]:
+            raise ValueError("a paired command needs the same folder and no temporary inputs")
+        step.update(grade=commands.GRADES["assistant"], declared_in=selected["declared_in"])
+        given[kind] = [step, *record.get(kind, [])]
+        if kind == "builds":
+            step.update(mode="build", runner=step["argv"][0], needs_build=False)
+            item.update(needs_build=True, built_by=step["declared_in"])
+        else:
+            checks.append(flag_choice(given, kind, step))
     offered = dynamic.offered(None, given)
     choice = flag_choice(given, "starts", item)
     if fresh:
@@ -133,10 +144,12 @@ def launch(project, folder, record, reference, execute, explore=False, fresh=(),
         if len(plan["apps"]) != 1 or result["matched"] != 1:
             return result
         [target] = plan["apps"]
-        actual = [(test.get("path"), test.get("argv")) for test in target.get("verify", [])]
-        expected = [(check["declared_in"], check["argv"])] if check is not None else []
-        if actual != expected or target.get("build"):
-            raise ValueError("the start must keep exactly the selected checks and no build")
+        actual = [_step_key(test, "path") for test in target.get("verify", [])]
+        expected = [_step_key(check)] if check is not None else []
+        if actual != expected:
+            raise ValueError("the start must keep exactly the selected checks")
+        if _step_key(build) != _step_key(target.get("build")):
+            raise ValueError("the start must keep exactly the selected build")
         if not execute:
             return result
         if fresh and not set(fresh) <= {key for root, key in plan["beside"].get("user_vars", ()) if root == item["root"]}:
@@ -202,6 +215,7 @@ def main():
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--explore", action="store_true")
     parser.add_argument("--check", type=int, metavar="NUMBER", help="test reference to verify during one selected start")
+    parser.add_argument("--build", type=int, metavar="NUMBER", help="build reference for one selected start")
     parser.add_argument("--fresh", action="append", default=[], metavar="VARIABLE")
     parser.add_argument("--cargo-control", choices=("plain", "parent"))
     parser.add_argument("--test-seconds", type=int, default=0, help="shorter timeout for one recorded suite")
@@ -215,8 +229,8 @@ def main():
         parser.error("--explore and --fresh require app, --environment requires a test observer")
     if args.fresh and (not args.execute or len(args.numbers) != 1):
         parser.error("--fresh requires one explicit start with --execute")
-    if args.check is not None and (not starts or len(args.numbers) != 1 or args.fresh):
-        parser.error("--check requires one start without --fresh")
+    if (args.check is not None or args.build is not None) and (not starts or len(args.numbers) != 1 or args.fresh):
+        parser.error("--check and --build require one start without --fresh")
     if args.cargo_control:
         if not args.execute or args.observer != rust.NAME or args.environment:
             parser.error("--cargo-control requires an isolated Rust execution")
@@ -230,11 +244,13 @@ def main():
     report = {"case": args.case, "commit": source["commit"], "observer": args.observer, section: {}}
     if args.test_seconds:
         report["test_seconds"] = args.test_seconds
-    check = None
-    if args.check is not None:
-        _, suites = references(args.case, [args.check])
-        check = suites[args.check]
-        report["check"] = args.check
+    selected = {}
+    for option, kind in (("check", "tests"), ("build", "builds")):
+        number = getattr(args, option)
+        if number is not None:
+            _, commands_at = references(args.case, [number], kind)
+            selected[option] = commands_at[number]
+            report[option] = number
     started = time.monotonic()
     with tempfile.TemporaryDirectory() as work:
         project, manifest = Path(work) / "project", Path(work) / "map" / "manifest.sqlite"
@@ -246,7 +262,7 @@ def main():
             for number, entry in entries.items():
                 target = Path(work) / str(number)
                 if starts:
-                    measured = launch(project, target, record, entry, args.execute, args.explore, args.fresh, check)
+                    measured = launch(project, target, record, entry, args.execute, args.explore, args.fresh, **selected)
                 elif args.cargo_control:
                     measured = cargo_control(project, target, record, entry, args.cargo_control)
                     report["control"] = args.cargo_control

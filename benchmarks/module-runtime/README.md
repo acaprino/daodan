@@ -1369,7 +1369,7 @@ for it. A proposal alone grants no permission.
 
 Use [selected_command.py](selected_command.py) with one numbered start and `--check` followed
 by one declared test number. The two references must share a revision and folder. The guard
-rejects extra checks, a changed declaration or arguments, a build and temporary inputs.
+rejects extra checks, a changed declaration or arguments, an unselected build and temporary inputs.
 For a standalone Python observer, match its interpreter arguments through
 [`invocation`](../../daodan/core/dynamic/python.py). Keep the original command for the start.
 
@@ -1503,3 +1503,32 @@ The [observer and benchmark tests](https://modal.com/apps/alfio-caprino/main/ap-
 passed 318 cases with 14 skips. The [Alacritty control](https://modal.com/apps/alfio-caprino/main/ap-eFuj7SAhG7H5mnN9304I8C)
 passed all 82 tests in 16 seconds and recorded 1,272 locations. An earlier upload stopped
 before a VM started because the documentation changed during packaging.
+
+
+### A selected build, test and start in one visit
+
+**Example.** Cedar declares a quick build and a release build on the same line of a job.
+The reviewer picks the release build, one suite and one start. If the plan includes
+the quick build instead, the benchmark stops before execution.
+
+**23 December 2026.** Use `selected_command.py` with a numbered start, `--build` and
+`--check`. Each number refers to a declaration in the same pinned checkout and folder.
+The benchmark passes those selections to the existing app planner and checks each
+declaration and argument list before calling Kiri. Omit a flag to prohibit that step.
+The [selection tests](https://modal.com/apps/alfio-caprino/main/ap-Kqy6l8HV6uVQaLrl1y3K5H)
+passed 305 cases with 16 skips. They cover a changed command, a second build at the same
+source, a different folder and a request to combine the run with temporary inputs.
+
+Count a complete visit only if the build passes, real tests pass and a ready app answers
+HTTP or accepts a press with recorded calls. Keep this separate from the fixed pilot.
+
+| Project and arguments after `selected_command.py` | Build and tests | Start |
+| --- | --- | --- |
+| [`healthchecks app 7 --build 17 --check 1 --execute`](https://modal.com/apps/alfio-caprino/main/ap-7wVYd4SXLHt9kVPVt9OR5G) | Static files collected. Django ran 1,786 tests and reported OK. | Ready in 2 s. HTTP 400 proves a response. The page still returned an error. |
+| [`normcap app 2 --build 8 --check 10 --execute --explore`](https://modal.com/apps/alfio-caprino/main/ap-Id3OseaCUXSx1G6xnHWjZp) | `uv build` passed. Quick suite had 339 passes, 2 failures, 11 skips and 62 deselections. | Window in 3 s. One press with calls. Unverified. |
+| [`paperless-ngx app 22 --build 18 --check 28 --execute`](https://modal.com/apps/alfio-caprino/main/ap-sCefb1n1BtblF9q6FwfbxM) | Production build via pnpm passed. Direct `ng test` exited 127 because the shell could not find `ng`. No tests ran. | HTTP 200 in 9 s. Unverified. |
+
+All three builds ran. One visit met all three conditions. NormCap again failed the
+missing-binary test. This time the Windows warning check also found an empty log.
+The two visits do not isolate the cause of the difference.
+

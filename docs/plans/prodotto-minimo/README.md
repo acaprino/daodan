@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 89.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 90.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -94,6 +94,8 @@ Anche i [controlli prima dell’avvio](../../../tests/test_findings_selection.py
 quando più varianti condividono la stessa riga della CI.
 Nelle [prove con selezione da riga di comando](../../../benchmarks/module-runtime/README.md#one-approved-test-before-one-start)
 la verifica mantiene anche l’origine del comando. CTk supera 24 test. A NormCap ne fallisce uno su 341 eseguiti.
+Nella [prova con build, test e avvio](../../../benchmarks/module-runtime/README.md#a-selected-build-test-and-start-in-one-visit)
+riescono tutte e tre le build. Solo Healthchecks supera anche la suite e risponde. La pagina restituisce HTTP 400.
 La [verifica dei test Python](../../../benchmarks/module-runtime/README.md#distinguishing-setup-errors-from-tests-that-ran)
 distingue tre arresti in preparazione dai test falliti. Con scelta esplicita, Healthchecks conclude 1.786 test.
 Daodan offre le [impostazioni di due job della CI](../../../benchmarks/module-runtime/README.md#choosing-an-unbound-jobs-settings)
