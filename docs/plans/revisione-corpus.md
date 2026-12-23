@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [eartrumpet](../../examples/eartrumpet/) | 255 | 35 | 11 | 6 → 46 | 12 → 33 | 1 → 3 | 7 → 21 | 23/12 12:09 |
 | [dokploy](../../examples/dokploy/) | 1097 | 265 | 226 | 18 → 102 | 93 → 129 | 12 → 22 | 29 → 38 | 23/12 12:09 |
 | [docuseal](../../examples/docuseal/) | 285 | 71 | 14 | 72 → 94 | 36 → 40 | 1 → 1 | 48 → 56 | 23/12 12:09 |
 | [ctfd](../../examples/ctfd/) | 685 | 182 | 30 | 56 → 74 | 44 → 61 | 1 → 2 | 49 → 40 | 23/12 12:09 |
@@ -186,7 +187,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [lapce](../../examples/lapce/) | 190 | 84 | 12 | 22 → 32 | 52 → 89 | 1 → 2 | 18 → 18 | 23/12 11:54 |
 | [ink-lib](../../examples/ink-lib/) | 253 | 32 | 4 | 6 → 21 | 8 → 15 | 0 → 0 | 5 → 11 | 23/12 11:54 |
 | [iced-lib](../../examples/iced-lib/) | 328 | 192 | 11 | 4 → 46 | 27 → 67 | 1 → 1 | 5 → 20 | 23/12 11:54 |
-| [eartrumpet](../../examples/eartrumpet/) | 255 | 35 | 11 | 6 → 46 | 12 → 33 | 1 → 3 | 7 → 21 | 23/12 11:54 |
 | [devtoys](../../examples/devtoys/) | 132 | 66 | 17 | 19 → 38 | 40 → 61 | 0 → 1 | 19 → 28 | 23/12 11:54 |
 | [codex-monitor](../../examples/codex-monitor/) | 482 | 330 | 281 | 31 → 58 | 40 → 56 | 1 → 2 | 17 → 29 | 23/12 11:54 |
 | [sveltekit-realworld](../../examples/sveltekit-realworld/) | 3 | 8 | 0 | 22 → 22 | 5 → 5 | 0 → 0 | 26 → 28 | 23/12 11:53 |
