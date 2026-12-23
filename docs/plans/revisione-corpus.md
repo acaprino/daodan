@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 122 · aggiornato il 23/12/2026 alle 12:00, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 123 · aggiornato il 23/12/2026 alle 12:00, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 57716 voci aggiunte, 15771 corrette e 4071 rimosse. Una voce sostituita con una più precisa conta
+In tutto 57727 voci aggiunte, 15771 corrette e 4071 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [tiny-rdm](../../examples/tiny-rdm/) | 210 | 65 | 19 | 29 → 57 | 28 → 46 | 6 → 6 | 29 → 30 | 23/12 12:00 |
 | [qbitwebui](../../examples/qbitwebui/) | 101 | 61 | 7 | 30 → 45 | 30 → 35 | 3 → 3 | 18 → 22 | 23/12 12:00 |
 | [echo](../../examples/echo/) | 127 | 31 | 6 | 11 → 38 | 17 → 23 | 0 → 0 | 18 → 20 | 23/12 12:00 |
 | [btop](../../examples/btop/) | 148 | 59 | 15 | 11 → 31 | 22 → 76 | 0 → 0 | 18 → 21 | 23/12 12:00 |
@@ -190,7 +191,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [bank-of-anthos](../../examples/bank-of-anthos/) | 292 | 77 | 53 | 26 → 41 | 69 → 141 | 9 → 50 | 50 → 47 | 23/12 10:57 |
 | [semver](../../examples/semver/) | 31 | 27 | 15 | 12 → 19 | 14 → 18 | 0 → 0 | 24 → 18 | 23/12 10:55 |
 | [ionic-conference](../../examples/ionic-conference/) | 65 | 41 | 8 | 22 → 27 | 26 → 29 | 0 → 0 | 29 → 38 | 23/12 10:55 |
-| [tiny-rdm](../../examples/tiny-rdm/) | 199 | 65 | 19 | 29 → 57 | 28 → 46 | 6 → 6 | 29 → 30 | 23/12 10:54 |
 | [spotify-player](../../examples/spotify-player/) | 169 | 56 | 11 | 16 → 36 | 34 → 49 | 3 → 4 | 22 → 19 | 23/12 10:54 |
 | [javapoet](../../examples/javapoet/) | 19 | 19 | 8 | 7 → 16 | 6 → 4 | 2 → 2 | 17 → 17 | 23/12 10:54 |
 | [indicatif](../../examples/indicatif/) | 138 | 24 | 1 | 3 → 26 | 5 → 28 | 0 → 0 | 4 → 15 | 23/12 10:54 |

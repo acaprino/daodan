@@ -263,7 +263,8 @@
       ],
       "used_by": [
         "backend/utils/convert/common_nonwindows.go::runCommand",
-        "backend/utils/convert/common_windows.go::runCommand"
+        "backend/utils/convert/common_windows.go::runCommand",
+        "backend/utils/convert/pickle_convert.go"
       ]
     },
     {
@@ -3867,6 +3868,156 @@
         "wails.json:7"
       ],
       "note": "frontend:install npm install, frontend:build npm run build, frontend:dev:watcher npm run dev"
+    },
+    {
+      "key": "GA_MEASUREMENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-linux.yaml:90",
+        ".github/workflows/release-linux-webkit2-41.yaml:90",
+        ".github/workflows/release-macos.yaml:86",
+        ".github/workflows/release-windows.yaml:88",
+        ".github/workflows/release-windows.yaml:108"
+      ],
+      "reads": [
+        ".github/workflows/release-linux.yaml:90",
+        ".github/workflows/release-linux-webkit2-41.yaml:90",
+        ".github/workflows/release-macos.yaml:86",
+        ".github/workflows/release-windows.yaml:88",
+        ".github/workflows/release-windows.yaml:108"
+      ]
+    },
+    {
+      "key": "LINUX_GA_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-linux.yaml:90",
+        ".github/workflows/release-linux-webkit2-41.yaml:90"
+      ],
+      "reads": [
+        ".github/workflows/release-linux.yaml:90",
+        ".github/workflows/release-linux-webkit2-41.yaml:90"
+      ]
+    },
+    {
+      "key": "MAC_GA_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-macos.yaml:86"
+      ],
+      "reads": [
+        ".github/workflows/release-macos.yaml:86"
+      ]
+    },
+    {
+      "key": "WINDOWS_GA_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-windows.yaml:88",
+        ".github/workflows/release-windows.yaml:108"
+      ],
+      "reads": [
+        ".github/workflows/release-windows.yaml:88",
+        ".github/workflows/release-windows.yaml:108"
+      ]
+    },
+    {
+      "key": "WIN_SIGNING_CERT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-windows.yaml:113"
+      ],
+      "reads": [
+        ".github/workflows/release-windows.yaml:113"
+      ]
+    },
+    {
+      "key": "WIN_SIGNING_CERT_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-windows.yaml:114"
+      ],
+      "reads": [
+        ".github/workflows/release-windows.yaml:114"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:34",
+        ".github/workflows/release-linux-webkit2-41.yaml:136",
+        ".github/workflows/release-linux.yaml:178",
+        ".github/workflows/release-macos.yaml:133",
+        ".github/workflows/release-windows.yaml:126",
+        ".github/workflows/release-windows.yaml:99"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:34",
+        ".github/workflows/release-linux.yaml:178",
+        ".github/workflows/release-linux-webkit2-41.yaml:136",
+        ".github/workflows/release-macos.yaml:133",
+        ".github/workflows/release-windows.yaml:99",
+        ".github/workflows/release-windows.yaml:126"
+      ]
+    },
+    {
+      "key": "REGISTRY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:32"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:40"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:56"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:56"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:56"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:56",
+        ".github/workflows/release-linux.yaml:32",
+        ".github/workflows/release-linux-webkit2-41.yaml:32",
+        ".github/workflows/release-macos.yaml:33",
+        ".github/workflows/release-windows.yaml:32",
+        ".github/workflows/docker-publish.yml:58",
+        ".github/workflows/release-linux-webkit2-41.yaml:38",
+        ".github/workflows/release-linux-webkit2-41.yaml:40",
+        ".github/workflows/release-linux-webkit2-41.yaml:49",
+        ".github/workflows/release-linux-webkit2-41.yaml:52",
+        ".github/workflows/release-linux.yaml:38",
+        ".github/workflows/release-linux.yaml:40",
+        ".github/workflows/release-linux.yaml:49",
+        ".github/workflows/release-linux.yaml:52",
+        ".github/workflows/release-macos.yaml:41",
+        ".github/workflows/release-macos.yaml:44",
+        ".github/workflows/release-windows.yaml:39",
+        ".github/workflows/release-windows.yaml:47",
+        ".github/workflows/release-windows.yaml:50"
+      ]
     }
   ],
   "gaps": [
