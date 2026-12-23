@@ -1476,7 +1476,7 @@
    ],
    "evidence": [
     "server/fileserver/fileserver.go",
-    "web/src/utils/managed-attachment.ts"
+    "web/src/utils/attachment.ts"
    ]
   },
   {
@@ -1499,9 +1499,13 @@
    "provided_by": [
     "github.com/usememos/memos"
    ],
-   "used_by": [],
+   "used_by": [
+    "memos"
+   ],
    "evidence": [
-    "server/fileserver/fileserver.go"
+    "server/fileserver/fileserver.go",
+    "server/api/user_service_converters.go",
+    "web/src/components/UserAvatar.tsx"
    ]
   },
   {
