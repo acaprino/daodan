@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63465 voci aggiunte, 16876 corrette e 4239 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63466 voci aggiunte, 16900 corrette e 4240 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [wallabag](../../examples/wallabag/) | 287 | 98 | 22 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 12:32 |
 | [umami](../../examples/umami/) | 361 | 105 | 19 | 104 → 145 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 12:32 |
 | [rn-template-obytes](../../examples/rn-template-obytes/) | 147 | 76 | 23 | 18 → 30 | 46 → 55 | 1 → 3 | 17 → 29 | 23/12 12:32 |
 | [fyne-lib](../../examples/fyne-lib/) | 371 | 34 | 6 | 4 → 48 | 15 → 39 | 0 → 0 | 4 → 19 | 23/12 12:32 |
@@ -210,7 +211,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [echo](../../examples/echo/) | 127 | 31 | 6 | 11 → 38 | 17 → 23 | 0 → 0 | 18 → 20 | 23/12 12:00 |
 | [btop](../../examples/btop/) | 148 | 59 | 15 | 11 → 31 | 22 → 76 | 0 → 0 | 18 → 21 | 23/12 12:00 |
 | [zls](../../examples/zls/) | 132 | 33 | 22 | 15 → 29 | 17 → 28 | 1 → 2 | 19 → 15 | 23/12 11:59 |
-| [wallabag](../../examples/wallabag/) | 286 | 74 | 21 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 11:59 |
 | [mitmproxy](../../examples/mitmproxy/) | 538 | 119 | 28 | 11 → 51 | 33 → 86 | 2 → 17 | 25 → 36 | 23/12 11:59 |
 | [healthchecks](../../examples/healthchecks/) | 200 | 70 | 7 | 115 → 123 | 38 → 55 | 1 → 1 | 39 → 39 | 23/12 11:59 |
 | [zustand](../../examples/zustand/) | 242 | 45 | 18 | 7 → 42 | 25 → 44 | 3 → 3 | 6 → 15 | 23/12 11:57 |

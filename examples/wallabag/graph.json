@@ -5658,7 +5658,9 @@
         "src/Controller/OpdsController.php::shelfAction",
         "src/Controller/Api/EntryRestController.php::getEntriesAction",
         "src/Controller/Api/SearchRestController.php::getSearchAction",
-        "src/Twig/WallabagExtension.php::countEntries"
+        "src/Twig/WallabagExtension.php::countEntries",
+        "src/Controller/EntryController.php:117",
+        "src/Command/Import/UrlCommand.php:79"
       ]
     },
     "database/entry_tag": {
@@ -6632,7 +6634,7 @@
       "class": "not_enumerated"
     },
     {
-      "what": "the REST API has no caller in the project: its clients are other repositories; the development tooling bar (_wdt, _profiler, _error of app/config/routing_dev.yml) is left out",
+      "what": "Production REST clients are outside this map. The functional tests include internal callers such as tests/functional/Controller/Api/EntryRestControllerTest.php:24 for /api/entries. The development toolbar routes in app/config/routing_dev.yml are also omitted.",
       "class": "callers_outside"
     },
     {

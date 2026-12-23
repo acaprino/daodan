@@ -2617,7 +2617,7 @@
    "effects": [
     {
      "node": "Session files",
-     "what": "an open session"
+     "what": "Full access requires successful authentication, including a second factor when enabled."
     }
    ],
    "arrows": [
@@ -2638,6 +2638,14 @@
      "has": "fos_user_security_check"
     },
     {
+     "from": "Authentication",
+     "to": "Authentication",
+     "kind": "trasforma",
+     "data": "Authenticate the form submission with the configured provider.",
+     "cite": "app/config/security.yml:42",
+     "has": "form_login:"
+    },
+    {
      "from": "User",
      "to": "Authentication",
      "data": "account by name or e-mail",
@@ -2647,8 +2655,16 @@
     },
     {
      "from": "Authentication",
+     "to": "Authentication",
+     "kind": "trasforma",
+     "data": "Require completion of the second factor for an account that uses it.",
+     "cite": "app/config/security.yml:58",
+     "has": "two_factor:"
+    },
+    {
+     "from": "Authentication",
      "to": "Session files",
-     "data": "session",
+     "data": "Session data for the authentication process.",
      "kind": "scrive",
      "cite": "app/config/config.yml:32",
      "has": "save_path"
@@ -3375,7 +3391,8 @@
    "nodes": [
     "Visitor",
     "Log in",
-    "Session files"
+    "Session files",
+    "Web application"
    ],
    "entries": [
     {
@@ -3406,6 +3423,22 @@
      "kind": "scrive",
      "cite": "src/Controller/ConfigController.php:678",
      "has": "_locale"
+    },
+    {
+     "from": "Web application",
+     "to": "Web application",
+     "kind": "trasforma",
+     "cite": "src/Event/Listener/LocaleListener.php:22",
+     "has": "hasPreviousSession()",
+     "data": "Only with a previous session, persist the requested locale or restore it from the session."
+    },
+    {
+     "from": "Web application",
+     "to": "Session files",
+     "kind": "scrive",
+     "cite": "src/Event/Listener/LocaleListener.php:28",
+     "has": "->set(",
+     "data": "Remember the requested locale in the session."
     }
    ]
   },
@@ -3511,6 +3544,22 @@
      "kind": "attiva",
      "cite": "src/Controller/EntryController.php:209",
      "has": "EntrySavedEvent"
+    },
+    {
+     "from": "Save new entry",
+     "to": "Save new entry",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:192",
+     "has": "checkIfEntryAlreadyExists",
+     "data": "Redirect to the existing entry on a duplicate. Persist a new entry otherwise."
+    },
+    {
+     "from": "Save new entry",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:205",
+     "has": "->persist($entry)",
+     "data": "Save a new entry from the form."
     }
    ]
   },
@@ -3650,6 +3699,22 @@
      "kind": "attiva",
      "cite": "src/Controller/EntryController.php:238",
      "has": "EntrySavedEvent"
+    },
+    {
+     "from": "Save new entry",
+     "to": "Save new entry",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:229",
+     "has": "$entry->setUrl",
+     "data": "Read the bookmarklet URL from the query and save only a new entry."
+    },
+    {
+     "from": "Save new entry",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:234",
+     "has": "->persist($entry)",
+     "data": "Save the new entry from the bookmarklet."
     }
    ]
   },
@@ -3677,7 +3742,7 @@
    "effects": [
     {
      "node": "Entry",
-     "what": "the page is saved"
+     "what": "Only a valid entry is persisted and followed by a saved-entry event."
     }
    ],
    "arrows": [
@@ -3699,11 +3764,51 @@
     },
     {
      "from": "Content fetching",
+     "to": "Content fetching",
+     "kind": "trasforma",
+     "data": "Use supplied HTML when available.",
+     "cite": "src/Helper/ContentProxy.php:49",
+     "has": "setContentAsPrefetched("
+    },
+    {
+     "from": "Content fetching",
+     "to": "Content fetching",
+     "kind": "trasforma",
+     "data": "Check whether content updates are allowed.",
+     "cite": "src/Helper/ContentProxy.php:53",
+     "has": "false === $disableContentUpdate"
+    },
+    {
+     "from": "Content fetching",
      "to": "Article web site",
-     "data": "page request",
+     "data": "Allow fetching only when content updates are enabled. A prefetched page can supply the content.",
      "kind": "chiama",
      "cite": "src/Helper/ContentProxy.php:54",
      "has": "fetchContent"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entries API",
+     "kind": "trasforma",
+     "data": "Log a fetch exception and continue applying the submitted data.",
+     "cite": "src/Controller/Api/EntryRestController.php:792",
+     "has": "$logger->error("
+    },
+    {
+     "from": "Entries API",
+     "to": "Entries API",
+     "kind": "trasforma",
+     "data": "Validate the resulting entry.",
+     "cite": "src/Controller/Api/EntryRestController.php:808",
+     "has": "$validator->validate($entry)"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entries API",
+     "kind": "trasforma",
+     "data": "Reject an invalid entry before persistence and event dispatch.",
+     "cite": "src/Controller/Api/EntryRestController.php:815",
+     "has": "throw new BadRequestHttpException("
     },
     {
      "from": "Entries API",
@@ -3712,6 +3817,14 @@
      "kind": "scrive",
      "cite": "src/Controller/Api/EntryRestController.php:818",
      "has": "persist($entry)"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entries API",
+     "kind": "trasforma",
+     "data": "Flush the valid entry before dispatching its event.",
+     "cite": "src/Controller/Api/EntryRestController.php:819",
+     "has": "$this->entityManager->flush()"
     },
     {
      "from": "Entries API",
@@ -3859,6 +3972,22 @@
      "kind": "scrive",
      "cite": "src/Command/Import/UrlCommand.php:101",
      "has": "persist($entry)"
+    },
+    {
+     "from": "Import commands",
+     "to": "Import commands",
+     "kind": "trasforma",
+     "cite": "src/Command/Import/UrlCommand.php:55",
+     "has": "->findOneById",
+     "data": "Look up a numeric user by ID or resolve a username. Stop on duplicates before persisting the new entry."
+    },
+    {
+     "from": "Entry",
+     "to": "Import commands",
+     "kind": "legge",
+     "cite": "src/Command/Import/UrlCommand.php:79",
+     "has": "->findByUrlAndUserId",
+     "data": "Look for a URL already saved by this user."
     }
    ]
   },
@@ -4108,7 +4237,11 @@
    "effects": [
     {
      "node": "Entry view",
-     "what": "an entry is shown"
+     "what": "A successful draw shows the entry."
+    },
+    {
+     "node": "Entries",
+     "what": "An empty draw returns to the list with a notice."
     }
    ],
    "arrows": [
@@ -4131,10 +4264,26 @@
     {
      "from": "Entries",
      "to": "Entry view",
-     "data": "redirect to the entry",
+     "data": "Redirect to the entry when the query returns one.",
      "kind": "attiva",
      "cite": "src/Controller/EntryController.php:391",
      "has": "'view'"
+    },
+    {
+     "from": "Entries",
+     "to": "Entries",
+     "kind": "trasforma",
+     "data": "If no entry is available, set a notice instead.",
+     "cite": "src/Controller/EntryController.php:385",
+     "has": "catch (NoResultException)"
+    },
+    {
+     "from": "Entries",
+     "to": "Reader",
+     "kind": "invia",
+     "data": "Redirect back to the requested list when the draw is empty.",
+     "cite": "src/Controller/EntryController.php:388",
+     "has": "$this->generateUrl($type)"
     }
    ]
   },
@@ -4385,6 +4534,22 @@
      "kind": "attiva",
      "cite": "src/Controller/EntryController.php:436",
      "has": "EntrySavedEvent"
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry view",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:419",
+     "has": "isCsrfTokenValid",
+     "data": "Require a valid CSRF token before changing the entry."
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry view",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:426",
+     "has": "fetchingErrorMessage",
+     "data": "After CSRF verification, show a failure notice on a download error before persisting the result."
     }
    ]
   },
@@ -4567,6 +4732,22 @@
      "kind": "scrive",
      "cite": "src/Controller/EntryController.php:454",
      "has": "toggleArchive"
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry view",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:450",
+     "has": "isCsrfTokenValid",
+     "data": "Require a valid CSRF token before changing the entry."
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:454",
+     "has": "toggleArchive",
+     "data": "Toggle the archive state and flush before redirecting."
     }
    ]
   },
@@ -4610,6 +4791,22 @@
      "kind": "scrive",
      "cite": "src/Controller/EntryController.php:485",
      "has": "toggleStar"
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry view",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:481",
+     "has": "isCsrfTokenValid",
+     "data": "Require a valid CSRF token before changing the entry."
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:485",
+     "has": "toggleStar",
+     "data": "Toggle the favorite state and flush before redirecting."
     }
    ]
   },
@@ -4714,6 +4911,14 @@
      "kind": "scrive",
      "cite": "src/Controller/EntryController.php:268",
      "has": "persist($entry)"
+    },
+    {
+     "from": "Edit an entry",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:268",
+     "has": "->persist($entry)",
+     "data": "Persist the edit and redirect to the entry."
     }
    ]
   },
@@ -4849,6 +5054,22 @@
      "kind": "scrive",
      "cite": "src/Controller/EntryController.php:527",
      "has": "remove($entry)"
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry view",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:513",
+     "has": "isCsrfTokenValid",
+     "data": "Require a valid CSRF token before changing the entry."
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:527",
+     "has": "->remove($entry)",
+     "data": "Remove the entry and flush the deletion."
     }
    ]
   },
@@ -5023,6 +5244,14 @@
      "kind": "scrive",
      "cite": "src/Event/Subscriber/DownloadImagesSubscriber.php:59",
      "has": "persist($entry)"
+    },
+    {
+     "from": "Image downloading",
+     "to": "Image downloading",
+     "kind": "trasforma",
+     "cite": "src/Helper/DownloadImages.php:153",
+     "has": "->sanitize($res->getContent())",
+     "data": "Sanitize downloaded SVG content and remove remote references before saving the local copy."
     }
    ]
   },
@@ -5480,7 +5709,7 @@
    "effects": [
     {
      "node": "Tag",
-     "what": "the tag is gone for the user"
+     "what": "A valid request unlinks the tag for this user. The tag itself remains if other entries still reference it."
     }
    ],
    "arrows": [
@@ -5494,11 +5723,35 @@
     },
     {
      "from": "Tags",
+     "to": "Tags",
+     "kind": "trasforma",
+     "data": "Require a valid CSRF check before removing tags.",
+     "cite": "src/Controller/TagController.php:279",
+     "has": "isCsrfTokenValid("
+    },
+    {
+     "from": "Tags",
+     "to": "Tags",
+     "kind": "trasforma",
+     "data": "Reject an invalid request before modifying any entries.",
+     "cite": "src/Controller/TagController.php:280",
+     "has": "throw new BadRequestHttpException"
+    },
+    {
+     "from": "Tags",
      "to": "Entry",
-     "data": "entries without the tag",
+     "data": "Remove the association from the signed-in user’s entries.",
      "kind": "scrive",
      "cite": "src/Controller/TagController.php:284",
      "has": "removeTag"
+    },
+    {
+     "from": "Tags",
+     "to": "Tags",
+     "kind": "trasforma",
+     "data": "Delete the tag entity only when no entries still use it.",
+     "cite": "src/Controller/TagController.php:288",
+     "has": "count($tag->getEntries())"
     },
     {
      "from": "Tags",
@@ -5507,6 +5760,14 @@
      "kind": "scrive",
      "cite": "src/Controller/TagController.php:289",
      "has": "remove($tag)"
+    },
+    {
+     "from": "Tags",
+     "to": "Tag",
+     "kind": "scrive",
+     "data": "Flush removal of the orphaned tag.",
+     "cite": "src/Controller/TagController.php:290",
+     "has": "$this->entityManager->flush()"
     }
    ]
   },
@@ -7157,6 +7418,22 @@
      "kind": "attiva",
      "cite": "src/Import/AbstractImport.php:190",
      "has": "EntrySavedEvent"
+    },
+    {
+     "from": "Import",
+     "to": "Import",
+     "kind": "trasforma",
+     "cite": "src/Controller/Import/WallabagController.php:42",
+     "has": "getClientMimeType()",
+     "data": "For the Wallabag importer, check the uploaded MIME type before calling the importer."
+    },
+    {
+     "from": "Import",
+     "to": "Import upload folder",
+     "kind": "scrive",
+     "cite": "src/Controller/Import/WallabagController.php:50",
+     "has": "@unlink",
+     "data": "Remove the uploaded file after the import call."
     }
    ]
   },
@@ -7532,7 +7809,7 @@
    "effects": [
     {
      "node": "Site credential",
-     "what": "the account is stored"
+     "what": "A valid submission stores the encrypted account."
     }
    ],
    "arrows": [
@@ -7545,6 +7822,14 @@
      "has": "form_start"
     },
     {
+     "from": "Site credentials management",
+     "to": "Site credentials management",
+     "kind": "trasforma",
+     "data": "Continue only after a valid form submission.",
+     "cite": "src/Controller/SiteCredentialController.php:66",
+     "has": "$form->isSubmitted() && $form->isValid()"
+    },
+    {
      "from": "Site credentials key",
      "to": "Site credentials management",
      "data": "encryption key",
@@ -7554,11 +7839,35 @@
     },
     {
      "from": "Site credentials management",
+     "to": "Site credentials management",
+     "kind": "trasforma",
+     "data": "Encrypt the account name.",
+     "cite": "src/Controller/SiteCredentialController.php:67",
+     "has": "->crypt("
+    },
+    {
+     "from": "Site credentials management",
+     "to": "Site credentials management",
+     "kind": "trasforma",
+     "data": "Encrypt the corresponding password.",
+     "cite": "src/Controller/SiteCredentialController.php:68",
+     "has": "->crypt("
+    },
+    {
+     "from": "Site credentials management",
      "to": "Site credential",
      "data": "encrypted account",
      "kind": "scrive",
      "cite": "src/Controller/SiteCredentialController.php:70",
      "has": "persist($credential)"
+    },
+    {
+     "from": "Site credentials management",
+     "to": "Site credential",
+     "kind": "scrive",
+     "data": "Flush the persisted account after encryption.",
+     "cite": "src/Controller/SiteCredentialController.php:71",
+     "has": "$this->entityManager->flush()"
     }
    ]
   },
@@ -7989,6 +8298,14 @@
      "kind": "legge",
      "cite": "src/Controller/Api/UserRestController.php:45",
      "has": "getUser()"
+    },
+    {
+     "from": "Account API",
+     "to": "API client app",
+     "kind": "invia",
+     "data": "Return the current account data to the requesting application.",
+     "cite": "src/Controller/Api/UserRestController.php:45",
+     "has": "return $this->sendUser("
     }
    ]
   },

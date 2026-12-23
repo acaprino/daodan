@@ -545,7 +545,42 @@
       "declared_in": ".github/workflows/coding-standards.yml:71",
       "has": "cache:clear --env=test",
       "what": "Compiles the test container that PHPStan reads.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "systemctl",
+            "start",
+            "mysql.service"
+          ],
+          "declared_in": ".github/workflows/coding-standards.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".github/workflows/coding-standards.yml:54"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": ".github/workflows/coding-standards.yml:43"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Composer",
+            "at": ".github/workflows/coding-standards.yml:48"
+          }
+        ]
+      },
+      "note": "The job also prepares the test database at line 44 and installs PHP dependencies through the composer-install action at lines 47–50. The cache step uses always() and requires a successful composer-install outcome at line 70. Other intervening checks need not succeed."
     },
     {
       "kind": "tests",
@@ -1736,7 +1771,8 @@
       "has": "$(COMPOSER) install",
       "inside": "Makefile",
       "what": "Installs the PHP dependencies.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The dev-setup recipe checks that COMPOSER resolves before installation (Makefile:53). Lines 10–12 select Composer through Docker Compose when running, otherwise a local executable or ./composer.phar."
     },
     {
       "kind": "prepares",
@@ -3881,7 +3917,10 @@
         "builds",
         "release"
       ],
-      "read_in": "Makefile:121",
+      "read_in": [
+        "Makefile:121",
+        "Makefile:124"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4098,7 +4137,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:86",
+      "read_in": "docker/php/blackfire.example:1",
       "required": false,
       "feature": "Blackfire profiling",
       "default_in": null,
@@ -4109,7 +4148,7 @@
           "how": "literal"
         }
       ],
-      "what": "Identifier of the Blackfire server account; the Compose lines are commented."
+      "what": "Optional Blackfire server identifier. Only the configuration template declares it. The Compose reference at compose.yaml:86 is commented out, so the checkout has no active reader."
     },
     {
       "name": "BLACKFIRE_SERVER_TOKEN",
@@ -4138,7 +4177,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:38",
+      "read_in": "docker/php/blackfire.example:3",
       "required": false,
       "feature": "Blackfire profiling",
       "default_in": null,
@@ -4149,7 +4188,7 @@
           "how": "literal"
         }
       ],
-      "what": "Identifier of the Blackfire client account."
+      "what": "Optional Blackfire client identifier. Only the configuration template declares it. The Compose reference at compose.yaml:38 is commented out, so the checkout has no active reader."
     },
     {
       "name": "BLACKFIRE_CLIENT_TOKEN",
@@ -4219,18 +4258,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:53",
+      "read_in": "docker/postgres/env:1",
       "required": false,
       "feature": "PostgreSQL as database",
       "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "docker/postgres/env",
+          "at": "docker/postgres/env:1",
           "how": "literal"
         }
       ],
-      "what": "User of the optional PostgreSQL container."
+      "what": "PostgreSQL user supplied to the image by this env file only if the optional service is enabled. Its Compose reference at compose.yaml:53 is commented out."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4466,7 +4505,10 @@
       "secret": false,
       "units": [],
       "used_for": [],
-      "read_in": ".github/workflows/dependabot-automerge-js.yml:21",
+      "read_in": [
+        ".github/workflows/dependabot-automerge-js.yml:21",
+        ".github/workflows/dependabot-automerge-js.yml:22"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4517,7 +4559,8 @@
         "user": "wallabag"
       },
       "needed_for": [
-        "starts of wallabag/wallabag"
+        "starts of wallabag/wallabag",
+        "Sign-in with a password"
       ],
       "what": "The administrator of the development fixtures, created only when there is no user yet."
     },
@@ -4553,7 +4596,9 @@
         "user": "bob"
       },
       "needed_for": [
-        "tests of wallabag/wallabag"
+        "tests of wallabag/wallabag",
+        "Sign-in with a password",
+        "Test run"
       ],
       "what": "A plain user of the test database."
     },
@@ -4692,7 +4737,7 @@
       "class": "other_kind",
       "unit": "wallabag/wallabag",
       "what": "php-cs-fixer, phpstan (and its baseline), twigcs, composer validate, composer normalize, composer-dependency-analyser, lint:yaml of the translations, doctrine:schema:validate of the test bootstrap, make lint, make dev-docker-down, pg_isready",
-      "why": "format, lint, checks and stop (Makefile:49 and 85 to 118, the CS and Translations workflows, tests/bootstrap.php:49, .github/workflows/continuous-integration.yml:85)"
+      "why": "format, lint, checks and stop (Makefile:49 and 85 to 118, the CS and Translations workflows, tests/bootstrap.php:49, .github/workflows/continuous-integration.yml:85); Makefile:50 runs docker compose down with --remove-orphans and --volumes. It can discard development data. There is no stop kind."
     },
     {
       "class": "other_kind",
