@@ -510,7 +510,8 @@
       ],
       "used_by": [
         "bin/helpers/rust.ts::installRust",
-        "bin/builders/env.ts:236"
+        "bin/builders/env.ts:236",
+        "bin/builders/BaseBuilder.ts:317"
       ]
     },
     {
