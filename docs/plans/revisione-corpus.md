@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 126 · aggiornato il 23/12/2026 alle 12:00, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 127 · aggiornato il 23/12/2026 alle 12:00, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 57747 voci aggiunte, 15772 corrette e 4071 rimosse. Una voce sostituita con una più precisa conta
+In tutto 57749 voci aggiunte, 15778 corrette e 4075 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -27,6 +27,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [elk](../../examples/elk/) | 120 | 47 | 13 | 44 → 104 | 37 → 49 | 1 → 6 | 51 → 58 | 23/12 12:00 |
 | [echo](../../examples/echo/) | 127 | 31 | 6 | 11 → 38 | 17 → 23 | 0 → 0 | 18 → 20 | 23/12 12:00 |
 | [btop](../../examples/btop/) | 148 | 59 | 15 | 11 → 31 | 22 → 76 | 0 → 0 | 18 → 21 | 23/12 12:00 |
+| [betterdiscord-installer](../../examples/betterdiscord-installer/) | 59 | 51 | 17 | 13 → 18 | 33 → 40 | 1 → 1 | 20 → 16 | 23/12 12:00 |
 | [zls](../../examples/zls/) | 132 | 33 | 22 | 15 → 29 | 17 → 28 | 1 → 2 | 19 → 15 | 23/12 11:59 |
 | [wallabag](../../examples/wallabag/) | 286 | 74 | 21 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 11:59 |
 | [vaultwarden](../../examples/vaultwarden/) | 289 | 325 | 16 | 26 → 63 | 30 → 75 | 1 → 4 | 26 → 24 | 23/12 11:59 |
@@ -194,7 +195,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [semver](../../examples/semver/) | 31 | 27 | 15 | 12 → 19 | 14 → 18 | 0 → 0 | 24 → 18 | 23/12 10:55 |
 | [ionic-conference](../../examples/ionic-conference/) | 65 | 41 | 8 | 22 → 27 | 26 → 29 | 0 → 0 | 29 → 38 | 23/12 10:55 |
 | [spotify-player](../../examples/spotify-player/) | 169 | 56 | 11 | 16 → 36 | 34 → 49 | 3 → 4 | 22 → 19 | 23/12 10:54 |
-| [betterdiscord-installer](../../examples/betterdiscord-installer/) | 57 | 45 | 13 | 13 → 18 | 33 → 40 | 1 → 1 | 20 → 19 | 23/12 10:54 |
 | [whisper-webui](../../examples/whisper-webui/) | 118 | 40 | 13 | 20 → 25 | 28 → 41 | 2 → 4 | 28 → 34 | 23/12 10:51 |
 | [vaadin-crm](../../examples/vaadin-crm/) | 69 | 28 | 5 | 12 → 14 | 9 → 11 | 0 → 0 | 11 → 18 | 23/12 10:51 |
 | [streamlit-llm-examples](../../examples/streamlit-llm-examples/) | 26 | 26 | 10 | 10 → 12 | 8 → 9 | 0 → 0 | 21 → 25 | 23/12 10:51 |

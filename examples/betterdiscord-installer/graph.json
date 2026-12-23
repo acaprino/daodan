@@ -55,7 +55,7 @@
         "source": "ci"
       },
       "runnable": true,
-      "description": "Go and Wails desktop app that finds Discord installations and installs, repairs or removes BetterDiscord by injecting into app.asar on Windows, macOS, Linux and WSL.",
+      "description": "Go and Wails desktop installer for BetterDiscord. The injection code renames the original app.asar and installs a loader in its place.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -225,7 +225,8 @@
         "frontend/src/lib/styles/global.css:1"
       ],
       "used_by": [
-        "frontend/src/routes/+layout.svelte:4"
+        "frontend/src/routes/+layout.svelte:4",
+        "frontend/src/lib/styles/global.css"
       ]
     },
     {
@@ -234,7 +235,7 @@
       "type": "applicazione",
       "declared_in": [
         "discord/paths_windows.go:13",
-        "discord/paths_darwin.go:17",
+        "discord/paths_darwin.go:26",
         "discord/paths_linux.go:20",
         "discord/process.go:59",
         "discord/process.go:85"
@@ -281,7 +282,8 @@
         ".goreleaser.yaml:229"
       ],
       "used_by": [
-        ".github/workflows/release.yml:109"
+        ".github/workflows/release.yml:109",
+        ".goreleaser.yaml"
       ]
     }
   ],
@@ -1493,6 +1495,11 @@
       "used_by": [
         ".github/workflows/release.yml:109"
       ]
+    },
+    {
+      "caller": ".goreleaser.yaml:161",
+      "to": "github",
+      "what": "Use the GitHub changelog provider to list changes since the prior tag."
     }
   ],
   "stores": {
@@ -1593,7 +1600,8 @@
         "discord/paths_common.go::readBuildInfo",
         "discord/paths_common.go::hasDiscordApp",
         "discord/paths_common.go::latestAppDir",
-        "discord/injection.go::IsInjected"
+        "discord/injection.go::IsInjected",
+        "discord/assets/app_index.js:29"
       ]
     },
     "files/betterdiscord-data": {
@@ -1633,7 +1641,7 @@
     {
       "key": "GDK_BACKEND",
       "declared_in": [
-        "backend_linux.go:13"
+        "backend_linux.go:14"
       ],
       "reads": [
         "backend_linux.go:13"
@@ -1913,7 +1921,7 @@
       "class": "no_caller_in_repository"
     },
     {
-      "what": "GitHub release download URLs (apiData.Assets[index].URL at betterdiscord/download.go:89 and apiData.HTMLURL at app.go:69) are resolved dynamically from JSON responses at runtime",
+      "what": "GitHub release download URLs (apiData.Assets[index].URL at betterdiscord/download.go:81 and apiData.HTMLURL at app.go:69) are resolved dynamically from JSON responses at runtime",
       "class": "dynamic_url"
     },
     {

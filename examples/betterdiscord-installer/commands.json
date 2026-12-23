@@ -608,7 +608,8 @@
       "also_in": [
         "README.md:175",
         "AGENTS.md:30"
-      ]
+      ],
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "builds",
@@ -645,7 +646,8 @@
         "README.md:175",
         "CONTRIBUTING.md:71",
         "AGENTS.md:30"
-      ]
+      ],
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "builds",
@@ -808,13 +810,20 @@
             "name": "goreleaser",
             "at": "Taskfile.yml:72"
           }
+        ],
+        "services": [
+          {
+            "name": "GitHub Releases for the Linux appimagetool download",
+            "at": "scripts/build-appimage.sh:41"
+          }
         ]
       },
       "what": "Builds a local GoReleaser snapshot for the host platform into dist/.",
       "in_daodan": "not measured",
       "also_in": [
         "README.md:193"
-      ]
+      ],
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "builds",
@@ -847,10 +856,17 @@
             "name": "bun",
             "at": "scripts/build-frontend.sh:6"
           }
+        ],
+        "services": [
+          {
+            "name": "GitHub Releases for the Linux appimagetool download",
+            "at": "scripts/build-appimage.sh:41"
+          }
         ]
       },
       "what": "Runs GoReleaser locally in snapshot mode.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "builds",
@@ -957,7 +973,8 @@
       "also_in": [
         "README.md:172",
         "AGENTS.md:28"
-      ]
+      ],
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "starts",
@@ -992,7 +1009,7 @@
         ]
       },
       "what": "Launches the Go Wails desktop host and webview window while supervising frontend:dev:watcher (bun run dev).",
-      "note": "Pass -tags webkit2_41 on Linux (Taskfile.yml:15). wails.json:8 sets frontend:dev:serverUrl to auto.",
+      "note": "Pass -tags webkit2_41 on Linux (Taskfile.yml:15). wails.json:8 sets frontend:dev:serverUrl to auto. Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155).",
       "in_daodan": "not measured",
       "also_in": [
         "README.md:172",
@@ -1378,7 +1395,8 @@
         ]
       },
       "what": "Documented local release build with the version in the binary; vX.Y.Z is the tag to write.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "builds",
@@ -1648,7 +1666,7 @@
       "feature": "WSL interop metadata",
       "default_in": null,
       "set_in": [],
-      "what": "WSL interop socket path recorded in WSLInfo.InteropPath, which no other code reads."
+      "what": "Interop socket path recorded in WSLInfo.InteropPath. Its readers are in wsl/wsl_test.go:30 and :47."
     },
     {
       "name": "RELEASE_OS",
