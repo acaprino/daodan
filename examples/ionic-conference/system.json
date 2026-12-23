@@ -3,7 +3,7 @@
   "root": "ionic-conference",
   "scope": "sistema",
   "commit": "189c41561fdcce7825cef5645797827a89d072d0",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Ionic Conference App",
@@ -106,7 +106,8 @@
         "src/app/app.routes.ts",
         "src/app/app.component.ts",
         "src/app/app.component.html",
-        "src/app/app.component.scss"
+        "src/app/app.component.scss",
+        "store:dom/dark-mode-class"
       ],
       "on": ["Browser", "Android shell", "iOS shell"],
       "evidence": ["src/index.html:27", "capacitor.config.ts:6"],
@@ -361,7 +362,8 @@
       "inside": "Web app",
       "members": [
         "src/app/providers/conference.service.ts",
-        "src/app/interfaces/conference.interfaces.ts"
+        "src/app/interfaces/conference.interfaces.ts",
+        "store:memory/conference-data-cache"
       ],
       "what": "Loads and caches assets/data/data.json via HttpClient, links speakers to sessions, filters the daily schedule by query, tracks, and favorites, and provides speakers, tracks, and map data.",
       "proof": [
@@ -373,7 +375,7 @@
       "name": "Location service",
       "type": "funzionalità",
       "inside": "Web app",
-      "members": ["src/app/providers/location.service.ts"],
+      "members": ["src/app/providers/location.service.ts", "store:memory/locations-subject"],
       "what": "Maps venue coordinates from ConferenceService into an observable BehaviorSubject with a fallback Monona Terrace Convention Center entry on error.",
       "proof": [
         {"at": "src/app/providers/location.service.ts:12", "has": "export class LocationService"},
@@ -422,10 +424,23 @@
       ]
     },
     {
+      "name": "Offline app cache",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": ["store:cacheStorage/ngsw"],
+      "on": ["Browser"],
+      "evidence": ["ngsw-config.json:4"],
+      "what": "Browser Cache Storage filled by the Angular service worker of a production build with the page, scripts and styles (prefetched) and images and fonts (when first used); no group matches assets/data/data.json, so the conference data is not cached.",
+      "proof": [
+        {"at": "ngsw-config.json:7", "has": "\"installMode\": \"prefetch\""},
+        {"at": "ngsw-config.json:20", "has": "\"installMode\": \"lazy\""}
+      ]
+    },
+    {
       "name": "Conference catalog",
       "type": "filesystem",
       "inside": "Web app",
-      "members": ["src/assets/data/data.json", "src/assets"],
+      "members": ["src/assets/data/data.json", "src/assets", "store:assets/data.json"],
       "what": "Bundled static conference dataset (schedule, speakers, tracks, map locations) and media images served as runtime assets under /assets.",
       "proof": [
         {"at": "angular.json:64", "has": "\"input\": \"src/assets\""},
@@ -573,7 +588,7 @@
         "android/app/src/test",
         "android/app/src/androidTest"
       ],
-      "what": "Capacitor template JUnit unit test and AndroidX Espresso instrumented test inside the Android app module.",
+      "what": "Capacitor template JUnit unit test and AndroidX instrumented test (AndroidJUnit4) inside the Android app module.",
       "proof": [
         {"at": "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java:12", "has": "class ExampleUnitTest"},
         {"at": "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java:17", "has": "class ExampleInstrumentedTest"}
@@ -826,6 +841,7 @@
       "name": "Maven Central",
       "type": "servizio o API",
       "position": "external",
+      "registry": "maven-central",
       "family": "provider",
       "role": "JVM and JUnit artifact repository",
       "mode": "Gradle dependency resolution",
@@ -833,6 +849,32 @@
       "what": "Maven Central repository supplying JUnit and transitive JVM build dependencies for Android builds.",
       "proof": [
         {"at": "android/build.gradle:7", "has": "mavenCentral()"}
+      ]
+    },
+    {
+      "name": "Gradle distribution server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Gradle distribution download",
+      "mode": "HTTPS download by the Gradle wrapper",
+      "evidence": ["android/gradle/wrapper/gradle-wrapper.properties:3"],
+      "what": "services.gradle.org, from which the wrapper downloads Gradle 8.14.3 on its first run.",
+      "proof": [
+        {"at": "android/gradle/wrapper/gradle-wrapper.properties:3", "has": "services.gradle.org/distributions"}
+      ]
+    },
+    {
+      "name": "Ionitron issue bot",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "issue triage bot",
+      "mode": "GitHub issue rules read from .github/ionic-issue-bot.yml",
+      "evidence": [".github/ionic-issue-bot.yml:1"],
+      "what": "Bot of the Ionic team, hosted outside this repository, that labels, answers, closes, locks and moves issues by the rules of the file.",
+      "proof": [
+        {"at": ".github/ionic-issue-bot.yml:8", "has": "ionitron: support"}
       ]
     }
   ],
@@ -865,13 +907,14 @@
       "name": "Conference schedule browsing and search",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": ["Conference attendee", "Tabs navigation", "Schedule", "Conference data service", "Conference catalog", "Favorite sessions"],
+      "nodes": ["Conference attendee", "Tabs navigation", "Schedule", "Conference data service", "Conference catalog", "User session service", "Favorite sessions"],
       "arrows": [
         {"from": "Conference attendee", "to": "Tabs navigation", "data": "selection of Schedule tab", "kind": "attiva", "cite": "src/app/pages/tabs-page/tabs-page.html:3", "has": "tab=\"schedule\""},
         {"from": "Tabs navigation", "to": "Schedule", "data": "route activation for /app/tabs/schedule", "kind": "chiama", "cite": "src/app/pages/tabs-page/routes.ts:15", "has": "SchedulePage"},
         {"from": "Schedule", "to": "Conference data service", "data": "day index, search query, excluded tracks, and All/Favorites segment", "kind": "chiama", "cite": "src/app/pages/schedule/schedule.ts:137", "has": "getTimeline(this.dayIndex"},
         {"from": "Conference catalog", "to": "Conference data service", "data": "assets/data/data.json schedule and speakers", "kind": "legge", "cite": "src/app/providers/conference.service.ts:31", "has": "assets/data/data.json"},
-        {"from": "Favorite sessions", "to": "Conference data service", "data": "favorite match when segment is favorites", "kind": "legge", "cite": "src/app/providers/conference.service.ts:135", "has": "this.user.hasFavorite(session.name)"},
+        {"from": "Conference data service", "to": "User session service", "data": "session name to test when the segment is favorites", "kind": "chiama", "cite": "src/app/providers/conference.service.ts:135", "has": "this.user.hasFavorite(session.name)"},
+        {"from": "Favorite sessions", "to": "User session service", "data": "whether the session name is in the in-memory array", "kind": "legge", "cite": "src/app/providers/user.service.ts:13", "has": "this.favorites.indexOf(sessionName)"},
         {"from": "Conference data service", "to": "Schedule", "data": "sorted and filtered time groups", "kind": "trasferisce", "cite": "src/app/pages/schedule/schedule.ts:145", "has": "this.groups.set([...data.groups])"},
         {"from": "Schedule", "to": "Conference attendee", "data": "filtered conference session list", "kind": "trasferisce", "cite": "src/app/pages/schedule/schedule.html:72", "has": "{{session.name}}"}
       ],
@@ -907,36 +950,58 @@
       ]
     },
     {
-      "name": "Session detail viewing and favoriting",
+      "name": "Session detail viewing",
       "area": "funzioni principali",
       "types": ["funzionale", "dati"],
-      "nodes": ["Conference attendee", "Schedule", "Session Detail", "Conference data service", "Conference catalog", "User session service", "Favorite sessions"],
+      "nodes": ["Conference attendee", "Schedule", "Session Detail", "Conference data service", "Conference catalog", "Favorite sessions", "User session service"],
       "arrows": [
-        {"from": "Conference attendee", "to": "Schedule", "data": "tap on a session or swipe Favorite/Remove option", "kind": "attiva", "cite": "src/app/pages/schedule/schedule.html:70", "has": "/app/tabs/schedule/session/{{session.id}}"},
+        {"from": "Conference attendee", "to": "Schedule", "data": "tap on a session", "kind": "attiva", "cite": "src/app/pages/schedule/schedule.html:70", "has": "/app/tabs/schedule/session/{{session.id}}"},
         {"from": "Schedule", "to": "Session Detail", "data": "navigation with sessionId route parameter", "kind": "chiama", "cite": "src/app/pages/tabs-page/routes.ts:18", "has": "session/:sessionId"},
         {"from": "Session Detail", "to": "Conference data service", "data": "request conference data to resolve sessionId", "kind": "chiama", "cite": "src/app/pages/session-detail/session-detail.ts:58", "has": "this.confService.load()"},
         {"from": "Conference catalog", "to": "Conference data service", "data": "session metadata from data.json", "kind": "legge", "cite": "src/app/providers/conference.service.ts:31", "has": "assets/data/data.json"},
+        {"from": "Conference data service", "to": "Session Detail", "data": "the session of the first day whose id matches", "kind": "trasferisce", "cite": "src/app/pages/session-detail/session-detail.ts:65", "has": "this.session.set(session)"},
         {"from": "Favorite sessions", "to": "User session service", "data": "check whether session name is favorited", "kind": "legge", "cite": "src/app/providers/user.service.ts:13", "has": "this.favorites.indexOf(sessionName)"},
         {"from": "User session service", "to": "Session Detail", "data": "current favorite flag", "kind": "trasferisce", "cite": "src/app/pages/session-detail/session-detail.ts:67", "has": "this.userService.hasFavorite(session.name)"},
-        {"from": "Conference attendee", "to": "Session Detail", "data": "tap on favorite star icon", "kind": "attiva", "cite": "src/app/pages/session-detail/session-detail.html:7", "has": "toggleFavorite()"},
-        {"from": "Session Detail", "to": "User session service", "data": "add or remove session favorite", "kind": "chiama", "cite": "src/app/pages/session-detail/session-detail.ts:95", "has": "this.userService.addFavorite(sessionName)"},
-        {"from": "Schedule", "to": "User session service", "data": "add or remove session favorite from sliding item", "kind": "chiama", "cite": "src/app/pages/schedule/schedule.ts:170", "has": "this.user.addFavorite(sessionData.name)"},
-        {"from": "User session service", "to": "Favorite sessions", "data": "in-memory favorites array update", "kind": "scrive", "cite": "src/app/providers/user.service.ts:17", "has": "this.favorites.push(sessionName)"}
+        {"from": "Session Detail", "to": "Conference attendee", "data": "title, tracks, description, time and room", "kind": "trasferisce", "cite": "src/app/pages/session-detail/session-detail.html:24", "has": "{{session.name}}"}
       ],
       "entries": [
-        {"node": "Schedule", "kind": "controllo dell'interfaccia", "what": "session list item and sliding Favorite/Remove buttons"},
+        {"node": "Schedule", "kind": "controllo dell'interfaccia", "what": "session list item"},
+        {"node": "Session Detail", "kind": "rotta", "what": "direct link to /app/tabs/schedule/session/:sessionId"}
+      ],
+      "effects": [
+        {"node": "Session Detail", "kind": "shown value", "what": "session details with the current star icon"}
+      ]
+    },
+    {
+      "name": "Session favorite add and removal",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Conference attendee", "Schedule", "User session service", "Session Detail", "Favorite sessions"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Schedule", "data": "swipe a session and tap Favorite", "kind": "attiva", "cite": "src/app/pages/schedule/schedule.html:78", "has": "addFavorite(slidingItem, session)"},
+        {"from": "Schedule", "to": "User session service", "data": "session name to add when it is not a favorite yet", "kind": "chiama", "cite": "src/app/pages/schedule/schedule.ts:170", "has": "this.user.addFavorite(sessionData.name)"},
+        {"from": "Schedule", "to": "Conference attendee", "data": "alert asking whether to remove the favorite, also when it was already added", "kind": "trasferisce", "cite": "src/app/pages/schedule/schedule.ts:195", "has": "Would you like to remove this session"},
+        {"from": "Schedule", "to": "User session service", "data": "session name to remove after confirmation", "kind": "chiama", "cite": "src/app/pages/schedule/schedule.ts:209", "has": "this.user.removeFavorite(sessionData.name)"},
+        {"from": "Conference attendee", "to": "Session Detail", "data": "tap on favorite star icon", "kind": "attiva", "cite": "src/app/pages/session-detail/session-detail.html:7", "has": "toggleFavorite()"},
+        {"from": "Session Detail", "to": "User session service", "data": "session name to add", "kind": "chiama", "cite": "src/app/pages/session-detail/session-detail.ts:95", "has": "this.userService.addFavorite(sessionName)"},
+        {"from": "Session Detail", "to": "User session service", "data": "session name to remove, without confirmation", "kind": "chiama", "cite": "src/app/pages/session-detail/session-detail.ts:92", "has": "this.userService.removeFavorite(sessionName)"},
+        {"from": "User session service", "to": "Favorite sessions", "data": "session name appended to the in-memory array", "kind": "scrive", "cite": "src/app/providers/user.service.ts:17", "has": "this.favorites.push(sessionName)"},
+        {"from": "User session service", "to": "Favorite sessions", "data": "session name removed from the in-memory array", "kind": "scrive", "cite": "src/app/providers/user.service.ts:23", "has": "this.favorites.splice(index, 1)"}
+      ],
+      "entries": [
+        {"node": "Schedule", "kind": "controllo dell'interfaccia", "what": "sliding Favorite and Remove buttons"},
         {"node": "Session Detail", "kind": "controllo dell'interfaccia", "what": "favorite star button"}
       ],
       "effects": [
-        {"node": "Favorite sessions", "kind": "state change", "what": "session added to or removed from in-memory favorites"},
-        {"node": "Session Detail", "kind": "shown value", "what": "session details and updated star icon"}
+        {"node": "Favorite sessions", "kind": "state change", "what": "session added to or removed from in-memory favorites, lost on reload"},
+        {"node": "Session Detail", "kind": "shown value", "what": "updated star icon"}
       ]
     },
     {
       "name": "Speaker directory and profile viewing",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": ["Conference attendee", "Tabs navigation", "Speakers", "Speaker Detail", "Conference data service", "Conference catalog"],
+      "nodes": ["Conference attendee", "Tabs navigation", "Speakers", "Speaker Detail", "Session Detail", "Conference data service", "Conference catalog"],
       "arrows": [
         {"from": "Conference attendee", "to": "Tabs navigation", "data": "selection of Speakers tab", "kind": "attiva", "cite": "src/app/pages/tabs-page/tabs-page.html:8", "has": "tab=\"speakers\""},
         {"from": "Tabs navigation", "to": "Speakers", "data": "route activation for /app/tabs/speakers", "kind": "chiama", "cite": "src/app/pages/tabs-page/routes.ts:28", "has": "SpeakerListPage"},
@@ -945,6 +1010,7 @@
         {"from": "Conference data service", "to": "Speakers", "data": "list of speakers and their sessions", "kind": "trasferisce", "cite": "src/app/pages/speaker-list/speaker-list.ts:56", "has": "this.speakers.set(speakers)"},
         {"from": "Conference attendee", "to": "Speakers", "data": "tap on speaker header or About link", "kind": "attiva", "cite": "src/app/pages/speaker-list/speaker-list.html:27", "has": "/app/tabs/speakers/speaker-details/{{speaker.id}}"},
         {"from": "Speakers", "to": "Speaker Detail", "data": "navigation with speakerId route parameter", "kind": "chiama", "cite": "src/app/pages/tabs-page/routes.ts:35", "has": "speaker-details/:speakerId"},
+        {"from": "Speakers", "to": "Session Detail", "data": "tap on a session of the card, with sessionId route parameter", "kind": "chiama", "cite": "src/app/pages/speaker-list/speaker-list.html:42", "has": "/app/tabs/speakers/session/{{session.id}}"},
         {"from": "Speaker Detail", "to": "Conference data service", "data": "load conference data to find speakerId", "kind": "chiama", "cite": "src/app/pages/speaker-detail/speaker-detail.ts:68", "has": "this.confService.load()"},
         {"from": "Speaker Detail", "to": "Conference attendee", "data": "speaker biography, profile image, and social links", "kind": "trasferisce", "cite": "src/app/pages/speaker-detail/speaker-detail.html:33", "has": "speaker()?.about"}
       ],
@@ -968,6 +1034,7 @@
         {"from": "Map", "to": "Location service", "data": "load venue coordinates", "kind": "chiama", "cite": "src/app/pages/map/map.ts:42", "has": "loadLocations()"},
         {"from": "Location service", "to": "Conference data service", "data": "request cached conference data", "kind": "chiama", "cite": "src/app/providers/location.service.ts:20", "has": "this.conference.load()"},
         {"from": "Conference catalog", "to": "Conference data service", "data": "map venue coordinates from data.json", "kind": "legge", "cite": "src/app/providers/conference.service.ts:31", "has": "assets/data/data.json"},
+        {"from": "Location service", "to": "Location service", "data": "fallback to the Monona Terrace location when the data cannot be loaded", "kind": "trasforma", "cite": "src/app/providers/location.service.ts:34", "has": "catchError((error)"},
         {"from": "Location service", "to": "Map", "data": "center coordinate and venue markers", "kind": "trasferisce", "cite": "src/app/pages/map/map.ts:78", "has": "getCenterLocation()"},
         {"from": "Map", "to": "OpenStreetMap", "data": "HTTPS tile requests for the venue map", "kind": "usa", "cite": "src/app/pages/map/map.ts:102", "has": "tile.openstreetmap.org"},
         {"from": "Map", "to": "unpkg", "data": "Leaflet marker icon and shadow PNGs", "kind": "usa", "cite": "src/app/pages/map/map.ts:92", "has": "unpkg.com/leaflet@1.9.4"},
@@ -1011,8 +1078,10 @@
         {"from": "Conference attendee", "to": "App shell and side menu", "data": "tap on Login menu item", "kind": "attiva", "cite": "src/app/app.component.html:43", "has": "routerLink=\"/login\""},
         {"from": "App shell and side menu", "to": "Login", "data": "navigation to /login", "kind": "chiama", "cite": "src/app/app.routes.ts:25", "has": "LoginPage"},
         {"from": "Conference attendee", "to": "Login", "data": "username and non-empty password submission", "kind": "attiva", "cite": "src/app/pages/login/login.html:48", "has": "onLogin(loginForm)"},
+        {"from": "Login", "to": "Conference attendee", "data": "required messages when a field is empty, with no sign-in", "kind": "trasferisce", "cite": "src/app/pages/login/login.ts:54", "has": "form.control.markAllAsTouched()"},
         {"from": "Login", "to": "User session service", "data": "username to persist as logged in", "kind": "chiama", "cite": "src/app/pages/login/login.ts:50", "has": "this.user.login(this.login.username)"},
-        {"from": "User session service", "to": "User session", "data": "hasLoggedIn = 'true' and username", "kind": "scrive", "cite": "src/app/providers/user.service.ts:28", "has": "Preferences.set({ key: this.HAS_LOGGED_IN"},
+        {"from": "User session service", "to": "User session", "data": "hasLoggedIn = 'true'", "kind": "scrive", "cite": "src/app/providers/user.service.ts:28", "has": "Preferences.set({ key: this.HAS_LOGGED_IN"},
+        {"from": "User session service", "to": "User session", "data": "username", "kind": "scrive", "cite": "src/app/providers/user.service.ts:29", "has": "this.setUsername(username)"},
         {"from": "User session service", "to": "App shell and side menu", "data": "user:login window custom event", "kind": "attiva", "cite": "src/app/providers/user.service.ts:30", "has": "new CustomEvent('user:login')"},
         {"from": "Login", "to": "Schedule", "data": "redirect to /app/tabs/schedule", "kind": "chiama", "cite": "src/app/pages/login/login.ts:51", "has": "navigateByUrl('/app/tabs/schedule')"}
       ],
@@ -1029,13 +1098,17 @@
       "name": "Local demo registration",
       "area": "accesso e identità",
       "types": ["funzionale"],
-      "nodes": ["Conference attendee", "App shell and side menu", "Signup", "User session service", "User session", "Schedule"],
+      "nodes": ["Conference attendee", "App shell and side menu", "Login", "Signup", "User session service", "User session", "Schedule"],
       "arrows": [
         {"from": "Conference attendee", "to": "App shell and side menu", "data": "tap on Signup menu item", "kind": "attiva", "cite": "src/app/app.component.html:57", "has": "routerLink=\"/signup\""},
         {"from": "App shell and side menu", "to": "Signup", "data": "navigation to /signup", "kind": "chiama", "cite": "src/app/app.routes.ts:29", "has": "SignupPage"},
+        {"from": "Conference attendee", "to": "Login", "data": "tap on the Signup button of the Login page", "kind": "attiva", "cite": "src/app/pages/login/login.html:51", "has": "onSignup()"},
+        {"from": "Login", "to": "Signup", "data": "navigation to /signup", "kind": "chiama", "cite": "src/app/pages/login/login.ts:59", "has": "navigateByUrl('/signup')"},
         {"from": "Conference attendee", "to": "Signup", "data": "username and non-empty password submission", "kind": "attiva", "cite": "src/app/pages/signup/signup.html:45", "has": "onSignup(signupForm)"},
+        {"from": "Signup", "to": "Conference attendee", "data": "required messages when a field is empty, with no registration", "kind": "trasferisce", "cite": "src/app/pages/signup/signup.ts:54", "has": "form.control.markAllAsTouched()"},
         {"from": "Signup", "to": "User session service", "data": "new demo username", "kind": "chiama", "cite": "src/app/pages/signup/signup.ts:50", "has": "this.userService.signup(this.signup.username)"},
-        {"from": "User session service", "to": "User session", "data": "hasLoggedIn = 'true' and username", "kind": "scrive", "cite": "src/app/providers/user.service.ts:35", "has": "Preferences.set({ key: this.HAS_LOGGED_IN"},
+        {"from": "User session service", "to": "User session", "data": "hasLoggedIn = 'true'", "kind": "scrive", "cite": "src/app/providers/user.service.ts:35", "has": "Preferences.set({ key: this.HAS_LOGGED_IN"},
+        {"from": "User session service", "to": "User session", "data": "username", "kind": "scrive", "cite": "src/app/providers/user.service.ts:36", "has": "this.setUsername(username)"},
         {"from": "User session service", "to": "App shell and side menu", "data": "user:signup window custom event", "kind": "attiva", "cite": "src/app/providers/user.service.ts:37", "has": "new CustomEvent('user:signup')"},
         {"from": "Signup", "to": "Schedule", "data": "redirect to /app/tabs/schedule", "kind": "chiama", "cite": "src/app/pages/signup/signup.ts:51", "has": "navigateByUrl('/app/tabs/schedule')"}
       ],
@@ -1060,6 +1133,7 @@
         {"from": "Route guards", "to": "Account", "data": "route activation when logged in", "kind": "chiama", "cite": "src/app/providers/check-logged-in.guard.ts:13", "has": "return true;"},
         {"from": "Account", "to": "User session service", "data": "request for stored username", "kind": "chiama", "cite": "src/app/pages/account/account.ts:71", "has": "this.user.getUsername()"},
         {"from": "User session", "to": "User session service", "data": "stored username value", "kind": "legge", "cite": "src/app/providers/user.service.ts:56", "has": "Preferences.get({ key: 'username' })"},
+        {"from": "Account", "to": "Conference attendee", "data": "stored username", "kind": "trasferisce", "cite": "src/app/pages/account/account.html:21", "has": "{{username()}}"},
         {"from": "Account", "to": "Gravatar", "data": "default avatar image request", "kind": "usa", "cite": "src/app/pages/account/account.html:14", "has": "https://www.gravatar.com/avatar?d=mm&s=140"},
         {"from": "Conference attendee", "to": "Account", "data": "tap Change Username and submit alert input", "kind": "attiva", "cite": "src/app/pages/account/account.html:25", "has": "changeUsername()"},
         {"from": "Account", "to": "User session service", "data": "new username", "kind": "chiama", "cite": "src/app/pages/account/account.ts:54", "has": "this.user.setUsername(data.username)"},
@@ -1087,7 +1161,8 @@
         {"from": "Conference attendee", "to": "Account", "data": "tap Logout on Account screen", "kind": "attiva", "cite": "src/app/pages/account/account.html:28", "has": "logout()"},
         {"from": "Account", "to": "User session service", "data": "clear session request", "kind": "chiama", "cite": "src/app/pages/account/account.ts:81", "has": "this.user.logout()"},
         {"from": "Account", "to": "Login", "data": "navigation to /login", "kind": "chiama", "cite": "src/app/pages/account/account.ts:82", "has": "navigateByUrl('/login')"},
-        {"from": "User session service", "to": "User session", "data": "removal of hasLoggedIn and username keys", "kind": "scrive", "cite": "src/app/providers/user.service.ts:42", "has": "Preferences.remove({ key: this.HAS_LOGGED_IN })"},
+        {"from": "User session service", "to": "User session", "data": "removal of the hasLoggedIn key", "kind": "scrive", "cite": "src/app/providers/user.service.ts:42", "has": "Preferences.remove({ key: this.HAS_LOGGED_IN })"},
+        {"from": "User session service", "to": "User session", "data": "removal of the username key", "kind": "scrive", "cite": "src/app/providers/user.service.ts:44", "has": "Preferences.remove({ key: 'username' })"},
         {"from": "User session service", "to": "App shell and side menu", "data": "user:logout window custom event", "kind": "attiva", "cite": "src/app/providers/user.service.ts:47", "has": "new CustomEvent('user:logout')"}
       ],
       "entries": [
@@ -1113,7 +1188,7 @@
         {"node": "App shell and side menu", "kind": "controllo dell'interfaccia", "what": "Dark Mode toggle in side menu"}
       ],
       "effects": [
-        {"node": "Browser", "kind": "state change", "what": "dark theme class toggled on document root"}
+        {"node": "Browser", "kind": "state change", "what": "dark theme class toggled on document root, not saved: lost on reload"}
       ]
     },
     {
@@ -1124,8 +1199,9 @@
       "arrows": [
         {"from": "Conference attendee", "to": "App shell and side menu", "data": "tap Show Tutorial in side menu", "kind": "attiva", "cite": "src/app/app.component.html:73", "has": "openTutorial()"},
         {"from": "Tutorial state", "to": "App shell and side menu", "data": "existing ion_did_tutorial value saved for rollback", "kind": "legge", "cite": "src/app/app.component.ts:184", "has": "Preferences.get({ key: 'ion_did_tutorial' })"},
-        {"from": "App shell and side menu", "to": "Tutorial state", "data": "ion_did_tutorial set to 'false' (or restored if navigation cancels)", "kind": "scrive", "cite": "src/app/app.component.ts:185", "has": "value: 'false'"},
-        {"from": "App shell and side menu", "to": "Tutorial", "data": "navigation to /tutorial", "kind": "chiama", "cite": "src/app/app.component.ts:188", "has": "navigateByUrl('/tutorial')"}
+        {"from": "App shell and side menu", "to": "Tutorial state", "data": "ion_did_tutorial set to 'false'", "kind": "scrive", "cite": "src/app/app.component.ts:185", "has": "value: 'false'"},
+        {"from": "App shell and side menu", "to": "Tutorial", "data": "navigation to /tutorial", "kind": "chiama", "cite": "src/app/app.component.ts:188", "has": "navigateByUrl('/tutorial')"},
+        {"from": "App shell and side menu", "to": "Tutorial state", "data": "previous value put back when the tutorial does not open, for example when the Support page asks to stay", "kind": "scrive", "cite": "src/app/app.component.ts:193", "has": "key: 'ion_did_tutorial', value }"}
       ],
       "entries": [
         {"node": "App shell and side menu", "kind": "controllo dell'interfaccia", "what": "Show Tutorial menu item"}
@@ -1144,7 +1220,9 @@
         {"from": "Conference attendee", "to": "App shell and side menu", "data": "tap Support menu item", "kind": "attiva", "cite": "src/app/app.component.html:29", "has": "routerLink=\"/support\""},
         {"from": "App shell and side menu", "to": "Support", "data": "navigation to /support", "kind": "chiama", "cite": "src/app/app.routes.ts:20", "has": "SupportPage"},
         {"from": "Conference attendee", "to": "Support", "data": "support message form submission", "kind": "attiva", "cite": "src/app/pages/support/support.html:16", "has": "submit(submitForm)"},
-        {"from": "Support", "to": "Conference attendee", "data": "demo notice toast and confirmation toast", "kind": "trasferisce", "cite": "src/app/pages/support/support.ts:67", "has": "Your support request has been sent."},
+        {"from": "Support", "to": "Conference attendee", "data": "notice toast shown when the page opens", "kind": "trasferisce", "cite": "src/app/pages/support/support.ts:47", "has": "This does not actually send a support request."},
+        {"from": "Support", "to": "Conference attendee", "data": "confirmation toast after a valid submission", "kind": "trasferisce", "cite": "src/app/pages/support/support.ts:67", "has": "Your support request has been sent."},
+        {"from": "Support", "to": "Conference attendee", "data": "required message when the message is empty, with no confirmation", "kind": "trasferisce", "cite": "src/app/pages/support/support.ts:73", "has": "form.control.markAllAsTouched()"},
         {"from": "Support", "to": "Route guards", "data": "deactivate check on navigation away with unsent text", "kind": "chiama", "cite": "src/app/app.routes.ts:21", "has": "canDeactivateSupportPage"},
         {"from": "Route guards", "to": "Conference attendee", "data": "Leave this page confirmation alert", "kind": "trasferisce", "cite": "src/app/providers/can-deactivate-support.guard.ts:15", "has": "Leave this page?"}
       ],
@@ -1162,7 +1240,10 @@
       "nodes": ["Conference attendee", "Speaker Detail", "Browser"],
       "arrows": [
         {"from": "Conference attendee", "to": "Speaker Detail", "data": "tap Contact, Share, or social profile chip", "kind": "attiva", "cite": "src/app/pages/speaker-detail/speaker-detail.html:10", "has": "openContact(speaker)"},
-        {"from": "Speaker Detail", "to": "Browser", "data": "mailto:/tel: launch, Twitter clipboard copy, or external social window", "kind": "chiama", "cite": "src/app/pages/speaker-detail/speaker-detail.ts:118", "has": "window.open('mailto:' + speaker.email)"}
+        {"from": "Speaker Detail", "to": "Browser", "data": "mailto: address of the speaker", "kind": "chiama", "cite": "src/app/pages/speaker-detail/speaker-detail.ts:118", "has": "window.open('mailto:' + speaker.email)"},
+        {"from": "Speaker Detail", "to": "Browser", "data": "tel: number of the speaker", "kind": "chiama", "cite": "src/app/pages/speaker-detail/speaker-detail.ts:125", "has": "window.open('tel:' + speaker.phone)"},
+        {"from": "Speaker Detail", "to": "Browser", "data": "Twitter address of the speaker copied to the clipboard", "kind": "scrive", "cite": "src/app/pages/speaker-detail/speaker-detail.ts:92", "has": "navigator.clipboard.writeText"},
+        {"from": "Speaker Detail", "to": "Browser", "data": "Twitter, GitHub or Instagram page opened in a new window", "kind": "chiama", "cite": "src/app/pages/speaker-detail/speaker-detail.ts:82", "has": "window.open(url, '_blank')"}
       ],
       "entries": [
         {"node": "Speaker Detail", "kind": "controllo dell'interfaccia", "what": "Contact, Share, and social chip controls"}
@@ -1254,9 +1335,11 @@
         {"from": "Developer", "to": "Github Actions", "data": "pull request event", "kind": "attiva", "cite": ".github/workflows/CI.yml:7", "has": "on: [pull_request]"},
         {"from": "Github Actions", "to": "CI workflow", "data": "dispatch of lint, test, and e2e jobs", "kind": "attiva", "cite": ".github/workflows/CI.yml:15", "has": "lint:"},
         {"from": "CI workflow", "to": "npm", "data": "npm ci locked dependency install", "kind": "usa", "cite": ".github/workflows/CI.yml:27", "has": "run: npm ci"},
-        {"from": "CI workflow", "to": "Web app", "data": "lint checks and production Angular build", "kind": "chiama", "cite": ".github/workflows/CI.yml:47", "has": "npm run build -- --configuration=production"},
+        {"from": "CI workflow", "to": "Web app", "data": "ESLint, Stylelint, Prettier and end-to-end type check", "kind": "chiama", "cite": ".github/workflows/CI.yml:29", "has": "run: npm run lint"},
+        {"from": "CI workflow", "to": "Web app", "data": "production Angular build", "kind": "chiama", "cite": ".github/workflows/CI.yml:47", "has": "npm run build -- --configuration=production"},
         {"from": "CI workflow", "to": "Unit tests", "data": "Vitest unit test run on Windows and macOS", "kind": "chiama", "cite": ".github/workflows/CI.yml:49", "has": "run: npm run test:unit"},
         {"from": "CI workflow", "to": "End-to-end tests", "data": "Playwright Chromium test run on Ubuntu", "kind": "chiama", "cite": ".github/workflows/CI.yml:66", "has": "run: npm run test:e2e"},
+        {"from": "CI workflow", "to": "Github Actions", "data": "Playwright HTML report kept as an artifact for 14 days", "kind": "trasferisce", "cite": ".github/workflows/CI.yml:68", "has": "actions/upload-artifact"},
         {"from": "End-to-end tests", "to": "Web app", "data": "production Angular dev server on port 4312 driven by browser tests", "kind": "chiama", "cite": "playwright.config.ts:29", "has": "--port 4312"}
       ],
       "entries": [
@@ -1295,9 +1378,10 @@
       "name": "Android native build and test",
       "area": "esercizio",
       "types": ["devops"],
-      "nodes": ["Developer", "Android Gradle build", "Google Maven", "Maven Central", "Android WebView host", "Android tests"],
+      "nodes": ["Developer", "Android Gradle build", "Gradle distribution server", "Google Maven", "Maven Central", "Android WebView host", "Android tests"],
       "arrows": [
-        {"from": "Developer", "to": "Android Gradle build", "data": "Gradle wrapper build or test invocation", "kind": "attiva", "cite": "android/gradlew:1", "has": "#!/bin/sh"},
+        {"from": "Developer", "to": "Android Gradle build", "data": "Gradle wrapper build or test invocation", "kind": "attiva", "cite": "android/gradlew:251", "has": "exec \"$JAVACMD\" \"$@\""},
+        {"from": "Android Gradle build", "to": "Gradle distribution server", "data": "Gradle 8.14.3 distribution", "kind": "usa", "cite": "android/gradle/wrapper/gradle-wrapper.properties:3", "has": "gradle-8.14.3-all.zip"},
         {"from": "Android Gradle build", "to": "Google Maven", "data": "Android Gradle plugin and AndroidX libraries", "kind": "usa", "cite": "android/build.gradle:6", "has": "google()"},
         {"from": "Android Gradle build", "to": "Maven Central", "data": "JUnit and JVM dependencies", "kind": "usa", "cite": "android/build.gradle:7", "has": "mavenCentral()"},
         {"from": "Android Gradle build", "to": "Android WebView host", "data": "compiled Android application package", "kind": "scrive", "cite": "android/app/build.gradle:1", "has": "com.android.application"},
@@ -1309,6 +1393,77 @@
       "effects": [
         {"node": "Android WebView host", "kind": "state change", "what": "Android APK assembled after npx cap sync"},
         {"node": "Android tests", "kind": "returned value", "what": "unit and instrumented test results"}
+      ]
+    },
+    {
+      "name": "App files cached for offline use",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["App shell and side menu", "Service worker", "Offline app cache"],
+      "arrows": [
+        {"from": "App shell and side menu", "to": "Service worker", "data": "registration of ngsw-worker.js in a production build", "kind": "attiva", "cite": "src/main.ts:33", "has": "ServiceWorkerModule.register('ngsw-worker.js'"},
+        {"from": "Service worker", "to": "Offline app cache", "data": "page, manifest, scripts and styles prefetched at installation", "kind": "scrive", "cite": "ngsw-config.json:7", "has": "\"installMode\": \"prefetch\""},
+        {"from": "Service worker", "to": "Offline app cache", "data": "images and fonts stored when first requested", "kind": "scrive", "cite": "ngsw-config.json:20", "has": "\"installMode\": \"lazy\""}
+      ],
+      "entries": [
+        {"node": "App shell and side menu", "kind": "avvio di un processo", "what": "application bootstrap in a production build"}
+      ],
+      "effects": [
+        {"node": "Offline app cache", "kind": "state change", "what": "application files kept in the browser, without the conference data"}
+      ]
+    },
+    {
+      "name": "Dependency updates with automatic merge",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Renovate configuration", "Renovate", "GitHub", "Github Actions", "CI workflow"],
+      "arrows": [
+        {"from": "Renovate configuration", "to": "Renovate", "data": "Monday schedule, package groups and automerge rules", "kind": "legge", "cite": "renovate.json:10", "has": "\"schedule\": [\"* 6-10 * * 1\"]"},
+        {"from": "Renovate", "to": "GitHub", "data": "grouped update pull requests", "kind": "scrive", "cite": "renovate.json:7", "has": "open or update PRs on Mondays"},
+        {"from": "GitHub", "to": "Github Actions", "data": "pull request event", "kind": "attiva", "cite": ".github/workflows/CI.yml:7", "has": "on: [pull_request]"},
+        {"from": "Github Actions", "to": "CI workflow", "data": "lint, test and e2e jobs", "kind": "attiva", "cite": ".github/workflows/CI.yml:14", "has": "jobs:"},
+        {"from": "Renovate", "to": "GitHub", "data": "merge of minor and patch updates once CI passes, except Capacitor and 0.x packages", "kind": "scrive", "cite": "renovate.json:74", "has": "\"automerge\": true"}
+      ],
+      "entries": [
+        {"node": "Renovate configuration", "kind": "orario", "what": "Mondays 6-10am ET, lockfile before 4am, Angular on the 1st of the month"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "dependency updates merged or left open for review"}
+      ]
+    },
+    {
+      "name": "Issue triage by the Ionitron bot",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Issue bot configuration", "Ionitron issue bot", "GitHub"],
+      "arrows": [
+        {"from": "Issue bot configuration", "to": "Ionitron issue bot", "data": "triage, close, lock, stale, no-reply and wrong repository rules", "kind": "legge", "cite": ".github/ionic-issue-bot.yml:1", "has": "triage:"},
+        {"from": "Ionitron issue bot", "to": "GitHub", "data": "comment, closure and lock of support, Ionic Pro and template-less issues", "kind": "scrive", "cite": ".github/ionic-issue-bot.yml:6", "has": "closeAndLock:"},
+        {"from": "Ionitron issue bot", "to": "GitHub", "data": "closure of issues inactive for 365 days", "kind": "scrive", "cite": ".github/ionic-issue-bot.yml:46", "has": "days: 365"},
+        {"from": "Ionitron issue bot", "to": "GitHub", "data": "move of an issue to the repository named by its label", "kind": "scrive", "cite": ".github/ionic-issue-bot.yml:84", "has": "wrongRepo:"}
+      ],
+      "entries": [
+        {"node": "Ionitron issue bot", "kind": "evento del repository", "what": "issue that matches a label or an age rule"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "issue labelled, closed, locked or moved"}
+      ]
+    },
+    {
+      "name": "Local development start",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Web app", "npm", "Browser"],
+      "arrows": [
+        {"from": "Developer", "to": "Web app", "data": "ionic serve", "kind": "attiva", "cite": "README.md:61", "has": "ionic serve"},
+        {"from": "Web app", "to": "npm", "data": "packages installed by npm install", "kind": "usa", "cite": "README.md:57", "has": "npm install"},
+        {"from": "Web app", "to": "Browser", "data": "application served on port 8100", "kind": "trasferisce", "cite": "README.md:65", "has": "http://localhost:8100"}
+      ],
+      "entries": [
+        {"node": "Web app", "kind": "comando", "what": "ionic serve in the repository root"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "shown value", "what": "conference app opened at http://localhost:8100"}
       ]
     }
   ],
@@ -1333,7 +1488,7 @@
   "gaps": [
     {
       "what": "Top-level assets/ folder (icon and splash source PNGs) and root tooling/docs files (README.md, LICENSE, .editorconfig, .gitattributes, .gitignore, .nvmrc, .prettierignore, .stylelintrc.yml, eslint.config.js, .vscode/extensions.json)",
-      "why": "Source brand images for Capacitor asset generation, documentation, and editor/linter configuration outside runtime flows (covered by root node '.')."
+      "why": "The five pictures of assets/ are named by no script, configuration or dependency of the repository, so what turns them into the native icons and splash screens is unknown. The other files are documentation and editor or linter configuration, outside the flows. The root node '.' covers them."
     },
     {
       "what": "Push notifications claimed in README.md and conditional google-services plugin in android/app/build.gradle",
@@ -1352,12 +1507,12 @@
       "why": "Installed and linked into the native shells by Capacitor but not directly imported by application TypeScript code in src/ (only Preferences, SplashScreen, and StatusBar are imported)."
     },
     {
-      "what": "Duplicate Angular service worker registration in src/main.ts",
-      "why": "src/main.ts registers ngsw-worker.js both via ServiceWorkerModule.register and provideServiceWorker."
-    },
-    {
       "what": "Backend persistence and server authentication",
       "why": "This is a self-contained demo application with no backend API; login, signup, support submission, and social share buttons are simulated locally."
+    },
+    {
+      "what": "Whether Renovate and the Ionitron issue bot are active on the repository",
+      "why": "The checkout holds only their configuration (renovate.json, .github/ionic-issue-bot.yml) and a workflow that waits for renovate/** branches (.github/workflows/capacitor-sync.yml:9). The installation of the two bots is a setting of the GitHub repository, outside the files."
     }
   ]
 }

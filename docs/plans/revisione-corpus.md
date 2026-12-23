@@ -7,15 +7,16 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 152 di 238** · in corso 11 · da iniziare 75 · aggiornato il 23/12/2026 alle 10:54, ora italiana
+**Chiusi 153 di 238** · in corso 10 · da iniziare 75 · aggiornato il 23/12/2026 alle 10:55, ora italiana
 
 ## Chiusi
 
-In tutto 45152 voci aggiunte, 13124 corrette e 3459 rimosse. Una voce sostituita con una più precisa conta
+In tutto 45217 voci aggiunte, 13165 corrette e 3467 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [ionic-conference](../../examples/ionic-conference/) | 65 | 41 | 8 | 22 → 27 | 26 → 29 | 0 → 0 | 29 → 38 | 23/12 10:55 |
 | [tiny-rdm](../../examples/tiny-rdm/) | 199 | 65 | 19 | 29 → 57 | 28 → 46 | 6 → 6 | 29 → 30 | 23/12 10:54 |
 | [spotify-player](../../examples/spotify-player/) | 169 | 56 | 11 | 16 → 36 | 34 → 49 | 3 → 4 | 22 → 19 | 23/12 10:54 |
 | [qbitwebui](../../examples/qbitwebui/) | 86 | 61 | 7 | 30 → 45 | 30 → 35 | 3 → 3 | 18 → 21 | 23/12 10:54 |
@@ -171,7 +172,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[bank-of-anthos](../../examples/bank-of-anthos/), [bluesky-social-app](../../examples/bluesky-social-app/), [bruno](../../examples/bruno/), [elk](../../examples/elk/), [ilspy](../../examples/ilspy/), [ionic-conference](../../examples/ionic-conference/), [nx-examples](../../examples/nx-examples/), [petclinic-microservices](../../examples/petclinic-microservices/), [rn-template-obytes](../../examples/rn-template-obytes/), [semver](../../examples/semver/), [tilt-example-microservices](../../examples/tilt-example-microservices/)
+[bank-of-anthos](../../examples/bank-of-anthos/), [bluesky-social-app](../../examples/bluesky-social-app/), [bruno](../../examples/bruno/), [elk](../../examples/elk/), [ilspy](../../examples/ilspy/), [nx-examples](../../examples/nx-examples/), [petclinic-microservices](../../examples/petclinic-microservices/), [rn-template-obytes](../../examples/rn-template-obytes/), [semver](../../examples/semver/), [tilt-example-microservices](../../examples/tilt-example-microservices/)
 
 ## Da iniziare
 
