@@ -69,8 +69,12 @@
     {"name": "Kubernetes", "kind": "platform", "evidence": "deploy/api.yaml#L1"},
     {"name": "kind", "kind": "platform", "evidence": "compose-dev.yaml#L17"},
     {"name": "Tilt", "kind": "orchestrator", "evidence": "Tiltfile#L4"},
+    {"name": "Docker Compose", "kind": "orchestrator", "evidence": "compose-dev.yaml#L1"},
     {"name": "CircleCI", "kind": "ci", "evidence": ".circleci/config.yml#L1"},
-    {"name": "Docker Hub", "kind": "registry", "evidence": "deploy/api.dockerfile#L1"}
+    {"name": "Docker Hub", "kind": "registry", "evidence": "deploy/api.dockerfile#L1"},
+    {"name": "Docker", "kind": "container-runtime", "evidence": "compose-dev.yaml#L28"},
+    {"name": "PyPI", "kind": "registry", "evidence": "deploy/api.dockerfile#L8"},
+    {"name": "Yarn Registry", "kind": "registry", "evidence": "web/yarn.lock#L7"}
   ],
   "connections": [
     {
@@ -95,11 +99,13 @@
   "traps": [
     "api has only api/requirements.txt with no project name (name is null, referenced by root api), while its Dockerfile sits outside the unit at deploy/api.dockerfile and sets FLASK_APP=./api/app.py from /app",
     "api/requirements.txt uses ~= compatible-release specifiers with no lockfile (resolved is null); python-avatars is imported as python_avatars and werkzeug is referenced only through logging.getLogger('werkzeug') rather than an import statement",
-    "web depends on vite ^4.2.1 (default port 5173, reflected in Tiltfile port_forwards 5735:5173) while deploy/web.yaml still declares a stale containerPort 3000 from Vite 2",
+    "web depends on vite ^4.2.1 (default port 5173, reflected in Tiltfile port_forwards 5735:5173) while deploy/web.yaml declares containerPort 3000, where nothing listens",
     "web/vite.config.js hardcodes the /api proxy target to http://api (Kubernetes Service api on port 80 forwarding to targetPort 5000 in deploy/api.yaml) with no environment variable override",
     "web uses legacy @vitejs/plugin-react-refresh and ReactDOM.render despite declaring react ^18.2.0 and vite ^4.2.1",
     "Tiltfile is Starlark with no file extension, and deploy/api.dockerfile and deploy/web.dockerfile use lowercase .dockerfile suffixes instead of Dockerfile",
     "compose-dev.yaml does not run api and web directly as Compose services: it boots a nested kind cluster with docker/tilt-ctlptl and runs tilt up inside docker/tilt using the host Docker socket and a shared kubeconfig volume",
+    "the live_update of api syncs ./api/ to /app/api/ (Tiltfile:17) but installs from /app/requirements.txt (Tiltfile:19), the copy made at image build (deploy/api.dockerfile:6), so an edited api/requirements.txt is not the file pip reads",
+    "the shirt SVGs are installed by a before_first_request hook (api/app.py:37), so in the cluster the readiness probe on /ready (deploy/api.yaml:25) triggers it, not the first avatar asked for",
     "no LICENSE file or license notice exists anywhere in the repository at commit 2223f74d, and neither unit has unit or UI tests (.circleci/config.yml only validates deployment and readiness via tilt ci)"
   ],
   "cases": [

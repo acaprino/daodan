@@ -36,7 +36,7 @@
       },
       "test": null,
       "runnable": true,
-      "description": "Flask API that generates random avatar SVGs with python-avatars.",
+      "description": "Flask API that serves the catalogue of avatar parts and renders the SVG avatar asked for with python-avatars.",
       "category": "module",
       "kind": "service",
       "surfaces": []
@@ -106,6 +106,7 @@
         "web/vite.config.js:17",
         "web/src/App.jsx:32",
         "web/src/App.jsx:54",
+        "web/src/App.jsx:64",
         "deploy/api.yaml:30"
       ]
     }
@@ -119,12 +120,14 @@
         "deploy/api.yaml:1",
         "deploy/web.yaml:1",
         "Tiltfile:28",
-        "Tiltfile:65"
+        "Tiltfile:65",
+        "compose-dev.yaml:22"
       ],
       "used_by": [
         "deploy/api.yaml",
         "deploy/web.yaml",
-        "Tiltfile"
+        "Tiltfile",
+        "compose-dev.yaml"
       ]
     },
     {
@@ -148,7 +151,8 @@
       "type": "altro",
       "declared_in": [
         "compose-dev.yaml:17",
-        ".circleci/config.yml:11"
+        ".circleci/config.yml:11",
+        "compose-dev.yaml:33"
       ],
       "used_by": [
         "compose-dev.yaml",
@@ -178,6 +182,24 @@
       ]
     },
     {
+      "name": "Docker",
+      "registry": "docker",
+      "type": "altro",
+      "declared_in": [
+        "README.md:12",
+        "Tiltfile:11",
+        "Tiltfile:46",
+        "compose-dev.yaml:28",
+        "compose-dev.yaml:75",
+        ".circleci/config.yml:9"
+      ],
+      "used_by": [
+        "Tiltfile",
+        "compose-dev.yaml",
+        ".circleci/config.yml"
+      ]
+    },
+    {
       "name": "Docker Hub",
       "registry": "docker-hub",
       "type": "altro",
@@ -197,6 +219,7 @@
     },
     {
       "name": "PyPI",
+      "registry": "pypi",
       "type": "servizio o API",
       "declared_in": [
         "deploy/api.dockerfile:8",
@@ -314,7 +337,7 @@
         "module": "api",
         "symbol": "api/app.py::initialize",
         "at": "api/app.py:37",
-        "runs": "Flask before_first_request hook: installs docker_shirt.svg and tilt_shirt.svg into python_avatars.ClothingType"
+        "runs": "Flask before_first_request hook: installs docker_shirt.svg and tilt_shirt.svg into python_avatars.ClothingType; the first request is the readiness probe on /ready when the pod runs in the cluster (deploy/api.yaml:25)"
       },
       {
         "module": "web",
@@ -358,7 +381,14 @@
         "how": "CircleCI build job creates a kind cluster via ctlptl and runs tilt ci"
       }
     ],
-    "test": []
+    "test": [],
+    "socket": [
+      {
+        "module": "web",
+        "what": "Vite hot module replacement WebSocket; VITE_CLIENT_PORT tells the browser the forwarded port to connect to",
+        "at": "web/vite.config.js:13"
+      }
+    ]
   },
   "routes": [
     {
@@ -428,7 +458,7 @@
     {
       "caller": "Tiltfile:19",
       "to": "PyPI",
-      "what": "reinstalls requirements.txt on live_update when api/requirements.txt changes"
+      "what": "runs pip install on live_update when api/requirements.txt changes, on the copy /app/requirements.txt of the image"
     },
     {
       "caller": "deploy/web.dockerfile:10",
@@ -456,9 +486,44 @@
       "what": "creates kind-tilt-avatars cluster and tilt-avatars-registry via ctlptl"
     },
     {
+      "caller": "compose-dev.yaml:22",
+      "to": "Kubernetes",
+      "what": "healthcheck of the cluster service: lists the nodes until the kind cluster answers"
+    },
+    {
+      "caller": "compose-dev.yaml:33",
+      "to": "kind",
+      "what": "deletes the kind-tilt-avatars cluster via ctlptl with --cascade=true"
+    },
+    {
       "caller": ".circleci/config.yml:11",
       "to": "kind",
       "what": "creates ephemeral kind cluster with ctlptl-registry before tilt ci"
+    },
+    {
+      "caller": "Tiltfile:11",
+      "to": "Docker",
+      "what": "builds the tilt-avatar-api image from deploy/api.dockerfile"
+    },
+    {
+      "caller": "Tiltfile:46",
+      "to": "Docker",
+      "what": "builds the tilt-avatar-web image from deploy/web.dockerfile"
+    },
+    {
+      "caller": "compose-dev.yaml:28",
+      "to": "Docker",
+      "what": "host Docker socket through which the cluster service creates the kind cluster and the registry"
+    },
+    {
+      "caller": "compose-dev.yaml:75",
+      "to": "Docker",
+      "what": "docker exec into the running tilt-up container for the tilt command line service"
+    },
+    {
+      "caller": ".circleci/config.yml:9",
+      "to": "Docker",
+      "what": "remote Docker engine 20.10.6 of the CircleCI job"
     }
   ],
   "stores": {
@@ -489,7 +554,8 @@
       "reads": [
         "compose-dev.yaml:22",
         "compose-dev.yaml:33",
-        "compose-dev.yaml:48"
+        "compose-dev.yaml:48",
+        "compose-dev.yaml:66"
       ]
     }
   },
@@ -543,15 +609,12 @@
     },
     {
       "key": "COMPOSE_PROJECT_NAME",
-      "declared_in": [
-        "compose-dev.yaml:8",
-        "compose-dev.yaml:75"
-      ],
+      "declared_in": [],
       "reads": [
         "compose-dev.yaml:8",
         "compose-dev.yaml:75"
       ],
-      "note": "Compose project prefix used for kind Docker network and tilt-up exec lookup"
+      "note": "Compose project prefix used for kind Docker network and tilt-up exec lookup; no file of the repository sets it, Docker Compose derives it from the project"
     },
     {
       "key": "KIND_EXPERIMENTAL_DOCKER_NETWORK",
@@ -583,32 +646,20 @@
   ],
   "gaps": [
     {
-      "what": "web/src/App.jsx calls relative /api/avatar/spec and /api/avatar paths that reach api only through the Vite dev proxy in web/vite.config.js:17-20 targeting http://api (Kubernetes Service api:80 -> 5000 in deploy/api.yaml:30-37)",
-      "class": "proxy_indirection"
-    },
-    {
-      "what": "GET /api/avatar is constructed dynamically with URLSearchParams at web/src/App.jsx:54 and loaded via <img src={avatarURL}> at web/src/App.jsx:64 rather than fetch()",
-      "class": "dynamic_url"
-    },
-    {
       "what": "deploy/web.yaml:24 declares containerPort 3000 while Vite 4 listens on 5173 by default and Tiltfile:71 forwards 5735:5173",
       "class": "port_mismatch"
-    },
-    {
-      "what": "neither api nor web contains automated unit or UI tests; .circleci/config.yml:11 verifies build and Kubernetes readiness only via tilt ci",
-      "class": "no_tests"
     },
     {
       "what": "hat_color and nose in part_mapping (api/app.py:22,25) are accepted as /api/avatar query parameters but omitted from part_groups; accessory (api/app.py:31) is inactive in the editor unless api/app.py:16 is uncommented; and docker_shirt.svg installed in initialize (api/app.py:42) is unused as default clothing unless api/app.py:68-69 are uncommented",
       "class": "note"
     },
     {
-      "what": "api/app.py::initialize (@app.before_first_request) and React useEffect hooks (web/src/App.jsx:30,49) are invoked by their frameworks rather than direct calls",
-      "class": "framework_callback"
+      "what": "whether @vitejs/plugin-react-refresh 1.3.6 (web/vite.config.js:2, web/yarn.lock:419) hot-reloads correctly with vite 4.2.1 and react 18.2.0, and whether the legacy ReactDOM.render call (web/src/main.jsx:6) only logs a warning: the files declare the combination and only a run can tell",
+      "class": "note"
     },
     {
-      "what": "web uses ReactDOM.render (web/src/main.jsx:6) and @vitejs/plugin-react-refresh (web/vite.config.js:2) despite declaring react ^18.2.0 and vite ^4.2.1",
-      "class": "note"
+      "what": "what pa.install_part writes: api/app.py:42 and api/app.py:46 hand the two shirt SVG files to python_avatars, whose source is not in the repository, so stores lists only the read",
+      "class": "library_internal"
     }
   ]
 }
