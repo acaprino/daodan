@@ -3,7 +3,7 @@
   "root": "glances",
   "scope": "sistema",
   "commit": "9c8548e8f14c91d928784b2c1897e11c6ff47cf5",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Glances",
@@ -20,7 +20,11 @@
         "generate_openapi.py",
         "Makefile",
         "pyproject.toml",
-        ".github"
+        ".github",
+        "docs/conf.py",
+        "docs/build.sh",
+        "docs/Makefile",
+        ".readthedocs.yaml"
       ],
       "what": "Cross-platform system monitoring platform combining an asyncio plugin collection engine, a curses TUI and multi-server browser, a FastAPI REST API v5 and MCP server, a Vue 3 Web UI SPA, 24 pluggable metric exporters, and optional LLM health reporting.",
       "proof": [
@@ -385,9 +389,7 @@
         "glances/ratelimit.py",
         "glances/outputs/glances_mcp.py",
         "glances/outputs/mcp_adapter.py",
-        "glances/outputs/restful_doc.py",
-        "glances/zeroconf.py",
-        "generate_openapi.py"
+        "glances/zeroconf.py"
       ],
       "what": "FastAPI and Uvicorn HTTP/HTTPS server on port 61208 serving REST API v5, security middlewares, static Web UI assets, optional MCP server, and Zeroconf announcements.",
       "proof": [
@@ -416,15 +418,17 @@
       "inside": "Web server and API",
       "members": [
         "glances/routes.py",
-        "glances/webserver.py",
-        "glances/outputs/restful_doc.py",
-        "generate_openapi.py"
+        "glances/webserver.py"
       ],
       "routes": [
         "GET /status",
         "GET /healthz",
         "GET /",
         "GET /browser",
+        "GET /static/*",
+        "GET /docs",
+        "GET /redoc",
+        "GET /openapi.json",
         "POST /api/5/token",
         "GET /api/5/pluginslist",
         "GET /api/5/all",
@@ -460,6 +464,11 @@
       "name": "MCP server endpoint",
       "type": "servizio o API",
       "inside": "Web server and API",
+      "routes": [
+        "GET /mcp/sse",
+        "POST /mcp",
+        "POST /mcp/messages/"
+      ],
       "members": [
         "glances/outputs/glances_mcp.py",
         "glances/outputs/mcp_adapter.py"
@@ -582,7 +591,6 @@
         "glances/outputs/fetch.py",
         "glances/outputs/issue.py",
         "glances/api.py",
-        "glances/api_doc.py",
         "run.py",
         "run-venv.py"
       ],
@@ -630,8 +638,7 @@
       "type": "servizio o API",
       "inside": "CLI and Python library",
       "members": [
-        "glances/api.py",
-        "glances/api_doc.py"
+        "glances/api.py"
       ],
       "what": "In-process Python library (GlancesAPI) owning a background asyncio event loop thread for on-demand or scheduled plugin reads without side effects.",
       "proof": [
@@ -735,12 +742,80 @@
         "snap",
         ".github",
         "Makefile",
-        "pyproject.toml"
+        "pyproject.toml",
+        "docs/conf.py",
+        "docs/build.sh",
+        "docs/Makefile",
+        ".readthedocs.yaml",
+        "generate_openapi.py",
+        "glances/api_doc.py",
+        "glances/outputs/restful_doc.py"
       ],
       "what": "Build, CI/CD, Docker image (Alpine and Ubuntu minimal/full/dev), Docker Compose, Snapcraft, and PyPI release definitions.",
       "proof": [
         {"at": "docker-files/alpine.Dockerfile:125", "has": "CMD [\"/bin/sh\", \"-c\", \"/venv/bin/python${PYTHON_VERSION} -m glances ${GLANCES_OPT}\"]"},
         {"at": ".github/workflows/ci.yml:23", "has": "uses: ./.github/workflows/quality.yml"}
+      ]
+    },
+    {
+      "name": "Continuous integration",
+      "type": "funzionalità",
+      "inside": "Packaging and container delivery",
+      "members": [
+        ".github"
+      ],
+      "what": "GitHub workflows that check the code, build the Python package and the container images, publish them, scan for vulnerabilities and look after the issues.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:23", "has": "uses: ./.github/workflows/quality.yml"},
+        {"at": ".github/workflows/inactive_issues.yml:4", "has": "cron: \"30 1 * * *\""}
+      ]
+    },
+    {
+      "name": "Container image",
+      "type": "funzionalità",
+      "inside": "Packaging and container delivery",
+      "members": [
+        "docker-files",
+        "docker-compose",
+        "docker-bin.sh"
+      ],
+      "what": "Alpine and Ubuntu images with minimal, full and dev targets, and the Compose stacks that run them with the Web UI or the TUI.",
+      "proof": [
+        {"at": "docker-files/alpine.Dockerfile:125", "has": "-m glances ${GLANCES_OPT}"},
+        {"at": "docker-compose/docker-compose.yml:4", "has": "image: nicolargo/glances:latest-full"}
+      ]
+    },
+    {
+      "name": "Snap package",
+      "type": "funzionalità",
+      "inside": "Packaging and container delivery",
+      "members": [
+        "snap"
+      ],
+      "what": "Strictly confined snap of the glances command, with its interfaces and its launcher.",
+      "proof": [
+        {"at": "snap/snapcraft.yaml:31", "has": "command: bin/glances"},
+        {"at": "snap/snapcraft.yaml:18", "has": "confinement: strict"}
+      ]
+    },
+    {
+      "name": "Documentation generators",
+      "type": "funzionalità",
+      "inside": "Packaging and container delivery",
+      "members": [
+        "generate_openapi.py",
+        "glances/api_doc.py",
+        "glances/outputs/restful_doc.py",
+        "docs/conf.py",
+        "docs/build.sh",
+        "docs/Makefile",
+        ".readthedocs.yaml"
+      ],
+      "what": "Programs that write the Python API page, the OpenAPI schema and the REST API page from the running code, and the Sphinx build of the documentation.",
+      "proof": [
+        {"at": "Makefile:240", "has": "-m glances.api_doc"},
+        {"at": "Makefile:242", "has": "--api-restful-doc"},
+        {"at": "docs/build.sh:4", "has": "make html"}
       ]
     },
     {
@@ -797,10 +872,11 @@
       "name": "Host operating system",
       "type": "dispositivo",
       "position": "external",
-      "evidence": ["glances/__init__.py:27", "glances/plugins/plugin/base.py:481"],
+      "evidence": ["glances/plugins/mem/model.py:118", "glances/processes.py:897"],
       "what": "Local host kernel, /proc and /sys filesystems, hardware sensors, GPUs, disks, network interfaces, and processes queried by Glances plugins and shell actions.",
       "proof": [
-        {"at": "glances/__init__.py:27", "has": "from psutil import __version__ as psutil_version"}
+        {"at": "glances/plugins/mem/model.py:118", "has": "asyncio.to_thread(psutil.virtual_memory)"},
+        {"at": "glances/processes.py:897", "has": "p.kill()"}
       ]
     },
     {
@@ -869,23 +945,39 @@
       "family": "piattaforma di integrazione",
       "role": "system container manager monitored for container stats",
       "mode": "Unix socket API via pylxd",
-      "evidence": ["glances/plugins/containers/model.py:29"],
+      "evidence": ["glances/plugins/containers/engines/lxd.py:220", "glances/plugins/containers/engines/lxd.py:253"],
       "what": "LXD daemon queried for system container metrics.",
       "proof": [
-        {"at": "glances/plugins/containers/model.py:29", "has": "from glances.plugins.containers.engines.lxd import LxdEngineMonitor"}
+        {"at": "glances/plugins/containers/engines/lxd.py:220", "has": "self.client = LxdClient("},
+        {"at": "glances/plugins/containers/engines/lxd.py:253", "has": "self.client.instances.all(recursion=1)"}
       ]
     },
     {
-      "name": "libvirt and Multipass",
+      "name": "libvirt",
       "type": "altro",
       "position": "external",
       "family": "piattaforma di integrazione",
-      "role": "hypervisor and VM managers queried for virtual machine state",
-      "mode": "local CLI subprocess calls (virsh, multipass)",
-      "evidence": ["glances/plugins/vms/engines/virsh.py:24", "glances/plugins/vms/engines/multipass.py:22"],
-      "what": "Local QEMU/KVM libvirt (virsh) and Ubuntu Multipass VM managers inspected by the vms plugin.",
+      "role": "hypervisor manager queried for virtual machine state",
+      "mode": "local virsh command run as a subprocess",
+      "evidence": ["glances/plugins/vms/engines/virsh.py:24", "glances/plugins/vms/engines/virsh.py:87"],
+      "what": "Local QEMU/KVM libvirt whose domains the vms plugin lists with virsh.",
       "proof": [
-        {"at": "glances/plugins/vms/engines/multipass.py:22", "has": "MULTIPASS_PATH = '/snap/bin/multipass'"}
+        {"at": "glances/plugins/vms/engines/virsh.py:24", "has": "VIRSH_PATH = '/usr/bin/virsh'"},
+        {"at": "glances/plugins/vms/engines/virsh.py:87", "has": "self._virsh_cmd(*VIRSH_INFO_OPTIONS.split())"}
+      ]
+    },
+    {
+      "name": "Multipass",
+      "type": "altro",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "VM manager queried for virtual machine state",
+      "mode": "local multipass command run as a subprocess",
+      "evidence": ["glances/plugins/vms/engines/multipass.py:22", "glances/plugins/vms/engines/multipass.py:52"],
+      "what": "Ubuntu Multipass VM manager whose instances the vms plugin lists.",
+      "proof": [
+        {"at": "glances/plugins/vms/engines/multipass.py:22", "has": "MULTIPASS_PATH = '/snap/bin/multipass'"},
+        {"at": "glances/plugins/vms/engines/multipass.py:52", "has": "secure_popen("}
       ]
     },
     {
@@ -924,10 +1016,11 @@
       "family": "piattaforma di integrazione",
       "role": "PostgreSQL time-series database receiving exported metrics",
       "mode": "SQL inserts over psycopg",
-      "evidence": ["glances/exports/glances_timescaledb/export.py:76"],
+      "evidence": ["glances/exports/glances_timescaledb/export.py:105", "glances/exports/glances_timescaledb/export.py:223"],
       "what": "TimescaleDB/PostgreSQL database storing exported Glances metric rows.",
       "proof": [
-        {"at": "glances/exports/glances_timescaledb/export.py:20", "has": "psycopg.sql.Placeholder"}
+        {"at": "glances/exports/glances_timescaledb/export.py:105", "has": "psycopg.connect("},
+        {"at": "glances/exports/glances_timescaledb/export.py:223", "has": "cur.executemany(insert, rows)"}
       ]
     },
     {
@@ -938,10 +1031,11 @@
       "family": "piattaforma di integrazione",
       "role": "columnar analytical database receiving exported metrics",
       "mode": "HTTP client inserts via clickhouse-connect",
-      "evidence": ["glances/exports/glances_clickhouse/export.py:100"],
+      "evidence": ["glances/exports/glances_clickhouse/export.py:107", "glances/exports/glances_clickhouse/export.py:183"],
       "what": "ClickHouse analytical database receiving exported system metrics.",
       "proof": [
-        {"at": "glances/exports/glances_clickhouse/export.py:100", "has": "import clickhouse_connect"}
+        {"at": "glances/exports/glances_clickhouse/export.py:107", "has": "clickhouse_connect.get_client("},
+        {"at": "glances/exports/glances_clickhouse/export.py:183", "has": "self.client.insert(table=table"}
       ]
     },
     {
@@ -952,10 +1046,11 @@
       "family": "piattaforma di integrazione",
       "role": "search and analytics engine indexing exported metrics",
       "mode": "HTTP REST indexing via elasticsearch-py",
-      "evidence": ["glances/exports/glances_elasticsearch/export.py:40"],
+      "evidence": ["glances/exports/glances_elasticsearch/export.py:63", "glances/exports/glances_elasticsearch/export.py:84"],
       "what": "Elasticsearch cluster indexing Glances metric documents.",
       "proof": [
-        {"at": "glances/exports/glances_elasticsearch/export.py:40", "has": "class Export(GlancesExportBase):"}
+        {"at": "glances/exports/glances_elasticsearch/export.py:63", "has": "es = Elasticsearch(hosts=[url])"},
+        {"at": "glances/exports/glances_elasticsearch/export.py:84", "has": "self._helpers.bulk(self.client, [action])"}
       ]
     },
     {
@@ -1057,17 +1152,31 @@
       ]
     },
     {
-      "name": "MQTT and ZeroMQ messaging",
+      "name": "MQTT broker",
       "type": "coda",
       "position": "external",
       "family": "piattaforma di integrazione",
-      "role": "pub/sub messaging targets for exported metrics",
-      "mode": "MQTT publish via paho-mqtt and ZMQ PUB socket via pyzmq",
-      "evidence": ["glances/exports/glances_mqtt/export.py:90", "glances/exports/glances_zeromq/export.py:55"],
-      "what": "MQTT brokers and ZeroMQ subscribers receiving exported metric frames.",
+      "role": "broker receiving exported metrics by topic",
+      "mode": "MQTT publish via paho-mqtt",
+      "evidence": ["glances/exports/glances_mqtt/export.py:128", "glances/exports/glances_mqtt/export.py:148"],
+      "what": "User-configured MQTT broker receiving metric values and the online/offline availability topic.",
       "proof": [
-        {"at": "glances/exports/glances_mqtt/export.py:90", "has": "import paho.mqtt.client as paho"},
-        {"at": "glances/exports/glances_zeromq/export.py:55", "has": "self.context = zmq.Context()"}
+        {"at": "glances/exports/glances_mqtt/export.py:128", "has": "client.connect(host=self.host, port=self.port)"},
+        {"at": "glances/exports/glances_mqtt/export.py:148", "has": "self.client.publish("}
+      ]
+    },
+    {
+      "name": "ZeroMQ subscribers",
+      "type": "coda",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "subscribers receiving exported metric frames",
+      "mode": "ZMQ PUB socket bound by Glances via pyzmq",
+      "evidence": ["glances/exports/glances_zeromq/export.py:57", "glances/exports/glances_zeromq/export.py:70"],
+      "what": "ZeroMQ subscribers that connect to the PUB socket Glances binds.",
+      "proof": [
+        {"at": "glances/exports/glances_zeromq/export.py:57", "has": "publisher.bind(server_uri)"},
+        {"at": "glances/exports/glances_zeromq/export.py:70", "has": "self.client.send_multipart(message)"}
       ]
     },
     {
@@ -1078,10 +1187,11 @@
       "family": "piattaforma di integrazione",
       "role": "time-series monitoring backend receiving metric lines",
       "mode": "Carbon TCP protocol via graphitesender",
-      "evidence": ["glances/exports/glances_graphite/export.py:44"],
+      "evidence": ["glances/exports/glances_graphite/export.py:70", "glances/exports/glances_graphite/export.py:87"],
       "what": "Graphite Carbon receiver ingesting exported Glances metrics.",
       "proof": [
-        {"at": "glances/exports/glances_graphite/export.py:44", "has": "class Export(GlancesExportBase):"}
+        {"at": "glances/exports/glances_graphite/export.py:70", "has": "GraphiteClient("},
+        {"at": "glances/exports/glances_graphite/export.py:87", "has": "self.client.send_dict(metrics)"}
       ]
     },
     {
@@ -1099,16 +1209,43 @@
       ]
     },
     {
-      "name": "StatsD, Riemann, and RESTful receivers",
+      "name": "StatsD",
       "type": "servizio o API",
       "position": "external",
       "family": "piattaforma di integrazione",
-      "role": "external monitoring and HTTP webhook receivers for exported metrics",
-      "mode": "UDP StatsD, Riemann TCP/protobuf, and HTTP POST JSON",
-      "evidence": ["glances/exports/glances_statsd/export.py:42", "glances/exports/glances_riemann/export.py:52", "glances/exports/glances_restful/export.py:69"],
-      "what": "StatsD daemons, Riemann event processors, and user-configured HTTP POST webhook endpoints receiving exported metrics.",
+      "role": "monitoring daemon receiving metric gauges",
+      "mode": "StatsD gauges over UDP via the statsd client",
+      "evidence": ["glances/exports/glances_statsd/export.py:63", "glances/exports/glances_statsd/export.py:70"],
+      "what": "StatsD daemon receiving one gauge for each numeric field.",
+      "proof": [
+        {"at": "glances/exports/glances_statsd/export.py:63", "has": "return StatsClient(self.host"},
+        {"at": "glances/exports/glances_statsd/export.py:70", "has": "self.client.gauge("}
+      ]
+    },
+    {
+      "name": "Riemann",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "event processor receiving metric events",
+      "mode": "Riemann events via the bernhard client",
+      "evidence": ["glances/exports/glances_riemann/export.py:52", "glances/exports/glances_riemann/export.py:64"],
+      "what": "Riemann server receiving one event for each numeric field.",
       "proof": [
         {"at": "glances/exports/glances_riemann/export.py:52", "has": "return bernhard.Client(host=self.host"},
+        {"at": "glances/exports/glances_riemann/export.py:64", "has": "self.client.send({\"host\": self.hostname"}
+      ]
+    },
+    {
+      "name": "REST metrics endpoint",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "HTTP receiver of exported metrics",
+      "mode": "one HTTP POST of a JSON document for each export cycle",
+      "evidence": ["glances/exports/glances_restful/export.py:69"],
+      "what": "User-configured HTTP endpoint receiving all the stats of an export cycle.",
+      "proof": [
         {"at": "glances/exports/glances_restful/export.py:69", "has": "response = requests.post(self.url"}
       ]
     },
@@ -1119,11 +1256,12 @@
       "registry": "openai",
       "family": "provider",
       "role": "LLM API generating on-demand system health reports",
-      "mode": "HTTPS chat completion API via openai or litellm SDK",
-      "evidence": ["glances/plugins/llm_reporter/llm_reporter.py:194"],
-      "what": "OpenAI (or OpenAI-compatible / LiteLLM-routed) language model API generating Glances health summaries.",
+      "mode": "HTTPS chat completion API via the openai SDK",
+      "evidence": ["glances/plugins/llm_reporter/llm_reporter.py:194", "glances/plugins/llm_reporter/llm_reporter.py:204"],
+      "what": "OpenAI, or an OpenAI-compatible endpoint set with the provider base URL, generating Glances health summaries.",
       "proof": [
-        {"at": "glances/plugins/llm_reporter/llm_reporter.py:194", "has": "client = sdk.OpenAI("}
+        {"at": "glances/plugins/llm_reporter/llm_reporter.py:194", "has": "client = sdk.OpenAI("},
+        {"at": "glances/plugins/llm_reporter/llm_reporter.py:204", "has": "client.chat.completions.create("}
       ]
     },
     {
@@ -1148,10 +1286,24 @@
       "family": "provider",
       "role": "local LLM server generating on-demand system health reports",
       "mode": "HTTP OpenAI-compatible API at localhost:11434/v1",
-      "evidence": ["glances/plugins/llm_reporter/llm_reporter.py:35"],
+      "evidence": ["glances/plugins/llm_reporter/llm_reporter.py:35", "glances/plugins/llm_reporter/llm_reporter.py:204"],
       "what": "Local Ollama inference server generating Glances health summaries without cloud credentials.",
       "proof": [
-        {"at": "glances/plugins/llm_reporter/llm_reporter.py:35", "has": "_OLLAMA_DEFAULT_BASE_URL = \"http://localhost:11434/v1\""}
+        {"at": "glances/plugins/llm_reporter/llm_reporter.py:35", "has": "_OLLAMA_DEFAULT_BASE_URL"},
+        {"at": "glances/plugins/llm_reporter/llm_reporter.py:204", "has": "client.chat.completions.create("}
+      ]
+    },
+    {
+      "name": "Model provider via LiteLLM",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "LLM provider chosen by the configured model name, generating on-demand system health reports",
+      "mode": "API call routed by the litellm SDK",
+      "evidence": ["glances/plugins/llm_reporter/llm_reporter.py:164"],
+      "what": "Any model provider LiteLLM supports, chosen by the operator when provider is litellm.",
+      "proof": [
+        {"at": "glances/plugins/llm_reporter/llm_reporter.py:164", "has": "r = sdk.completion("}
       ]
     },
     {
@@ -1210,6 +1362,21 @@
       ]
     },
     {
+      "name": "Monitored hosts and web URLs",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "hosts, TCP ports and web pages the operator asked to watch",
+      "mode": "ICMP ping, TCP connection and HTTP HEAD request",
+      "evidence": ["glances/plugins/ports/scanner.py:103", "glances/plugins/ports/scanner.py:169", "glances/plugins/ports/scanner.py:211"],
+      "what": "The default gateway and the hosts and URLs of the [ports] section, checked for reachability and response time.",
+      "proof": [
+        {"at": "glances/plugins/ports/scanner.py:103", "has": "req = requests.head("},
+        {"at": "glances/plugins/ports/scanner.py:169", "has": "subprocess.check_call(cmd"},
+        {"at": "glances/plugins/ports/scanner.py:211", "has": "_socket.connect_ex("}
+      ]
+    },
+    {
       "name": "Remote Glances servers",
       "type": "servizio o API",
       "position": "external",
@@ -1231,7 +1398,7 @@
       "role": "container image registry hosting official Alpine and Ubuntu Glances images",
       "mode": "GitHub Actions docker/build-push-action push",
       "evidence": [".github/workflows/build_docker.yml:6", ".github/workflows/build_docker.yml:102"],
-      "what": "Docker Hub registry receiving multi-arch Alpine and Ubuntu images for nicolargo/glances.",
+      "what": "Docker Hub registry receiving multi-arch Alpine and Ubuntu images of nicolargo/glances.",
       "proof": [
         {"at": ".github/workflows/build_docker.yml:6", "has": "DEFAULT_DOCKER_IMAGE: nicolargo/glances"}
       ]
@@ -1240,13 +1407,116 @@
       "name": "PyPI package registry",
       "type": "servizio o API",
       "position": "external",
+      "registry": "pypi",
       "family": "provider",
       "role": "Python package registry receiving built source and wheel distributions",
       "mode": "OIDC trusted publishing via pypa/gh-action-pypi-publish",
-      "evidence": [".github/workflows/build.yml:63", ".github/workflows/build.yml:89"],
-      "what": "PyPI and TestPyPI registries receiving built Glances wheels and source tarballs on tags and develop pushes.",
+      "evidence": [".github/workflows/build.yml:45", ".github/workflows/build.yml:63"],
+      "what": "PyPI, which receives the Glances wheel and source distribution of a version tag.",
       "proof": [
+        {"at": ".github/workflows/build.yml:45", "has": "if: startsWith(github.ref, 'refs/tags')"},
         {"at": ".github/workflows/build.yml:63", "has": "pypa/gh-action-pypi-publish"}
+      ]
+    },
+    {
+      "name": "TestPyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "test registry of the Python package",
+      "mode": "OIDC trusted publishing via pypa/gh-action-pypi-publish",
+      "evidence": [".github/workflows/build.yml:91"],
+      "what": "Test registry that receives the distributions built from every push to develop.",
+      "proof": [
+        {"at": ".github/workflows/build.yml:91", "has": "repository-url: https://test.pypi.org/legacy/"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "host of the source repository, its issues and its Security tab",
+      "mode": "git pushes, workflow events and the GitHub API",
+      "evidence": [".github/workflows/needs_contributor.yml:18", ".github/workflows/cyber.yml:31"],
+      "what": "Holds the source, starts the workflows, keeps the issues and receives the security scan results.",
+      "proof": [
+        {"at": ".github/workflows/needs_contributor.yml:18", "has": "gh issue comment"},
+        {"at": ".github/workflows/cyber.yml:31", "has": "github/codeql-action/upload-sarif"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "runner of the checks, builds and publications",
+      "mode": "workflow files",
+      "evidence": [".github/workflows/ci.yml:3", ".github/workflows/test.yml:67"],
+      "what": "Runs the ci pipeline and the two issue workflows.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:3", "has": "on:"},
+        {"at": ".github/workflows/test.yml:67", "has": "python -m pytest tests/"}
+      ]
+    },
+    {
+      "name": "GitHub CodeQL",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.codeql",
+      "family": "provider",
+      "role": "static security analysis of the Python and JavaScript code",
+      "mode": "workflow action",
+      "evidence": [".github/workflows/quality.yml:30", ".github/workflows/quality.yml:55"],
+      "what": "Analyses the code in the quality job of every pipeline run.",
+      "proof": [
+        {"at": ".github/workflows/quality.yml:30", "has": "github/codeql-action/init"},
+        {"at": ".github/workflows/quality.yml:55", "has": "github/codeql-action/analyze"}
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "weekly dependency update proposals",
+      "mode": "configuration file in the repository",
+      "evidence": [".github/dependabot.yml:2", ".github/dependabot.yml:12"],
+      "what": "Proposes updates of the GitHub Actions, npm, pip and Docker dependencies.",
+      "proof": [
+        {"at": ".github/dependabot.yml:2", "has": "updates:"},
+        {"at": ".github/dependabot.yml:12", "has": "directory: \"/glances/outputs/static\""}
+      ]
+    },
+    {
+      "name": "Read The Docs",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "readthedocs",
+      "family": "provider",
+      "role": "builder and host of the documentation",
+      "mode": "configuration file in the repository",
+      "evidence": [".readthedocs.yaml:18"],
+      "what": "Builds the Sphinx documentation of docs/ with Python 3.12 and publishes it.",
+      "proof": [
+        {"at": ".readthedocs.yaml:18", "has": "configuration: docs/conf.py"}
+      ]
+    },
+    {
+      "name": "Snapcraft",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "builder and store of the snap package",
+      "mode": "build from the GitHub source branch",
+      "evidence": ["Makefile:289", "snap/snapcraft.yaml:71"],
+      "what": "Builds the snap from the develop branch, as the Makefile states, and distributes it.",
+      "proof": [
+        {"at": "Makefile:289", "has": "automatically build on the Snapcraft.io platform"},
+        {"at": "snap/snapcraft.yaml:71", "has": "source: https://github.com/nicolargo/glances.git"}
       ]
     }
   ],
@@ -1260,24 +1530,33 @@
         "Web UI API client",
         "HTTP security and authentication",
         "Configuration loader",
-        "REST API v5 endpoints"
+        "REST API v5 endpoints",
+        "Remote REST client"
       ],
       "arrows": [
         {
           "from": "System operator",
           "to": "Web UI API client",
-          "data": "HTTP Basic credentials or Bearer JWT header",
+          "data": "user name and password typed in the login prompt of the browser, which answers the 401",
           "kind": "attiva",
-          "cite": "glances/outputs/static/js/api.js:41",
-          "has": "response = await fetch(path);"
+          "cite": "glances/webserver.py:680",
+          "has": "return _unauth_response(scheme=\"Basic\")"
         },
         {
           "from": "Web UI API client",
           "to": "HTTP security and authentication",
-          "data": "authenticated HTTP request to /api/5/*",
+          "data": "request to /api/5/*, to which the browser adds the Basic credentials",
           "kind": "chiama",
           "cite": "glances/webserver.py:654",
           "has": "async def authenticate(request:"
+        },
+        {
+          "from": "Remote REST client",
+          "to": "HTTP security and authentication",
+          "data": "request to /api/5/* with a Bearer token",
+          "kind": "chiama",
+          "cite": "glances/client.py:216",
+          "has": "headers = {\"Authorization\": f\"Bearer {self._token}\"}"
         },
         {
           "from": "Configuration loader",
@@ -1292,12 +1571,13 @@
           "to": "REST API v5 endpoints",
           "data": "verified request forwarded to route handler",
           "kind": "chiama",
-          "cite": "glances/webserver.py:189",
-          "has": "app.include_router(build_router())"
+          "cite": "glances/webserver.py:678",
+          "has": "return await call_next(request)"
         }
       ],
       "entries": [
-        {"node": "Web UI API client", "kind": "rotta", "what": "API or browser request with Basic or Bearer credentials"}
+        {"node": "Web UI API client", "kind": "rotta", "what": "Browser request with Basic credentials"},
+        {"node": "Remote REST client", "kind": "rotta", "what": "API client request with a Bearer token"}
       ],
       "effects": [
         {"node": "REST API v5 endpoints", "kind": "response", "what": "Authorized request reaches /api/5/* or returns 401/429"}
@@ -1337,6 +1617,22 @@
           "kind": "chiama",
           "cite": "glances/routes.py:308",
           "has": "await check_basic(user, password, expected_user, password_hash)"
+        },
+        {
+          "from": "REST API v5 endpoints",
+          "to": "Remote REST client",
+          "data": "signed bearer credential and its lifetime",
+          "kind": "trasferisce",
+          "cite": "glances/routes.py:316",
+          "has": "return {"
+        },
+        {
+          "from": "Remote REST client",
+          "to": "REST API v5 endpoints",
+          "data": "new authentication and one repeat of a request answered with 401",
+          "kind": "chiama",
+          "cite": "glances/client.py:231",
+          "has": "if response.status_code == 401:"
         }
       ],
       "entries": [
@@ -1371,13 +1667,21 @@
           "kind": "chiama",
           "cite": "glances/main.py:1131",
           "has": "stored = hash_password(password)"
+        },
+        {
+          "from": "CLI entrypoint",
+          "to": "System operator",
+          "data": "hash to paste into [outputs] of glances.conf",
+          "kind": "trasferisce",
+          "cite": "glances/main.py:1140",
+          "has": "print(stored)"
         }
       ],
       "entries": [
         {"node": "CLI entrypoint", "kind": "comando", "what": "glances --set-password"}
       ],
       "effects": [
-        {"node": "HTTP security and authentication", "kind": "shown value", "what": "PBKDF2-SHA256 hash printed for [outputs] password in glances.conf"}
+        {"node": "System operator", "kind": "shown value", "what": "PBKDF2-SHA256 hash printed for [outputs] password in glances.conf"}
       ]
     },
     {
@@ -1406,8 +1710,8 @@
           "to": "Core system plugins",
           "data": "CPU, memory, disk, network, sensor, and process readings",
           "kind": "legge",
-          "cite": "glances/plugins/plugin/base.py:481",
-          "has": "async def update(self)"
+          "cite": "glances/plugins/mem/model.py:118",
+          "has": "asyncio.to_thread(psutil.virtual_memory)"
         },
         {
           "from": "Core system plugins",
@@ -1452,7 +1756,8 @@
         "CLI entrypoint",
         "Plugin stats snapshot",
         "Alert incident log",
-        "Main curses dashboard"
+        "Main curses dashboard",
+        "Terminal"
       ],
       "arrows": [
         {
@@ -1476,16 +1781,24 @@
           "to": "Main curses dashboard",
           "data": "lockless stats snapshot and revision counter",
           "kind": "legge",
-          "cite": "glances/outputs/glances_curses.py:1649",
-          "has": "self.store.revision != last_revision"
+          "cite": "glances/outputs/glances_curses.py:1856",
+          "has": "snapshot = self.store.as_dict()"
         },
         {
           "from": "Alert incident log",
           "to": "Main curses dashboard",
           "data": "active and recent alert incidents",
           "kind": "legge",
-          "cite": "glances/outputs/glances_curses.py:1888",
-          "has": "def _build_fitted_frame("
+          "cite": "glances/outputs/glances_curses.py:1805",
+          "has": "history = self.alerts.get_history()"
+        },
+        {
+          "from": "Main curses dashboard",
+          "to": "Terminal",
+          "data": "coloured cells of the fitted frame",
+          "kind": "trasferisce",
+          "cite": "glances/outputs/glances_curses.py:2497",
+          "has": "stdscr.addstr(y, x, text, attr)"
         }
       ],
       "entries": [
@@ -1506,16 +1819,41 @@
         "REST API v5 endpoints",
         "Plugin stats snapshot",
         "Alert incident log",
-        "Configuration loader"
+        "Configuration loader",
+        "Browser"
       ],
       "arrows": [
         {
           "from": "System operator",
-          "to": "Web monitoring dashboard",
+          "to": "Browser",
           "data": "open Glances Web UI URL in browser",
           "kind": "attiva",
           "cite": "glances/webserver.py:407",
           "has": "@app.get(\"/\", response_class=FileResponse"
+        },
+        {
+          "from": "Browser",
+          "to": "REST API v5 endpoints",
+          "data": "GET / of the page",
+          "kind": "chiama",
+          "cite": "glances/webserver.py:407",
+          "has": "@app.get(\"/\", response_class=FileResponse"
+        },
+        {
+          "from": "REST API v5 endpoints",
+          "to": "Browser",
+          "data": "index.html, which loads the bundle from /static",
+          "kind": "trasferisce",
+          "cite": "glances/webserver.py:409",
+          "has": "return FileResponse(index, media_type=\"text/html\")"
+        },
+        {
+          "from": "Browser",
+          "to": "Web monitoring dashboard",
+          "data": "bundle that mounts the dashboard in the page",
+          "kind": "attiva",
+          "cite": "glances/outputs/static/js/app.js:15",
+          "has": "createApp(AppShell)"
         },
         {
           "from": "Web monitoring dashboard",
@@ -1567,7 +1905,7 @@
         }
       ],
       "entries": [
-        {"node": "Web monitoring dashboard", "kind": "rotta", "what": "GET / in web browser"}
+        {"node": "Browser", "kind": "rotta", "what": "GET / in web browser"}
       ],
       "effects": [
         {"node": "Web monitoring dashboard", "kind": "shown value", "what": "Live metrics, theme, and alert banner rendered in browser"}
@@ -1590,16 +1928,16 @@
           "to": "Web monitoring dashboard",
           "data": "click on a historised metric cell",
           "kind": "attiva",
-          "cite": "glances/outputs/static/js/app.js:15",
-          "has": ".directive(\"history\", vHistory)"
+          "cite": "glances/outputs/static/js/history_state.js:56",
+          "has": "el.addEventListener(\"click\", el._glClick);"
         },
         {
           "from": "Web monitoring dashboard",
           "to": "Metric history modal",
           "data": "selected plugin, field, and optional item key",
           "kind": "attiva",
-          "cite": "glances/outputs/static/js/AppShell.vue:99",
-          "has": "<HistoryModal :refresh=\"refresh || 2\" />"
+          "cite": "glances/outputs/static/js/history_state.js:49",
+          "has": "openHistory({ ...el._glHistory })"
         },
         {
           "from": "Metric history modal",
@@ -1642,44 +1980,79 @@
         "Web monitoring dashboard",
         "Web UI API client",
         "REST API v5 endpoints",
-        "Core system plugins"
+        "Core system plugins",
+        "Main curses dashboard",
+        "Remote REST client"
       ],
       "arrows": [
         {
           "from": "System operator",
           "to": "Web monitoring dashboard",
-          "data": "column sort click or process row pin selection",
+          "data": "sort key press or process row click",
           "kind": "attiva",
-          "cite": "glances/outputs/static/js/PluginProcesslist.vue:244",
-          "has": "postJson(`api/5/processes/extended/${item.pid}`)"
+          "cite": "glances/outputs/static/js/PluginProcesslist.vue:90",
+          "has": "@click=\"pin(item)\""
         },
         {
           "from": "Web monitoring dashboard",
           "to": "Web UI API client",
           "data": "sort key or extended process PID toggle",
           "kind": "chiama",
-          "cite": "glances/outputs/static/js/api.js:81",
-          "has": "postJson(`api/5/processes/sort/${encodeURIComponent(key)}`)"
+          "cite": "glances/outputs/static/js/AppShell.vue:818",
+          "has": "requestSort(sortKey);"
         },
         {
           "from": "Web UI API client",
           "to": "REST API v5 endpoints",
           "data": "POST /api/5/processes/sort/{key} or /processes/extended/{pid}|disable",
           "kind": "chiama",
-          "cite": "glances/routes.py:237",
-          "has": "@router.post(\"/processes/sort/{key}\")"
+          "cite": "glances/outputs/static/js/api.js:81",
+          "has": "postJson(`api/5/processes/sort/"
         },
         {
           "from": "REST API v5 endpoints",
           "to": "Core system plugins",
-          "data": "global sort key or pinned extended_pid updated on glances_processes",
-          "kind": "scrive",
+          "data": "global sort key, or the pid to pin, given to the process engine",
+          "kind": "chiama",
           "cite": "glances/routes.py:246",
           "has": "glances_processes.set_sort_key(key, key == \"auto\")"
+        },
+        {
+          "from": "System operator",
+          "to": "Main curses dashboard",
+          "data": "sort key, or ENTER on a process",
+          "kind": "attiva",
+          "cite": "glances/outputs/glances_curses.py:297",
+          "has": "\"a\": {\"sort\": \"auto\""
+        },
+        {
+          "from": "Main curses dashboard",
+          "to": "Core system plugins",
+          "data": "sort key applied to the local process engine",
+          "kind": "chiama",
+          "cite": "glances/outputs/glances_curses.py:1220",
+          "has": "glances_processes.set_sort_key(sort_key, sort_key == \"auto\")"
+        },
+        {
+          "from": "Main curses dashboard",
+          "to": "Remote REST client",
+          "data": "sort key for the server, in client mode",
+          "kind": "chiama",
+          "cite": "glances/outputs/glances_curses.py:1225",
+          "has": "self._remote.set_sort(sort_key)"
+        },
+        {
+          "from": "Remote REST client",
+          "to": "REST API v5 endpoints",
+          "data": "POST /api/5/processes/sort/{key} or /processes/extended/{pid}|disable",
+          "kind": "chiama",
+          "cite": "glances/client.py:489",
+          "has": "self.connection.post_json(f\"/api/5/processes/sort/{key}\")"
         }
       ],
       "entries": [
-        {"node": "Web monitoring dashboard", "kind": "controllo dell'interfaccia", "what": "Process sort hotkey/header click or row pin in Web UI"}
+        {"node": "Web monitoring dashboard", "kind": "controllo dell'interfaccia", "what": "Process sort hotkey/header click or row pin in Web UI"},
+        {"node": "Main curses dashboard", "kind": "controllo dell'interfaccia", "what": "Sort key, or ENTER to pin the selected process, in the TUI"}
       ],
       "effects": [
         {"node": "Core system plugins", "kind": "state change", "what": "Server-wide process/container/VM sort order or pinned extended PID updated"}
@@ -1735,23 +2108,32 @@
           "to": "Plugin stats snapshot",
           "data": "mirrored remote payloads written to local client store",
           "kind": "scrive",
-          "cite": "glances/main.py:1619",
-          "has": "source = RemoteSource(connection, store, host"
+          "cite": "glances/client.py:440",
+          "has": "await self.store.set(name, payload)"
         },
         {
           "from": "Plugin stats snapshot",
           "to": "Main curses dashboard",
           "data": "remote host metrics rendered in client TUI",
           "kind": "legge",
-          "cite": "glances/main.py:1640",
-          "has": "tui = Tui("
+          "cite": "glances/outputs/glances_curses.py:1856",
+          "has": "snapshot = self.store.as_dict()"
+        },
+        {
+          "from": "Remote REST client",
+          "to": "Main curses dashboard",
+          "data": "connection status and time of the last update; the last values stay on screen while the server is lost",
+          "kind": "trasferisce",
+          "cite": "glances/outputs/glances_curses.py:2156",
+          "has": "self._remote.status()"
         }
       ],
       "entries": [
         {"node": "CLI entrypoint", "kind": "comando", "what": "glances -c <host>"}
       ],
       "effects": [
-        {"node": "Main curses dashboard", "kind": "shown value", "what": "Remote server metrics and alerts rendered in local curses TUI"}
+        {"node": "Main curses dashboard", "kind": "shown value", "what": "Remote server metrics and alerts rendered in local curses TUI"},
+        {"node": "Main curses dashboard", "kind": "shown value", "what": "Disconnected status shown while the client keeps retrying"}
       ]
     },
     {
@@ -1797,16 +2179,16 @@
           "to": "Remote REST client",
           "data": "mDNS _glances._tcp.local. announcements and column stats",
           "kind": "trasferisce",
-          "cite": "glances/zeroconf.py:45",
-          "has": "SERVICE_TYPE = \"_glances._tcp.local.\""
+          "cite": "glances/zeroconf.py:179",
+          "has": "zeroconf.get_service_info(service_type, name"
         },
         {
           "from": "Remote REST client",
           "to": "Server browser directory",
           "data": "updated server statuses and polled summary columns",
           "kind": "scrive",
-          "cite": "glances/servers_list.py:250",
-          "has": "def start(self, interval: float)"
+          "cite": "glances/servers_list.py:241",
+          "has": "server.columns = cells"
         },
         {
           "from": "Server browser directory",
@@ -1839,6 +2221,14 @@
           "kind": "trasferisce",
           "cite": "glances/routes.py:371",
           "has": "router.add_api_route(\"/serverslist\", _servers_list"
+        },
+        {
+          "from": "Curses server browser",
+          "to": "Remote REST client",
+          "data": "server selected with ENTER, opened as a remote client",
+          "kind": "attiva",
+          "cite": "glances/main.py:1540",
+          "has": "error = open_client("
         }
       ],
       "entries": [
@@ -1860,7 +2250,8 @@
         "Alert state machine",
         "Alert incident log",
         "Alert shell actions",
-        "Host operating system"
+        "Host operating system",
+        "Core system plugins"
       ],
       "arrows": [
         {
@@ -1876,8 +2267,8 @@
           "to": "Alert incident log",
           "data": "committed warning or critical transition event",
           "kind": "scrive",
-          "cite": "glances/alerts.py:343",
-          "has": "async def ingest_plugin("
+          "cite": "glances/alerts.py:420",
+          "has": "self._history.append(event)"
         },
         {
           "from": "Alert state machine",
@@ -1892,8 +2283,16 @@
           "to": "Host operating system",
           "data": "tokenized command executed via secure_popen",
           "kind": "attiva",
-          "cite": "glances/actions/shell/__init__.py:57",
-          "has": "from glances.secure import secure_popen"
+          "cite": "glances/secure.py:161",
+          "has": "p = Popen(sub_cmd_split, shell=False"
+        },
+        {
+          "from": "Alert state machine",
+          "to": "Core system plugins",
+          "data": "process sort key of the ongoing alert, while the automatic sort is on",
+          "kind": "chiama",
+          "cite": "glances/alerts.py:489",
+          "has": "engine.set_sort_key(self._auto_sort_key(), auto=True)"
         }
       ],
       "entries": [
@@ -1901,7 +2300,8 @@
       ],
       "effects": [
         {"node": "Alert incident log", "kind": "state change", "what": "Alert transition recorded in 200-event ring buffer"},
-        {"node": "Host operating system", "kind": "external effect", "what": "Configured alert shell action command executed"}
+        {"node": "Host operating system", "kind": "external effect", "what": "Configured alert shell action command executed"},
+        {"node": "Core system plugins", "kind": "state change", "what": "Process list sorted by the resource under alert"}
       ]
     },
     {
@@ -1918,7 +2318,9 @@
         "Alert incident log",
         "Openai",
         "Anthropic",
-        "Ollama"
+        "Ollama",
+        "Main curses dashboard",
+        "Model provider via LiteLLM"
       ],
       "arrows": [
         {
@@ -1936,6 +2338,22 @@
           "kind": "chiama",
           "cite": "glances/outputs/static/js/PluginAlert.vue:427",
           "has": "const state = await postJson(\"api/5/llm_reporter/request\");"
+        },
+        {
+          "from": "System operator",
+          "to": "Main curses dashboard",
+          "data": "H key in the TUI",
+          "kind": "attiva",
+          "cite": "glances/outputs/glances_curses.py:387",
+          "has": "\"action\": \"llm_report\""
+        },
+        {
+          "from": "Main curses dashboard",
+          "to": "LLM health reporter",
+          "data": "report request from the local TUI",
+          "kind": "chiama",
+          "cite": "glances/outputs/glances_curses.py:974",
+          "has": "response = self._request_llm_report()"
         },
         {
           "from": "REST API v5 endpoints",
@@ -1972,44 +2390,54 @@
         {
           "from": "LLM health reporter",
           "to": "Openai",
-          "data": "constructed health prompt when provider is openai or litellm",
+          "data": "constructed health prompt when provider is openai",
           "kind": "chiama",
-          "cite": "glances/plugins/llm_reporter/llm_reporter.py:194",
-          "has": "client = sdk.OpenAI("
+          "cite": "glances/plugins/llm_reporter/llm_reporter.py:204",
+          "has": "client.chat.completions.create("
         },
         {
           "from": "LLM health reporter",
           "to": "Anthropic",
           "data": "constructed health prompt when provider is anthropic",
           "kind": "chiama",
-          "cite": "glances/plugins/llm_reporter/llm_reporter.py:177",
-          "has": "client = sdk.Anthropic("
+          "cite": "glances/plugins/llm_reporter/llm_reporter.py:185",
+          "has": "client.messages.create("
         },
         {
           "from": "LLM health reporter",
           "to": "Ollama",
           "data": "constructed health prompt when provider is ollama",
           "kind": "chiama",
-          "cite": "glances/plugins/llm_reporter/llm_reporter.py:193",
-          "has": "case LLMProvider.OPENAI | LLMProvider.OLLAMA:"
+          "cite": "glances/plugins/llm_reporter/llm_reporter.py:204",
+          "has": "client.chat.completions.create("
+        },
+        {
+          "from": "LLM health reporter",
+          "to": "Model provider via LiteLLM",
+          "data": "constructed health prompt when provider is litellm",
+          "kind": "chiama",
+          "cite": "glances/plugins/llm_reporter/llm_reporter.py:164",
+          "has": "r = sdk.completion("
         },
         {
           "from": "LLM health reporter",
           "to": "Plugin stats snapshot",
           "data": "generated report text, status, timestamp, and revision",
           "kind": "scrive",
-          "cite": "glances/plugins/llm_reporter/model.py:324",
-          "has": "self._report = report"
+          "cite": "glances/plugins/plugin/base.py:504",
+          "has": "await self.store.set(self.plugin_name"
         }
       ],
       "entries": [
         {"node": "Web monitoring dashboard", "kind": "controllo dell'interfaccia", "what": "AI report button or H hotkey"},
+        {"node": "Main curses dashboard", "kind": "controllo dell'interfaccia", "what": "H key"},
         {"node": "REST API v5 endpoints", "kind": "rotta", "what": "POST /api/5/llm_reporter/request"}
       ],
       "effects": [
-        {"node": "Openai", "kind": "external message", "what": "Completion requested from OpenAI or LiteLLM"},
+        {"node": "Openai", "kind": "external message", "what": "Completion requested from OpenAI"},
         {"node": "Anthropic", "kind": "external message", "what": "Message requested from Anthropic"},
         {"node": "Ollama", "kind": "external message", "what": "Completion requested from local Ollama"},
+        {"node": "Model provider via LiteLLM", "kind": "external message", "what": "Completion requested from the provider of the configured model"},
         {"node": "Plugin stats snapshot", "kind": "state change", "what": "Generated health report published under llm_reporter"}
       ]
     },
@@ -2055,16 +2483,16 @@
           "to": "MCP server endpoint",
           "data": "columnar history series for glances://stats/{plugin}/history",
           "kind": "legge",
-          "cite": "glances/outputs/mcp_adapter.py:100",
-          "has": "def get_raw_history("
+          "cite": "glances/outputs/mcp_adapter.py:111",
+          "has": "self._plugin.get_history("
         },
         {
           "from": "Alert incident log",
           "to": "MCP server endpoint",
           "data": "alert incidents for glances://alerts/incidents and alert_analysis",
           "kind": "legge",
-          "cite": "glances/outputs/mcp_adapter.py:46",
-          "has": "from glances.alerts_incidents import incidents_payload"
+          "cite": "glances/outputs/mcp_adapter.py:231",
+          "has": "return incidents_payload(self._alerts)"
         }
       ],
       "entries": [
@@ -2084,8 +2512,9 @@
         "Docker",
         "Podman",
         "lxd",
-        "libvirt and Multipass",
-        "Plugin stats snapshot"
+        "Plugin stats snapshot",
+        "libvirt",
+        "Multipass"
       ],
       "arrows": [
         {
@@ -2101,32 +2530,40 @@
           "to": "Docker",
           "data": "Docker Engine API container list and stats stream",
           "kind": "chiama",
-          "cite": "glances/plugins/containers/engines/docker.py:271",
-          "has": "docker.DockerClient(base_url=self.url)"
+          "cite": "glances/plugins/containers/engines/docker.py:302",
+          "has": "self.client.containers.list("
         },
         {
           "from": "Container and VM plugins",
           "to": "Podman",
           "data": "Podman socket container list and stats query",
           "kind": "chiama",
-          "cite": "glances/plugins/containers/engines/podman.py:315",
-          "has": "self.client = PodmanClient(base_url=self.url)"
+          "cite": "glances/plugins/containers/engines/podman.py:348",
+          "has": "self.client.containers.list("
         },
         {
           "from": "Container and VM plugins",
           "to": "lxd",
           "data": "LXD API container state query",
           "kind": "chiama",
-          "cite": "glances/plugins/containers/model.py:29",
-          "has": "from glances.plugins.containers.engines.lxd import LxdEngineMonitor"
+          "cite": "glances/plugins/containers/engines/lxd.py:253",
+          "has": "self.client.instances.all(recursion=1)"
         },
         {
           "from": "Container and VM plugins",
-          "to": "libvirt and Multipass",
-          "data": "virsh and multipass CLI queries",
+          "to": "libvirt",
+          "data": "virsh domain list and domain statistics",
           "kind": "chiama",
-          "cite": "glances/plugins/vms/engines/virsh.py:24",
-          "has": "VIRSH_PATH = '/usr/bin/virsh'"
+          "cite": "glances/plugins/vms/engines/virsh.py:46",
+          "has": "subprocess_run(args, capture_output=True"
+        },
+        {
+          "from": "Container and VM plugins",
+          "to": "Multipass",
+          "data": "multipass info in JSON",
+          "kind": "chiama",
+          "cite": "glances/plugins/vms/engines/multipass.py:52",
+          "has": "secure_popen("
         },
         {
           "from": "Container and VM plugins",
@@ -2145,24 +2582,21 @@
       ]
     },
     {
-      "name": "Cloud metadata, public IP, and Nginx AMP probing",
+      "name": "Cloud instance identification",
       "area": "integrazioni esterne",
       "types": ["operativo"],
       "nodes": [
         "Async scheduler",
         "Cloud and IP plugins",
-        "Application monitoring processes",
-        "AWS EC2 metadata service",
         "OpenStack metadata service",
-        "Public IP lookup API",
-        "Nginx",
+        "AWS EC2 metadata service",
         "Plugin stats snapshot"
       ],
       "arrows": [
         {
           "from": "Async scheduler",
           "to": "Cloud and IP plugins",
-          "data": "scheduled cloud and ip plugin ticks",
+          "data": "first tick of the cloud plugin, when it is enabled",
           "kind": "attiva",
           "cite": "glances/scheduler.py:335",
           "has": "await entry.plugin.update()"
@@ -2170,7 +2604,7 @@
         {
           "from": "Cloud and IP plugins",
           "to": "OpenStack metadata service",
-          "data": "one-shot GET 169.254.169.254/openstack/latest/meta-data",
+          "data": "GET of the project, name, role and availability zone",
           "kind": "chiama",
           "cite": "glances/plugins/cloud/model.py:130",
           "has": "response = requests.get(f\"{provider.url}/{path}\""
@@ -2178,57 +2612,120 @@
         {
           "from": "Cloud and IP plugins",
           "to": "AWS EC2 metadata service",
-          "data": "fallback GET 169.254.169.254/latest/meta-data",
+          "data": "GET of the image, instance, type and zone, when OpenStack does not answer",
           "kind": "chiama",
-          "cite": "glances/plugins/cloud/model.py:82",
-          "has": "url=\"http://169.254.169.254/latest/meta-data\""
+          "cite": "glances/plugins/cloud/model.py:130",
+          "has": "response = requests.get(f\"{provider.url}/{path}\""
+        },
+        {
+          "from": "Cloud and IP plugins",
+          "to": "Plugin stats snapshot",
+          "data": "platform, id, name, type and region of the instance",
+          "kind": "scrive",
+          "cite": "glances/plugins/plugin/base.py:504",
+          "has": "await self.store.set(self.plugin_name"
+        }
+      ],
+      "entries": [
+        {"node": "Async scheduler", "kind": "orario", "what": "First update of the cloud plugin"}
+      ],
+      "effects": [
+        {"node": "Plugin stats snapshot", "kind": "state change", "what": "Cloud instance details published"}
+      ]
+    },
+    {
+      "name": "Public IP address lookup",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Async scheduler",
+        "Cloud and IP plugins",
+        "Public IP lookup API",
+        "Plugin stats snapshot"
+      ],
+      "arrows": [
+        {
+          "from": "Async scheduler",
+          "to": "Cloud and IP plugins",
+          "data": "tick of the ip plugin",
+          "kind": "attiva",
+          "cite": "glances/scheduler.py:335",
+          "has": "await entry.plugin.update()"
         },
         {
           "from": "Cloud and IP plugins",
           "to": "Public IP lookup API",
-          "data": "SSRF-guarded GET to configured public_api URL",
+          "data": "GET to the configured public_api URL, refused when it leads to an internal address",
           "kind": "chiama",
           "cite": "glances/plugins/ip/model.py:318",
           "has": "self._opener.open(Request(self.public_api"
         },
         {
+          "from": "Cloud and IP plugins",
+          "to": "Plugin stats snapshot",
+          "data": "private address and public address fields",
+          "kind": "scrive",
+          "cite": "glances/plugins/plugin/base.py:504",
+          "has": "await self.store.set(self.plugin_name"
+        }
+      ],
+      "entries": [
+        {"node": "Async scheduler", "kind": "orario", "what": "Public address refresh interval elapsed and public_disabled off"}
+      ],
+      "effects": [
+        {"node": "Plugin stats snapshot", "kind": "state change", "what": "Public address published"}
+      ]
+    },
+    {
+      "name": "Application monitoring process check",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Async scheduler",
+        "Application monitoring processes",
+        "Nginx",
+        "Host operating system",
+        "Plugin stats snapshot"
+      ],
+      "arrows": [
+        {
           "from": "Async scheduler",
           "to": "Application monitoring processes",
-          "data": "scheduled AMP process matching and status update",
+          "data": "matching of the running processes with the rule of each AMP",
           "kind": "attiva",
-          "cite": "glances/amps_list.py:165",
-          "has": "async def update(self) -> list[GlancesAmp]:"
+          "cite": "glances/plugins/amps/model.py:85",
+          "has": "await self._amps_list.update()"
         },
         {
           "from": "Application monitoring processes",
           "to": "Nginx",
-          "data": "HTTP GET to configured Nginx status_url",
+          "data": "GET of the configured status_url",
           "kind": "chiama",
           "cite": "glances/amps/nginx/__init__.py:69",
           "has": "res = requests.get(self.get('status_url')"
         },
         {
-          "from": "Cloud and IP plugins",
-          "to": "Plugin stats snapshot",
-          "data": "cloud metadata and private/public IP fields",
-          "kind": "scrive",
-          "cite": "glances/plugins/plugin/base.py:504",
-          "has": "await self.store.set(self.plugin_name, self._build_store_payload())"
+          "from": "Application monitoring processes",
+          "to": "Host operating system",
+          "data": "configured command, or systemctl, run in a worker thread",
+          "kind": "attiva",
+          "cite": "glances/amps/default/__init__.py:69",
+          "has": "secure_popen(res, allow_operators"
         },
         {
           "from": "Application monitoring processes",
           "to": "Plugin stats snapshot",
-          "data": "matched AMP status summaries",
+          "data": "count and result text of each AMP",
           "kind": "scrive",
           "cite": "glances/plugins/plugin/base.py:504",
-          "has": "await self.store.set(self.plugin_name, self._build_store_payload())"
+          "has": "await self.store.set(self.plugin_name"
         }
       ],
       "entries": [
-        {"node": "Async scheduler", "kind": "orario", "what": "Scheduled cloud, ip, and amps plugin updates"}
+        {"node": "Async scheduler", "kind": "orario", "what": "Tick of the amps plugin"}
       ],
       "effects": [
-        {"node": "Plugin stats snapshot", "kind": "state change", "what": "Cloud instance, IP, and AMP status metrics published"}
+        {"node": "Plugin stats snapshot", "kind": "state change", "what": "AMP results published"}
       ]
     },
     {
@@ -2262,72 +2759,72 @@
           "to": "Time-series and database exporters",
           "data": "exportable plugin payloads",
           "kind": "legge",
-          "cite": "glances/exports/export_base.py:423",
-          "has": "def update(self, plugins: list[GlancesPluginBase])"
+          "cite": "glances/exports/export_base.py:449",
+          "has": "payload = plugin.get_export()"
         },
         {
           "from": "Time-series and database exporters",
           "to": "InfluxDB",
           "data": "metric points written to InfluxDB v1/v2/v3",
           "kind": "scrive",
-          "cite": "glances/exports/glances_influxdb2/export.py:110",
-          "has": "client = InfluxDBClient("
+          "cite": "glances/exports/glances_influxdb2/export.py:153",
+          "has": "self.client.write("
         },
         {
           "from": "Time-series and database exporters",
           "to": "TimescaleDB",
           "data": "SQL metric rows inserted via psycopg",
           "kind": "scrive",
-          "cite": "glances/exports/glances_timescaledb/export.py:20",
-          "has": "psycopg.sql.Placeholder"
+          "cite": "glances/exports/glances_timescaledb/export.py:223",
+          "has": "cur.executemany(insert, rows)"
         },
         {
           "from": "Time-series and database exporters",
           "to": "ClickHouse",
           "data": "columnar metric rows inserted via clickhouse-connect",
           "kind": "scrive",
-          "cite": "glances/exports/glances_clickhouse/export.py:100",
-          "has": "import clickhouse_connect"
+          "cite": "glances/exports/glances_clickhouse/export.py:183",
+          "has": "self.client.insert(table=table"
         },
         {
           "from": "Time-series and database exporters",
           "to": "Elasticsearch",
           "data": "metric documents indexed over HTTP",
           "kind": "scrive",
-          "cite": "glances/exports/glances_elasticsearch/export.py:40",
-          "has": "class Export(GlancesExportBase):"
+          "cite": "glances/exports/glances_elasticsearch/export.py:84",
+          "has": "self._helpers.bulk(self.client, [action])"
         },
         {
           "from": "Time-series and database exporters",
           "to": "Apache Cassandra",
           "data": "CQL metric inserts",
           "kind": "scrive",
-          "cite": "glances/exports/glances_cassandra/export.py:111",
-          "has": "cluster = Cluster("
+          "cite": "glances/exports/glances_cassandra/export.py:149",
+          "has": ".execute("
         },
         {
           "from": "Time-series and database exporters",
           "to": "Apache CouchDB",
           "data": "JSON documents stored in CouchDB",
           "kind": "scrive",
-          "cite": "glances/exports/glances_couchdb/export.py:63",
-          "has": "self.server = pycouchdb.Server(server_uri)"
+          "cite": "glances/exports/glances_couchdb/export.py:92",
+          "has": ".save("
         },
         {
           "from": "Time-series and database exporters",
           "to": "DuckDB",
           "data": "SQL metric rows written to local DuckDB database",
           "kind": "scrive",
-          "cite": "glances/exports/glances_duckdb/export.py:103",
-          "has": "client = duckdb.connect(database=self.database)"
+          "cite": "glances/exports/glances_duckdb/export.py:161",
+          "has": "self.client.executemany("
         },
         {
           "from": "Time-series and database exporters",
           "to": "MongoDB",
           "data": "metric documents inserted into MongoDB",
           "kind": "scrive",
-          "cite": "glances/exports/glances_mongodb/export.py:58",
-          "has": "client = pymongo.MongoClient("
+          "cite": "glances/exports/glances_mongodb/export.py:70",
+          "has": ".insert_one("
         }
       ],
       "entries": [
@@ -2345,60 +2842,41 @@
       ]
     },
     {
-      "name": "Monitoring backend and message broker export",
+      "name": "Monitoring backend metric export",
       "area": "integrazioni esterne",
       "types": ["operativo"],
       "nodes": [
         "Async scheduler",
-        "Plugin stats snapshot",
         "Monitoring and HTTP exporters",
-        "Message broker exporters",
+        "Plugin stats snapshot",
         "Prometheus",
         "Graphite",
         "OpenTSDB",
-        "StatsD, Riemann, and RESTful receivers",
-        "Apache Kafka",
-        "Nats",
-        "RabbitMQ",
-        "MQTT and ZeroMQ messaging"
+        "StatsD",
+        "Riemann",
+        "REST metrics endpoint"
       ],
       "arrows": [
         {
           "from": "Async scheduler",
           "to": "Monitoring and HTTP exporters",
-          "data": "periodic export tick for monitoring/HTTP backends",
+          "data": "export tick",
           "kind": "attiva",
           "cite": "glances/scheduler.py:403",
-          "has": "await asyncio.to_thread(exporter.update, plugins)"
-        },
-        {
-          "from": "Async scheduler",
-          "to": "Message broker exporters",
-          "data": "periodic export tick for messaging brokers",
-          "kind": "attiva",
-          "cite": "glances/scheduler.py:403",
-          "has": "await asyncio.to_thread(exporter.update, plugins)"
+          "has": "asyncio.to_thread(exporter.update, plugins)"
         },
         {
           "from": "Plugin stats snapshot",
           "to": "Monitoring and HTTP exporters",
-          "data": "exportable numeric and JSON stats",
+          "data": "exportable plugin payloads",
           "kind": "legge",
-          "cite": "glances/exports/export_base.py:423",
-          "has": "def update(self, plugins: list[GlancesPluginBase])"
-        },
-        {
-          "from": "Plugin stats snapshot",
-          "to": "Message broker exporters",
-          "data": "exportable JSON stats payloads",
-          "kind": "legge",
-          "cite": "glances/exports/export_base.py:423",
-          "has": "def update(self, plugins: list[GlancesPluginBase])"
+          "cite": "glances/exports/export_base.py:449",
+          "has": "payload = plugin.get_export()"
         },
         {
           "from": "Monitoring and HTTP exporters",
           "to": "Prometheus",
-          "data": "updated Prometheus gauge metrics served for HTTP scrape",
+          "data": "gauges served to the scraper on the embedded HTTP server",
           "kind": "trasferisce",
           "cite": "glances/exports/glances_prometheus/export.py:82",
           "has": "start_http_server(port=int(self.port), addr=self.host)"
@@ -2406,72 +2884,206 @@
         {
           "from": "Monitoring and HTTP exporters",
           "to": "Graphite",
-          "data": "Carbon metric lines sent over TCP",
-          "kind": "scrive",
-          "cite": "glances/exports/glances_graphite/export.py:44",
-          "has": "class Export(GlancesExportBase):"
+          "data": "one value for each numeric field",
+          "kind": "invia",
+          "cite": "glances/exports/glances_graphite/export.py:87",
+          "has": "self.client.send_dict(metrics)"
         },
         {
           "from": "Monitoring and HTTP exporters",
           "to": "OpenTSDB",
-          "data": "metric points pushed via potsdb",
-          "kind": "scrive",
-          "cite": "glances/exports/glances_opentsdb/export.py:69",
-          "has": "return potsdb.Client(self.host"
+          "data": "one tagged point for each numeric field",
+          "kind": "invia",
+          "cite": "glances/exports/glances_opentsdb/export.py:79",
+          "has": "self.client.send(normalize("
         },
         {
           "from": "Monitoring and HTTP exporters",
-          "to": "StatsD, Riemann, and RESTful receivers",
-          "data": "StatsD gauges, Riemann events, or HTTP POST JSON batches",
-          "kind": "scrive",
+          "to": "StatsD",
+          "data": "one gauge for each numeric field",
+          "kind": "invia",
+          "cite": "glances/exports/glances_statsd/export.py:70",
+          "has": "self.client.gauge("
+        },
+        {
+          "from": "Monitoring and HTTP exporters",
+          "to": "Riemann",
+          "data": "one event for each numeric field",
+          "kind": "invia",
+          "cite": "glances/exports/glances_riemann/export.py:64",
+          "has": "self.client.send({\"host\": self.hostname"
+        },
+        {
+          "from": "Monitoring and HTTP exporters",
+          "to": "REST metrics endpoint",
+          "data": "one JSON document with all the plugins of the cycle",
+          "kind": "invia",
           "cite": "glances/exports/glances_restful/export.py:69",
           "has": "response = requests.post(self.url"
+        }
+      ],
+      "entries": [
+        {"node": "Async scheduler", "kind": "orario", "what": "Export tick when a monitoring exporter is enabled"}
+      ],
+      "effects": [
+        {"node": "Prometheus", "kind": "external message", "what": "Metrics exposed for scraping"},
+        {"node": "Graphite", "kind": "external message", "what": "Metrics sent to Graphite"},
+        {"node": "OpenTSDB", "kind": "external message", "what": "Metrics sent to OpenTSDB"},
+        {"node": "StatsD", "kind": "external message", "what": "Gauges sent to StatsD"},
+        {"node": "Riemann", "kind": "external message", "what": "Events sent to Riemann"},
+        {"node": "REST metrics endpoint", "kind": "external message", "what": "Metrics posted to the endpoint"}
+      ]
+    },
+    {
+      "name": "Message broker metric export",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Async scheduler",
+        "Message broker exporters",
+        "Plugin stats snapshot",
+        "Apache Kafka",
+        "Nats",
+        "RabbitMQ",
+        "MQTT broker",
+        "ZeroMQ subscribers"
+      ],
+      "arrows": [
+        {
+          "from": "Async scheduler",
+          "to": "Message broker exporters",
+          "data": "export tick",
+          "kind": "attiva",
+          "cite": "glances/scheduler.py:403",
+          "has": "asyncio.to_thread(exporter.update, plugins)"
+        },
+        {
+          "from": "Plugin stats snapshot",
+          "to": "Message broker exporters",
+          "data": "exportable plugin payloads",
+          "kind": "legge",
+          "cite": "glances/exports/export_base.py:449",
+          "has": "payload = plugin.get_export()"
         },
         {
           "from": "Message broker exporters",
           "to": "Apache Kafka",
-          "data": "JSON metric records published to Kafka topic",
-          "kind": "scrive",
-          "cite": "glances/exports/glances_kafka/export.py:58",
-          "has": "client = KafkaProducer("
+          "data": "JSON record keyed by plugin name",
+          "kind": "invia",
+          "cite": "glances/exports/glances_kafka/export.py:73",
+          "has": "self.client.send(self.topic"
         },
         {
           "from": "Message broker exporters",
           "to": "Nats",
-          "data": "JSON metric payloads published to NATS subjects",
-          "kind": "scrive",
-          "cite": "glances/exports/glances_nats/export.py:154",
-          "has": "self._run(self._publish("
+          "data": "JSON payload on the subject of the plugin",
+          "kind": "invia",
+          "cite": "glances/exports/glances_nats/export.py:145",
+          "has": "await self.client.publish(subject, payload)"
         },
         {
           "from": "Message broker exporters",
           "to": "RabbitMQ",
-          "data": "metric messages published over AMQP",
-          "kind": "scrive",
-          "cite": "glances/exports/glances_rabbitmq/export.py:69",
-          "has": "self.connection = pika.BlockingConnection(parameters)"
+          "data": "metric message on the configured queue",
+          "kind": "invia",
+          "cite": "glances/exports/glances_rabbitmq/export.py:85",
+          "has": "self.client.basic_publish("
         },
         {
           "from": "Message broker exporters",
-          "to": "MQTT and ZeroMQ messaging",
-          "data": "metric payloads published to MQTT topics or ZMQ PUB socket",
-          "kind": "scrive",
-          "cite": "glances/exports/glances_zeromq/export.py:68",
-          "has": "message = [b(self.prefix), b(name), json_dumps(data)]"
+          "to": "MQTT broker",
+          "data": "one value for each metric topic, or one JSON document for each plugin",
+          "kind": "invia",
+          "cite": "glances/exports/glances_mqtt/export.py:148",
+          "has": "self.client.publish("
+        },
+        {
+          "from": "Message broker exporters",
+          "to": "ZeroMQ subscribers",
+          "data": "multipart frame with prefix, plugin name and JSON payload",
+          "kind": "invia",
+          "cite": "glances/exports/glances_zeromq/export.py:70",
+          "has": "self.client.send_multipart(message)"
         }
       ],
       "entries": [
-        {"node": "Async scheduler", "kind": "orario", "what": "Periodic exporter tick when monitoring or broker exporter is enabled"}
+        {"node": "Async scheduler", "kind": "orario", "what": "Export tick when a broker exporter is enabled"}
       ],
       "effects": [
-        {"node": "Prometheus", "kind": "external message", "what": "Metrics exposed for Prometheus scraping"},
-        {"node": "Graphite", "kind": "external message", "what": "Metrics sent to Graphite"},
-        {"node": "OpenTSDB", "kind": "external message", "what": "Metrics sent to OpenTSDB"},
-        {"node": "StatsD, Riemann, and RESTful receivers", "kind": "external message", "what": "Metrics pushed to StatsD, Riemann, or RESTful receiver"},
-        {"node": "Apache Kafka", "kind": "external message", "what": "Metric messages published to Kafka"},
-        {"node": "Nats", "kind": "external message", "what": "Metric messages published to NATS"},
-        {"node": "RabbitMQ", "kind": "external message", "what": "Metric messages published to RabbitMQ"},
-        {"node": "MQTT and ZeroMQ messaging", "kind": "external message", "what": "Metric messages published to MQTT or ZeroMQ"}
+        {"node": "Apache Kafka", "kind": "external message", "what": "Records published to Kafka"},
+        {"node": "Nats", "kind": "external message", "what": "Messages published to NATS"},
+        {"node": "RabbitMQ", "kind": "external message", "what": "Messages published to RabbitMQ"},
+        {"node": "MQTT broker", "kind": "external message", "what": "Messages published to the MQTT broker"},
+        {"node": "ZeroMQ subscribers", "kind": "external message", "what": "Frames sent on the PUB socket"}
+      ]
+    },
+    {
+      "name": "Remote stats export from the client",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "System operator",
+        "CLI entrypoint",
+        "Remote REST client",
+        "Remote Glances servers",
+        "Plugin stats snapshot",
+        "Metric exporters"
+      ],
+      "arrows": [
+        {
+          "from": "System operator",
+          "to": "CLI entrypoint",
+          "data": "glances -c <host> --export <name>",
+          "kind": "attiva",
+          "cite": "glances/main.py:1907",
+          "has": "if getattr(args, \"client\", None):"
+        },
+        {
+          "from": "CLI entrypoint",
+          "to": "Remote REST client",
+          "data": "polling task of the remote server",
+          "kind": "attiva",
+          "cite": "glances/main.py:1684",
+          "has": "source.run_forever(refresh)"
+        },
+        {
+          "from": "Remote REST client",
+          "to": "Remote Glances servers",
+          "data": "GET /api/5/all",
+          "kind": "chiama",
+          "cite": "glances/client.py:435",
+          "has": "self.connection.get_json, \"/api/5/all\""
+        },
+        {
+          "from": "Remote REST client",
+          "to": "Plugin stats snapshot",
+          "data": "payloads of the remote server",
+          "kind": "scrive",
+          "cite": "glances/client.py:440",
+          "has": "await self.store.set(name, payload)"
+        },
+        {
+          "from": "Plugin stats snapshot",
+          "to": "Metric exporters",
+          "data": "stats of the server, only while it is connected",
+          "kind": "legge",
+          "cite": "glances/client.py:316",
+          "has": "export = super().get_export()"
+        },
+        {
+          "from": "CLI entrypoint",
+          "to": "Metric exporters",
+          "data": "export tick of the client",
+          "kind": "attiva",
+          "cite": "glances/main.py:1718",
+          "has": "asyncio.to_thread(exporter.update, plugins)"
+        }
+      ],
+      "entries": [
+        {"node": "CLI entrypoint", "kind": "comando", "what": "glances -c <host> --export <name>"}
+      ],
+      "effects": [
+        {"node": "Metric exporters", "kind": "external message", "what": "Stats of the remote server handed to the enabled exporters"}
       ]
     },
     {
@@ -2482,7 +3094,9 @@
         "Async scheduler",
         "Plugin stats snapshot",
         "Local file exporters",
-        "Export output files"
+        "Export output files",
+        "System operator",
+        "Main curses dashboard"
       ],
       "arrows": [
         {
@@ -2498,27 +3112,96 @@
           "to": "Local file exporters",
           "data": "exportable plugin payloads",
           "kind": "legge",
-          "cite": "glances/exports/export_base.py:423",
-          "has": "def update(self, plugins: list[GlancesPluginBase])"
+          "cite": "glances/exports/export_base.py:449",
+          "has": "payload = plugin.get_export()"
         },
         {
           "from": "Local file exporters",
           "to": "Export output files",
           "data": "CSV rows, JSON lines, or rendered Pygal SVG charts",
           "kind": "scrive",
-          "cite": "glances/exports/glances_csv/export.py:260",
-          "has": "self.writer = csv.writer(self.csv_file)"
+          "cite": "glances/exports/glances_csv/export.py:209",
+          "has": "self.writer.writerow(_safe_row(csv_data))"
+        },
+        {
+          "from": "System operator",
+          "to": "Main curses dashboard",
+          "data": "g key, with --export graph",
+          "kind": "attiva",
+          "cite": "glances/outputs/glances_curses.py:382",
+          "has": "\"action\": \"generate_graph\""
+        },
+        {
+          "from": "Main curses dashboard",
+          "to": "Local file exporters",
+          "data": "request to draw the charts at the next export cycle",
+          "kind": "chiama",
+          "cite": "glances/outputs/glances_curses.py:1295",
+          "has": "self._generate_graph()"
         }
       ],
       "entries": [
-        {"node": "Async scheduler", "kind": "orario", "what": "Periodic export tick when --export csv|json|graph is enabled"}
+        {"node": "Async scheduler", "kind": "orario", "what": "Periodic export tick when --export csv|json|graph is enabled"},
+        {"node": "Main curses dashboard", "kind": "controllo dell'interfaccia", "what": "g key in the TUI"}
       ],
       "effects": [
         {"node": "Export output files", "kind": "state change", "what": "CSV, JSON, or SVG chart files written on disk"}
       ]
     },
     {
-      "name": "CLI stdout, fetch template, and Python API read",
+      "name": "Metric stream to standard output",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "System operator",
+        "CLI entrypoint",
+        "Stdout and fetch outputs",
+        "Plugin stats snapshot",
+        "Terminal"
+      ],
+      "arrows": [
+        {
+          "from": "System operator",
+          "to": "CLI entrypoint",
+          "data": "glances --stdout, --stdout-json or --stdout-csv with the wanted plugins",
+          "kind": "attiva",
+          "cite": "glances/main.py:1330",
+          "has": "elif stdout_requested(args):"
+        },
+        {
+          "from": "CLI entrypoint",
+          "to": "Stdout and fetch outputs",
+          "data": "selection, refresh rate and number of prints",
+          "kind": "attiva",
+          "cite": "glances/main.py:1335",
+          "has": "tui = Stdout("
+        },
+        {
+          "from": "Plugin stats snapshot",
+          "to": "Stdout and fetch outputs",
+          "data": "exportable values of the selected plugins",
+          "kind": "legge",
+          "cite": "glances/outputs/stdout.py:249",
+          "has": "out[name] = plugin.get_export()"
+        },
+        {
+          "from": "Stdout and fetch outputs",
+          "to": "Terminal",
+          "data": "one text, JSON or CSV block for each refresh",
+          "kind": "trasferisce",
+          "cite": "glances/outputs/stdout.py:229",
+          "has": "sys.stdout.write(text + \"\\n\")"
+        }
+      ],
+      "entries": [
+        {"node": "CLI entrypoint", "kind": "comando", "what": "glances --stdout|--stdout-json|--stdout-csv <plugins>"}
+      ],
+      "effects": [
+        {"node": "Terminal", "kind": "shown value", "what": "Selected stats printed at every refresh"}
+      ]
+    },
+    {
+      "name": "System summary from a fetch template",
       "area": "funzioni principali",
       "types": ["funzionale"],
       "nodes": [
@@ -2526,14 +3209,13 @@
         "CLI entrypoint",
         "Stdout and fetch outputs",
         "Embeddable Python API",
-        "Core system plugins",
-        "Plugin stats snapshot"
+        "Terminal"
       ],
       "arrows": [
         {
           "from": "System operator",
           "to": "CLI entrypoint",
-          "data": "glances --stdout*, --fetch, or --issue invocation",
+          "data": "glances --fetch, with an optional template",
           "kind": "attiva",
           "cite": "glances/main.py:1917",
           "has": "if getattr(args, \"fetch\", False):"
@@ -2541,26 +3223,129 @@
         {
           "from": "CLI entrypoint",
           "to": "Stdout and fetch outputs",
-          "data": "selected plugin metrics, fetch Jinja2 template, or issue report",
+          "data": "configuration and template path",
           "kind": "chiama",
           "cite": "glances/main.py:1920",
           "has": "return fetch.run("
         },
         {
-          "from": "System operator",
+          "from": "Stdout and fetch outputs",
           "to": "Embeddable Python API",
-          "data": "in-process GlancesAPI().<plugin> attribute read",
+          "data": "plugin values read by the template",
           "kind": "chiama",
-          "cite": "glances/api.py:88",
-          "has": "payload = copy.deepcopy(plugin.get_api_payload())"
+          "cite": "glances/outputs/fetch.py:242",
+          "has": "with GlancesAPI("
+        },
+        {
+          "from": "Stdout and fetch outputs",
+          "to": "Stdout and fetch outputs",
+          "data": "stats rendered through a sandboxed Jinja2 template",
+          "kind": "trasforma",
+          "cite": "glances/outputs/fetch.py:211",
+          "has": "env.from_string(template_text).render("
+        },
+        {
+          "from": "Stdout and fetch outputs",
+          "to": "Terminal",
+          "data": "rendered summary",
+          "kind": "trasferisce",
+          "cite": "glances/outputs/fetch.py:254",
+          "has": "out.write(text"
+        }
+      ],
+      "entries": [
+        {"node": "CLI entrypoint", "kind": "comando", "what": "glances --fetch"}
+      ],
+      "effects": [
+        {"node": "Terminal", "kind": "shown value", "what": "Summary printed once"}
+      ]
+    },
+    {
+      "name": "Diagnostic report for an issue",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "System operator",
+        "CLI entrypoint",
+        "Stdout and fetch outputs",
+        "Core system plugins",
+        "Terminal"
+      ],
+      "arrows": [
+        {
+          "from": "System operator",
+          "to": "CLI entrypoint",
+          "data": "glances --issue",
+          "kind": "attiva",
+          "cite": "glances/main.py:1911",
+          "has": "if getattr(args, \"issue\", False):"
+        },
+        {
+          "from": "CLI entrypoint",
+          "to": "Stdout and fetch outputs",
+          "data": "enabled and disabled plugins, version and configuration sources",
+          "kind": "chiama",
+          "cite": "glances/main.py:1751",
+          "has": "return issue.run("
+        },
+        {
+          "from": "Stdout and fetch outputs",
+          "to": "Core system plugins",
+          "data": "two timed updates of every plugin",
+          "kind": "chiama",
+          "cite": "glances/outputs/issue.py:247",
+          "has": "await plugin.update()"
+        },
+        {
+          "from": "Core system plugins",
+          "to": "Stdout and fetch outputs",
+          "data": "payload or failure of each plugin",
+          "kind": "trasferisce",
+          "cite": "glances/outputs/issue.py:253",
+          "has": "payload = plugin.get_api_payload()"
+        },
+        {
+          "from": "Stdout and fetch outputs",
+          "to": "Terminal",
+          "data": "redacted Markdown report",
+          "kind": "trasferisce",
+          "cite": "glances/outputs/issue.py:357",
+          "has": "out.write(report)"
+        }
+      ],
+      "entries": [
+        {"node": "CLI entrypoint", "kind": "comando", "what": "glances --issue"}
+      ],
+      "effects": [
+        {"node": "Terminal", "kind": "shown value", "what": "Redacted report ready to paste into an issue"}
+      ]
+    },
+    {
+      "name": "Metric read through the Python API",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Embeddable Python API",
+        "Core system plugins",
+        "Plugin stats snapshot"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Embeddable Python API",
+          "data": "attribute read such as gl.cpu in a script",
+          "kind": "chiama",
+          "cite": "glances/api.py:272",
+          "has": "def __getattr__(self, name: str)"
         },
         {
           "from": "Embeddable Python API",
           "to": "Core system plugins",
-          "data": "on-demand or background plugin update on private event loop",
+          "data": "plugin update when the last one is older than the refresh time",
           "kind": "chiama",
-          "cite": "glances/api.py:53",
-          "has": "from glances.main import _global_refresh, attach_alerts, attach_history, discover_plugin_classes"
+          "cite": "glances/api.py:256",
+          "has": "await plugin.update()"
         },
         {
           "from": "Core system plugins",
@@ -2568,32 +3353,22 @@
           "data": "fresh plugin stats",
           "kind": "scrive",
           "cite": "glances/plugins/plugin/base.py:504",
-          "has": "await self.store.set(self.plugin_name, self._build_store_payload())"
-        },
-        {
-          "from": "Plugin stats snapshot",
-          "to": "Stdout and fetch outputs",
-          "data": "exported stats formatted as plain text, JSON, CSV, or Jinja2 summary",
-          "kind": "legge",
-          "cite": "glances/outputs/stdout.py:115",
-          "has": "def render_json("
+          "has": "await self.store.set(self.plugin_name"
         },
         {
           "from": "Plugin stats snapshot",
           "to": "Embeddable Python API",
-          "data": "read-only PluginView snapshot returned to Python caller",
+          "data": "copy of the published payload",
           "kind": "legge",
-          "cite": "glances/api.py:64",
-          "has": "class PluginView(Mapping):"
+          "cite": "glances/api.py:88",
+          "has": "payload = copy.deepcopy(plugin.get_api_payload())"
         }
       ],
       "entries": [
-        {"node": "CLI entrypoint", "kind": "comando", "what": "glances --stdout|--stdout-json|--stdout-csv|--fetch|--issue"},
-        {"node": "Embeddable Python API", "kind": "comando", "what": "glances.api.GlancesAPI() read"}
+        {"node": "Embeddable Python API", "kind": "comando", "what": "GlancesAPI().<plugin> read in a Python program"}
       ],
       "effects": [
-        {"node": "Stdout and fetch outputs", "kind": "shown value", "what": "Formatted metrics or fetch summary printed to stdout"},
-        {"node": "Embeddable Python API", "kind": "response", "what": "Read-only PluginView snapshot returned"}
+        {"node": "Embeddable Python API", "kind": "response", "what": "Read-only view of the plugin returned"}
       ]
     },
     {
@@ -2675,57 +3450,1036 @@
       ]
     },
     {
-      "name": "CI testing, Web UI bundling, and package release",
+      "name": "Test of every change",
       "area": "esercizio",
       "types": ["devops"],
       "nodes": [
         "Developer",
-        "Packaging and container delivery",
-        "Web UI",
-        "PyPI package registry",
-        "Docker Hub"
+        "GitHub",
+        "Github Actions",
+        "Continuous integration",
+        "Glances"
       ],
       "arrows": [
         {
           "from": "Developer",
-          "to": "Packaging and container delivery",
-          "data": "push or tag triggering GitHub Actions ci.yml pipeline",
-          "kind": "attiva",
+          "to": "GitHub",
+          "data": "push or pull request",
+          "kind": "invia",
           "cite": ".github/workflows/ci.yml:6",
           "has": "push:"
         },
         {
-          "from": "Packaging and container delivery",
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "repository event of the ci pipeline",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:3",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Continuous integration",
+          "data": "test job after the quality job",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:27",
+          "has": "uses: ./.github/workflows/test.yml"
+        },
+        {
+          "from": "Continuous integration",
+          "to": "Glances",
+          "data": "whole test suite on Python 3.11 to 3.15, with the Web UI in Chromium",
+          "kind": "chiama",
+          "cite": ".github/workflows/test.yml:67",
+          "has": "python -m pytest tests/"
+        }
+      ],
+      "entries": [
+        {"node": "GitHub", "kind": "evento del repository", "what": "Push to master or develop, pull request to develop, or v* tag"}
+      ],
+      "effects": [
+        {"node": "Github Actions", "kind": "test report", "what": "Pass or failure of the pipeline"}
+      ]
+    },
+    {
+      "name": "Check of the committed Web UI bundle",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Continuous integration",
+        "Web UI"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "push to develop",
+          "kind": "invia",
+          "cite": ".github/workflows/ci.yml:6",
+          "has": "push:"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "repository event of the ci pipeline",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:3",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Continuous integration",
+          "data": "webui job, on develop only",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:33",
+          "has": "uses: ./.github/workflows/webui.yml"
+        },
+        {
+          "from": "Continuous integration",
           "to": "Web UI",
-          "data": "npm ci, webpack production build, and bundle diff verification",
+          "data": "npm ci and the production webpack build",
           "kind": "chiama",
           "cite": ".github/workflows/webui.yml:34",
           "has": "npm run build"
         },
         {
-          "from": "Packaging and container delivery",
-          "to": "PyPI package registry",
-          "data": "built sdist and wheel published via OIDC trusted publisher",
-          "kind": "trasferisce",
-          "cite": ".github/workflows/build.yml:63",
-          "has": "uses: pypa/gh-action-pypi-publish"
-        },
-        {
-          "from": "Packaging and container delivery",
-          "to": "Docker Hub",
-          "data": "multi-arch Alpine and Ubuntu images built and pushed",
-          "kind": "trasferisce",
-          "cite": ".github/workflows/build_docker.yml:102",
-          "has": "uses: docker/build-push-action"
+          "from": "Web UI",
+          "to": "Continuous integration",
+          "data": "built bundle compared with the committed one",
+          "kind": "legge",
+          "cite": ".github/workflows/webui.yml:40",
+          "has": "git diff --exit-code"
         }
       ],
       "entries": [
-        {"node": "Packaging and container delivery", "kind": "evento del repository", "what": "Push to master/develop, PR to develop, or v* tag"}
+        {"node": "GitHub", "kind": "evento del repository", "what": "Push to develop"}
       ],
       "effects": [
-        {"node": "Web UI", "kind": "state change", "what": "Committed webpack bundle verified against sources"},
-        {"node": "PyPI package registry", "kind": "external message", "what": "Python wheel and sdist published to PyPI or TestPyPI"},
-        {"node": "Docker Hub", "kind": "external message", "what": "Multi-arch Alpine and Ubuntu images published to Docker Hub"}
+        {"node": "Github Actions", "kind": "test report", "what": "Failure when the committed bundle is out of date"}
+      ]
+    },
+    {
+      "name": "Code and dependency security scan",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Continuous integration",
+        "GitHub CodeQL"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "push or pull request",
+          "kind": "invia",
+          "cite": ".github/workflows/ci.yml:6",
+          "has": "push:"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "repository event of the ci pipeline",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:3",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Continuous integration",
+          "data": "quality and cyber jobs",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:56",
+          "has": "uses: ./.github/workflows/cyber.yml"
+        },
+        {
+          "from": "Continuous integration",
+          "to": "GitHub CodeQL",
+          "data": "analysis of the Python and JavaScript code",
+          "kind": "chiama",
+          "cite": ".github/workflows/quality.yml:55",
+          "has": "github/codeql-action/analyze"
+        },
+        {
+          "from": "Continuous integration",
+          "to": "GitHub",
+          "data": "Trivy results in SARIF for the Security tab",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/cyber.yml:31",
+          "has": "github/codeql-action/upload-sarif"
+        }
+      ],
+      "entries": [
+        {"node": "GitHub", "kind": "evento del repository", "what": "Push, pull request to develop, or v* tag"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "Scan results stored in the Security tab"}
+      ]
+    },
+    {
+      "name": "Python package publication",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Continuous integration",
+        "Glances",
+        "PyPI package registry",
+        "TestPyPI"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "push to develop or v* tag",
+          "kind": "invia",
+          "cite": ".github/workflows/ci.yml:6",
+          "has": "push:"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "repository event of the ci pipeline",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:3",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Continuous integration",
+          "data": "build job, on every push after the tests",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:41",
+          "has": "uses: ./.github/workflows/build.yml"
+        },
+        {
+          "from": "Continuous integration",
+          "to": "Glances",
+          "data": "wheel and source distribution build",
+          "kind": "chiama",
+          "cite": ".github/workflows/build.yml:29",
+          "has": "python3 -m build"
+        },
+        {
+          "from": "Continuous integration",
+          "to": "PyPI package registry",
+          "data": "distributions of a version tag, with OIDC trusted publishing",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/build.yml:63",
+          "has": "pypa/gh-action-pypi-publish"
+        },
+        {
+          "from": "Continuous integration",
+          "to": "TestPyPI",
+          "data": "distributions of a push to develop",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/build.yml:91",
+          "has": "repository-url: https://test.pypi.org/legacy/"
+        }
+      ],
+      "entries": [
+        {"node": "GitHub", "kind": "evento del repository", "what": "Push to develop or v* tag"}
+      ],
+      "effects": [
+        {"node": "PyPI package registry", "kind": "external message", "what": "Version published on PyPI"},
+        {"node": "TestPyPI", "kind": "external message", "what": "Development build published on TestPyPI"}
+      ]
+    },
+    {
+      "name": "Container image publication",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Continuous integration",
+        "Container image",
+        "Docker Hub"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "push to develop or v* tag",
+          "kind": "invia",
+          "cite": ".github/workflows/ci.yml:6",
+          "has": "push:"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "repository event of the ci pipeline",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:3",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Continuous integration",
+          "data": "build_docker job",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:47",
+          "has": "uses: ./.github/workflows/build_docker.yml"
+        },
+        {
+          "from": "Continuous integration",
+          "to": "Container image",
+          "data": "Alpine and Ubuntu builds for amd64 and arm64",
+          "kind": "chiama",
+          "cite": ".github/workflows/build_docker.yml:109",
+          "has": "docker-files/${{ matrix.os }}.Dockerfile"
+        },
+        {
+          "from": "Continuous integration",
+          "to": "Docker Hub",
+          "data": "images tagged dev, or with the version and latest",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/build_docker.yml:104",
+          "has": "push: ${{"
+        }
+      ],
+      "entries": [
+        {"node": "GitHub", "kind": "evento del repository", "what": "Push to develop or v* tag"}
+      ],
+      "effects": [
+        {"node": "Docker Hub", "kind": "external message", "what": "Images published"}
+      ]
+    },
+    {
+      "name": "Snap package build",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Snapcraft",
+        "Snap package",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Snapcraft",
+          "data": "sources of the develop branch",
+          "kind": "legge",
+          "cite": "snap/snapcraft.yaml:74",
+          "has": "source-branch: develop"
+        },
+        {
+          "from": "Snapcraft",
+          "to": "Snap package",
+          "data": "build recipe of the snap",
+          "kind": "chiama",
+          "cite": "snap/snapcraft.yaml:70",
+          "has": "plugin: python"
+        }
+      ],
+      "entries": [
+        {"node": "Snapcraft", "kind": "evento del repository", "what": "Change of the source branch, built on Snapcraft.io"}
+      ],
+      "effects": [
+        {"node": "Snapcraft", "kind": "external message", "what": "Snap built and distributed"}
+      ]
+    },
+    {
+      "name": "API documentation generation",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Documentation generators",
+        "Embeddable Python API",
+        "REST API v5 endpoints"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Documentation generators",
+          "data": "make docs",
+          "kind": "attiva",
+          "cite": "Makefile:239",
+          "has": "docs: ## Create the documentation"
+        },
+        {
+          "from": "Documentation generators",
+          "to": "Embeddable Python API",
+          "data": "live stats for the Python API page",
+          "kind": "chiama",
+          "cite": "glances/api_doc.py:209",
+          "has": "with GlancesAPI("
+        },
+        {
+          "from": "Documentation generators",
+          "to": "REST API v5 endpoints",
+          "data": "requests to an in-memory application, and its OpenAPI schema",
+          "kind": "chiama",
+          "cite": "glances/outputs/restful_doc.py:267",
+          "has": "with TestClient(app"
+        },
+        {
+          "from": "Documentation generators",
+          "to": "Documentation generators",
+          "data": "docs/api/openapi.json, python.rst and restful.rst",
+          "kind": "scrive",
+          "cite": "generate_openapi.py:12",
+          "has": "open('./docs/api/openapi.json', 'w')"
+        }
+      ],
+      "entries": [
+        {"node": "Documentation generators", "kind": "comando", "what": "make docs"}
+      ],
+      "effects": [
+        {"node": "Documentation generators", "kind": "stored file", "what": "API pages rewritten and the HTML and man pages built"}
+      ]
+    },
+    {
+      "name": "Documentation publication",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Read The Docs",
+        "Documentation generators"
+      ],
+      "arrows": [
+        {
+          "from": "Read The Docs",
+          "to": "Documentation generators",
+          "data": "Sphinx build of docs/ with the development requirements",
+          "kind": "chiama",
+          "cite": ".readthedocs.yaml:18",
+          "has": "configuration: docs/conf.py"
+        }
+      ],
+      "entries": [
+        {"node": "Read The Docs", "kind": "evento del repository", "what": "Change of the repository, built by Read the Docs"}
+      ],
+      "effects": [
+        {"node": "Read The Docs", "kind": "external message", "what": "Documentation site updated"}
+      ]
+    },
+    {
+      "name": "Dependency update proposals",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Continuous integration",
+        "Dependabot",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Continuous integration",
+          "to": "Dependabot",
+          "data": "weekly schedule for the actions, npm, pip and Docker dependencies",
+          "kind": "legge",
+          "cite": ".github/dependabot.yml:6",
+          "has": "interval: \"weekly\""
+        },
+        {
+          "from": "Dependabot",
+          "to": "GitHub",
+          "data": "pull requests with the grouped updates",
+          "kind": "invia",
+          "cite": ".github/dependabot.yml:2",
+          "has": "updates:"
+        }
+      ],
+      "entries": [
+        {"node": "Dependabot", "kind": "orario", "what": "Every week"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "external message", "what": "Update pull requests opened"}
+      ]
+    },
+    {
+      "name": "Inactive issue labelling",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Github Actions",
+        "Continuous integration",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Continuous integration",
+          "data": "daily schedule at 01:30 UTC",
+          "kind": "attiva",
+          "cite": ".github/workflows/inactive_issues.yml:4",
+          "has": "cron: \"30 1 * * *\""
+        },
+        {
+          "from": "Continuous integration",
+          "to": "GitHub",
+          "data": "inactive label and message on issues silent for 90 days",
+          "kind": "scrive",
+          "cite": ".github/workflows/inactive_issues.yml:20",
+          "has": "stale-issue-label: \"inactive\""
+        }
+      ],
+      "entries": [
+        {"node": "Github Actions", "kind": "orario", "what": "Every day at 01:30 UTC"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "Old issues labelled inactive, never closed"}
+      ]
+    },
+    {
+      "name": "Contributor request comment",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "GitHub",
+        "Github Actions",
+        "Continuous integration"
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "needs contributor label added to an issue",
+          "kind": "attiva",
+          "cite": ".github/workflows/needs_contributor.yml:11",
+          "has": "github.event.label.name == 'needs contributor'"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Continuous integration",
+          "data": "add-comment job",
+          "kind": "attiva",
+          "cite": ".github/workflows/needs_contributor.yml:10",
+          "has": "add-comment:"
+        },
+        {
+          "from": "Continuous integration",
+          "to": "GitHub",
+          "data": "comment that invites contributors",
+          "kind": "scrive",
+          "cite": ".github/workflows/needs_contributor.yml:18",
+          "has": "gh issue comment"
+        }
+      ],
+      "entries": [
+        {"node": "GitHub", "kind": "evento del repository", "what": "Label added to an issue"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "Comment added to the issue"}
+      ]
+    },
+    {
+      "name": "Process kill and priority change from the TUI",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "System operator",
+        "Main curses dashboard",
+        "Core system plugins",
+        "Host operating system"
+      ],
+      "arrows": [
+        {
+          "from": "System operator",
+          "to": "Main curses dashboard",
+          "data": "k, + or - key on the selected process",
+          "kind": "attiva",
+          "cite": "glances/outputs/glances_curses.py:392",
+          "has": "\"action\": \"kill_process\""
+        },
+        {
+          "from": "Main curses dashboard",
+          "to": "System operator",
+          "data": "confirmation question before a kill",
+          "kind": "trasferisce",
+          "cite": "glances/outputs/glances_curses.py:1322",
+          "has": "self._popup_yesno(stdscr, f\"Kill {name}"
+        },
+        {
+          "from": "Main curses dashboard",
+          "to": "Core system plugins",
+          "data": "process id to kill or renice",
+          "kind": "chiama",
+          "cite": "glances/outputs/glances_curses.py:1396",
+          "has": "glances_processes.kill(pid)"
+        },
+        {
+          "from": "Core system plugins",
+          "to": "Host operating system",
+          "data": "kill signal or new nice value",
+          "kind": "attiva",
+          "cite": "glances/processes.py:897",
+          "has": "p.kill()"
+        }
+      ],
+      "entries": [
+        {"node": "Main curses dashboard", "kind": "controllo dell'interfaccia", "what": "k, + or - key"}
+      ],
+      "effects": [
+        {"node": "Host operating system", "kind": "external effect", "what": "Process ended or its priority changed"}
+      ]
+    },
+    {
+      "name": "Port and web URL scan",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Async scheduler",
+        "Core system plugins",
+        "Monitored hosts and web URLs",
+        "Plugin stats snapshot"
+      ],
+      "arrows": [
+        {
+          "from": "Async scheduler",
+          "to": "Core system plugins",
+          "data": "tick of the ports plugin",
+          "kind": "attiva",
+          "cite": "glances/scheduler.py:335",
+          "has": "await entry.plugin.update()"
+        },
+        {
+          "from": "Core system plugins",
+          "to": "Monitored hosts and web URLs",
+          "data": "ping, TCP connection or HTTP HEAD from the scanner thread",
+          "kind": "chiama",
+          "cite": "glances/plugins/ports/scanner.py:103",
+          "has": "req = requests.head("
+        },
+        {
+          "from": "Monitored hosts and web URLs",
+          "to": "Core system plugins",
+          "data": "status code and response time",
+          "kind": "trasferisce",
+          "cite": "glances/plugins/ports/scanner.py:115",
+          "has": "web['status'] = req.status_code"
+        },
+        {
+          "from": "Core system plugins",
+          "to": "Plugin stats snapshot",
+          "data": "status of every scanned target",
+          "kind": "scrive",
+          "cite": "glances/plugins/plugin/base.py:504",
+          "has": "await self.store.set(self.plugin_name"
+        }
+      ],
+      "entries": [
+        {"node": "Async scheduler", "kind": "orario", "what": "Scan interval of the [ports] section, 30 seconds by default"}
+      ],
+      "effects": [
+        {"node": "Plugin stats snapshot", "kind": "state change", "what": "Reachability and response times published"}
+      ]
+    },
+    {
+      "name": "Failed login throttling",
+      "area": "accesso e identità",
+      "types": ["tecnico"],
+      "nodes": [
+        "System operator",
+        "HTTP security and authentication",
+        "Glances log file"
+      ],
+      "arrows": [
+        {
+          "from": "System operator",
+          "to": "HTTP security and authentication",
+          "data": "request with wrong credentials",
+          "kind": "chiama",
+          "cite": "glances/ratelimit.py:166",
+          "has": "authorization = _authorization(scope)"
+        },
+        {
+          "from": "HTTP security and authentication",
+          "to": "HTTP security and authentication",
+          "data": "failed attempts counted for each client address",
+          "kind": "trasforma",
+          "cite": "glances/ratelimit.py:171",
+          "has": "wait = self._auth.take(key)"
+        },
+        {
+          "from": "HTTP security and authentication",
+          "to": "Glances log file",
+          "data": "warning with the address that is locked out",
+          "kind": "scrive",
+          "cite": "glances/ratelimit.py:190",
+          "has": "logger.warning("
+        },
+        {
+          "from": "HTTP security and authentication",
+          "to": "System operator",
+          "data": "429 answer with a Retry-After delay",
+          "kind": "trasferisce",
+          "cite": "glances/ratelimit.py:205",
+          "has": "status_code=429"
+        }
+      ],
+      "entries": [
+        {"node": "HTTP security and authentication", "kind": "rotta", "what": "Request with an Authorization header that is refused"}
+      ],
+      "effects": [
+        {"node": "HTTP security and authentication", "kind": "response", "what": "Further attempts refused with 429 until the delay has passed"}
+      ]
+    },
+    {
+      "name": "Idle slowdown of an unused server",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": [
+        "CLI entrypoint",
+        "Async scheduler",
+        "HTTP security and authentication",
+        "Core system plugins"
+      ],
+      "arrows": [
+        {
+          "from": "CLI entrypoint",
+          "to": "Async scheduler",
+          "data": "idle mode, when the server has no exporter",
+          "kind": "attiva",
+          "cite": "glances/main.py:1317",
+          "has": "scheduler.enable_idle_mode()"
+        },
+        {
+          "from": "Async scheduler",
+          "to": "Async scheduler",
+          "data": "longer sleep between updates while no client reads",
+          "kind": "trasforma",
+          "cite": "glances/scheduler.py:130",
+          "has": "seconds *= self._idle_factor"
+        },
+        {
+          "from": "HTTP security and authentication",
+          "to": "Async scheduler",
+          "data": "authorised request, which wakes every loop",
+          "kind": "attiva",
+          "cite": "glances/webserver.py:483",
+          "has": "on_activity()"
+        },
+        {
+          "from": "Async scheduler",
+          "to": "Core system plugins",
+          "data": "plugin updates at the resulting pace",
+          "kind": "attiva",
+          "cite": "glances/scheduler.py:335",
+          "has": "await entry.plugin.update()"
+        }
+      ],
+      "entries": [
+        {"node": "CLI entrypoint", "kind": "avvio di un processo", "what": "glances -s without exporters"},
+        {"node": "HTTP security and authentication", "kind": "rotta", "what": "First request after an idle time"}
+      ],
+      "effects": [
+        {"node": "Async scheduler", "kind": "state change", "what": "Refresh times multiplied by idle_refresh_factor, then restored"}
+      ]
+    },
+    {
+      "name": "Web UI reconnection after a lost server",
+      "area": "funzioni principali",
+      "types": ["tecnico", "ui_ux"],
+      "nodes": [
+        "Web monitoring dashboard",
+        "Web UI API client",
+        "System operator"
+      ],
+      "arrows": [
+        {
+          "from": "Web monitoring dashboard",
+          "to": "Web UI API client",
+          "data": "poll of the server",
+          "kind": "chiama",
+          "cite": "glances/outputs/static/js/AppShell.vue:888",
+          "has": "await fetchAll(["
+        },
+        {
+          "from": "Web UI API client",
+          "to": "Web monitoring dashboard",
+          "data": "offline result, distinct from a plugin error",
+          "kind": "trasferisce",
+          "cite": "glances/outputs/static/js/AppShell.vue:892",
+          "has": "if (offline) {"
+        },
+        {
+          "from": "Web monitoring dashboard",
+          "to": "Web monitoring dashboard",
+          "data": "connection lost panel with a countdown that grows at each failure",
+          "kind": "trasforma",
+          "cite": "glances/outputs/static/js/AppShell.vue:750",
+          "has": "this.reconnectTimer = setInterval("
+        },
+        {
+          "from": "System operator",
+          "to": "Web monitoring dashboard",
+          "data": "Retry now button",
+          "kind": "attiva",
+          "cite": "glances/outputs/static/js/AppShell.vue:93",
+          "has": "@click=\"reconnectNow\""
+        },
+        {
+          "from": "Web monitoring dashboard",
+          "to": "Web UI API client",
+          "data": "new poll at once, in place of the countdown",
+          "kind": "chiama",
+          "cite": "glances/outputs/static/js/AppShell.vue:769",
+          "has": "return this.tick()"
+        }
+      ],
+      "entries": [
+        {"node": "Web monitoring dashboard", "kind": "orario", "what": "Poll that finds the server unreachable"}
+      ],
+      "effects": [
+        {"node": "Web monitoring dashboard", "kind": "shown value", "what": "Live stats again once the server answers"}
+      ]
+    },
+    {
+      "name": "Refresh rate choice in the Web UI",
+      "area": "funzioni principali",
+      "types": ["funzionale", "ui_ux"],
+      "nodes": [
+        "System operator",
+        "Web monitoring dashboard",
+        "Browser"
+      ],
+      "arrows": [
+        {
+          "from": "System operator",
+          "to": "Web monitoring dashboard",
+          "data": "minus or plus button of the footer",
+          "kind": "attiva",
+          "cite": "glances/outputs/static/js/AppShell.vue:76",
+          "has": "@click=\"changeRefresh(1)\""
+        },
+        {
+          "from": "Web monitoring dashboard",
+          "to": "Browser",
+          "data": "chosen seconds in localStorage",
+          "kind": "scrive",
+          "cite": "glances/outputs/static/js/refresh.js:44",
+          "has": "globalThis.localStorage.setItem("
+        },
+        {
+          "from": "Browser",
+          "to": "Web monitoring dashboard",
+          "data": "kept value at the next visit",
+          "kind": "legge",
+          "cite": "glances/outputs/static/js/refresh.js:33",
+          "has": "globalThis.localStorage.getItem("
+        }
+      ],
+      "entries": [
+        {"node": "Web monitoring dashboard", "kind": "controllo dell'interfaccia", "what": "Refresh buttons of the footer"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "state change", "what": "Refresh rate kept in the browser"}
+      ]
+    },
+    {
+      "name": "Container start and health check",
+      "area": "esercizio",
+      "types": ["devops", "operativo"],
+      "nodes": [
+        "System operator",
+        "Container image",
+        "CLI entrypoint",
+        "REST API v5 endpoints"
+      ],
+      "arrows": [
+        {
+          "from": "System operator",
+          "to": "Container image",
+          "data": "docker compose up or docker run",
+          "kind": "attiva",
+          "cite": "docker-compose/docker-compose.yml:4",
+          "has": "image: nicolargo/glances:latest-full"
+        },
+        {
+          "from": "Container image",
+          "to": "CLI entrypoint",
+          "data": "options of GLANCES_OPT",
+          "kind": "chiama",
+          "cite": "docker-files/alpine.Dockerfile:125",
+          "has": "-m glances ${GLANCES_OPT}"
+        },
+        {
+          "from": "CLI entrypoint",
+          "to": "REST API v5 endpoints",
+          "data": "uvicorn server on port 61208",
+          "kind": "attiva",
+          "cite": "glances/main.py:1858",
+          "has": "await server.serve()"
+        },
+        {
+          "from": "Container image",
+          "to": "REST API v5 endpoints",
+          "data": "GET /healthz every 30 seconds",
+          "kind": "chiama",
+          "cite": "docker-files/alpine.Dockerfile:115",
+          "has": "curl -f http://localhost:61208/healthz"
+        }
+      ],
+      "entries": [
+        {"node": "Container image", "kind": "avvio di un processo", "what": "Start of the container"}
+      ],
+      "effects": [
+        {"node": "Container image", "kind": "state change", "what": "Container reported healthy or unhealthy"}
+      ]
+    },
+    {
+      "name": "Refusal of foreign hosts and cross-site writes",
+      "area": "accesso e identità",
+      "types": ["tecnico"],
+      "nodes": [
+        "Browser",
+        "HTTP security and authentication",
+        "Configuration loader",
+        "REST API v5 endpoints"
+      ],
+      "arrows": [
+        {
+          "from": "Browser",
+          "to": "HTTP security and authentication",
+          "data": "request with its Host, Origin and Sec-Fetch-Site headers",
+          "kind": "chiama",
+          "cite": "glances/webserver.py:530",
+          "has": "self._is_cross_site(Headers(scope=scope))"
+        },
+        {
+          "from": "Configuration loader",
+          "to": "HTTP security and authentication",
+          "data": "allowed host names",
+          "kind": "legge",
+          "cite": "glances/webserver.py:557",
+          "has": "config.get(\"outputs\", \"webui_allowed_hosts\", [])"
+        },
+        {
+          "from": "HTTP security and authentication",
+          "to": "Browser",
+          "data": "403 to a write that comes from another site",
+          "kind": "trasferisce",
+          "cite": "glances/webserver.py:531",
+          "has": "\"Cross-site request refused\""
+        },
+        {
+          "from": "HTTP security and authentication",
+          "to": "REST API v5 endpoints",
+          "data": "request that passes the filters, with the security headers added to its answer",
+          "kind": "chiama",
+          "cite": "glances/webserver.py:534",
+          "has": "await self.app(scope, receive, send_with_headers)"
+        }
+      ],
+      "entries": [
+        {"node": "Browser", "kind": "rotta", "what": "Request to any route of the server"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "response", "what": "Cross-site write refused with 403, and a Host outside the list refused"}
+      ]
+    },
+    {
+      "name": "Process list filter from the TUI",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "System operator",
+        "Main curses dashboard",
+        "Core system plugins",
+        "Plugin stats snapshot"
+      ],
+      "arrows": [
+        {
+          "from": "System operator",
+          "to": "Main curses dashboard",
+          "data": "F4 and a regular expression",
+          "kind": "attiva",
+          "cite": "glances/outputs/glances_curses.py:453",
+          "has": "\"action\": \"edit_filter\""
+        },
+        {
+          "from": "Main curses dashboard",
+          "to": "Core system plugins",
+          "data": "pattern set on the local process engine; in client mode the TUI filters the received list",
+          "kind": "chiama",
+          "cite": "glances/outputs/glances_curses.py:1259",
+          "has": "glances_processes.process_filter = pattern"
+        },
+        {
+          "from": "Core system plugins",
+          "to": "Plugin stats snapshot",
+          "data": "processes that match the pattern",
+          "kind": "scrive",
+          "cite": "glances/plugins/plugin/base.py:504",
+          "has": "await self.store.set(self.plugin_name"
+        },
+        {
+          "from": "Plugin stats snapshot",
+          "to": "Main curses dashboard",
+          "data": "filtered process list",
+          "kind": "legge",
+          "cite": "glances/outputs/glances_curses.py:1856",
+          "has": "snapshot = self.store.as_dict()"
+        }
+      ],
+      "entries": [
+        {"node": "Main curses dashboard", "kind": "controllo dell'interfaccia", "what": "F4 key in the TUI"}
+      ],
+      "effects": [
+        {"node": "Main curses dashboard", "kind": "shown value", "what": "Only the matching processes, with their totals"}
+      ]
+    },
+    {
+      "name": "Memory leak measurement",
+      "area": "amministrazione",
+      "types": ["tecnico"],
+      "nodes": [
+        "System operator",
+        "CLI entrypoint",
+        "Async scheduler",
+        "Terminal",
+        "Glances log file"
+      ],
+      "arrows": [
+        {
+          "from": "System operator",
+          "to": "CLI entrypoint",
+          "data": "glances --memory-leak",
+          "kind": "attiva",
+          "cite": "glances/main.py:1905",
+          "has": "if getattr(args, \"memory_leak\", False):"
+        },
+        {
+          "from": "CLI entrypoint",
+          "to": "Async scheduler",
+          "data": "two series of refresh cycles, each closed by a memory snapshot",
+          "kind": "chiama",
+          "cite": "glances/main.py:1460",
+          "has": "measure_memory_leak(scheduler, cycles"
+        },
+        {
+          "from": "CLI entrypoint",
+          "to": "Terminal",
+          "data": "growth of the memory in KB",
+          "kind": "trasferisce",
+          "cite": "glances/main.py:1462",
+          "has": "print(f\"Memory consumption:"
+        },
+        {
+          "from": "CLI entrypoint",
+          "to": "Glances log file",
+          "data": "five files with the largest growth",
+          "kind": "scrive",
+          "cite": "glances/main.py:1465",
+          "has": "logger.info(stat)"
+        }
+      ],
+      "entries": [
+        {"node": "CLI entrypoint", "kind": "comando", "what": "glances --memory-leak"}
+      ],
+      "effects": [
+        {"node": "Terminal", "kind": "shown value", "what": "Memory growth printed once"}
       ]
     }
   ],
@@ -2745,11 +4499,11 @@
   ],
   "gaps": [
     {
-      "what": "Top-level documentation, license, agent-instruction, and notebook files (docs/, .claude/, LICENSES/, README.rst, README-pypi.rst, NEWS.rst, AUTHORS, COPYING, CONTRIBUTING.md, CODE-OF-CONDUCT.md, SECURITY.md, CLAUDE.md, glances-v4-vs-v5.md, glances.ipynb, .reuse/) are not runtime node members",
+      "what": "Top-level documentation, license, agent-instruction, and notebook files (docs/ except its build files, .claude/, LICENSES/, README.rst, README-pypi.rst, NEWS.rst, AUTHORS, COPYING, CONTRIBUTING.md, CODE-OF-CONDUCT.md, SECURITY.md, CLAUDE.md, glances-v4-vs-v5.md, glances.ipynb, .reuse/) are not runtime node members",
       "why": "Documentation, legal notices, REUSE metadata, and interactive notebook examples rather than runtime code."
     },
     {
-      "what": "Top-level tests/, tests-data/, lock/config tooling files (uv.lock, requirements.txt, all-requirements.txt, dev-requirements.txt, docker-requirements.txt, MANIFEST.in, .coveragerc, .dockerignore, .gitattributes, .gitignore, .gitleaks.toml, .mailmap, .pre-commit-config.yaml, .readthedocs.yaml, .cgcignore, sonar-project.properties, err.txt) are not runtime node members",
+      "what": "Top-level tests/, tests-data/, lock/config tooling files (uv.lock, requirements.txt, all-requirements.txt, dev-requirements.txt, docker-requirements.txt, MANIFEST.in, .coveragerc, .dockerignore, .gitattributes, .gitignore, .gitleaks.toml, .mailmap, .pre-commit-config.yaml, .cgcignore, sonar-project.properties, err.txt) are not runtime node members",
       "why": "Test suites, fixture snapshots, uv-exported lock requirement lists, packaging metadata, and repository/linter configs."
     }
   ]

@@ -7,16 +7,17 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 60 di 238** · in corso 25 · da iniziare 153 · aggiornato il 23/12/2026 alle 09:05, ora italiana
+**Chiusi 61 di 238** · in corso 24 · da iniziare 153 · aggiornato il 23/12/2026 alle 09:05, ora italiana
 
 ## Chiusi
 
-In tutto 18170 voci aggiunte, 5175 corrette e 1555 rimosse. Una voce sostituita con una più precisa conta
+In tutto 18614 voci aggiunte, 5276 corrette e 1577 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [opengym](../../examples/opengym/) | 666 | 205 | 50 | 34 → 100 | 85 → 143 | 4 → 14 | 46 → 52 | 23/12 09:05 |
+| [glances](../../examples/glances/) | 444 | 101 | 22 | 22 → 49 | 58 → 104 | 3 → 4 | 11 → 12 | 23/12 09:05 |
 | [fiber-go-template](../../examples/fiber-go-template/) | 46 | 68 | 8 | 21 → 24 | 25 → 29 | 0 → 0 | 40 → 45 | 23/12 09:04 |
 | [chalk](../../examples/chalk/) | 24 | 27 | 5 | 7 → 10 | 3 → 7 | 0 → 0 | 14 → 16 | 23/12 09:04 |
 | [peopleinspace](../../examples/peopleinspace/) | 55 | 39 | 3 | 21 → 23 | 44 → 54 | 2 → 2 | 62 → 70 | 23/12 09:03 |
@@ -79,7 +80,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[antennapod](../../examples/antennapod/), [bandwhich](../../examples/bandwhich/), [czkawka](../../examples/czkawka/), [dokploy](../../examples/dokploy/), [glances](../../examples/glances/), [graphiql](../../examples/graphiql/), [harlequin](../../examples/harlequin/), [ice-macos](../../examples/ice-macos/), [icecubesapp](../../examples/icecubesapp/), [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/), [jellyfin](../../examples/jellyfin/), [kdash](../../examples/kdash/), [koa](../../examples/koa/), [ladle](../../examples/ladle/), [microblog](../../examples/microblog/), [monitorcontrol](../../examples/monitorcontrol/), [otel-demo](../../examples/otel-demo/), [pocket-id](../../examples/pocket-id/), [postal](../../examples/postal/), [postgrest](../../examples/postgrest/), [qwik-city-movies](../../examples/qwik-city-movies/), [responsively-app](../../examples/responsively-app/), [subtitleedit](../../examples/subtitleedit/), [teslamate](../../examples/teslamate/), [wikipedia-ios](../../examples/wikipedia-ios/)
+[antennapod](../../examples/antennapod/), [bandwhich](../../examples/bandwhich/), [czkawka](../../examples/czkawka/), [dokploy](../../examples/dokploy/), [graphiql](../../examples/graphiql/), [harlequin](../../examples/harlequin/), [ice-macos](../../examples/ice-macos/), [icecubesapp](../../examples/icecubesapp/), [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/), [jellyfin](../../examples/jellyfin/), [kdash](../../examples/kdash/), [koa](../../examples/koa/), [ladle](../../examples/ladle/), [microblog](../../examples/microblog/), [monitorcontrol](../../examples/monitorcontrol/), [otel-demo](../../examples/otel-demo/), [pocket-id](../../examples/pocket-id/), [postal](../../examples/postal/), [postgrest](../../examples/postgrest/), [qwik-city-movies](../../examples/qwik-city-movies/), [responsively-app](../../examples/responsively-app/), [subtitleedit](../../examples/subtitleedit/), [teslamate](../../examples/teslamate/), [wikipedia-ios](../../examples/wikipedia-ios/)
 
 ## Da iniziare
 
