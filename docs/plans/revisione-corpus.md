@@ -23,6 +23,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [voting-app](../../examples/voting-app/) | 16 | 2 | 3 | 16 → 16 | 27 → 30 | 0 → 5 | 51 → 51 | 23/12 12:12 |
 | [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:12 |
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 12:12 |
+| [gorm](../../examples/gorm/) | 305 | 52 | 17 | 6 → 43 | 15 → 23 | 0 → 1 | 9 → 17 | 23/12 12:12 |
 | [glances](../../examples/glances/) | 459 | 106 | 22 | 22 → 49 | 58 → 104 | 3 → 4 | 11 → 12 | 23/12 12:12 |
 | [git-tui](../../examples/git-tui/) | 1 | 7 | 0 | 6 → 6 | 12 → 12 | 2 → 2 | 8 → 8 | 23/12 12:12 |
 | [gh-dash](../../examples/gh-dash/) | 301 | 31 | 9 | 6 → 35 | 37 → 43 | 1 → 2 | 8 → 17 | 23/12 12:12 |
@@ -174,7 +175,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [linkwarden](../../examples/linkwarden/) | 782 | 107 | 17 | 19 → 43 | 95 → 108 | 5 → 7 | 40 → 41 | 23/12 11:57 |
 | [leptos-start-axum](../../examples/leptos-start-axum/) | 21 | 20 | 8 | 10 → 12 | 13 → 13 | 0 → 0 | 18 → 21 | 23/12 11:57 |
 | [k9s](../../examples/k9s/) | 597 | 45 | 7 | 5 → 72 | 12 → 48 | 1 → 3 | 6 → 22 | 23/12 11:57 |
-| [gorm](../../examples/gorm/) | 305 | 52 | 17 | 6 → 43 | 15 → 23 | 0 → 1 | 9 → 17 | 23/12 11:57 |
 | [flutter-wonderous](../../examples/flutter-wonderous/) | 113 | 33 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 11:57 |
 | [fastapi-forge](../../examples/fastapi-forge/) | 65 | 37 | 22 | 12 → 15 | 24 → 27 | 1 → 1 | 26 → 24 | 23/12 11:57 |
 | [customtkinter-lib](../../examples/customtkinter-lib/) | 216 | 27 | 27 | 9 → 32 | 11 → 47 | 1 → 1 | 9 → 11 | 23/12 11:57 |

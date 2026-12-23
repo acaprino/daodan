@@ -2343,8 +2343,8 @@
      "to": "ORM database API",
      "kind": "chiama",
      "data": "Current row to copy into a model",
-     "cite": "finisher_api.go:592",
-     "has": "ScanRows(rows *sql.Rows"
+     "cite": "finisher_api.go:607",
+     "has": "Scan(rows, tx, ScanInitialized)"
     },
     {
      "from": "ORM database API",
@@ -2479,9 +2479,9 @@
      "from": "Calling Go application",
      "to": "ORM database API",
      "kind": "chiama",
-     "data": "Destination of the result",
-     "cite": "finisher_api.go:537",
-     "has": "Scan(dest interface{})"
+     "data": "Scan into the destination only when the rows cursor can advance.",
+     "cite": "finisher_api.go:553",
+     "has": "tx.ScanRows(rows, dest)"
     },
     {
      "from": "ORM database API",
@@ -3767,9 +3767,9 @@
      "from": "Calling Go application",
      "to": "Statement callbacks",
      "kind": "chiama",
-     "data": "Callback to add before or after another one",
-     "cite": "callbacks.go:227",
-     "has": "Register(name string"
+     "data": "Append the callback to the processor before recompiling its execution order.",
+     "cite": "callbacks.go:230",
+     "has": "append(c.processor.callbacks, c)"
     },
     {
      "from": "Statement callbacks",
@@ -3986,9 +3986,9 @@
      "from": "Calling Go application",
      "to": "Schema migrator",
      "kind": "chiama",
-     "data": "Tables to drop",
-     "cite": "migrator/migrator.go:320",
-     "has": "DropTable("
+     "data": "Execute the drop operation with the table resolved from the current statement.",
+     "cite": "migrator/migrator.go:325",
+     "has": "return tx.Exec("
     },
     {
      "from": "Schema migrator",

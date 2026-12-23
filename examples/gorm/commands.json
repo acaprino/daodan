@@ -1665,8 +1665,6 @@
     {
       "name": "MSSQL_SA_PASSWORD",
       "read_in": [
-        "tests/compose.yml:27",
-        ".github/workflows/tests.yml:183",
         ".github/workflows/tests.yml:187"
       ],
       "default_in": null,
