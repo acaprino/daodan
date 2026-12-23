@@ -7988,7 +7988,8 @@
         "at": ".github/workflows/build-private-images-ghcr.yml:47"
       },
       "needed_for": [
-        "Publication of the container images"
+        "Publication of the container images",
+        "Preview of a pull request"
       ],
       "what": "The two image workflows sign in to ghcr.io as the author of the push, with the token of the run; the public one does it in both its jobs (lines 47 and 104)."
     },

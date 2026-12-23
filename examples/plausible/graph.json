@@ -580,7 +580,8 @@
         "config/runtime.exs"
       ],
       "used_by": [
-        "lib/plausible/application.ex::setup_opentelemetry"
+        "lib/plausible/application.ex::setup_opentelemetry",
+        "config/runtime.exs:1018"
       ],
       "name": "OpenTelemetry Collector"
     },

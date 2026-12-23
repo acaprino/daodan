@@ -6983,10 +6983,10 @@
     {
      "from": "Dashboard statistics",
      "to": "Stats engine",
-     "data": "journey and query",
+     "data": "Fetch the next steps after checking the exploration rate limit and parsing the journey.",
      "kind": "chiama",
-     "cite": "lib/plausible_web/controllers/api/stats_controller.ex:131",
-     "has": "exploration_next_with_funnel"
+     "cite": "lib/plausible_web/controllers/api/stats_controller.ex:141",
+     "has": "Exploration.next_steps(site, query, journey"
     },
     {
      "from": "Event",
@@ -7044,10 +7044,10 @@
     {
      "from": "Dashboard statistics",
      "to": "Stats engine",
-     "data": "queries of the reports",
+     "data": "Request CSVs for the selected site and parameters before packaging them on success.",
      "kind": "chiama",
-     "cite": "lib/plausible_web/controllers/api/stats_controller.ex:40",
-     "has": "def csv_export"
+     "cite": "lib/plausible_web/controllers/api/stats_controller.ex:43",
+     "has": "CsvExport.get_csvs(site, params"
     },
     {
      "from": "Event",
@@ -8058,10 +8058,10 @@
     {
      "from": "Accounts and teams",
      "to": "Team invitation",
-     "data": "invitations",
+     "data": "Add the invitation insert to the multi-step operation.",
      "kind": "scrive",
-     "cite": "lib/plausible/teams/invitations.ex:404",
-     "has": "create_team_invitation"
+     "cite": "lib/plausible/teams/invitations.ex:417",
+     "has": "Ecto.Multi.insert("
     },
     {
      "from": "Accounts and teams",
@@ -12187,10 +12187,10 @@
     {
      "from": "Site",
      "to": "Site gate",
-     "data": "configuration of the sites",
+     "data": "Build a query of regular sites with their associated configuration.",
      "kind": "legge",
-     "cite": "lib/plausible/site/cache.ex:47",
-     "has": "def base_db_query"
+     "cite": "lib/plausible/site/cache.ex:48",
+     "has": "from s in Site.regular()"
     },
     {
      "from": "Cache warmer",
@@ -12219,10 +12219,10 @@
     {
      "from": "Tracker configuration",
      "to": "Tracker delivery",
-     "data": "options of the scripts",
+     "data": "Fetch the script configuration for the requested identifier.",
      "kind": "legge",
-     "cite": "lib/plausible/site/tracker_script_cache.ex:32",
-     "has": "def base_db_query()"
+     "cite": "lib/plausible/site/tracker_script_cache.ex:36",
+     "has": "Tracker.get_tracker_script_configuration_by_id(id)"
     }
    ]
   },
@@ -13840,18 +13840,18 @@
     {
      "from": "Migrations",
      "to": "Postgres database",
-     "data": "tables",
+     "data": "Run the upward migration batch for the PostgreSQL repository when selected by the ordered migration sequence.",
      "kind": "scrive",
-     "cite": "lib/plausible_release.ex:63",
-     "has": "interweave_migrate"
+     "cite": "lib/plausible_release.ex:71",
+     "has": "Ecto.Migrator.with_repo(repo"
     },
     {
      "from": "Migrations",
      "to": "ClickHouse database",
-     "data": "tables",
+     "data": "Run the upward migration batch for the ClickHouse repository when selected by the ordered migration sequence.",
      "kind": "scrive",
-     "cite": "lib/plausible_release.ex:63",
-     "has": "interweave_migrate"
+     "cite": "lib/plausible_release.ex:71",
+     "has": "Ecto.Migrator.with_repo(repo"
     }
    ]
   },
