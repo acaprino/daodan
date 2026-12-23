@@ -27,7 +27,7 @@ from daodan.core import container  # noqa: E402
 from daodan.core import dynamic  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.premap import make as premap_make  # noqa: E402
-from daodan.core.dynamic import app, rust  # noqa: E402
+from daodan.core.dynamic import app, recipe, rust  # noqa: E402
 from daodan.core.dynamic import runner as runner_module  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
@@ -3087,7 +3087,7 @@ def test_the_app_gets_the_values_of_the_example_env_files_git_tracks_in_its_own_
         "package.json": "{}", ".env.example": "ROOT=1\n", "web/package.json": "{}", "web/.env.example": "VITE_KEY=test\n",
         "web/.env.development": "SECRET=real\n", "web/.env.local.sample": "SAMPLE=1\n", "api/.env.example": "API=1\n"})
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
-    planned = {"apps": [start("web", "dev")], "gaps": [], "roots": [""], "toolchains": []}
+    planned = app.plan({"starts": [start("web", "dev")]}, project=project)
     compose = container.dotenv_program(container._platform())  # only the application's tool downloads are mocked
     with mock.patch.object(container, "run_in_container", played), \
             mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
@@ -3098,9 +3098,8 @@ def test_the_app_gets_the_values_of_the_example_env_files_git_tracks_in_its_own_
 
 
 def test_a_project_outside_git_gets_none(tmp_path):
-    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
-    observe(tmp_path, played)
-    assert played.given["dotenv_env"] == []
+    write(tmp_path, {".env.example": "PORT=1\n"})
+    assert app.plan({"starts": [start(".", "dev")]}, project=tmp_path)["beside"]["dotenv_env"] == []
 
 
 def test_selected_file_and_user_values_are_separate_for_each_start_and_never_given_to_builds(tmp_path, monkeypatch):
@@ -3168,8 +3167,8 @@ def test_private_choice_for_a_suite_blocks_a_shared_pre_start_verification(tmp_p
         seen = app.observe(tmp_path, planned, tmp_path / "out")
     assert seen["state"] == "gap" and "verification" in seen["cause"]
     run.assert_not_called()
-    blocked, other = runner_module.beside(record, [*planned["apps"], start("web", "start")],
-                                          tmp_path, [choice])["per_app"]
+    blocked, other = recipe.Needs(record, tmp_path, [choice]).together(
+        [*planned["apps"], start("web", "start")])["per_app"]
     assert "verification" in blocked["unavailable"] and "unavailable" not in other
 
 

@@ -17,7 +17,7 @@ import pytest
 from daodan.core import container, dynamic, preparation
 from daodan.core.dynamic import module_runtime
 from daodan.core.dynamic import python as observer
-from daodan.core.dynamic import runner
+from daodan.core.dynamic import recipe
 from daodan.core.premap import renovate
 from daodan.core.preparation.python import install_steps
 
@@ -187,7 +187,7 @@ def test_documents_that_a_linked_npm_ci_runs_beside_the_restore():
     # run in the module's environment; the report records no decision on it.
     record, _ = workflow("npm ci", "pytest")
     assert [step["run"] for step in dynamic.ci_steps(record, [PYTEST])["steps"]] == ["npm ci"]
-    assert [step["run"] for step in runner.beside(record, [{"root": "."}])["steps"]] == ["npm ci"]
+    assert [step["run"] for step in recipe.Needs(record).together([{"root": "."}])["steps"]] == ["npm ci"]
 
 
 def test_the_tools_a_ci_step_installs_are_on_the_command_s_path():

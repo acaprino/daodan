@@ -8,7 +8,7 @@ import pytest
 
 from daodan.core import container, container_runner, dynamic, egress, preparation, premap, snapshot
 from daodan.core.delegated_tasks import commands
-from daodan.core.dynamic import app, runner
+from daodan.core.dynamic import app, recipe
 from daodan.core.premap import renovate
 from daodan.core.preparation import system_packages
 
@@ -31,8 +31,8 @@ def test_mixed_install_before_a_test_reaches_the_start_and_observer_once():
     [step] = dynamic.ci_steps(record, [TEST])["steps"]
     assert step["packages"] == ["libcurl4-openssl-dev", "libpython3-dev", "libssl-dev"]
     assert step["run"] == ":\n:\nuv sync"
-    assert runner.beside(record, [{"root": "."}])["steps"] == [step]
-    assert runner.beside(record, [{"root": "."}], choices=[{"kind": "starts", "root": ".", "ci_steps": []}])["steps"] == []
+    assert recipe.Needs(record).together([{"root": "."}])["steps"] == [step]
+    assert recipe.Needs(record, choices=[{"kind": "starts", "root": ".", "ci_steps": []}]).together([{"root": "."}])["steps"] == []
     assert dynamic.ci_steps(record, [{"declared_in": "other"}])["steps"] == []
     assert "apt-get" not in step["run"]
     assert [entry["argv"] for entry in commands.declared(record)["prepares"]] == [
@@ -58,16 +58,16 @@ def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_c
     # the job installs the project (`uv run`): a start in its folder takes the packages (the owner's choice,
     # 2026-12-15), the tests are only offered them
     assert bundle["ci_steps"][0]["preselected"] and bundle["ci_steps"][0]["chosen"]
-    assert [s["packages"] for s in runner.beside(record, [{"root": "."}], project=None, choices=[])["steps"]] == [
+    assert [s["packages"] for s in recipe.Needs(record, project=None, choices=[]).together([{"root": "."}])["steps"]] == [
         fact["packages"]]
     assert not dynamic.variables_of(record, None, "tests", ".", declared_in=TEST["declared_in"])["ci_steps"][0]["chosen"]
     assert dynamic.variables_of(record, None, "starts", "other", choice=choice)["ci_steps"] == []
-    [selected] = runner.beside(record, [{"root": "."}], choices=[choice])["steps"]
+    [selected] = recipe.Needs(record, choices=[choice]).together([{"root": "."}])["steps"]
     assert selected["packages"] == fact["packages"] and "run" not in selected
     test = {**choice, **TEST, "kind": "tests", "source": "project"}
     app_entry = {"root": ".", "verify": [{"path": TEST["declared_in"]}]}
-    assert runner.beside(record, [app_entry], choices=[test])["steps"] == [selected]
-    assert runner.beside(record, [app_entry], choices=[test, {**choice, "ci_steps": []}])["steps"] == []
+    assert recipe.Needs(record, choices=[test]).together([app_entry])["steps"] == [selected]
+    assert recipe.Needs(record, choices=[test, {**choice, "ci_steps": []}]).together([app_entry])["steps"] == []
 
 
 def test_pip_install_in_a_proposal_uses_the_prepared_python_environment():
@@ -206,7 +206,7 @@ def test_mixed_setup_behind_an_unknown_wrapper_never_offers_arbitrary_script_tex
     assert all(not s["chosen"] for s in dynamic.variables_of(record, None, "tests", "ui")["ci_steps"])
     alone = workflow([{"daodanUbuntu": True, "run": "sudo apt-get install flatpak"},
                       {"daodanUbuntu": True, "run": "./bundle.sh"}], tests=())
-    assert runner.beside(alone, [{"root": "."}], project=None, choices=[])["steps"] == []
+    assert recipe.Needs(alone, project=None, choices=[]).together([{"root": "."}])["steps"] == []
 
 
 @pytest.mark.parametrize("line", [
@@ -580,7 +580,7 @@ def test_real_ubuntu_job_in_kiri(tmp_path, case, required, real_stack):
             else:
                 assert required <= external
             choice = {"kind": "starts", "root": ".", "ci_steps": [picked["declared_in"]]}
-            cfg = runner.beside(record, [{"root": "."}], project=project, choices=[choice])
+            cfg = recipe.Needs(record, project=project, choices=[choice]).together([{"root": "."}])
             probe = "dpkg-query -W " + " ".join(sorted(required))
             if case == "normcap":
                 probe += " && tesseract --version && tesseract --list-langs"

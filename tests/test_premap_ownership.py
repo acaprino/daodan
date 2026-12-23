@@ -84,7 +84,8 @@ def test_an_image_start_without_a_command_is_a_valid_record(manifest):
     """`dockerfile` and `compose` write `argv: None` for a start that is an image."""
     target = premap.path(manifest)
     record = json.loads(target.read_bytes())
-    image = {"root": ".", "mode": "image", "runner": "docker", "argv": None, "declared_in": "Dockerfile"}
+    image = {"root": ".", "mode": "image", "runner": "docker", "argv": None, "declared_in": "Dockerfile",
+             "port": None, "needs_build": False, "image": {"dockerfile": "Dockerfile", "context": "."}}
     target.write_text(json.dumps({**record, "starts": [image]}), encoding="utf-8")
     assert premap.load_record(manifest)["starts"] == [image]
 

@@ -1396,7 +1396,7 @@ def test_pilot_never_credits_a_base_rerun_to_a_missing_or_stale_model(tmp_path, 
 
 def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(tmp_path, monkeypatch):
     from daodan.core import container, dynamic
-    from daodan.core.dynamic import runner, rust
+    from daodan.core.dynamic import recipe, rust
 
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
     import modal_corpus
@@ -1424,7 +1424,7 @@ def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(t
     model = {"state": "ran", "output": {"base": "base", "modules": {"lib": {"plan": plan}}}}
     record, picked, _, choices = modal_corpus._planned_run(native, model, base)
     assert len(picked) == 1
-    setup = runner.beside(record, picked, choices=choices)
+    setup = recipe.Needs(record, choices=choices).together(picked)
     assert not setup["gaps"]
     assert {s["declared_in"] for s in setup["steps"] if s.get("run")} == {step("app")["declared_in"]}
     assert [s["packages"] for s in setup["steps"] if s.get("packages")] == [["libx11-dev"]]

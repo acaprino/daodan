@@ -637,7 +637,7 @@ def _check_rows(facts: dict) -> None:
     """Fields consumed unconditionally by the join. Matching can use additional, optional fields."""
     for facet, fields in (("units", ("kind", "root")), ("packages", ("ecosystem", "name")),
                           ("workspace", ("root", "tool")), ("excluded", ("path",)), ("command_files", ("path",)),
-                          ("package_origins", ("ecosystem", "path"))):
+                          ("package_origins", ("ecosystem", "path")), ("starts", ("root", "declared_in"))):
         for item in facts.get(facet, ()):
             for name in fields:
                 if not isinstance(item.get(name), str) or not item[name]:
@@ -650,6 +650,13 @@ def _check_rows(facts: dict) -> None:
             registries = item.get("registries", ())
             if not isinstance(registries, (tuple, list)) or not all(isinstance(url, str) for url in registries):
                 raise TypeError(f"{facet}: invalid registries")
+    for item in facts.get("starts", ()):  # read by the start plan (`dynamic.app.plan`)
+        if not isinstance(item.get("needs_build"), bool):
+            raise TypeError("starts: invalid needs_build")
+        if item.get("port") is not None and not isinstance(item["port"], int):
+            raise TypeError("starts: invalid port")
+        if item.get("argv") is None and not isinstance(item.get("image"), dict):
+            raise ValueError("starts: expected a command or an image")
     for item in facts.get("package_origins", ()):
         if not isinstance(item.get("origins"), dict) or not all(isinstance(url, str) for url in item["origins"].values()):
             raise TypeError("package_origins: invalid origins")

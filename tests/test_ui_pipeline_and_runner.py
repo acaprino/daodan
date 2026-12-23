@@ -589,7 +589,6 @@ def test_app_reexports_runner_surface_for_backward_compatibility() -> None:
     assert app.family is runner.family
     assert app._restored is runner.restored
     assert app._command is runner.command_text
-    assert app._beside is runner.beside
     assert app._image_service is runner.image_service
     assert app._merge_services is runner.merge_services
 

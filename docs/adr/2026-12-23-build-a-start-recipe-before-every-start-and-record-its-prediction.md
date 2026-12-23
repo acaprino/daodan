@@ -49,8 +49,8 @@ says how it works, the [plan](../plans/ricetta-avvio.md) what comes next.
 ## Consequences
 
 - A start is explained before it runs, and the explanation can be proved wrong by its own outcome.
-- Until the integration, the recipe and the executor derive some facts separately. The comparison of the two is what
-  the integration is checked against.
+- The recipe and the executor share one gathering of variables, files, services and CI steps (`recipe.Needs`). Before
+  the integration each derived them on its own.
 - Daodan records no list of the variables a program reads. A start can be `ready` and fail for a variable no source
   names. The measure shows how often: it is the case `ready` and failed.
 - `app.explore` hashes the bytes of the runner's files into the key of its kept result. The recipe adds nothing to that
