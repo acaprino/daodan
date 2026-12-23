@@ -42,6 +42,11 @@
           "tool": "node",
           "version": "v24.x",
           "declared_in": ".github/actions/node-install/action.yml"
+        },
+        {
+          "tool": "node",
+          "version": "22.13.0",
+          "declared_in": "render.yaml"
         }
       ],
       "technologies": [
@@ -73,7 +78,8 @@
         "dotenv",
         "husky",
         "lint-staged",
-        "pino"
+        "pino",
+        "commitlint"
       ],
       "start": {
         "command": "turbo run start --filter=@documenso/remix --filter=@documenso/docs --filter=@documenso/openpage-api",
@@ -145,7 +151,8 @@
       "technologies": [
         "nextjs",
         "typescript",
-        "kysely"
+        "kysely",
+        "prisma"
       ],
       "start": {
         "command": "next dev -p 3003",
@@ -194,7 +201,10 @@
         "posthog",
         "stripe",
         "tanstackquery",
-        "react-hook-form"
+        "react-hook-form",
+        "radixui",
+        "zod",
+        "prisma"
       ],
       "start": {
         "command": "react-router dev",
@@ -224,7 +234,8 @@
         "zod",
         "honojs",
         "openapi",
-        "typescript"
+        "typescript",
+        "prisma"
       ],
       "start": null,
       "test": null,
@@ -245,7 +256,8 @@
       "toolchains": [],
       "technologies": [
         "playwright",
-        "typescript"
+        "typescript",
+        "prisma"
       ],
       "start": null,
       "test": {
@@ -287,7 +299,8 @@
       "technologies": [
         "honojs",
         "zod",
-        "typescript"
+        "typescript",
+        "prisma"
       ],
       "start": null,
       "test": null,
@@ -313,7 +326,8 @@
         "react",
         "zod",
         "stripe",
-        "typescript"
+        "typescript",
+        "prisma"
       ],
       "start": null,
       "test": null,
@@ -342,7 +356,8 @@
         "tailwind",
         "reactrouterdom",
         "vite",
-        "typescript"
+        "typescript",
+        "react-dom"
       ],
       "start": {
         "command": "react-router dev --config preview/vite.config.ts",
@@ -387,7 +402,11 @@
         "vercel.ai",
         "gcp.vertex",
         "pino",
-        "postcss"
+        "postcss",
+        "prisma",
+        "react-hook-form",
+        "tanstackquery",
+        "reactrouterdom"
       ],
       "start": null,
       "test": {
@@ -498,7 +517,9 @@
         "react",
         "openapi",
         "typescript",
-        "tanstackquery"
+        "tanstackquery",
+        "prisma",
+        "honojs"
       ],
       "start": null,
       "test": null,
@@ -555,7 +576,9 @@
         "zod",
         "trpc",
         "typescript",
-        "react-hook-form"
+        "react-hook-form",
+        "reactrouterdom",
+        "reacticons"
       ],
       "start": null,
       "test": null,
@@ -1117,6 +1140,104 @@
       "to": "@documenso/ui",
       "kind": "workspace-member",
       "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/lib",
+      "kind": "dependency",
+      "at": "lingui.config.ts:1",
+      "via": "lingui.config.ts imports the list of languages; the root package.json does not declare the package"
+    },
+    {
+      "from": "@documenso/remix",
+      "to": "@documenso/email",
+      "kind": "build-dependency",
+      "at": "apps/remix/tailwind.config.ts:13",
+      "via": "the Tailwind configuration scans the e-mail templates and rollup bundles the package; apps/remix/package.json does not declare it"
+    },
+    {
+      "from": "@documenso/app-tests",
+      "to": "@documenso/remix",
+      "kind": "launches",
+      "at": "packages/app-tests/package.json:10",
+      "via": "start-server-and-test runs npm run start of @documenso/remix before the tests"
+    },
+    {
+      "from": "@documenso/app-tests",
+      "to": "@documenso/remix",
+      "kind": "tests",
+      "at": "packages/app-tests/package.json:10",
+      "via": "the Playwright projects api, license and ui test the running web application"
+    },
+    {
+      "from": "@documenso/remix",
+      "to": "@documenso/auth",
+      "kind": "http",
+      "at": "apps/remix/app/components/forms/signin.tsx:227",
+      "via": "the pages call the routes under /api/auth through the client of the package"
+    },
+    {
+      "from": "@documenso/remix",
+      "to": "@documenso/trpc",
+      "kind": "http",
+      "at": "apps/remix/app/components/dialogs/token-create-dialog.tsx:78",
+      "via": "the pages call the procedures under /api/trpc"
+    },
+    {
+      "from": "@documenso/remix",
+      "to": "@documenso/ee",
+      "kind": "http",
+      "at": "apps/remix/app/routes/_recipient+/sign.$token+/_index.tsx:322",
+      "via": "the signing page redirects the browser to /api/csc/oauth/authorize"
+    },
+    {
+      "from": "@documenso/lib",
+      "to": "@documenso/auth",
+      "kind": "http",
+      "at": "packages/lib/client-only/providers/session.tsx:63",
+      "via": "GET /api/auth/session-json through the client of the package"
+    },
+    {
+      "from": "@documenso/lib",
+      "to": "@documenso/trpc",
+      "kind": "http",
+      "at": "packages/lib/client-only/providers/session.tsx:70",
+      "via": "the client code calls procedures under /api/trpc"
+    },
+    {
+      "from": "@documenso/lib",
+      "to": "@documenso/ee",
+      "kind": "http",
+      "at": "packages/lib/client-only/hooks/use-embed-popup-auth.ts:149",
+      "via": "GET /api/csc/session-status"
+    },
+    {
+      "from": "@documenso/lib",
+      "to": "@documenso/remix",
+      "kind": "http",
+      "at": "packages/lib/universal/upload/put-file.ts:42",
+      "via": "POST /api/files/upload-pdf, the PDF downloads, the fonts and the pages printed by the browser"
+    },
+    {
+      "from": "@documenso/ui",
+      "to": "@documenso/remix",
+      "kind": "http",
+      "at": "packages/ui/components/common/language-switcher-dialog.tsx:27",
+      "via": "POST /api/locale and the image of a share link"
+    },
+    {
+      "from": "@documenso/ui",
+      "to": "@documenso/trpc",
+      "kind": "http",
+      "at": "packages/ui/components/document/document-share-button.tsx:58",
+      "via": "the components call procedures under /api/trpc"
+    },
+    {
+      "from": "@documenso/ee",
+      "to": "@documenso/remix",
+      "kind": "http",
+      "at": "packages/ee/server-only/limits/client.ts:29",
+      "via": "GET /api/limits"
     }
   ],
   "externals": [
@@ -1322,7 +1443,9 @@
         ".env.example"
       ],
       "used_by": [
-        "packages/signing/helpers/tsa.ts::getTimestampAuthority"
+        "packages/signing/helpers/tsa.ts::getTimestampAuthority",
+        "packages/ee/server-only/signing/csc/tsa-resolver.ts:56",
+        "packages/ee/server-only/signing/csc/finalize-tsp-completion.ts:129"
       ]
     },
     {
@@ -1452,13 +1575,18 @@
       "type": "servizio o API",
       "url": "https://api.github.com/repos/documenso/documenso",
       "declared_in": [
-        "apps/openpage-api/app/github/stars/route.ts"
+        "apps/openpage-api/app/github/stars/route.ts",
+        ".github/workflows/deploy.yml",
+        ".github/workflows/translations-upload.yml"
       ],
       "used_by": [
         "apps/openpage-api/app/github/stars/route.ts:4",
         "apps/openpage-api/app/github/forks/route.ts:4",
         "apps/openpage-api/app/github/issues/route.ts:4",
-        "apps/openpage-api/app/github/prs/route.ts:4"
+        "apps/openpage-api/app/github/prs/route.ts:4",
+        ".github/workflows/deploy.yml:25",
+        ".github/workflows/translations-upload.yml:60",
+        ".github/workflows/translations-upload.yml:71"
       ]
     },
     {
@@ -1483,7 +1611,9 @@
         "docker/development/compose.yml",
         "docker/testing/compose.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".env.example:113"
+      ]
     },
     {
       "registry": "github.actions",
@@ -1491,7 +1621,22 @@
       "declared_in": [
         ".github/workflows/ci.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/e2e-tests.yml",
+        ".github/workflows/codeql-analysis.yml",
+        ".github/workflows/deploy.yml",
+        ".github/workflows/publish.yml",
+        ".github/workflows/translations-upload.yml",
+        ".github/workflows/translations-pull.yml",
+        ".github/workflows/translations-force-pull.yml",
+        ".github/workflows/semantic-pull-requests.yml",
+        ".github/workflows/first-interaction.yml",
+        ".github/workflows/issue-labeler.yml",
+        ".github/workflows/issue-opened.yml",
+        ".github/workflows/pr-labeler.yml",
+        ".github/workflows/stale.yml"
+      ]
     },
     {
       "registry": "github.codeql",
@@ -1499,7 +1644,10 @@
       "declared_in": [
         ".github/workflows/codeql-analysis.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml:38",
+        ".github/workflows/codeql-analysis.yml:43"
+      ]
     },
     {
       "registry": "docker-hub",
@@ -1507,7 +1655,12 @@
       "declared_in": [
         ".github/workflows/publish.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/publish.yml:70",
+        ".github/workflows/publish.yml:120",
+        "docker/buildx-and-push.sh",
+        "docker/production/compose.yml:19"
+      ]
     },
     {
       "name": "GitHub Container Registry",
@@ -1515,7 +1668,11 @@
       "declared_in": [
         ".github/workflows/publish.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/publish.yml:75",
+        ".github/workflows/publish.yml:161",
+        "docker/buildx-and-push.sh"
+      ]
     },
     {
       "registry": "crowdin",
@@ -1524,7 +1681,11 @@
         "crowdin.yml",
         ".github/workflows/translations-pull.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/translations-upload.yml:87",
+        ".github/workflows/translations-pull.yml:38",
+        ".github/workflows/translations-force-pull.yml:34"
+      ]
     },
     {
       "registry": "render",
@@ -1549,6 +1710,38 @@
         ".gitpod.yml"
       ],
       "used_by": []
+    },
+    {
+      "registry": "googlefonts",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/docs/src/app/layout.tsx"
+      ],
+      "used_by": [
+        "apps/docs/src/app/layout.tsx:8"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:4"
+      ]
+    },
+    {
+      "name": "WarpBuild",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/e2e-tests.yml",
+        ".github/workflows/publish.yml"
+      ],
+      "used_by": [
+        ".github/workflows/e2e-tests.yml:16",
+        ".github/workflows/publish.yml:22"
+      ]
     }
   ],
   "entry_points": {
@@ -6480,11 +6673,27 @@
       },
       {
         "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/",
+        "handler": "apps/openpage-api/app/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/route.ts:28",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "@documenso/openpage-api",
         "method": "GET",
         "path": "/community",
         "handler": "apps/openpage-api/app/community/route.ts::GET",
         "at": "apps/openpage-api/app/community/route.ts:12",
         "literal": "GET"
+      },
+      {
+        "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/community",
+        "handler": "apps/openpage-api/app/community/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/community/route.ts:29",
+        "literal": "OPTIONS"
       },
       {
         "module": "@documenso/openpage-api",
@@ -6496,11 +6705,27 @@
       },
       {
         "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/community/total-forks",
+        "handler": "apps/openpage-api/app/community/total-forks/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/community/total-forks/route.ts:21",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "@documenso/openpage-api",
         "method": "GET",
         "path": "/community/total-issues",
         "handler": "apps/openpage-api/app/community/total-issues/route.ts::GET",
         "at": "apps/openpage-api/app/community/total-issues/route.ts:4",
         "literal": "GET"
+      },
+      {
+        "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/community/total-issues",
+        "handler": "apps/openpage-api/app/community/total-issues/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/community/total-issues/route.ts:21",
+        "literal": "OPTIONS"
       },
       {
         "module": "@documenso/openpage-api",
@@ -6512,11 +6737,27 @@
       },
       {
         "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/community/total-prs",
+        "handler": "apps/openpage-api/app/community/total-prs/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/community/total-prs/route.ts:21",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "@documenso/openpage-api",
         "method": "GET",
         "path": "/community/total-stars",
         "handler": "apps/openpage-api/app/community/total-stars/route.ts::GET",
         "at": "apps/openpage-api/app/community/total-stars/route.ts:4",
         "literal": "GET"
+      },
+      {
+        "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/community/total-stars",
+        "handler": "apps/openpage-api/app/community/total-stars/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/community/total-stars/route.ts:21",
+        "literal": "OPTIONS"
       },
       {
         "module": "@documenso/openpage-api",
@@ -6528,11 +6769,27 @@
       },
       {
         "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/github",
+        "handler": "apps/openpage-api/app/github/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/github/route.ts:29",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "@documenso/openpage-api",
         "method": "GET",
         "path": "/github/forks",
         "handler": "apps/openpage-api/app/github/forks/route.ts::GET",
         "at": "apps/openpage-api/app/github/forks/route.ts:3",
         "literal": "GET"
+      },
+      {
+        "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/github/forks",
+        "handler": "apps/openpage-api/app/github/forks/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/github/forks/route.ts:19",
+        "literal": "OPTIONS"
       },
       {
         "module": "@documenso/openpage-api",
@@ -6544,11 +6801,27 @@
       },
       {
         "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/github/issues",
+        "handler": "apps/openpage-api/app/github/issues/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/github/issues/route.ts:21",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "@documenso/openpage-api",
         "method": "GET",
         "path": "/github/prs",
         "handler": "apps/openpage-api/app/github/prs/route.ts::GET",
         "at": "apps/openpage-api/app/github/prs/route.ts:3",
         "literal": "GET"
+      },
+      {
+        "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/github/prs",
+        "handler": "apps/openpage-api/app/github/prs/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/github/prs/route.ts:21",
+        "literal": "OPTIONS"
       },
       {
         "module": "@documenso/openpage-api",
@@ -6560,11 +6833,27 @@
       },
       {
         "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/github/stars",
+        "handler": "apps/openpage-api/app/github/stars/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/github/stars/route.ts:19",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "@documenso/openpage-api",
         "method": "GET",
         "path": "/growth",
         "handler": "apps/openpage-api/app/growth/route.ts::GET",
         "at": "apps/openpage-api/app/growth/route.ts:15",
         "literal": "GET"
+      },
+      {
+        "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/growth",
+        "handler": "apps/openpage-api/app/growth/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/growth/route.ts:32",
+        "literal": "OPTIONS"
       },
       {
         "module": "@documenso/openpage-api",
@@ -6576,11 +6865,27 @@
       },
       {
         "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/growth/completed-documents",
+        "handler": "apps/openpage-api/app/growth/completed-documents/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/growth/completed-documents/route.ts:19",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "@documenso/openpage-api",
         "method": "GET",
         "path": "/growth/new-users",
         "handler": "apps/openpage-api/app/growth/new-users/route.ts::GET",
         "at": "apps/openpage-api/app/growth/new-users/route.ts:4",
         "literal": "GET"
+      },
+      {
+        "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/growth/new-users",
+        "handler": "apps/openpage-api/app/growth/new-users/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/growth/new-users/route.ts:19",
+        "literal": "OPTIONS"
       },
       {
         "module": "@documenso/openpage-api",
@@ -6592,11 +6897,27 @@
       },
       {
         "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/growth/signer-conversion",
+        "handler": "apps/openpage-api/app/growth/signer-conversion/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/growth/signer-conversion/route.ts:19",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "@documenso/openpage-api",
         "method": "GET",
         "path": "/growth/total-completed-documents",
         "handler": "apps/openpage-api/app/growth/total-completed-documents/route.ts::GET",
         "at": "apps/openpage-api/app/growth/total-completed-documents/route.ts:4",
         "literal": "GET"
+      },
+      {
+        "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/growth/total-completed-documents",
+        "handler": "apps/openpage-api/app/growth/total-completed-documents/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/growth/total-completed-documents/route.ts:19",
+        "literal": "OPTIONS"
       },
       {
         "module": "@documenso/openpage-api",
@@ -6608,6 +6929,14 @@
       },
       {
         "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/growth/total-customers",
+        "handler": "apps/openpage-api/app/growth/total-customers/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/growth/total-customers/route.ts:25",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "@documenso/openpage-api",
         "method": "GET",
         "path": "/growth/total-signer-conversion",
         "handler": "apps/openpage-api/app/growth/total-signer-conversion/route.ts::GET",
@@ -6616,11 +6945,27 @@
       },
       {
         "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/growth/total-signer-conversion",
+        "handler": "apps/openpage-api/app/growth/total-signer-conversion/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/growth/total-signer-conversion/route.ts:19",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "@documenso/openpage-api",
         "method": "GET",
         "path": "/growth/total-users",
         "handler": "apps/openpage-api/app/growth/total-users/route.ts::GET",
         "at": "apps/openpage-api/app/growth/total-users/route.ts:4",
         "literal": "GET"
+      },
+      {
+        "module": "@documenso/openpage-api",
+        "method": "OPTIONS",
+        "path": "/growth/total-users",
+        "handler": "apps/openpage-api/app/growth/total-users/route.ts::OPTIONS",
+        "at": "apps/openpage-api/app/growth/total-users/route.ts:19",
+        "literal": "OPTIONS"
       },
       {
         "module": "@documenso/docs",
@@ -7361,8 +7706,8 @@
       },
       {
         "module": "@documenso/remix",
-        "symbol": "apps/remix/app/middleware/admin.ts",
-        "at": "apps/remix/app/middleware/admin.ts",
+        "symbol": "apps/remix/app/middleware/admin.ts::adminMiddleware",
+        "at": "apps/remix/app/middleware/admin.ts:5",
         "runs": "on every page of the admin tree"
       },
       {
@@ -7376,6 +7721,24 @@
         "symbol": "apps/remix/app/root.tsx::loader",
         "at": "apps/remix/app/root.tsx:53",
         "runs": "root layout load, for every page"
+      },
+      {
+        "module": "@documenso/lib",
+        "symbol": "packages/lib/server-only/license/license-client.ts::LicenseClient",
+        "at": "apps/remix/server/router.ts:170",
+        "runs": "once when the server starts: checks the licence key with the licence server"
+      },
+      {
+        "module": "@documenso/lib",
+        "symbol": "packages/lib/server-only/user/service-accounts/deleted-account.ts::migrateDeletedAccountServiceAccount",
+        "at": "apps/remix/server/router.ts:176",
+        "runs": "once when the server starts: moves the service account of deleted users to the configured address"
+      },
+      {
+        "module": "@documenso/lib",
+        "symbol": "packages/lib/server-only/user/service-accounts/legacy-service-account.ts::migrateLegacyServiceAccount",
+        "at": "apps/remix/server/router.ts:177",
+        "runs": "once when the server starts: moves the legacy service account to the configured address"
       }
     ],
     "main": [
@@ -7503,7 +7866,7 @@
         "what": "telemetry heartbeat",
         "symbol": "packages/lib/server-only/telemetry/telemetry-client.ts::TelemetryClient",
         "at": "packages/lib/server-only/telemetry/telemetry-client.ts:121",
-        "every": "a fixed interval of the client",
+        "every": "1 hour, except in development",
         "started_at": "apps/remix/server/router.ts:166"
       },
       {
@@ -7519,7 +7882,7 @@
         "runs_in": "Github Actions"
       },
       {
-        "what": "dependency updates of the workflows and of npm",
+        "what": "version updates of the workflows and of npm in /apps/web, a folder that does not exist; the limit of 0 open pull requests turns both off",
         "at": ".github/dependabot.yml:7",
         "every": "weekly",
         "runs_in": "Dependabot"
@@ -7588,7 +7951,7 @@
       {
         "module": "@documenso/lib",
         "id": "send.document.created.from.direct.template.email",
-        "at": "packages/lib/jobs/definitions/emails/send-document-created-from-direct-template-email.ts",
+        "at": "packages/lib/jobs/definitions/emails/send-document-created-from-direct-template-email.ts:5",
         "handler": "packages/lib/jobs/definitions/emails/send-document-created-from-direct-template-email.handler.ts::run",
         "triggered_by": [
           "packages/lib/server-only/template/create-document-from-direct-template.ts:859"
@@ -7874,7 +8237,7 @@
       },
       {
         "what": "PR Labeler, on a pull request",
-        "at": ".github/workflows/pr-labeler.yml:1",
+        "at": ".github/workflows/pr-labeler.yml:4",
         "runs_in": "Github Actions"
       },
       {
@@ -7978,6 +8341,580 @@
           "packages/app-tests/e2e/branding-logo-upload.spec.ts",
           "packages/app-tests/e2e/signing-branding.spec.ts"
         ]
+      }
+    ],
+    "rewrite": [
+      {
+        "module": "@documenso/docs",
+        "path": "/docs/:path*.mdx",
+        "to": "/llms.mdx/docs/:path*",
+        "at": "apps/docs/next.config.mjs:11"
+      }
+    ],
+    "redirect": [
+      {
+        "module": "@documenso/docs",
+        "path": "/users",
+        "to": "/docs/users",
+        "at": "apps/docs/next.config.mjs:23"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers",
+        "to": "/docs/developers",
+        "at": "apps/docs/next.config.mjs:24"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/get-started/account-creation",
+        "to": "/docs/users/getting-started/create-account",
+        "at": "apps/docs/next.config.mjs:28"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/get-started/account-security",
+        "to": "/docs/users/settings/security",
+        "at": "apps/docs/next.config.mjs:33"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/profile",
+        "to": "/docs/users/settings/profile",
+        "at": "apps/docs/next.config.mjs:39"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/support",
+        "to": "/docs/policies/support",
+        "at": "apps/docs/next.config.mjs:40"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/organisations",
+        "to": "/docs/users/organisations",
+        "at": "apps/docs/next.config.mjs:43"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/organisations/members",
+        "to": "/docs/users/organisations/members",
+        "at": "apps/docs/next.config.mjs:45"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/organisations/groups",
+        "to": "/docs/users/organisations/groups",
+        "at": "apps/docs/next.config.mjs:50"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/organisations/teams",
+        "to": "/docs/users/organisations/overview",
+        "at": "apps/docs/next.config.mjs:55"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/organisations/billing",
+        "to": "/docs/users/organisations/billing",
+        "at": "apps/docs/next.config.mjs:60"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/organisations/sso",
+        "to": "/docs/users/organisations/single-sign-on",
+        "at": "apps/docs/next.config.mjs:65"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/organisations/sso/microsoft-entra-id",
+        "to": "/docs/users/organisations/single-sign-on/microsoft-entra-id",
+        "at": "apps/docs/next.config.mjs:70"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/documents/sending-documents",
+        "to": "/docs/users/documents",
+        "at": "apps/docs/next.config.mjs:77"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/documents/document-preferences",
+        "to": "/docs/users/organisations/preferences/document",
+        "at": "apps/docs/next.config.mjs:82"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/documents/document-visibility",
+        "to": "/docs/users/documents/advanced/document-visibility",
+        "at": "apps/docs/next.config.mjs:87"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/documents/fields",
+        "to": "/docs/users/documents/add-fields",
+        "at": "apps/docs/next.config.mjs:92"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/documents/pdf-placeholders",
+        "to": "/docs/users/documents/advanced/pdf-placeholders",
+        "at": "apps/docs/next.config.mjs:97"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/documents/email-preferences",
+        "to": "/docs/users/organisations/preferences/email",
+        "at": "apps/docs/next.config.mjs:102"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/documents/ai-detection",
+        "to": "/docs/users/documents/advanced/ai-detection",
+        "at": "apps/docs/next.config.mjs:107"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/documents/default-recipients",
+        "to": "/docs/users/documents/advanced/default-recipients",
+        "at": "apps/docs/next.config.mjs:112"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/templates",
+        "to": "/docs/users/templates",
+        "at": "apps/docs/next.config.mjs:118"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/branding",
+        "to": "/docs/users/organisations/preferences/branding",
+        "at": "apps/docs/next.config.mjs:120"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/email-domains",
+        "to": "/docs/users/organisations/email-domains",
+        "at": "apps/docs/next.config.mjs:125"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/direct-links",
+        "to": "/docs/users/documents/direct-links",
+        "at": "apps/docs/next.config.mjs:130"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/fair-use",
+        "to": "/docs/policies/fair-use",
+        "at": "apps/docs/next.config.mjs:134"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/licenses",
+        "to": "/docs/policies/licenses",
+        "at": "apps/docs/next.config.mjs:137"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/licenses/community-edition",
+        "to": "/docs/policies/community-edition",
+        "at": "apps/docs/next.config.mjs:139"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/licenses/enterprise-edition",
+        "to": "/docs/policies/enterprise-edition",
+        "at": "apps/docs/next.config.mjs:144"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/compliance/signature-levels",
+        "to": "/docs/compliance/signature-levels",
+        "at": "apps/docs/next.config.mjs:151"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/users/compliance/standards-and-regulations",
+        "to": "/docs/compliance/standards",
+        "at": "apps/docs/next.config.mjs:156"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/local-development",
+        "to": "/docs/developers/local-development",
+        "at": "apps/docs/next.config.mjs:163"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/local-development/quickstart",
+        "to": "/docs/developers/local-development/quickstart",
+        "at": "apps/docs/next.config.mjs:168"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/local-development/manual",
+        "to": "/docs/developers/local-development/manual",
+        "at": "apps/docs/next.config.mjs:173"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/local-development/gitpod",
+        "to": "/docs/developers/local-development/gitpod",
+        "at": "apps/docs/next.config.mjs:178"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/local-development/signing-certificate",
+        "to": "/docs/developers/local-development/signing-certificate",
+        "at": "apps/docs/next.config.mjs:183"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/local-development/translations",
+        "to": "/docs/developers/local-development/translations",
+        "at": "apps/docs/next.config.mjs:188"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/self-hosting",
+        "to": "/docs/self-hosting",
+        "at": "apps/docs/next.config.mjs:194"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/self-hosting/signing-certificate",
+        "to": "/docs/self-hosting/configuration/signing-certificate",
+        "at": "apps/docs/next.config.mjs:196"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/self-hosting/how-to",
+        "to": "/docs/self-hosting/getting-started/quick-start",
+        "at": "apps/docs/next.config.mjs:201"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/self-hosting/setting-up-oauth-providers",
+        "to": "/docs/self-hosting/configuration/advanced/oauth-providers",
+        "at": "apps/docs/next.config.mjs:206"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/self-hosting/telemetry",
+        "to": "/docs/self-hosting/configuration/telemetry",
+        "at": "apps/docs/next.config.mjs:211"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/self-hosting/ai-features",
+        "to": "/docs/self-hosting/configuration/advanced/ai-features",
+        "at": "apps/docs/next.config.mjs:216"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/contributing",
+        "to": "/docs/developers/contributing",
+        "at": "apps/docs/next.config.mjs:223"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/contributing/contributing-translations",
+        "to": "/docs/developers/contributing/contributing-translations",
+        "at": "apps/docs/next.config.mjs:228"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/public-api",
+        "to": "/docs/developers/api",
+        "at": "apps/docs/next.config.mjs:234"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/public-api/authentication",
+        "to": "/docs/developers/getting-started/authentication",
+        "at": "apps/docs/next.config.mjs:236"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/public-api/rate-limits",
+        "to": "/docs/developers/api/rate-limits",
+        "at": "apps/docs/next.config.mjs:241"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/public-api/versioning",
+        "to": "/docs/developers/api/versioning",
+        "at": "apps/docs/next.config.mjs:246"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/public-api/reference",
+        "to": "/docs/developers/api",
+        "at": "apps/docs/next.config.mjs:251"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedding",
+        "to": "/docs/developers/embedding",
+        "at": "apps/docs/next.config.mjs:258"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedding/react",
+        "to": "/docs/developers/embedding/sdks/react",
+        "at": "apps/docs/next.config.mjs:263"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedding/vue",
+        "to": "/docs/developers/embedding/sdks/vue",
+        "at": "apps/docs/next.config.mjs:268"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedding/svelte",
+        "to": "/docs/developers/embedding/sdks/svelte",
+        "at": "apps/docs/next.config.mjs:273"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedding/solid",
+        "to": "/docs/developers/embedding/sdks/solid",
+        "at": "apps/docs/next.config.mjs:278"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedding/preact",
+        "to": "/docs/developers/embedding/sdks/preact",
+        "at": "apps/docs/next.config.mjs:283"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedding/angular",
+        "to": "/docs/developers/embedding/sdks/angular",
+        "at": "apps/docs/next.config.mjs:288"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedding/css-variables",
+        "to": "/docs/developers/embedding/css-variables",
+        "at": "apps/docs/next.config.mjs:293"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedding/authoring",
+        "to": "/docs/developers/embedding/editor",
+        "at": "apps/docs/next.config.mjs:298"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedding/authoring/:path*",
+        "to": "/docs/developers/embedding/editor/:path*",
+        "at": "apps/docs/next.config.mjs:303"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/embedded-authoring",
+        "to": "/docs/developers/embedding/editor",
+        "at": "apps/docs/next.config.mjs:308"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/docs/developers/embedding/authoring",
+        "to": "/docs/developers/embedding/editor",
+        "at": "apps/docs/next.config.mjs:313"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/docs/developers/embedding/authoring/:path*",
+        "to": "/docs/developers/embedding/editor/:path*",
+        "at": "apps/docs/next.config.mjs:318"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/webhooks",
+        "to": "/docs/developers/webhooks",
+        "at": "apps/docs/next.config.mjs:324"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/developers/developer-mode/field-coordinates",
+        "to": "/docs/developers/api/developer-mode",
+        "at": "apps/docs/next.config.mjs:326"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting",
+        "to": "/docs/self-hosting",
+        "at": "apps/docs/next.config.mjs:332"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/getting-started",
+        "to": "/docs/self-hosting/getting-started",
+        "at": "apps/docs/next.config.mjs:334"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/getting-started/requirements",
+        "to": "/docs/self-hosting/getting-started/requirements",
+        "at": "apps/docs/next.config.mjs:339"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/getting-started/quick-start",
+        "to": "/docs/self-hosting/getting-started/quick-start",
+        "at": "apps/docs/next.config.mjs:344"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/getting-started/tips",
+        "to": "/docs/self-hosting/getting-started/tips",
+        "at": "apps/docs/next.config.mjs:349"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/deployment",
+        "to": "/docs/self-hosting/deployment",
+        "at": "apps/docs/next.config.mjs:354"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/deployment/docker",
+        "to": "/docs/self-hosting/deployment/docker",
+        "at": "apps/docs/next.config.mjs:359"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/deployment/docker-compose",
+        "to": "/docs/self-hosting/deployment/docker-compose",
+        "at": "apps/docs/next.config.mjs:364"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/deployment/railway",
+        "to": "/docs/self-hosting/deployment/railway",
+        "at": "apps/docs/next.config.mjs:369"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/deployment/kubernetes",
+        "to": "/docs/self-hosting/deployment/kubernetes",
+        "at": "apps/docs/next.config.mjs:374"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/deployment/manual",
+        "to": "/docs/self-hosting/deployment/manual",
+        "at": "apps/docs/next.config.mjs:379"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration",
+        "to": "/docs/self-hosting/configuration",
+        "at": "apps/docs/next.config.mjs:384"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/environment",
+        "to": "/docs/self-hosting/configuration/environment",
+        "at": "apps/docs/next.config.mjs:389"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/database",
+        "to": "/docs/self-hosting/configuration/database",
+        "at": "apps/docs/next.config.mjs:394"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/email",
+        "to": "/docs/self-hosting/configuration/email",
+        "at": "apps/docs/next.config.mjs:399"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/storage",
+        "to": "/docs/self-hosting/configuration/storage",
+        "at": "apps/docs/next.config.mjs:404"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/telemetry",
+        "to": "/docs/self-hosting/configuration/telemetry",
+        "at": "apps/docs/next.config.mjs:409"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/signing-certificate",
+        "to": "/docs/self-hosting/configuration/signing-certificate",
+        "at": "apps/docs/next.config.mjs:414"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/signing-certificate/local",
+        "to": "/docs/self-hosting/configuration/signing-certificate/local",
+        "at": "apps/docs/next.config.mjs:419"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/signing-certificate/google-cloud-hsm",
+        "to": "/docs/self-hosting/configuration/signing-certificate/google-cloud-hsm",
+        "at": "apps/docs/next.config.mjs:424"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/signing-certificate/timestamp-server",
+        "to": "/docs/self-hosting/configuration/signing-certificate/timestamp-server",
+        "at": "apps/docs/next.config.mjs:429"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/signing-certificate/troubleshooting",
+        "to": "/docs/self-hosting/configuration/signing-certificate/troubleshooting",
+        "at": "apps/docs/next.config.mjs:434"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/advanced",
+        "to": "/docs/self-hosting/configuration/advanced",
+        "at": "apps/docs/next.config.mjs:439"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/advanced/oauth-providers",
+        "to": "/docs/self-hosting/configuration/advanced/oauth-providers",
+        "at": "apps/docs/next.config.mjs:444"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/configuration/advanced/ai-features",
+        "to": "/docs/self-hosting/configuration/advanced/ai-features",
+        "at": "apps/docs/next.config.mjs:449"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/maintenance",
+        "to": "/docs/self-hosting/maintenance",
+        "at": "apps/docs/next.config.mjs:454"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/maintenance/upgrades",
+        "to": "/docs/self-hosting/maintenance/upgrades",
+        "at": "apps/docs/next.config.mjs:459"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/maintenance/backups",
+        "to": "/docs/self-hosting/maintenance/backups",
+        "at": "apps/docs/next.config.mjs:464"
+      },
+      {
+        "module": "@documenso/docs",
+        "path": "/self-hosting/maintenance/troubleshooting",
+        "to": "/docs/self-hosting/maintenance/troubleshooting",
+        "at": "apps/docs/next.config.mjs:469"
       }
     ]
   },
@@ -10179,6 +11116,94 @@
       "path": "/api/trpc/webhook.testWebhook",
       "handler": "packages/trpc/server/webhook-router/router.ts::testWebhook",
       "caller": "apps/remix/app/components/dialogs/webhook-test-dialog.tsx:41"
+    },
+    {
+      "module": "@documenso/remix",
+      "method": "GET",
+      "path": "/api/files/token/:token/envelope/:envelopeId/envelopeItem/:envelopeItemId/dataId/:documentDataId/:version/item.pdf",
+      "handler": "apps/remix/server/api/files/routes/get-envelope-item-pdf-by-token.ts:23",
+      "through": "packages/lib/utils/envelope-download.ts:66",
+      "caller": [
+        "apps/remix/app/components/general/document-signing/document-signing-page-view-v1.tsx:253",
+        "apps/remix/app/components/general/direct-template/direct-template-page.tsx:154",
+        "apps/remix/app/components/general/document/document-certificate-qr-view.tsx:151",
+        "apps/remix/app/components/embed/multisign/multi-sign-document-signing-view.tsx:258",
+        "apps/remix/app/components/embed/embed-document-signing-page-v1.tsx:387",
+        "apps/remix/app/components/embed/embed-direct-template-client-page.tsx:376",
+        "packages/lib/client-only/providers/envelope-render-provider.tsx:261"
+      ]
+    },
+    {
+      "module": "@documenso/remix",
+      "method": "GET",
+      "path": "/api/files/envelope/:envelopeId/envelopeItem/:envelopeItemId/dataId/:documentDataId/:version/item.pdf",
+      "handler": "apps/remix/server/api/files/routes/get-envelope-item-pdf.ts:31",
+      "through": "packages/lib/utils/envelope-download.ts:70",
+      "caller": [
+        "apps/remix/app/components/general/document/document-edit-form.tsx:436",
+        "apps/remix/app/components/general/template/template-edit-form.tsx:301",
+        "apps/remix/app/components/embed/authoring/configure-fields-view.tsx:89",
+        "apps/remix/app/routes/_authenticated+/t.$teamUrl+/documents.$id._index.tsx:198",
+        "apps/remix/app/routes/_authenticated+/t.$teamUrl+/templates.$id._index.tsx:211",
+        "packages/lib/client-only/providers/envelope-render-provider.tsx:261"
+      ]
+    },
+    {
+      "module": "@documenso/remix",
+      "method": "GET",
+      "path": "/api/files/token/:token/envelope/:envelopeId/dataContent/:dataContentId/image",
+      "handler": "apps/remix/server/api/files/routes/get-data-content-image-by-token.ts:18",
+      "through": "packages/lib/utils/envelope-download.ts:112",
+      "caller": "packages/lib/client-only/providers/envelope-render-provider.tsx:305"
+    },
+    {
+      "module": "@documenso/remix",
+      "method": "GET",
+      "path": "/api/files/envelope/:envelopeId/dataContent/:dataContentId/image",
+      "handler": "apps/remix/server/api/files/routes/get-data-content-image.ts:26",
+      "through": "packages/lib/utils/envelope-download.ts:115",
+      "caller": "packages/lib/client-only/providers/envelope-render-provider.tsx:305"
+    },
+    {
+      "module": "@documenso/auth",
+      "method": "GET",
+      "path": "/api/auth/embed/complete",
+      "handler": "packages/auth/server/routes/embed.ts:187",
+      "through": "packages/lib/constants/embed-auth.ts:41",
+      "caller": [
+        "packages/auth/server/routes/embed.ts:152",
+        "packages/auth/server/routes/embed.ts:177"
+      ]
+    },
+    {
+      "module": "@documenso/remix",
+      "method": "POST",
+      "path": "/ingest/*",
+      "handler": "apps/remix/app/routes/_redirects+/ingest.$.tsx::action",
+      "through": "packages/lib/constants/feature-flags.ts:12",
+      "caller": "apps/remix/app/entry.client.tsx:43"
+    },
+    {
+      "module": "@documenso/remix",
+      "method": "GET",
+      "path": "/__htmltopdf/audit-log",
+      "handler": "apps/remix/app/routes/_internal+/[__htmltopdf]+/audit-log.tsx::loader",
+      "caller": "packages/lib/server-only/htmltopdf/get-audit-logs-pdf.ts:65"
+    },
+    {
+      "module": "@documenso/remix",
+      "method": "GET",
+      "path": "/api/health",
+      "handler": "apps/remix/app/routes/api+/health.ts::loader",
+      "caller": "render.yaml:8"
+    },
+    {
+      "module": "@documenso/docs",
+      "method": "GET",
+      "path": "/llms.mdx/docs/[[...slug]]",
+      "handler": "apps/docs/src/app/llms.mdx/docs/[[...slug]]/route.ts::GET",
+      "through": "apps/docs/next.config.mjs:11",
+      "caller": "apps/docs/src/components/ai/page-actions.tsx:32"
     }
   ],
   "external_calls": [
@@ -10406,7 +11431,9 @@
     {
       "caller": "packages/ee/server-only/signing/csc/client/oauth.ts:219",
       "to": "Trust service provider",
-      "what": "authorization code against tokens"
+      "what": "authorization code against tokens",
+      "method": "POST",
+      "path": "oauth2/token"
     },
     {
       "caller": "packages/lib/server-only/ai/envelope/detect-fields/index.ts:274",
@@ -10422,7 +11449,8 @@
       "caller": "packages/lib/server-only/document-conversion/gotenberg.ts:82",
       "to": "Gotenberg",
       "method": "POST",
-      "what": "DOCX against PDF"
+      "what": "DOCX against PDF",
+      "path": "/forms/libreoffice/convert"
     },
     {
       "caller": "packages/lib/server-only/htmltopdf/get-certificate-pdf.ts:37",
@@ -10448,7 +11476,8 @@
       "caller": "packages/lib/server-only/license/license-client.ts:159",
       "to": "Documenso licence server",
       "path": "/api/license",
-      "what": "licence key"
+      "what": "licence key",
+      "method": "POST"
     },
     {
       "caller": "packages/lib/server-only/webhooks/execute-webhook-call.ts:33",
@@ -10514,13 +11543,15 @@
       "caller": "apps/openpage-api/app/github/issues/route.ts:4",
       "to": "GitHub",
       "method": "GET",
-      "what": "open issues"
+      "what": "open issues",
+      "path": "/search/issues"
     },
     {
       "caller": "apps/openpage-api/app/github/prs/route.ts:4",
       "to": "GitHub",
       "method": "GET",
-      "what": "pull requests"
+      "what": "pull requests",
+      "path": "/search/issues"
     },
     {
       "caller": "apps/openpage-api/app/community/total-forks/route.ts:5",
@@ -10556,6 +11587,69 @@
       "method": "GET",
       "path": "/api/stats/stripe",
       "what": "history of customers"
+    },
+    {
+      "caller": "packages/email/mailer.ts:82",
+      "to": "SMTP server",
+      "what": "every e-mail of the smtp-api transport"
+    },
+    {
+      "caller": "packages/email/transports/build-transport.ts:11",
+      "to": "MailChannels",
+      "what": "e-mails of an organisation with its own mailchannels transport"
+    },
+    {
+      "caller": "packages/email/transports/build-transport.ts:19",
+      "to": "Resend",
+      "what": "e-mails of an organisation with its own resend transport"
+    },
+    {
+      "caller": "packages/email/transports/build-transport.ts:26",
+      "to": "SMTP server",
+      "what": "e-mails of an organisation with its own smtp-api transport"
+    },
+    {
+      "caller": "packages/email/transports/build-transport.ts:37",
+      "to": "SMTP server",
+      "what": "e-mails of an organisation with its own smtp-auth transport"
+    },
+    {
+      "caller": "packages/lib/universal/upload/providers/azure-blob-provider.ts:98",
+      "to": "Azure Blob Storage",
+      "what": "deleted blob"
+    },
+    {
+      "caller": "packages/ee/server-only/signing/csc/tsa-resolver.ts:56",
+      "to": "Timestamp authority",
+      "what": "timestamp of a remote signature when the provider has none"
+    },
+    {
+      "caller": "packages/ee/server-only/signing/csc/finalize-tsp-completion.ts:129",
+      "to": "Timestamp authority",
+      "what": "archive timestamp of a document signed remotely"
+    },
+    {
+      "caller": "packages/ee/server-only/signing/csc/client/info.ts:35",
+      "to": "Trust service provider",
+      "method": "POST",
+      "path": "info",
+      "what": "methods and OAuth address of the provider",
+      "through": "packages/ee/server-only/signing/csc/client/http.ts:125"
+    },
+    {
+      "caller": "packages/lib/client-only/hooks/use-analytics.ts:47",
+      "to": "PostHog",
+      "what": "browser exceptions, through the proxy"
+    },
+    {
+      "caller": "apps/remix/app/entry.client.tsx:43",
+      "to": "PostHog",
+      "what": "page views and exceptions of the browser, through the proxy"
+    },
+    {
+      "caller": "apps/remix/app/entry.client.tsx:89",
+      "to": "PostHog",
+      "what": "recovered hydration errors, through the proxy"
     }
   ],
   "stores": {
@@ -10591,7 +11685,12 @@
         "packages/auth/server/lib/session/session.ts:152"
       ],
       "reads": [
-        "packages/auth/server/lib/session/session.ts:82"
+        "packages/auth/server/lib/session/session.ts:82",
+        "packages/auth/server/lib/handoff/redeem-auth-handoff.ts:132",
+        "packages/auth/server/lib/utils/get-session.ts:44",
+        "packages/auth/server/routes/email-password.ts:285",
+        "packages/auth/server/routes/email-password.ts:452",
+        "packages/auth/server/routes/sign-out.ts:63"
       ]
     },
     "postgresql/Account": {
@@ -10602,11 +11701,13 @@
         "packages/auth/server/lib/utils/handle-oauth-callback-url.ts:188",
         "packages/ee/server-only/lib/link-organisation-account.ts:101",
         "packages/auth/server/lib/utils/delete-account-provider.ts:14",
-        "packages/lib/server-only/organisation/delete-organisation.ts:32"
+        "packages/lib/server-only/organisation/delete-organisation.ts:32",
+        "apps/remix/app/routes/_authenticated+/settings+/security.linked-accounts.tsx:117"
       ],
       "reads": [
         "packages/auth/server/lib/utils/handle-oauth-callback-url.ts:91",
-        "packages/auth/server/lib/utils/handle-oauth-organisation-callback-url.ts:51"
+        "packages/auth/server/lib/utils/handle-oauth-organisation-callback-url.ts:51",
+        "packages/auth/server/lib/utils/get-accounts.ts:18"
       ]
     },
     "postgresql/Passkey": {
@@ -10614,19 +11715,29 @@
       "kind": "table",
       "writes": [
         "packages/lib/server-only/auth/create-passkey.ts:89",
-        "packages/auth/server/routes/passkey.ts:127"
+        "packages/auth/server/routes/passkey.ts:127",
+        "packages/lib/server-only/auth/delete-passkey.ts:21",
+        "packages/lib/server-only/auth/update-passkey.ts:26",
+        "packages/lib/server-only/document/is-recipient-authorized.ts:264"
       ],
       "reads": [
-        "packages/auth/server/routes/passkey.ts:71"
+        "packages/auth/server/routes/passkey.ts:71",
+        "packages/lib/server-only/auth/create-passkey-authentication-options.ts:31",
+        "packages/lib/server-only/auth/delete-passkey.ts:13",
+        "packages/lib/server-only/auth/find-passkeys.ts:36",
+        "packages/lib/server-only/auth/find-passkeys.ts:59",
+        "packages/lib/server-only/auth/update-passkey.ts:14",
+        "packages/lib/server-only/document/is-recipient-authorized.ts:210"
       ]
     },
     "postgresql/AnonymousVerificationToken": {
       "node_type": "entità",
       "kind": "table",
-      "writes": [],
-      "reads": [
-        "packages/auth/server/routes/passkey.ts:55"
-      ]
+      "writes": [
+        "packages/auth/server/routes/passkey.ts:55",
+        "packages/lib/server-only/auth/create-passkey-signin-options.ts:22"
+      ],
+      "reads": []
     },
     "postgresql/VerificationToken": {
       "node_type": "entità",
@@ -10636,23 +11747,37 @@
         "packages/ee/server-only/lib/send-organisation-account-link-confirmation-email.ts:63",
         "packages/lib/server-only/user/verify-email.ts:76",
         "packages/lib/server-only/auth/create-passkey.ts:58",
-        "packages/lib/server-only/user/disable-user.ts:46"
+        "packages/lib/server-only/user/disable-user.ts:46",
+        "packages/ee/server-only/lib/link-organisation-account.ts:27",
+        "packages/lib/server-only/auth/create-passkey-authentication-options.ts:64",
+        "packages/lib/server-only/auth/create-passkey-registration-options.ts:45",
+        "packages/lib/server-only/document/is-recipient-authorized.ts:223",
+        "packages/lib/server-only/user/verify-email.ts:86",
+        "packages/trpc/server/enterprise-router/decline-link-organisation-account.ts:19"
       ],
       "reads": [
         "packages/lib/server-only/user/verify-email.ts:13",
-        "packages/ee/server-only/lib/link-organisation-account.ts:27"
+        "packages/ee/server-only/lib/link-organisation-account.ts:27",
+        "apps/remix/app/routes/_unauthenticated+/organisation.sso.confirmation.$token.tsx:51",
+        "packages/lib/server-only/auth/create-passkey.ts:42",
+        "packages/lib/server-only/user/get-most-recent-email-verification-token.ts:10"
       ]
     },
     "postgresql/PasswordResetToken": {
       "node_type": "entità",
       "kind": "table",
       "writes": [
-        "packages/lib/server-only/user/forgot-password.ts:24",
         "packages/lib/server-only/user/reset-password.ts:65",
-        "packages/lib/server-only/user/disable-user.ts:53"
+        "packages/lib/server-only/user/disable-user.ts:53",
+        "packages/lib/jobs/definitions/emails/send-admin-user-created-email.handler.ts:31",
+        "packages/lib/server-only/user/forgot-password.ts:25",
+        "packages/lib/server-only/user/forgot-password.ts:31",
+        "packages/lib/server-only/user/update-password.ts:87"
       ],
       "reads": [
-        "packages/lib/server-only/user/reset-password.ts:21"
+        "packages/lib/server-only/user/reset-password.ts:21",
+        "packages/lib/server-only/user/get-reset-token-validity.ts:8",
+        "packages/lib/server-only/user/get-user-by-reset-token.ts:10"
       ]
     },
     "postgresql/AuthHandoff": {
@@ -10661,7 +11786,9 @@
       "writes": [
         "packages/auth/server/lib/handoff/create-auth-handoff.ts:44",
         "packages/auth/server/lib/handoff/redeem-auth-handoff.ts:95",
-        "packages/lib/jobs/definitions/internal/cleanup-auth-handoffs.handler.ts:7"
+        "packages/lib/jobs/definitions/internal/cleanup-auth-handoffs.handler.ts:7",
+        "packages/auth/server/lib/handoff/redeem-auth-handoff.ts:145",
+        "packages/auth/server/lib/handoff/redeem-auth-handoff.ts:171"
       ],
       "reads": [
         "packages/auth/server/lib/handoff/redeem-auth-handoff.ts:84"
@@ -10679,10 +11806,19 @@
         "packages/lib/server-only/user/reset-password.ts:71",
         "packages/lib/server-only/2fa/enable-2fa.ts:52",
         "packages/lib/server-only/auth/create-passkey.ts:102",
-        "packages/ee/server-only/lib/link-organisation-account.ts:115"
+        "packages/ee/server-only/lib/link-organisation-account.ts:115",
+        "packages/auth/server/lib/session/session.ts:165",
+        "packages/auth/server/lib/utils/delete-account-provider.ts:24",
+        "packages/lib/server-only/2fa/disable-2fa.ts:50",
+        "packages/lib/server-only/auth/delete-passkey.ts:28",
+        "packages/lib/server-only/auth/update-passkey.ts:37",
+        "packages/lib/server-only/user/update-password.ts:78",
+        "packages/lib/server-only/user/update-profile.ts:22"
       ],
       "reads": [
-        "packages/lib/server-only/user/find-user-security-audit-logs.ts"
+        "packages/lib/server-only/admin/get-users-stats.ts:61",
+        "packages/lib/server-only/user/find-user-security-audit-logs.ts:33",
+        "packages/lib/server-only/user/find-user-security-audit-logs.ts:41"
       ]
     },
     "postgresql/Envelope": {
@@ -10721,11 +11857,24 @@
       "writes": [
         "packages/lib/server-only/document/send-document.ts:484",
         "packages/lib/server-only/envelope/duplicate-envelope.ts:189",
-        "packages/lib/jobs/definitions/internal/seal-document.handler.ts:302"
+        "packages/lib/jobs/definitions/internal/seal-document.handler.ts:302",
+        "packages/api/v1/implementation.ts:827",
+        "packages/lib/server-only/envelope-content/insert-contents-into-envelope-item.ts:138",
+        "packages/lib/server-only/envelope-item/create-envelope-items.ts:80",
+        "packages/lib/server-only/envelope-item/delete-envelope-item.ts:24",
+        "packages/lib/server-only/envelope-item/replace-envelope-item-pdf.ts:108",
+        "packages/lib/server-only/envelope-item/update-envelope-items.ts:33",
+        "packages/lib/server-only/field/create-envelope-fields.ts:318"
       ],
       "reads": [
         "apps/remix/server/api/files/files.ts:267",
-        "apps/remix/server/api/download/download.ts:78"
+        "apps/remix/server/api/download/download.ts:78",
+        "apps/remix/server/api/files/files.ts:319",
+        "apps/remix/server/api/files/routes/get-envelope-item-pdf-by-token.ts:60",
+        "apps/remix/server/api/files/routes/get-envelope-item-pdf.ts:58",
+        "packages/api/v1/implementation.ts:798",
+        "packages/lib/server-only/envelope-content/insert-contents-into-envelope-item.ts:71",
+        "packages/trpc/server/document-router/create-document-temporary.ts:100"
       ]
     },
     "postgresql/EnvelopeContent": {
@@ -10737,20 +11886,41 @@
         "packages/lib/server-only/envelope-content/set-envelope-contents.ts:212",
         "packages/lib/server-only/envelope-content/set-envelope-contents.ts:247",
         "packages/lib/server-only/envelope/duplicate-envelope.ts:291",
-        "packages/lib/server-only/template/create-document-from-direct-template.ts:506"
+        "packages/lib/server-only/template/create-document-from-direct-template.ts:506",
+        "packages/lib/server-only/envelope-content/upload-envelope-content-image.ts:75",
+        "packages/lib/server-only/envelope-item/replace-envelope-item-pdf.ts:151",
+        "packages/lib/server-only/template/create-document-from-template.ts:675"
       ],
       "reads": [
-        "packages/lib/jobs/definitions/internal/seal-document.handler.ts:43"
+        "packages/lib/jobs/definitions/internal/seal-document.handler.ts:43",
+        "apps/remix/server/api/files/files.helpers.ts:237",
+        "apps/remix/server/api/files/routes/get-data-content-image-by-token.ts:45",
+        "apps/remix/server/api/files/routes/get-data-content-image.ts:51",
+        "packages/lib/server-only/envelope-content/insert-contents-into-envelope-item.ts:167",
+        "packages/lib/server-only/envelope-content/upload-envelope-content-image.ts:38",
+        "packages/lib/server-only/envelope-item/replace-envelope-item-pdf.ts:137",
+        "packages/lib/server-only/envelope-item/replace-envelope-item-pdf.ts:265"
       ]
     },
     "postgresql/EnvelopeAttachment": {
       "node_type": "entità",
       "kind": "table",
       "writes": [
-        "packages/lib/server-only/template/create-document-from-direct-template.ts:838"
+        "packages/lib/server-only/template/create-document-from-direct-template.ts:838",
+        "packages/lib/server-only/envelope-attachment/create-attachment.ts:41",
+        "packages/lib/server-only/envelope-attachment/delete-attachment.ts:56",
+        "packages/lib/server-only/envelope-attachment/update-attachment.ts:57",
+        "packages/lib/server-only/template/create-document-from-template.ts:824",
+        "packages/trpc/server/embedding-router/update-embedding-envelope.ts:511",
+        "packages/trpc/server/embedding-router/update-embedding-envelope.ts:518"
       ],
       "reads": [
-        "packages/lib/server-only/template/create-document-from-direct-template.ts:831"
+        "packages/lib/server-only/template/create-document-from-direct-template.ts:831",
+        "packages/lib/server-only/envelope-attachment/delete-attachment.ts:14",
+        "packages/lib/server-only/envelope-attachment/find-attachments-by-envelope-id.ts:34",
+        "packages/lib/server-only/envelope-attachment/find-attachments-by-token.ts:27",
+        "packages/lib/server-only/envelope-attachment/update-attachment.ts:15",
+        "packages/lib/server-only/template/create-document-from-template.ts:802"
       ]
     },
     "postgresql/DocumentMeta": {
@@ -10759,7 +11929,11 @@
       "writes": [
         "packages/lib/server-only/envelope/create-envelope.ts:384",
         "packages/lib/server-only/document/send-document.ts:156",
-        "packages/prisma/seed/initial-seed.ts:78"
+        "packages/prisma/seed/initial-seed.ts:78",
+        "packages/lib/server-only/document-meta/upsert-document-meta.ts:116",
+        "packages/lib/server-only/envelope/duplicate-envelope.ts:129",
+        "packages/lib/server-only/template/create-document-from-direct-template.ts:430",
+        "packages/lib/server-only/template/create-document-from-template.ts:570"
       ],
       "reads": [
         "packages/lib/server-only/field/sign-field-with-token.ts:186"
@@ -10772,17 +11946,24 @@
         "packages/lib/server-only/document-data/create-document-data.ts:17",
         "packages/ee/server-only/signing/csc/execute-tsp-sign.ts:375",
         "packages/ee/server-only/signing/csc/finalize-tsp-completion.ts:94",
-        "packages/prisma/seed/initial-seed.ts:34"
+        "packages/prisma/seed/initial-seed.ts:34",
+        "packages/ee/server-only/signing/csc/materialize-anchors.ts:195",
+        "packages/lib/server-only/envelope-item/delete-envelope-item.ts:59",
+        "packages/lib/server-only/envelope-item/replace-envelope-item-pdf.ts:240",
+        "packages/lib/server-only/envelope/duplicate-envelope.ts:181"
       ],
       "reads": [
         "packages/lib/server-only/envelope/create-envelope.ts:244",
-        "packages/ee/server-only/signing/csc/execute-tsp-sign.ts:211"
+        "packages/ee/server-only/signing/csc/execute-tsp-sign.ts:211",
+        "packages/lib/server-only/template/create-document-from-template.ts:480"
       ]
     },
     "postgresql/DataContent": {
       "node_type": "entità",
       "kind": "table",
-      "writes": [],
+      "writes": [
+        "packages/lib/server-only/data-content/create-data-content-image.ts:44"
+      ],
       "reads": [
         "packages/lib/server-only/data-content/load-content-images.ts:20"
       ]
@@ -10836,10 +12017,13 @@
       "writes": [
         "packages/lib/server-only/field/sign-field-with-token.ts:252",
         "packages/trpc/server/envelope-router/sign-envelope-field.ts:216",
-        "packages/trpc/server/envelope-router/sign-envelope-field.ts:143"
+        "packages/trpc/server/envelope-router/sign-envelope-field.ts:143",
+        "packages/lib/server-only/field/remove-signed-field-with-token.ts:75"
       ],
       "reads": [
-        "packages/lib/jobs/definitions/internal/seal-document.handler.ts:43"
+        "packages/lib/jobs/definitions/internal/seal-document.handler.ts:43",
+        "packages/lib/server-only/envelope/get-envelope-for-recipient-signing.ts:257",
+        "packages/lib/server-only/recipient/get-recipient-signatures.ts:8"
       ]
     },
     "postgresql/DocumentAuditLog": {
@@ -10869,10 +12053,12 @@
       "kind": "table",
       "writes": [
         "packages/ee/server-only/signing/csc/sign-session.ts:52",
-        "packages/ee/server-only/signing/csc/sign-session.ts:89"
+        "packages/ee/server-only/signing/csc/sign-session.ts:89",
+        "packages/ee/server-only/signing/csc/sign-session.ts:138"
       ],
       "reads": [
-        "packages/ee/server-only/signing/csc/sign-session.ts:117"
+        "packages/ee/server-only/signing/csc/sign-session.ts:117",
+        "apps/remix/app/routes/_recipient+/sign.$token+/_index.tsx:299"
       ]
     },
     "postgresql/CscCredential": {
@@ -10900,11 +12086,14 @@
       "node_type": "entità",
       "kind": "table",
       "writes": [
-        "packages/lib/server-only/template/create-template-direct-link.ts:87"
+        "packages/lib/server-only/template/create-template-direct-link.ts:87",
+        "packages/lib/server-only/template/delete-template-direct-link.ts:60",
+        "packages/lib/server-only/template/toggle-template-direct-link.ts:53"
       ],
       "reads": [
         "packages/lib/server-only/template/get-template-by-direct-link-token.ts:16",
-        "packages/lib/server-only/profile/get-public-profile-by-url.ts:33"
+        "packages/lib/server-only/profile/get-public-profile-by-url.ts:33",
+        "apps/remix/app/routes/embed+/_v0+/direct.$token.tsx:262"
       ]
     },
     "postgresql/Folder": {
@@ -10912,7 +12101,8 @@
       "kind": "table",
       "writes": [
         "packages/lib/server-only/folder/create-folder.ts:48",
-        "packages/lib/server-only/folder/delete-folder.ts:44"
+        "packages/lib/server-only/folder/delete-folder.ts:44",
+        "packages/lib/server-only/folder/update-folder.ts:92"
       ],
       "reads": [
         "packages/lib/server-only/envelope/create-envelope.ts:201",
@@ -10941,7 +12131,9 @@
       "writes": [
         "packages/lib/server-only/organisation/create-organisation.ts:121",
         "packages/lib/server-only/organisation/accept-organisation-invitation.ts:142",
-        "packages/trpc/server/organisation-router/leave-organisation.ts:66"
+        "packages/trpc/server/organisation-router/leave-organisation.ts:66",
+        "packages/trpc/server/admin-router/delete-organisation-member.ts:84",
+        "packages/trpc/server/organisation-router/delete-organisation-members.ts:143"
       ],
       "reads": [
         "packages/lib/jobs/definitions/internal/sync-organisation-seats.handler.ts:36",
@@ -10952,10 +12144,25 @@
       "node_type": "entità",
       "kind": "table",
       "writes": [
-        "packages/trpc/server/team-router/create-team-members.ts:178"
+        "packages/trpc/server/team-router/create-team-members.ts:178",
+        "packages/trpc/server/admin-router/delete-team-member.ts:92",
+        "packages/trpc/server/admin-router/promote-member-to-owner.ts:110",
+        "packages/trpc/server/admin-router/update-organisation-member-role.ts:129",
+        "packages/trpc/server/admin-router/update-organisation-member-role.ts:138",
+        "packages/trpc/server/admin-router/update-organisation-member-role.ts:196",
+        "packages/trpc/server/admin-router/update-organisation-member-role.ts:205",
+        "packages/trpc/server/organisation-router/create-organisation-group.ts:89",
+        "packages/trpc/server/organisation-router/update-organisation-group.ts:120",
+        "packages/trpc/server/organisation-router/update-organisation-group.ts:130",
+        "packages/trpc/server/organisation-router/update-organisation-members.ts:141",
+        "packages/trpc/server/organisation-router/update-organisation-members.ts:150",
+        "packages/trpc/server/team-router/delete-team-member.ts:135",
+        "packages/trpc/server/team-router/update-team-member.ts:146",
+        "packages/trpc/server/team-router/update-team-member.ts:156"
       ],
       "reads": [
-        "packages/trpc/server/team-router/create-team-members.ts:150"
+        "packages/trpc/server/team-router/create-team-members.ts:150",
+        "packages/lib/server-only/admin/get-organisation-detailed-insights.ts:127"
       ]
     },
     "postgresql/OrganisationGlobalSettings": {
@@ -10982,10 +12189,19 @@
       "kind": "table",
       "writes": [
         "packages/lib/server-only/organisation/create-organisation-member-invites.ts:112",
-        "packages/lib/server-only/organisation/accept-organisation-invitation.ts:108"
+        "packages/lib/server-only/organisation/accept-organisation-invitation.ts:108",
+        "packages/trpc/server/organisation-router/decline-organisation-member-invite.ts:27",
+        "packages/trpc/server/organisation-router/delete-organisation-member-invites.ts:71"
       ],
       "reads": [
-        "packages/lib/server-only/organisation/accept-organisation-invitation.ts:20"
+        "packages/lib/server-only/organisation/accept-organisation-invitation.ts:20",
+        "apps/remix/app/routes/_unauthenticated+/organisation.invite.$token.tsx:28",
+        "packages/trpc/server/admin-router/get-admin-team.ts:94",
+        "packages/trpc/server/organisation-router/decline-organisation-member-invite.ts:17",
+        "packages/trpc/server/organisation-router/delete-organisation-member-invites.ts:48",
+        "packages/trpc/server/organisation-router/find-organisation-member-invites.ts:81",
+        "packages/trpc/server/organisation-router/find-organisation-member-invites.ts:98",
+        "packages/trpc/server/organisation-router/get-organisation-member-invites.ts:18"
       ]
     },
     "postgresql/OrganisationMonthlyStat": {
@@ -10993,10 +12209,12 @@
       "kind": "table",
       "writes": [
         "packages/lib/server-only/rate-limit/check-monthly-quota.ts:34",
-        "packages/trpc/server/envelope-router/envelope-recipients/report-recipient.ts:68"
+        "packages/trpc/server/envelope-router/envelope-recipients/report-recipient.ts:68",
+        "packages/trpc/server/admin-router/reset-organisation-monthly-stat.ts:28"
       ],
       "reads": [
-        "packages/lib/server-only/rate-limit/check-monthly-quota.ts:34"
+        "packages/lib/server-only/rate-limit/check-monthly-quota.ts:34",
+        "packages/trpc/server/admin-router/find-organisation-stats.ts:60"
       ]
     },
     "postgresql/Team": {
@@ -11005,7 +12223,11 @@
       "writes": [
         "packages/lib/server-only/team/create-team.ts:135",
         "packages/lib/server-only/team/update-team.ts:41",
-        "packages/lib/server-only/team/update-team-public-profile.ts:16"
+        "packages/lib/server-only/team/update-team-public-profile.ts:16",
+        "packages/lib/server-only/profile/set-avatar-image.ts:111",
+        "packages/lib/server-only/team/delete-team.ts:79",
+        "packages/trpc/server/team-router/update-team-branding-logo.ts:57",
+        "packages/trpc/server/team-router/update-team-settings.ts:153"
       ],
       "reads": [
         "packages/lib/server-only/envelope/create-envelope.ts:171",
@@ -11025,11 +12247,14 @@
       "node_type": "entità",
       "kind": "table",
       "writes": [
-        "packages/trpc/server/team-router/complete-team-email-verification.ts:79"
+        "packages/trpc/server/team-router/complete-team-email-verification.ts:79",
+        "packages/lib/server-only/team/delete-team-email.ts:65",
+        "packages/lib/server-only/team/update-team-email.ts:37"
       ],
       "reads": [
         "packages/trpc/server/team-router/complete-team-email-verification.ts:48",
-        "packages/lib/server-only/team/create-team-email-verification.ts:55"
+        "packages/lib/server-only/team/create-team-email-verification.ts:55",
+        "packages/trpc/server/team-router/router.ts:73"
       ]
     },
     "postgresql/TeamEmailVerification": {
@@ -11038,10 +12263,13 @@
       "writes": [
         "packages/lib/server-only/team/create-team-email-verification.ts:67",
         "packages/trpc/server/team-router/complete-team-email-verification.ts:60",
-        "packages/trpc/server/team-router/complete-team-email-verification.ts:70"
+        "packages/trpc/server/team-router/complete-team-email-verification.ts:70",
+        "packages/lib/server-only/team/delete-team-email-verification.ts:20",
+        "packages/lib/server-only/team/resend-team-email-verification.ts:48"
       ],
       "reads": [
-        "packages/trpc/server/team-router/complete-team-email-verification.ts:19"
+        "packages/trpc/server/team-router/complete-team-email-verification.ts:19",
+        "apps/remix/app/routes/_unauthenticated+/team.verify.email.$token.tsx:22"
       ]
     },
     "postgresql/Subscription": {
@@ -11050,21 +12278,33 @@
       "writes": [
         "packages/ee/server-only/stripe/sync-stripe-customer-subscription.ts:102",
         "packages/ee/server-only/stripe/sync-stripe-customer-subscription.ts:125",
-        "packages/ee/server-only/stripe/sync-stripe-customer-subscription.ts:187"
+        "packages/ee/server-only/stripe/sync-stripe-customer-subscription.ts:187",
+        "packages/trpc/server/admin-router/swap-organisation-subscription.ts:94",
+        "packages/trpc/server/admin-router/swap-organisation-subscription.ts:112"
       ],
       "reads": [
-        "packages/ee/server-only/limits/server.ts:18"
+        "packages/ee/server-only/limits/server.ts:18",
+        "packages/lib/server-only/admin/admin-global-search.ts:350",
+        "packages/lib/server-only/admin/admin-global-search.ts:359",
+        "packages/lib/server-only/admin/get-signing-volume.ts:73"
       ]
     },
     "postgresql/SubscriptionClaim": {
       "node_type": "entità",
       "kind": "table",
       "writes": [
-        "packages/trpc/server/admin-router/update-subscription-claim.ts:32"
+        "packages/trpc/server/admin-router/update-subscription-claim.ts:32",
+        "packages/trpc/server/admin-router/create-subscription-claim.ts:35",
+        "packages/trpc/server/admin-router/delete-subscription-claim.ts:38"
       ],
       "reads": [
         "packages/ee/server-only/stripe/sync-stripe-customer-subscription.ts:287",
-        "packages/lib/jobs/definitions/internal/backport-subscription-claims.handler.ts:10"
+        "packages/lib/jobs/definitions/internal/backport-subscription-claims.handler.ts:10",
+        "packages/lib/server-only/subscription/get-subscription-claim.ts:8",
+        "packages/trpc/server/admin-router/delete-subscription-claim.ts:22",
+        "packages/trpc/server/admin-router/find-subscription-claims.ts:51",
+        "packages/trpc/server/admin-router/find-subscription-claims.ts:59",
+        "packages/trpc/server/admin-router/update-subscription-claim.ts:22"
       ]
     },
     "postgresql/OrganisationClaim": {
@@ -11074,10 +12314,20 @@
         "packages/lib/server-only/organisation/create-organisation.ts:60",
         "packages/ee/server-only/stripe/sync-stripe-customer-subscription.ts:211",
         "packages/trpc/server/admin-router/update-subscription-claim.ts:40",
-        "packages/lib/jobs/definitions/internal/backport-subscription-claims.handler.ts:23"
+        "packages/lib/jobs/definitions/internal/backport-subscription-claims.handler.ts:23",
+        "packages/ee/server-only/stripe/sync-stripe-customer-subscription.ts:109",
+        "packages/ee/server-only/stripe/update-subscription-item-quantity.ts:147",
+        "packages/ee/server-only/stripe/update-subscription-item-quantity.ts:221",
+        "packages/trpc/server/admin-router/swap-organisation-subscription.ts:119",
+        "packages/trpc/server/admin-router/swap-organisation-subscription.ts:136",
+        "packages/trpc/server/admin-router/update-admin-organisation.ts:53"
       ],
       "reads": [
-        "packages/lib/server-only/rate-limit/assert-organisation-rates-and-limits.ts:50"
+        "packages/lib/server-only/rate-limit/assert-organisation-rates-and-limits.ts:50",
+        "packages/lib/server-only/license/license-client.ts:215",
+        "packages/lib/server-only/organisation/get-organisation-claims.ts:6",
+        "packages/lib/server-only/organisation/get-organisation-claims.ts:22",
+        "packages/trpc/server/admin-router/find-organisation-stats.ts:62"
       ]
     },
     "postgresql/ApiToken": {
@@ -11086,11 +12336,13 @@
       "writes": [
         "packages/lib/server-only/public-api/create-api-token.ts:45",
         "packages/lib/server-only/public-api/get-api-token-by-token.ts:105",
-        "packages/lib/server-only/user/disable-user.ts:32"
+        "packages/lib/server-only/user/disable-user.ts:32",
+        "packages/lib/server-only/public-api/delete-api-token-by-id.ts:28"
       ],
       "reads": [
         "packages/lib/server-only/public-api/get-api-token-by-token.ts:24",
-        "packages/lib/server-only/embedding-presign/verify-embedding-presign-token.ts:55"
+        "packages/lib/server-only/embedding-presign/verify-embedding-presign-token.ts:55",
+        "packages/lib/server-only/public-api/get-api-tokens.ts:12"
       ]
     },
     "postgresql/Webhook": {
@@ -11100,11 +12352,16 @@
         "packages/lib/server-only/webhooks/create-webhook.ts:39",
         "packages/lib/server-only/webhooks/zapier/subscribe.ts:45",
         "packages/lib/server-only/webhooks/zapier/unsubscribe.ts:28",
-        "packages/lib/server-only/user/disable-user.ts:39"
+        "packages/lib/server-only/user/disable-user.ts:39",
+        "packages/lib/server-only/webhooks/delete-webhook-by-id.ts:13",
+        "packages/lib/server-only/webhooks/edit-webhook.ts:15"
       ],
       "reads": [
         "packages/lib/server-only/webhooks/get-all-webhooks-by-event-trigger.ts:13",
-        "packages/lib/jobs/definitions/internal/execute-webhook.handler.ts:12"
+        "packages/lib/jobs/definitions/internal/execute-webhook.handler.ts:12",
+        "packages/lib/server-only/webhooks/get-webhook-by-id.ts:13",
+        "packages/lib/server-only/webhooks/get-webhooks-by-team-id.ts:21",
+        "packages/trpc/server/webhook-router/find-webhook-calls.ts:54"
       ]
     },
     "postgresql/WebhookCall": {
@@ -11115,7 +12372,8 @@
       ],
       "reads": [
         "packages/trpc/server/webhook-router/find-webhook-calls.ts:82",
-        "packages/trpc/server/webhook-router/resend-webhook-call.ts:22"
+        "packages/trpc/server/webhook-router/resend-webhook-call.ts:22",
+        "packages/trpc/server/webhook-router/find-webhook-calls.ts:90"
       ]
     },
     "postgresql/EmailDomain": {
@@ -11135,7 +12393,11 @@
     "postgresql/OrganisationEmail": {
       "node_type": "entità",
       "kind": "table",
-      "writes": [],
+      "writes": [
+        "packages/trpc/server/enterprise-router/create-organisation-email.ts:51",
+        "packages/trpc/server/enterprise-router/delete-organisation-email.ts:40",
+        "packages/trpc/server/enterprise-router/update-organisation-email.ts:40"
+      ],
       "reads": [
         "packages/lib/server-only/envelope/create-envelope.ts:339",
         "packages/lib/server-only/envelope/update-envelope.ts:145"
@@ -11145,10 +12407,16 @@
       "node_type": "entità",
       "kind": "table",
       "writes": [
-        "packages/trpc/server/admin-router/email-transport/create-email-transport.ts:17"
+        "packages/trpc/server/admin-router/email-transport/create-email-transport.ts:17",
+        "packages/trpc/server/admin-router/email-transport/delete-email-transport.ts:19",
+        "packages/trpc/server/admin-router/email-transport/update-email-transport.ts:47"
       ],
       "reads": [
-        "packages/lib/server-only/email/resolve-email-transport.ts:19"
+        "packages/lib/server-only/email/resolve-email-transport.ts:19",
+        "packages/trpc/server/admin-router/email-transport/find-email-transports.ts:27",
+        "packages/trpc/server/admin-router/email-transport/find-email-transports.ts:38",
+        "packages/trpc/server/admin-router/email-transport/send-test-email-transport.ts:21",
+        "packages/trpc/server/admin-router/email-transport/update-email-transport.ts:22"
       ]
     },
     "postgresql/SiteSettings": {
@@ -11171,16 +12439,32 @@
         "packages/lib/jobs/client/local.ts:200",
         "packages/lib/jobs/client/local.ts:278",
         "packages/lib/jobs/client/local.ts:303",
-        "packages/lib/jobs/client/bullmq.ts:139"
+        "packages/lib/jobs/client/bullmq.ts:139",
+        "packages/lib/jobs/client/bullmq.ts:252",
+        "packages/lib/jobs/client/bullmq.ts:276",
+        "packages/lib/jobs/client/bullmq.ts:290",
+        "packages/lib/jobs/client/local.ts:321",
+        "packages/lib/jobs/client/local.ts:335"
       ],
-      "reads": []
+      "reads": [
+        "packages/trpc/server/admin-router/find-document-jobs.ts:33",
+        "packages/trpc/server/admin-router/find-document-jobs.ts:47"
+      ]
     },
     "postgresql/BackgroundJobTask": {
       "node_type": "entità",
       "kind": "table",
-      "writes": [],
+      "writes": [
+        "packages/lib/jobs/client/bullmq.ts:318",
+        "packages/lib/jobs/client/bullmq.ts:340",
+        "packages/lib/jobs/client/bullmq.ts:354",
+        "packages/lib/jobs/client/local.ts:404",
+        "packages/lib/jobs/client/local.ts:426",
+        "packages/lib/jobs/client/local.ts:440"
+      ],
       "reads": [
-        "packages/lib/jobs/client/local.ts:396"
+        "packages/lib/jobs/client/local.ts:396",
+        "packages/lib/jobs/client/bullmq.ts:310"
       ]
     },
     "postgresql/RateLimit": {
@@ -11213,8 +12497,62 @@
         "packages/lib/server-only/embedding/upsert-embed-signature.ts:52"
       ],
       "reads": [
-        "packages/lib/server-only/embedding/upsert-embed-signature.ts:29"
+        "packages/lib/server-only/embedding/upsert-embed-signature.ts:29",
+        "packages/lib/server-only/embedding/get-embed-signature.ts:14",
+        "packages/lib/server-only/embedding/upsert-embed-signature.ts:39"
       ]
+    },
+    "postgresql/TeamProfile": {
+      "node_type": "entità",
+      "kind": "table",
+      "writes": [
+        "packages/lib/server-only/team/get-team-public-profile.ts:38"
+      ],
+      "reads": []
+    },
+    "postgresql/OrganisationGroup": {
+      "node_type": "entità",
+      "kind": "table",
+      "writes": [
+        "packages/lib/server-only/team/create-team.ts:159",
+        "packages/lib/server-only/team/delete-team.ts:86",
+        "packages/trpc/server/organisation-router/create-organisation-group.ts:79",
+        "packages/trpc/server/organisation-router/delete-organisation-group.ts:79",
+        "packages/trpc/server/organisation-router/update-organisation-group.ts:108"
+      ],
+      "reads": [
+        "packages/lib/server-only/admin/get-organisation-detailed-insights.ts:126",
+        "packages/trpc/server/organisation-router/delete-organisation-group.ts:41",
+        "packages/trpc/server/organisation-router/find-organisation-groups.ts:106",
+        "packages/trpc/server/organisation-router/find-organisation-groups.ts:151",
+        "packages/trpc/server/organisation-router/update-organisation-group.ts:30"
+      ]
+    },
+    "postgresql/TeamGroup": {
+      "node_type": "entità",
+      "kind": "table",
+      "writes": [
+        "packages/trpc/server/team-router/create-team-groups.ts:104",
+        "packages/trpc/server/team-router/delete-team-group.ts:91",
+        "packages/trpc/server/team-router/update-team-group.ts:77"
+      ],
+      "reads": [
+        "packages/lib/server-only/admin/get-organisation-detailed-insights.ts:125",
+        "packages/lib/server-only/team/get-user-team-groups.ts:16",
+        "packages/trpc/server/team-router/delete-team-group.ts:38",
+        "packages/trpc/server/team-router/find-team-groups.ts:80",
+        "packages/trpc/server/team-router/find-team-groups.ts:119",
+        "packages/trpc/server/team-router/update-team-group.ts:28"
+      ]
+    },
+    "postgresql/Counter": {
+      "node_type": "entità",
+      "kind": "table",
+      "writes": [
+        "packages/lib/server-only/envelope/increment-id.ts:6",
+        "packages/lib/server-only/envelope/increment-id.ts:24"
+      ],
+      "reads": []
     },
     "object storage/documents": {
       "node_type": "entità",
@@ -11222,7 +12560,9 @@
       "holds": "PDF files when the upload transport is s3 or azure-blob",
       "writes": [
         "packages/lib/universal/upload/providers/s3-provider.ts:109",
-        "packages/lib/universal/upload/providers/azure-blob-provider.ts:89"
+        "packages/lib/universal/upload/providers/azure-blob-provider.ts:89",
+        "packages/lib/universal/upload/providers/s3-provider.ts:122",
+        "packages/lib/universal/upload/providers/azure-blob-provider.ts:98"
       ],
       "reads": [
         "packages/lib/universal/upload/get-file.server.ts:37"
@@ -11241,11 +12581,13 @@
     },
     "file/signing certificate": {
       "node_type": "filesystem",
-      "kind": "PKCS#12 file",
+      "kind": "PKCS#12 file, or PEM files with the Google Cloud transport",
       "writes": [],
       "reads": [
         "packages/signing/transports/local.ts:15",
-        "packages/signing/transports/local.ts:19"
+        "packages/signing/transports/local.ts:19",
+        "packages/signing/transports/google-cloud.ts:15",
+        "packages/signing/transports/google-cloud.ts:27"
       ]
     },
     "file/licence cache": {
@@ -11280,7 +12622,8 @@
       "node_type": "altro",
       "kind": "cookie",
       "writes": [
-        "apps/remix/server/middleware.ts::appMiddleware"
+        "apps/remix/server/middleware.ts::appMiddleware",
+        "apps/remix/app/routes/api+/preferred-team.tsx:19"
       ],
       "reads": [
         "apps/remix/app/routes/_index.tsx::loader"
@@ -11290,21 +12633,142 @@
       "node_type": "altro",
       "kind": "cookie",
       "writes": [
-        "apps/remix/app/routes/api+/locale.tsx:16"
+        "apps/remix/app/routes/api+/locale.tsx:16",
+        "apps/remix/app/root.tsx:98"
       ],
       "reads": [
-        "apps/remix/app/root.tsx::loader"
+        "apps/remix/app/root.tsx::loader",
+        "apps/remix/app/entry.server.tsx:25"
       ]
     },
     "cookies/session": {
       "node_type": "altro",
       "kind": "signed cookie",
       "writes": [
-        "packages/auth/server/lib/utils/authorizer.ts:29"
+        "packages/auth/server/lib/utils/authorizer.ts:29",
+        "packages/auth/server/lib/session/session-cookies.ts:96"
       ],
       "reads": [
-        "packages/auth/server/lib/utils/get-session.ts"
+        "packages/auth/server/lib/utils/get-session.ts",
+        "packages/auth/server/lib/session/session-cookies.ts:78"
       ]
+    },
+    "cookies/theme": {
+      "node_type": "altro",
+      "kind": "signed cookie",
+      "writes": [
+        "apps/remix/app/routes/api+/theme.tsx:5"
+      ],
+      "reads": [
+        "apps/remix/app/root.tsx:56"
+      ]
+    },
+    "cookies/user preferences": {
+      "node_type": "altro",
+      "kind": "cookie",
+      "writes": [
+        "apps/remix/app/routes/api+/user-preferences.tsx:31"
+      ],
+      "reads": [
+        "apps/remix/app/root.tsx:68",
+        "apps/remix/app/routes/api+/user-preferences.tsx:26"
+      ]
+    },
+    "cookies/embed session": {
+      "node_type": "altro",
+      "kind": "signed cookie",
+      "writes": [
+        "packages/auth/server/lib/session/session-cookies.ts:117",
+        "packages/auth/server/lib/session/session-cookies.ts:128"
+      ],
+      "reads": [
+        "packages/auth/server/lib/session/session-cookies.ts:84"
+      ]
+    },
+    "cookies/embed sign-in": {
+      "node_type": "altro",
+      "kind": "signed cookie",
+      "writes": [
+        "packages/auth/server/lib/session/session-cookies.ts:177",
+        "packages/auth/server/lib/session/session-cookies.ts:191"
+      ],
+      "reads": [
+        "packages/auth/server/lib/session/session-cookies.ts:141"
+      ]
+    },
+    "cookies/CSRF": {
+      "node_type": "altro",
+      "kind": "signed cookie",
+      "writes": [
+        "packages/auth/server/lib/session/session-cookies.ts:206"
+      ],
+      "reads": [
+        "packages/auth/server/lib/session/session-cookies.ts:198"
+      ]
+    },
+    "cookies/OAuth sign-in": {
+      "node_type": "altro",
+      "kind": "cookies",
+      "writes": [
+        "packages/auth/server/lib/utils/handle-oauth-authorize-url.ts:76",
+        "packages/auth/server/lib/utils/handle-oauth-authorize-url.ts:82",
+        "packages/auth/server/lib/utils/handle-oauth-authorize-url.ts:89"
+      ],
+      "reads": [
+        "packages/auth/server/lib/utils/handle-oauth-callback-url.ts:230",
+        "packages/auth/server/lib/utils/handle-oauth-callback-url.ts:231",
+        "packages/auth/server/lib/utils/handle-oauth-callback-url.ts:232"
+      ]
+    },
+    "cookies/remote signing": {
+      "node_type": "altro",
+      "kind": "signed cookies",
+      "writes": [
+        "packages/ee/server-only/signing/csc/cookies/oauth-flow-cookie.ts:45",
+        "packages/ee/server-only/signing/csc/cookies/service-session-cookie.ts:33",
+        "packages/ee/server-only/signing/csc/cookies/sad-session-cookie.ts:27",
+        "packages/ee/server-only/signing/csc/cookies/blocking-error-cookie.ts:34"
+      ],
+      "reads": [
+        "packages/ee/server-only/signing/csc/cookies/oauth-flow-cookie.ts:58",
+        "packages/ee/server-only/signing/csc/cookies/service-session-cookie.ts:40",
+        "packages/ee/server-only/signing/csc/cookies/sad-session-cookie.ts:34",
+        "packages/ee/server-only/signing/csc/cookies/blocking-error-cookie.ts:64"
+      ]
+    },
+    "browser/local storage": {
+      "node_type": "altro",
+      "kind": "local storage of the browser",
+      "writes": [
+        "apps/remix/app/components/general/verify-email-banner.tsx:74",
+        "packages/ui/primitives/document-flow/field-item-advanced-settings.tsx:192",
+        "packages/ui/primitives/document-flow/field-item-advanced-settings.tsx:225",
+        "apps/remix/app/components/general/document/document-edit-form.tsx:306",
+        "apps/remix/app/components/general/template/template-edit-form.tsx:262"
+      ],
+      "reads": [
+        "apps/remix/app/components/general/verify-email-banner.tsx:62",
+        "packages/ui/primitives/document-flow/field-item-advanced-settings.tsx:166"
+      ]
+    },
+    "browser/session storage": {
+      "node_type": "altro",
+      "kind": "session storage of the browser",
+      "writes": [
+        "packages/lib/client-only/hooks/use-session-storage.ts:10",
+        "packages/lib/client-only/hooks/use-session-storage.ts:15"
+      ],
+      "reads": [
+        "packages/lib/client-only/hooks/use-session-storage.ts:20"
+      ]
+    },
+    "file/Google Cloud credentials": {
+      "node_type": "filesystem",
+      "kind": "JSON file read by the Google client library",
+      "writes": [
+        "packages/signing/transports/google-cloud.ts:62"
+      ],
+      "reads": []
     }
   },
   "config": [
@@ -11467,7 +12931,7 @@
       "class": "actions_not_enumerated"
     },
     {
-      "what": "the reads and writes of a store are the ones that decide its flows; the packages and apps hold about 980 Prisma calls, and raw SQL and Kysely queries beside them",
+      "what": "the writes of User, Envelope, Recipient, Field, Organisation and DocumentAuditLog and the reads of the tables with more than eight are the ones that decide the flows, not all of them; the packages and apps hold about 1,000 Prisma calls outside the tests and the seeds, and raw SQL and Kysely queries beside them; a row written or read inside a query of another table (nested create, include) is not cited on its own table",
       "class": "store_calls_not_enumerated"
     },
     {
@@ -11481,6 +12945,10 @@
     {
       "what": "the documentation pages are MDX files compiled by Fumadocs: the pages of @documenso/docs are one catch-all route",
       "class": "generated_pages"
+    },
+    {
+      "what": "package.json asks for Node 24 or later, render.yaml sets Node 22.13.0: whether the Render template builds is not known without running it",
+      "class": "not_established"
     }
   ]
 }

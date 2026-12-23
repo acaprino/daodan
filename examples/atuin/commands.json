@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "atuin",
   "commit": "fd95859eb5caf78850914493641c56f1f7481312",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -38,6 +38,32 @@
       "has": "apt_install libssl-dev pkg-config",
       "inside": ".buildkite/scripts/toolchain.sh",
       "what": "Installs the OpenSSL headers the crates link on Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "$BREW_PACKAGES"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/scripts/toolchain.sh:45",
+      "has": "brew install $BREW_PACKAGES",
+      "inside": ".buildkite/scripts/toolchain.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "BREW_PACKAGES",
+            "at": ".buildkite/scripts/toolchain.sh:43"
+          }
+        ]
+      },
+      "what": "Installs the Homebrew packages a macOS step names.",
       "in_daodan": "not measured"
     },
     {
@@ -271,6 +297,31 @@
     {
       "kind": "prepares",
       "unit": ".",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:57",
+      "has": "nix develop",
+      "from_docs": true,
+      "configured_in": "flake.nix:48",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "flake.nix:48"
+          }
+        ]
+      },
+      "what": "Opens the minimal shell of the flake, with the Rust toolchain and the build inputs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
       "targets": [
         "atuin-server"
       ],
@@ -390,6 +441,87 @@
       "declared_in": ".devcontainer/Dockerfile:14",
       "has": "rustup component add rust-analyzer clippy rustfmt",
       "what": "Adds the Rust components and cargo-nextest to the development container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".devcontainer",
+      "argv": [
+        "/entrypoint.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/Dockerfile:58",
+      "has": "ENTRYPOINT [\"/entrypoint.sh\"]",
+      "needs": {
+        "env": [
+          {
+            "name": "SBX_REPOS",
+            "at": ".devcontainer/entrypoint.sh:20"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".devcontainer/entrypoint.sh:21"
+          },
+          {
+            "name": "DOTFILES_REPO",
+            "at": ".devcontainer/entrypoint.sh:42"
+          }
+        ]
+      },
+      "what": "Prepares the running development container: starts its SSH daemon, clones the repositories and the dotfiles it is told, then sleeps.",
+      "note": "It runs inside the image of .devcontainer/Dockerfile; every variable is optional.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}",
+        "@openai/codex@${CODEX_VERSION}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/scripts/demos.sh:24",
+      "has": "npm install -g",
+      "inside": ".buildkite/scripts/demos.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": ".buildkite/scripts/demos.sh:20"
+          }
+        ]
+      },
+      "what": "Installs the pinned Claude Code and Codex the demos record.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "curl",
+        "--proto",
+        "=https",
+        "--tlsv1.2",
+        "-LsSf",
+        "https://github.com/axodotdev/cargo-dist/releases/download/v0.31.0/cargo-dist-installer.sh",
+        "|",
+        "sh"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:67",
+      "has": "cargo-dist-installer.sh | sh",
+      "what": "Installs cargo-dist 0.31.0 for the release workflow.",
       "in_daodan": "not measured"
     },
     {
@@ -867,6 +999,89 @@
       "unit": ".",
       "root": ".",
       "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:159",
+      "has": "cargo test",
+      "from_docs": true,
+      "configured_in": "Cargo.toml:3",
+      "also_in": [
+        "CONTRIBUTING.md:132"
+      ],
+      "targets": [
+        "atuin",
+        "atuin-ai",
+        "atuin-client",
+        "atuin-common",
+        "atuin-daemon",
+        "atuin-domain",
+        "atuin-dotfiles",
+        "atuin-history",
+        "atuin-kv",
+        "atuin-octavo",
+        "atuin-pty-proxy",
+        "atuin-scripts",
+        "atuin-server"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "crates/atuin-server/tests/common/mod.rs:18"
+          }
+        ],
+        "env": [
+          {
+            "name": "ATUIN_DB_URI",
+            "at": "crates/atuin-server/tests/common/mod.rs:20"
+          }
+        ]
+      },
+      "what": "Every unit and integration test of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "nextest",
+        "run",
+        "-p",
+        "<crate>",
+        "<test-name>"
+      ],
+      "shell": true,
+      "runner": "cargo nextest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:150",
+      "has": "cargo nextest run -p <crate> <test-name>",
+      "from_docs": true,
+      "configured_in": ".config/nextest.toml:2",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-nextest",
+            "at": "AGENTS.md:153"
+          }
+        ]
+      },
+      "what": "Runs one test of one crate again, to reproduce a proptest failure of CI from its saved seed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
         ".buildkite/scripts/test-installer.sh",
         "bash"
       ],
@@ -973,7 +1188,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -1008,7 +1223,7 @@
           }
         ]
       },
-      "what": "The same Nix build on main, pushing what it builds to the binary cache.",
+      "what": "Builds the Nix package on main and pushes every derivation it builds to the binary cache atuin.cachix.org.",
       "in_daodan": "not measured"
     },
     {
@@ -1094,6 +1309,144 @@
     },
     {
       "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "package",
+        "--workspace"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:354",
+      "has": "cargo package --workspace",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "source",
+            ".buildkite/scripts/toolchain.sh"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:48"
+        }
+      ],
+      "what": "Packs every crate and builds each from its tarball, to find a broken publication before a release; nothing is published.",
+      "note": "Not on pull requests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        ".buildkite/scripts/demos.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:143",
+      "has": ".buildkite/scripts/demos.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "ANTHROPIC_API_KEY",
+            "at": ".buildkite/pipeline.yml:141"
+          },
+          {
+            "name": "OPENAI_API_KEY",
+            "at": ".buildkite/pipeline.yml:142"
+          }
+        ],
+        "files": [
+          {
+            "name": "test-archive",
+            "at": ".buildkite/scripts/demos.sh:28"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".buildkite/scripts/build-tests.sh",
+            "linux",
+            "--lib",
+            "--bins",
+            "--tests"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:90"
+        }
+      ],
+      "what": "Renders the README demos with the atuin of the Linux test archive; the recordings are a CI artifact.",
+      "note": "Only for a release commit of the pipeline mono, or with RENDER_DEMOS=1. A tape whose wait times out fails the step, so the tapes also exercise the interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "demos/render.sh",
+        "${tapes[@]}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/scripts/demos.sh:55",
+      "has": "demos/render.sh",
+      "inside": ".buildkite/scripts/demos.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "ATUIN_BIN",
+            "at": "demos/render.sh:24"
+          },
+          {
+            "name": "BETAMAX",
+            "at": "demos/render.sh:30"
+          }
+        ],
+        "tools": [
+          {
+            "name": "betamax",
+            "at": "demos/render.sh:30"
+          },
+          {
+            "name": "sqlite3",
+            "at": "demos/render.sh:71"
+          }
+        ],
+        "files": [
+          {
+            "name": "target/debug/atuin",
+            "at": "demos/render.sh:24"
+          }
+        ]
+      },
+      "what": "Records each demos/*.tape in both themes with betamax, in demos/out.",
+      "note": "By hand it is demos/render.sh [tape...]; without arguments it renders every tape.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": "demos/fonts",
+      "argv": [
+        "python",
+        "build.py",
+        "<IBMPlexMono-Regular.ttf>",
+        "<IBMPlexMono-Bold.ttf>",
+        "<NotoSansSymbols2-Regular.ttf>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "demos/fonts/build.py:9",
+      "has": "python build.py",
+      "what": "Builds the two font files of the demos from IBM Plex Mono and Noto Sans Symbols 2.",
+      "note": "Run in demos/fonts, with fontTools; the files it writes are already in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
       "unit": "atuin",
       "root": ".",
       "argv": [
@@ -1165,6 +1518,216 @@
       "from_docs": true,
       "configured_in": "crates/atuin/Cargo.toml:2",
       "what": "Builds and installs atuin from the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "curl",
+        "--proto",
+        "=https",
+        "--tlsv1.2",
+        "-LsSf",
+        "https://setup.atuin.sh",
+        "|",
+        "sh"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/guide/installation.md:16",
+      "has": "https://setup.atuin.sh | sh",
+      "from_docs": true,
+      "also_in": [
+        "README.md:42",
+        "docs/docs/index.md:15",
+        "docs/docs/guide/getting-started.md:20"
+      ],
+      "configured_in": "install.sh:39",
+      "what": "Installs the published atuin with the install script (install.sh, served from main), then opens the setup.",
+      "note": "It does not build this checkout: the script runs atuin-installer.sh of the latest GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "curl",
+        "--proto",
+        "=https",
+        "--tlsv1.2",
+        "-LsSf",
+        "https://setup.atuin.sh",
+        "|",
+        "sh",
+        "-s",
+        "--",
+        "--non-interactive"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/guide/installation.md:24",
+      "has": "--non-interactive",
+      "from_docs": true,
+      "configured_in": "install.sh:10",
+      "what": "The same installation without prompts, for CI and Dockerfiles.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "-e",
+        "Atuinsh.Atuin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/guide/installation.md:47",
+      "has": "winget install -e Atuinsh.Atuin",
+      "from_docs": true,
+      "also_in": [
+        "docs/docs/guide/installation.md:153"
+      ],
+      "what": "Installs the published atuin from WinGet, on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "atuin",
+        "--locked"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/guide/installation.md:83",
+      "has": "cargo install atuin --locked",
+      "from_docs": true,
+      "what": "Builds and installs the crate atuin published on crates.io.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "atuin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/guide/installation.md:89",
+      "has": "brew install atuin",
+      "from_docs": true,
+      "what": "Installs the published Homebrew formula.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "port",
+        "install",
+        "atuin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/guide/installation.md:97",
+      "has": "sudo port install atuin",
+      "from_docs": true,
+      "what": "Installs the published MacPorts port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "mise",
+        "use",
+        "-g",
+        "atuin@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/guide/installation.md:105",
+      "has": "mise use -g atuin@latest",
+      "from_docs": true,
+      "what": "Installs the published atuin with mise.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "atuin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/guide/installation.md:123",
+      "has": "pacman -S atuin",
+      "from_docs": true,
+      "what": "Installs the package of Arch Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "atuin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/guide/installation.md:131",
+      "has": "pkg install atuin",
+      "from_docs": true,
+      "what": "Installs the package of Termux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "nix",
+        "profile",
+        "install",
+        "github:atuinsh/atuin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/guide/installation.md:113",
+      "has": "nix profile install",
+      "from_docs": true,
+      "configured_in": "flake.nix:36",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "docs/docs/guide/installation.md:110"
+          }
+        ]
+      },
+      "what": "Builds the flake of the GitHub repository, or takes it from Cachix, and installs it in the Nix profile.",
       "in_daodan": "not measured"
     },
     {
@@ -2043,6 +2606,41 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "starts",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "atuin",
+        "daemon"
+      ],
+      "interface": "Daemon",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/reference/daemon.md:29",
+      "has": "atuin daemon",
+      "from_docs": true,
+      "configured_in": "crates/atuin/src/command/client/daemon.rs:36",
+      "what": "Runs the background daemon by hand, for systemd or tmux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "atuin",
+        "mcp"
+      ],
+      "interface": "MCP server",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/ai/mcp.md:35",
+      "has": "atuin mcp",
+      "from_docs": true,
+      "what": "Runs the MCP server on standard input and output, as a coding agent starts it.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "prepares",
       "unit": "atuin",
       "root": ".",
@@ -2119,6 +2717,99 @@
     },
     {
       "kind": "starts",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "./target/profiling-traced/atuin",
+        "sync"
+      ],
+      "env": {
+        "ATUIN_OTEL": "http://localhost:4318"
+      },
+      "interface": "CLI",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:290",
+      "has": "./target/profiling-traced/atuin sync",
+      "from_docs": true,
+      "configured_in": ".cargo/config.toml:2",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build-traced"
+          ],
+          "declared_in": ".cargo/config.toml:2"
+        }
+      ],
+      "what": "Runs a sync whose traces go to the OpenTelemetry collector.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "instruments",
+        "-t",
+        "time",
+        "--profile",
+        "profiling",
+        "-p",
+        "atuin",
+        "--bin",
+        "atuin",
+        "--",
+        "search",
+        "hello world"
+      ],
+      "env": {
+        "RUSTFLAGS": "-C llvm-args=--inline-threshold=25"
+      },
+      "interface": "CLI",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:331",
+      "has": "cargo instruments -t time",
+      "from_docs": true,
+      "configured_in": "Cargo.toml:230",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-instruments",
+            "at": "CONTRIBUTING.md:329"
+          }
+        ]
+      },
+      "what": "Builds atuin and records a search in Instruments, a statistical profile on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "atuin",
+        "search"
+      ],
+      "env": {
+        "ATUIN_LOG": "debug"
+      },
+      "interface": "Search",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:227",
+      "has": "ATUIN_LOG=debug atuin search",
+      "from_docs": true,
+      "configured_in": "crates/atuin/src/logs/mod.rs:62",
+      "what": "Runs the search with debug messages in its log; trace gives more.",
+      "note": "No debugger launch configuration is declared: the development container only lists the LLDB extension of VS Code (.devcontainer/devcontainer.json:34).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
       "unit": "atuin-server",
       "root": ".",
       "argv": [
@@ -2149,8 +2840,57 @@
           }
         ]
       },
+      "also_in": [
+        "docs/docs/self-hosting/server-setup.md:25"
+      ],
       "what": "Starts the sync server, as the systemd unit does.",
       "note": "db_uri may come from server.toml instead of the variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "atuin-server",
+      "root": ".",
+      "argv": [
+        "systemctl",
+        "enable",
+        "--now",
+        "atuin-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/self-hosting/systemd.md:64",
+      "has": "systemctl enable --now atuin-server",
+      "from_docs": true,
+      "configured_in": "systemd/atuin-server.service:7",
+      "port": 8888,
+      "port_in": "crates/atuin-server/src/settings.rs:101",
+      "needs": {
+        "env": [
+          {
+            "name": "ATUIN_CONFIG_DIR",
+            "at": "systemd/atuin-server.service:12"
+          }
+        ],
+        "files": [
+          {
+            "name": "systemd/atuin-server.service",
+            "at": "systemd/atuin-server.service:7"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "systemctl",
+            "restart",
+            "systemd-sysusers"
+          ],
+          "declared_in": "docs/docs/self-hosting/systemd.md:58"
+        }
+      ],
+      "what": "Starts the installed server as a systemd service, now and at each boot.",
       "in_daodan": "not measured"
     },
     {
@@ -2283,6 +3023,29 @@
         ]
       },
       "what": "Creates an account on the server, with the password read from a prompt or from standard input.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin-server",
+      "root": ".",
+      "argv": [
+        "curl",
+        "--proto",
+        "=https",
+        "--tlsv1.2",
+        "-LsSf",
+        "https://github.com/atuinsh/atuin/releases/latest/download/atuin-server-installer.sh",
+        "|",
+        "sh"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/self-hosting/server-setup.md:19",
+      "has": "atuin-server-installer.sh | sh",
+      "from_docs": true,
+      "what": "Installs the published server from the latest GitHub release.",
       "in_daodan": "not measured"
     },
     {
@@ -2420,6 +3183,34 @@
       "kind": "starts",
       "unit": null,
       "whole_system": true,
+      "root": ".",
+      "argv": [
+        "systemctl",
+        "enable",
+        "--now",
+        "atuin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/self-hosting/docker.md:135",
+      "has": "systemctl enable --now atuin",
+      "from_docs": true,
+      "configured_in": "docs/docs/self-hosting/docker.md:122",
+      "ports": [
+        {
+          "service": "atuin",
+          "port": 8888,
+          "port_in": "docs/docs/self-hosting/docker.md:34"
+        }
+      ],
+      "what": "Starts the compose stack of the server through a systemd unit.",
+      "note": "The unit file and the compose file are written in the documentation and are no files of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
       "root": "k8s",
       "argv": [
         "kubectl",
@@ -2465,7 +3256,7 @@
         ]
       },
       "what": "Deploys the server with its PostgreSQL in a cluster.",
-      "note": "The Secret manifest of the folder was not opened.",
+      "note": "It reads the two passwords of k8s/secrets.yaml, which are example values to replace.",
       "in_daodan": "not measured"
     },
     {
@@ -2599,7 +3390,7 @@
       "grade": "dichiarato",
       "declared_in": "demos/render.sh:26",
       "has": "cargo build -p atuin",
-      "what": "Builds the client named by the demo renderer when it cannot find the binary.",
+      "what": "The build the demo renderer names in its error when target/debug/atuin is missing; the script does not run it.",
       "in_daodan": "not measured"
     },
     {
@@ -2609,13 +3400,51 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "depot/build-push-action@v1"
+        "type": "depot/build-push-action@v1",
+        "job": "publish",
+        "step": 6
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker.yaml:69",
       "has": "depot/build-push-action@v1",
-      "what": "Publish the amd64 and arm64 server image.",
+      "configured_in": "Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker.yaml:48"
+          }
+        ]
+      },
+      "what": "Builds the server's image for amd64 and arm64 and pushes it to ghcr.io/<owner>/atuin: on a push to main, on a v* tag, and by hand to publish a release again with a revision.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".devcontainer",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "devcontainers/ci@v0.3",
+        "job": "build",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/devcontainer.yaml:46",
+      "has": "devcontainers/ci@v0.3",
+      "configured_in": ".devcontainer/devcontainer.json:3",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/devcontainer.yaml:39"
+          }
+        ]
+      },
+      "what": "Builds the image of the development container and pushes it to ghcr.io/<owner>/atuin-devcontainer from main; a pull request only builds it.",
       "in_daodan": "not measured"
     },
     {
@@ -2634,7 +3463,17 @@
       "grade": "dichiarato",
       "declared_in": ".github/actions/docs-deploy-main/action.yml:10",
       "has": "uv run mike deploy",
-      "what": "Publish the versioned documentation.",
+      "before": [
+        {
+          "root": "docs",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": ".github/actions/docs-setup/action.yml:23"
+        }
+      ],
+      "what": "Publishes the unreleased version main of the documentation on the gh-pages branch, on a push to main that touches docs.",
       "in_daodan": "not measured"
     },
     {
@@ -2653,7 +3492,17 @@
       "grade": "dichiarato",
       "declared_in": ".github/actions/docs-deploy-prerelease/action.yml:25",
       "has": "uv run mike deploy",
-      "what": "Publish the versioned documentation.",
+      "before": [
+        {
+          "root": "docs",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": ".github/actions/docs-setup/action.yml:23"
+        }
+      ],
+      "what": "Publishes the documentation of a prerelease tag under its full version on the gh-pages branch, then deletes the previews it supersedes.",
       "in_daodan": "not measured"
     },
     {
@@ -2672,7 +3521,124 @@
       "grade": "dichiarato",
       "declared_in": ".github/actions/docs-deploy-stable/action.yml:26",
       "has": "uv run mike deploy",
-      "what": "Publish the versioned documentation.",
+      "before": [
+        {
+          "root": "docs",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": ".github/actions/docs-setup/action.yml:23"
+        }
+      ],
+      "what": "Publishes the documentation of a stable tag as X.Y on the gh-pages branch, moves the alias latest and the default to it, and deletes the superseded previews.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "atuin-cli-docs",
+      "root": ".",
+      "argv": [
+        "git",
+        "-C",
+        "gh-pages-wt",
+        "push",
+        "origin",
+        "gh-pages"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "runs",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/docs-root-files/action.yml:40",
+      "has": "git -C gh-pages-wt push origin gh-pages",
+      "what": "Pushes the root files of the documentation site (CNAME, the 404 page and the stubs of old addresses) to the gh-pages branch, when they changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        ".buildkite/scripts/demos-publish.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:176",
+      "has": ".buildkite/scripts/demos-publish.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "CLOUDFLARE_API_TOKEN",
+            "at": ".buildkite/pipeline.yml:169"
+          },
+          {
+            "name": "CLOUDFLARE_ACCOUNT_ID",
+            "at": ".buildkite/pipeline.yml:171"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".buildkite/scripts/demos.sh"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:143"
+        }
+      ],
+      "what": "Publishes the demos of a release on Cloudflare Pages.",
+      "note": "Only for a release commit on the main branch of the pipeline mono.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dlx",
+        "wrangler@${WRANGLER_VERSION}",
+        "pages",
+        "deploy",
+        "$site/demos/out",
+        "--project-name",
+        "atuin-demos",
+        "--branch",
+        "main",
+        "--commit-hash",
+        "$BUILDKITE_COMMIT"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/scripts/demos-publish.sh:18",
+      "has": "pages deploy \"$site/demos/out\"",
+      "inside": ".buildkite/scripts/demos-publish.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "CLOUDFLARE_API_TOKEN",
+            "at": ".buildkite/pipeline.yml:169"
+          },
+          {
+            "name": "CLOUDFLARE_ACCOUNT_ID",
+            "at": ".buildkite/pipeline.yml:171"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": ".buildkite/scripts/demos-publish.sh:18"
+          }
+        ]
+      },
+      "what": "The deployment itself, to the project atuin-demos (atuin-demos.pages.dev), which the README links.",
       "in_daodan": "not measured"
     },
     {
@@ -2693,7 +3659,99 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:310",
       "has": "gh release create",
-      "what": "Create the GitHub release.",
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release.yml:254"
+          }
+        ]
+      },
+      "what": "Creates the GitHub release of a pushed version tag and uploads the archives, installers and checksums of dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "git push <repository> refs/tags/v$NEW_VERSION",
+        "job": "tag",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/beta-release.yml:189",
+      "has": "git push",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_TOKEN",
+            "at": ".github/workflows/beta-release.yml:169"
+          },
+          {
+            "name": "NEW_VERSION",
+            "at": ".github/workflows/beta-release.yml:167"
+          }
+        ]
+      },
+      "what": "Tags the merged beta commit and pushes the tag, which starts the release, image and documentation workflows.",
+      "note": "Scheduled, or by hand; it waits until the pull request of the version is merged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "./komac",
+        "update",
+        "Atuinsh.Atuin",
+        "--version",
+        "$version",
+        "--urls",
+        "${urls[@]}",
+        "--submit"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "winget",
+        "step": 2,
+        "conditional": true
+      },
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-winget.yml:61",
+      "has": "./komac update Atuinsh.Atuin",
+      "also_in": [
+        ".github/workflows/release.yml:317"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/publish-winget.yml:44"
+          },
+          {
+            "name": "KOMAC_VERSION",
+            "at": ".github/workflows/publish-winget.yml:37"
+          }
+        ],
+        "tools": [
+          {
+            "name": "komac",
+            "at": ".github/workflows/publish-winget.yml:36"
+          }
+        ]
+      },
+      "what": "Submits the MSI and the zip of a stable release to microsoft/winget-pkgs, as a pull request.",
       "in_daodan": "not measured"
     },
     {
@@ -2706,13 +3764,48 @@
         "tool": "shell",
         "type": "script",
         "file": "scripts/release.sh",
-        "command": "cargo publish"
+        "command": "git push --tags"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:445",
+      "has": "git push --tags",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": "scripts/release.sh:393"
+          }
+        ],
+        "env": [
+          {
+            "name": "NEW_VERSION",
+            "at": "scripts/release.sh:175"
+          }
+        ]
+      },
+      "what": "Pushes the version tag, which starts the release, image and documentation workflows.",
+      "note": "By hand; the skill .atuin/skills/release/SKILL.md lists the same steps for an agent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/release.sh",
+        "command": "cargo publish --no-verify"
       },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/release.sh:488",
       "has": "cargo publish",
-      "what": "Publish the Rust crate from the script.",
+      "what": "Publishes the 13 crates of the workspace on crates.io, one after the other in the order of their dependencies.",
+      "note": "The script runs it in crates/<crate>, after a confirmation, and skips it for a prerelease. The registry login is the one cargo keeps: no file names a token variable.",
       "in_daodan": "not measured"
     }
   ],
@@ -3381,6 +4474,28 @@
       "what": "Folder of config.toml and server.toml."
     },
     {
+      "name": "ATUIN_DATA_DIR",
+      "secret": false,
+      "units": [
+        "atuin-client"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "crates/atuin-client/src/settings.rs:1773",
+      "required": false,
+      "default_in": "crates/atuin-client/src/settings.rs:1596",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "crates/atuin/tests/e2e_fresh_install.rs:55",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the databases and keys; it wins over data_dir of config.toml."
+    },
+    {
       "name": "ATUIN_THEME_DIR",
       "secret": false,
       "units": [
@@ -3415,6 +4530,75 @@
         }
       ],
       "what": "Address of the sync server."
+    },
+    {
+      "name": "ATUIN_AUTO_SYNC",
+      "secret": false,
+      "units": [
+        "atuin-client",
+        "atuin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "crates/atuin-client/src/settings.rs:1773",
+      "required": false,
+      "default_in": "crates/atuin-client/src/settings.rs:1671",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "crates/atuin/tests/common/mod.rs:56",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether the client syncs by itself; the end-to-end tests turn it off."
+    },
+    {
+      "name": "ATUIN_UPDATE_CHECK",
+      "secret": false,
+      "units": [
+        "atuin-client",
+        "atuin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "crates/atuin-client/src/settings.rs:1773",
+      "required": false,
+      "default_in": "crates/atuin-client/src/settings.rs:1672",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "crates/atuin/tests/common/mod.rs:55",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether the client asks for a newer version; the end-to-end tests turn it off."
+    },
+    {
+      "name": "ATUIN_LOCAL_TIMEOUT",
+      "secret": false,
+      "units": [
+        "atuin-client",
+        "atuin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "crates/atuin-client/src/settings.rs:1773",
+      "required": false,
+      "default_in": "crates/atuin-client/src/settings.rs:1706",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "crates/atuin/tests/common/mod.rs:57",
+          "how": "reference"
+        }
+      ],
+      "what": "Seconds the client waits for a local database."
     },
     {
       "name": "ATUIN_DB_PATH",
@@ -3744,6 +4928,72 @@
         }
       ],
       "what": "Address of the OpenTelemetry collector."
+    },
+    {
+      "name": "OTEL_BSP_MAX_QUEUE_SIZE",
+      "secret": false,
+      "units": [
+        "atuin"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "CONTRIBUTING.md:298",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "CONTRIBUTING.md:298",
+          "how": "literal"
+        }
+      ],
+      "what": "Spans the exporter of a profiling-traced build keeps in its queue. The OpenTelemetry library reads it; the code of the project does not."
+    },
+    {
+      "name": "OTEL_BSP_MAX_EXPORT_BATCH_SIZE",
+      "secret": false,
+      "units": [
+        "atuin"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "CONTRIBUTING.md:299",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "CONTRIBUTING.md:299",
+          "how": "literal"
+        }
+      ],
+      "what": "Spans the exporter sends at a time. The OpenTelemetry library reads it; the code of the project does not."
+    },
+    {
+      "name": "OTEL_BSP_SCHEDULE_DELAY",
+      "secret": false,
+      "units": [
+        "atuin"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "CONTRIBUTING.md:300",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "CONTRIBUTING.md:300",
+          "how": "literal"
+        }
+      ],
+      "what": "Milliseconds between two exports of spans. The OpenTelemetry library reads it; the code of the project does not."
     },
     {
       "name": "ATUIN_SESSION",
@@ -4653,7 +5903,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": "scripts/release.sh:175",
+      "read_in": [
+        "scripts/release.sh:175",
+        ".github/workflows/beta-release.yml:117"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4661,9 +5914,14 @@
           "where": "ci",
           "at": ".github/workflows/beta-release.yml:94",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/beta-release.yml:167",
+          "how": "reference"
         }
       ],
-      "what": "Version to release; the script asks for it otherwise."
+      "what": "Version to release: scripts/release.sh asks for it when it is not set, and the beta workflow computes its own."
     },
     {
       "name": "NO_COLOR",
@@ -4837,6 +6095,33 @@
       "what": "Folder of the build output."
     },
     {
+      "name": "CARGO_HOME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": ".devcontainer/Dockerfile:23",
+      "required": false,
+      "default_in": ".devcontainer/Dockerfile:23",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".buildkite/scripts/toolchain.sh:31",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "devenv.nix:282",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of cargo, where CI and the development container put its tools and its configuration."
+    },
+    {
       "name": "CARGO_PROFILE_DEV_DEBUG",
       "secret": false,
       "units": [
@@ -4898,6 +6183,33 @@
         }
       ],
       "what": "Turns incremental builds off in CI."
+    },
+    {
+      "name": "CARGO_TERM_COLOR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": ".buildkite/pipeline.yml:68",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".buildkite/pipeline.yml:68",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".buildkite/scripts/toolchain.sh:33",
+          "how": "literal"
+        }
+      ],
+      "what": "Colours in the output of cargo in CI."
     },
     {
       "name": "RUST_TOOLCHAIN",
@@ -5276,6 +6588,28 @@
       "what": "Makes documentation warnings fail."
     },
     {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "atuin"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "CONTRIBUTING.md:330",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "CONTRIBUTING.md:330",
+          "how": "literal"
+        }
+      ],
+      "what": "Compiler flags of the statistical profile."
+    },
+    {
       "name": "SHELLCHECK_OPTS",
       "secret": false,
       "units": [
@@ -5308,7 +6642,8 @@
         "."
       ],
       "used_for": [
-        "builds"
+        "builds",
+        "release"
       ],
       "read_in": ".buildkite/pipeline.yml:414",
       "required": true,
@@ -5320,7 +6655,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token of the Nix binary cache."
+      "what": "Token that pushes the builds of main to the Nix binary cache."
     },
     {
       "name": "ANTHROPIC_API_KEY",
@@ -5382,6 +6717,21 @@
       "what": "The atuin the demos record."
     },
     {
+      "name": "RENDER_DEMOS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".buildkite/pipeline.yml:134",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set to 1 on a build, it renders the demos on any branch."
+    },
+    {
       "name": "ATUIN_SERVER_BIN",
       "secret": false,
       "units": [
@@ -5425,6 +6775,21 @@
       "default_in": "demos/rigs/common.sh:36",
       "set_in": [],
       "what": "The Claude Code the demos run."
+    },
+    {
+      "name": "CODEX_BIN",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "demos/rigs/threads.sh:25",
+      "required": false,
+      "default_in": "demos/rigs/threads.sh:25",
+      "set_in": [],
+      "what": "The Codex the threads demo runs."
     },
     {
       "name": "SYNC_PORT",
@@ -5610,7 +6975,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token of the WinGet submission; the workflows also hand the job's own token to the registry login and to dist."
+      "what": "Token komac submits to WinGet with, given by the secret WINGET_TOKEN; the workflows also hand the job's own token to the registry login and to dist."
     },
     {
       "name": "GH_TOKEN",
@@ -5621,7 +6986,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/beta-release.yml:146",
+      "read_in": [
+        ".github/workflows/beta-release.yml:146",
+        ".devcontainer/entrypoint.sh:21"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -5963,6 +7331,72 @@
         }
       ],
       "what": "Build identifier supplied at compile time to the daemon version code."
+    },
+    {
+      "name": "GIT_HASH",
+      "secret": false,
+      "units": [
+        "atuin"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "crates/atuin/src/main.rs:25",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "crates/atuin/build.rs:10",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit written in the version atuin prints, supplied at compile time."
+    },
+    {
+      "name": "AXOASSET_GZ_LEVEL",
+      "secret": false,
+      "units": [
+        "axoasset"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "vendor/axoasset/src/compression.rs:26",
+      "required": false,
+      "default_in": "vendor/axoasset/src/compression.rs:29",
+      "set_in": [],
+      "what": "Compression level of the vendored axoasset."
+    },
+    {
+      "name": "AXOASSET_XZ_LEVEL",
+      "secret": false,
+      "units": [
+        "axoasset"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "vendor/axoasset/src/compression.rs:32",
+      "required": false,
+      "default_in": "vendor/axoasset/src/compression.rs:35",
+      "set_in": [],
+      "what": "Compression level of the vendored axoasset."
+    },
+    {
+      "name": "AXOASSET_ZSTD_LEVEL",
+      "secret": false,
+      "units": [
+        "axoasset"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "vendor/axoasset/src/compression.rs:38",
+      "required": false,
+      "default_in": "vendor/axoasset/src/compression.rs:41",
+      "set_in": [],
+      "what": "Compression level of the vendored axoasset."
     }
   ],
   "logins": [
@@ -6139,22 +7573,22 @@
       "why": "The end-to-end tests open the search, its Inspect tab and the thread picker; these two have unit tests of their views."
     },
     {
-      "class": "no_debug",
-      "unit": "atuin",
-      "what": "No debug command is declared.",
-      "why": "The development container lists a debugger extension and no launch configuration; attaching a debugger has no convention of the runtime."
+      "class": "port_not_declared",
+      "unit": "atuin-cli-docs",
+      "what": "The port of mkdocs serve.",
+      "why": "docs/mkdocs.yml has no dev_addr and CONTRIBUTING.md:158 passes none, so MkDocs decides."
     },
     {
       "class": "no_debug",
       "unit": "atuin-server",
       "what": "No debug command is declared.",
-      "why": "No launch configuration in the repository; attaching a debugger has no convention of the runtime."
+      "why": "Searched for .vscode, .idea, .run and .zed folders, launch.json, devcontainer.json, the scripts and the documentation: the only trace is a debug log level in the example compose file (docs/docs/self-hosting/docker.md:39)."
     },
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "cargo check in six forms (pipeline.yml:226-230, 246-251, 271), cargo clippy (290), cargo doc (303), cargo fmt (316), cargo deny check and its bans (329-335), cargo package (354), nix flake check (403), nix fmt (441), codespell (450), shellcheck (461), vale (476), the demos (demos.sh and demos-publish.sh), the devenv scripts ci-check, ci-clippy, ci-fmt, ci-deny, ci-docs, ci-vale, ci-codespell, ci-shellcheck and ci-msrv, dist plan and host, gh release create, komac, scripts/release.sh, vendor/vendor.sh, atuin-dev-reset and atuin-real.",
-      "why": "Checks, linters, formatting, packaging, recordings, release and maintenance of the sandbox are none of the five kinds."
+      "what": "cargo check in six forms on Linux and macOS and in windows.sh (pipeline.yml:226-230, 246-251, windows.sh:19-24), cargo check for the oldest Rust (271), cargo clippy (290), cargo doc (303), cargo fmt (316), cargo deny check and its bans (329-335), nix flake check (403), nix fmt (441), codespell (450), shellcheck (461), vale (476), the devenv scripts ci-check, ci-clippy, ci-fmt, ci-deny, ci-docs, ci-vale, ci-codespell, ci-shellcheck and ci-msrv, dist plan and dist host, the version bump, changelog and pull request steps of scripts/release.sh and beta-release.yml, the monthly update of the Nix lock (update-nix-deps.yml), vendor/vendor.sh, atuin-dev-reset and atuin-real.",
+      "why": "Checks, linters, formatting, the preparation of a release and maintenance of the sandbox and of the lock files are none of the six kinds; the publications themselves are deploys entries."
     },
     {
       "class": "other_kind",
@@ -6171,20 +7605,20 @@
     {
       "class": "not_established",
       "unit": "atuin-ai",
-      "what": "Whether render-tests.sh and replay-states.sh work: they run atuin-ai -- debug-render and atuin -- ai debug-render.",
-      "why": "The crate atuin-ai has no binary and its Command has no debug-render at this commit, so their last step cannot run; they are no entries, only their builds are."
+      "what": "The rendering scripts of atuin-ai: render-tests.sh:32 runs cargo run -p atuin-ai -- debug-render and replay-states.sh:48 and 66 run atuin ai debug-render.",
+      "why": "At this commit crates/atuin-ai has no src/main.rs and no [[bin]], and no source file holds debug-render, so the last step of both cannot work; whether they are to be repaired or removed is not written. Only their builds are entries."
     },
     {
       "class": "not_established",
       "unit": ".",
-      "what": "Variables of the operating system or of other programs that the code only looks at are not listed: HOME, PATH, PATHEXT, SHELL, SHLVL, USER, PWD, TMPDIR, TMUX, LANG and LC_, SSH_CONNECTION, SSH_TTY, DISPLAY, WAYLAND_DISPLAY, LOCALAPPDATA, SystemRoot, BLE_, SYSTEMD_EXEC_PID, XPC_SERVICE_NAME, the variables Buildkite, GitHub Actions and Cargo set by themselves, OUT_DIR, and the variables between one shell script and its functions.",
+      "what": "Variables of the operating system or of other programs that the code only looks at are not listed: HOME, LOGNAME, TERM, PATH, PATHEXT, SHELL, SHLVL, USER, PWD, TMPDIR, TMUX, LANG and LC_, SSH_CONNECTION, SSH_TTY, DISPLAY, WAYLAND_DISPLAY, LOCALAPPDATA, SystemRoot, BLE_, SYSTEMD_EXEC_PID, XPC_SERVICE_NAME, the variables Buildkite, GitHub Actions and Cargo set by themselves, OUT_DIR, the address of the devenv PostgreSQL (PGHOST, PGPORT, DEVENV_ROOT, DEVENV_STATE), LD_LIBRARY_PATH of the Nix shells, and the variables between the steps of one workflow or between one shell script and its functions.",
       "why": "Nobody sets them to run the project."
     },
     {
       "class": "not_established",
-      "unit": "atuin-server",
-      "what": "Whether CONTRIBUTING's cargo run -- works as written, and the other starts that need a toolchain.",
-      "why": "Nothing was run."
+      "unit": ".",
+      "what": "Whether the starts that need a toolchain, a terminal or a database work on a given machine.",
+      "why": "Nothing was run. By reading, CONTRIBUTING's cargo run -- (line 125) cannot choose between the binaries atuin and atuin-server, since no manifest sets default-run."
     },
     {
       "class": "outside_repository",
@@ -6201,7 +7635,7 @@
     {
       "class": "secret_in_source",
       "unit": "atuin-server",
-      "what": "The password in the default database address of the tests, crates/atuin-server/tests/common/mod.rs:21 and crates/atuin-server/tests/db_password_file.rs:11; example passwords in the commented addresses of crates/atuin-server/server.toml:11 and 13, and in the documentation (docs/docs/self-hosting/docker.md:64, kubernetes.md:22 and 26, server-setup.md:48).",
+      "what": "The password in the default database address of the tests, crates/atuin-server/tests/common/mod.rs:21 and crates/atuin-server/tests/db_password_file.rs:11; example passwords in the commented addresses of crates/atuin-server/server.toml:11 and 13, and in the documentation (docs/docs/self-hosting/docker.md:64, kubernetes.md:22 and 26, server-setup.md:39 to 114), and in the Secret manifest of k8s/secrets.yaml:8 and 12.",
       "why": "Test and example credentials written in the source."
     },
     {
@@ -6213,8 +7647,8 @@
     {
       "class": "external_account_required",
       "unit": ".",
-      "what": "The demos run Claude Code and Codex on real keys, and the release needs accounts of GitHub, Cloudflare, Cachix and crates.io.",
-      "why": "The keys are secrets of the pipelines."
+      "what": "The demos run Claude Code and Codex on real keys, and the publications need accounts of GitHub (with a fork of winget-pkgs), Cloudflare, Cachix and crates.io.",
+      "why": "The keys are secrets of the pipelines, and the crates.io login is on the computer of the maintainer."
     },
     {
       "class": "not_established",

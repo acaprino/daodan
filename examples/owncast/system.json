@@ -2,7 +2,7 @@
  "case": "owncast",
  "root": "stack-owncast-b2c4e695",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "commit": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
  "nodes": [
   {
@@ -477,6 +477,45 @@
    ]
   },
   {
+   "name": "Docker Hub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "registry of the base images and of the images of a release",
+   "mode": "image pull by the builds, image push by hand with Earthly",
+   "evidence": [
+    "Earthfile:3",
+    "docs/Release.md:42"
+   ],
+   "what": "The images the builds start from, and the image owncast/owncast of a tagged release.",
+   "proof": [
+    {
+     "at": "docs/Release.md:42",
+     "has": "earthly --push +docker-all"
+    }
+   ]
+  },
+  {
+   "name": "DigitalOcean Spaces",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "digitalocean",
+   "family": "provider",
+   "role": "download address of the cross compilers",
+   "mode": "HTTPS download during the build",
+   "evidence": [
+    "Earthfile:22"
+   ],
+   "what": "The storage of the project that holds the C cross compilers of the builds for other processors.",
+   "proof": [
+    {
+     "at": "Earthfile:22",
+     "has": "digitaloceanspaces.com"
+    }
+   ]
+  },
+  {
    "name": "Chromatic",
    "type": "servizio o API",
    "position": "external",
@@ -606,6 +645,22 @@
     {
      "at": "test/automated/plugins/run.sh:35",
      "has": "owncast/plugin-sdk"
+    }
+   ]
+  },
+  {
+   "name": "Plugin sandboxed network host",
+   "type": "servizio o API",
+   "position": "unseen",
+   "where": "the hosts that the manifest of each installed plugin declares in network.allowedHosts",
+   "evidence": [
+    "services/plugins/manager.go:1795"
+   ],
+   "what": "An HTTP address that a plugin with the network permission may call from the sandbox.",
+   "proof": [
+    {
+     "at": "services/plugins/manager.go:1795",
+     "has": "manifest.Network.AllowedHosts"
     }
    ]
   },
@@ -2022,7 +2077,7 @@
     "POST /api/admin/config/notifications/browser",
     "POST /api/admin/yp/reset"
    ],
-   "what": "One route for each setting of the server, 52 in all, and the reset of the directory registration.",
+   "what": "One route for each setting of the server, 51 in all, and the reset of the directory registration.",
    "proof": [
     {
      "at": "webserver/handlers/generated/generated.gen.go:6143",
@@ -3541,6 +3596,22 @@
    ]
   },
   {
+   "name": "Release build",
+   "type": "altro",
+   "inside": "Build and release",
+   "members": [
+    "docs/Release.md",
+    "Earthfile"
+   ],
+   "what": "The steps a maintainer runs by hand for a tagged release: archives, GitHub release, Docker Hub images and the version of the installer.",
+   "proof": [
+    {
+     "at": "docs/Release.md:19",
+     "has": "earthly +package-all"
+    }
+   ]
+  },
+  {
    "name": "API code generator",
    "type": "altro",
    "inside": "Build and release",
@@ -3727,6 +3798,74 @@
    ]
   },
   {
+   "name": "Refused broadcast",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Broadcasting software",
+    "RTMP ingest",
+    "Setting",
+    "Log files"
+   ],
+   "entries": [
+    {
+     "node": "RTMP ingest",
+     "kind": "evento hardware",
+     "what": "an encoder connects with a wrong key, or while another broadcast runs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Broadcasting software",
+     "what": "the encoder is disconnected"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Broadcasting software",
+     "to": "RTMP ingest",
+     "data": "stream key",
+     "kind": "trasferisce",
+     "cite": "services/rtmp/rtmp.go:49",
+     "has": "HandleNetConn"
+    },
+    {
+     "from": "Setting",
+     "to": "RTMP ingest",
+     "data": "valid stream keys",
+     "kind": "legge",
+     "cite": "services/rtmp/rtmp.go:69",
+     "has": "GetStreamKeys"
+    },
+    {
+     "from": "RTMP ingest",
+     "to": "Broadcasting software",
+     "data": "closed connection for a wrong key",
+     "kind": "trasferisce",
+     "cite": "services/rtmp/rtmp.go:85",
+     "has": "nc.Close()"
+    },
+    {
+     "from": "RTMP ingest",
+     "to": "Broadcasting software",
+     "data": "closed connection for a second broadcast",
+     "kind": "trasferisce",
+     "cite": "services/rtmp/rtmp.go:64",
+     "has": "nc.Close()"
+    },
+    {
+     "from": "RTMP ingest",
+     "to": "Log files",
+     "data": "address of the refused encoder",
+     "kind": "scrive",
+     "cite": "services/rtmp/rtmp.go:84",
+     "has": "invalid streaming key"
+    }
+   ]
+  },
+  {
    "name": "Video upload to object storage",
    "area": "integrazioni esterne",
    "types": [
@@ -3876,13 +4015,16 @@
     "HLS folder",
     "Offline reset",
     "Webhook delivery",
-    "Setting"
+    "Setting",
+    "Broadcasting software",
+    "RTMP ingest",
+    "Video storage"
    ],
    "entries": [
     {
-     "node": "Stream service",
+     "node": "RTMP ingest",
      "kind": "evento hardware",
-     "what": "the broadcast stops and ffmpeg exits"
+     "what": "the encoder disconnects or is silent for ten seconds"
     }
    ],
    "effects": [
@@ -3892,6 +4034,22 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Broadcasting software",
+     "to": "RTMP ingest",
+     "data": "end of the broadcast, or ten seconds of silence",
+     "kind": "trasferisce",
+     "cite": "services/rtmp/rtmp.go:114",
+     "has": "neterr.Timeout()"
+    },
+    {
+     "from": "RTMP ingest",
+     "to": "FFmpeg",
+     "data": "end of the input",
+     "kind": "trasferisce",
+     "cite": "services/rtmp/rtmp.go:135",
+     "has": "s.pipe.Close()"
+    },
     {
      "from": "FFmpeg",
      "to": "Stream service",
@@ -3931,6 +4089,14 @@
      "kind": "scrive",
      "cite": "services/stream/offline.go:56",
      "has": "utils.Copy"
+    },
+    {
+     "from": "Stream service",
+     "to": "Video storage",
+     "data": "offline clip and closed playlist of each quality",
+     "kind": "chiama",
+     "cite": "services/stream/offline.go:60",
+     "has": "s.storage.Save(segmentFilePath"
     },
     {
      "from": "Stream service",
@@ -4027,7 +4193,8 @@
    ],
    "nodes": [
     "Monitoring API",
-    "RTMP ingest"
+    "RTMP ingest",
+    "Broadcasting software"
    ],
    "entries": [
     {
@@ -4038,7 +4205,7 @@
    ],
    "effects": [
     {
-     "node": "RTMP ingest",
+     "node": "Broadcasting software",
      "what": "the inbound connection is closed"
     }
    ],
@@ -4050,6 +4217,14 @@
      "kind": "chiama",
      "cite": "webserver/handlers/admin/disconnect.go:16",
      "has": "a.rtmp.Disconnect()"
+    },
+    {
+     "from": "RTMP ingest",
+     "to": "Broadcasting software",
+     "data": "closed connection",
+     "kind": "trasferisce",
+     "cite": "services/rtmp/rtmp.go:134",
+     "has": "conn.Close()"
     }
    ]
   },
@@ -4176,11 +4351,19 @@
     },
     {
      "from": "Pages and static files",
-     "to": "HLS endpoint",
+     "to": "External video player",
      "data": "redirect to the playlist",
      "kind": "trasferisce",
      "cite": "webserver/handlers/index.go:32",
-     "has": "/hls/stream.m3u8"
+     "has": "\"/hls/stream.m3u8\""
+    },
+    {
+     "from": "External video player",
+     "to": "HLS endpoint",
+     "data": "playlists and segments",
+     "kind": "chiama",
+     "cite": "webserver/router/router.go:71",
+     "has": "/hls/*"
     },
     {
      "from": "HLS folder",
@@ -4272,12 +4455,28 @@
      "has": "getConfigResponse"
     },
     {
+     "from": "Pages and static files",
+     "to": "Viewer state",
+     "data": "status and configuration written in the page",
+     "kind": "trasferisce",
+     "cite": "webserver/handlers/index.go:123",
+     "has": "StatusJSON"
+    },
+    {
      "from": "Viewer state",
      "to": "Viewer API",
      "data": "status every five seconds",
      "kind": "chiama",
      "cite": "web/services/status-service.ts:12",
      "has": "fetch(ENDPOINT)"
+    },
+    {
+     "from": "Stream service",
+     "to": "Viewer API",
+     "data": "current status",
+     "kind": "legge",
+     "cite": "webserver/handlers/status.go:26",
+     "has": "h.stream.GetStatus()"
     }
    ]
   },
@@ -4625,7 +4824,8 @@
     "Chat user",
     "Webhook delivery",
     "Chat API",
-    "Chat message"
+    "Chat message",
+    "Chat panel"
    ],
    "entries": [
     {
@@ -4667,6 +4867,14 @@
     },
     {
      "from": "Chat server",
+     "to": "Chat panel",
+     "data": "join notice, when it is enabled",
+     "kind": "trasferisce",
+     "cite": "services/chat/server.go:209",
+     "has": "s.Broadcast(userJoinedEvent"
+    },
+    {
+     "from": "Chat server",
      "to": "Webhook delivery",
      "data": "user joined event",
      "kind": "chiama",
@@ -4688,6 +4896,58 @@
      "kind": "legge",
      "cite": "webserver/handlers/chat.go:36",
      "has": "GetChatHistory"
+    }
+   ]
+  },
+  {
+   "name": "Chat departure",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Viewer state",
+    "Chat server",
+    "Chat panel",
+    "Webhook delivery"
+   ],
+   "entries": [
+    {
+     "node": "Chat server",
+     "kind": "messaggio",
+     "what": "the websocket of a client closes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat panel",
+     "what": "the others see that the user left, when the notices are enabled"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Viewer state",
+     "to": "Chat server",
+     "data": "end of the connection",
+     "kind": "trasferisce",
+     "cite": "services/chat/chatclient.go:115",
+     "has": "c.conn.ReadMessage()"
+    },
+    {
+     "from": "Chat server",
+     "to": "Chat panel",
+     "data": "departure notice, ten seconds later",
+     "kind": "trasferisce",
+     "cite": "services/chat/server.go:288",
+     "has": "s.Broadcast(userPartEvent"
+    },
+    {
+     "from": "Chat server",
+     "to": "Webhook delivery",
+     "data": "user parted event",
+     "kind": "chiama",
+     "cite": "services/chat/server.go:293",
+     "has": "SendChatEventUserParted"
     }
    ]
   },
@@ -4856,8 +5116,8 @@
      "to": "Chat panel",
      "data": "name change notice",
      "kind": "trasferisce",
-     "cite": "services/chat/server.go:401",
-     "has": "Broadcast"
+     "cite": "services/chat/events.go:100",
+     "has": "s.Broadcast(payload)"
     }
    ]
   },
@@ -5013,7 +5273,8 @@
     "Chat API",
     "Chat user",
     "Chat server",
-    "Banned address"
+    "Banned address",
+    "Access control"
    ],
    "entries": [
     {
@@ -5047,6 +5308,14 @@
     },
     {
      "from": "Chat API",
+     "to": "Access control",
+     "data": "moderator's token",
+     "kind": "chiama",
+     "cite": "webserver/handlers/handler.go:58",
+     "has": "RequireUserModerationScopeAccesstoken"
+    },
+    {
+     "from": "Chat API",
      "to": "Chat user",
      "data": "disabled state",
      "kind": "scrive",
@@ -5068,6 +5337,22 @@
      "kind": "scrive",
      "cite": "webserver/handlers/admin/chat.go:195",
      "has": "BanIPAddress"
+    },
+    {
+     "from": "Chat API",
+     "to": "Chat server",
+     "data": "messages of the user to hide",
+     "kind": "chiama",
+     "cite": "webserver/handlers/admin/chat.go:164",
+     "has": "SetMessagesVisibility"
+    },
+    {
+     "from": "Chat API",
+     "to": "Chat server",
+     "data": "removal notice",
+     "kind": "chiama",
+     "cite": "webserver/handlers/admin/chat.go:186",
+     "has": "SendSystemAction"
     }
    ]
   },
@@ -5081,7 +5366,10 @@
     "Moderation menu",
     "Chat API",
     "Chat user",
-    "Chat message"
+    "Chat message",
+    "Chat moderator",
+    "Chat server",
+    "Access control"
    ],
    "entries": [
     {
@@ -5098,6 +5386,14 @@
    ],
    "arrows": [
     {
+     "from": "Chat moderator",
+     "to": "Moderation menu",
+     "data": "user to look up",
+     "kind": "usa",
+     "cite": "web/components/chat/ChatModerationDetailsModal/ChatModerationDetailsModal.tsx:104",
+     "has": "/api/moderation/chat/user/"
+    },
+    {
      "from": "Moderation menu",
      "to": "Chat API",
      "data": "user's id",
@@ -5106,12 +5402,28 @@
      "has": "/api/moderation/chat/user/"
     },
     {
+     "from": "Chat API",
+     "to": "Access control",
+     "data": "moderator's token",
+     "kind": "chiama",
+     "cite": "webserver/handlers/moderation.go:10",
+     "has": "RequireUserModerationScopeAccesstoken"
+    },
+    {
      "from": "Chat user",
      "to": "Chat API",
      "data": "user",
      "kind": "legge",
      "cite": "webserver/handlers/moderation/moderation.go:61",
      "has": "GetUserByID"
+    },
+    {
+     "from": "Chat server",
+     "to": "Chat API",
+     "data": "open connections of the user",
+     "kind": "legge",
+     "cite": "webserver/handlers/moderation/moderation.go:68",
+     "has": "h.chat.GetClientsForUser(uid)"
     },
     {
      "from": "Chat message",
@@ -5239,7 +5551,8 @@
     "IndieAuth sign-in",
     "IndieAuth provider",
     "Linked identity",
-    "Chat user"
+    "Chat user",
+    "Access token"
    ],
    "entries": [
     {
@@ -5280,6 +5593,14 @@
      "has": "StartAuthFlow"
     },
     {
+     "from": "IndieAuth sign-in",
+     "to": "IndieAuth provider",
+     "data": "page of the website that names its authorization endpoint",
+     "kind": "chiama",
+     "cite": "auth/indieauth/helpers.go:86",
+     "has": "client.Get(htmlDocScrapeURL"
+    },
+    {
      "from": "Authenticate dialog",
      "to": "IndieAuth provider",
      "data": "redirect to the authorization page",
@@ -5318,6 +5639,14 @@
      "kind": "scrive",
      "cite": "webserver/handlers/auth/indieauth/client.go:133",
      "has": "SetUserAsAuthenticated"
+    },
+    {
+     "from": "Sign-in API",
+     "to": "Access token",
+     "data": "token moved to the user who already has this website",
+     "kind": "scrive",
+     "cite": "webserver/handlers/auth/indieauth/client.go:104",
+     "has": "SetAccessTokenToOwner"
     }
    ]
   },
@@ -5334,7 +5663,10 @@
     "Fediverse sign-in",
     "Outbox",
     "Linked identity",
-    "Chat user"
+    "Chat user",
+    "Remote account resolver",
+    "Delivery queue",
+    "Access token"
    ],
    "entries": [
     {
@@ -5383,6 +5715,22 @@
      "has": "SendDirectFederatedMessage"
     },
     {
+     "from": "Outbox",
+     "to": "Remote account resolver",
+     "data": "account that receives the code",
+     "kind": "chiama",
+     "cite": "services/activitypub/outbox/outbox.go:176",
+     "has": "GetWebfingerLinks(account)"
+    },
+    {
+     "from": "Outbox",
+     "to": "Delivery queue",
+     "data": "direct message with the code",
+     "kind": "trasferisce",
+     "cite": "services/activitypub/outbox/outbox.go:364",
+     "has": "s.workerpool.Enqueue"
+    },
+    {
      "from": "Authenticate dialog",
      "to": "Sign-in API",
      "data": "code",
@@ -5413,6 +5761,14 @@
      "kind": "scrive",
      "cite": "webserver/handlers/auth/fediverse/fediverse.go:150",
      "has": "SetUserAsAuthenticated"
+    },
+    {
+     "from": "Sign-in API",
+     "to": "Access token",
+     "data": "token moved to the user who already has this account",
+     "kind": "scrive",
+     "cite": "webserver/handlers/auth/fediverse/fediverse.go:120",
+     "has": "SetAccessTokenToOwner"
     }
    ]
   },
@@ -5554,11 +5910,106 @@
     },
     {
      "from": "Viewer gate",
-     "to": "Plugin pages",
+     "to": "Browser",
      "data": "redirect to the plugin's sign-in page",
      "kind": "trasferisce",
      "cite": "pluginhost/authgate.go:305",
-     "has": "http.Redirect"
+     "has": "http.Redirect(w, r, loginURL"
+    },
+    {
+     "from": "Browser",
+     "to": "Plugin pages",
+     "data": "sign-in page of the plugin",
+     "kind": "chiama",
+     "cite": "webserver/router/router.go:86",
+     "has": "/plugins/*"
+    }
+   ]
+  },
+  {
+   "name": "Sign-in through a gate plugin",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Plugin pages",
+    "Plugin host",
+    "Chat user",
+    "Linked identity",
+    "Access token",
+    "Viewer gate"
+   ],
+   "entries": [
+    {
+     "node": "Plugin pages",
+     "kind": "rotta",
+     "what": "a visitor completes the plugin's sign-in page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "what": "the session cookie opens the site"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Plugin pages",
+     "data": "answer to the sign-in",
+     "kind": "chiama",
+     "cite": "webserver/router/router.go:86",
+     "has": "/plugins/*"
+    },
+    {
+     "from": "Plugin pages",
+     "to": "Plugin host",
+     "data": "request for the plugin's handler",
+     "kind": "chiama",
+     "cite": "services/plugins/server.go:494",
+     "has": "serveDynamic"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Chat user",
+     "data": "user of the visitor",
+     "kind": "scrive",
+     "cite": "pluginhost/pluginhost.go:2007",
+     "has": "CreateAnonymousUser"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Linked identity",
+     "data": "identity given by the plugin",
+     "kind": "scrive",
+     "cite": "pluginhost/pluginhost.go:2022",
+     "has": "users.AddAuth"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Access token",
+     "data": "token of the new session",
+     "kind": "scrive",
+     "cite": "pluginhost/pluginhost.go:2072",
+     "has": "AddAccessTokenForUser"
+    },
+    {
+     "from": "Plugin pages",
+     "to": "Browser",
+     "data": "signed session cookie",
+     "kind": "trasferisce",
+     "cite": "services/plugins/server.go:651",
+     "has": "http.SetCookie"
+    },
+    {
+     "from": "Browser",
+     "to": "Viewer gate",
+     "data": "request with the session cookie",
+     "kind": "chiama",
+     "cite": "pluginhost/authgate.go:253",
+     "has": "h.serveGated"
     }
    ]
   },
@@ -5714,6 +6165,179 @@
      "kind": "trasferisce",
      "cite": "webserver/handlers/remoteFollow.go:56",
      "has": "WriteResponse"
+    }
+   ]
+  },
+  {
+   "name": "Profile lookup from the Fediverse",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Fediverse servers",
+    "Fediverse endpoints",
+    "Setting",
+    "Follower",
+    "Federated post",
+    "Other Owncast servers"
+   ],
+   "entries": [
+    {
+     "node": "Fediverse endpoints",
+     "kind": "rotta",
+     "what": "GET /.well-known/webfinger, /.well-known/nodeinfo, /federation/user/* or /federation/*"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Fediverse servers",
+     "what": "the server knows the account, its followers and its posts"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Fediverse servers",
+     "to": "Fediverse endpoints",
+     "data": "account to find",
+     "kind": "chiama",
+     "cite": "webserver/router/router.go:190",
+     "has": "apc.WebfingerHandler"
+    },
+    {
+     "from": "Setting",
+     "to": "Fediverse endpoints",
+     "data": "federation account of the server",
+     "kind": "legge",
+     "cite": "services/activitypub/controllers/webfinger.go:53",
+     "has": "GetFederatedInboxMap"
+    },
+    {
+     "from": "Fediverse servers",
+     "to": "Fediverse endpoints",
+     "data": "actor, outbox or followers request",
+     "kind": "chiama",
+     "cite": "webserver/router/router.go:77",
+     "has": "apc.ActorHandler"
+    },
+    {
+     "from": "Follower",
+     "to": "Fediverse endpoints",
+     "data": "number of followers",
+     "kind": "legge",
+     "cite": "services/activitypub/controllers/followers.go:59",
+     "has": "c.followers.GetCount()"
+    },
+    {
+     "from": "Federated post",
+     "to": "Fediverse endpoints",
+     "data": "post of an address",
+     "kind": "legge",
+     "cite": "services/activitypub/controllers/object.go:32",
+     "has": "GetObjectByIRI"
+    },
+    {
+     "from": "Other Owncast servers",
+     "to": "Fediverse endpoints",
+     "data": "NodeInfo request",
+     "kind": "chiama",
+     "cite": "webserver/router/router.go:196",
+     "has": "apc.NodeInfoController"
+    },
+    {
+     "from": "Fediverse endpoints",
+     "to": "Fediverse servers",
+     "data": "signed description of the actor",
+     "kind": "trasferisce",
+     "cite": "services/activitypub/controllers/actors.go:50",
+     "has": "requests.WriteStreamResponse"
+    }
+   ]
+  },
+  {
+   "name": "Signature check of an inbound activity",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Fediverse servers",
+    "Fediverse endpoints",
+    "Inbox queue",
+    "Remote account resolver",
+    "Setting",
+    "Follower",
+    "Event dispatcher"
+   ],
+   "entries": [
+    {
+     "node": "Fediverse endpoints",
+     "kind": "rotta",
+     "what": "POST /federation/user/{account}/inbox"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Inbox queue",
+     "what": "an activity without a valid signature, or from a blocked server or account, is dropped"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Fediverse servers",
+     "to": "Fediverse endpoints",
+     "data": "signed activity",
+     "kind": "chiama",
+     "cite": "services/activitypub/controllers/actors.go:31",
+     "has": "c.InboxHandler"
+    },
+    {
+     "from": "Fediverse endpoints",
+     "to": "Inbox queue",
+     "data": "activity",
+     "kind": "trasferisce",
+     "cite": "services/activitypub/controllers/inbox.go:60",
+     "has": "c.inbox.AddToQueue"
+    },
+    {
+     "from": "Inbox queue",
+     "to": "Remote account resolver",
+     "data": "key that signed the request",
+     "kind": "chiama",
+     "cite": "services/activitypub/inbox/worker.go:258",
+     "has": "GetResolvedPublicKeyFromIRI"
+    },
+    {
+     "from": "Remote account resolver",
+     "to": "Fediverse servers",
+     "data": "key lookup",
+     "kind": "chiama",
+     "cite": "services/activitypub/resolvers/resolve.go:79",
+     "has": "client.Do(req)"
+    },
+    {
+     "from": "Setting",
+     "to": "Inbox queue",
+     "data": "blocked servers",
+     "kind": "legge",
+     "cite": "services/activitypub/inbox/worker.go:330",
+     "has": "GetBlockedFederatedDomains"
+    },
+    {
+     "from": "Follower",
+     "to": "Inbox queue",
+     "data": "blocked account",
+     "kind": "legge",
+     "cite": "services/activitypub/inbox/worker.go:342",
+     "has": "s.followers.GetByIRI"
+    },
+    {
+     "from": "Inbox queue",
+     "to": "Event dispatcher",
+     "data": "verified activity",
+     "kind": "chiama",
+     "cite": "services/activitypub/inbox/worker.go:62",
+     "has": "s.publishFediverseEvent"
     }
    ]
   },
@@ -6043,7 +6667,10 @@
     "Fediverse endpoints",
     "Inbox queue",
     "Federated post",
-    "Delivery queue"
+    "Delivery queue",
+    "Setting",
+    "Fediverse activity",
+    "Event dispatcher"
    ],
    "entries": [
     {
@@ -6076,6 +6703,22 @@
      "has": "AddToQueue"
     },
     {
+     "from": "Federated post",
+     "to": "Inbox queue",
+     "data": "quoted post",
+     "kind": "legge",
+     "cite": "services/activitypub/inbox/quote.go:53",
+     "has": "GetNoteByIRI"
+    },
+    {
+     "from": "Setting",
+     "to": "Inbox queue",
+     "data": "choice to allow quotes",
+     "kind": "legge",
+     "cite": "services/activitypub/inbox/quote.go:53",
+     "has": "GetFederationEnableQuotes"
+    },
+    {
      "from": "Inbox queue",
      "to": "Federated post",
      "data": "quote authorization",
@@ -6090,6 +6733,22 @@
      "kind": "trasferisce",
      "cite": "services/activitypub/inbox/quote.go:72",
      "has": "SendQuoteRequestAccept"
+    },
+    {
+     "from": "Inbox queue",
+     "to": "Fediverse activity",
+     "data": "quote",
+     "kind": "scrive",
+     "cite": "services/activitypub/inbox/quote.go:75",
+     "has": "ClaimInboundFediverseActivity"
+    },
+    {
+     "from": "Inbox queue",
+     "to": "Event dispatcher",
+     "data": "quote event",
+     "kind": "chiama",
+     "cite": "services/activitypub/inbox/quote.go:82",
+     "has": "FediverseEngagementQuote"
     }
    ]
   },
@@ -6225,7 +6884,9 @@
     "Streamer",
     "Followers",
     "Federation API",
-    "Follower"
+    "Follower",
+    "Featured Streams",
+    "Delivery queue"
    ],
    "entries": [
     {
@@ -6264,6 +6925,22 @@
      "kind": "scrive",
      "cite": "services/activitypub/activitypub.go:261",
      "has": "RemoveByIRITx"
+    },
+    {
+     "from": "Featured Streams",
+     "to": "Federation API",
+     "data": "directory to remove",
+     "kind": "chiama",
+     "cite": "web/hooks/useDirectoryFollowers.tsx:56",
+     "has": "API_REMOVE_FOLLOWER"
+    },
+    {
+     "from": "Federation API",
+     "to": "Delivery queue",
+     "data": "Reject activity, when the follower is a directory",
+     "kind": "trasferisce",
+     "cite": "services/activitypub/activitypub.go:257",
+     "has": "s.workerpool.EnqueueTx"
     }
    ]
   },
@@ -6806,7 +7483,9 @@
     "Featured Streams",
     "Federation API",
     "Featured server",
-    "Outbox"
+    "Outbox",
+    "Remote account resolver",
+    "Delivery queue"
    ],
    "entries": [
     {
@@ -6853,6 +7532,74 @@
      "kind": "chiama",
      "cite": "webserver/handlers/admin/federatedservers.go:241",
      "has": "SendUnfollowRequestToOwncastServerURL"
+    },
+    {
+     "from": "Outbox",
+     "to": "Remote account resolver",
+     "data": "server to look up",
+     "kind": "chiama",
+     "cite": "services/activitypub/outbox/follow.go:86",
+     "has": "FetchNodeInfo"
+    },
+    {
+     "from": "Outbox",
+     "to": "Delivery queue",
+     "data": "Undo activity",
+     "kind": "trasferisce",
+     "cite": "services/activitypub/outbox/follow.go:162",
+     "has": "s.workerpool.Enqueue"
+    }
+   ]
+  },
+  {
+   "name": "Featured server order",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Streamer",
+    "Featured Streams",
+    "Federation API",
+    "Featured server"
+   ],
+   "entries": [
+    {
+     "node": "Featured Streams",
+     "kind": "controllo dell'interfaccia",
+     "what": "the streamer moves a server up or down"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Featured server",
+     "what": "the new place in the list"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Streamer",
+     "to": "Featured Streams",
+     "data": "server and direction",
+     "kind": "usa",
+     "cite": "web/components/admin/FederatedServers/FederatedServersTable.tsx:227",
+     "has": "onReorder(record.id, 'up')"
+    },
+    {
+     "from": "Featured Streams",
+     "to": "Federation API",
+     "data": "server and direction",
+     "kind": "chiama",
+     "cite": "web/hooks/useFederatedServers.tsx:153",
+     "has": "/reorder"
+    },
+    {
+     "from": "Federation API",
+     "to": "Featured server",
+     "data": "new place",
+     "kind": "scrive",
+     "cite": "webserver/handlers/admin/federatedservers.go:281",
+     "has": "repo.ReorderFederatedServer"
     }
    ]
   },
@@ -6914,6 +7661,14 @@
      "kind": "chiama",
      "cite": "web/hooks/useFeatureRequests.tsx:57",
      "has": "API_APPROVE_FOLLOWER"
+    },
+    {
+     "from": "Federation API",
+     "to": "Follower",
+     "data": "decision",
+     "kind": "scrive",
+     "cite": "services/activitypub/activitypub.go:212",
+     "has": "ApprovePreviousRequestTx"
     },
     {
      "from": "Federation API",
@@ -7043,7 +7798,10 @@
     "Web push service",
     "Push service worker",
     "Discord",
-    "Setting"
+    "Setting",
+    "Follower",
+    "Delivery queue",
+    "Federated post"
    ],
    "entries": [
     {
@@ -7070,6 +7828,30 @@
      "kind": "chiama",
      "cite": "services/stream/stream.go:335",
      "has": "SendLive"
+    },
+    {
+     "from": "Follower",
+     "to": "Outbox",
+     "data": "inboxes of the followers",
+     "kind": "legge",
+     "cite": "services/activitypub/outbox/outbox.go:292",
+     "has": "GetUniqueDeliveryInboxes"
+    },
+    {
+     "from": "Outbox",
+     "to": "Delivery queue",
+     "data": "go-live post for each inbox",
+     "kind": "trasferisce",
+     "cite": "services/activitypub/outbox/outbox.go:341",
+     "has": "EnqueueBatch"
+    },
+    {
+     "from": "Outbox",
+     "to": "Federated post",
+     "data": "go-live post",
+     "kind": "scrive",
+     "cite": "services/activitypub/outbox/outbox.go:167",
+     "has": "s.Add(note, noteID, true)"
     },
     {
      "from": "Stream service",
@@ -7118,6 +7900,14 @@
      "kind": "trasferisce",
      "cite": "notifications/discord/discord.go:55",
      "has": "client.Do(req)"
+    },
+    {
+     "from": "Go-live notifications",
+     "to": "Push subscription",
+     "data": "removal of a browser that is no longer subscribed",
+     "kind": "scrive",
+     "cite": "services/notifications/service.go:96",
+     "has": "RemoveNotificationForChannel"
     }
    ]
   },
@@ -7434,6 +8224,58 @@
    ]
   },
   {
+   "name": "Webhook removal",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Streamer",
+    "Webhooks",
+    "Webhooks and tokens API",
+    "Webhook"
+   ],
+   "entries": [
+    {
+     "node": "Webhooks",
+     "kind": "controllo dell'interfaccia",
+     "what": "the streamer deletes a webhook"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Webhook",
+     "what": "the address receives no more events"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Streamer",
+     "to": "Webhooks",
+     "data": "webhook to delete",
+     "kind": "usa",
+     "cite": "web/pages/admin/webhooks.tsx:217",
+     "has": "DELETE_WEBHOOK"
+    },
+    {
+     "from": "Webhooks",
+     "to": "Webhooks and tokens API",
+     "data": "webhook to delete",
+     "kind": "chiama",
+     "cite": "web/pages/admin/webhooks.tsx:217",
+     "has": "DELETE_WEBHOOK"
+    },
+    {
+     "from": "Webhooks and tokens API",
+     "to": "Webhook",
+     "data": "webhook to delete",
+     "kind": "scrive",
+     "cite": "webserver/handlers/admin/webhooks.go:76",
+     "has": "a.webhookRepository.DeleteWebhook"
+    }
+   ]
+  },
+  {
    "name": "Access token creation",
    "area": "integrazioni esterne",
    "types": [
@@ -7491,6 +8333,58 @@
      "kind": "scrive",
      "cite": "persistence/userrepository/userrepository.go:760",
      "has": "INSERT INTO users"
+    }
+   ]
+  },
+  {
+   "name": "Access token revocation",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Streamer",
+    "Access Tokens",
+    "Webhooks and tokens API",
+    "Access token"
+   ],
+   "entries": [
+    {
+     "node": "Access Tokens",
+     "kind": "controllo dell'interfaccia",
+     "what": "the streamer deletes a token"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Access token",
+     "what": "the integration can no longer call the API"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Streamer",
+     "to": "Access Tokens",
+     "data": "token to delete",
+     "kind": "usa",
+     "cite": "web/pages/admin/access-tokens.tsx:169",
+     "has": "DELETE_ACCESS_TOKEN"
+    },
+    {
+     "from": "Access Tokens",
+     "to": "Webhooks and tokens API",
+     "data": "token to delete",
+     "kind": "chiama",
+     "cite": "web/pages/admin/access-tokens.tsx:169",
+     "has": "DELETE_ACCESS_TOKEN"
+    },
+    {
+     "from": "Webhooks and tokens API",
+     "to": "Access token",
+     "data": "token to delete",
+     "kind": "scrive",
+     "cite": "webserver/handlers/admin/externalAPIUsers.go:103",
+     "has": "DeleteExternalAPIUser"
     }
    ]
   },
@@ -7612,6 +8506,155 @@
      "kind": "chiama",
      "cite": "webserver/handlers/admin/chat.go:363",
      "has": "SendSystemAction"
+    }
+   ]
+  },
+  {
+   "name": "Server state read by an integration",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Third-party integration",
+    "Integrations API",
+    "Access control",
+    "Chat message",
+    "Chat server",
+    "Chat user",
+    "Stream service"
+   ],
+   "entries": [
+    {
+     "node": "Integrations API",
+     "kind": "rotta",
+     "what": "GET /api/integrations/chat, /clients, /status or /moderation/chat/user/{userId}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Third-party integration",
+     "what": "the messages, the clients, a user or the status"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Third-party integration",
+     "to": "Integrations API",
+     "data": "request with a bearer token",
+     "kind": "chiama",
+     "cite": "webserver/handlers/integrations.go:74",
+     "has": "ExternalGetChatMessages"
+    },
+    {
+     "from": "Integrations API",
+     "to": "Access control",
+     "data": "token and scope",
+     "kind": "chiama",
+     "cite": "webserver/handlers/integrations.go:74",
+     "has": "RequireExternalAPIAccessToken"
+    },
+    {
+     "from": "Chat message",
+     "to": "Integrations API",
+     "data": "recent messages",
+     "kind": "legge",
+     "cite": "webserver/handlers/chat.go:36",
+     "has": "GetChatHistory"
+    },
+    {
+     "from": "Chat server",
+     "to": "Integrations API",
+     "data": "connected clients",
+     "kind": "legge",
+     "cite": "webserver/handlers/admin/connectedClients.go:13",
+     "has": "a.chat.GetClients()"
+    },
+    {
+     "from": "Chat user",
+     "to": "Integrations API",
+     "data": "user",
+     "kind": "legge",
+     "cite": "webserver/handlers/moderation/moderation.go:61",
+     "has": "GetUserByID"
+    },
+    {
+     "from": "Stream service",
+     "to": "Integrations API",
+     "data": "status of the stream",
+     "kind": "legge",
+     "cite": "webserver/handlers/admin/config.go:91",
+     "has": "a.stream.GetStatus()"
+    }
+   ]
+  },
+  {
+   "name": "Message visibility change by an integration",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Third-party integration",
+    "Integrations API",
+    "Chat and users API",
+    "Chat server",
+    "Chat message",
+    "Chat panel"
+   ],
+   "entries": [
+    {
+     "node": "Integrations API",
+     "kind": "rotta",
+     "what": "POST /api/integrations/chat/messagevisibility"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat panel",
+     "what": "the messages disappear or come back"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Third-party integration",
+     "to": "Integrations API",
+     "data": "messages and visibility",
+     "kind": "chiama",
+     "cite": "webserver/handlers/integrations.go:54",
+     "has": "ExternalUpdateMessageVisibility"
+    },
+    {
+     "from": "Integrations API",
+     "to": "Chat and users API",
+     "data": "messages and visibility",
+     "kind": "chiama",
+     "cite": "webserver/handlers/admin/chat.go:26",
+     "has": "a.UpdateMessageVisibility"
+    },
+    {
+     "from": "Chat and users API",
+     "to": "Chat server",
+     "data": "messages and visibility",
+     "kind": "chiama",
+     "cite": "webserver/handlers/admin/chat.go:51",
+     "has": "SetMessagesVisibility"
+    },
+    {
+     "from": "Chat server",
+     "to": "Chat message",
+     "data": "visibility",
+     "kind": "scrive",
+     "cite": "services/chat/messages.go:15",
+     "has": "SetMessageVisibilityForMessageIDs"
+    },
+    {
+     "from": "Chat server",
+     "to": "Chat panel",
+     "data": "visibility change",
+     "kind": "trasferisce",
+     "cite": "services/chat/messages.go:30",
+     "has": "s.Broadcast(payload)"
     }
    ]
   },
@@ -8027,6 +9070,75 @@
    ]
   },
   {
+   "name": "Favicon change",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Streamer",
+    "General",
+    "Settings API",
+    "Logo and favicon files",
+    "Setting"
+   ],
+   "entries": [
+    {
+     "node": "General",
+     "kind": "controllo dell'interfaccia",
+     "what": "the streamer uploads or resets the favicon"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Logo and favicon files",
+     "what": "the new favicon is served"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Streamer",
+     "to": "General",
+     "data": "image",
+     "kind": "usa",
+     "cite": "web/components/admin/EditFavicon.tsx:107",
+     "has": "postConfigUpdateToAPI"
+    },
+    {
+     "from": "General",
+     "to": "Settings API",
+     "data": "image",
+     "kind": "chiama",
+     "cite": "web/components/admin/EditFavicon.tsx:107",
+     "has": "postConfigUpdateToAPI"
+    },
+    {
+     "from": "Settings API",
+     "to": "Logo and favicon files",
+     "data": "image",
+     "kind": "scrive",
+     "cite": "webserver/handlers/admin/config.go:322",
+     "has": "os.WriteFile(imgPath"
+    },
+    {
+     "from": "Settings API",
+     "to": "Setting",
+     "data": "name of the image",
+     "kind": "scrive",
+     "cite": "webserver/handlers/admin/config.go:329",
+     "has": "SetFaviconPath"
+    },
+    {
+     "from": "Settings API",
+     "to": "Logo and favicon files",
+     "data": "removal, on a reset",
+     "kind": "scrive",
+     "cite": "webserver/handlers/admin/config.go:353",
+     "has": "os.Remove(faviconPath)"
+    }
+   ]
+  },
+  {
    "name": "Emoji upload",
    "area": "amministrazione",
    "types": [
@@ -8075,6 +9187,58 @@
      "kind": "scrive",
      "cite": "webserver/handlers/admin/emoji.go:62",
      "has": "os.WriteFile"
+    }
+   ]
+  },
+  {
+   "name": "Emoji removal",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Streamer",
+    "Emojis",
+    "Chat and users API",
+    "Emoji folder"
+   ],
+   "entries": [
+    {
+     "node": "Emojis",
+     "kind": "controllo dell'interfaccia",
+     "what": "the streamer deletes an emoji"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Emoji folder",
+     "what": "the emoji is gone from the chat"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Streamer",
+     "to": "Emojis",
+     "data": "emoji to delete",
+     "kind": "usa",
+     "cite": "web/pages/admin/chat/emojis.tsx:75",
+     "has": "DELETE_EMOJI"
+    },
+    {
+     "from": "Emojis",
+     "to": "Chat and users API",
+     "data": "emoji to delete",
+     "kind": "chiama",
+     "cite": "web/pages/admin/chat/emojis.tsx:75",
+     "has": "DELETE_EMOJI"
+    },
+    {
+     "from": "Chat and users API",
+     "to": "Emoji folder",
+     "data": "emoji to delete",
+     "kind": "scrive",
+     "cite": "webserver/handlers/admin/emoji.go:107",
+     "has": "root.Remove(name)"
     }
    ]
   },
@@ -8478,6 +9642,76 @@
    ]
   },
   {
+   "name": "Plugin removal",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Streamer",
+    "Plugins",
+    "Plugins API",
+    "Plugin host",
+    "Setting",
+    "Plugin folder"
+   ],
+   "entries": [
+    {
+     "node": "Plugins",
+     "kind": "controllo dell'interfaccia",
+     "what": "the streamer uninstalls a plugin"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plugin folder",
+     "what": "the package is gone"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Streamer",
+     "to": "Plugins",
+     "data": "plugin to remove",
+     "kind": "usa",
+     "cite": "web/pages/admin/plugins.tsx:201",
+     "has": "'uninstall'"
+    },
+    {
+     "from": "Plugins",
+     "to": "Plugins API",
+     "data": "plugin to remove",
+     "kind": "chiama",
+     "cite": "web/pages/admin/plugins.tsx:201",
+     "has": "'uninstall'"
+    },
+    {
+     "from": "Plugins API",
+     "to": "Plugin host",
+     "data": "plugin to remove",
+     "kind": "chiama",
+     "cite": "pluginhost/pluginhost.go:1188",
+     "has": "p.manager.Uninstall"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Setting",
+     "data": "enabled plugins and approved permissions",
+     "kind": "scrive",
+     "cite": "services/plugins/manager.go:1107",
+     "has": "m.saveEnabledSet()"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Plugin folder",
+     "data": "package to delete",
+     "kind": "scrive",
+     "cite": "services/plugins/manager.go:1123",
+     "has": "os.Remove(path)"
+    }
+   ]
+  },
+  {
    "name": "Plugin settings change",
    "area": "amministrazione",
    "types": [
@@ -8526,6 +9760,67 @@
      "kind": "scrive",
      "cite": "pluginhost/pluginhost.go:1138",
      "has": "Set(runtimeConfigKey"
+    }
+   ]
+  },
+  {
+   "name": "Viewer gate settings change",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Streamer",
+    "Plugin configuration",
+    "Plugins API",
+    "Setting",
+    "Viewer gate"
+   ],
+   "entries": [
+    {
+     "node": "Plugin configuration",
+     "kind": "controllo dell'interfaccia",
+     "what": "the streamer chooses what a gate plugin protects"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Setting",
+     "what": "the gate protects the website, the stream or the status too"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Streamer",
+     "to": "Plugin configuration",
+     "data": "what the gate protects",
+     "kind": "usa",
+     "cite": "web/components/admin/plugins/AuthGateSettingsForm.tsx:46",
+     "has": "authGateSettingsUrl"
+    },
+    {
+     "from": "Plugin configuration",
+     "to": "Plugins API",
+     "data": "what the gate protects",
+     "kind": "chiama",
+     "cite": "web/components/admin/plugins/AuthGateSettingsForm.tsx:46",
+     "has": "authGateSettingsUrl"
+    },
+    {
+     "from": "Plugins API",
+     "to": "Setting",
+     "data": "what the gate protects",
+     "kind": "scrive",
+     "cite": "pluginhost/pluginhost.go:1166",
+     "has": "p.saveAuthGateSettings"
+    },
+    {
+     "from": "Setting",
+     "to": "Viewer gate",
+     "data": "what the gate protects",
+     "kind": "legge",
+     "cite": "pluginhost/authgate.go:281",
+     "has": "h.authGateSettingsFor(slug)"
     }
    ]
   },
@@ -8619,6 +9914,152 @@
      "kind": "chiama",
      "cite": "services/plugins/timer.go:103",
      "has": "h.fire(e)"
+    }
+   ]
+  },
+  {
+   "name": "Event delivery to plugins",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Webhook delivery",
+    "Event dispatcher",
+    "Inbox queue",
+    "Plugin host"
+   ],
+   "entries": [
+    {
+     "node": "Event dispatcher",
+     "kind": "messaggio",
+     "what": "a chat, stream or Fediverse event is published"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plugin host",
+     "what": "the handlers of the plugins that subscribe run"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Webhook delivery",
+     "to": "Event dispatcher",
+     "data": "chat, stream or follow event",
+     "kind": "chiama",
+     "cite": "services/webhooks/webhooks.go:105",
+     "has": "s.events.Publish"
+    },
+    {
+     "from": "Inbox queue",
+     "to": "Event dispatcher",
+     "data": "verified Fediverse activity",
+     "kind": "chiama",
+     "cite": "services/activitypub/inbox/worker.go:62",
+     "has": "s.publishFediverseEvent"
+    },
+    {
+     "from": "Event dispatcher",
+     "to": "Plugin host",
+     "data": "event for the plugins that subscribe",
+     "kind": "chiama",
+     "cite": "pluginhost/pluginevents.go:179",
+     "has": "pluginDispatcher.Notify"
+    }
+   ]
+  },
+  {
+   "name": "Chat command of a plugin",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Viewer",
+    "Chat panel",
+    "Chat server",
+    "Webhook delivery",
+    "Event dispatcher",
+    "Plugin host"
+   ],
+   "entries": [
+    {
+     "node": "Chat panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "a viewer sends a message that starts with a command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat panel",
+     "what": "the answer of the plugin, or the list of the commands"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Viewer",
+     "to": "Chat panel",
+     "data": "command",
+     "kind": "usa",
+     "cite": "web/components/chat/ChatTextField/ChatTextField.tsx:143",
+     "has": "sendMessage"
+    },
+    {
+     "from": "Chat panel",
+     "to": "Chat server",
+     "data": "command",
+     "kind": "trasferisce",
+     "cite": "web/components/chat/ChatTextField/ChatTextField.tsx:153",
+     "has": "websocketService.send"
+    },
+    {
+     "from": "Chat server",
+     "to": "Webhook delivery",
+     "data": "chat message event",
+     "kind": "chiama",
+     "cite": "services/chat/events.go:180",
+     "has": "s.webhooks.SendChatEvent"
+    },
+    {
+     "from": "Webhook delivery",
+     "to": "Event dispatcher",
+     "data": "chat message event",
+     "kind": "chiama",
+     "cite": "services/webhooks/webhooks.go:105",
+     "has": "s.events.Publish"
+    },
+    {
+     "from": "Event dispatcher",
+     "to": "Plugin host",
+     "data": "message to match with the commands",
+     "kind": "chiama",
+     "cite": "pluginhost/pluginevents.go:182",
+     "has": "pluginDispatcher.DispatchCommands"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Chat server",
+     "data": "answer of the plugin's bot",
+     "kind": "chiama",
+     "cite": "pluginhost/pluginhost.go:1686",
+     "has": "chatSvc.SendMessageAsBot"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Chat server",
+     "data": "list of the commands, for !help",
+     "kind": "chiama",
+     "cite": "pluginhost/pluginhost.go:796",
+     "has": "deps.Chat.SendSystemMessage"
+    },
+    {
+     "from": "Chat server",
+     "to": "Chat panel",
+     "data": "message to every client",
+     "kind": "trasferisce",
+     "cite": "services/chat/events.go:174",
+     "has": "s.Broadcast(payload)"
     }
    ]
   },
@@ -8724,14 +10165,10 @@
     "operativo"
    ],
    "nodes": [
-    "Hardware polling",
-    "Playback polling",
-    "Viewer count polling",
     "Server machine",
+    "Hardware polling",
     "Metrics",
-    "Stream service",
-    "Chat server",
-    "Viewer metrics store"
+    "Playback polling"
    ],
    "entries": [
     {
@@ -8743,21 +10180,12 @@
      "node": "Playback polling",
      "kind": "orario",
      "what": "every 2 minutes"
-    },
-    {
-     "node": "Viewer count polling",
-     "kind": "orario",
-     "what": "every 2 minutes"
     }
    ],
    "effects": [
     {
      "node": "Metrics",
      "what": "current metrics"
-    },
-    {
-     "node": "Viewer metrics store",
-     "what": "viewers over time"
     }
    ],
    "arrows": [
@@ -8784,7 +10212,35 @@
      "kind": "scrive",
      "cite": "metrics/playback.go:22",
      "has": "generateStreamHealthOverview"
-    },
+    }
+   ]
+  },
+  {
+   "name": "Viewer count recording",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Stream service",
+    "Viewer count polling",
+    "Chat server",
+    "Viewer metrics store"
+   ],
+   "entries": [
+    {
+     "node": "Viewer count polling",
+     "kind": "orario",
+     "what": "every 2 minutes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Viewer metrics store",
+     "what": "viewers and chat clients over time"
+    }
+   ],
+   "arrows": [
     {
      "from": "Stream service",
      "to": "Viewer count polling",
@@ -9220,6 +10676,170 @@
    ]
   },
   {
+   "name": "Server start",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Server machine",
+    "Streaming server",
+    "Database",
+    "Setting",
+    "Federation",
+    "Stream service",
+    "HLS folder",
+    "Segment receiver",
+    "Chat server",
+    "RTMP ingest",
+    "Webhook delivery",
+    "Stale stream check",
+    "Metrics",
+    "Plugin host",
+    "Web server"
+   ],
+   "entries": [
+    {
+     "node": "Streaming server",
+     "kind": "avvio di un processo",
+     "what": "the owncast program starts, with its optional flags"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web server",
+     "what": "the pages and the API answer"
+    },
+    {
+     "node": "RTMP ingest",
+     "what": "a broadcast can start"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Server machine",
+     "to": "Streaming server",
+     "data": "program and flags",
+     "kind": "attiva",
+     "cite": "contrib/owncast-sample.service:8",
+     "has": "ExecStart"
+    },
+    {
+     "from": "Streaming server",
+     "to": "Database",
+     "data": "database to open",
+     "kind": "chiama",
+     "cite": "main.go:134",
+     "has": "datastore.SetupPersistence"
+    },
+    {
+     "from": "Streaming server",
+     "to": "Setting",
+     "data": "ports and address given on the command line",
+     "kind": "scrive",
+     "cite": "main.go:461",
+     "has": "SetHTTPPortNumber"
+    },
+    {
+     "from": "Streaming server",
+     "to": "Federation",
+     "data": "start of the queues and jobs",
+     "kind": "attiva",
+     "cite": "main.go:267",
+     "has": "apSvc.Start()"
+    },
+    {
+     "from": "Streaming server",
+     "to": "Stream service",
+     "data": "start",
+     "kind": "attiva",
+     "cite": "main.go:286",
+     "has": "streamSvc.Start(ctx)"
+    },
+    {
+     "from": "Setting",
+     "to": "Stream service",
+     "data": "settings to verify",
+     "kind": "legge",
+     "cite": "services/stream/stream.go:26",
+     "has": "VerifySettings"
+    },
+    {
+     "from": "Stream service",
+     "to": "HLS folder",
+     "data": "emptied folder",
+     "kind": "scrive",
+     "cite": "services/stream/stream.go:24",
+     "has": "s.resetDirectories()"
+    },
+    {
+     "from": "Stream service",
+     "to": "Segment receiver",
+     "data": "start of the local listener",
+     "kind": "attiva",
+     "cite": "services/stream/stream.go:45",
+     "has": "SetupFileWriterReceiverService"
+    },
+    {
+     "from": "Stream service",
+     "to": "Chat server",
+     "data": "start",
+     "kind": "attiva",
+     "cite": "services/stream/stream.go:52",
+     "has": "s.chat.Start()"
+    },
+    {
+     "from": "Stream service",
+     "to": "RTMP ingest",
+     "data": "start of the listener",
+     "kind": "attiva",
+     "cite": "services/stream/engine.go:64",
+     "has": "e.rtmp.Start"
+    },
+    {
+     "from": "Stream service",
+     "to": "Webhook delivery",
+     "data": "start of the workers",
+     "kind": "attiva",
+     "cite": "services/stream/stream.go:68",
+     "has": "s.webhooks.Start()"
+    },
+    {
+     "from": "Streaming server",
+     "to": "Stale stream check",
+     "data": "start",
+     "kind": "attiva",
+     "cite": "main.go:294",
+     "has": "stalefeaturedcheckservice.Start()"
+    },
+    {
+     "from": "Streaming server",
+     "to": "Metrics",
+     "data": "start",
+     "kind": "attiva",
+     "cite": "main.go:306",
+     "has": "metricsSvc.Start()"
+    },
+    {
+     "from": "Streaming server",
+     "to": "Plugin host",
+     "data": "start",
+     "kind": "attiva",
+     "cite": "main.go:315",
+     "has": "pluginhost.New"
+    },
+    {
+     "from": "Streaming server",
+     "to": "Web server",
+     "data": "start of the listener",
+     "kind": "attiva",
+     "cite": "main.go:432",
+     "has": "router.Start"
+    }
+   ]
+  },
+  {
    "name": "New release check",
    "area": "esercizio",
    "types": [
@@ -9642,9 +11262,6 @@
    "nodes": [
     "Viewer",
     "Video embed",
-    "Read-only chat embed",
-    "Read/write chat embed",
-    "Chat panel",
     "Video player",
     "HLS endpoint"
    ],
@@ -9653,16 +11270,6 @@
      "node": "Video embed",
      "kind": "rotta",
      "what": "GET /embed/video"
-    },
-    {
-     "node": "Read-only chat embed",
-     "kind": "rotta",
-     "what": "GET /embed/chat/readonly"
-    },
-    {
-     "node": "Read/write chat embed",
-     "kind": "rotta",
-     "what": "GET /embed/chat/readwrite"
     }
    ],
    "effects": [
@@ -9695,6 +11302,56 @@
      "kind": "chiama",
      "cite": "web/components/video/VideoJS/VideoJS.tsx:56",
      "has": "player.src"
+    }
+   ]
+  },
+  {
+   "name": "Chat embedded in another site",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Viewer",
+    "Read-only chat embed",
+    "Read/write chat embed",
+    "Chat panel",
+    "Chat server"
+   ],
+   "entries": [
+    {
+     "node": "Read-only chat embed",
+     "kind": "rotta",
+     "what": "GET /embed/chat/readonly"
+    },
+    {
+     "node": "Read/write chat embed",
+     "kind": "rotta",
+     "what": "GET /embed/chat/readwrite"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat panel",
+     "what": "the messages of the chat appear in the other site"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Viewer",
+     "to": "Read-only chat embed",
+     "data": "visit of a page that embeds the chat",
+     "kind": "usa",
+     "cite": "web/pages/embed/chat/readonly/index.tsx:17",
+     "has": "ReadOnlyChatEmbed"
+    },
+    {
+     "from": "Viewer",
+     "to": "Read/write chat embed",
+     "data": "visit of a page that embeds the chat",
+     "kind": "usa",
+     "cite": "web/pages/embed/chat/readwrite/index.tsx:23",
+     "has": "ReadWriteChatEmbed"
     },
     {
      "from": "Read-only chat embed",
@@ -9711,6 +11368,14 @@
      "kind": "usa",
      "cite": "web/pages/embed/chat/readwrite/index.tsx:108",
      "has": "<ChatContainer"
+    },
+    {
+     "from": "Chat server",
+     "to": "Chat panel",
+     "data": "message to every client",
+     "kind": "trasferisce",
+     "cite": "services/chat/events.go:174",
+     "has": "s.Broadcast(payload)"
     }
    ]
   },
@@ -9724,7 +11389,9 @@
     "Plugin host",
     "Setting",
     "Discord",
-    "Web push service"
+    "Web push service",
+    "Outbox",
+    "Chat server"
    ],
    "entries": [
     {
@@ -9741,6 +11408,10 @@
     {
      "node": "Web push service",
      "what": "a push notification"
+    },
+    {
+     "node": "Outbox",
+     "what": "a post to the followers"
     }
    ],
    "arrows": [
@@ -9767,6 +11438,181 @@
      "kind": "trasferisce",
      "cite": "pluginhost/pluginhost.go:2118",
      "has": "notifier.Send(destination"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Outbox",
+     "data": "post of the plugin for the followers",
+     "kind": "chiama",
+     "cite": "pluginhost/pluginhost.go:2136",
+     "has": "SendPublicFederatedMessage"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Chat server",
+     "data": "engagement notice of the plugin",
+     "kind": "chiama",
+     "cite": "pluginhost/pluginhost.go:2129",
+     "has": "SendFediverseAction"
+    }
+   ]
+  },
+  {
+   "name": "Chat moderation by a plugin",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Plugin host",
+    "Chat server",
+    "Chat message",
+    "Chat user",
+    "Banned address"
+   ],
+   "entries": [
+    {
+     "node": "Plugin host",
+     "kind": "messaggio",
+     "what": "a plugin calls a moderation host function"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat user",
+     "what": "the user is disabled and disconnected"
+    },
+    {
+     "node": "Chat message",
+     "what": "the message is hidden"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Plugin host",
+     "to": "Chat server",
+     "data": "message to hide",
+     "kind": "chiama",
+     "cite": "pluginhost/pluginhost.go:1747",
+     "has": "chatSvc.SetMessagesVisibility"
+    },
+    {
+     "from": "Chat server",
+     "to": "Chat message",
+     "data": "visibility",
+     "kind": "scrive",
+     "cite": "services/chat/messages.go:15",
+     "has": "SetMessageVisibilityForMessageIDs"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Chat server",
+     "data": "client to disconnect",
+     "kind": "chiama",
+     "cite": "pluginhost/pluginhost.go:1758",
+     "has": "chatSvc.DisconnectClients"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Chat user",
+     "data": "disabled state",
+     "kind": "scrive",
+     "cite": "pluginhost/pluginhost.go:1884",
+     "has": "users.SetEnabled"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Banned address",
+     "data": "address to ban",
+     "kind": "scrive",
+     "cite": "pluginhost/pluginhost.go:1896",
+     "has": "BanIPAddress"
+    }
+   ]
+  },
+  {
+   "name": "Video settings change by a plugin",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Plugin host",
+    "Setting",
+    "Transcoder"
+   ],
+   "entries": [
+    {
+     "node": "Plugin host",
+     "kind": "messaggio",
+     "what": "a plugin calls the video configuration host function"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Setting",
+     "what": "the next broadcast uses the new output"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Plugin host",
+     "to": "Setting",
+     "data": "qualities, latency, codec and autoplay",
+     "kind": "scrive",
+     "cite": "pluginhost/pluginhost.go:1651",
+     "has": "cfg.SetStreamOutputVariants"
+    },
+    {
+     "from": "Setting",
+     "to": "Transcoder",
+     "data": "output qualities at the next broadcast",
+     "kind": "legge",
+     "cite": "services/stream/stream.go:140",
+     "has": "GetStreamOutputVariants"
+    }
+   ]
+  },
+  {
+   "name": "Network request of a plugin",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Plugin folder",
+    "Plugin host",
+    "Plugin sandboxed network host"
+   ],
+   "entries": [
+    {
+     "node": "Plugin host",
+     "kind": "messaggio",
+     "what": "the code of a plugin asks for an HTTP address"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plugin sandboxed network host",
+     "what": "only the hosts of the manifest are reached"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Plugin folder",
+     "to": "Plugin host",
+     "data": "hosts and permissions of the manifest",
+     "kind": "legge",
+     "cite": "services/plugins/package.go:182",
+     "has": "readManifestFromPackage"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Plugin sandboxed network host",
+     "data": "HTTP request of the plugin",
+     "kind": "chiama",
+     "cite": "services/plugins/manager.go:1795",
+     "has": "manifest.Network.AllowedHosts"
     }
    ]
   },
@@ -9780,7 +11626,8 @@
     "Plugin host",
     "Plugin storage folder",
     "Public files folder",
-    "Pages and static files"
+    "Pages and static files",
+    "Setting"
    ],
    "entries": [
     {
@@ -9831,6 +11678,14 @@
      "kind": "legge",
      "cite": "webserver/router/router.go:67",
      "has": "config.PublicFilesPath"
+    },
+    {
+     "from": "Plugin host",
+     "to": "Setting",
+     "data": "keys and values of the plugin",
+     "kind": "scrive",
+     "cite": "pluginhost/pluginkv.go:57",
+     "has": "n.datastore.SetString"
     }
    ]
   },
@@ -9888,7 +11743,7 @@
   },
   {
    "name": "Local server content for a trial",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -9949,7 +11804,7 @@
   },
   {
    "name": "Web bundle publication",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10009,7 +11864,7 @@
   },
   {
    "name": "Nightly images and binaries",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10017,7 +11872,10 @@
     "Github Actions",
     "Nightly build",
     "GitHub Container Registry",
-    "AWS S3 or a compatible object store"
+    "AWS S3 or a compatible object store",
+    "GitHub",
+    "Docker Hub",
+    "DigitalOcean Spaces"
    ],
    "entries": [
     {
@@ -10060,12 +11918,118 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/container.yaml:174",
      "has": "aws s3 cp"
+    },
+    {
+     "from": "Nightly build",
+     "to": "GitHub",
+     "data": "latest ffmpeg builds, listed on the index page",
+     "kind": "chiama",
+     "cite": ".github/workflows/container.yaml:132",
+     "has": "owncast/ffmpeg-builds/releases/latest"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Nightly build",
+     "data": "base image of the build",
+     "kind": "trasferisce",
+     "cite": "Earthfile:3",
+     "has": "FROM"
+    },
+    {
+     "from": "DigitalOcean Spaces",
+     "to": "Nightly build",
+     "data": "cross compilers",
+     "kind": "trasferisce",
+     "cite": "Earthfile:22",
+     "has": "digitaloceanspaces.com"
+    }
+   ]
+  },
+  {
+   "name": "New release publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Release build",
+    "GitHub",
+    "Docker Hub",
+    "Owncast website",
+    "DigitalOcean Spaces"
+   ],
+   "entries": [
+    {
+     "node": "Release build",
+     "kind": "comando",
+     "what": "earthly +package-all, then earthly --push +docker-all"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Hub",
+     "what": "the image of the version and latest"
+    },
+    {
+     "node": "GitHub",
+     "what": "the release with its archives"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Release build",
+     "data": "version of the release",
+     "kind": "attiva",
+     "cite": "docs/Release.md:19",
+     "has": "earthly +package-all"
+    },
+    {
+     "from": "Contributor",
+     "to": "GitHub",
+     "data": "release notes and the archives of each platform",
+     "kind": "scrive",
+     "cite": "docs/Release.md:22",
+     "has": "Create a release on GitHub"
+    },
+    {
+     "from": "Release build",
+     "to": "Docker Hub",
+     "data": "images for four platforms",
+     "kind": "trasferisce",
+     "cite": "docs/Release.md:42",
+     "has": "earthly --push +docker-all"
+    },
+    {
+     "from": "Contributor",
+     "to": "Owncast website",
+     "data": "version in the install script",
+     "kind": "scrive",
+     "cite": "docs/Release.md:50",
+     "has": "OWNCAST_VERSION"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Release build",
+     "data": "base image of the build",
+     "kind": "trasferisce",
+     "cite": "Earthfile:3",
+     "has": "FROM"
+    },
+    {
+     "from": "DigitalOcean Spaces",
+     "to": "Release build",
+     "data": "cross compilers",
+     "kind": "trasferisce",
+     "cite": "Earthfile:22",
+     "has": "digitaloceanspaces.com"
     }
    ]
   },
   {
    "name": "Go test run",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10108,7 +12072,7 @@
   },
   {
    "name": "Web check run",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10151,7 +12115,7 @@
   },
   {
    "name": "API test run",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10203,7 +12167,7 @@
   },
   {
    "name": "Viewer gate test run",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10255,7 +12219,7 @@
   },
   {
    "name": "Browser test run",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10265,7 +12229,9 @@
     "Web bundle build",
     "Streaming server",
     "Viewer website",
-    "Cypress Cloud"
+    "Cypress Cloud",
+    "AWS S3 or a compatible object store",
+    "GitHub"
    ],
    "entries": [
     {
@@ -10320,12 +12286,28 @@
      "kind": "trasferisce",
      "cite": "test/automated/browser/run.sh:101",
      "has": "--record"
+    },
+    {
+     "from": "Github Actions",
+     "to": "AWS S3 or a compatible object store",
+     "data": "videos of a pull request",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/browser-testing.yml:247",
+     "has": "aws s3 cp \"$f\""
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "comment with the links to the videos",
+     "kind": "scrive",
+     "cite": ".github/workflows/browser-testing.yml:307",
+     "has": "gh api -X POST"
     }
    ]
   },
   {
    "name": "HLS test run",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10377,7 +12359,7 @@
   },
   {
    "name": "Plugin test run",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10438,7 +12420,7 @@
   },
   {
    "name": "Federation test run",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10481,7 +12463,7 @@
   },
   {
    "name": "Upgrade test run",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10542,7 +12524,7 @@
   },
   {
    "name": "Screenshots on real browsers",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10594,14 +12576,15 @@
   },
   {
    "name": "Storybook publication",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
    "nodes": [
     "Github Actions",
     "Storybook",
-    "Owncast website"
+    "Owncast website",
+    "GitHub"
    ],
    "entries": [
     {
@@ -10632,12 +12615,20 @@
      "kind": "attiva",
      "cite": ".github/workflows/build-storybook.yml:88",
      "has": "bundle-components-library"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "commit of the generated stories",
+     "kind": "scrive",
+     "cite": ".github/workflows/build-storybook.yml:72",
+     "has": "EndBug/add-and-commit"
     }
    ]
   },
   {
    "name": "Visual review of the components",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10680,7 +12671,7 @@
   },
   {
    "name": "Before and after screenshots of a pull request",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10732,7 +12723,7 @@
   },
   {
    "name": "Translation exchange",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10791,8 +12782,60 @@
    ]
   },
   {
+   "name": "Extraction of the interface texts",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Github Actions",
+    "Interface texts",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push that changes the web code, on any branch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interface texts",
+     "what": "the English texts of the code"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Github Actions",
+     "data": "change of the web code",
+     "kind": "attiva",
+     "cite": ".github/workflows/add-default-web-localizations.yml:7",
+     "has": "web/**/*.ts"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Interface texts",
+     "data": "extraction of the texts",
+     "kind": "attiva",
+     "cite": ".github/workflows/add-default-web-localizations.yml:39",
+     "has": "npm run translate"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "commit of the texts on the same branch",
+     "kind": "scrive",
+     "cite": ".github/workflows/add-default-web-localizations.yml:49",
+     "has": "git push origin HEAD"
+    }
+   ]
+  },
+  {
    "name": "API documentation generation",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10835,7 +12878,7 @@
   },
   {
    "name": "API code generation",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10887,7 +12930,7 @@
   },
   {
    "name": "Query code generation",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10930,7 +12973,7 @@
   },
   {
    "name": "License list generation",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10964,7 +13007,7 @@
   },
   {
    "name": "Code security analysis",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -10998,7 +13041,7 @@
   },
   {
    "name": "Dependency updates",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -11032,7 +13075,7 @@
   },
   {
    "name": "Stale issue closing",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -11061,6 +13104,124 @@
      "kind": "scrive",
      "cite": ".github/workflows/stale.yml:10",
      "has": "actions/stale"
+    }
+   ]
+  },
+  {
+   "name": "Pull request checklist check",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "a pull request is opened, edited or reopened"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "a comment asks for a missing checklist, and the check fails"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "text of the pull request and membership of its author",
+     "kind": "legge",
+     "cite": ".github/workflows/pr-checklist.yml:58",
+     "has": "context.payload.pull_request.body"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "comment on a missing checklist",
+     "kind": "scrive",
+     "cite": ".github/workflows/pr-checklist.yml:112",
+     "has": "github.rest.issues.createComment"
+    }
+   ]
+  },
+  {
+   "name": "Guidance on issues for newcomers",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "an issue gets the label good first issue, help wanted or hacktoberfest"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "a comment tells how to start"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "label of the issue",
+     "kind": "attiva",
+     "cite": ".github/workflows/auto-comment-on-label.yaml:8",
+     "has": "good first issue"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "comment",
+     "kind": "scrive",
+     "cite": ".github/workflows/auto-comment-on-label.yaml:14",
+     "has": "create-or-update-comment"
+    }
+   ]
+  },
+  {
+   "name": "Yearly Hacktoberfest reminder",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "every 15 September at 09:00 UTC"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "an issue asks to update the page of the event"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "issue with the list of updates",
+     "kind": "scrive",
+     "cite": ".github/workflows/hacktoberfest-reminder.yml:16",
+     "has": "create-issue-action"
     }
    ]
   }
@@ -11096,10 +13257,6 @@
   },
   {
    "name": "esercizio",
-   "present": true
-  },
-  {
-   "name": "development and release",
    "present": true
   }
  ],
@@ -11188,7 +13345,7 @@
    "why": "binary files"
   },
   {
-   "what": "what a plugin does at runtime (hosts it fetches, pages it serves, schedules it asks for) is not on the map",
+   "what": "what an installed plugin does (the hosts it calls, the pages it serves, the timers it asks for) is on the map only as the host functions it may use",
    "why": "plugins are installed into data/plugins by the streamer; none is in the repository except test fixtures"
   },
   {
@@ -11200,8 +13357,8 @@
    "why": "the generated API and the routers have no such path; the script ignores the failure and kills the process"
   },
   {
-   "what": "no file says where a production server runs or how a tagged release is published",
-   "why": "docs/Release.md describes it as manual work; the workflows publish only nightly builds"
+   "what": "no file says where a production server runs",
+   "why": "each streamer hosts the program: the repository has a Dockerfile and contrib/owncast-sample.service, and no deployment manifest or workflow that deploys (searched compose, Kubernetes, Terraform and the 28 workflows)"
   },
   {
    "what": "POST /api/admin/disconnect, GET /api/admin/viewers, POST /api/admin/chat/users/ipbans/create, POST /api/admin/config/webserverip and POST /api/metrics/playback have no caller in the web code",

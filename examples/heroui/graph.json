@@ -42,7 +42,7 @@
         }
       ],
       "technologies": [
-        "pnpm workspace",
+        "pnpm",
         "turborepo",
         "husky",
         "lint-staged",
@@ -56,7 +56,6 @@
         "changelogithub",
         "vercel",
         "babel",
-        "dotenv",
         "postcss",
         "rollup",
         "typescript",
@@ -90,17 +89,16 @@
         "tailwind-variants",
         "tailwind",
         "input-otp",
-        "radix-ui avatar",
+        "radixui",
         "rollup",
         "babel",
         "clean-package",
         "vitest",
         "jsdom",
-        "playwright",
-        "testing-library",
         "storybook",
         "react-dom",
-        "typescript"
+        "typescript",
+        "@internationalized/date"
       ],
       "note": "published; exports point at src/index.ts until clean-package rewrites them at pack",
       "runnable": false,
@@ -161,7 +159,9 @@
         "apcach",
         "react-dom",
         "postcss",
-        "typescript"
+        "typescript",
+        "react-aria-components",
+        "tailwind-variants"
       ],
       "start": {
         "command": "storybook dev --host 127.0.0.1 --port 6006 --no-open",
@@ -189,11 +189,12 @@
         "vitest",
         "jsdom",
         "playwright",
-        "testing-library",
+        "testinglibrary",
         "react-aria test-utils",
         "react",
         "react-dom",
-        "typescript"
+        "typescript",
+        "vitest-browser-react"
       ],
       "note": "private: Vitest configurations, setup files and helpers that @heroui/react's tests import",
       "runnable": false,
@@ -253,12 +254,17 @@
         "nuqs",
         "posthog",
         "plausible",
-        "vercel-analytics",
+        "vercel.analytics",
         "heroui-agent",
         "vitest",
         "react-dom",
         "postcss",
-        "typescript"
+        "typescript",
+        "react-aria-components",
+        "tailwind-variants",
+        "next-themes",
+        "tanstack table",
+        "culori"
       ],
       "start": {
         "command": "next dev",
@@ -492,7 +498,8 @@
       "type": "servizio o API",
       "declared_in": [
         "apps/docs/package.json:57",
-        "apps/docs/env.ts:9"
+        "apps/docs/env.ts:9",
+        "apps/docs/env.ts:10"
       ],
       "used_by": [
         "apps/docs/src/libs/posthog.ts::captureEvent"
@@ -554,9 +561,17 @@
         "skills/heroui-native/scripts/get_component_docs.mjs:13"
       ],
       "used_by": [
-        "skills/heroui-react/scripts",
-        "skills/heroui-native/scripts",
-        "apps/docs/test_skills_scripts.mjs"
+        "skills/heroui-react/scripts/get_component_docs.mjs:85",
+        "skills/heroui-react/scripts/get_docs.mjs:68",
+        "skills/heroui-react/scripts/get_source.mjs:38",
+        "skills/heroui-react/scripts/get_styles.mjs:38",
+        "skills/heroui-react/scripts/get_theme.mjs:62",
+        "skills/heroui-react/scripts/list_components.mjs:24",
+        "skills/heroui-native/scripts/get_component_docs.mjs:48",
+        "skills/heroui-native/scripts/get_docs.mjs:37",
+        "skills/heroui-native/scripts/get_theme.mjs:110",
+        "skills/heroui-native/scripts/list_components.mjs:24",
+        "apps/docs/test_skills_scripts.mjs:40"
       ],
       "note": "the heroui-inc/heroui-mcp project; the site only advertises it"
     },
@@ -566,7 +581,9 @@
       "type": "servizio o API",
       "declared_in": [
         "apps/docs/src/utils/constants.ts:5",
-        "skills/heroui-react/scripts/get_source.mjs:14"
+        "skills/heroui-react/scripts/get_source.mjs:14",
+        "skills/heroui-react/scripts/get_styles.mjs:14",
+        "apps/docs/next.config.ts:113"
       ],
       "used_by": [
         "apps/docs/src/components/github-link.tsx:175",
@@ -575,7 +592,8 @@
         "skills/heroui-react/scripts/get_source.mjs:68",
         "skills/heroui-react/scripts/get_styles.mjs:68",
         ".github/workflows/release.yml:63",
-        ".github/workflows/trigger-mcp-extraction.yml:18"
+        ".github/workflows/trigger-mcp-extraction.yml:18",
+        ".github/workflows/trigger-mcp-extraction.yml:37"
       ]
     },
     {
@@ -630,16 +648,45 @@
       "note": "243 files of src and content name images on heroui-assets.nyc3.cdn.digitaloceanspaces.com"
     },
     {
-      "name": "Google Fonts",
-      "registry": "google",
+      "name": "HeroUI Chat images",
       "type": "servizio o API",
       "declared_in": [
-        "apps/docs/src/app/[lang]/layout.tsx:7"
+        "apps/docs/next.config.ts:108"
+      ],
+      "used_by": [
+        "apps/docs/src/demos/en/avatar/basic.tsx:7",
+        "packages/react/src/components/avatar/avatar.stories.tsx:54",
+        "packages/storybook/.storybook/components/colors-demo/component-showcase.tsx:411"
+      ],
+      "note": "img.heroui.chat/image/avatar, the sample avatars of the avatar, tooltip and popover demos and stories"
+    },
+    {
+      "name": "Requestly",
+      "type": "servizio o API",
+      "declared_in": [
+        "packages/react/src/components/avatar/avatar.stories.tsx:130"
+      ],
+      "used_by": [
+        "packages/react/src/components/avatar/avatar.stories.tsx:130"
+      ],
+      "note": "app.requestly.io/delay, a public proxy that delays the image of one avatar story"
+    },
+    {
+      "name": "Google Fonts",
+      "registry": "googlefonts",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/docs/src/app/[lang]/layout.tsx:7",
+        "apps/docs/src/app/[lang]/themes/constants.ts:90",
+        "packages/storybook/.storybook/preview-head.html:4"
       ],
       "used_by": [
         "apps/docs/src/app/[lang]/layout.tsx:25",
-        "apps/docs/src/app/[lang]/layout.tsx:30"
-      ]
+        "apps/docs/src/app/[lang]/layout.tsx:30",
+        "apps/docs/src/app/[lang]/themes/utils/font-utils.ts:252",
+        "packages/storybook/.storybook/preview-head.html:4"
+      ],
+      "note": "next/font downloads Inter and Geist Mono at build; the theme builder adds a stylesheet link per chosen font in the browser, and Storybook loads Inter in its preview head"
     },
     {
       "name": "SWAPI",
@@ -652,7 +699,8 @@
         "apps/docs/src/demos/en/combo-box/asynchronous-loading.tsx:26",
         "apps/docs/src/demos/cn/autocomplete/asynchronous-filtering.tsx:14",
         "apps/docs/src/demos/cn/combo-box/asynchronous-loading.tsx:26",
-        "packages/react/src/components/autocomplete/autocomplete.stories.tsx:1112"
+        "packages/react/src/components/autocomplete/autocomplete.stories.tsx:1112",
+        "packages/react/src/components/combo-box/combo-box.stories.tsx:609"
       ]
     },
     {
@@ -663,7 +711,8 @@
       ],
       "used_by": [
         "apps/docs/src/demos/en/select/asynchronous-loading.tsx:14",
-        "apps/docs/src/demos/cn/select/asynchronous-loading.tsx:14"
+        "apps/docs/src/demos/cn/select/asynchronous-loading.tsx:14",
+        "packages/react/src/components/select/select.stories.tsx:912"
       ]
     },
     {
@@ -700,7 +749,8 @@
         "kind": "page",
         "handler": "apps/docs/src/app/[lang]/(home)/about/page.tsx::AboutPage",
         "at": "apps/docs/src/app/[lang]/(home)/about/page.tsx:12",
-        "literal": "export default function AboutPage"
+        "literal": "export default function AboutPage",
+        "middleware": "apps/docs/src/proxy.ts::proxy"
       },
       {
         "module": "@heroui/docs",
@@ -709,7 +759,8 @@
         "kind": "page",
         "handler": "apps/docs/src/app/[lang]/(home)/contact/page.tsx::ContactPage",
         "at": "apps/docs/src/app/[lang]/(home)/contact/page.tsx:12",
-        "literal": "export default function ContactPage"
+        "literal": "export default function ContactPage",
+        "middleware": "apps/docs/src/proxy.ts::proxy"
       },
       {
         "module": "@heroui/docs",
@@ -718,7 +769,8 @@
         "kind": "page",
         "handler": "apps/docs/src/app/[lang]/(home)/privacy/page.tsx::PrivacyPage",
         "at": "apps/docs/src/app/[lang]/(home)/privacy/page.tsx:12",
-        "literal": "export default function PrivacyPage"
+        "literal": "export default function PrivacyPage",
+        "middleware": "apps/docs/src/proxy.ts::proxy"
       },
       {
         "module": "@heroui/docs",
@@ -727,8 +779,7 @@
         "kind": "page",
         "handler": "apps/docs/src/app/[lang]/docs/[[...slug]]/page.tsx::Page",
         "at": "apps/docs/src/app/[lang]/docs/[[...slug]]/page.tsx:60",
-        "literal": "export default async function Page",
-        "middleware": "apps/docs/src/proxy.ts::proxy"
+        "literal": "export default async function Page"
       },
       {
         "module": "@heroui/docs",
@@ -737,8 +788,7 @@
         "kind": "page",
         "handler": "apps/docs/src/app/[lang]/themes/page.tsx::ThemeBuilderPage",
         "at": "apps/docs/src/app/[lang]/themes/page.tsx:58",
-        "literal": "export default async function ThemeBuilderPage",
-        "middleware": "apps/docs/src/proxy.ts::proxy"
+        "literal": "export default async function ThemeBuilderPage"
       },
       {
         "module": "@heroui/docs",
@@ -1277,7 +1327,7 @@
         "symbol": "apps/docs/src/proxy.ts::proxy",
         "at": "apps/docs/src/proxy.ts:93",
         "matcher": "apps/docs/src/proxy.ts:172",
-        "what": "gone paths, the Markdown rewrite to /agent-markdown and the default-locale redirect of unprefixed paths"
+        "what": "gone paths (410), the Markdown rewrite to /agent-markdown, the internal rewrite of / and of /about, /contact and /privacy to the default locale, and the default-locale redirect of the other unprefixed pages; paths under /en/ and /cn/ do not pass through it"
       },
       {
         "module": "@heroui/docs",
@@ -1290,37 +1340,61 @@
       {
         "module": "@heroui/react",
         "symbol": "packages/react/scripts/build.mjs",
-        "at": "packages/react/scripts/build.mjs:313",
+        "at": "packages/react/scripts/build.mjs:341",
         "how": "node scripts/build.mjs [--tsc]"
       },
       {
         "module": "@heroui/react",
         "symbol": "packages/react/scripts/add-component.mjs",
-        "at": "packages/react/scripts/add-component.mjs:128",
+        "at": "packages/react/scripts/add-component.mjs:181",
         "how": "node scripts/add-component.mjs <name>: scaffolds a component"
       },
       {
         "module": "@heroui/react",
         "symbol": "packages/react/scripts/build-docs.mjs",
-        "at": "packages/react/scripts/build-docs.mjs:18",
+        "at": "packages/react/scripts/build-docs.mjs:502",
         "how": "prepack: writes packages/react/docs from the docs content"
+      },
+      {
+        "module": "@heroui/react",
+        "symbol": "packages/react/scripts/update-exports.mjs",
+        "at": "packages/react/scripts/update-exports.mjs:87",
+        "how": "prepack, after clean-package: writes the exports of every component in package.json"
+      },
+      {
+        "module": "@heroui/react",
+        "symbol": "packages/react/scripts/generate-types.mjs",
+        "at": "packages/react/scripts/generate-types.mjs:55",
+        "how": "imported by build.mjs, or run alone: node scripts/generate-types.mjs"
       },
       {
         "module": "@heroui/styles",
         "symbol": "packages/styles/scripts/build.mjs",
-        "at": "packages/styles/scripts/build.mjs:42",
+        "at": "packages/styles/scripts/build.mjs:66",
         "how": "node scripts/build.mjs [--tsc]"
       },
       {
         "module": "@heroui/styles",
+        "symbol": "packages/styles/scripts/copy-css.mjs",
+        "at": "packages/styles/scripts/copy-css.mjs:62",
+        "how": "run by build.mjs: node scripts/copy-css.mjs"
+      },
+      {
+        "module": "@heroui/styles",
+        "symbol": "packages/styles/scripts/fix-css-attributes.js",
+        "at": "packages/styles/scripts/fix-css-attributes.js:231",
+        "how": "by hand: node fix-css-attributes.js [--dry-run]; no package script runs it"
+      },
+      {
+        "module": "@heroui/styles",
         "symbol": "packages/styles/scripts/measure-bundle-size.mjs",
-        "at": "packages/styles/scripts/measure-bundle-size.mjs:124",
+        "at": "packages/styles/scripts/measure-bundle-size.mjs:258",
         "how": "node scripts/measure-bundle-size.mjs"
       },
       {
         "module": "@heroui/docs",
         "symbol": "apps/docs/scripts/build-skills.mjs",
-        "at": "apps/docs/scripts/build-skills.mjs:14",
+        "at": "apps/docs/scripts/build-skills.mjs:70",
         "how": "predev and prebuild"
       },
       {
@@ -1332,32 +1406,110 @@
       {
         "module": "@heroui/docs",
         "symbol": "apps/docs/skills/install.sh",
-        "at": "apps/docs/skills/install.sh:3",
+        "at": "apps/docs/skills/install.sh:1",
         "how": "served by GET /install and run on a developer's machine: curl -sSL https://heroui.com/install | bash -s [skill]"
       },
       {
         "module": null,
-        "symbol": "skills/heroui-react/scripts",
-        "at": "skills/heroui-react/scripts/get_component_docs.mjs:20",
-        "how": "seven node scripts a coding agent runs from the installed heroui-react skill"
+        "symbol": "skills/heroui-react/scripts/list_components.mjs",
+        "at": "skills/heroui-react/scripts/list_components.mjs:134",
+        "how": "node script of the heroui-react skill a coding agent runs: prints the component list"
       },
       {
         "module": null,
-        "symbol": "skills/heroui-native/scripts",
-        "at": "skills/heroui-native/scripts/get_component_docs.mjs:13",
-        "how": "four node scripts of the heroui-native skill"
+        "symbol": "skills/heroui-react/scripts/get_component_docs.mjs",
+        "at": "skills/heroui-react/scripts/get_component_docs.mjs:207",
+        "how": "node script of the heroui-react skill a coding agent runs: prints component documentation"
       },
       {
         "module": null,
-        "symbol": "skills/heroui-migration/scripts",
-        "at": "skills/heroui-migration/scripts/get_migration_guide.mjs:16",
-        "how": "five node scripts of the heroui-migration skill"
+        "symbol": "skills/heroui-react/scripts/get_source.mjs",
+        "at": "skills/heroui-react/scripts/get_source.mjs:160",
+        "how": "node script of the heroui-react skill a coding agent runs: prints component source"
       },
       {
         "module": null,
-        "symbol": "skills/heroui-theming/scripts",
-        "at": "skills/heroui-theming/scripts/_styles_dir.mjs:60",
-        "how": "three node scripts of the heroui-theming skill that read a local @heroui/styles"
+        "symbol": "skills/heroui-react/scripts/get_styles.mjs",
+        "at": "skills/heroui-react/scripts/get_styles.mjs:160",
+        "how": "node script of the heroui-react skill a coding agent runs: prints component styles"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-react/scripts/get_theme.mjs",
+        "at": "skills/heroui-react/scripts/get_theme.mjs:177",
+        "how": "node script of the heroui-react skill a coding agent runs: prints theme variables"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-react/scripts/get_docs.mjs",
+        "at": "skills/heroui-react/scripts/get_docs.mjs:188",
+        "how": "node script of the heroui-react skill a coding agent runs: prints a guide"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-native/scripts/list_components.mjs",
+        "at": "skills/heroui-native/scripts/list_components.mjs:134",
+        "how": "node script of the heroui-native skill a coding agent runs: prints the native component list"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-native/scripts/get_component_docs.mjs",
+        "at": "skills/heroui-native/scripts/get_component_docs.mjs:157",
+        "how": "node script of the heroui-native skill a coding agent runs: prints native component documentation"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-native/scripts/get_theme.mjs",
+        "at": "skills/heroui-native/scripts/get_theme.mjs:222",
+        "how": "node script of the heroui-native skill a coding agent runs: prints the native theme"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-native/scripts/get_docs.mjs",
+        "at": "skills/heroui-native/scripts/get_docs.mjs:154",
+        "how": "node script of the heroui-native skill a coding agent runs: prints a native guide"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-migration/scripts/list_migration_guides.mjs",
+        "at": "skills/heroui-migration/scripts/list_migration_guides.mjs:65",
+        "how": "node script of the heroui-migration skill a coding agent runs: prints the names of the migration guides, from a list in the script"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-migration/scripts/get_component_migration_guides.mjs",
+        "at": "skills/heroui-migration/scripts/get_component_migration_guides.mjs:110",
+        "how": "node script of the heroui-migration skill a coding agent runs: prints component migration guides"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-migration/scripts/get_hooks_migration_guide.mjs",
+        "at": "skills/heroui-migration/scripts/get_hooks_migration_guide.mjs:53",
+        "how": "node script of the heroui-migration skill a coding agent runs: prints the hooks migration guide"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-migration/scripts/get_migration_guide.mjs",
+        "at": "skills/heroui-migration/scripts/get_migration_guide.mjs:60",
+        "how": "node script of the heroui-migration skill a coding agent runs: prints the migration guide"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-migration/scripts/get_styling_migration_guide.mjs",
+        "at": "skills/heroui-migration/scripts/get_styling_migration_guide.mjs:53",
+        "how": "node script of the heroui-migration skill a coding agent runs: prints the styling migration guide"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-theming/scripts/list_component_classes.mjs",
+        "at": "skills/heroui-theming/scripts/list_component_classes.mjs:314",
+        "how": "node script of the heroui-theming skill a coding agent runs: prints the classes of a component, from a local @heroui/styles"
+      },
+      {
+        "module": null,
+        "symbol": "skills/heroui-theming/scripts/list_tokens.mjs",
+        "at": "skills/heroui-theming/scripts/list_tokens.mjs:152",
+        "how": "node script of the heroui-theming skill a coding agent runs: prints the theme tokens, from a local @heroui/styles"
       }
     ],
     "event": [
@@ -1378,8 +1530,18 @@
       },
       {
         "module": "heroui",
-        "what": "git commit runs lint-staged and commitlint; a merge or rebase that changed pnpm-lock.yaml runs pnpm install",
+        "what": "git commit runs lint-staged",
         "at": ".husky/pre-commit:1"
+      },
+      {
+        "module": "heroui",
+        "what": "git commit checks the message with commitlint",
+        "at": ".husky/commit-msg:1"
+      },
+      {
+        "module": "heroui",
+        "what": "git merge runs pnpm install when pnpm-lock.yaml changed (.husky/post-rebase sources the same script, but Git has no post-rebase hook)",
+        "at": ".husky/post-merge:1"
       }
     ],
     "test": [
@@ -1487,6 +1649,14 @@
       "note": "internal rewrite of a request that accepts Markdown"
     },
     {
+      "caller": "apps/docs/src/proxy.ts:126",
+      "module": "@heroui/docs",
+      "method": "HEAD",
+      "path": "/agent-markdown",
+      "handler": "apps/docs/src/app/agent-markdown/route.ts::HEAD",
+      "note": "the same rewrite for a HEAD request (proxy.ts:120)"
+    },
+    {
       "caller": "apps/docs/next.config.ts:132",
       "module": "@heroui/docs",
       "method": "GET",
@@ -1501,14 +1671,6 @@
       "path": "/llms.mdx/[...slug]",
       "handler": "apps/docs/src/app/llms.mdx/[...slug]/route.ts::GET",
       "note": "rewrite of /docs/:path*.mdx"
-    },
-    {
-      "caller": "apps/docs/src/app/llms.txt/route.ts:20",
-      "module": "@heroui/docs",
-      "method": "GET",
-      "path": "/api/agent",
-      "handler": "apps/docs/src/app/api/agent/route.ts::GET",
-      "note": "listed as a link through llms-utils.ts:84, not fetched"
     },
     {
       "caller": "apps/docs/skills/install.sh:51",
@@ -1554,6 +1716,24 @@
       "path": "/llms.mdx/[...slug]",
       "handler": "apps/docs/src/app/llms.mdx/[...slug]/route.ts::GET",
       "address": "https://heroui.com/docs/native/components/<name>.mdx, rewritten by next.config.ts:136"
+    },
+    {
+      "caller": "skills/heroui-react/scripts/get_docs.mjs:101",
+      "from": null,
+      "module": "@heroui/docs",
+      "method": "GET",
+      "path": "/llms.mdx/[...slug]",
+      "handler": "apps/docs/src/app/llms.mdx/[...slug]/route.ts::GET",
+      "address": "https://heroui.com/docs/react/<path>.mdx, rewritten by next.config.ts:136"
+    },
+    {
+      "caller": "skills/heroui-native/scripts/get_docs.mjs:70",
+      "from": null,
+      "module": "@heroui/docs",
+      "method": "GET",
+      "path": "/llms.mdx/[...slug]",
+      "handler": "apps/docs/src/app/llms.mdx/[...slug]/route.ts::GET",
+      "address": "https://heroui.com/docs/native/<path>.mdx, rewritten by next.config.ts:136"
     }
   ],
   "external_calls": [
@@ -1610,7 +1790,7 @@
     {
       "caller": "apps/docs/src/components/plausible-analytics.tsx:41",
       "to": "Plausible",
-      "what": "tracker init for heroui.com"
+      "what": "tracker init for heroui.com; events go to /pulse, which the landing app passes on to Plausible"
     },
     {
       "caller": "apps/docs/src/app/[lang]/layout.tsx:78",
@@ -1623,9 +1803,39 @@
       "what": "Inter through next/font/google at build"
     },
     {
+      "caller": "apps/docs/src/app/[lang]/layout.tsx:30",
+      "to": "Google Fonts",
+      "what": "Geist Mono through next/font/google at build"
+    },
+    {
+      "caller": "apps/docs/src/app/[lang]/themes/utils/font-utils.ts:252",
+      "to": "Google Fonts",
+      "what": "stylesheet link of the font chosen in the theme builder, added in the browser"
+    },
+    {
+      "caller": "packages/storybook/.storybook/preview-head.html:4",
+      "to": "Google Fonts",
+      "what": "Inter stylesheet of the Storybook preview"
+    },
+    {
       "caller": "apps/docs/next.config.ts:103",
       "to": "DigitalOcean Spaces",
       "what": "remote image pattern of the Next.js image optimizer"
+    },
+    {
+      "caller": "apps/docs/next.config.ts:108",
+      "to": "HeroUI Chat images",
+      "what": "remote image pattern for the sample avatars"
+    },
+    {
+      "caller": "apps/docs/next.config.ts:113",
+      "to": "GitHub",
+      "what": "remote image pattern for contributor avatars (avatars.githubusercontent.com)"
+    },
+    {
+      "caller": "packages/react/src/components/avatar/avatar.stories.tsx:130",
+      "to": "Requestly",
+      "what": "delayed avatar image of one story"
     },
     {
       "caller": "apps/docs/src/demos/en/autocomplete/asynchronous-filtering.tsx:14",
@@ -1641,6 +1851,21 @@
       "caller": "apps/docs/src/demos/en/select/asynchronous-loading.tsx:14",
       "to": "PokeAPI",
       "what": "GET /api/v2/pokemon with paging"
+    },
+    {
+      "caller": "apps/docs/src/demos/cn/autocomplete/asynchronous-filtering.tsx:14",
+      "to": "SWAPI",
+      "what": "GET /api/people/?search= in the Chinese demo"
+    },
+    {
+      "caller": "apps/docs/src/demos/cn/combo-box/asynchronous-loading.tsx:26",
+      "to": "SWAPI",
+      "what": "GET /api/people/?search= with paging in the Chinese demo"
+    },
+    {
+      "caller": "apps/docs/src/demos/cn/select/asynchronous-loading.tsx:14",
+      "to": "PokeAPI",
+      "what": "GET /api/v2/pokemon with paging in the Chinese demo"
     },
     {
       "caller": "skills/heroui-react/scripts/get_component_docs.mjs:85",
@@ -1708,6 +1933,21 @@
       "what": "a migration guide as MDX"
     },
     {
+      "caller": "skills/heroui-migration/scripts/get_component_migration_guides.mjs:33",
+      "to": "HeroUI migration docs deployment",
+      "what": "the migration guide of each named component as MDX"
+    },
+    {
+      "caller": "skills/heroui-migration/scripts/get_hooks_migration_guide.mjs:21",
+      "to": "HeroUI migration docs deployment",
+      "what": "the hooks migration guide as MDX"
+    },
+    {
+      "caller": "skills/heroui-migration/scripts/get_styling_migration_guide.mjs:21",
+      "to": "HeroUI migration docs deployment",
+      "what": "the styling migration guide as MDX"
+    },
+    {
       "caller": ".github/workflows/QA.yaml:95",
       "to": "pkg.pr.new",
       "what": "pkg-pr-new publish of packages/styles and packages/react"
@@ -1742,6 +1982,18 @@
       "to": "SWAPI",
       "kind": "http",
       "what": "Load data in the asynchronous filtering story for the autocomplete component"
+    },
+    {
+      "caller": "packages/react/src/components/combo-box/combo-box.stories.tsx:609",
+      "to": "SWAPI",
+      "kind": "http",
+      "what": "Load data in the asynchronous loading story of the combo box"
+    },
+    {
+      "caller": "packages/react/src/components/select/select.stories.tsx:912",
+      "to": "PokeAPI",
+      "kind": "http",
+      "what": "Load pages in the asynchronous loading story of the select"
     }
   ],
   "stores": {
@@ -1985,6 +2237,97 @@
       "reads": [
         ".github/workflows/QA.yaml:69"
       ]
+    },
+    "localStorage/theme": {
+      "node_type": "entità",
+      "kind": "browser localStorage key of next-themes",
+      "declared_in": [
+        "apps/docs/src/components/design-theme-script.tsx:18"
+      ],
+      "holds": "the light, dark or system mode of the site, written by next-themes inside the library",
+      "writes": [],
+      "reads": [
+        "apps/docs/src/components/design-theme-script.tsx:18"
+      ]
+    },
+    "fs/apps/docs/content/docs": {
+      "node_type": "filesystem",
+      "kind": "committed MDX and meta files, read at request, build and pack time",
+      "declared_in": [
+        "apps/docs/source.config.ts:7"
+      ],
+      "holds": "the documentation pages of both languages",
+      "writes": [],
+      "reads": [
+        "apps/docs/source.config.ts:7",
+        "apps/docs/src/app/[lang]/docs/[[...slug]]/page.tsx:54",
+        "apps/docs/src/lib/get-llm-text.ts:47",
+        "apps/docs/src/lib/rss.ts:14",
+        "apps/docs/next-redirects.ts:26",
+        "packages/react/scripts/build-docs.mjs:18"
+      ]
+    },
+    "fs/apps/docs/src/demos": {
+      "node_type": "filesystem",
+      "kind": "committed demo sources, read as text",
+      "declared_in": [
+        "apps/docs/src/lib/get-llm-text.ts:31"
+      ],
+      "holds": "the source of each demo shown as code",
+      "writes": [],
+      "reads": [
+        "apps/docs/src/components/component-source.tsx:14",
+        "apps/docs/src/lib/get-llm-text.ts:161",
+        "packages/react/scripts/build-docs.mjs:19"
+      ]
+    },
+    "fs/packages/react/bundle-sizes.json": {
+      "node_type": "filesystem",
+      "kind": "generated size report, git-ignored",
+      "declared_in": [
+        "packages/react/scripts/build.mjs:268"
+      ],
+      "writes": [
+        "packages/react/scripts/build.mjs:270"
+      ],
+      "reads": []
+    },
+    "fs/packages/styles/bundle-size.json": {
+      "node_type": "filesystem",
+      "kind": "generated size report, git-ignored",
+      "declared_in": [
+        "packages/styles/scripts/measure-bundle-size.mjs:12"
+      ],
+      "holds": "the last measurement, compared with the next one",
+      "writes": [
+        "packages/styles/scripts/measure-bundle-size.mjs:226"
+      ],
+      "reads": [
+        "packages/styles/scripts/measure-bundle-size.mjs:96"
+      ]
+    },
+    "fs/packages/storybook/storybook-static": {
+      "node_type": "filesystem",
+      "kind": "build output, git-ignored",
+      "declared_in": [
+        "turbo.json:29"
+      ],
+      "writes": [
+        "packages/storybook/package.json:8"
+      ],
+      "reads": []
+    },
+    "fs/agent skills folders": {
+      "node_type": "filesystem",
+      "kind": "skills folders of the coding agents on a developer's machine or project",
+      "declared_in": [
+        "apps/docs/skills/install.sh:16"
+      ],
+      "holds": "the unpacked skill",
+      "writes": [
+        "apps/docs/skills/install.sh:51"
+      ],
+      "reads": []
     }
   },
   "config": [
@@ -2084,7 +2427,11 @@
       ],
       "reads": [
         "apps/docs/env.ts:32",
-        "apps/docs/src/components/native/qr-preview-popover/qr-preview-popover.tsx:76"
+        "apps/docs/src/components/native/qr-preview-popover/qr-preview-popover.tsx:76",
+        "packages/react/src/components/color-slider/color-slider.tsx:70",
+        "packages/react/src/utils/collection-prop-injection.tsx:14",
+        "packages/react/src/utils/dom.tsx:43",
+        "packages/storybook/.storybook/utils/css-variable-reader.ts:52"
       ],
       "default": "development"
     },
@@ -2167,7 +2514,8 @@
     {
       "key": "PLAYWRIGHT_BROWSERS_PATH",
       "declared_in": [
-        "turbo.json:50"
+        "turbo.json:50",
+        "turbo.json:56"
       ],
       "reads": []
     },
@@ -2281,18 +2629,6 @@
         ".github/workflows/trigger-mcp-extraction.yml:37"
       ],
       "secret": true
-    },
-    {
-      "key": "MCP_DISPATCH_TOKEN",
-      "declared_in": [
-        ".github/workflows/trigger-mcp-extraction.yml:20",
-        ".github/workflows/trigger-mcp-extraction.yml:39"
-      ],
-      "reads": [
-        ".github/workflows/trigger-mcp-extraction.yml:20",
-        ".github/workflows/trigger-mcp-extraction.yml:39"
-      ],
-      "secret": true
     }
   ],
   "gaps": [
@@ -2317,7 +2653,7 @@
       "class": "dead_code"
     },
     {
-      "what": "about 85 component folders of packages/react/src/components with 69 stories, 165 test files, 538 content files and about 1,570 demo files are not enumerated as entry points: they are imported by the package entry, Storybook, the previews and the tests, not started",
+      "what": "the 87 component folders of packages/react/src/components, the 73 story files (69 in packages/react, 4 in packages/storybook), the 161 test files, the 538 content files and the 1,572 demo files are not enumerated as entry points: they are imported by the package entry, Storybook, the previews and the tests, not started",
       "class": "not_enumerated"
     },
     {
@@ -2331,6 +2667,10 @@
     {
       "what": "the start script of @heroui/storybook runs storybook start, a command the Storybook CLI does not list; root start:storybook forwards to it",
       "class": "broken_at_commit"
+    },
+    {
+      "what": "localStorage/theme is written by next-themes and the PLAYWRIGHT_BROWSERS_PATH and VERCEL_ENV variables are read by Playwright and Vercel tooling, never by a line of the repository; their write or read lists stay empty",
+      "class": "library_internal"
     }
   ]
 }

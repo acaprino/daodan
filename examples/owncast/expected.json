@@ -46,11 +46,6 @@
    "evidence": "web/package.json#L129"
   },
   {
-   "name": "Cypress",
-   "unit": "owncast-web",
-   "evidence": "web/package.json#L110"
-  },
-  {
    "name": "Jest",
    "unit": "owncast-web",
    "evidence": "web/jest.config.js#L4"
@@ -141,7 +136,7 @@
   "the web front end owncast-web declares ts-jest and jest-environment-jsdom but not jest itself: Jest shows only through web/jest.config.js",
   "test/automated/api and test/automated/hls are both named owncast-test-automation, and test/package.json has no name: these units are referred to by their root",
   "tools/go.mod is a second Go module that pins oapi-codegen, sqlc and linters as tools; the main module uses only the oapi-codegen runtime",
-  "Ant Design, Storybook and Cypress belong to owncast-web; Cypress is also the only framework of test/automated/browser",
+  "Ant Design and Storybook belong to owncast-web; Cypress is the only framework of test/automated/browser: web/package.json declares it too, but no script, configuration or file of web/ uses it",
   "the Fediverse is reached through the ActivityPub library and federation code, IndieAuth and Discord through hand-written HTTP clients: no service has a compose file or an environment variable",
   "GeoIP lookups read a local GeoLite file with geoip2-golang: no external service is called",
   "only frameworks and services are measured; the other facets are in unknown"
@@ -200,6 +195,16 @@
    "manifest": "test/load/package.json",
    "source_roots": [
     "test/load"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "test/automated/activitypub",
+   "kind": "docker-project",
+   "root": "test/automated/activitypub",
+   "manifest": "test/automated/activitypub/Dockerfile",
+   "source_roots": [
+    "test/automated/activitypub"
    ],
    "depends_on": []
   },

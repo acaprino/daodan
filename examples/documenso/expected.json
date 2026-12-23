@@ -13,7 +13,7 @@
   {
    "name": "Prisma",
    "unit": "@documenso/root",
-   "evidence": "package.json#L52"
+   "evidence": "package.json#L72"
   },
   {
    "name": "tRPC",
@@ -39,6 +39,31 @@
    "name": "Vite",
    "unit": "@documenso/root",
    "evidence": "package.json#L100"
+  },
+  {
+   "name": "Turborepo",
+   "unit": "@documenso/root",
+   "evidence": "package.json#L99"
+  },
+  {
+   "name": "esbuild",
+   "unit": "@documenso/root",
+   "evidence": "package.json#L81"
+  },
+  {
+   "name": "Lingui",
+   "unit": "@documenso/root",
+   "evidence": "package.json#L110"
+  },
+  {
+   "name": "Vercel AI SDK",
+   "unit": "@documenso/root",
+   "evidence": "package.json#L138"
+  },
+  {
+   "name": "Radix UI",
+   "unit": "@documenso/root",
+   "evidence": "package.json#L119"
   },
   {
    "name": "Next.js",
@@ -94,6 +119,26 @@
    "name": "Rollup",
    "unit": "@documenso/remix",
    "evidence": "apps/remix/package.json#L99"
+  },
+  {
+   "name": "TanStack Query",
+   "unit": "@documenso/remix",
+   "evidence": "apps/remix/package.json#L41"
+  },
+  {
+   "name": "React Hook Form",
+   "unit": "@documenso/remix",
+   "evidence": "apps/remix/package.json#L62"
+  },
+  {
+   "name": "Lingui",
+   "unit": "@documenso/remix",
+   "evidence": "apps/remix/package.json#L34"
+  },
+  {
+   "name": "esbuild",
+   "unit": "@documenso/remix",
+   "evidence": "apps/remix/package.json#L97"
   },
   {
    "name": "ts-rest",
@@ -191,6 +236,16 @@
    "evidence": "packages/lib/package.json#L75"
   },
   {
+   "name": "Vercel AI SDK",
+   "unit": "@documenso/lib",
+   "evidence": "packages/lib/package.json#L44"
+  },
+  {
+   "name": "Lingui",
+   "unit": "@documenso/lib",
+   "evidence": "packages/lib/package.json#L32"
+  },
+  {
    "name": "Prisma",
    "unit": "@documenso/prisma",
    "evidence": "packages/prisma/package.json#L24"
@@ -221,6 +276,11 @@
    "evidence": "packages/trpc/package.json#L23"
   },
   {
+   "name": "TanStack Query",
+   "unit": "@documenso/trpc",
+   "evidence": "packages/trpc/package.json#L14"
+  },
+  {
    "name": "Tailwind CSS",
    "unit": "@documenso/tailwind-config",
    "evidence": "packages/tailwind-config/package.json#L15"
@@ -239,6 +299,16 @@
    "name": "Tailwind CSS",
    "unit": "@documenso/ui",
    "evidence": "packages/ui/tailwind.config.cjs#L2"
+  },
+  {
+   "name": "React Hook Form",
+   "unit": "@documenso/ui",
+   "evidence": "packages/ui/package.json#L47"
+  },
+  {
+   "name": "Lingui",
+   "unit": "@documenso/ui",
+   "evidence": "packages/ui/package.json#L30"
   }
  ],
  "services": [
@@ -371,6 +441,51 @@
    "name": "Render",
    "kind": "hosting",
    "evidence": "render.yaml#L2"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "apps/openpage-api/app/github/stars/route.ts#L4"
+  },
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/ci.yml#L3"
+  },
+  {
+   "name": "GitHub CodeQL",
+   "kind": "code scanning",
+   "evidence": ".github/workflows/codeql-analysis.yml#L43"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "registry",
+   "evidence": ".github/workflows/publish.yml#L70"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "registry",
+   "evidence": ".github/workflows/publish.yml#L75"
+  },
+  {
+   "name": "Crowdin",
+   "kind": "localization",
+   "evidence": ".github/workflows/translations-pull.yml#L38"
+  },
+  {
+   "name": "Dependabot",
+   "kind": "dependency updates",
+   "evidence": ".github/dependabot.yml#L4"
+  },
+  {
+   "name": "Google Fonts",
+   "kind": "fonts",
+   "evidence": "apps/docs/src/app/layout.tsx#L3"
+  },
+  {
+   "name": "Railway",
+   "kind": "hosting",
+   "evidence": "railway.toml#L3"
   }
  ],
  "unknown": [

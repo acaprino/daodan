@@ -5750,7 +5750,28 @@
     "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
     "src/documents/management/commands/document_retagger.py::Command.handle",
     "src/documents/management/commands/document_fuzzy_match.py::Command.handle",
-    "src/documents/management/commands/convert_mariadb_uuid.py::Command.convert_field"
+    "src/documents/management/commands/convert_mariadb_uuid.py::Command.convert_field",
+    "src/documents/consumer.py::ConsumerPlugin._store",
+    "src/documents/views.py::DocumentViewSet.notes",
+    "src/documents/views.py::DocumentViewSet.delete_version",
+    "src/documents/bulk_edit.py::set_storage_path",
+    "src/documents/bulk_edit.py::set_document_type",
+    "src/documents/bulk_edit.py::set_permissions",
+    "src/documents/bulk_edit.py::merge_as_versions",
+    "src/documents/bulk_edit.py::release_archive_serial_numbers",
+    "src/documents/bulk_edit.py::restore_archive_serial_numbers",
+    "src/documents/bulk_edit.py::reflect_doclinks",
+    "src/documents/bulk_edit.py::remove_doclink",
+    "src/documents/signals/handlers.py::set_correspondent",
+    "src/documents/signals/handlers.py::set_document_type",
+    "src/documents/signals/handlers.py::set_storage_path",
+    "src/documents/workflows/actions.py::execute_move_to_trash_action",
+    "src/documents/models.py::Document.delete",
+    "src/documents/models.py:226",
+    "src/documents/models.py:235",
+    "src/documents/models.py:246",
+    "src/documents/admin.py::DocumentAdmin",
+    "src/documents/migrations/0016_sha256_checksums.py::recompute_checksums"
    ],
    "reads": [
     "src/documents/views.py::DocumentViewSet",
@@ -5770,7 +5791,35 @@
     "src/documents/management/commands/document_archiver.py::Command.handle",
     "src/documents/management/commands/document_thumbnails.py::Command.handle",
     "src/documents/management/commands/document_fuzzy_match.py::Command.handle",
-    "src/documents/management/commands/document_index.py::Command.handle"
+    "src/documents/management/commands/document_index.py::Command.handle",
+    "src/documents/views.py::DocumentSelectionMixin._resolve_document_ids",
+    "src/documents/views.py::SelectionDataView.post",
+    "src/documents/views.py::BulkDownloadView.post",
+    "src/documents/views.py::ShareLinkBundleViewSet.create",
+    "src/documents/views.py::ChatStreamingView.post",
+    "src/documents/tasks.py::update_document_content_maybe_archive_file",
+    "src/documents/tasks.py::index_document",
+    "src/documents/tasks.py::run_workflows_for_documents",
+    "src/documents/tasks.py::apply_ai_suggestions",
+    "src/documents/bulk_edit.py::reprocess",
+    "src/documents/bulk_edit.py::rotate",
+    "src/documents/bulk_edit.py::merge",
+    "src/documents/bulk_edit.py::split",
+    "src/documents/bulk_edit.py::delete_pages",
+    "src/documents/bulk_edit.py::edit_pdf",
+    "src/documents/bulk_edit.py::remove_password",
+    "src/documents/consumer.py::ConsumerPreflightPlugin.pre_check_duplicate",
+    "src/documents/consumer.py::AsnCheckPlugin.pre_check_asn_value",
+    "src/documents/barcodes.py::BarcodePlugin._apply_detected_asn",
+    "src/documents/permissions.py::has_document_operation_permissions",
+    "src/documents/search/_backend.py::WriteBatch.add_or_update_ids",
+    "src/documents/matching.py::existing_document_matches_workflow",
+    "src/paperless_ai/ai_classifier.py::_fulltext_similar_documents",
+    "src/paperless_ai/taxonomy.py::build_taxonomy_candidates",
+    "src/paperless_ai/chat.py::_stream_chat_with_documents",
+    "src/paperless/adapter.py::CustomAccountAdapter.is_open_for_signup",
+    "src/paperless/adapter.py::CustomAccountAdapter.save_user",
+    "src/documents/context_processors.py::settings"
    ]
   },
   "db/documents_tag": {
@@ -5785,13 +5834,23 @@
     "src/documents/management/commands/document_consumer.py::_tags_from_path",
     "src/documents/workflows/ai.py::resolve_tags",
     "src/documents/views.py::BulkEditObjectsView.post",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/admin.py::TagAdmin",
+    "src/documents/models.py:112"
    ],
    "reads": [
     "src/documents/views.py::TagViewSet.list",
     "src/documents/signals/handlers.py::add_inbox_tags",
     "src/documents/tasks.py::train_classifier",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/matching.py::match_tags",
+    "src/documents/models.py::Tag.get_hierarchy",
+    "src/documents/consumer.py::ConsumerPlugin.apply_overrides",
+    "src/documents/classifier.py::DocumentClassifier.train",
+    "src/documents/views.py::SelectionDataView.post",
+    "src/documents/views.py::GlobalSearchView.get",
+    "src/documents/views.py::StatisticsView.get",
+    "src/paperless_ai/taxonomy.py::build_taxonomy_candidates"
    ]
   },
   "db/documents_correspondent": {
@@ -5805,12 +5864,19 @@
     "src/paperless_mail/mail.py::MailAccountHandler._correspondent_from_name",
     "src/documents/workflows/ai.py::resolve_object",
     "src/documents/views.py::BulkEditObjectsView.post",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/admin.py::CorrespondentAdmin"
    ],
    "reads": [
     "src/documents/views.py::CorrespondentViewSet.list",
     "src/documents/consumer.py::ConsumerPlugin.apply_overrides",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/matching.py::match_correspondents",
+    "src/documents/tasks.py::train_classifier",
+    "src/documents/views.py::SelectionDataView.post",
+    "src/documents/views.py::GlobalSearchView.get",
+    "src/documents/views.py::StatisticsView.get",
+    "src/documents/workflows/actions.py::build_workflow_action_context"
    ]
   },
   "db/documents_documenttype": {
@@ -5823,12 +5889,19 @@
     "src/documents/views.py::DocumentTypeViewSet",
     "src/documents/workflows/ai.py::resolve_object",
     "src/documents/views.py::BulkEditObjectsView.post",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/admin.py::DocumentTypeAdmin"
    ],
    "reads": [
     "src/documents/views.py::DocumentTypeViewSet",
     "src/documents/consumer.py::ConsumerPlugin.apply_overrides",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/matching.py::match_document_types",
+    "src/documents/tasks.py::train_classifier",
+    "src/documents/views.py::SelectionDataView.post",
+    "src/documents/views.py::GlobalSearchView.get",
+    "src/documents/views.py::StatisticsView.get",
+    "src/documents/workflows/actions.py::build_workflow_action_context"
    ]
   },
   "db/documents_storagepath": {
@@ -5840,12 +5913,19 @@
    "writes": [
     "src/documents/views.py::StoragePathViewSet",
     "src/documents/views.py::BulkEditObjectsView.post",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/admin.py::StoragePathAdmin"
    ],
    "reads": [
     "src/documents/views.py::StoragePathViewSet",
     "src/documents/file_handling.py::generate_filename",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/matching.py::match_storage_paths",
+    "src/documents/tasks.py::train_classifier",
+    "src/documents/consumer.py::ConsumerPlugin.apply_overrides",
+    "src/documents/views.py::SelectionDataView.post",
+    "src/documents/views.py::GlobalSearchView.get",
+    "src/documents/views.py::StatisticsView.get"
    ]
   },
   "db/documents_customfield": {
@@ -5856,12 +5936,19 @@
    ],
    "writes": [
     "src/documents/views.py::CustomFieldViewSet",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/admin.py::CustomFieldsAdmin"
    ],
    "reads": [
     "src/documents/views.py::CustomFieldViewSet",
     "src/documents/consumer.py::ConsumerPlugin.apply_overrides",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/bulk_edit.py::modify_custom_fields",
+    "src/documents/filters.py::CustomFieldQueryParser._get_custom_field",
+    "src/documents/serialisers.py::PostDocumentSerializer.validate_custom_fields",
+    "src/documents/views.py::SelectionDataView.post",
+    "src/documents/views.py::GlobalSearchView.get",
+    "src/documents/workflows/actions.py::build_workflow_action_context"
    ]
   },
   "db/documents_customfieldinstance": {
@@ -5874,15 +5961,26 @@
     "src/documents/consumer.py::ConsumerPlugin.apply_overrides",
     "src/documents/bulk_edit.py::modify_custom_fields",
     "src/documents/bulk_edit.py::reflect_doclinks",
-    "src/documents/workflows/mutations.py",
     "src/documents/signals/handlers.py::process_cf_select_update",
-    "src/documents/serialisers.py",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/bulk_edit.py::remove_doclink",
+    "src/documents/serialisers.py::CustomFieldInstanceSerializer.create",
+    "src/documents/serialisers.py::DocumentSerializer.update",
+    "src/documents/workflows/mutations.py::apply_assignment_to_document",
+    "src/documents/workflows/mutations.py::apply_removal_to_document",
+    "src/documents/admin.py::CustomFieldInstancesAdmin",
+    "src/documents/models.py:1405",
+    "src/documents/models.py:1414"
    ],
    "reads": [
     "src/documents/tasks.py::check_scheduled_workflows",
     "src/documents/bulk_operations.py::snapshot_field",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/views.py::DocumentViewSet.get_queryset",
+    "src/documents/filters.py::CustomFieldQueryParser._parse_atom_doc_link_contains",
+    "src/documents/filters.py::DocumentsOrderingFilter.filter_queryset",
+    "src/documents/templating/filepath.py::validate_filepath_template_and_render",
+    "src/documents/workflows/actions.py::build_workflow_action_context"
    ]
   },
   "db/documents_note": {
@@ -5893,11 +5991,15 @@
    ],
    "writes": [
     "src/documents/views.py::DocumentViewSet.notes",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/admin.py::NotesAdmin",
+    "src/documents/models.py:1037"
    ],
    "reads": [
     "src/documents/views.py::DocumentViewSet.notes",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/views.py::DocumentViewSet.get_queryset",
+    "src/documents/search/_backend.py::TantivyBackend._build_tantivy_doc"
    ]
   },
   "db/documents_documentbarcode": {
@@ -5909,10 +6011,12 @@
    "writes": [
     "src/documents/consumer.py::ConsumerPlugin._store_barcodes",
     "src/documents/tasks.py::update_document_content_maybe_archive_file",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/models.py:1068"
    ],
    "reads": [
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/models.py::Document.get_effective_barcodes"
    ]
   },
   "db/documents_savedview": {
@@ -5925,11 +6029,13 @@
     "src/documents/views.py::SavedViewViewSet",
     "src/documents/serialisers.py::SavedViewSerializer",
     "src/documents/signals/handlers.py::cleanup_custom_field_deletion",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/admin.py::SavedViewAdmin"
    ],
    "reads": [
     "src/documents/views.py::SavedViewViewSet",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/views.py::GlobalSearchView.get"
    ]
   },
   "db/documents_uisettings": {
@@ -5942,7 +6048,9 @@
     "src/documents/views.py::UiSettingsView.post",
     "src/documents/signals/handlers.py::cleanup_user_deletion",
     "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
-    "src/documents/serialisers.py::SavedViewSerializer"
+    "src/documents/serialisers.py::SavedViewSerializer",
+    "src/documents/models.py:834",
+    "src/documents/migrations/0014_savedview_visibility_to_ui_settings.py"
    ],
    "reads": [
     "src/documents/views.py::UiSettingsView.get",
@@ -5962,11 +6070,13 @@
     "src/documents/signals/handlers.py::task_postrun_handler",
     "src/documents/signals/handlers.py::task_failure_handler",
     "src/documents/signals/handlers.py::task_revoked_handler",
-    "src/documents/views.py::TasksViewSet.acknowledge"
+    "src/documents/views.py::TasksViewSet.acknowledge",
+    "src/documents/admin.py::TaskAdmin"
    ],
    "reads": [
     "src/documents/views.py::TasksViewSet",
-    "src/documents/views.py::SystemStatusView.get"
+    "src/documents/views.py::SystemStatusView.get",
+    "src/paperless_ai/indexing.py::queue_llm_index_update_if_needed"
    ]
   },
   "db/documents_sharelink": {
@@ -5977,7 +6087,9 @@
    ],
    "writes": [
     "src/documents/views.py::ShareLinkViewSet",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/admin.py::ShareLinksAdmin",
+    "src/documents/models.py:1172"
    ],
    "reads": [
     "src/documents/views.py::ShareLinkViewSet",
@@ -5997,12 +6109,15 @@
     "src/documents/views.py::ShareLinkBundleViewSet.rebuild",
     "src/documents/tasks.py::build_share_link_bundle",
     "src/documents/tasks.py::cleanup_expired_share_link_bundles",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/admin.py::ShareLinkBundleAdmin"
    ],
    "reads": [
     "src/documents/views.py::ShareLinkBundleViewSet",
     "src/documents/views.py::SharedLinkView.get",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/tasks.py::build_share_link_bundle",
+    "src/documents/tasks.py::cleanup_expired_share_link_bundles"
    ]
   },
   "db/documents_workflow": {
@@ -6022,7 +6137,10 @@
     "src/documents/signals/handlers.py::run_workflows",
     "src/documents/tasks.py::check_scheduled_workflows",
     "src/documents/workflows/utils.py::get_workflows_for_trigger",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/views.py::WorkflowViewSet",
+    "src/documents/tasks.py::run_workflows_for_documents",
+    "src/documents/views.py::GlobalSearchView.get"
    ]
   },
   "db/documents_workflowrun": {
@@ -6032,7 +6150,9 @@
     "src/documents/models.py:2185"
    ],
    "writes": [
-    "src/documents/signals/handlers.py::run_workflows"
+    "src/documents/signals/handlers.py::run_workflows",
+    "src/documents/models.py:2188",
+    "src/documents/models.py:2202"
    ],
    "reads": [
     "src/documents/tasks.py::check_scheduled_workflows"
@@ -6048,12 +6168,16 @@
     "src/paperless_mail/views.py::MailAccountViewSet",
     "src/paperless_mail/views.py::OauthCallbackView.get",
     "src/paperless_mail/oauth.py::PaperlessMailOAuth2Manager.refresh_account_oauth_token",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/paperless_mail/admin.py::MailAccountAdmin"
    ],
    "reads": [
     "src/paperless_mail/tasks.py::process_mail_accounts",
     "src/paperless_mail/mail.py::apply_mail_action",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/paperless_mail/views.py::MailAccountViewSet",
+    "src/paperless_mail/views.py::MailAccountViewSet.test",
+    "src/documents/views.py::GlobalSearchView.get"
    ]
   },
   "db/paperless_mail_mailrule": {
@@ -6064,13 +6188,20 @@
    ],
    "writes": [
     "src/paperless_mail/views.py::MailRuleViewSet",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/paperless_mail/admin.py::MailRuleAdmin",
+    "src/paperless_mail/models.py:150",
+    "src/paperless_mail/migrations/0002_optimize_integer_field_sizes.py"
    ],
    "reads": [
     "src/paperless_mail/tasks.py::process_mail_accounts",
     "src/paperless_mail/mail.py::MailAccountHandler.handle_mail_account",
     "src/paperless_mail/mail.py::apply_mail_action",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/paperless_mail/views.py::MailRuleViewSet",
+    "src/paperless_mail/mail.py::error_callback",
+    "src/paperless/parsers/mail.py::MailDocumentParser.parse",
+    "src/documents/views.py::GlobalSearchView.get"
    ]
   },
   "db/paperless_mail_processedmail": {
@@ -6083,7 +6214,9 @@
     "src/paperless_mail/mail.py::apply_mail_action",
     "src/paperless_mail/mail.py::error_callback",
     "src/paperless_mail/mail.py::MailAccountHandler._record_processed_without_consumption",
-    "src/paperless_mail/views.py::ProcessedMailViewSet.bulk_delete"
+    "src/paperless_mail/views.py::ProcessedMailViewSet.bulk_delete",
+    "src/paperless_mail/admin.py::ProcessedMailAdmin",
+    "src/paperless_mail/models.py:321"
    ],
    "reads": [
     "src/paperless_mail/views.py::ProcessedMailViewSet",
@@ -6098,13 +6231,16 @@
    ],
    "writes": [
     "src/paperless/views.py::ApplicationConfigurationViewSet.perform_update",
-    "src/paperless/config.py",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/paperless/config.py::BaseConfig._get_config_instance",
+    "src/paperless/migrations/0001_initial.py::_create_singleton",
+    "src/paperless/migrations/0008_replace_skip_archive_file.py"
    ],
    "reads": [
-    "src/paperless/config.py",
     "src/documents/views.py::serve_logo",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/paperless/config.py::BaseConfig._get_config_instance",
+    "src/paperless/views.py::ApplicationConfigurationViewSet"
    ]
   },
   "db/auth_user": {
@@ -6118,12 +6254,23 @@
     "src/paperless/views.py::ProfileView.patch",
     "src/paperless/adapter.py::CustomAccountAdapter.save_user",
     "src/documents/management/commands/manage_superuser.py::Command.handle",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/paperless/adapter.py::CustomSocialAccountAdapter.save_user",
+    "src/paperless/signals.py::handle_social_account_updated",
+    "src/paperless/admin.py::PaperlessUserAdmin"
    ],
    "reads": [
     "src/paperless/auth.py::AutoLoginMiddleware",
     "src/paperless/views.py::UserViewSet",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/paperless/auth.py::AngularApiAuthenticationOverride.authenticate",
+    "src/paperless/adapter.py::CustomAccountAdapter.is_open_for_signup",
+    "src/documents/management/commands/manage_superuser.py::Command.handle",
+    "src/documents/bulk_operations.py::execute_bulk_operation",
+    "src/documents/consumer.py::ConsumerPlugin.run",
+    "src/documents/views.py::GlobalSearchView.get",
+    "src/documents/views.py::UiSettingsView.get",
+    "src/documents/context_processors.py::settings"
    ]
   },
   "db/authtoken_token": {
@@ -6138,7 +6285,9 @@
     "src/paperless/adapter.py::DrfTokenStrategy.create_access_token"
    ],
    "reads": [
-    "src/paperless/views.py::GenerateAuthTokenView.post"
+    "src/paperless/views.py::GenerateAuthTokenView.post",
+    "src/paperless/adapter.py::DrfTokenStrategy.create_access_token",
+    "src/paperless/settings/__init__.py:169"
    ]
   },
   "db/django_session": {
@@ -6149,10 +6298,14 @@
    ],
    "writes": [
     "src/paperless/auth.py::AutoLoginMiddleware",
-    "src/documents/tasks.py::clear_expired_sessions"
+    "src/documents/tasks.py::clear_expired_sessions",
+    "src/paperless/settings/__init__.py:192",
+    "src/documents/views.py::UiSettingsView.get"
    ],
    "reads": [
-    "src/documents/tasks.py::clear_expired_sessions"
+    "src/documents/tasks.py::clear_expired_sessions",
+    "src/paperless/settings/__init__.py:192",
+    "src/paperless_mail/views.py::OauthCallbackView.get"
    ]
   },
   "db/auditlog_logentry": {
@@ -6171,7 +6324,8 @@
     "src/documents/management/commands/prune_audit_logs.py::Command.handle",
     "src/documents/bulk_edit.py::merge_as_versions",
     "src/documents/views.py::DocumentViewSet.delete_version",
-    "src/documents/views.py::DocumentViewSet.update_version_label"
+    "src/documents/views.py::DocumentViewSet.update_version_label",
+    "src/documents/models.py:1518"
    ],
    "reads": [
     "src/documents/views.py::DocumentViewSet.history",
@@ -6250,7 +6404,12 @@
     "src/documents/classifier.py::DocumentClassifier.train",
     "src/documents/views.py::RemoteVersionView.get",
     "src/paperless_mail/tasks.py::process_mail_accounts",
-    "src/documents/conditionals.py::thumbnail_last_modified"
+    "src/documents/conditionals.py::thumbnail_last_modified",
+    "src/documents/caching.py::get_suggestion_cache",
+    "src/documents/caching.py::invalidate_suggestions_cache",
+    "src/documents/caching.py::invalidate_llm_suggestions_cache",
+    "src/documents/caching.py::clear_document_caches",
+    "src/documents/caching.py::get_metadata_cache"
    ],
    "reads": [
     "src/documents/caching.py::get_suggestion_cache",
@@ -6267,10 +6426,12 @@
     "src/paperless/settings/__init__.py:805"
    ],
    "writes": [
-    "src/documents/classifier.py::DocumentClassifier"
+    "src/documents/classifier.py::DocumentClassifier._vectorize",
+    "src/paperless/db_cache.py::invalidate_db_cache"
    ],
    "reads": [
-    "src/documents/classifier.py::DocumentClassifier"
+    "src/documents/classifier.py::DocumentClassifier._vectorize",
+    "src/paperless/settings/__init__.py:779"
    ]
   },
   "media/originals": {
@@ -6283,14 +6444,29 @@
     "src/documents/consumer.py::ConsumerPlugin.run",
     "src/documents/signals/handlers.py::update_filename_and_move_files",
     "src/documents/signals/handlers.py::cleanup_document_deletion",
-    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest"
+    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest",
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-folders/run:57"
    ],
    "reads": [
     "src/documents/views.py::serve_file",
     "src/documents/bulk_download.py::OriginalsOnlyStrategy.add_document",
     "src/documents/sanity_checker.py::_check_original",
     "src/documents/mail.py::send_email",
-    "src/documents/management/commands/document_exporter.py::Command.copy_document_files"
+    "src/documents/management/commands/document_exporter.py::Command.copy_document_files",
+    "src/documents/bulk_download.py::ArchiveOnlyStrategy.add_document",
+    "src/documents/bulk_download.py::OriginalAndArchiveStrategy.add_document",
+    "src/documents/tasks.py::update_document_content_maybe_archive_file",
+    "src/documents/bulk_edit.py::rotate",
+    "src/documents/bulk_edit.py::merge",
+    "src/documents/bulk_edit.py::split",
+    "src/documents/bulk_edit.py::delete_pages",
+    "src/documents/bulk_edit.py::edit_pdf",
+    "src/documents/bulk_edit.py::remove_password",
+    "src/documents/views.py::DocumentViewSet.metadata",
+    "src/documents/management/commands/document_thumbnails.py::_process_document",
+    "src/documents/workflows/actions.py::execute_email_action",
+    "src/documents/workflows/actions.py::execute_webhook_action",
+    "src/documents/migrations/0016_sha256_checksums.py::recompute_checksums"
    ]
   },
   "media/archive": {
@@ -6303,13 +6479,19 @@
     "src/documents/consumer.py::ConsumerPlugin.run",
     "src/documents/tasks.py::update_document_content_maybe_archive_file",
     "src/documents/signals/handlers.py::update_filename_and_move_files",
-    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest"
+    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest",
+    "src/documents/signals/handlers.py::cleanup_document_deletion"
    ],
    "reads": [
     "src/documents/views.py::serve_file",
     "src/documents/bulk_download.py::ArchiveOnlyStrategy.add_document",
     "src/documents/sanity_checker.py::_check_archive",
-    "src/documents/management/commands/document_exporter.py::Command.copy_document_files"
+    "src/documents/management/commands/document_exporter.py::Command.copy_document_files",
+    "src/documents/bulk_download.py::OriginalAndArchiveStrategy.add_document",
+    "src/documents/bulk_edit.py::merge",
+    "src/documents/views.py::DocumentViewSet.metadata",
+    "src/documents/mail.py::send_email",
+    "src/documents/migrations/0016_sha256_checksums.py::recompute_checksums"
    ]
   },
   "media/thumbnails": {
@@ -6322,12 +6504,14 @@
     "src/documents/consumer.py::ConsumerPlugin.run",
     "src/documents/tasks.py::update_document_content_maybe_archive_file",
     "src/documents/management/commands/document_thumbnails.py::_process_document",
-    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest"
+    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest",
+    "src/documents/signals/handlers.py::cleanup_document_deletion"
    ],
    "reads": [
     "src/documents/views.py::DocumentViewSet.thumb",
     "src/documents/sanity_checker.py::_check_thumbnail",
-    "src/documents/management/commands/document_exporter.py::Command.copy_document_files"
+    "src/documents/management/commands/document_exporter.py::Command.copy_document_files",
+    "src/documents/conditionals.py::thumbnail_last_modified"
    ]
   },
   "media/share_link_bundles": {
@@ -6338,7 +6522,8 @@
    ],
    "writes": [
     "src/documents/tasks.py::build_share_link_bundle",
-    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest"
+    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest",
+    "src/documents/models.py::ShareLinkBundle.remove_file"
    ],
    "reads": [
     "src/documents/views.py::SharedLinkView.get",
@@ -6372,12 +6557,18 @@
     "src/documents/search/_backend.py::TantivyBackend.add_or_update",
     "src/documents/search/_backend.py::TantivyBackend.remove",
     "src/documents/search/_backend.py::TantivyBackend.rebuild",
-    "src/documents/search/_backend.py::WriteBatch"
+    "src/documents/search/_backend.py::WriteBatch",
+    "src/documents/search/_schema.py::wipe_index",
+    "src/documents/search/_schema.py::open_or_rebuild_index",
+    "src/documents/search/_schema.py::_write_sentinels",
+    "src/documents/management/commands/document_index.py::Command.handle"
    ],
    "reads": [
     "src/documents/search/_backend.py::TantivyBackend.search_ids",
     "src/documents/search/_backend.py::TantivyBackend.autocomplete",
-    "src/documents/search/_backend.py::TantivyBackend.more_like_this_ids"
+    "src/documents/search/_backend.py::TantivyBackend.more_like_this_ids",
+    "src/documents/search/_schema.py::needs_rebuild",
+    "src/documents/search/_backend.py::TantivyBackend.highlight_hits"
    ]
   },
   "data/classification_model.pickle": {
@@ -6388,10 +6579,13 @@
    ],
    "writes": [
     "src/documents/classifier.py::DocumentClassifier.save",
-    "src/documents/tasks.py::train_classifier"
+    "src/documents/tasks.py::train_classifier",
+    "src/documents/classifier.py::load_classifier",
+    "src/documents/classifier.py::_SignedFileWriter"
    ],
    "reads": [
-    "src/documents/classifier.py::DocumentClassifier.load"
+    "src/documents/classifier.py::DocumentClassifier.load",
+    "src/documents/conditionals.py::suggestions_etag"
    ]
   },
   "data/llm_index": {
@@ -6405,11 +6599,14 @@
     "src/paperless_ai/indexing.py::llm_index_add_or_update_document",
     "src/paperless_ai/indexing.py::llm_index_remove_document",
     "src/paperless_ai/indexing.py::llm_index_migrate",
-    "src/paperless_ai/indexing.py::llm_index_compact"
+    "src/paperless_ai/indexing.py::llm_index_compact",
+    "src/paperless_ai/indexing.py::write_store",
+    "src/paperless_ai/vector_store.py::PaperlessSqliteVecVectorStore.compact"
    ],
    "reads": [
     "src/paperless_ai/indexing.py::retrieve_similar_nodes",
-    "src/paperless_ai/chat.py::stream_chat_with_documents"
+    "src/paperless_ai/indexing.py::read_store",
+    "src/paperless_ai/chat.py::_stream_chat_with_documents"
    ]
   },
   "data/hf_cache": {
@@ -6459,10 +6656,16 @@
    ],
    "writes": [
     "src/documents/consumer.py::ConsumerPlugin.run",
-    "src/documents/double_sided.py::CollatePlugin.run"
+    "src/documents/double_sided.py::CollatePlugin.run",
+    "src/documents/consumer.py::ConsumerPreflightPlugin.pre_check_duplicate",
+    "src/documents/barcodes.py::BarcodePlugin.run",
+    "src/documents/workflows/actions.py::execute_move_to_trash_action",
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-folders/run:57"
    ],
    "reads": [
-    "src/documents/management/commands/document_consumer.py::Command._watch_directory"
+    "src/documents/management/commands/document_consumer.py::Command._watch_directory",
+    "src/documents/management/commands/document_consumer.py::Command._process_existing_files",
+    "src/documents/consumer.py::ConsumerPlugin.run"
    ]
   },
   "scratch": {
@@ -6480,10 +6683,25 @@
     "src/documents/views.py::BulkDownloadView.post",
     "src/documents/tasks.py::build_share_link_bundle",
     "src/documents/barcodes.py::BarcodePlugin.run",
-    "src/documents/double_sided.py::CollatePlugin.run"
+    "src/documents/double_sided.py::CollatePlugin.run",
+    "src/documents/consumer.py::ConsumerPlugin.run",
+    "src/documents/bulk_edit.py::_scratch_path",
+    "src/documents/bulk_edit.py::rotate",
+    "src/documents/bulk_edit.py::delete_pages",
+    "src/documents/export/sinks.py::ZipExportSink.stream",
+    "src/documents/export/sinks.py::ZipExportSink._open",
+    "src/documents/tasks.py::_read_barcodes_for_reprocess",
+    "src/paperless/parsers/tesseract.py",
+    "src/paperless/parsers/tika.py",
+    "src/paperless/parsers/remote.py",
+    "src/paperless/parsers/mail.py",
+    "src/paperless/parsers/text.py"
    ],
    "reads": [
-    "src/documents/consumer.py::ConsumerPlugin.run"
+    "src/documents/consumer.py::ConsumerPlugin.run",
+    "src/documents/double_sided.py::CollatePlugin.run",
+    "src/documents/views.py::BulkDownloadView.post",
+    "src/documents/tasks.py::build_share_link_bundle"
    ]
   },
   "trash folder": {
@@ -6533,7 +6751,8 @@
     "src-ui/src/app/services/settings.service.ts:542"
    ],
    "reads": [
-    "src-ui/src/app/services/settings.service.ts:671"
+    "src-ui/src/app/services/settings.service.ts:671",
+    "src/paperless/settings/__init__.py:194"
    ]
   },
   "cookies/csrf": {
@@ -6543,10 +6762,12 @@
     "src/paperless/settings/__init__.py:549"
    ],
    "writes": [
-    "src/paperless/urls.py::ensure_csrf_cookie"
+    "src/paperless/urls.py::ensure_csrf_cookie",
+    "src/documents/views.py:2426"
    ],
    "reads": [
-    "src-ui/src/app/interceptors/csrf.interceptor.ts:23"
+    "src-ui/src/app/interceptors/csrf.interceptor.ts:23",
+    "src/paperless/settings/__init__.py:196"
    ]
   },
   "cookies/session": {
@@ -6556,7 +6777,8 @@
     "src/paperless/settings/__init__.py:550"
    ],
    "writes": [
-    "src/paperless/auth.py::AutoLoginMiddleware"
+    "src/paperless/auth.py::AutoLoginMiddleware",
+    "src/paperless/settings/__init__.py:192"
    ],
    "reads": [
     "src/paperless/settings/__init__.py:192"
@@ -6593,7 +6815,11 @@
    ],
    "writes": [
     "src/documents/serialisers.py::SavedViewSerializer",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/admin.py::RuleInline",
+    "src/documents/models.py:813",
+    "src/documents/migrations/0017_migrate_fulltext_query_field_prefixes.py",
+    "src/documents/migrations/0018_saved_view_simple_search_rules.py"
    ],
    "reads": [
     "src/documents/views.py::SavedViewViewSet",
@@ -6653,7 +6879,8 @@
     "src/paperless/adapter.py::CustomAccountAdapter.save_user",
     "src/paperless/signals.py::handle_social_account_updated",
     "src/documents/views.py::GlobalSearchView.get",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/paperless/adapter.py::CustomSocialAccountAdapter.save_user"
    ]
   },
   "db/guardian_objectpermission": {
@@ -6663,14 +6890,17 @@
     "src/paperless/settings/__init__.py:152"
    ],
    "writes": [
-    "src/documents/permissions.py::set_permissions_for_objects",
-    "src/documents/workflows/mutations.py",
-    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database",
+    "src/documents/permissions.py::_apply_bulk_permission_entry",
+    "src/documents/workflows/mutations.py::apply_removal_to_document",
+    "src/documents/admin.py"
    ],
    "reads": [
     "src/documents/permissions.py::permitted_object_ids",
     "src/documents/permissions.py::get_permission_grantees",
-    "src/documents/management/commands/document_exporter.py::Command.dump"
+    "src/documents/management/commands/document_exporter.py::Command.dump",
+    "src/documents/filters.py::SharedByUser.filter",
+    "src/documents/permissions.py::_apply_bulk_permission_entry"
    ]
   },
   "db/mfa_authenticator": {
@@ -6713,10 +6943,12 @@
     "src/paperless/models.py:220"
    ],
    "writes": [
-    "src/paperless/views.py::ApplicationConfigurationViewSet.perform_update"
+    "src/paperless/views.py::ApplicationConfigurationViewSet.perform_update",
+    "src/paperless/serialisers.py::ApplicationConfigurationSerializer.update"
    ],
    "reads": [
-    "src/documents/views.py::serve_logo"
+    "src/documents/views.py::serve_logo",
+    "src/documents/sanity_checker.py"
    ]
   },
   "export": {
@@ -6726,10 +6958,96 @@
     "docker/rootfs/etc/s6-overlay/s6-rc.d/init-folders/run:6"
    ],
    "writes": [
-    "src/documents/management/commands/document_exporter.py::Command.handle"
+    "src/documents/management/commands/document_exporter.py::Command.handle",
+    "src/documents/export/sinks.py::DirectoryExportSink",
+    "src/documents/export/sinks.py::ZipExportSink"
    ],
    "reads": [
-    "src/documents/management/commands/document_importer.py::Command.handle"
+    "src/documents/management/commands/document_importer.py::Command.handle",
+    "src/documents/management/commands/document_importer.py::Command._import_files_from_manifest"
+   ]
+  },
+  "db/documents_document_tags": {
+   "node_type": "entità",
+   "kind": "relational table that joins documents and tags",
+   "declared_in": [
+    "src/documents/models.py:270"
+   ],
+   "writes": [
+    "src/documents/models.py::Document.add_nested_tags",
+    "src/documents/signals/handlers.py::set_tags",
+    "src/documents/bulk_edit.py::add_tag",
+    "src/documents/bulk_edit.py::remove_tag",
+    "src/documents/bulk_edit.py::modify_tags",
+    "src/documents/tasks.py::update_document_parent_tags",
+    "src/documents/workflows/mutations.py::apply_removal_to_document",
+    "src/documents/serialisers.py::DocumentSerializer.update",
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+   ],
+   "reads": [
+    "src/documents/bulk_operations.py::snapshot_field",
+    "src/documents/classifier.py::DocumentClassifier.train",
+    "src/documents/matching.py::existing_document_matches_workflow",
+    "src/documents/search/_backend.py::TantivyBackend._build_tantivy_doc",
+    "src/documents/tasks.py::update_document_parent_tags",
+    "src/paperless_ai/taxonomy.py::build_taxonomy_candidates",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
+   ]
+  },
+  "db/auth_permission": {
+   "node_type": "entità",
+   "kind": "relational tables auth_permission and django_content_type of Django",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:138"
+   ],
+   "writes": [
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+   ],
+   "reads": [
+    "src/documents/permissions.py::_resolve_permissions",
+    "src/paperless/serialisers.py::UserSerializer",
+    "src/paperless/serialisers.py::GroupSerializer",
+    "src/documents/management/commands/document_exporter.py::Command.dump"
+   ]
+  },
+  "db/socialaccount_socialtoken": {
+   "node_type": "entità",
+   "kind": "relational table of allauth with the tokens of the identity providers; its values are encrypted in an export with a passphrase",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:155"
+   ],
+   "writes": [
+    "src/documents/management/commands/document_importer.py::Command.load_data_to_database"
+   ],
+   "reads": [
+    "src/documents/management/commands/document_exporter.py::Command.dump"
+   ]
+  },
+  "data/migration_lock": {
+   "node_type": "filesystem",
+   "kind": "lock file that keeps two containers from migrating the same database at once",
+   "declared_in": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-migrations/run:18"
+   ],
+   "writes": [
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-migrations/run:14",
+    "docker/rootfs/etc/s6-overlay/s6-rc.d/init-migrations/run:18"
+   ],
+   "reads": []
+  },
+  "static": {
+   "node_type": "filesystem",
+   "kind": "folder of the collected static files, the built web app included",
+   "declared_in": [
+    "src/paperless/settings/__init__.py:66"
+   ],
+   "writes": [
+    "Dockerfile:241",
+    ".github/workflows/ci-release.yml:106"
+   ],
+   "reads": [
+    "src/paperless/settings/__init__.py:191",
+    "src/paperless/views.py::FaviconView.get"
    ]
   }
  },

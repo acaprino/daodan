@@ -3,7 +3,7 @@
   "root": "primer-react",
   "scope": "sistema",
   "commit": "ed62894b21a6aec190ce2feb390efc3a0cb853e6",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Primer React workspace",
@@ -49,7 +49,7 @@
     {
       "name": "Primer theme and base styles",
       "type": "funzionalità",
-      "what": "ThemeProvider provides color settings and BaseStyles applies shared CSS in a consumer tree.",
+      "what": "ThemeProvider of @primer/react resolves the color mode and scheme, and BaseStyles applies the shared CSS in a consumer tree.",
       "proof": [
         {
           "at": "packages/react/src/ThemeProvider.tsx:51",
@@ -59,7 +59,7 @@
       "members": [
         "packages/react/src/ThemeProvider.tsx",
         "packages/react/src/BaseStyles.tsx",
-        "packages/styled-react/src"
+        "packages/react/src/internal/hooks/useThemeProvider.ts"
       ],
       "inside": "Primer React workspace"
     },
@@ -122,14 +122,15 @@
       ],
       "members": [
         "examples/theming/src/app/api/color-preference/route.ts",
-        "examples/theming/src/app/layout.tsx"
+        "examples/theming/src/app/layout.tsx",
+        "store:Browser color preference cookie"
       ],
       "inside": "Primer React workspace"
     },
     {
       "name": "Storybook catalogues",
       "type": "schermata",
-      "what": "Storybook serves the core and styled story sets for development and browser fixtures.",
+      "what": "Storybook serves the @primer/react stories for development and browser fixtures. The @primer/styled-react Storybook has a configuration and no story file.",
       "proof": [
         {
           "at": "packages/react/.storybook/main.ts:33",
@@ -156,14 +157,18 @@
         "packages/react/script",
         "packages/styled-react/script",
         "script",
-        "turbo.json"
+        "turbo.json",
+        "packages/rolldown-plugin-import-css",
+        "packages/rolldown-plugin-preserve-directives",
+        "packages/postcss-preset-primer",
+        "packages/react-compiler-check"
       ],
       "inside": "Primer React workspace"
     },
     {
       "name": "Generated package and Storybook assets",
       "type": "filesystem",
-      "what": "Build emits package metadata and can assemble a static Storybook preview in docs/public.",
+      "what": "The build writes component and hook metadata and can assemble a static Storybook in docs/public. Git ignores these files.",
       "proof": [
         {
           "at": "script/build-storybook:14",
@@ -190,6 +195,8 @@
       "members": [
         "e2e",
         "vitest.config.mts",
+        "playwright.config.ts",
+        "packages/vitest-config",
         "packages/react/src/Button/__tests__/Button.test.tsx"
       ],
       "inside": "Primer React workspace"
@@ -197,7 +204,7 @@
     {
       "name": "Primer documentation MCP server",
       "type": "funzionalità",
-      "what": "Node stdio MCP service uses the generated component index and retrieves published component documentation.",
+      "what": "MCP server over stdio with 20 tools. It uses the generated component index and retrieves the published documentation of components, patterns, foundations and icons.",
       "proof": [
         {
           "at": "packages/mcp/src/transports/stdio.ts:4",
@@ -227,7 +234,7 @@
     {
       "name": "Github Actions",
       "type": "servizio o API",
-      "what": "CI installs the locked workspace and checks React version variants, examples, metadata and source tests.",
+      "what": "Runs the repository workflows: build, tests, reports, releases, documentation deployment, schedules and maintenance agents.",
       "proof": [
         {
           "at": ".github/workflows/ci.yml:138",
@@ -237,8 +244,679 @@
       "position": "external",
       "registry": "github.actions",
       "family": "provider",
-      "role": "Repository build and test automation",
+      "role": "Repository automation",
       "mode": "GitHub Actions workflow"
+    },
+    {
+      "name": "Application user",
+      "type": "attore",
+      "what": "A person who uses an interface built with Primer React, with a pointer, a keyboard or a screen reader.",
+      "proof": [
+        {
+          "at": "packages/react/src/hooks/useOnEscapePress.ts:64",
+          "has": "event.key === 'Escape'"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Consumer application",
+      "type": "applicazione",
+      "what": "A React 18 or 19 application that installs the packages, renders the components and owns their data and state.",
+      "proof": [
+        {
+          "at": "packages/react/package.json:188",
+          "has": "\"react\": \"18.x || 19.x\""
+        }
+      ],
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "React application that renders Primer components",
+      "mode": "in-process imports of the published packages"
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "what": "Runs the components and gives them the system color scheme, local storage and assistive technology.",
+      "proof": [
+        {
+          "at": "packages/react/src/internal/hooks/useThemeProvider.ts:52",
+          "has": "prefers-color-scheme: dark"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "MCP client",
+      "type": "applicazione",
+      "what": "An editor or agent that starts the Primer MCP server and calls its tools.",
+      "proof": [
+        {
+          "at": "packages/mcp/README.md:35",
+          "has": "\"command\": \"npx\""
+        }
+      ],
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Coding agent host that calls the tools",
+      "mode": "MCP over stdio"
+    },
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "what": "Receives the published Primer packages and gives the publication dates of the locked ones.",
+      "proof": [
+        {
+          "at": "package.json:36",
+          "has": "changeset publish"
+        }
+      ],
+      "position": "external",
+      "registry": "npm",
+      "family": "provider",
+      "role": "Package registry",
+      "mode": "changeset publish from GitHub Actions, and HTTPS metadata requests"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Hosts the repository, its pull requests, issues, commit statuses, environments and branches.",
+      "proof": [
+        {
+          "at": ".github/workflows/release-schedule.yml:190",
+          "has": "github.rest.issues.create(issue)"
+        }
+      ],
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "Source repository and issue tracker",
+      "mode": "REST API, gh and git pushes from the workflows"
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "what": "Serves the static Storybook documentation and the preview of each pull request.",
+      "proof": [
+        {
+          "at": ".github/workflows/deploy_preview.yml:65",
+          "has": "actions/deploy-pages"
+        }
+      ],
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "Hosting of the Storybook documentation",
+      "mode": "deploy-pages action"
+    },
+    {
+      "name": "GitHub CodeQL",
+      "type": "servizio o API",
+      "what": "Scans the JavaScript and TypeScript code for vulnerabilities.",
+      "proof": [
+        {
+          "at": ".github/workflows/codeql.yml:45",
+          "has": "github/codeql-action/init"
+        }
+      ],
+      "position": "external",
+      "registry": "github.codeql",
+      "family": "provider",
+      "role": "Code scanning",
+      "mode": "CodeQL actions in a workflow"
+    },
+    {
+      "name": "GitHub Copilot",
+      "type": "servizio o API",
+      "what": "The model behind the agentic workflows for flaky tests, unused flags and issue triage.",
+      "proof": [
+        {
+          "at": ".github/workflows/fix-flaky-tests.md:19",
+          "has": "copilot-requests: write"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Agent engine of the maintenance workflows",
+      "mode": "Copilot CLI in a sandboxed GitHub Actions job"
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "what": "Serves the images of the agent sandbox.",
+      "proof": [
+        {
+          "at": ".github/workflows/fix-flaky-tests.lock.yml:700",
+          "has": "download_docker_images.sh"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Container images of the agentic workflows",
+      "mode": "image pulls"
+    },
+    {
+      "name": "Microsoft Container Registry",
+      "type": "servizio o API",
+      "what": "Serves the Playwright image in which CI runs the browser tests.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:145",
+          "has": "mcr.microsoft.com/playwright"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Container image of the browser tests",
+      "mode": "image pulls"
+    },
+    {
+      "name": "Figma",
+      "type": "servizio o API",
+      "what": "Holds the Primer and Octicons design files and shows the Code Connect snippets.",
+      "proof": [
+        {
+          "at": ".github/workflows/figma_connect_publish.yml:34",
+          "has": "npx figma connect publish"
+        }
+      ],
+      "position": "external",
+      "registry": "figma",
+      "family": "piattaforma di integrazione",
+      "role": "Design tool linked to the components",
+      "mode": "Code Connect CLI and REST API"
+    },
+    {
+      "name": "Pagerduty",
+      "type": "servizio o API",
+      "what": "Holds the rota of the release conductors.",
+      "proof": [
+        {
+          "at": ".github/actions/pagerduty/action.yml:73",
+          "has": "https://api.pagerduty.com/schedules"
+        }
+      ],
+      "position": "external",
+      "registry": "pagerduty",
+      "family": "provider",
+      "role": "On-call schedule of the release conductors",
+      "mode": "HTTPS REST API"
+    },
+    {
+      "name": "Datadog",
+      "type": "servizio o API",
+      "what": "Receives the counts of styled-system and CSS Modules lines and the release events.",
+      "proof": [
+        {
+          "at": ".github/workflows/codescan.yml:69",
+          "has": "masci/datadog"
+        }
+      ],
+      "position": "external",
+      "registry": "datadog",
+      "family": "provider",
+      "role": "Migration and release metrics",
+      "mode": "GitHub action"
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "what": "Opens the weekly dependency update pull requests.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:8",
+          "has": "package-ecosystem: 'npm'"
+        }
+      ],
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "Dependency update bot",
+      "mode": "repository configuration read by the bot"
+    },
+    {
+      "name": "unpkg",
+      "type": "servizio o API",
+      "what": "Serves the Primer CSS of the documentation landing page.",
+      "proof": [
+        {
+          "at": "packages/react/.storybook/index.html:7",
+          "has": "https://unpkg.com/@primer/css"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Style sheet CDN",
+      "mode": "HTTPS link in the page"
+    },
+    {
+      "name": "Anchored overlays",
+      "type": "funzionalità",
+      "what": "AnchoredOverlay and Overlay place a surface beside its anchor, move and trap the focus and close it on Escape or an outside click.",
+      "proof": [
+        {
+          "at": "packages/react/src/AnchoredOverlay/AnchoredOverlay.tsx:289",
+          "has": "useFocusTrap({"
+        }
+      ],
+      "members": [
+        "packages/react/src/AnchoredOverlay",
+        "packages/react/src/Overlay",
+        "packages/react/src/Portal",
+        "packages/react/src/hooks/useOverlay.tsx",
+        "packages/react/src/hooks/useOnEscapePress.ts",
+        "packages/react/src/hooks/useOnOutsideClick.tsx"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Dialog",
+      "type": "funzionalità",
+      "what": "Dialog renders in a portal, traps the focus, locks the page scroll and asks the application to close it.",
+      "proof": [
+        {
+          "at": "packages/react/src/Dialog/Dialog.tsx:326",
+          "has": "useFocusTrap({"
+        }
+      ],
+      "members": [
+        "packages/react/src/Dialog"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Select panel",
+      "type": "funzionalità",
+      "what": "SelectPanel filters a list of items and reports the selection, with loading and empty states announced to screen readers.",
+      "proof": [
+        {
+          "at": "packages/react/src/SelectPanel/SelectPanel.tsx:353",
+          "has": "const onFilterChange"
+        }
+      ],
+      "members": [
+        "packages/react/src/SelectPanel",
+        "packages/react/src/FilteredActionList"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Data table",
+      "type": "funzionalità",
+      "what": "DataTable renders typed rows and sorts them by column in the browser unless the application sorts them.",
+      "proof": [
+        {
+          "at": "packages/react/src/DataTable/useTable.ts:197",
+          "has": "externalSorting || state === null"
+        }
+      ],
+      "members": [
+        "packages/react/src/DataTable"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Resizable page pane",
+      "type": "funzionalità",
+      "what": "PageLayout lets a person drag the width of a pane and keeps it for the next visit.",
+      "proof": [
+        {
+          "at": "packages/react/src/PageLayout/PageLayout.tsx:638",
+          "has": "usePaneWidth({"
+        }
+      ],
+      "members": [
+        "packages/react/src/PageLayout"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Browser pane width",
+      "type": "entità",
+      "what": "The width of a pane under the localStorage key that the application chooses.",
+      "proof": [
+        {
+          "at": "packages/react/src/PageLayout/usePaneWidth.ts:166",
+          "has": "localStorage.setItem(key"
+        }
+      ],
+      "members": [
+        "store:Browser pane width",
+        "packages/react/src/PageLayout/usePaneWidth.ts"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Screen reader announcements",
+      "type": "funzionalità",
+      "what": "AriaStatus and AriaAlert send the changes of their text to a live region.",
+      "proof": [
+        {
+          "at": "packages/react/src/live-region/Announce.tsx:88",
+          "has": "announceFromElement("
+        }
+      ],
+      "members": [
+        "packages/react/src/live-region"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Library feature flags",
+      "type": "funzionalità",
+      "what": "FeatureFlags merges the flags of the application with the defaults, all off, and components read them from the context.",
+      "proof": [
+        {
+          "at": "packages/react/src/FeatureFlags/FeatureFlags.tsx:13",
+          "has": "FeatureFlagScope.merge"
+        }
+      ],
+      "members": [
+        "packages/react/src/FeatureFlags"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Styled-components theming",
+      "type": "funzionalità",
+      "what": "@primer/styled-react keeps ThemeProvider, BaseStyles, sx and themeGet for applications that still use styled-components.",
+      "proof": [
+        {
+          "at": "packages/styled-react/src/components/FeatureFlaggedTheming.tsx:22",
+          "has": "<StyledThemeProvider"
+        }
+      ],
+      "members": [
+        "packages/styled-react/src"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Component documentation files",
+      "type": "filesystem",
+      "what": "The *.docs.json files beside the components describe their props, stories and status.",
+      "proof": [
+        {
+          "at": "packages/react/script/components-json/build.ts:118",
+          "has": "processDocsFile(docsFilepath)"
+        }
+      ],
+      "members": [
+        "store:Component documentation files",
+        "packages/react/src/Button/Button.docs.json"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Documentation generator",
+      "type": "funzionalità",
+      "what": "doc-gen derives the props from the TypeScript types and compares them with the docs files. Its command line can correct both.",
+      "proof": [
+        {
+          "at": "packages/doc-gen/src/index.ts:109",
+          "has": "export function processDocsFile"
+        }
+      ],
+      "members": [
+        "packages/doc-gen",
+        "script/ts-docs-status.mts"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Design token and CSS tools",
+      "type": "funzionalità",
+      "what": "MCP tools that search the tokens of @primer/primitives and run Stylelint on a style sheet.",
+      "proof": [
+        {
+          "at": "packages/mcp/src/primitives.ts:743",
+          "has": "spawn('npx', ['stylelint'"
+        }
+      ],
+      "members": [
+        "packages/mcp/src/primitives.ts"
+      ],
+      "inside": "Primer documentation MCP server"
+    },
+    {
+      "name": "Package release",
+      "type": "funzionalità",
+      "what": "Changesets versions the public packages and publishes the stable, candidate and canary versions.",
+      "proof": [
+        {
+          "at": ".github/workflows/release.yml:57",
+          "has": "changesets/action"
+        }
+      ],
+      "members": [
+        ".github/workflows/release.yml",
+        ".changeset/config.json",
+        ".github/workflows/check_for_changeset.yml",
+        ".github/workflows/npm.yml"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Storybook documentation deployment",
+      "type": "funzionalità",
+      "what": "Builds docs/public and publishes it: in production when no changeset waits for a release, and as a preview for each pull request.",
+      "proof": [
+        {
+          "at": ".github/workflows/deploy_production.yml:27",
+          "has": "change_count == 0"
+        }
+      ],
+      "members": [
+        ".github/workflows/deploy_production.yml",
+        ".github/workflows/deploy_preview.yml",
+        ".github/workflows/deploy_preview_forks.yml",
+        "script/build-docs"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Visual and accessibility reports",
+      "type": "funzionalità",
+      "what": "Workflows that build the Storybooks and run the visual and accessibility suites in shards, and merge their reports.",
+      "proof": [
+        {
+          "at": ".github/workflows/vrt-reports.yml:59",
+          "has": "--grep @vrt"
+        }
+      ],
+      "members": [
+        ".github/workflows/vrt-reports.yml",
+        ".github/workflows/aat-reports.yml",
+        ".github/workflows/reports.yml"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Visual snapshots",
+      "type": "filesystem",
+      "what": "The accepted screenshots of the stories, committed under .playwright/snapshots.",
+      "proof": [
+        {
+          "at": "playwright.config.ts:16",
+          "has": "'.playwright', 'snapshots'"
+        }
+      ],
+      "members": [
+        "store:Playwright snapshots",
+        ".playwright/snapshots"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Snapshot update",
+      "type": "funzionalità",
+      "what": "A pull request label regenerates the screenshots and commits them to the branch.",
+      "proof": [
+        {
+          "at": ".github/workflows/vrt.yml:13",
+          "has": "update snapshots"
+        }
+      ],
+      "members": [
+        ".github/workflows/vrt.yml",
+        ".github/workflows/update-snapshots.yml"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Stress test benchmark",
+      "type": "funzionalità",
+      "what": "Runs the stress stories on every push and compares their times with the previous ones.",
+      "proof": [
+        {
+          "at": ".github/workflows/stress-tests.yml:42",
+          "has": "github-action-benchmark"
+        }
+      ],
+      "members": [
+        ".github/workflows/stress-tests.yml",
+        "e2e/components/StressTests.test.ts",
+        "e2e/stress-test-reporter.ts",
+        "store:Stress test results"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Figma Code Connect mapping",
+      "type": "funzionalità",
+      "what": "The *.figma.tsx files tie Figma components to React code. A script generates the one of the Octicons.",
+      "proof": [
+        {
+          "at": "packages/react/script/figma-connect-icons.ts:159",
+          "has": "fs.writeFileSync("
+        }
+      ],
+      "members": [
+        "packages/react/script/figma-connect-icons.ts",
+        "packages/react/src/Button/Button.figma.tsx",
+        ".github/workflows/figma_connect_publish.yml"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Release conductor rota",
+      "type": "lavoro a orario",
+      "what": "Every Monday opens the release issue for the person on call, assigns the release pull request and locks or unlocks the release.",
+      "proof": [
+        {
+          "at": ".github/workflows/release-schedule.yml:9",
+          "has": "30 16 * * MON"
+        }
+      ],
+      "members": [
+        ".github/workflows/release-schedule.yml",
+        ".github/workflows/assign_release_conductor.yml",
+        ".github/workflows/lock-release.yml",
+        ".github/workflows/pull_request.yml",
+        ".github/actions/pagerduty"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Repository metrics",
+      "type": "lavoro a orario",
+      "what": "Counts the lines of styled-system and CSS Modules every hour, and reports the progress of the migrations every day.",
+      "proof": [
+        {
+          "at": ".github/workflows/codescan.yml:5",
+          "has": "0 * * * *"
+        }
+      ],
+      "members": [
+        ".github/workflows/codescan.yml",
+        ".github/workflows/release_tracking.yml",
+        ".github/workflows/migration-status.yml",
+        "script/react-compiler-migration-status.mts"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Flaky test report",
+      "type": "filesystem",
+      "what": "JSON list of the tests that passed only after a retry, kept as a CI artifact.",
+      "proof": [
+        {
+          "at": "packages/vitest-config/src/flaky-test-reporter.ts:29",
+          "has": ".test/vitest-flaky-tests.json"
+        }
+      ],
+      "members": [
+        "store:Flaky test report",
+        "packages/vitest-config/src/flaky-test-reporter.ts"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Maintenance agents",
+      "type": "lavoro a orario",
+      "what": "Agentic workflows that investigate flaky tests, remove unused feature flags and triage new issues. They write only through the permitted safe outputs.",
+      "proof": [
+        {
+          "at": ".github/workflows/fix-flaky-tests.md:176",
+          "has": "safe-outputs:"
+        }
+      ],
+      "members": [
+        ".github/workflows/fix-flaky-tests.md",
+        ".github/workflows/cleanup-feature-flags.md",
+        ".github/workflows/issue-triage.md"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Repository upkeep",
+      "type": "lavoro a orario",
+      "what": "Closes stale work, removes finished previews and old branches, and commits automatic lint fixes.",
+      "proof": [
+        {
+          "at": ".github/workflows/cleanup.yml:5",
+          "has": "0 0 * * *"
+        }
+      ],
+      "members": [
+        ".github/workflows/cleanup.yml",
+        ".github/workflows/stale.yml",
+        ".github/workflows/lint-autofix.yml",
+        ".github/workflows/report-workflow-failures.yml"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Integration check gate",
+      "type": "funzionalità",
+      "what": "Recommends the github-ui integration tests, labels their result and lets a maintainer skip them.",
+      "proof": [
+        {
+          "at": ".github/workflows/status-checks.yml:44",
+          "has": "integration-tests: skipped manually"
+        }
+      ],
+      "members": [
+        ".github/workflows/status-checks.yml",
+        ".github/workflows/recommend-integration-tests.yml",
+        ".github/workflows/integration-result.yml"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Locked package age check",
+      "type": "funzionalità",
+      "what": "Rejects a lockfile change that brings a package version published less than seven days ago.",
+      "proof": [
+        {
+          "at": "script/check-package-release-age.mts:113",
+          "has": "7 * 24 * 60 * 60 * 1000"
+        }
+      ],
+      "members": [
+        "script/check-package-release-age.mts"
+      ],
+      "inside": "Primer React workspace"
     }
   ],
   "flows": [
@@ -378,6 +1056,10 @@
         {
           "node": "Browser example apps",
           "what": "The theme changes in the browser. The server renders with the saved cookie on a later request."
+        },
+        {
+          "node": "Next.js preference endpoint",
+          "what": "A missing or unknown value gets a 400 response and sets no cookie."
         }
       ]
     },
@@ -443,7 +1125,8 @@
       "nodes": [
         "React developer",
         "Workspace package build",
-        "Generated package and Storybook assets"
+        "Generated package and Storybook assets",
+        "unpkg"
       ],
       "arrows": [
         {
@@ -477,6 +1160,14 @@
           "data": "Copy the static landing page",
           "cite": "script/build-storybook:17",
           "has": "../../docs/public/index.html"
+        },
+        {
+          "from": "Generated package and Storybook assets",
+          "to": "unpkg",
+          "kind": "usa",
+          "data": "The landing page loads the Primer CSS from the CDN",
+          "cite": "packages/react/.storybook/index.html:7",
+          "has": "https://unpkg.com/@primer/css"
         }
       ],
       "entries": [
@@ -505,7 +1196,8 @@
         "Workspace package build",
         "Vitest and Playwright checks",
         "Primer Button",
-        "Storybook catalogues"
+        "Storybook catalogues",
+        "Microsoft Container Registry"
       ],
       "arrows": [
         {
@@ -555,6 +1247,14 @@
           "data": "Compare browser output to the snapshot",
           "cite": "e2e/components/Button.test.ts:191",
           "has": "toHaveScreenshot"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Microsoft Container Registry",
+          "kind": "chiama",
+          "data": "Pull the Playwright image that runs the tests",
+          "cite": ".github/workflows/ci.yml:145",
+          "has": "mcr.microsoft.com/playwright"
         }
       ],
       "entries": [
@@ -579,14 +1279,14 @@
         "tecnico"
       ],
       "nodes": [
-        "React developer",
+        "MCP client",
         "Primer documentation MCP server",
         "Generated package and Storybook assets",
         "Primer public documentation"
       ],
       "arrows": [
         {
-          "from": "React developer",
+          "from": "MCP client",
           "to": "Primer documentation MCP server",
           "kind": "chiama",
           "data": "Connect an MCP client over stdio",
@@ -611,7 +1311,7 @@
         },
         {
           "from": "Primer documentation MCP server",
-          "to": "React developer",
+          "to": "MCP client",
           "kind": "trasferisce",
           "data": "Return the docs text content",
           "cite": "packages/mcp/src/server.ts:158",
@@ -620,15 +1320,1877 @@
       ],
       "entries": [
         {
-          "node": "React developer",
+          "node": "MCP client",
           "kind": "avvio di un processo",
           "what": "An MCP host launches the Primer package over stdio."
         }
       ],
       "effects": [
         {
-          "node": "React developer",
+          "node": "MCP client",
           "what": "The MCP tool maps a component name to its public docs and returns the text when available."
+        }
+      ]
+    },
+    {
+      "name": "Open and dismiss an anchored overlay",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Application user",
+        "Anchored overlays",
+        "Consumer application"
+      ],
+      "entries": [
+        {
+          "node": "Application user",
+          "kind": "controllo dell'interfaccia",
+          "what": "A person activates the anchor of a menu or another overlay."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Anchored overlays",
+          "what": "The surface opens with the focus inside. Escape closes only the overlay on top and the focus returns to the anchor."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Anchored overlays",
+          "kind": "attiva",
+          "data": "Click or press a key on the anchor",
+          "cite": "packages/react/src/AnchoredOverlay/AnchoredOverlay.tsx:228",
+          "has": "const onAnchorClick"
+        },
+        {
+          "from": "Anchored overlays",
+          "to": "Consumer application",
+          "kind": "chiama",
+          "data": "Ask the application to open",
+          "cite": "packages/react/src/AnchoredOverlay/AnchoredOverlay.tsx:239",
+          "has": "onOpen?.('anchor-click')"
+        },
+        {
+          "from": "Consumer application",
+          "to": "Anchored overlays",
+          "kind": "trasferisce",
+          "data": "Render with open set",
+          "cite": "packages/react/src/AnchoredOverlay/AnchoredOverlay.tsx:419",
+          "has": "{open ? ("
+        },
+        {
+          "from": "Anchored overlays",
+          "to": "Anchored overlays",
+          "kind": "trasforma",
+          "data": "Compute the position beside the anchor",
+          "cite": "packages/react/src/AnchoredOverlay/AnchoredOverlay.tsx:253",
+          "has": "useAnchoredPosition("
+        },
+        {
+          "from": "Application user",
+          "to": "Anchored overlays",
+          "kind": "attiva",
+          "data": "Press Escape",
+          "cite": "packages/react/src/hooks/useOnEscapePress.ts:64",
+          "has": "event.key === 'Escape'"
+        },
+        {
+          "from": "Anchored overlays",
+          "to": "Consumer application",
+          "kind": "chiama",
+          "data": "Ask the application to close",
+          "cite": "packages/react/src/AnchoredOverlay/AnchoredOverlay.tsx:215",
+          "has": "onClose?.('escape')"
+        }
+      ]
+    },
+    {
+      "name": "Show and close a dialog",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Consumer application",
+        "Dialog",
+        "Browser",
+        "Application user"
+      ],
+      "entries": [
+        {
+          "node": "Consumer application",
+          "kind": "avvio di un processo",
+          "what": "The application renders a Dialog."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Dialog",
+          "what": "The page scroll is locked and the focus stays inside until the dialog closes."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Consumer application",
+          "to": "Dialog",
+          "kind": "chiama",
+          "data": "Render the dialog with its onClose callback",
+          "cite": "packages/react/src/Dialog/Dialog.tsx:113",
+          "has": "onClose: (gesture: 'close-button' | 'escape') => void"
+        },
+        {
+          "from": "Dialog",
+          "to": "Browser",
+          "kind": "scrive",
+          "data": "Lock the scroll of the page",
+          "cite": "packages/react/src/Dialog/Dialog.tsx:347",
+          "has": "data-dialog-scroll-disabled"
+        },
+        {
+          "from": "Application user",
+          "to": "Dialog",
+          "kind": "attiva",
+          "data": "Press Escape or the close button",
+          "cite": "packages/react/src/Dialog/Dialog.tsx:334",
+          "has": "useOnEscapePress("
+        },
+        {
+          "from": "Dialog",
+          "to": "Consumer application",
+          "kind": "chiama",
+          "data": "Ask the application to close the dialog",
+          "cite": "packages/react/src/Dialog/Dialog.tsx:336",
+          "has": "onClose('escape')"
+        }
+      ]
+    },
+    {
+      "name": "Filter and select items in a panel",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Application user",
+        "Select panel",
+        "Consumer application"
+      ],
+      "entries": [
+        {
+          "node": "Application user",
+          "kind": "controllo dell'interfaccia",
+          "what": "A person types in the filter of a SelectPanel."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Select panel",
+          "what": "The list shows the items that the application returns. A load of more than a moment is announced."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Select panel",
+          "kind": "attiva",
+          "data": "Type the filter text",
+          "cite": "packages/react/src/SelectPanel/SelectPanel.tsx:353",
+          "has": "const onFilterChange"
+        },
+        {
+          "from": "Select panel",
+          "to": "Consumer application",
+          "kind": "chiama",
+          "data": "Ask for the items of the filter",
+          "cite": "packages/react/src/SelectPanel/SelectPanel.tsx:388",
+          "has": "externalOnFilterChange(value, e)"
+        },
+        {
+          "from": "Select panel",
+          "to": "Application user",
+          "kind": "invia",
+          "data": "Announce the loading state",
+          "cite": "packages/react/src/SelectPanel/SelectPanel.tsx:59",
+          "has": "announceText('Loading.')"
+        },
+        {
+          "from": "Consumer application",
+          "to": "Select panel",
+          "kind": "trasferisce",
+          "data": "Return the filtered items",
+          "cite": "packages/react/src/SelectPanel/SelectPanel.tsx:417",
+          "has": "[items]"
+        },
+        {
+          "from": "Select panel",
+          "to": "Consumer application",
+          "kind": "chiama",
+          "data": "Report the new selection",
+          "cite": "packages/react/src/SelectPanel/SelectPanel.tsx:728",
+          "has": "multiSelectOnChange(newSelectedItems)"
+        }
+      ]
+    },
+    {
+      "name": "Sort the rows of a data table",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application user",
+        "Data table",
+        "Consumer application"
+      ],
+      "entries": [
+        {
+          "node": "Application user",
+          "kind": "controllo dell'interfaccia",
+          "what": "A person activates a sortable column header."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Data table",
+          "what": "The rows are reordered in the browser. With externalSorting the order of the application stays."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Data table",
+          "kind": "attiva",
+          "data": "Activate the column header",
+          "cite": "packages/react/src/DataTable/DataTable.tsx:311",
+          "has": "onToggleSort={() => {"
+        },
+        {
+          "from": "Data table",
+          "to": "Data table",
+          "kind": "trasforma",
+          "data": "Sort the rows, blank values last",
+          "cite": "packages/react/src/DataTable/useTable.ts:200",
+          "has": "getSortedRowOrder(rows, state)"
+        },
+        {
+          "from": "Data table",
+          "to": "Consumer application",
+          "kind": "chiama",
+          "data": "Report the column and direction",
+          "cite": "packages/react/src/DataTable/DataTable.tsx:315",
+          "has": "onToggleSort?.(header.id, nextDirection)"
+        }
+      ]
+    },
+    {
+      "name": "Announce a status change",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Primer Button",
+        "Screen reader announcements",
+        "Application user"
+      ],
+      "entries": [
+        {
+          "node": "Primer Button",
+          "kind": "cambio di un dato",
+          "what": "A button enters its loading state."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Application user",
+          "what": "A screen reader reads the new text without a change of focus."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Primer Button",
+          "to": "Screen reader announcements",
+          "kind": "usa",
+          "data": "Render the loading text in AriaStatus",
+          "cite": "packages/react/src/Button/ButtonBase.tsx:203",
+          "has": "{loadingAnnouncement}</AriaStatus>"
+        },
+        {
+          "from": "Screen reader announcements",
+          "to": "Screen reader announcements",
+          "kind": "trasforma",
+          "data": "Notice a change of the text and skip a repeated one",
+          "cite": "packages/react/src/live-region/Announce.tsx:117",
+          "has": "new MutationObserver("
+        },
+        {
+          "from": "Screen reader announcements",
+          "to": "Application user",
+          "kind": "invia",
+          "data": "Announce the text through the live region",
+          "cite": "packages/react/src/live-region/Announce.tsx:88",
+          "has": "announceFromElement("
+        }
+      ]
+    },
+    {
+      "name": "Follow the system color scheme",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Browser",
+        "Primer theme and base styles"
+      ],
+      "entries": [
+        {
+          "node": "Browser",
+          "kind": "cambio di un dato",
+          "what": "The operating system changes between light and dark while the color mode is auto."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser",
+          "what": "The attributes of the provider select the light or dark theme variables."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser",
+          "to": "Primer theme and base styles",
+          "kind": "invia",
+          "data": "Signal the change of prefers-color-scheme",
+          "cite": "packages/react/src/internal/hooks/useThemeProvider.ts:54",
+          "has": "addEventListener('change', callback)"
+        },
+        {
+          "from": "Primer theme and base styles",
+          "to": "Primer theme and base styles",
+          "kind": "trasforma",
+          "data": "Choose the day or night scheme",
+          "cite": "packages/react/src/internal/hooks/useThemeProvider.ts:30",
+          "has": "colorMode === 'auto' ? systemColorMode"
+        },
+        {
+          "from": "Primer theme and base styles",
+          "to": "Browser",
+          "kind": "trasferisce",
+          "data": "Set the color mode attributes on the provider element",
+          "cite": "packages/react/src/internal/components/ThemeProviderBase.tsx:17",
+          "has": "data-color-mode="
+        }
+      ]
+    },
+    {
+      "name": "Persist the width of a pane",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application user",
+        "Resizable page pane",
+        "Browser pane width",
+        "Consumer application"
+      ],
+      "entries": [
+        {
+          "node": "Application user",
+          "kind": "controllo dell'interfaccia",
+          "what": "A person drags the divider of a resizable pane."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser pane width",
+          "what": "The pane keeps its width on the next visit. An onResizeEnd callback of the application replaces the local storage."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Resizable page pane",
+          "kind": "attiva",
+          "data": "Release the divider",
+          "cite": "packages/react/src/PageLayout/PageLayout.tsx:798",
+          "has": "onDragEnd={() => {"
+        },
+        {
+          "from": "Resizable page pane",
+          "to": "Browser pane width",
+          "kind": "scrive",
+          "data": "Save the rounded width",
+          "cite": "packages/react/src/PageLayout/usePaneWidth.ts:339",
+          "has": "localStoragePersister.save("
+        },
+        {
+          "from": "Browser pane width",
+          "to": "Resizable page pane",
+          "kind": "legge",
+          "data": "Restore the width when the pane mounts",
+          "cite": "packages/react/src/PageLayout/usePaneWidth.ts:261",
+          "has": "localStoragePersister.get("
+        },
+        {
+          "from": "Resizable page pane",
+          "to": "Consumer application",
+          "kind": "chiama",
+          "data": "Give the width to the application instead",
+          "cite": "packages/react/src/PageLayout/usePaneWidth.ts:330",
+          "has": "onResizeEndRef.current(rounded)"
+        }
+      ]
+    },
+    {
+      "name": "Switch the styled theming provider by flag",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer application",
+        "Library feature flags",
+        "Styled-components theming",
+        "Primer theme and base styles"
+      ],
+      "entries": [
+        {
+          "node": "Consumer application",
+          "kind": "avvio di un processo",
+          "what": "An application renders the ThemeProvider of @primer/styled-react."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Styled-components theming",
+          "what": "With the flag on, the provider of @primer/react takes over. With the flag off, the default, the styled-components one is used."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Consumer application",
+          "to": "Library feature flags",
+          "kind": "trasferisce",
+          "data": "Pass the flags of the application",
+          "cite": "packages/react/src/FeatureFlags/FeatureFlags.tsx:13",
+          "has": "FeatureFlagScope.create(flags)"
+        },
+        {
+          "from": "Consumer application",
+          "to": "Styled-components theming",
+          "kind": "chiama",
+          "data": "Render the provider",
+          "cite": "packages/styled-react/src/components/FeatureFlaggedTheming.tsx:17",
+          "has": "export const ThemeProvider"
+        },
+        {
+          "from": "Styled-components theming",
+          "to": "Library feature flags",
+          "kind": "chiama",
+          "data": "Read the provider flag",
+          "cite": "packages/styled-react/src/components/FeatureFlaggedTheming.tsx:18",
+          "has": "primer_react_styled_react_use_primer_theme_providers"
+        },
+        {
+          "from": "Styled-components theming",
+          "to": "Primer theme and base styles",
+          "kind": "chiama",
+          "data": "Delegate to the @primer/react provider",
+          "cite": "packages/styled-react/src/components/FeatureFlaggedTheming.tsx:20",
+          "has": "<PrimerThemeProvider"
+        }
+      ]
+    },
+    {
+      "name": "Fetch the documentation of several components",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "MCP client",
+        "Primer documentation MCP server",
+        "Generated package and Storybook assets",
+        "Primer public documentation"
+      ],
+      "entries": [
+        {
+          "node": "MCP client",
+          "kind": "messaggio",
+          "what": "A coding agent calls get_component_batch with 2 to 10 names."
+        }
+      ],
+      "effects": [
+        {
+          "node": "MCP client",
+          "what": "Each name gets its text, a not-found status or a fetch-error status, in the order of the request. One failure does not stop the others."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "MCP client",
+          "to": "Primer documentation MCP server",
+          "kind": "chiama",
+          "data": "Call get_component_batch",
+          "cite": "packages/mcp/src/server.ts:176",
+          "has": "'get_component_batch'"
+        },
+        {
+          "from": "Generated package and Storybook assets",
+          "to": "Primer documentation MCP server",
+          "kind": "legge",
+          "data": "Find each component in the index",
+          "cite": "packages/mcp/src/server.ts:199",
+          "has": "listComponents()"
+        },
+        {
+          "from": "Primer documentation MCP server",
+          "to": "Primer public documentation",
+          "kind": "chiama",
+          "data": "Fetch the documents in parallel, each aborted after 10 seconds",
+          "cite": "packages/mcp/src/server.ts:218",
+          "has": "signal: controller.signal"
+        },
+        {
+          "from": "Primer documentation MCP server",
+          "to": "MCP client",
+          "kind": "trasferisce",
+          "data": "Return the texts and the in-band errors",
+          "cite": "packages/mcp/src/server.ts:236",
+          "has": "content: results"
+        }
+      ]
+    },
+    {
+      "name": "Search design tokens and check CSS",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "MCP client",
+        "Design token and CSS tools"
+      ],
+      "entries": [
+        {
+          "node": "MCP client",
+          "kind": "messaggio",
+          "what": "A coding agent calls find_tokens or lint_css."
+        }
+      ],
+      "effects": [
+        {
+          "node": "MCP client",
+          "what": "The agent receives the matching tokens, or the CSS repaired by Stylelint with the errors that remain."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "MCP client",
+          "to": "Design token and CSS tools",
+          "kind": "chiama",
+          "data": "Search tokens by keyword and group",
+          "cite": "packages/mcp/src/server.ts:557",
+          "has": "'find_tokens'"
+        },
+        {
+          "from": "Design token and CSS tools",
+          "to": "Design token and CSS tools",
+          "kind": "trasforma",
+          "data": "Match the tokens of @primer/primitives",
+          "cite": "packages/mcp/src/server.ts:621",
+          "has": "searchTokens(allTokensWithGuidelines"
+        },
+        {
+          "from": "Design token and CSS tools",
+          "to": "MCP client",
+          "kind": "trasferisce",
+          "data": "Return the tokens",
+          "cite": "packages/mcp/src/server.ts:662",
+          "has": "text: output"
+        },
+        {
+          "from": "MCP client",
+          "to": "Design token and CSS tools",
+          "kind": "chiama",
+          "data": "Send a style sheet to lint_css",
+          "cite": "packages/mcp/src/server.ts:766",
+          "has": "'lint_css'"
+        },
+        {
+          "from": "Design token and CSS tools",
+          "to": "Design token and CSS tools",
+          "kind": "trasforma",
+          "data": "Run Stylelint with --fix in a child process",
+          "cite": "packages/mcp/src/primitives.ts:743",
+          "has": "['stylelint', '--stdin', '--fix']"
+        },
+        {
+          "from": "Design token and CSS tools",
+          "to": "MCP client",
+          "kind": "trasferisce",
+          "data": "Return the errors without an automatic fix",
+          "cite": "packages/mcp/src/server.ts:794",
+          "has": "Errors without autofix remaining"
+        }
+      ]
+    },
+    {
+      "name": "Review alternative text with the client model",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "MCP client",
+        "Primer documentation MCP server"
+      ],
+      "entries": [
+        {
+          "node": "MCP client",
+          "kind": "messaggio",
+          "what": "A coding agent calls review_alt_text."
+        }
+      ],
+      "effects": [
+        {
+          "node": "MCP client",
+          "what": "The agent receives the evaluation written by its own model."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "MCP client",
+          "to": "Primer documentation MCP server",
+          "kind": "chiama",
+          "data": "Send the image, its alternative text and the surrounding text",
+          "cite": "packages/mcp/src/server.ts:1037",
+          "has": "'review_alt_text'"
+        },
+        {
+          "from": "Primer documentation MCP server",
+          "to": "MCP client",
+          "kind": "chiama",
+          "data": "Ask the client to sample its model",
+          "cite": "packages/mcp/src/server.ts:1052",
+          "has": "inputRequired.createMessage("
+        },
+        {
+          "from": "MCP client",
+          "to": "Primer documentation MCP server",
+          "kind": "trasferisce",
+          "data": "Return the text of the model",
+          "cite": "packages/mcp/src/server.ts:1069",
+          "has": "response.result.content"
+        },
+        {
+          "from": "Primer documentation MCP server",
+          "to": "MCP client",
+          "kind": "trasferisce",
+          "data": "Return the evaluation",
+          "cite": "packages/mcp/src/server.ts:1080",
+          "has": "text: evaluation"
+        }
+      ]
+    },
+    {
+      "name": "Generate the component metadata",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Workspace package build",
+        "Documentation generator",
+        "Component documentation files",
+        "Generated package and Storybook assets"
+      ],
+      "entries": [
+        {
+          "node": "Workspace package build",
+          "kind": "avvio di un processo",
+          "what": "The build of @primer/react runs its components.json step."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Generated package and Storybook assets",
+          "what": "The package ships generated/components.json, which the MCP server and the documentation site use."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Workspace package build",
+          "to": "Documentation generator",
+          "kind": "chiama",
+          "data": "Process each docs file",
+          "cite": "packages/react/script/components-json/build.ts:118",
+          "has": "processDocsFile(docsFilepath)"
+        },
+        {
+          "from": "Component documentation files",
+          "to": "Documentation generator",
+          "kind": "legge",
+          "data": "Read the authored docs",
+          "cite": "packages/doc-gen/src/index.ts:110",
+          "has": "fs.readFileSync(docsFilePath"
+        },
+        {
+          "from": "Documentation generator",
+          "to": "Documentation generator",
+          "kind": "trasforma",
+          "data": "Derive the props from the TypeScript types",
+          "cite": "packages/doc-gen/src/index.ts:120",
+          "has": "parseTypeInfo("
+        },
+        {
+          "from": "Workspace package build",
+          "to": "Generated package and Storybook assets",
+          "kind": "scrive",
+          "data": "Write the validated index",
+          "cite": "packages/react/script/components-json/build.ts:225",
+          "has": "writeFileSync('generated/components.json'"
+        }
+      ]
+    },
+    {
+      "name": "Validate component docs against the types",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "React developer",
+        "Documentation generator",
+        "Component documentation files"
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "comando",
+          "what": "A contributor runs doc-gen validate on a component."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Component documentation files",
+          "what": "Without --fix the differences are only printed. With --fix the docs file is corrected."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Documentation generator",
+          "kind": "chiama",
+          "data": "Run the validate command",
+          "cite": "packages/doc-gen/src/index.ts:225",
+          "has": "'validate [path]'"
+        },
+        {
+          "from": "Component documentation files",
+          "to": "Documentation generator",
+          "kind": "legge",
+          "data": "Read the docs file",
+          "cite": "packages/doc-gen/src/index.ts:189",
+          "has": "fs.readFileSync(componentDocsFile"
+        },
+        {
+          "from": "Documentation generator",
+          "to": "Documentation generator",
+          "kind": "trasforma",
+          "data": "Compare the documented and the typed props",
+          "cite": "packages/doc-gen/src/index.ts:196",
+          "has": "createComparisonSummary(docs.props, parsedTSInfo)"
+        },
+        {
+          "from": "Documentation generator",
+          "to": "Component documentation files",
+          "kind": "scrive",
+          "data": "Correct the docs file with --fix",
+          "cite": "packages/doc-gen/src/index.ts:176",
+          "has": "fs.promises.writeFile(docsFilePath"
+        }
+      ]
+    },
+    {
+      "name": "Publish the packages to npm",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Package release",
+        "GitHub",
+        "Workspace package build",
+        "npm registry"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A push reaches main or the release branch, or a pull request gets the label Canary Release."
+        }
+      ],
+      "effects": [
+        {
+          "node": "npm registry",
+          "what": "main publishes the released versions, changeset-release/main the next tag and a labelled pull request the canary tag."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Package release",
+          "kind": "attiva",
+          "data": "Start the release jobs",
+          "cite": ".github/workflows/release.yml:26",
+          "has": "github.ref_name == 'main'"
+        },
+        {
+          "from": "Package release",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Open or update the release pull request",
+          "cite": ".github/workflows/release.yml:57",
+          "has": "changesets/action"
+        },
+        {
+          "from": "Package release",
+          "to": "Workspace package build",
+          "kind": "chiama",
+          "data": "Build the packages before the publication",
+          "cite": ".github/workflows/release.yml:90",
+          "has": "npm run build"
+        },
+        {
+          "from": "Package release",
+          "to": "npm registry",
+          "kind": "trasferisce",
+          "data": "Publish the released versions",
+          "cite": "package.json:36",
+          "has": "changeset publish"
+        },
+        {
+          "from": "Package release",
+          "to": "npm registry",
+          "kind": "trasferisce",
+          "data": "Publish the release candidates",
+          "cite": ".github/workflows/release.yml:104",
+          "has": "changeset publish --tag next"
+        },
+        {
+          "from": "Package release",
+          "to": "npm registry",
+          "kind": "trasferisce",
+          "data": "Publish the canary versions",
+          "cite": ".github/workflows/release.yml:148",
+          "has": "changeset publish --tag canary"
+        }
+      ]
+    },
+    {
+      "name": "Deploy the Storybook documentation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Storybook documentation deployment",
+        "GitHub",
+        "Workspace package build",
+        "Generated package and Storybook assets",
+        "Github Pages"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A push reaches main, or a maintainer starts the workflow."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Pages",
+          "what": "The static Storybook is published only when no changeset waits for a release, unless the deployment is forced."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Storybook documentation deployment",
+          "kind": "attiva",
+          "data": "Start on a push to main",
+          "cite": ".github/workflows/deploy_production.yml:4",
+          "has": "push:"
+        },
+        {
+          "from": "Storybook documentation deployment",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Check that Pages is configured",
+          "cite": ".github/workflows/deploy_production.yml:41",
+          "has": "gh api --silent"
+        },
+        {
+          "from": "Storybook documentation deployment",
+          "to": "Workspace package build",
+          "kind": "chiama",
+          "data": "Build the documentation",
+          "cite": ".github/workflows/deploy_production.yml:66",
+          "has": "npm run build:docs"
+        },
+        {
+          "from": "Workspace package build",
+          "to": "Generated package and Storybook assets",
+          "kind": "scrive",
+          "data": "Write the static Storybook to docs/public",
+          "cite": "script/build-storybook:14",
+          "has": "../../docs/public/storybook"
+        },
+        {
+          "from": "Generated package and Storybook assets",
+          "to": "Storybook documentation deployment",
+          "kind": "legge",
+          "data": "Take docs/public",
+          "cite": ".github/workflows/deploy_production.yml:67",
+          "has": "output_dir: docs/public"
+        },
+        {
+          "from": "Storybook documentation deployment",
+          "to": "Github Pages",
+          "kind": "trasferisce",
+          "data": "Publish through the shared deploy workflow",
+          "cite": ".github/workflows/deploy_production.yml:60",
+          "has": "primer/.github/.github/workflows/deploy.yml"
+        }
+      ]
+    },
+    {
+      "name": "Preview a pull request with its reports",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Visual and accessibility reports",
+        "Storybook catalogues",
+        "Microsoft Container Registry",
+        "Vitest and Playwright checks",
+        "Visual snapshots",
+        "Storybook documentation deployment",
+        "Github Pages",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A pull request is opened or updated."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Pages",
+          "what": "The preview holds the Storybook, the visual report and the accessibility report."
+        },
+        {
+          "node": "GitHub",
+          "what": "The pull request shows the Storybook deployment."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Visual and accessibility reports",
+          "kind": "attiva",
+          "data": "Run the visual and accessibility reports",
+          "cite": ".github/workflows/deploy_preview.yml:12",
+          "has": "vrt-reports.yml"
+        },
+        {
+          "from": "Visual and accessibility reports",
+          "to": "Storybook catalogues",
+          "kind": "chiama",
+          "data": "Build the Storybooks",
+          "cite": ".github/workflows/vrt-reports.yml:37",
+          "has": "build:storybook"
+        },
+        {
+          "from": "Visual and accessibility reports",
+          "to": "Microsoft Container Registry",
+          "kind": "chiama",
+          "data": "Pull the Playwright image",
+          "cite": ".github/workflows/vrt-reports.yml:54",
+          "has": "mcr.microsoft.com/playwright"
+        },
+        {
+          "from": "Visual and accessibility reports",
+          "to": "Vitest and Playwright checks",
+          "kind": "chiama",
+          "data": "Run the visual suite in 8 shards",
+          "cite": ".github/workflows/vrt-reports.yml:59",
+          "has": "--grep @vrt"
+        },
+        {
+          "from": "Visual and accessibility reports",
+          "to": "Vitest and Playwright checks",
+          "kind": "chiama",
+          "data": "Run the accessibility suite",
+          "cite": ".github/workflows/aat-reports.yml:51",
+          "has": "--grep @aat"
+        },
+        {
+          "from": "Visual snapshots",
+          "to": "Vitest and Playwright checks",
+          "kind": "legge",
+          "data": "Compare with the accepted screenshots",
+          "cite": "e2e/components/Button.test.ts:191",
+          "has": "toHaveScreenshot"
+        },
+        {
+          "from": "Visual and accessibility reports",
+          "to": "Storybook documentation deployment",
+          "kind": "trasferisce",
+          "data": "Add the merged report to docs/public",
+          "cite": ".github/workflows/deploy_preview.yml:39",
+          "has": "path: docs/public/vrt"
+        },
+        {
+          "from": "Storybook documentation deployment",
+          "to": "Github Pages",
+          "kind": "trasferisce",
+          "data": "Publish the preview",
+          "cite": ".github/workflows/deploy_preview.yml:65",
+          "has": "actions/deploy-pages"
+        },
+        {
+          "from": "Storybook documentation deployment",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Record the Storybook deployment",
+          "cite": ".github/workflows/deploy_preview.yml:77",
+          "has": "chrnorm/deployment-action"
+        }
+      ]
+    },
+    {
+      "name": "Update the visual snapshots by label",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "Snapshot update",
+        "Vitest and Playwright checks",
+        "Visual snapshots"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "A pull request gets the label update snapshots."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Visual snapshots",
+          "what": "A commit on the branch of the pull request holds the new screenshots, and the label is removed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Snapshot update",
+          "kind": "attiva",
+          "data": "Label the pull request",
+          "cite": ".github/workflows/vrt.yml:13",
+          "has": "update snapshots"
+        },
+        {
+          "from": "Snapshot update",
+          "to": "Vitest and Playwright checks",
+          "kind": "chiama",
+          "data": "Run the visual suite with --update-snapshots",
+          "cite": ".github/workflows/vrt.yml:74",
+          "has": "--update-snapshots"
+        },
+        {
+          "from": "Vitest and Playwright checks",
+          "to": "Visual snapshots",
+          "kind": "scrive",
+          "data": "Write the changed screenshots",
+          "cite": ".github/workflows/vrt.yml:82",
+          "has": "zip snapshots"
+        },
+        {
+          "from": "Snapshot update",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Commit the screenshots",
+          "cite": ".github/workflows/update-snapshots.yml:113",
+          "has": "git-auto-commit-action"
+        },
+        {
+          "from": "Snapshot update",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Remove the label",
+          "cite": ".github/workflows/update-snapshots.yml:147",
+          "has": "issues.removeLabel"
+        }
+      ]
+    },
+    {
+      "name": "Benchmark the stress stories",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Stress test benchmark",
+        "Storybook catalogues"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Any push."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Stress test benchmark",
+          "what": "A slowdown over 200 percent is an alert that does not fail the workflow."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Stress test benchmark",
+          "kind": "attiva",
+          "data": "Start on every push",
+          "cite": ".github/workflows/stress-tests.yml:3",
+          "has": "on: [push]"
+        },
+        {
+          "from": "Stress test benchmark",
+          "to": "Storybook catalogues",
+          "kind": "chiama",
+          "data": "Start a stress story and read its time",
+          "cite": "e2e/components/StressTests.test.ts:16",
+          "has": "getByTestId('start')"
+        },
+        {
+          "from": "Stress test benchmark",
+          "to": "Stress test benchmark",
+          "kind": "trasforma",
+          "data": "Write the times in the benchmark format",
+          "cite": "e2e/stress-test-reporter.ts:32",
+          "has": "writeFileSync(fileName"
+        }
+      ]
+    },
+    {
+      "name": "Publish the Figma Code Connect files",
+      "area": "integrazioni esterne",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Figma Code Connect mapping",
+        "Figma"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A push to main changes a *.figma.tsx file."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Figma",
+          "what": "The inspector of Figma shows the React code of the components."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Figma Code Connect mapping",
+          "kind": "attiva",
+          "data": "Start on a changed mapping",
+          "cite": ".github/workflows/figma_connect_publish.yml:6",
+          "has": "**/*.figma.tsx"
+        },
+        {
+          "from": "Figma Code Connect mapping",
+          "to": "Figma",
+          "kind": "trasferisce",
+          "data": "Publish the mappings",
+          "cite": ".github/workflows/figma_connect_publish.yml:34",
+          "has": "npx figma connect publish"
+        }
+      ]
+    },
+    {
+      "name": "Generate the icon mapping from Figma",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "React developer",
+        "Figma Code Connect mapping",
+        "Figma"
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "comando",
+          "what": "A maintainer runs the script by hand."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Figma Code Connect mapping",
+          "what": "The generated file maps each Octicon of Figma to its React component."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Figma Code Connect mapping",
+          "kind": "attiva",
+          "data": "Run the script with a Figma token",
+          "cite": "packages/react/script/figma-connect-icons.ts:90",
+          "has": "fetchPublishedFileComponents"
+        },
+        {
+          "from": "Figma Code Connect mapping",
+          "to": "Figma",
+          "kind": "chiama",
+          "data": "List the published icons",
+          "cite": "packages/react/script/figma-connect-icons.ts:95",
+          "has": "await fetch(url"
+        },
+        {
+          "from": "Figma Code Connect mapping",
+          "to": "Figma Code Connect mapping",
+          "kind": "trasforma",
+          "data": "Write the Code Connect file",
+          "cite": "packages/react/script/figma-connect-icons.ts:159",
+          "has": "fs.writeFileSync("
+        }
+      ]
+    },
+    {
+      "name": "Open the weekly release issue",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Release conductor rota",
+        "Pagerduty",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Release conductor rota",
+          "kind": "orario",
+          "what": "Every Monday at 16:30 UTC."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "A new release issue is assigned to the conductor on call and the previous one is closed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Release conductor rota",
+          "kind": "attiva",
+          "data": "Start the schedule",
+          "cite": ".github/workflows/release-schedule.yml:9",
+          "has": "30 16 * * MON"
+        },
+        {
+          "from": "Release conductor rota",
+          "to": "Pagerduty",
+          "kind": "chiama",
+          "data": "Read who is on call now and before",
+          "cite": ".github/actions/pagerduty/action.yml:78",
+          "has": "await fetch(url"
+        },
+        {
+          "from": "Release conductor rota",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Create the release issue",
+          "cite": ".github/workflows/release-schedule.yml:235",
+          "has": "github.rest.issues.create(issue)"
+        },
+        {
+          "from": "Release conductor rota",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Close the previous issue",
+          "cite": ".github/workflows/release-schedule.yml:242",
+          "has": "github.rest.issues.update("
+        }
+      ]
+    },
+    {
+      "name": "Lock the release branch",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "React developer",
+        "Release conductor rota",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "comando",
+          "what": "A maintainer starts Toggle Release Lock. A published release unlocks it by itself."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "While the lock is on, only the release conductors can merge."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Release conductor rota",
+          "kind": "attiva",
+          "data": "Choose lock or unlock",
+          "cite": ".github/workflows/lock-release.yml:8",
+          "has": "workflow_dispatch"
+        },
+        {
+          "from": "Release conductor rota",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Activate the repository ruleset",
+          "cite": ".github/workflows/lock-release.yml:48",
+          "has": "enforcement=active"
+        },
+        {
+          "from": "Release conductor rota",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Disable the repository ruleset",
+          "cite": ".github/workflows/lock-release.yml:78",
+          "has": "enforcement=disabled"
+        }
+      ]
+    },
+    {
+      "name": "Report the styling migration metrics",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Repository metrics",
+        "Datadog"
+      ],
+      "entries": [
+        {
+          "node": "Repository metrics",
+          "kind": "orario",
+          "what": "Every hour."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Datadog",
+          "what": "Counts of styled-system and CSS Modules lines by file and component."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Repository metrics",
+          "kind": "attiva",
+          "data": "Start the scan",
+          "cite": ".github/workflows/codescan.yml:5",
+          "has": "0 * * * *"
+        },
+        {
+          "from": "Repository metrics",
+          "to": "Repository metrics",
+          "kind": "trasforma",
+          "data": "Count the lines of each file",
+          "cite": ".github/workflows/codescan.yml:60",
+          "has": "metrics.push("
+        },
+        {
+          "from": "Repository metrics",
+          "to": "Datadog",
+          "kind": "invia",
+          "data": "Send the counts",
+          "cite": ".github/workflows/codescan.yml:69",
+          "has": "masci/datadog"
+        }
+      ]
+    },
+    {
+      "name": "Investigate flaky tests with an agent",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Vitest and Playwright checks",
+        "Flaky test report",
+        "Github Actions",
+        "Maintenance agents",
+        "GitHub Container Registry",
+        "GitHub Copilot",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Maintenance agents",
+          "kind": "orario",
+          "what": "Every day, on main."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "At most three issues and three draft pull requests for each run."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Vitest and Playwright checks",
+          "to": "Flaky test report",
+          "kind": "scrive",
+          "data": "List the tests that passed after a retry",
+          "cite": "packages/vitest-config/src/flaky-test-reporter.ts:33",
+          "has": "await writeFile("
+        },
+        {
+          "from": "Github Actions",
+          "to": "Maintenance agents",
+          "kind": "attiva",
+          "data": "Start the daily workflow",
+          "cite": ".github/workflows/fix-flaky-tests.md:9",
+          "has": "schedule: daily"
+        },
+        {
+          "from": "Flaky test report",
+          "to": "Maintenance agents",
+          "kind": "legge",
+          "data": "Collect the reports of the last seven days",
+          "cite": ".github/workflows/fix-flaky-tests.md:97",
+          "has": "vitest-flaky-tests.json"
+        },
+        {
+          "from": "Maintenance agents",
+          "to": "GitHub Container Registry",
+          "kind": "chiama",
+          "data": "Pull the images of the sandbox",
+          "cite": ".github/workflows/fix-flaky-tests.lock.yml:700",
+          "has": "download_docker_images.sh"
+        },
+        {
+          "from": "Maintenance agents",
+          "to": "GitHub Copilot",
+          "kind": "chiama",
+          "data": "Ask the agent to reproduce and fix the tests",
+          "cite": ".github/workflows/fix-flaky-tests.md:19",
+          "has": "copilot-requests: write"
+        },
+        {
+          "from": "Maintenance agents",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Open the issues and the draft pull requests",
+          "cite": ".github/workflows/fix-flaky-tests.md:182",
+          "has": "create-pull-request:"
+        }
+      ]
+    },
+    {
+      "name": "Triage a new issue with an agent",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "GitHub",
+        "Maintenance agents",
+        "GitHub Copilot"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "An issue is opened or reopened."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "The issue gets a type, labels, at most one comment and, if it is well defined, an assignment to Copilot."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Maintenance agents",
+          "kind": "attiva",
+          "data": "Start on the issue event",
+          "cite": ".github/workflows/issue-triage.md:11",
+          "has": "types: [opened, reopened]"
+        },
+        {
+          "from": "Maintenance agents",
+          "to": "GitHub Copilot",
+          "kind": "chiama",
+          "data": "Ask the agent to classify the issue",
+          "cite": ".github/workflows/issue-triage.md:15",
+          "has": "copilot-requests: write"
+        },
+        {
+          "from": "Maintenance agents",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Apply the labels",
+          "cite": ".github/workflows/issue-triage.md:38",
+          "has": "add-labels:"
+        }
+      ]
+    },
+    {
+      "name": "Commit automatic lint fixes",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Repository upkeep",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "The CI workflow fails on a pull request of the repository itself."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "The branch gets a commit with the fixes and the pull request a comment. Forks are excluded."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Repository upkeep",
+          "kind": "attiva",
+          "data": "Start after the failed CI run",
+          "cite": ".github/workflows/lint-autofix.yml:5",
+          "has": "workflows: [CI]"
+        },
+        {
+          "from": "Repository upkeep",
+          "to": "Repository upkeep",
+          "kind": "trasforma",
+          "data": "Run the formatter and the linters with their fixes",
+          "cite": ".github/workflows/lint-autofix.yml:120",
+          "has": "npm run lint:fix"
+        },
+        {
+          "from": "Repository upkeep",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Commit and push the changes",
+          "cite": ".github/workflows/lint-autofix.yml:125",
+          "has": "git-auto-commit-action"
+        },
+        {
+          "from": "Repository upkeep",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Comment on the pull request",
+          "cite": ".github/workflows/lint-autofix.yml:149",
+          "has": "issues.createComment"
+        }
+      ]
+    },
+    {
+      "name": "Remove finished previews and old branches",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Repository upkeep",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Repository upkeep",
+          "kind": "orario",
+          "what": "Every day at midnight UTC. Stale issues and pull requests are checked every hour."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Preview environments of closed pull requests and unused branches are deleted, and inactive work is closed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Repository upkeep",
+          "kind": "attiva",
+          "data": "Start the nightly cleanup",
+          "cite": ".github/workflows/cleanup.yml:5",
+          "has": "0 0 * * *"
+        },
+        {
+          "from": "Repository upkeep",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Delete the environment of a closed pull request",
+          "cite": ".github/workflows/cleanup.yml:72",
+          "has": "deleteAnEnvironment"
+        },
+        {
+          "from": "Repository upkeep",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Delete the old branches",
+          "cite": ".github/workflows/cleanup.yml:214",
+          "has": "deleteRef"
+        },
+        {
+          "from": "Repository upkeep",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Mark and close stale issues and pull requests",
+          "cite": ".github/workflows/stale.yml:11",
+          "has": "actions/stale"
+        }
+      ]
+    },
+    {
+      "name": "Skip the integration checks",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "GitHub",
+        "Integration check gate"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "A maintainer adds the skip label or comments .skip-integration-checks, or a pull request enters the merge queue."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "The three github-ui statuses are set to success."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Integration check gate",
+          "kind": "attiva",
+          "data": "Label, comment or merge queue event",
+          "cite": ".github/workflows/status-checks.yml:103",
+          "has": ".skip-integration-checks"
+        },
+        {
+          "from": "Integration check gate",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Set the github-ui statuses",
+          "cite": ".github/workflows/status-checks.yml:54",
+          "has": "statuses/$SHA"
+        }
+      ]
+    },
+    {
+      "name": "Check the age of locked packages",
+      "area": "esercizio",
+      "types": [
+        "tecnico",
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Locked package age check",
+        "npm registry"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "CI runs on a change."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Locked package age check",
+          "what": "CI fails when a new locked version is younger than seven days or its date cannot be verified."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Locked package age check",
+          "kind": "attiva",
+          "data": "Compare the lockfiles with the base commit",
+          "cite": ".github/workflows/ci.yml:89",
+          "has": "check-package-release-age.mts --diff"
+        },
+        {
+          "from": "Locked package age check",
+          "to": "npm registry",
+          "kind": "chiama",
+          "data": "Read the publication dates, with three retries",
+          "cite": "script/check-package-release-age.mts:28",
+          "has": "await fetch(new URL(encodeURIComponent(name)"
+        },
+        {
+          "from": "Locked package age check",
+          "to": "Locked package age check",
+          "kind": "trasforma",
+          "data": "Reject the versions after the cutoff",
+          "cite": "script/check-package-release-age.mts:135",
+          "has": "published > cutoff"
+        }
+      ]
+    },
+    {
+      "name": "Scan the code for vulnerabilities",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "GitHub CodeQL",
+        "Primer React workspace"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A push to main, a pull request or the weekly schedule."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub CodeQL",
+          "what": "The results are uploaded to code scanning."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "GitHub CodeQL",
+          "kind": "attiva",
+          "data": "Start CodeQL",
+          "cite": ".github/workflows/codeql.yml:45",
+          "has": "github/codeql-action/init"
+        },
+        {
+          "from": "Primer React workspace",
+          "to": "GitHub CodeQL",
+          "kind": "legge",
+          "data": "Analyse the checkout",
+          "cite": ".github/workflows/codeql.yml:71",
+          "has": "github/codeql-action/analyze"
+        }
+      ]
+    },
+    {
+      "name": "Update the dependencies weekly",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Primer React workspace",
+        "Dependabot",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Dependabot",
+          "kind": "orario",
+          "what": "Every week."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Grouped pull requests with the labels dependencies and skip changeset. A version waits seven days."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Primer React workspace",
+          "to": "Dependabot",
+          "kind": "legge",
+          "data": "Read the npm manifests",
+          "cite": ".github/dependabot.yml:9",
+          "has": "directory: '/'"
+        },
+        {
+          "from": "Dependabot",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Open the pull requests",
+          "cite": ".github/dependabot.yml:15",
+          "has": "labels:"
         }
       ]
     }
@@ -742,7 +3304,15 @@
   "gaps": [
     {
       "what": "Hosted Primer documentation",
-      "why": "This checkout builds Storybook preview assets. The MCP companion obtains the public documentation text from primer.style."
+      "why": "primer.style is built by another repository. Here only its use is visible: the MCP server reads its pages, and @primer/react ships generated/components.json and hooks.json for documentation (packages/react/script/build:14)."
+    },
+    {
+      "what": "Production deployment steps",
+      "why": "deploy_production.yml:60 calls a reusable workflow of primer/.github. The checkout shows its inputs, not the job that uploads docs/public."
+    },
+    {
+      "what": "github-ui integration pipeline",
+      "why": "The github-ui commit statuses come from another repository. This one only skips them (status-checks.yml:54) and labels their result (integration-result.yml:9)."
     }
   ]
 }

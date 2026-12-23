@@ -12,7 +12,8 @@
   {"path": "mRemoteNGInstaller/Installer/Filters/Harvest_Filter.xslt", "language": "XSLT"},
   {"path": "mRemoteNG/Schemas/mremoteng_default_settings_v1_0.json", "language": "JSON"},
   {"path": ".github/workflows/Build_mR-NB.yml", "language": "YAML"},
-  {"path": "mRemoteNGSpecs/Features/CredentialRepository.feature", "language": "Gherkin"}
+  {"path": "mRemoteNGSpecs/Features/CredentialRepository.feature", "language": "Gherkin"},
+  {"path": "mRemoteNGDocumentation/conf.py", "language": "Python"}
  ],
  "excluded": [
   {"path": "README.md", "why": "documentation"},
@@ -157,7 +158,8 @@
   {"name": "mRemoteNG.Plugins.SshTransfer", "kind": "dotnet-project", "root": "mRemoteNG.Plugins.SshTransfer", "manifest": "mRemoteNG.Plugins.SshTransfer/mRemoteNG.Plugins.SshTransfer.csproj", "source_roots": ["mRemoteNG.Plugins.SshTransfer"], "depends_on": ["mRemoteNG.PluginContracts"], "config": {}},
   {"name": "mRemoteNG.Plugins.MultiAddress", "kind": "dotnet-project", "root": "mRemoteNG.Plugins.MultiAddress", "manifest": "mRemoteNG.Plugins.MultiAddress/mRemoteNG.Plugins.MultiAddress.csproj", "source_roots": ["mRemoteNG.Plugins.MultiAddress"], "depends_on": ["mRemoteNG.PluginContracts"], "config": {}},
   {"name": "mRemoteNG.Plugins.PortScan.Tests", "kind": "dotnet-project", "root": "mRemoteNG.Plugins.PortScan.Tests", "manifest": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj", "source_roots": ["mRemoteNG.Plugins.PortScan.Tests"], "depends_on": ["mRemoteNG.PluginContracts", "mRemoteNG.Plugins.PortScan"], "config": {}},
-  {"name": "mRemoteNG.Plugins.MultiAddress.Tests", "kind": "dotnet-project", "root": "mRemoteNG.Plugins.MultiAddress.Tests", "manifest": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj", "source_roots": ["mRemoteNG.Plugins.MultiAddress.Tests"], "depends_on": ["mRemoteNG.PluginContracts", "mRemoteNG.Plugins.MultiAddress"], "config": {}}
+  {"name": "mRemoteNG.Plugins.MultiAddress.Tests", "kind": "dotnet-project", "root": "mRemoteNG.Plugins.MultiAddress.Tests", "manifest": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj", "source_roots": ["mRemoteNG.Plugins.MultiAddress.Tests"], "depends_on": ["mRemoteNG.PluginContracts", "mRemoteNG.Plugins.MultiAddress"], "config": {}},
+  {"name": null, "kind": "python-project", "root": "mRemoteNGDocumentation", "manifest": "mRemoteNGDocumentation/requirements.txt", "source_roots": ["mRemoteNGDocumentation"], "depends_on": [], "config": {"entry_files": ["mRemoteNGDocumentation/conf.py"]}}
  ],
  "workspace": [
   {"tool": "dotnet", "root": ".", "members": ["mRemoteNG", "ExternalConnectors", "mRemoteNG.PluginContracts", "ObjectListView", "mRemoteNGTests", "mRemoteNGInstaller/CustomActions", "mRemoteNGInstaller/Installer"]},
@@ -284,12 +286,12 @@
   {"name": "NUnit", "unit": "mRemoteNG.Plugins.PortScan.Tests", "evidence": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj#L15"},
   {"name": "NUnit", "unit": "mRemoteNG.Plugins.MultiAddress.Tests", "evidence": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj#L16"},
   {"name": "WiX Toolset", "unit": "Installer", "evidence": "mRemoteNGInstaller/Installer/Installer.wixproj#L1"},
-  {"name": "WiX Toolset", "unit": "CustomActions", "evidence": "mRemoteNGInstaller/CustomActions/CustomActions.csproj#L49"}
+  {"name": "WiX Toolset", "unit": "CustomActions", "evidence": "mRemoteNGInstaller/CustomActions/CustomActions.csproj#L49"},
+  {"name": "Sphinx", "unit": "mRemoteNGDocumentation", "evidence": ".readthedocs.yaml#L9"}
  ],
  "services": [
   {"name": "Microsoft SQL Server", "kind": "database", "evidence": "mRemoteNG/Config/DatabaseConnectors/MSSqlDatabaseConnector.cs"},
   {"name": "MySQL", "kind": "database", "evidence": "mRemoteNG/Config/DatabaseConnectors/MySqlDatabaseConnector.cs"},
-  {"name": "ODBC data source", "kind": "database", "evidence": "mRemoteNG/Config/DatabaseConnectors/OdbcDatabaseConnector.cs"},
   {"name": "Active Directory", "kind": "directory", "evidence": "mRemoteNG/Config/Serializers/MiscSerializers/ActiveDirectoryDeserializer.cs"},
   {"name": "Delinea Secret Server", "kind": "secrets", "evidence": "ExternalConnectors/DSS/SecretServerInterface.cs"},
   {"name": "Passwordstate", "kind": "secrets", "evidence": "ExternalConnectors/CPS/PasswordstateInterface.cs"},
@@ -314,7 +316,9 @@
   "PackageReference Update entries for chromiumembeddedframework.runtime.* in mRemoteNG.csproj add no dependency: Update only changes a package that is already referenced",
   "mRemoteNG/Properties/AssemblyInfo.cs is committed but CI regenerates it from AssemblyInfo.tt with dotnet-t4; mRemoteNGTests references Interop.MSTSCLib.dll from the app's build output folder",
   "Installer.wixproj uses the MSBuild SDK WixToolset.Sdk/7.0.0 and is not a .NET project; CustomActions targets net481 while everything else targets net11.0-windows10.0.26100.0",
-  "PuTTYNG.exe is a committed binary at the root and in mRemoteNG/; Tools/exes holds Microsoft build binaries"
+  "PuTTYNG.exe is a committed binary at the root and in mRemoteNG/; Tools/exes holds Microsoft build binaries",
+  "OdbcDatabaseConnector.cs and the package System.Data.Odbc are in the app, but DatabaseConnectorFactory refuses ODBC with NotSupportedException: ODBC is not a service of the project",
+  "mRemoteNGDocumentation/requirements.txt is empty: Sphinx and the theme sphinx_rtd_theme that conf.py names are declared nowhere, so the documentation unit has no declared dependency"
  ],
  "unknown": [],
  "connections": [

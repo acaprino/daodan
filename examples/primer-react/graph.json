@@ -10,7 +10,8 @@
       "lockfile": "package-lock.json",
       "languages": [
         "typescript",
-        "javascript"
+        "javascript",
+        "shell"
       ],
       "technologies": [
         "npm",
@@ -23,13 +24,38 @@
         "storybook",
         "stylelint",
         "typescript",
-        "vite"
+        "vite",
+        "changesets",
+        "size-limit",
+        "markdownlint-cli2"
       ],
       "runnable": false,
       "description": "Workspace root: npm workspaces and Turborepo scripts, Vitest and Playwright configuration, repository scripts.",
       "category": "support",
       "kind": "workspace",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "^22.18 || ^24.11 || >=26",
+          "declared_in": "package.json:43"
+        },
+        {
+          "tool": "node",
+          "version": "v26.4.0",
+          "declared_in": ".nvmrc:1"
+        },
+        {
+          "tool": "npm",
+          "version": ">=10.9.0",
+          "declared_in": "package.json:44"
+        },
+        {
+          "tool": "npm",
+          "version": "11.16.0",
+          "declared_in": "package.json:123"
+        }
+      ]
     },
     {
       "name": "codesandbox",
@@ -90,7 +116,8 @@
         "next.js",
         "react",
         "react-dom",
-        "typescript"
+        "typescript",
+        "octicons"
       ],
       "runnable": false,
       "description": "Next.js example app that shows theming with @primer/react and a color preference cookie.",
@@ -113,7 +140,7 @@
         "typescript"
       ],
       "runnable": false,
-      "description": "Prebundled build of @primer/react for canvas extensions, used through an import map without a build step.",
+      "description": "Prebundled build of @primer/react and the Primer stylesheets for canvas extensions, used through an import map without a build step.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -131,12 +158,13 @@
         "npm",
         "prettier",
         "typescript",
-        "rolldown"
+        "rolldown",
+        "yargs"
       ],
       "runnable": false,
       "description": "Documentation generator for the Primer Design System: derives and validates component docs from TypeScript types (the doc-gen binary).",
       "category": "support",
-      "kind": "docs",
+      "kind": "tooling",
       "surfaces": []
     },
     {
@@ -155,7 +183,9 @@
         "model context protocol",
         "rolldown",
         "zod",
-        "typescript"
+        "typescript",
+        "cheerio",
+        "turndown"
       ],
       "runnable": true,
       "description": "MCP server that connects AI tools to the Primer Design System over stdio.",
@@ -175,7 +205,9 @@
       "technologies": [
         "npm",
         "postcss",
-        "typescript"
+        "typescript",
+        "cssnano",
+        "postcss-preset-env"
       ],
       "runnable": false,
       "description": "PostCSS preset with the plugins and mixins used for Primer.",
@@ -191,7 +223,9 @@
       "lockfile": "package-lock.json",
       "languages": [
         "typescript",
-        "javascript"
+        "javascript",
+        "css",
+        "shell"
       ],
       "technologies": [
         "npm",
@@ -202,7 +236,14 @@
         "babel",
         "testinglibrary",
         "react-dom",
-        "typescript"
+        "typescript",
+        "css-modules",
+        "postcss",
+        "vitest",
+        "playwright",
+        "figma-code-connect",
+        "axe-core",
+        "tanstack-virtual"
       ],
       "runnable": false,
       "description": "React implementation of GitHub's Primer Design System, with its Storybook.",
@@ -221,10 +262,11 @@
       ],
       "technologies": [
         "npm",
-        "typescript"
+        "typescript",
+        "oxc"
       ],
       "runnable": false,
-      "description": "Checks whether a source file compiles with React Compiler, used by the lint script of @primer/react.",
+      "description": "Checks whether a source file compiles with React Compiler, used by the lint script of @primer/react and by the migration status script of the root.",
       "category": "support",
       "kind": "tooling",
       "surfaces": []
@@ -278,7 +320,8 @@
       "lockfile": "package-lock.json",
       "languages": [
         "typescript",
-        "javascript"
+        "javascript",
+        "shell"
       ],
       "technologies": [
         "npm",
@@ -289,10 +332,13 @@
         "babel",
         "react-dom",
         "styled-components",
-        "typescript"
+        "typescript",
+        "postcss",
+        "vitest",
+        "playwright"
       ],
       "runnable": false,
-      "description": "Styled-components variants of Primer React components, with their Storybook.",
+      "description": "Styled-components theming for applications that still use it with Primer React: ThemeProvider, BaseStyles, theme hooks, themeGet and sx, with a Storybook configuration.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -311,9 +357,9 @@
         "vitest"
       ],
       "runnable": false,
-      "description": "Shared Vitest configuration, setup and flaky-test reporter of the workspace.",
+      "description": "Shared Vitest configuration, setup and flaky-test reporter of the workspace, imported by the Vitest configuration of every tested package.",
       "category": "support",
-      "kind": "test",
+      "kind": "config",
       "surfaces": []
     }
   ],
@@ -321,18 +367,26 @@
     {
       "from": "codesandbox",
       "to": "@primer/react",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "examples/codesandbox/package.json:17",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "examples/codesandbox/package.json:17",
+        "examples/codesandbox/src/App.tsx:1"
+      ]
     },
     {
       "from": "codesandbox",
       "to": "@primer/styled-react",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "examples/codesandbox/package.json:18",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "examples/codesandbox/package.json:18",
+        "examples/codesandbox/src/main.tsx:1"
+      ]
     },
     {
       "from": "example-nextjs",
@@ -347,7 +401,7 @@
       "to": "@primer/styled-react",
       "kind": "dependency",
       "at": "examples/nextjs/package.json:14",
-      "what": "Selected from the local npm workspace in package-lock.json.",
+      "what": "Selected from the local npm workspace in package-lock.json. Declared only: no source file of the example imports it.",
       "via": "workspace-dependency"
     },
     {
@@ -361,10 +415,14 @@
     {
       "from": "@primer/react-canvas",
       "to": "@primer/react",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "packages/canvas/package.json:26",
-      "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "what": "Declared under devDependencies because Rolldown bundles it: the canvas entries re-export @primer/react and the published package carries its code.",
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/canvas/package.json:26",
+        "packages/canvas/src/index.ts:1"
+      ]
     },
     {
       "from": "@primer/mcp",
@@ -377,82 +435,122 @@
     {
       "from": "@primer/mcp",
       "to": "@primer/vitest-config",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "packages/mcp/package.json:51",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/mcp/package.json:51",
+        "packages/mcp/vitest.config.ts:1"
+      ]
     },
     {
       "from": "@primer/react",
       "to": "@primer/doc-gen",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "packages/react/package.json:107",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/react/package.json:107",
+        "packages/react/script/components-json/build.ts:11"
+      ]
     },
     {
       "from": "@primer/react",
       "to": "@primer/react-compiler-check",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "packages/react/package.json:108",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/react/package.json:108",
+        "packages/react/script/lint-react-compiler.ts:6"
+      ]
     },
     {
       "from": "@primer/react",
       "to": "postcss-preset-primer",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "packages/react/package.json:158",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/react/package.json:158",
+        "packages/react/rolldown.config.ts:135"
+      ]
     },
     {
       "from": "@primer/react",
       "to": "rolldown-plugin-import-css",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "packages/react/package.json:169",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/react/package.json:169",
+        "packages/react/rolldown.config.ts:133"
+      ]
     },
     {
       "from": "@primer/react",
       "to": "rolldown-plugin-preserve-directives",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "packages/react/package.json:170",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/react/package.json:170",
+        "packages/react/rolldown.config.ts:140"
+      ]
     },
     {
       "from": "@primer/react-compiler-check",
       "to": "@primer/vitest-config",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "packages/react-compiler-check/package.json:15",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/react-compiler-check/package.json:15",
+        "packages/react-compiler-check/vitest.config.ts:1"
+      ]
     },
     {
       "from": "@primer/styled-react",
       "to": "@primer/react",
       "kind": "dependency",
-      "at": "packages/styled-react/package.json:47",
-      "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "at": "packages/styled-react/package.json:70",
+      "what": "Peer dependency at run time and devDependency in the workspace, linked by package-lock.json. The browser tests alias it to packages/react/src.",
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/styled-react/package.json:70",
+        "packages/styled-react/package.json:47"
+      ]
     },
     {
       "from": "@primer/styled-react",
       "to": "postcss-preset-primer",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "packages/styled-react/package.json:56",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/styled-react/package.json:56",
+        "packages/styled-react/.storybook/main.ts:40"
+      ]
     },
     {
       "from": "@primer/styled-react",
       "to": "rolldown-plugin-preserve-directives",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "packages/styled-react/package.json:64",
       "what": "Selected from the local npm workspace in package-lock.json.",
-      "via": "workspace-dependency"
+      "via": "workspace-dependency",
+      "declared_in": [
+        "packages/styled-react/package.json:64",
+        "packages/styled-react/rolldown.config.ts:54"
+      ]
     },
     {
       "from": "primer",
@@ -531,6 +629,135 @@
       "to": "example-theming",
       "kind": "workspace-member",
       "at": "package.json:9"
+    },
+    {
+      "from": "@primer/mcp",
+      "to": "@primer/react",
+      "kind": "codegen",
+      "at": "packages/mcp/src/primer.ts:1",
+      "what": "Bundles generated/components.json, which the @primer/react build writes, as its component index.",
+      "via": "generated-file",
+      "declared_in": [
+        "packages/react/script/components-json/build.ts:225",
+        "packages/react/package.json:29"
+      ]
+    },
+    {
+      "from": "@primer/react",
+      "to": "@primer/vitest-config",
+      "kind": "config",
+      "at": "packages/react/vitest.config.mts:1",
+      "what": "The package does not declare it: the import resolves through the workspace link in node_modules.",
+      "via": "undeclared-import",
+      "declared_in": [
+        "packages/react/vitest.config.mts:1",
+        "packages/react/vitest.config.browser.mts:3",
+        "packages/react/vitest.config.rsc.mts:2"
+      ]
+    },
+    {
+      "from": "@primer/styled-react",
+      "to": "@primer/vitest-config",
+      "kind": "config",
+      "at": "packages/styled-react/vitest.config.ts:1",
+      "what": "The package does not declare it: the import resolves through the workspace link in node_modules.",
+      "via": "undeclared-import",
+      "declared_in": [
+        "packages/styled-react/vitest.config.ts:1",
+        "packages/styled-react/vitest.config.browser.ts:4"
+      ]
+    },
+    {
+      "from": "@primer/doc-gen",
+      "to": "@primer/vitest-config",
+      "kind": "config",
+      "at": "packages/doc-gen/vitest.config.mts:1",
+      "what": "The package does not declare it: the import resolves through the workspace link in node_modules.",
+      "via": "undeclared-import"
+    },
+    {
+      "from": "postcss-preset-primer",
+      "to": "@primer/vitest-config",
+      "kind": "config",
+      "at": "packages/postcss-preset-primer/vitest.config.ts:1",
+      "what": "The package does not declare it: the import resolves through the workspace link in node_modules.",
+      "via": "undeclared-import"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/doc-gen",
+      "kind": "dependency",
+      "at": "script/ts-docs-status.mts:3",
+      "what": "The migration status script compares the docs files with the TypeScript types. The package does not declare it: the import resolves through the workspace link in node_modules.",
+      "via": "undeclared-import"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/react-compiler-check",
+      "kind": "dependency",
+      "at": "script/react-compiler-migration-status.mts:3",
+      "what": "The migration status script checks each source file of @primer/react. The package does not declare it: the import resolves through the workspace link in node_modules.",
+      "via": "undeclared-import"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/react",
+      "kind": "tests",
+      "at": "e2e/test-helpers/storybook.ts:70",
+      "what": "The Playwright suites open the stories of the built @primer/react Storybook, and the root Vitest run includes its three projects.",
+      "via": "playwright",
+      "declared_in": [
+        "e2e/test-helpers/storybook.ts:25",
+        "vitest.config.mts:7"
+      ]
+    },
+    {
+      "from": "primer",
+      "to": "@primer/styled-react",
+      "kind": "tests",
+      "at": "vitest.config.mts:6",
+      "what": "The root Vitest run includes the test projects of the package.",
+      "via": "vitest-projects"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/mcp",
+      "kind": "tests",
+      "at": "vitest.config.mts:6",
+      "what": "The root Vitest run includes the test projects of the package.",
+      "via": "vitest-projects"
+    },
+    {
+      "from": "primer",
+      "to": "postcss-preset-primer",
+      "kind": "tests",
+      "at": "vitest.config.mts:6",
+      "what": "The root Vitest run includes the test projects of the package.",
+      "via": "vitest-projects"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/react-compiler-check",
+      "kind": "tests",
+      "at": "vitest.config.mts:6",
+      "what": "The root Vitest run includes the test projects of the package.",
+      "via": "vitest-projects"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/vitest-config",
+      "kind": "tests",
+      "at": "vitest.config.mts:6",
+      "what": "The root Vitest run includes the test projects of the package.",
+      "via": "vitest-projects"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/doc-gen",
+      "kind": "tests",
+      "at": "vitest.config.mts:7",
+      "what": "The root Vitest run includes the test projects of the package.",
+      "via": "vitest-projects"
     }
   ],
   "externals": [
@@ -540,14 +767,180 @@
       "registry": "github.actions",
       "used_by": [
         ".github/workflows/ci.yml:1",
-        ".github/workflows/vrt-reports.yml:37"
+        ".github/workflows/vrt-reports.yml:37",
+        ".github/workflows/release.yml:26",
+        ".github/workflows/deploy_preview.yml:12",
+        ".github/workflows/update-snapshots.yml:4"
       ]
     },
     {
       "name": "Primer public documentation",
       "type": "servizio o API",
       "used_by": [
-        "packages/mcp/src/server.ts:150"
+        "packages/mcp/src/server.ts:57",
+        "packages/mcp/src/server.ts:151",
+        "packages/mcp/src/server.ts:218",
+        "packages/mcp/src/server.ts:266",
+        "packages/mcp/src/server.ts:327",
+        "packages/mcp/src/server.ts:405",
+        "packages/mcp/src/server.ts:518",
+        "packages/mcp/src/server.ts:810",
+        "packages/mcp/src/server.ts:851",
+        "packages/mcp/src/server.ts:946"
+      ],
+      "declared_in": [
+        "packages/mcp/src/server.ts:56"
+      ]
+    },
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "registry": "npm",
+      "declared_in": [
+        ".changeset/config.json:6",
+        ".npmrc:9"
+      ],
+      "used_by": [
+        "package.json:36",
+        ".github/workflows/release.yml:104",
+        ".github/workflows/release.yml:148",
+        "script/check-package-release-age.mts:28"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "registry": "github",
+      "declared_in": [
+        ".github/workflows/release.yml:57"
+      ],
+      "used_by": [
+        ".github/workflows/release-schedule.yml:190",
+        ".github/workflows/update-snapshots.yml:113",
+        ".github/workflows/lint-autofix.yml:125",
+        ".github/workflows/cleanup.yml:72",
+        ".github/workflows/deploy_production.yml:41",
+        ".github/workflows/status-checks.yml:54",
+        "script/component-status-project/deploy.rb:17"
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "registry": "github.pages",
+      "declared_in": [
+        ".github/workflows/deploy_production.yml:17"
+      ],
+      "used_by": [
+        ".github/workflows/deploy_preview.yml:65",
+        ".github/workflows/deploy_production.yml:60"
+      ]
+    },
+    {
+      "name": "GitHub CodeQL",
+      "type": "servizio o API",
+      "registry": "github.codeql",
+      "declared_in": [
+        ".github/workflows/codeql.yml:12"
+      ],
+      "used_by": [
+        ".github/workflows/codeql.yml:45",
+        ".github/workflows/codeql.yml:71"
+      ]
+    },
+    {
+      "name": "GitHub Copilot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/fix-flaky-tests.md:19",
+        ".github/workflows/issue-triage.md:43"
+      ],
+      "used_by": [
+        ".github/workflows/fix-flaky-tests.lock.yml:1098",
+        ".github/workflows/issue-triage.md:15",
+        ".github/workflows/cleanup-feature-flags.md:14"
+      ]
+    },
+    {
+      "name": "Figma",
+      "type": "servizio o API",
+      "registry": "figma",
+      "declared_in": [
+        "packages/react/script/figma-connect-icons.ts:82"
+      ],
+      "used_by": [
+        ".github/workflows/figma_connect_publish.yml:34",
+        "packages/react/script/figma-connect-icons.ts:95"
+      ]
+    },
+    {
+      "name": "Pagerduty",
+      "type": "servizio o API",
+      "registry": "pagerduty",
+      "declared_in": [
+        ".github/actions/pagerduty/action.yml:73"
+      ],
+      "used_by": [
+        ".github/actions/pagerduty/action.yml:78",
+        ".github/workflows/release-schedule.yml:25",
+        ".github/workflows/assign_release_conductor.yml:22"
+      ]
+    },
+    {
+      "name": "Datadog",
+      "type": "servizio o API",
+      "registry": "datadog",
+      "declared_in": [
+        ".github/workflows/codescan.yml:69"
+      ],
+      "used_by": [
+        ".github/workflows/codescan.yml:69",
+        ".github/workflows/release_tracking.yml:17"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "registry": "dependabot",
+      "declared_in": [
+        ".github/dependabot.yml:8"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:8"
+      ]
+    },
+    {
+      "name": "Microsoft Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:145"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:145",
+        ".github/workflows/vrt-reports.yml:54",
+        ".github/workflows/aat-reports.yml:47",
+        ".github/workflows/vrt.yml:69",
+        ".github/workflows/stress-tests.yml:28"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/fix-flaky-tests.lock.yml:51"
+      ],
+      "used_by": [
+        ".github/workflows/fix-flaky-tests.lock.yml:700"
+      ]
+    },
+    {
+      "name": "unpkg",
+      "type": "servizio o API",
+      "declared_in": [
+        "packages/react/.storybook/index.html:7"
+      ],
+      "used_by": [
+        "packages/react/.storybook/index.html:7"
       ]
     }
   ],
@@ -582,6 +975,26 @@
         "module": "@primer/mcp",
         "at": "packages/mcp/src/transports/stdio.ts:4",
         "name": "MCP stdio server"
+      },
+      {
+        "module": "@primer/react",
+        "at": "packages/react/src/experimental/index.ts",
+        "name": "Experimental package exports"
+      },
+      {
+        "module": "@primer/react",
+        "at": "packages/react/src/deprecated/index.ts",
+        "name": "Deprecated package exports"
+      },
+      {
+        "module": "@primer/react",
+        "at": "packages/react/src/next/index.ts",
+        "name": "Next package exports"
+      },
+      {
+        "module": "@primer/react-canvas",
+        "at": "packages/canvas/src/index.ts:1",
+        "name": "Canvas bundle exports"
       }
     ],
     "test": [
@@ -596,6 +1009,346 @@
       {
         "module": "@primer/mcp",
         "at": "packages/mcp/src/server.test.ts:585"
+      },
+      {
+        "module": "@primer/react",
+        "at": "packages/react/src/PageLayout/usePaneWidth.test.ts:65"
+      },
+      {
+        "module": "@primer/react",
+        "at": "packages/react/src/live-region/__tests__/Announce.test.tsx:9"
+      },
+      {
+        "module": "@primer/styled-react",
+        "at": "packages/styled-react/src/__tests__/FeatureFlaggedTheming.browser.test.tsx:22"
+      },
+      {
+        "module": "@primer/doc-gen",
+        "at": "packages/doc-gen/src/__tests__/index.test.ts:7"
+      },
+      {
+        "module": "postcss-preset-primer",
+        "at": "packages/postcss-preset-primer/src/__tests__/preset.test.ts"
+      },
+      {
+        "module": "@primer/react-compiler-check",
+        "at": "packages/react-compiler-check/src/index.test.ts"
+      },
+      {
+        "module": "@primer/vitest-config",
+        "at": "packages/vitest-config/src/flaky-test-reporter.test.ts"
+      },
+      {
+        "module": "primer",
+        "at": "e2e/components/StressTests.test.ts:14"
+      },
+      {
+        "module": "primer",
+        "at": "e2e/components/Table.test.ts:17"
+      }
+    ],
+    "cli": [
+      {
+        "module": "@primer/mcp",
+        "at": "packages/mcp/bin/mcp.js:3",
+        "name": "mcp"
+      },
+      {
+        "module": "@primer/doc-gen",
+        "at": "packages/doc-gen/bin/doc-gen.js:6",
+        "name": "doc-gen",
+        "command": "doc-gen validate [path] [--verbose] [--fix]"
+      }
+    ],
+    "script": [
+      {
+        "module": "primer",
+        "at": "script/check-package-release-age.mts:114",
+        "name": "Release age check of the locked packages"
+      },
+      {
+        "module": "primer",
+        "at": "script/ts-docs-status.mts:15",
+        "name": "Docs migration status"
+      },
+      {
+        "module": "primer",
+        "at": "script/react-compiler-migration-status.mts:108",
+        "name": "React Compiler migration status"
+      },
+      {
+        "module": "@primer/react",
+        "at": "packages/react/script/components-json/build.ts:225",
+        "name": "Component metadata generator"
+      },
+      {
+        "module": "@primer/react",
+        "at": "packages/react/script/hooks-json/build.ts:49",
+        "name": "Hook metadata generator"
+      },
+      {
+        "module": "@primer/react",
+        "at": "packages/react/script/figma-connect-icons.ts:90",
+        "name": "Octicon Code Connect generator",
+        "note": "no npm script or workflow starts it"
+      },
+      {
+        "module": "@primer/styled-react",
+        "at": "packages/styled-react/script/generate-components-json:50",
+        "name": "Styled component list generator"
+      }
+    ],
+    "page": [
+      {
+        "module": "@primer/react",
+        "at": "packages/react/.storybook/main.ts:15",
+        "name": "@primer/react Storybook",
+        "port": 6006
+      },
+      {
+        "module": "@primer/styled-react",
+        "at": "packages/styled-react/.storybook/main.ts:11",
+        "name": "@primer/styled-react Storybook",
+        "port": 6007,
+        "note": "the glob matches no story file in this commit"
+      },
+      {
+        "module": "example-theming",
+        "at": "examples/theming/src/app/page.tsx:6",
+        "name": "Theming example page",
+        "route": "/"
+      },
+      {
+        "module": "example-nextjs",
+        "at": "examples/nextjs/src/app/page.tsx:3",
+        "name": "Next.js example page",
+        "route": "/"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "primer",
+        "at": ".github/workflows/release-schedule.yml:9",
+        "name": "Open the release issue for the conductor on call",
+        "schedule": "30 16 * * MON"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/codescan.yml:5",
+        "name": "Send CSS Modules and styled-system line counts to Datadog",
+        "schedule": "0 * * * *"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/stale.yml:4",
+        "name": "Mark and close stale issues and pull requests",
+        "schedule": "0 * * * *"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/cleanup.yml:5",
+        "name": "Delete closed preview environments and old branches",
+        "schedule": "0 0 * * *"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/migration-status.yml:4",
+        "name": "Report React Compiler and docs migration status",
+        "schedule": "0 0 * * *"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/codeql.yml:21",
+        "name": "CodeQL analysis",
+        "schedule": "18 23 * * 5"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/fix-flaky-tests.lock.yml:63",
+        "name": "Copilot agent for flaky tests",
+        "schedule": "20 20 * * *"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/cleanup-feature-flags.lock.yml:58",
+        "name": "Copilot agent that removes unused feature flags",
+        "schedule": "20 4 * * 0"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "primer",
+        "at": ".github/workflows/ci.yml:2",
+        "name": "CI",
+        "on": "push to main, pull request, merge queue"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/release.yml:3",
+        "name": "Release",
+        "on": "push, pull request label Canary Release, manual"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/deploy_production.yml:3",
+        "name": "Deploy the Storybook documentation",
+        "on": "push to main, manual"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/deploy_preview.yml:2",
+        "name": "Deploy Preview",
+        "on": "pull request"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/deploy_preview_forks.yml:2",
+        "name": "Deploy Preview of forks",
+        "on": "pull_request_target"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/reports.yml:2",
+        "name": "Build Reports",
+        "on": "push to main, merge queue"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/vrt-reports.yml:3",
+        "name": "Visual regression reports",
+        "on": "called by deploy_preview, deploy_preview_forks and reports"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/aat-reports.yml:3",
+        "name": "Accessibility reports",
+        "on": "called by deploy_preview, deploy_preview_forks and reports"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/vrt.yml:5",
+        "name": "Regenerate the visual snapshots",
+        "on": "pull request label update snapshots"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/update-snapshots.yml:3",
+        "name": "Commit the visual snapshots",
+        "on": "workflow_run of vrt"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/stress-tests.yml:3",
+        "name": "Stress Tests",
+        "on": "push"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/lint-autofix.yml:4",
+        "name": "Lint and Format Auto-fix",
+        "on": "workflow_run of CI"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/figma_connect_publish.yml:4",
+        "name": "Figma Code Connect publish",
+        "on": "push to main that changes a *.figma.tsx file"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/release_tracking.yml:4",
+        "name": "Release Event Tracking",
+        "on": "pull request, release"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/assign_release_conductor.yml:4",
+        "name": "Assign Release Conductor",
+        "on": "pull request, manual"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/lock-release.yml:4",
+        "name": "Toggle Release Lock",
+        "on": "release, manual"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/npm.yml:3",
+        "name": "Pack the public packages",
+        "on": "pull request, manual"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/check_for_changeset.yml:4",
+        "name": "Check for changeset",
+        "on": "pull request"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/pull_request.yml:4",
+        "name": "Release checklist comment",
+        "on": "pull request"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/recommend-integration-tests.yml:3",
+        "name": "Recommend integration tests",
+        "on": "pull request"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/status-checks.yml:3",
+        "name": "Skip the github-ui integration checks",
+        "on": "issue comment, pull request, merge queue"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/integration-result.yml:4",
+        "name": "Label the github-ui integration result",
+        "on": "commit status"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/issue-triage.lock.yml:58",
+        "name": "Issue triage by a Copilot agent",
+        "on": "issue opened or reopened"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/add_staff_label.yml:4",
+        "name": "Add Staff Label",
+        "on": "issue, pull request"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/accessibility-alt-text-bot.yml:3",
+        "name": "Alternative text check",
+        "on": "issue, pull request, discussion, comment"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/report-workflow-failures.yml:4",
+        "name": "Open an issue for a failed Codespaces prebuild",
+        "on": "workflow_run of Codespaces Prebuilds"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/graphql-test.yml:3",
+        "name": "Test GraphQL Queries",
+        "on": "manual"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/copilot-setup-steps.yml:3",
+        "name": "Copilot Setup Steps",
+        "on": "manual, pull request"
+      },
+      {
+        "module": "primer",
+        "at": ".github/workflows/copilot-code-review.yml:3",
+        "name": "Copilot Code Review setup",
+        "on": "manual, pull request"
       }
     ]
   },
@@ -620,6 +1373,120 @@
       "handler": "packages/mcp/src/server.ts:106",
       "caller": "packages/mcp/src/server.test.ts:359",
       "what": "List components from generated package metadata."
+    },
+    {
+      "method": "RPC",
+      "path": "init",
+      "handler": "packages/mcp/src/server.ts:50",
+      "what": "Return the getting started page as Markdown."
+    },
+    {
+      "method": "RPC",
+      "path": "get_component_batch",
+      "handler": "packages/mcp/src/server.ts:176",
+      "caller": "packages/mcp/src/server.test.ts:343",
+      "what": "Retrieve the documentation of 2 to 10 components in parallel, with a 10 second limit for each."
+    },
+    {
+      "method": "RPC",
+      "path": "get_component_examples",
+      "handler": "packages/mcp/src/server.ts:241",
+      "what": "Return the public page of a component as Markdown."
+    },
+    {
+      "method": "RPC",
+      "path": "get_component_usage_guidelines",
+      "handler": "packages/mcp/src/server.ts:302",
+      "caller": "packages/mcp/src/server.test.ts:462",
+      "what": "Return the usage guidelines of a component, or say that it has none."
+    },
+    {
+      "method": "RPC",
+      "path": "get_component_accessibility_guidelines",
+      "handler": "packages/mcp/src/server.ts:379",
+      "caller": "packages/mcp/src/server.test.ts:550",
+      "what": "Return the accessibility guidelines of a component, or say that it has none."
+    },
+    {
+      "method": "RPC",
+      "path": "list_patterns",
+      "handler": "packages/mcp/src/server.ts:460",
+      "caller": "packages/mcp/src/server.test.ts:378",
+      "what": "List the UI and scenario patterns."
+    },
+    {
+      "method": "RPC",
+      "path": "get_pattern",
+      "handler": "packages/mcp/src/server.ts:490",
+      "caller": "packages/mcp/src/server.test.ts:400",
+      "what": "Return the guidelines of a pattern."
+    },
+    {
+      "method": "RPC",
+      "path": "find_tokens",
+      "handler": "packages/mcp/src/server.ts:557",
+      "what": "Search the design tokens by keyword and group."
+    },
+    {
+      "method": "RPC",
+      "path": "get_token_group_bundle",
+      "handler": "packages/mcp/src/server.ts:668",
+      "what": "Return all the tokens of the named groups."
+    },
+    {
+      "method": "RPC",
+      "path": "get_design_token_specs",
+      "handler": "packages/mcp/src/server.ts:714",
+      "what": "Return the token rules and the list of groups."
+    },
+    {
+      "method": "RPC",
+      "path": "get_token_usage_patterns",
+      "handler": "packages/mcp/src/server.ts:738",
+      "what": "Return CSS examples for the core token patterns."
+    },
+    {
+      "method": "RPC",
+      "path": "lint_css",
+      "handler": "packages/mcp/src/server.ts:766",
+      "what": "Run Stylelint with --fix on the received CSS."
+    },
+    {
+      "method": "RPC",
+      "path": "get_color_usage",
+      "handler": "packages/mcp/src/server.ts:806",
+      "what": "Return the color guidelines."
+    },
+    {
+      "method": "RPC",
+      "path": "get_typography_usage",
+      "handler": "packages/mcp/src/server.ts:844",
+      "what": "Return the typography guidelines."
+    },
+    {
+      "method": "RPC",
+      "path": "list_icons",
+      "handler": "packages/mcp/src/server.ts:888",
+      "what": "List the Octicons with keywords and sizes."
+    },
+    {
+      "method": "RPC",
+      "path": "get_icon",
+      "handler": "packages/mcp/src/server.ts:920",
+      "what": "Return the public page of an icon."
+    },
+    {
+      "method": "RPC",
+      "path": "primer_coding_guidelines",
+      "handler": "packages/mcp/src/server.ts:984",
+      "what": "Return the built-in coding guidelines."
+    },
+    {
+      "method": "RPC",
+      "path": "review_alt_text",
+      "handler": "packages/mcp/src/server.ts:1037",
+      "caller": "packages/mcp/src/server.test.ts:724",
+      "what": "Ask the model of the client to evaluate an alternative text."
     }
   ],
   "external_calls": [
@@ -628,6 +1495,132 @@
       "to": "Primer public documentation",
       "kind": "HTTPS GET",
       "operation": "Read the public component llms.txt document"
+    },
+    {
+      "caller": "packages/mcp/src/server.ts:57",
+      "to": "Primer public documentation",
+      "kind": "HTTPS GET",
+      "operation": "Read the getting started page"
+    },
+    {
+      "caller": "packages/mcp/src/server.ts:218",
+      "to": "Primer public documentation",
+      "kind": "HTTPS GET",
+      "operation": "Read the llms.txt documents of a batch, each aborted after 10 seconds"
+    },
+    {
+      "caller": "packages/mcp/src/server.ts:266",
+      "to": "Primer public documentation",
+      "kind": "HTTPS GET",
+      "operation": "Read the page of a component"
+    },
+    {
+      "caller": "packages/mcp/src/server.ts:327",
+      "to": "Primer public documentation",
+      "kind": "HTTPS GET",
+      "operation": "Read the usage guidelines of a component"
+    },
+    {
+      "caller": "packages/mcp/src/server.ts:405",
+      "to": "Primer public documentation",
+      "kind": "HTTPS GET",
+      "operation": "Read the accessibility page of a component"
+    },
+    {
+      "caller": "packages/mcp/src/server.ts:518",
+      "to": "Primer public documentation",
+      "kind": "HTTPS GET",
+      "operation": "Read a pattern page"
+    },
+    {
+      "caller": "packages/mcp/src/server.ts:810",
+      "to": "Primer public documentation",
+      "kind": "HTTPS GET",
+      "operation": "Read the color guidelines"
+    },
+    {
+      "caller": "packages/mcp/src/server.ts:851",
+      "to": "Primer public documentation",
+      "kind": "HTTPS GET",
+      "operation": "Read the typography guidelines"
+    },
+    {
+      "caller": "packages/mcp/src/server.ts:946",
+      "to": "Primer public documentation",
+      "kind": "HTTPS GET",
+      "operation": "Read the page of an icon"
+    },
+    {
+      "caller": "script/check-package-release-age.mts:28",
+      "to": "npm registry",
+      "kind": "HTTPS GET",
+      "operation": "Read the publication date of each newly locked package, with 3 retries and a 30 second timeout"
+    },
+    {
+      "caller": "package.json:36",
+      "to": "npm registry",
+      "kind": "npm publish",
+      "operation": "Publish the released versions (changeset publish)"
+    },
+    {
+      "caller": ".github/workflows/release.yml:104",
+      "to": "npm registry",
+      "kind": "npm publish",
+      "operation": "Publish the release candidates with the next tag"
+    },
+    {
+      "caller": ".github/workflows/release.yml:148",
+      "to": "npm registry",
+      "kind": "npm publish",
+      "operation": "Publish the canary versions with the canary tag"
+    },
+    {
+      "caller": "packages/react/script/figma-connect-icons.ts:95",
+      "to": "Figma",
+      "kind": "HTTPS GET",
+      "operation": "List the published components of the Octicons file"
+    },
+    {
+      "caller": ".github/workflows/figma_connect_publish.yml:34",
+      "to": "Figma",
+      "kind": "Code Connect CLI",
+      "operation": "Publish the Code Connect files of @primer/react"
+    },
+    {
+      "caller": ".github/actions/pagerduty/action.yml:78",
+      "to": "Pagerduty",
+      "kind": "HTTPS GET",
+      "operation": "Read who is on call in the release conductor schedule"
+    },
+    {
+      "caller": ".github/workflows/codescan.yml:69",
+      "to": "Datadog",
+      "kind": "HTTPS POST",
+      "operation": "Send the line counts of styled-system and CSS Modules"
+    },
+    {
+      "caller": ".github/workflows/deploy_preview.yml:65",
+      "to": "Github Pages",
+      "kind": "deploy-pages action",
+      "operation": "Publish docs/public as a preview"
+    },
+    {
+      "caller": ".github/workflows/deploy_production.yml:41",
+      "to": "GitHub",
+      "kind": "HTTPS GET",
+      "operation": "Check that Pages is configured for the repository"
+    },
+    {
+      "caller": ".github/workflows/release-schedule.yml:190",
+      "to": "GitHub",
+      "kind": "REST API",
+      "operation": "Create the release issue"
+    },
+    {
+      "caller": "script/component-status-project/deploy.rb:17",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "operation": "Update a component status project; no workflow starts this script"
     }
   ],
   "stores": {
@@ -643,14 +1636,90 @@
     },
     "Generated package and Storybook assets": {
       "kind": "filesystem",
-      "declared_in": "packages/react/package.json:29",
+      "declared_in": [
+        "packages/react/package.json:29",
+        "packages/react/package.json:30",
+        "script/build-storybook:14"
+      ],
       "reads": [
-        "packages/mcp/src/primer.ts:1"
+        "packages/mcp/src/primer.ts:1",
+        ".github/workflows/deploy_preview.yml:48",
+        ".github/workflows/deploy_production.yml:67"
       ],
       "writes": [
-        "packages/react/script/build:15",
-        "script/build-storybook:14"
+        "packages/react/script/components-json/build.ts:225",
+        "packages/react/script/hooks-json/build.ts:49",
+        "packages/styled-react/script/generate-components-json:50",
+        "script/build-storybook:14",
+        "script/build-storybook:17"
+      ],
+      "note": "The build output directories are ignored by git: dist, generated, storybook-static and docs/public exist only after a build."
+    },
+    "Browser pane width": {
+      "kind": "localStorage key chosen by the application (widthStorageKey)",
+      "declared_in": "packages/react/src/PageLayout/usePaneWidth.ts:163",
+      "reads": [
+        "packages/react/src/PageLayout/usePaneWidth.ts:261"
+      ],
+      "writes": [
+        "packages/react/src/PageLayout/usePaneWidth.ts:339"
       ]
+    },
+    "Storybook surrounding elements preference": {
+      "kind": "localStorage key showSurroundingElements",
+      "declared_in": "packages/react/.storybook/src/accessibility-tool.tsx:15",
+      "reads": [
+        "packages/react/.storybook/src/accessibility-tool.tsx:13",
+        "packages/react/.storybook/preview.jsx:297"
+      ],
+      "writes": [
+        "packages/react/.storybook/src/accessibility-tool.tsx:15"
+      ]
+    },
+    "Playwright snapshots": {
+      "kind": "filesystem",
+      "declared_in": "playwright.config.ts:16",
+      "reads": [
+        "e2e/components/Button.test.ts:191"
+      ],
+      "writes": [
+        ".github/workflows/vrt.yml:74",
+        ".github/workflows/update-snapshots.yml:113"
+      ],
+      "note": "PNG files committed to the repository"
+    },
+    "Flaky test report": {
+      "kind": "filesystem",
+      "declared_in": "packages/vitest-config/src/flaky-test-reporter.ts:29",
+      "reads": [
+        ".github/workflows/fix-flaky-tests.md:97"
+      ],
+      "writes": [
+        "packages/vitest-config/src/flaky-test-reporter.ts:33"
+      ],
+      "note": "kept as a CI artifact for 14 days"
+    },
+    "Stress test results": {
+      "kind": "filesystem",
+      "declared_in": "e2e/stress-test-reporter.ts:30",
+      "reads": [
+        ".github/workflows/stress-tests.yml:45"
+      ],
+      "writes": [
+        "e2e/stress-test-reporter.ts:32"
+      ],
+      "note": "the history of the benchmark lives in the GitHub Actions cache"
+    },
+    "Component documentation files": {
+      "kind": "filesystem",
+      "declared_in": "packages/react/script/components-json/build.ts:118",
+      "reads": [
+        "packages/doc-gen/src/index.ts:110"
+      ],
+      "writes": [
+        "packages/doc-gen/src/index.ts:176"
+      ],
+      "note": "*.docs.json files committed beside each component"
     }
   },
   "config": [
@@ -681,12 +1750,132 @@
     {
       "name": "Browser fixture URLs",
       "at": "e2e/test-helpers/storybook.ts:25"
+    },
+    {
+      "name": "Release settings (changesets)",
+      "at": ".changeset/config.json:1"
+    },
+    {
+      "name": "npm install policy",
+      "at": ".npmrc:9",
+      "note": "legacy peer dependencies, retries and a minimum release age of 7 days"
+    },
+    {
+      "name": "Library feature flags",
+      "at": "packages/react/src/FeatureFlags/DefaultFeatureFlags.ts:3",
+      "note": "nine flags, all off by default; an application turns them on with the FeatureFlags provider"
+    },
+    {
+      "name": "DEPLOY_ENV",
+      "at": "packages/react/.storybook/main.ts:12",
+      "default": "development",
+      "note": "any other value leaves the dev stories out of the Storybook"
+    },
+    {
+      "name": "STORYBOOK_URL",
+      "at": "e2e/test-helpers/storybook.ts:25",
+      "default": "http://localhost:6006"
+    },
+    {
+      "name": "STYLED_REACT_STORYBOOK_URL",
+      "at": "e2e/test-helpers/storybook.ts:25",
+      "default": "http://localhost:6007",
+      "note": "no test asks for the styled-react Storybook"
+    },
+    {
+      "name": "CI",
+      "at": "playwright.config.ts:19",
+      "note": "two retries, blob report and no .only in Playwright; console output fails the Vitest tests"
+    },
+    {
+      "name": "VITEST_FAIL_ON_CONSOLE",
+      "at": "packages/vitest-config/src/config.ts:6"
+    },
+    {
+      "name": "DEBUG_BROWSER_TESTS",
+      "at": "packages/react/vitest.config.browser.mts:53",
+      "note": "true shows the Chromium window"
+    },
+    {
+      "name": "SHOW_ALL",
+      "at": "packages/doc-gen/src/index.ts:112"
+    },
+    {
+      "name": "DEBUG",
+      "at": "packages/doc-gen/src/ts-utils.ts:240"
+    },
+    {
+      "name": "FIGMA_ACCESS_TOKEN",
+      "at": "packages/react/script/figma-connect-icons.ts:91"
+    },
+    {
+      "name": "API_URL",
+      "at": "packages/react/script/figma-connect-icons.ts:82"
+    },
+    {
+      "name": "FILE_URL",
+      "at": "packages/react/script/figma-connect-icons.ts:83"
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "at": "script/component-status-project/deploy.rb:16"
+    },
+    {
+      "name": "Package size limits",
+      "at": "package.json:111"
+    },
+    {
+      "name": "Vitest projects",
+      "at": "vitest.config.mts:5"
+    },
+    {
+      "name": "Playwright reports and snapshots",
+      "at": "playwright.config.ts:15"
+    },
+    {
+      "name": "Codespaces container",
+      "at": ".devcontainer/devcontainer.json"
+    },
+    {
+      "name": "CodeSandbox tasks",
+      "at": "examples/codesandbox/.codesandbox/tasks.json"
     }
   ],
   "gaps": [
     {
       "what": "Consumer project integration",
-      "why": "The case maps package entry points and checked-in fixtures. Consumer applications define their own app data and endpoints."
+      "why": "The case maps package entry points and checked-in fixtures. Consumer applications define their own app data and endpoints.",
+      "class": "outside_repository"
+    },
+    {
+      "class": "outside_repository",
+      "what": "Reusable workflows and actions of primer/.github",
+      "why": "deploy_production.yml:60, release_tracking.yml:17 and the upload-versions and report-versions steps of release.yml use files of another repository. Their steps, and the upload of docs/public to Pages in production, cannot be read here."
+    },
+    {
+      "class": "outside_repository",
+      "what": "github-ui integration checks",
+      "why": "status-checks.yml:54 and integration-result.yml:9 write and read the github-ui commit statuses. The pipeline that produces them belongs to another repository."
+    },
+    {
+      "class": "dead_code",
+      "what": "Component status project scripts",
+      "why": "script/component-status-project/build.ts:7 reads docs/content, which is not in the checkout, and no npm script or workflow starts build.ts or deploy.rb."
+    },
+    {
+      "class": "no_stories",
+      "what": "@primer/styled-react Storybook",
+      "why": "packages/styled-react/.storybook/main.ts:12 looks for src/**/*.stories.tsx and the package has none. CI still builds and serves this Storybook on port 6007, and no Playwright test opens it."
+    },
+    {
+      "class": "not_a_call",
+      "what": "Developer MCP servers",
+      "why": ".mcp.json configures servers for coding agents (GitHub, Playwright, Chrome DevTools, the Primer server and the Storybook addon). They are editor settings, not calls of the project."
+    },
+    {
+      "class": "not_enumerated",
+      "what": "Components, stories and docs files",
+      "why": "The component folders of packages/react/src, their stories and docs files and the 79 files of e2e/components are represented by the package entry points, the Storybook and sample tests."
     }
   ]
 }

@@ -215,6 +215,17 @@
           "Other/Translator/App.xaml.cs"
         ]
       }
+    },
+    {
+      "name": "GifRecorder.sln",
+      "root": ".",
+      "manifest": "GifRecorder.sln",
+      "kind": "dotnet-solution",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": [],
+      "config": {}
     }
   ],
   "workspace": {
@@ -432,6 +443,11 @@
       "evidence": "ScreenToGif/Cloud/YandexDisk.cs#L26"
     },
     {
+      "name": "Feedback relay API",
+      "kind": "api",
+      "evidence": "ScreenToGif/Util/FeedbackHelper.cs#L103"
+    },
+    {
       "name": "SMTP",
       "kind": "email",
       "evidence": "ScreenToGif/Util/FeedbackHelper.cs#L41"
@@ -501,13 +517,27 @@
         "ScreenToGif.Test/A11Y/ThemeContrastTests.cs",
         "ScreenToGif/Themes/Colors/Dark.xaml"
       ]
+    },
+    {
+      "kind": "file-path",
+      "key": "ScreenToGif/Resources/Localization/StringResources.*.xaml",
+      "provided_by": [
+        "ScreenToGif"
+      ],
+      "used_by": [
+        "Translator"
+      ],
+      "evidence": [
+        "Other/Translator/TranslatorWindow.xaml.cs",
+        "ScreenToGif/Resources/Localization/StringResources.en.xaml"
+      ]
     }
   ],
   "traps": [
     "the solution file is named GifRecorder.sln rather than ScreenToGif.sln, and ScreenToGif.Domain.csproj lives in folder ScreenToGif.Model/ (project name differs from folder name)",
     "Directory.Packages.props enables NuGet Central Package Management (ManagePackageVersionsCentrally=true) with no packages.lock.json, so every PackageReference omits Version in its .csproj and resolved is null",
     "there is no global.json; six projects target net9.0-windows7.0 while Other/Translator/Translator.csproj targets net8.0-windows, and TargetFramework is not a toolchain declaration",
-    "ScreenToGif/ScreenToGif.csproj explicitly excludes tracked files Util/Commands.cs and Themes/Old.xaml via Compile Remove and Page Remove, defines FULL_MULTI_MSIX_STORE only under the Debug (Store) configuration, and runs an AfterBuild target copying binaries into ../ScreenToGif.UWP/win32/ outside the repository",
+    "ScreenToGif/ScreenToGif.csproj explicitly excludes tracked files Util/Commands.cs and Themes/Old.xaml via Compile Remove and Page Remove, defines FULL_MULTI_MSIX_STORE only under the Debug (Store) configuration, and declares an AfterBuild target, without BeforeTargets or AfterTargets, that would copy binaries into ../ScreenToGif.UWP/win32/ outside the repository",
     "ScreenToGif/Webcam/DirectShow and DirectX adapt DirectShowLib/DirectX.Capture into ScreenToGif namespaces and ScreenToGif.Util/Codification adapts GIF/LZW/NeuralQuantizer code; they are project source, not verbatim vendored libraries",
     "ScreenToGif.Util/Secret.cs commits empty strings and zero port as compile-time placeholders for Imgur, Yandex.Disk, Feedback relay API, and SMTP credentials, while ScreenToGif.Test/Facts/YandexUpload.cs embeds a test OAuth token literal and calls live Yandex.Disk APIs",
     "ScreenToGif/Views/Settings/DonateSettings.xaml.cs opens PayPal, Patreon, Ko-fi, Stripe, Steam, and GOG URLs via the OS shell only, without any payment SDK or API integration"

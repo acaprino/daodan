@@ -9,7 +9,8 @@
       "manifest": "settings.gradle.kts",
       "lockfile": null,
       "languages": [
-        "kotlin"
+        "kotlin",
+        "shell"
       ],
       "toolchains": [
         {
@@ -295,7 +296,8 @@
       ],
       "technologies": [
         "helm",
-        "kubernetes"
+        "kubernetes",
+        "helm-unittest"
       ],
       "runnable": false,
       "description": "Helm chart that installs Kuvasz Uptime on Kubernetes.",
@@ -421,14 +423,14 @@
       "from": "kbench",
       "to": ":app",
       "kind": "http",
-      "at": "benchmark/kbench/stack.py:17",
+      "at": "benchmark/kbench/stack.py:139",
       "via": "http://127.0.0.1:18080"
     },
     {
       "from": "kbench",
       "to": ":app",
       "kind": "database",
-      "at": "benchmark/kbench/schema.py:1",
+      "at": "benchmark/kbench/backfill.py:165",
       "via": "reads and writes its database tables"
     },
     {
@@ -437,6 +439,27 @@
       "kind": "launches",
       "at": "helm/kuvasz-uptime/templates/deployment.yaml:39",
       "via": "runs the published image"
+    },
+    {
+      "from": "kbench",
+      "to": ":app",
+      "kind": "launches",
+      "at": "benchmark/kbench/stack.py:102",
+      "via": "docker compose up of the published image (benchmark/compose.yml:51)"
+    },
+    {
+      "from": "kuvasz",
+      "to": ":app",
+      "kind": "launches",
+      "at": "docker-examples/docker-compose.yml:18",
+      "via": "runs the published image, started by docker-examples/install.sh"
+    },
+    {
+      "from": "docs",
+      "to": "kuvasz",
+      "kind": "embeds",
+      "at": "docs/docs/setup/installation.md:100",
+      "via": "snippet of docker-examples/docker-compose.yml in the installation page"
     }
   ],
   "externals": [
@@ -604,7 +627,8 @@
       ],
       "used_by": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/VersionChecker.kt::GitHubClient",
-        "docker-examples/install.sh:829"
+        "docker-examples/install.sh:829",
+        ".github/workflows/helm-ci.yml:31"
       ]
     },
     {
@@ -700,7 +724,9 @@
         ".github/workflows/main.yml:139",
         "codecov.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/main.yml:139"
+      ]
     },
     {
       "registry": "github.pages",
@@ -709,7 +735,9 @@
         ".github/workflows/docs-deploy.yml:34",
         "docs/docs/CNAME"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/docs-deploy.yml:34"
+      ]
     },
     {
       "registry": "cloudflare",
@@ -2769,6 +2797,11 @@
         "module": "kbench",
         "symbol": "benchmark/kbench/uiload.py::main",
         "how": "python -m kbench.uiload, started by the runner"
+      },
+      {
+        "module": "kbench",
+        "symbol": "benchmark/stack/pki.sh",
+        "how": "shell script, started by the runner and the smoke run: makes the local CA and the truststore"
       }
     ],
     "scheduled": [
@@ -2902,6 +2935,55 @@
         "at": ".github/dependabot.yml:6",
         "every": "daily",
         "runs_in": "Dependabot"
+      },
+      {
+        "module": ":ui",
+        "what": "refresh of the dashboard",
+        "at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Dashboard.kt:37",
+        "every": "30 seconds",
+        "runs_in": "the browser (htmx)"
+      },
+      {
+        "module": ":ui",
+        "what": "refresh of the monitor and incident lists",
+        "at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/components/PagedList.kt:58",
+        "every": "30 seconds, 15 seconds for the incidents of a monitor",
+        "runs_in": "the browser (htmx)"
+      },
+      {
+        "module": ":ui",
+        "what": "refresh of the resolution snapshot of a DNS monitor",
+        "at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/DetailsContentComponents.kt:36",
+        "every": "15 seconds",
+        "runs_in": "the browser (htmx)"
+      },
+      {
+        "module": ":ui",
+        "what": "refresh of an incident",
+        "at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/incident/IncidentDetailsHeading.kt:38",
+        "every": "15 seconds",
+        "runs_in": "the browser (htmx)"
+      },
+      {
+        "module": ":ui",
+        "what": "refresh of a maintenance window heading",
+        "at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/maintenance/MaintenanceWindowDetailsHeading.kt:29",
+        "every": "15 seconds",
+        "runs_in": "the browser (htmx)"
+      },
+      {
+        "module": ":ui",
+        "what": "refresh of the metrics charts of a monitor",
+        "at": "ui/src/main/resources/js/kuvasz.js:1027",
+        "every": "the check interval of the monitor, with a minimum",
+        "runs_in": "the browser (setInterval)"
+      },
+      {
+        "module": "kbench",
+        "what": "samples of docker stats, cgroups, Prometheus metrics and probe requests during a step",
+        "symbol": "benchmark/kbench/collect.py::Collector",
+        "at": "benchmark/kbench/collect.py:144",
+        "every": "5, 10, 10 and 15 seconds"
       }
     ],
     "event": [
@@ -3064,6 +3146,27 @@
         "what": "install script checks on a change under docker-examples",
         "at": ".github/workflows/install-script.yml:3",
         "runs_in": "Github Actions"
+      },
+      {
+        "module": "docs",
+        "what": "build hook: badges and shortcodes of the pages",
+        "symbol": "docs/overrides/hooks/shortcodes.py::on_page_markdown",
+        "at": "docs/overrides/hooks/shortcodes.py:35",
+        "runs_in": "MkDocs"
+      },
+      {
+        "module": "docs",
+        "what": "build hook: width and height of the images",
+        "symbol": "docs/overrides/hooks/image_dimensions.py::on_page_content",
+        "at": "docs/overrides/hooks/image_dimensions.py:21",
+        "runs_in": "MkDocs"
+      },
+      {
+        "module": "docs",
+        "what": "build hook: KaTeX files added to the site",
+        "symbol": "docs/overrides/hooks/katex.py::on_files",
+        "at": "docs/overrides/hooks/katex.py:31",
+        "runs_in": "MkDocs"
       }
     ],
     "filter": [
@@ -3090,6 +3193,60 @@
         "what": "API key validation of /api/v2, /api/v3 and /mcp",
         "symbol": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/api/HeaderApiKeyHandling.kt::ApiKeyTokenValidator.validateToken",
         "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/api/HeaderApiKeyHandling.kt:36"
+      },
+      {
+        "module": ":app",
+        "what": "@CheckHttpMonitorsWritable interceptor: refuses a change of the HTTP monitors when they are managed by the configuration file",
+        "symbol": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckHttpMonitorsWritable.kt::HttpMonitorWriteInterceptor.intercept",
+        "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckHttpMonitorsWritable.kt:19"
+      },
+      {
+        "module": ":app",
+        "what": "@CheckPushMonitorsWritable interceptor: refuses a change of the push monitors when they are managed by the configuration file",
+        "symbol": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckPushMonitorsWritable.kt::PushMonitorWriteInterceptor.intercept",
+        "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckPushMonitorsWritable.kt:19"
+      },
+      {
+        "module": ":app",
+        "what": "@CheckIcmpMonitorsWritable interceptor: refuses a change of the ICMP monitors when they are managed by the configuration file",
+        "symbol": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckIcmpMonitorsWritable.kt::IcmpMonitorWriteInterceptor.intercept",
+        "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckIcmpMonitorsWritable.kt:19"
+      },
+      {
+        "module": ":app",
+        "what": "@CheckTcpMonitorsWritable interceptor: refuses a change of the TCP monitors when they are managed by the configuration file",
+        "symbol": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckTcpMonitorsWritable.kt::TcpMonitorWriteInterceptor.intercept",
+        "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckTcpMonitorsWritable.kt:19"
+      },
+      {
+        "module": ":app",
+        "what": "@CheckDnsMonitorsWritable interceptor: refuses a change of the DNS monitors when they are managed by the configuration file",
+        "symbol": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckDnsMonitorsWritable.kt::DnsMonitorWriteInterceptor.intercept",
+        "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckDnsMonitorsWritable.kt:19"
+      },
+      {
+        "module": ":app",
+        "what": "@CheckDockerMonitorsWritable interceptor: refuses a change of the Docker monitors when they are managed by the configuration file",
+        "symbol": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckDockerMonitorsWritable.kt::DockerMonitorWriteInterceptor.intercept",
+        "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/CheckDockerMonitorsWritable.kt:19"
+      },
+      {
+        "module": ":app",
+        "what": "@CheckStatusPagesWritable interceptor: refuses a change of the status pages when they are managed by the configuration file",
+        "symbol": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/statuspage/CheckStatusPagesWritable.kt::StatusPageWriteInterceptor.intercept",
+        "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/statuspage/CheckStatusPagesWritable.kt:19"
+      },
+      {
+        "module": ":app",
+        "what": "@CheckMaintenanceWindowsWritable interceptor: refuses a change of the maintenance windows when they are managed by the configuration file",
+        "symbol": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/maintenance/CheckMaintenanceWindowsWritable.kt::MaintenanceWindowWriteInterceptor.intercept",
+        "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/maintenance/CheckMaintenanceWindowsWritable.kt:19"
+      },
+      {
+        "module": ":app",
+        "what": "@CheckIncidentNotesWritable interceptor: refuses a change of the incident notes when incident notes are turned off",
+        "symbol": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/incident/CheckIncidentNotesWritable.kt::IncidentNoteWriteInterceptor.intercept",
+        "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/incident/CheckIncidentNotesWritable.kt:19"
       }
     ],
     "error_handler": [
@@ -4163,6 +4320,7 @@
       "module": ":app",
       "method": "POST",
       "path": "/auth/login",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/ui/WebAuthProvider.kt::WebAuthProvider.authenticate",
       "from": ":ui"
     },
     {
@@ -4749,6 +4907,7 @@
       "module": ":app",
       "method": "POST",
       "path": "/auth/login",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/ui/WebAuthProvider.kt::WebAuthProvider.authenticate",
       "from": ":app"
     },
     {
@@ -4800,6 +4959,7 @@
       "module": ":app",
       "method": "POST",
       "path": "/auth/login",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/ui/WebAuthProvider.kt::WebAuthProvider.authenticate",
       "from": "kbench"
     },
     {
@@ -4807,7 +4967,1505 @@
       "module": ":app",
       "method": "POST",
       "path": "/auth/login",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/ui/WebAuthProvider.kt::WebAuthProvider.authenticate",
       "from": "kbench"
+    },
+    {
+      "caller": "ui/src/main/resources/js/kuvasz.js:445",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/resources/js/kuvasz.js:452"
+    },
+    {
+      "caller": "ui/src/main/resources/js/kuvasz.js:445",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/resources/js/kuvasz.js:453"
+    },
+    {
+      "caller": "ui/src/main/resources/js/kuvasz.js:445",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/resources/js/kuvasz.js:454"
+    },
+    {
+      "caller": "ui/src/main/resources/js/kuvasz.js:445",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/resources/js/kuvasz.js:455"
+    },
+    {
+      "caller": "ui/src/main/resources/js/kuvasz.js:445",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/resources/js/kuvasz.js:456"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/DetailsHeadingComponents.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/DetailsHeadingComponents.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/DetailsHeadingComponents.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/DetailsHeadingComponents.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/DetailsHeadingComponents.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/DetailsHeadingComponents.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:318",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:318",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:318",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:318",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:318",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:318",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitors",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:36"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:776",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:81"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:776",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:81"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:776",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:81"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:776",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:81"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:776",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:81"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/dashboard/DashboardOverviewFragment.kt:776",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/MonitorTypeUiConfig.kt:81"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/incident/IncidentDetailsHeading.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/incident/IncidentDetailsHeading.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/incident/IncidentDetailsHeading.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/incident/IncidentDetailsHeading.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/incident/IncidentDetailsHeading.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/incident/IncidentDetailsHeading.kt:63",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:216",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:216",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:216",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:216",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:216",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:216",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitorDetails",
+      "from": ":ui",
+      "built_at": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Incidents.kt:314"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/maintenance/MaintenanceWindowDetails.kt:189",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorDetails",
+      "from": ":ui"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/maintenance/MaintenanceWindowDetails.kt:189",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitorDetails",
+      "from": ":ui"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/maintenance/MaintenanceWindowDetails.kt:189",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitorDetails",
+      "from": ":ui"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/maintenance/MaintenanceWindowDetails.kt:189",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitorDetails",
+      "from": ":ui"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/maintenance/MaintenanceWindowDetails.kt:189",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorDetails",
+      "from": ":ui"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/maintenance/MaintenanceWindowDetails.kt:189",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitorDetails",
+      "from": ":ui"
+    },
+    {
+      "caller": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/DetailsContentComponents.kt:57",
+      "module": ":app",
+      "method": "GET",
+      "path": "/incidents",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIncidentController.kt::WebUIIncidentController.incidents",
+      "from": ":ui"
+    },
+    {
+      "caller": "app/docker/training/train.sh:77",
+      "module": ":app",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIController.kt::WebUIController.dashboard",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:78",
+      "module": ":app",
+      "method": "GET",
+      "path": "/fragments/dashboard",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIController.kt::WebUIController.dashboardOverview",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:81",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitors",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:81",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitors",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:81",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitors",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:81",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitors",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:82",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorTable",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:82",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitorList",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:82",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitorList",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:82",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorList",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:83",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:83",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitorDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:83",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitorDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:83",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:84",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/fragments/details-heading/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorHeading",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:84",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors/fragments/details-heading/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitorHeading",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:84",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors/fragments/details-heading/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitorHeading",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:84",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/fragments/details-heading/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorHeading",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:85",
+      "module": ":app",
+      "method": "GET",
+      "path": "/incidents/fragments/monitor/{incidentType}/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIncidentController.kt::WebUIIncidentController.monitorIncidentList",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:86",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/http-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/HttpMonitorController.kt::HttpMonitorController.getMonitorsWithDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:86",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/tcp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/TcpMonitorController.kt::TcpMonitorController.getMonitorsWithDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:86",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/push-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/PushMonitorController.kt::PushMonitorController.getMonitorsWithDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:86",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/dns-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/DnsMonitorController.kt::DnsMonitorController.getMonitorsWithDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:87",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/http-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/HttpMonitorController.kt::HttpMonitorController.getMonitorDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:87",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/tcp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/TcpMonitorController.kt::TcpMonitorController.getMonitorDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:87",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/push-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/PushMonitorController.kt::PushMonitorController.getMonitorDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:87",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/dns-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/DnsMonitorController.kt::DnsMonitorController.getMonitorDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:88",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/http-monitors/stats",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/HttpMonitorController.kt::HttpMonitorController.getMonitoringStats",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:88",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/tcp-monitors/stats",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/TcpMonitorController.kt::TcpMonitorController.getMonitoringStats",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:88",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/push-monitors/stats",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/PushMonitorController.kt::PushMonitorController.getMonitoringStats",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:88",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/dns-monitors/stats",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/DnsMonitorController.kt::DnsMonitorController.getMonitoringStats",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:89",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/http-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/HttpMonitorV3Controller.kt::HttpMonitorV3Controller.getMonitorsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:89",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/tcp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/TcpMonitorV3Controller.kt::TcpMonitorV3Controller.getMonitorsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:89",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/push-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/PushMonitorV3Controller.kt::PushMonitorV3Controller.getMonitorsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:89",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/dns-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/DnsMonitorV3Controller.kt::DnsMonitorV3Controller.getMonitorsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:90",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/http-monitors/{monitorId}/uptime-events",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/HttpMonitorV3Controller.kt::HttpMonitorV3Controller.getUptimeEventsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:90",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/tcp-monitors/{monitorId}/uptime-events",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/TcpMonitorV3Controller.kt::TcpMonitorV3Controller.getUptimeEventsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:90",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/push-monitors/{monitorId}/uptime-events",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/PushMonitorV3Controller.kt::PushMonitorV3Controller.getUptimeEventsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:90",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/dns-monitors/{monitorId}/uptime-events",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/DnsMonitorV3Controller.kt::DnsMonitorV3Controller.getUptimeEventsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:94",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/internal/monitor-charts/http/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/internal/InternalMonitorChartController.kt::InternalMonitorChartController.getHttpMonitorChart",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:94",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/internal/monitor-charts/tcp/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/internal/InternalMonitorChartController.kt::InternalMonitorChartController.getTcpMonitorChart",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:94",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/internal/monitor-charts/dns/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/internal/InternalMonitorChartController.kt::InternalMonitorChartController.getDnsMonitorChart",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:96",
+      "module": ":app",
+      "method": "GET",
+      "path": "/incidents/fragments/monitor/{incidentType}/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIncidentController.kt::WebUIIncidentController.monitorIncidentList",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:97",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/fragments/snapshot/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorSnapshot",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:98",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/http-monitors/{monitorId}/ssl-events",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/HttpMonitorV3Controller.kt::HttpMonitorV3Controller.getSSLEventsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:99",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitors",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:100",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitors",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:101",
+      "module": ":app",
+      "method": "GET",
+      "path": "/incidents",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIncidentController.kt::WebUIIncidentController.incidents",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:102",
+      "module": ":app",
+      "method": "GET",
+      "path": "/incidents/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIncidentController.kt::WebUIIncidentController.incidentList",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:103",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/incidents",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/incident/IncidentController.kt::IncidentController.getIncidents",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:104",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/incidents",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/incident/IncidentV3Controller.kt::IncidentV3Controller.getIncidentsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:105",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/incidents/{incidentType}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/incident/IncidentV3Controller.kt::IncidentV3Controller.getIncidentsOfTypePage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:106",
+      "module": ":app",
+      "method": "GET",
+      "path": "/status-pages",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIStatusPageController.kt::WebUIStatusPageController.statusPages",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:107",
+      "module": ":app",
+      "method": "GET",
+      "path": "/status-pages/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIStatusPageController.kt::WebUIStatusPageController.statusPageList",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:108",
+      "module": ":app",
+      "method": "GET",
+      "path": "/status",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/ExternalStatusPageController.kt::ExternalStatusPageController.getDefaultStatusPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:109",
+      "module": ":app",
+      "method": "GET",
+      "path": "/status/{slug}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/ExternalStatusPageController.kt::ExternalStatusPageController.getStatusPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:110",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/status-pages",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/statuspage/StatusPageController.kt::StatusPageController.getStatusPages",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:111",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/status-pages/{statusPageId}/details",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/statuspage/StatusPageController.kt::StatusPageController.getStatusPageDetails",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:112",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/status-pages",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/statuspage/StatusPageV3Controller.kt::StatusPageV3Controller.getStatusPagesPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:113",
+      "module": ":app",
+      "method": "GET",
+      "path": "/maintenance-windows",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIMaintenanceWindowController.kt::WebUIMaintenanceWindowController.maintenanceWindows",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:114",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/maintenance-windows",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/maintenance/MaintenanceWindowV3Controller.kt::MaintenanceWindowV3Controller.getMaintenanceWindowsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:115",
+      "module": ":app",
+      "method": "GET",
+      "path": "/integrations",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIController.kt::WebUIController.integrations",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:116",
+      "module": ":app",
+      "method": "GET",
+      "path": "/settings",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIController.kt::WebUIController.settings",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:117",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/monitors/export/yaml",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/MonitorController.kt::MonitorController.getYamlMonitorsExport",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:118",
+      "module": ":app",
+      "method": "POST",
+      "path": "/api/v2/push-monitors/heartbeats/{clientSecret}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/PushMonitorHeartbeatController.kt::PushMonitorHeartbeatController.sendHeartbeatViaPost",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:62",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/http-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/HttpMonitorV3Controller.kt::HttpMonitorV3Controller.getMonitorsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:62",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/tcp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/TcpMonitorV3Controller.kt::TcpMonitorV3Controller.getMonitorsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:62",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/push-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/PushMonitorV3Controller.kt::PushMonitorV3Controller.getMonitorsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "app/docker/training/train.sh:62",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/dns-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/DnsMonitorV3Controller.kt::DnsMonitorV3Controller.getMonitorsPage",
+      "from": ":app"
+    },
+    {
+      "caller": "benchmark/kbench/collect.py:220",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/health",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/collect.py:208"
+    },
+    {
+      "caller": "benchmark/kbench/collect.py:220",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/http-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/HttpMonitorController.kt::HttpMonitorController.getMonitorsWithDetails",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/collect.py:209"
+    },
+    {
+      "caller": "benchmark/kbench/collect.py:220",
+      "module": ":app",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIController.kt::WebUIController.dashboard",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/collect.py:210"
+    },
+    {
+      "caller": "benchmark/kbench/collect.py:220",
+      "module": ":app",
+      "method": "GET",
+      "path": "/fragments/dashboard",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIController.kt::WebUIController.dashboardOverview",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/collect.py:211"
+    },
+    {
+      "caller": "benchmark/kbench/collect.py:220",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitors",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/collect.py:212"
+    },
+    {
+      "caller": "benchmark/kbench/collect.py:220",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorDetails",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/collect.py:215"
+    },
+    {
+      "caller": "benchmark/kbench/smoke.py:51",
+      "module": ":app",
+      "method": "POST",
+      "path": "/api/v2/push-monitors/heartbeats/{clientSecret}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/PushMonitorHeartbeatController.kt::PushMonitorHeartbeatController.sendHeartbeatViaPost",
+      "from": "kbench"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:271",
+      "module": ":app",
+      "method": "GET",
+      "path": "/incidents/fragments/monitor/{incidentType}/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIncidentController.kt::WebUIIncidentController.monitorIncidentList",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:34"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/fragments/dashboard",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIController.kt::WebUIController.dashboardOverview",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:110"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIController.kt::WebUIController.dashboard",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:111"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorTable",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:116"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitorList",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:116"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitorList",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:116"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitorList",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:116"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorList",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:116"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitorList",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:116"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitors",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:117"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitors",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:117"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitors",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:117"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitors",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:117"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitors",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:117"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitors",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:117"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/internal/monitor-charts/http/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/internal/InternalMonitorChartController.kt::InternalMonitorChartController.getHttpMonitorChart",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:125"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/internal/monitor-charts/icmp/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/internal/InternalMonitorChartController.kt::InternalMonitorChartController.getIcmpMonitorChart",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:125"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/internal/monitor-charts/tcp/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/internal/InternalMonitorChartController.kt::InternalMonitorChartController.getTcpMonitorChart",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:125"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/internal/monitor-charts/dns/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/internal/InternalMonitorChartController.kt::InternalMonitorChartController.getDnsMonitorChart",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:125"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/internal/monitor-charts/docker/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/internal/InternalMonitorChartController.kt::InternalMonitorChartController.getDockerMonitorChart",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:125"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/fragments/details-heading/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorHeading",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:133"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors/fragments/details-heading/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitorHeading",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:133"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors/fragments/details-heading/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitorHeading",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:133"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors/fragments/details-heading/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitorHeading",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:133"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/fragments/details-heading/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorHeading",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:133"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors/fragments/details-heading/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitorHeading",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:133"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/incidents/fragments/monitor/{incidentType}/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIncidentController.kt::WebUIIncidentController.monitorIncidentList",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:135"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/http-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt::WebUIHttpMonitorController.httpMonitorDetails",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:136"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/push-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt::WebUIPushMonitorController.pushMonitorDetails",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:136"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/icmp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt::WebUIIcmpMonitorController.icmpMonitorDetails",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:136"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/tcp-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt::WebUITcpMonitorController.tcpMonitorDetails",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:136"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorDetails",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:136"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/docker-monitors/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt::WebUIDockerMonitorController.dockerMonitorDetails",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:136"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/dns-monitors/fragments/snapshot/{monitorId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt::WebUIDnsMonitorController.dnsMonitorSnapshot",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:140"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/incidents/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIncidentController.kt::WebUIIncidentController.incidentList",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:152"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/incidents",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIncidentController.kt::WebUIIncidentController.incidents",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:153"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/status-pages",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIStatusPageController.kt::WebUIStatusPageController.statusPages",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:162"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/status-pages/fragments/list",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIStatusPageController.kt::WebUIStatusPageController.statusPageList",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:163"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/status",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/ExternalStatusPageController.kt::ExternalStatusPageController.getDefaultStatusPage",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:164"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/status/{slug}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/ExternalStatusPageController.kt::ExternalStatusPageController.getStatusPage",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:168"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/status-pages/{statusPageId}",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIStatusPageController.kt::WebUIStatusPageController.statusPageDetails",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:169"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/maintenance-windows",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIMaintenanceWindowController.kt::WebUIMaintenanceWindowController.maintenanceWindows",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:176"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/monitors/export/yaml",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/MonitorController.kt::MonitorController.getYamlMonitorsExport",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:180"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/http-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/HttpMonitorV3Controller.kt::HttpMonitorV3Controller.getMonitorsPage",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:232"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/push-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/PushMonitorV3Controller.kt::PushMonitorV3Controller.getMonitorsPage",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:232"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/icmp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/IcmpMonitorV3Controller.kt::IcmpMonitorV3Controller.getMonitorsPage",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:232"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/tcp-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/TcpMonitorV3Controller.kt::TcpMonitorV3Controller.getMonitorsPage",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:232"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/dns-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/DnsMonitorV3Controller.kt::DnsMonitorV3Controller.getMonitorsPage",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:232"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/docker-monitors",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/DockerMonitorV3Controller.kt::DockerMonitorV3Controller.getMonitorsPage",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:232"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v3/incidents",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/incident/IncidentV3Controller.kt::IncidentV3Controller.getIncidentsPage",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:233"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/http-monitors/stats",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/HttpMonitorController.kt::HttpMonitorController.getMonitoringStats",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:237"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/push-monitors/stats",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/PushMonitorController.kt::PushMonitorController.getMonitoringStats",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:237"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/icmp-monitors/stats",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/IcmpMonitorController.kt::IcmpMonitorController.getMonitoringStats",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:237"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/tcp-monitors/stats",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/TcpMonitorController.kt::TcpMonitorController.getMonitoringStats",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:237"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/dns-monitors/stats",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/DnsMonitorController.kt::DnsMonitorController.getMonitoringStats",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:237"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/docker-monitors/stats",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/monitor/DockerMonitorController.kt::DockerMonitorController.getMonitoringStats",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:237"
+    },
+    {
+      "caller": "benchmark/kbench/uiload.py:249",
+      "module": ":app",
+      "method": "GET",
+      "path": "/api/v2/status-pages/{statusPageId}/details",
+      "handler": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/statuspage/StatusPageController.kt::StatusPageController.getStatusPageDetails",
+      "from": "kbench",
+      "built_at": "benchmark/kbench/uiload.py:238"
     }
   ],
   "external_calls": [
@@ -4997,6 +6655,76 @@
       "caller": ".github/workflows/main.yml:139",
       "to": "codecov",
       "what": "upload of the coverage report"
+    },
+    {
+      "caller": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/oidc/OidcProviderMetadataFilter.kt:50",
+      "to": "OpenID Connect provider",
+      "method": "GET",
+      "what": "metadata of the provider, fetched by the framework when the bean is resolved"
+    },
+    {
+      "caller": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/oidc/OidcLazyJwksSignature.kt:47",
+      "to": "OpenID Connect provider",
+      "method": "GET",
+      "what": "signing keys of the provider, to verify an ID token"
+    },
+    {
+      "caller": "app/src/main/resources/application.yml:11",
+      "to": "OpenTelemetry Collector",
+      "what": "metrics pushed by the Micrometer OTLP registry"
+    },
+    {
+      "caller": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/SMTPMailer.kt:37",
+      "to": "SMTP",
+      "what": "connection test when the mailer is created"
+    },
+    {
+      "caller": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PagerdutyTestService.kt:37",
+      "to": "pagerduty",
+      "method": "POST",
+      "path": "/v2/enqueue",
+      "what": "trigger of the test alert",
+      "through": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PagerdutyAPIClient.kt:15"
+    },
+    {
+      "caller": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PagerdutyTestService.kt:38",
+      "to": "pagerduty",
+      "method": "POST",
+      "path": "/v2/enqueue",
+      "what": "resolution of the test alert",
+      "through": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PagerdutyAPIClient.kt:18"
+    },
+    {
+      "caller": "docker-examples/install.sh:836",
+      "to": "docker",
+      "what": "start of the installed compose stack"
+    },
+    {
+      "caller": "benchmark/kbench/stack.py:79",
+      "to": "docker",
+      "what": "docker compose commands of the benchmark stack"
+    },
+    {
+      "caller": "benchmark/kbench/collect.py:182",
+      "to": "docker",
+      "what": "CPU and memory of the benchmark containers"
+    },
+    {
+      "caller": ".github/workflows/helm-ci.yml:31",
+      "to": "github",
+      "method": "GET",
+      "what": "release archive of kubeconform"
+    },
+    {
+      "caller": ".github/workflows/helm-ci.yml:47",
+      "to": "github",
+      "method": "GET",
+      "what": "schemas of the custom resources, read by kubeconform"
+    },
+    {
+      "caller": ".github/workflows/docs-deploy.yml:34",
+      "to": "github.pages",
+      "what": "push of the built documentation site"
     }
   ],
   "stores": {
@@ -5013,11 +6741,14 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpMonitorRepository.kt::HttpMonitorRepository.updateIntegrations",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpMonitorRepository.kt::HttpMonitorRepository.deleteById",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpMonitorRepository.kt::HttpMonitorRepository.deleteAllExcept",
-        "localdev/seed-chart-data.sql:102"
+        "localdev/seed-chart-data.sql:102",
+        "localdev/seed-dashboard-data.sql:311",
+        "benchmark/kbench/backfill.py:296"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpMonitorRepository.kt::HttpMonitorRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ]
     },
     "kuvasz/push_monitor": {
@@ -5033,11 +6764,14 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushMonitorRepository.kt::PushMonitorRepository.updateIntegrations",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushMonitorRepository.kt::PushMonitorRepository.updateLastHeartbeat",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushMonitorRepository.kt::PushMonitorRepository.deleteById",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushMonitorRepository.kt::PushMonitorRepository.deleteAllExcept"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushMonitorRepository.kt::PushMonitorRepository.deleteAllExcept",
+        "localdev/seed-dashboard-data.sql:317",
+        "benchmark/kbench/backfill.py:296"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushMonitorRepository.kt::PushMonitorRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ]
     },
     "kuvasz/icmp_monitor": {
@@ -5053,11 +6787,14 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpMonitorRepository.kt::IcmpMonitorRepository.updateIntegrations",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpMonitorRepository.kt::IcmpMonitorRepository.deleteById",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpMonitorRepository.kt::IcmpMonitorRepository.deleteAllExcept",
-        "localdev/seed-chart-data.sql:124"
+        "localdev/seed-chart-data.sql:124",
+        "localdev/seed-dashboard-data.sql:334",
+        "benchmark/kbench/backfill.py:296"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpMonitorRepository.kt::IcmpMonitorRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ]
     },
     "kuvasz/tcp_monitor": {
@@ -5072,11 +6809,15 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpMonitorRepository.kt::TcpMonitorRepository.upsert",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpMonitorRepository.kt::TcpMonitorRepository.updateIntegrations",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpMonitorRepository.kt::TcpMonitorRepository.deleteById",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpMonitorRepository.kt::TcpMonitorRepository.deleteAllExcept"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpMonitorRepository.kt::TcpMonitorRepository.deleteAllExcept",
+        "localdev/seed-chart-data.sql:152",
+        "localdev/seed-dashboard-data.sql:339",
+        "benchmark/kbench/backfill.py:296"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpMonitorRepository.kt::TcpMonitorRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ]
     },
     "kuvasz/dns_monitor": {
@@ -5091,11 +6832,15 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsMonitorRepository.kt::DnsMonitorRepository.upsert",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsMonitorRepository.kt::DnsMonitorRepository.updateIntegrations",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsMonitorRepository.kt::DnsMonitorRepository.deleteById",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsMonitorRepository.kt::DnsMonitorRepository.deleteAllExcept"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsMonitorRepository.kt::DnsMonitorRepository.deleteAllExcept",
+        "localdev/seed-chart-data.sql:175",
+        "localdev/seed-dashboard-data.sql:344",
+        "benchmark/kbench/backfill.py:296"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsMonitorRepository.kt::DnsMonitorRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ]
     },
     "kuvasz/docker_monitor": {
@@ -5110,11 +6855,14 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMonitorRepository.kt::DockerMonitorRepository.upsert",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMonitorRepository.kt::DockerMonitorRepository.updateIntegrations",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMonitorRepository.kt::DockerMonitorRepository.deleteById",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMonitorRepository.kt::DockerMonitorRepository.deleteAllExcept"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMonitorRepository.kt::DockerMonitorRepository.deleteAllExcept",
+        "localdev/seed-dashboard-data.sql:349",
+        "benchmark/kbench/backfill.py:296"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMonitorRepository.kt::DockerMonitorRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SharedMonitorRepository.kt::SharedMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ]
     },
     "kuvasz/http_uptime_event": {
@@ -5129,13 +6877,16 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpUptimeEventRepository.kt::HttpUptimeEventRepository.updateEvent",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpUptimeEventRepository.kt::HttpUptimeEventRepository.deleteEventsBeforeDate",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpUptimeEventRepository.kt::HttpUptimeEventRepository.getPreviousEventByMonitorId",
-        "localdev/seed-chart-data.sql:107"
+        "localdev/seed-chart-data.sql:107",
+        "localdev/seed-dashboard-data.sql:373",
+        "benchmark/kbench/backfill.py:231"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpUptimeEventRepository.kt::HttpUptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/UptimeEventRepository.kt::UptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IncidentRepository.kt::IncidentRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpMonitorRepository.kt::HttpMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpMonitorRepository.kt::HttpMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ],
       "through": {
         "writes": [
@@ -5154,13 +6905,16 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushUptimeEventRepository.kt::PushUptimeEventRepository.endEventById",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushUptimeEventRepository.kt::PushUptimeEventRepository.updateEvent",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushUptimeEventRepository.kt::PushUptimeEventRepository.deleteEventsBeforeDate",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushUptimeEventRepository.kt::PushUptimeEventRepository.getPreviousEventByMonitorId"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushUptimeEventRepository.kt::PushUptimeEventRepository.getPreviousEventByMonitorId",
+        "localdev/seed-dashboard-data.sql:378",
+        "benchmark/kbench/backfill.py:231"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushUptimeEventRepository.kt::PushUptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/UptimeEventRepository.kt::UptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IncidentRepository.kt::IncidentRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushMonitorRepository.kt::PushMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/PushMonitorRepository.kt::PushMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ],
       "through": {
         "writes": [
@@ -5180,13 +6934,16 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpUptimeEventRepository.kt::IcmpUptimeEventRepository.updateEvent",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpUptimeEventRepository.kt::IcmpUptimeEventRepository.deleteEventsBeforeDate",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpUptimeEventRepository.kt::IcmpUptimeEventRepository.getPreviousEventByMonitorId",
-        "localdev/seed-chart-data.sql:129"
+        "localdev/seed-chart-data.sql:129",
+        "localdev/seed-dashboard-data.sql:383",
+        "benchmark/kbench/backfill.py:231"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpUptimeEventRepository.kt::IcmpUptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/UptimeEventRepository.kt::UptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IncidentRepository.kt::IncidentRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpMonitorRepository.kt::IcmpMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpMonitorRepository.kt::IcmpMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ],
       "through": {
         "writes": [
@@ -5205,13 +6962,17 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpUptimeEventRepository.kt::TcpUptimeEventRepository.endEventById",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpUptimeEventRepository.kt::TcpUptimeEventRepository.updateEvent",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpUptimeEventRepository.kt::TcpUptimeEventRepository.deleteEventsBeforeDate",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpUptimeEventRepository.kt::TcpUptimeEventRepository.getPreviousEventByMonitorId"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpUptimeEventRepository.kt::TcpUptimeEventRepository.getPreviousEventByMonitorId",
+        "localdev/seed-chart-data.sql:157",
+        "localdev/seed-dashboard-data.sql:388",
+        "benchmark/kbench/backfill.py:231"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpUptimeEventRepository.kt::TcpUptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/UptimeEventRepository.kt::UptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IncidentRepository.kt::IncidentRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpMonitorRepository.kt::TcpMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpMonitorRepository.kt::TcpMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ],
       "through": {
         "writes": [
@@ -5230,13 +6991,17 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsUptimeEventRepository.kt::DnsUptimeEventRepository.endEventById",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsUptimeEventRepository.kt::DnsUptimeEventRepository.updateEvent",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsUptimeEventRepository.kt::DnsUptimeEventRepository.deleteEventsBeforeDate",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsUptimeEventRepository.kt::DnsUptimeEventRepository.getPreviousEventByMonitorId"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsUptimeEventRepository.kt::DnsUptimeEventRepository.getPreviousEventByMonitorId",
+        "localdev/seed-chart-data.sql:180",
+        "localdev/seed-dashboard-data.sql:393",
+        "benchmark/kbench/backfill.py:231"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsUptimeEventRepository.kt::DnsUptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/UptimeEventRepository.kt::UptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IncidentRepository.kt::IncidentRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsMonitorRepository.kt::DnsMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsMonitorRepository.kt::DnsMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ],
       "through": {
         "writes": [
@@ -5255,13 +7020,16 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerUptimeEventRepository.kt::DockerUptimeEventRepository.endEventById",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerUptimeEventRepository.kt::DockerUptimeEventRepository.updateEvent",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerUptimeEventRepository.kt::DockerUptimeEventRepository.deleteEventsBeforeDate",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerUptimeEventRepository.kt::DockerUptimeEventRepository.getPreviousEventByMonitorId"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerUptimeEventRepository.kt::DockerUptimeEventRepository.getPreviousEventByMonitorId",
+        "localdev/seed-dashboard-data.sql:398",
+        "benchmark/kbench/backfill.py:231"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerUptimeEventRepository.kt::DockerUptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/UptimeEventRepository.kt::UptimeEventRepository",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IncidentRepository.kt::IncidentRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMonitorRepository.kt::DockerMonitorRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMonitorRepository.kt::DockerMonitorRepository",
+        "benchmark/kbench/schema.py::current_statuses"
       ],
       "through": {
         "writes": [
@@ -5279,11 +7047,13 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SSLEventRepository.kt::SSLEventRepository.insertFromMonitorEvent",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SSLEventRepository.kt::SSLEventRepository.endEventById",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SSLEventRepository.kt::SSLEventRepository.updateEvent",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SSLEventRepository.kt::SSLEventRepository.deleteEventsBeforeDate"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SSLEventRepository.kt::SSLEventRepository.deleteEventsBeforeDate",
+        "localdev/seed-dashboard-data.sql:405"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/SSLEventRepository.kt::SSLEventRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IncidentRepository.kt::IncidentRepository"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IncidentRepository.kt::IncidentRepository",
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpMonitorRepository.kt::HttpMonitorRepository"
       ],
       "through": {
         "writes": [
@@ -5301,11 +7071,13 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpLatencyLogRepository.kt::HttpLatencyLogRepository.insertLatencyForMonitor",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteLogsBeforeDate",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteAllByMonitorId",
-        "localdev/seed-chart-data.sql:116"
+        "localdev/seed-chart-data.sql:116",
+        "benchmark/kbench/backfill.py:165"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpLatencyLogRepository.kt::HttpLatencyLogRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.fetchLatencySeries"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.fetchLatencySeries",
+        "benchmark/kbench/schema.py::check_log_counts"
       ]
     },
     "kuvasz/icmp_metrics_log": {
@@ -5317,10 +7089,13 @@
       "writes": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpMetricsLogRepository.kt::IcmpMetricsLogRepository.insertLog",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteLogsBeforeDate",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteAllByMonitorId"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteAllByMonitorId",
+        "localdev/seed-chart-data.sql:136",
+        "benchmark/kbench/backfill.py:165"
       ],
       "reads": [
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpMetricsLogRepository.kt::IcmpMetricsLogRepository.fetchIcmpSeries"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/IcmpMetricsLogRepository.kt::IcmpMetricsLogRepository.fetchIcmpSeries",
+        "benchmark/kbench/schema.py::check_log_counts"
       ]
     },
     "kuvasz/tcp_metrics_log": {
@@ -5332,11 +7107,14 @@
       "writes": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpMetricsLogRepository.kt::TcpMetricsLogRepository.insertLog",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteLogsBeforeDate",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteAllByMonitorId"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteAllByMonitorId",
+        "localdev/seed-chart-data.sql:165",
+        "benchmark/kbench/backfill.py:165"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/TcpMetricsLogRepository.kt::TcpMetricsLogRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.fetchLatencySeries"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.fetchLatencySeries",
+        "benchmark/kbench/schema.py::check_log_counts"
       ]
     },
     "kuvasz/dns_metrics_log": {
@@ -5348,11 +7126,14 @@
       "writes": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsMetricsLogRepository.kt::DnsMetricsLogRepository.insertLog",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteLogsBeforeDate",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteAllByMonitorId"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteAllByMonitorId",
+        "localdev/seed-chart-data.sql:187",
+        "benchmark/kbench/backfill.py:165"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DnsMetricsLogRepository.kt::DnsMetricsLogRepository",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.fetchLatencySeries"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.fetchLatencySeries",
+        "benchmark/kbench/schema.py::check_log_counts"
       ]
     },
     "kuvasz/docker_metrics_log": {
@@ -5364,11 +7145,13 @@
       "writes": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMetricsLogRepository.kt::DockerMetricsLogRepository.insertLog",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteLogsBeforeDate",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteAllByMonitorId"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MonitorMetricsLogRepository.kt::MonitorMetricsLogRepository.deleteAllByMonitorId",
+        "benchmark/kbench/backfill.py:165"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMetricsLogRepository.kt::DockerMetricsLogRepository.fetchDockerSeries",
-        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMetricsLogRepository.kt::DockerMetricsLogRepository.fetchRestarts"
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/DockerMetricsLogRepository.kt::DockerMetricsLogRepository.fetchRestarts",
+        "benchmark/kbench/schema.py::check_log_counts"
       ]
     },
     "kuvasz/pending_failure": {
@@ -5468,7 +7251,8 @@
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MaintenanceWindowRepository.kt::MaintenanceWindowRepository.deleteById",
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MaintenanceWindowRepository.kt::MaintenanceWindowRepository.deleteAllExcept",
         "model/src/main/resources/db/migration/V21__Maintenance_windows.sql:34",
-        "model/src/main/resources/db/migration/V21__Maintenance_windows.sql:69"
+        "model/src/main/resources/db/migration/V21__Maintenance_windows.sql:69",
+        "localdev/seed-dashboard-data.sql:446"
       ],
       "reads": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/MaintenanceWindowRepository.kt::MaintenanceWindowRepository"
@@ -5638,7 +7422,8 @@
       "writes": [
         "benchmark/kbench/generate.py:341",
         "benchmark/kbench/generate.py:343",
-        "benchmark/kbench/generate.py:345"
+        "benchmark/kbench/generate.py:345",
+        "benchmark/kbench/generate.py:348"
       ],
       "reads": [
         "benchmark/kbench/run.py:219",
@@ -5654,7 +7439,12 @@
       "writes": [
         "benchmark/kbench/run.py:234",
         "benchmark/kbench/run.py:401",
-        "benchmark/kbench/report.py:327"
+        "benchmark/kbench/report.py:327",
+        "benchmark/kbench/run.py:312",
+        "benchmark/kbench/run.py:439",
+        "benchmark/kbench/collect.py:162",
+        "benchmark/kbench/uiload.py:341",
+        "benchmark/kbench/pusher.py:89"
       ],
       "reads": [
         "benchmark/kbench/report.py:38",
@@ -5669,7 +7459,9 @@
         "docker-examples/docker-compose.yml:34",
         "helm/kuvasz-uptime/templates/deployment.yaml:52",
         "localdev/docker-compose.yml:19",
-        "benchmark/compose.yml:56"
+        "benchmark/compose.yml:56",
+        "docker-examples/install.sh:319",
+        "app/docker/training/train.sh:32"
       ],
       "reads": [
         "app/src/main/resources/application.yml:138"
@@ -5678,7 +7470,8 @@
     {
       "key": "DATABASE_PORT",
       "declared_in": [
-        "helm/kuvasz-uptime/templates/deployment.yaml:54"
+        "helm/kuvasz-uptime/templates/deployment.yaml:54",
+        "docker-examples/install.sh:321"
       ],
       "reads": [
         "app/src/main/resources/application.yml:138"
@@ -5687,7 +7480,8 @@
     {
       "key": "DATABASE_NAME",
       "declared_in": [
-        "helm/kuvasz-uptime/templates/deployment.yaml:56"
+        "helm/kuvasz-uptime/templates/deployment.yaml:56",
+        "docker-examples/install.sh:324"
       ],
       "reads": [
         "app/src/main/resources/application.yml:138"
@@ -5699,7 +7493,9 @@
         "docker-examples/docker-compose.yml:35",
         "helm/kuvasz-uptime/templates/deployment.yaml:58",
         "localdev/docker-compose.yml:20",
-        "benchmark/compose.yml:57"
+        "benchmark/compose.yml:57",
+        "docker-examples/install.sh:330",
+        "app/docker/training/train.sh:32"
       ],
       "reads": [
         "app/src/main/resources/application.yml:139"
@@ -5711,7 +7507,9 @@
         "docker-examples/docker-compose.yml:36",
         "helm/kuvasz-uptime/templates/deployment.yaml:60",
         "localdev/docker-compose.yml:21",
-        "benchmark/compose.yml:58"
+        "benchmark/compose.yml:58",
+        "docker-examples/install.sh:331",
+        "app/docker/training/train.sh:32"
       ],
       "reads": [
         "app/src/main/resources/application.yml:140"
@@ -5722,7 +7520,9 @@
       "declared_in": [
         "docker-examples/docker-compose.yml:37",
         "helm/kuvasz-uptime/templates/deployment.yaml:68",
-        "benchmark/compose.yml:59"
+        "benchmark/compose.yml:59",
+        "docker-examples/install.sh:337",
+        "app/docker/training/train.sh:33"
       ],
       "reads": [
         "app/src/main/resources/application.yml:185"
@@ -5733,7 +7533,9 @@
       "declared_in": [
         "docker-examples/docker-compose.yml:38",
         "helm/kuvasz-uptime/templates/deployment.yaml:73",
-        "benchmark/compose.yml:60"
+        "benchmark/compose.yml:60",
+        "docker-examples/install.sh:338",
+        "app/docker/training/train.sh:33"
       ],
       "reads": [
         "app/src/main/resources/application.yml:186"
@@ -5743,7 +7545,9 @@
       "key": "ADMIN_API_KEY",
       "declared_in": [
         "helm/kuvasz-uptime/templates/deployment.yaml:79",
-        "benchmark/compose.yml:61"
+        "benchmark/compose.yml:61",
+        "docker-examples/install.sh:356",
+        "app/docker/training/train.sh:33"
       ],
       "reads": [
         "app/src/main/resources/application.yml:187"
@@ -5752,7 +7556,8 @@
     {
       "key": "ADMIN_MCP_API_KEY",
       "declared_in": [
-        "helm/kuvasz-uptime/templates/deployment.yaml:86"
+        "helm/kuvasz-uptime/templates/deployment.yaml:86",
+        "docker-examples/install.sh:362"
       ],
       "reads": [
         "app/src/main/resources/application.yml:188"
@@ -5761,7 +7566,8 @@
     {
       "key": "ENABLE_AUTH",
       "declared_in": [
-        "helm/kuvasz-uptime/templates/deployment.yaml:66"
+        "helm/kuvasz-uptime/templates/deployment.yaml:66",
+        "docker-examples/install.sh:352"
       ],
       "reads": [
         "app/src/main/resources/application.yml:53"
@@ -5777,7 +7583,8 @@
     {
       "key": "ENABLE_OIDC",
       "declared_in": [
-        "helm/kuvasz-uptime/templates/deployment.yaml:93"
+        "helm/kuvasz-uptime/templates/deployment.yaml:93",
+        "docker-examples/install.sh:342"
       ],
       "reads": [
         "app/src/main/resources/application.yml:74"
@@ -5786,7 +7593,8 @@
     {
       "key": "OIDC_CLIENT_ID",
       "declared_in": [
-        "helm/kuvasz-uptime/templates/deployment.yaml:97"
+        "helm/kuvasz-uptime/templates/deployment.yaml:97",
+        "docker-examples/install.sh:344"
       ],
       "reads": [
         "app/src/main/resources/application.yml:75"
@@ -5795,7 +7603,8 @@
     {
       "key": "OIDC_CLIENT_SECRET",
       "declared_in": [
-        "helm/kuvasz-uptime/templates/deployment.yaml:99"
+        "helm/kuvasz-uptime/templates/deployment.yaml:99",
+        "docker-examples/install.sh:345"
       ],
       "reads": [
         "app/src/main/resources/application.yml:76"
@@ -5813,7 +7622,8 @@
     {
       "key": "OIDC_ISSUER",
       "declared_in": [
-        "helm/kuvasz-uptime/templates/deployment.yaml:95"
+        "helm/kuvasz-uptime/templates/deployment.yaml:95",
+        "docker-examples/install.sh:343"
       ],
       "reads": [
         "app/src/main/resources/application.yml:79"
@@ -5831,7 +7641,8 @@
     {
       "key": "OIDC_ALLOWED_EMAILS",
       "declared_in": [
-        "helm/kuvasz-uptime/templates/deployment.yaml:111"
+        "helm/kuvasz-uptime/templates/deployment.yaml:111",
+        "docker-examples/install.sh:347"
       ],
       "reads": [
         "app/src/main/resources/application.yml:190"
@@ -5848,7 +7659,9 @@
     },
     {
       "key": "ENABLE_MCP_SERVER",
-      "declared_in": [],
+      "declared_in": [
+        "docker-examples/install.sh:359"
+      ],
       "reads": [
         "app/src/main/resources/application.yml:29"
       ]
@@ -6340,6 +8153,294 @@
       "reads": [
         "model/build.gradle.kts:74"
       ]
+    },
+    {
+      "key": "KUVASZ_COMPOSE_URL",
+      "declared_in": [
+        "docker-examples/test/install.bats:56"
+      ],
+      "reads": [
+        "docker-examples/install.sh:20"
+      ]
+    },
+    {
+      "key": "KUVASZ_INSTALL_TTY",
+      "declared_in": [
+        "docker-examples/test/install.bats:63"
+      ],
+      "reads": [
+        "docker-examples/install.sh:21"
+      ]
+    },
+    {
+      "key": "KUVASZ_DOCKER_SOCKET",
+      "declared_in": [
+        "docker-examples/test/install.bats:57"
+      ],
+      "reads": [
+        "docker-examples/install.sh:22"
+      ]
+    },
+    {
+      "key": "KUVASZ_ZONEINFO",
+      "declared_in": [
+        "docker-examples/test/install.bats:51"
+      ],
+      "reads": [
+        "docker-examples/install.sh:23"
+      ]
+    },
+    {
+      "key": "KUVASZ_LOCALTIME",
+      "declared_in": [
+        "docker-examples/test/install.bats:52"
+      ],
+      "reads": [
+        "docker-examples/install.sh:24"
+      ]
+    },
+    {
+      "key": "COMPOSE_PROJECT_NAME",
+      "declared_in": [],
+      "reads": [
+        "docker-examples/install.sh:529"
+      ]
+    },
+    {
+      "key": "KUVASZ_TAG",
+      "declared_in": [
+        "benchmark/kbench/stack.py:56"
+      ],
+      "reads": [
+        "benchmark/compose.yml:51"
+      ]
+    },
+    {
+      "key": "KUVASZ_CPUS",
+      "declared_in": [
+        "benchmark/kbench/stack.py:57"
+      ],
+      "reads": [
+        "benchmark/compose.yml:70"
+      ]
+    },
+    {
+      "key": "KUVASZ_MEM",
+      "declared_in": [
+        "benchmark/kbench/stack.py:58"
+      ],
+      "reads": [
+        "benchmark/compose.yml:71",
+        "benchmark/compose.yml:72"
+      ]
+    },
+    {
+      "key": "KUVASZ_JAVA_OPTS",
+      "declared_in": [
+        "benchmark/kbench/stack.py:59"
+      ],
+      "reads": [
+        "benchmark/compose.yml:69"
+      ]
+    },
+    {
+      "key": "KUVASZ_GC_LOG_DIR",
+      "declared_in": [
+        "benchmark/kbench/stack.py:60"
+      ],
+      "reads": [
+        "benchmark/compose.yml:78"
+      ]
+    },
+    {
+      "key": "KUVASZ_LATENCY_RETENTION_DAYS",
+      "declared_in": [
+        "benchmark/kbench/stack.py:61"
+      ],
+      "reads": [
+        "benchmark/compose.yml:66"
+      ]
+    },
+    {
+      "key": "KUVASZ_DB_POOL_SIZE",
+      "declared_in": [
+        "benchmark/kbench/stack.py:62"
+      ],
+      "reads": [
+        "benchmark/compose.yml:68"
+      ]
+    },
+    {
+      "key": "PG_CPUS",
+      "declared_in": [
+        "benchmark/kbench/stack.py:63"
+      ],
+      "reads": [
+        "benchmark/compose.yml:33"
+      ]
+    },
+    {
+      "key": "PG_MEM",
+      "declared_in": [
+        "benchmark/kbench/stack.py:64"
+      ],
+      "reads": [
+        "benchmark/compose.yml:34",
+        "benchmark/compose.yml:35"
+      ]
+    },
+    {
+      "key": "PG_SHARED_BUFFERS",
+      "declared_in": [
+        "benchmark/kbench/stack.py:65"
+      ],
+      "reads": [
+        "benchmark/compose.yml:20"
+      ]
+    },
+    {
+      "key": "PG_EFFECTIVE_CACHE_SIZE",
+      "declared_in": [
+        "benchmark/kbench/stack.py:66"
+      ],
+      "reads": [
+        "benchmark/compose.yml:22"
+      ]
+    },
+    {
+      "key": "TARGET_HTTP_CPUS",
+      "declared_in": [
+        "benchmark/kbench/stack.py:67"
+      ],
+      "reads": [
+        "benchmark/compose.yml:93",
+        "benchmark/compose.yml:107"
+      ]
+    },
+    {
+      "key": "TARGET_DNS_CPUS",
+      "declared_in": [
+        "benchmark/kbench/stack.py:68"
+      ],
+      "reads": [
+        "benchmark/compose.yml:119",
+        "benchmark/compose.yml:131"
+      ]
+    },
+    {
+      "key": "DATASOURCES_DEFAULT_MAXIMUM_POOL_SIZE",
+      "declared_in": [
+        "benchmark/compose.yml:68"
+      ],
+      "reads": [
+        "app/src/main/resources/application.yml:143"
+      ]
+    },
+    {
+      "key": "TRUSTSTORE_IMAGE",
+      "declared_in": [],
+      "reads": [
+        "benchmark/stack/pki.sh:8"
+      ]
+    },
+    {
+      "key": "ui.headed",
+      "kind": "JVM system property",
+      "declared_in": [
+        "app/build.gradle.kts:207"
+      ],
+      "reads": [
+        "app/src/uiTest/kotlin/com/kuvaszuptime/kuvasz/uitest/PlaywrightSupport.kt:29"
+      ]
+    },
+    {
+      "key": "ui.slow",
+      "kind": "JVM system property",
+      "declared_in": [
+        "app/build.gradle.kts:209"
+      ],
+      "reads": [
+        "app/src/uiTest/kotlin/com/kuvaszuptime/kuvasz/uitest/PlaywrightSupport.kt:32"
+      ]
+    },
+    {
+      "key": "micronaut.environments",
+      "kind": "JVM system property",
+      "declared_in": [
+        "app/build.gradle.kts:260"
+      ],
+      "reads": [
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/icmp/PingExecutor.kt:54",
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/icmp/PingExecutor.kt:72"
+      ]
+    },
+    {
+      "key": "micronaut.config.files",
+      "kind": "JVM system property",
+      "declared_in": [
+        "app/build.gradle.kts:264"
+      ],
+      "reads": [
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/config/YamlConfigPropertySourceLoader.kt::YamlConfigPropertySourceLoader.processInput"
+      ]
+    },
+    {
+      "key": "CI",
+      "declared_in": [],
+      "reads": [
+        "app/build.gradle.kts:251"
+      ]
+    },
+    {
+      "key": "internal.slack-api-base-uri",
+      "kind": "framework configuration",
+      "declared_in": [],
+      "reads": [
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/SlackBotService.kt:36"
+      ]
+    },
+    {
+      "key": "internal.slack-bot-retry-delay",
+      "kind": "framework configuration",
+      "declared_in": [],
+      "reads": [
+        "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/SlackBotService.kt:103"
+      ]
+    },
+    {
+      "key": "CODECOV_UPLOAD_TOKEN",
+      "kind": "CI workflow secret",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/main.yml:141"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "CI workflow secret",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/docker.yml:88",
+        ".github/workflows/docker.yml:141"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "CI workflow secret",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/docker.yml:89",
+        ".github/workflows/docker.yml:142"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "CI workflow secret",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/helm.yml:23",
+        ".github/workflows/helm-manual.yml:26"
+      ]
     }
   ],
   "gaps": [
@@ -6364,12 +8465,12 @@
       "class": "indirect_call"
     },
     {
-      "what": "links built by the shared components that only repeat the URL of the current list (Pagination.kt:95, SortableHeader.kt:23), the other uses of listPath and detailsPath (DetailsHeadingComponents.kt:63, DashboardOverviewFragment.kt:318 and 776, IncidentDetailsHeading.kt:63, Incidents.kt:216, MaintenanceWindowDetails.kt:189), the link to all the incidents (DetailsContentComponents.kt:57), and the redirect after a deletion for the five other monitor types (kuvasz.js:445), are not enumerated as callers: about 45 joins of the same routes",
+      "what": "links built by the shared list components that only repeat the URL of the current list with another page or order (Pagination.kt:95, SortableHeader.kt:23) are not enumerated as callers: which list they repeat depends on the page that holds them",
       "class": "not_enumerated"
     },
     {
-      "what": "app/docker/training/train.sh sends about 60 requests per round (lines 76 to 118) whose paths are literals or built from the monitor type; only the health and login requests are enumerated. benchmark/kbench/uiload.py and collect.py visit the pages and the API in the same way; only prometheus and login are enumerated",
-      "class": "not_enumerated"
+      "what": "benchmark/kbench/uiload.py also asks the older incidents fragment /{type}-monitors/fragments/details-uptime-incidents/{id} (line 33) when the tested image answers 404 to the present one (line 271): no controller of this commit offers it, so it has no caller entry",
+      "class": "route_of_older_version"
     },
     {
       "what": "the tests call the API through 28 declarative Micronaut clients (app/src/test/**/*Client.kt) and the browser; their calls are not enumerated as callers",
@@ -6416,7 +8517,7 @@
       "class": "constant_tool_name"
     },
     {
-      "what": "UPTIME_DATA_RETENTION_DAYS (localdev/docker-compose.yml:23) and USE_VIRTUAL_THREAD_SCHEDULING (benchmark/compose.yml:64) are set and read by no line of the code at this commit",
+      "what": "UPTIME_DATA_RETENTION_DAYS (localdev/docker-compose.yml:23) and USE_VIRTUAL_THREAD_SCHEDULING (benchmark/compose.yml:64) are set and read by no line of the code at this commit; the second one is for the images up to 4.5.0 (comment at benchmark/compose.yml:63), which is the default tag of the benchmark",
       "class": "unread_config"
     }
   ]

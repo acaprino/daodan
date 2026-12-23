@@ -3,7 +3,7 @@
  "root": "hoppscotch-55908a76",
  "commit": "55908a76a1d0555c9bbb5d74244c14173df95b06",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Hoppscotch",
@@ -729,7 +729,7 @@
     "packages/hoppscotch-common/src/pages/oauth.vue",
     "packages/hoppscotch-common/src/services/oauth"
    ],
-   "what": "The page the OAuth 2 provider of the API under test returns to, where the code is exchanged for the request's token.",
+   "what": "The page the OAuth 2 provider of the API under test returns to, where the code is exchanged for the request's token, with the code of every OAuth 2 grant.",
    "proof": [
     {
      "at": "packages/hoppscotch-common/src/pages/oauth.vue:21",
@@ -2021,7 +2021,7 @@
    "members": [
     "packages/hoppscotch-desktop/src-tauri/src/path.rs"
    ],
-   "what": "The configuration folder on the computer: instances, the web app's store, backups by version, the registry of downloaded bundles, logs.",
+   "what": "The configuration folder on the computer: known instances and the connection in use, the web app's store, backups by version, the registry of downloaded bundles, logs.",
    "proof": [
     {
      "at": "packages/hoppscotch-desktop/src-tauri/src/path.rs:27",
@@ -2513,11 +2513,15 @@
     "packages/hoppscotch-kernel/src/relay/impl/web/v/1.ts:209",
     "packages/hoppscotch-common/src/helpers/realtime/WSConnection.ts:33"
    ],
-   "what": "Any API the user tries with the app or with the CLI.",
+   "what": "Any API the user tries with the app or with the CLI. A new request starts with the address of Hoppscotch's public echo server, which the user replaces.",
    "proof": [
     {
      "at": "packages/hoppscotch-kernel/src/relay/impl/web/v/1.ts:209",
      "has": "axios(config)"
+    },
+    {
+     "at": "packages/hoppscotch-common/src/helpers/rest/default.ts:5",
+     "has": "https://echo.hoppscotch.io"
     }
    ]
   },
@@ -2548,7 +2552,7 @@
     "packages/hoppscotch-desktop/src-tauri/tauri.conf.json:56",
     "packages/hoppscotch-agent/src-tauri/tauri.conf.json:46"
    ],
-   "what": "The site releases.hoppscotch.com the two apps read to learn whether a new version exists.",
+   "what": "The site releases.hoppscotch.com: the desktop app and the Agent read there whether a new version exists and where to download it, the web app reads the address of the release notes.",
    "proof": [
     {
      "at": "packages/hoppscotch-desktop/src-tauri/tauri.conf.json:56",
@@ -2582,7 +2586,7 @@
    "registry": "github",
    "family": "piattaforma di integrazione",
    "role": "source of collections and environments to import",
-   "mode": "one-off read of a gist by its id",
+   "mode": "read of a gist by its id",
    "evidence": [
     "packages/hoppscotch-common/src/helpers/import-export/import/import-sources/GistSource.ts:57",
     "packages/hoppscotch-common/src/helpers/gist.ts:12"
@@ -2629,6 +2633,101 @@
     {
      "at": ".github/workflows/release-push-docker.yml:1",
      "has": "Push containers to Docker Hub on release"
+    }
+   ]
+  },
+  {
+   "name": "Hoppscotch Cloud",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "back end of the CLI when no server is given",
+   "mode": "HTTP request with a personal access token",
+   "evidence": [
+    "packages/hoppscotch-cli/src/utils/getters.ts:194",
+    "packages/hoppscotch-common/src/helpers/backend/GQLClient.ts:31"
+   ],
+   "what": "The installation run by Hoppscotch's makers (api.hoppscotch.io), which the CLI asks for a collection when the command names no server.",
+   "proof": [
+    {
+     "at": "packages/hoppscotch-cli/src/utils/getters.ts:194",
+     "has": "https://api.hoppscotch.io"
+    }
+   ]
+  },
+  {
+   "name": "esm.sh",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "type definitions of the modules a script imports",
+   "mode": "HTTP request from the script editor",
+   "evidence": [
+    "packages/hoppscotch-common/src/components/MonacoScriptEditor.vue:181",
+    "packages/hoppscotch-common/src/components/MonacoScriptEditor.vue:186"
+   ],
+   "what": "The public module server the script editor asks for the types of the modules a script imports from it.",
+   "proof": [
+    {
+     "at": "packages/hoppscotch-common/src/components/MonacoScriptEditor.vue:181",
+     "has": "esm.sh"
+    }
+   ]
+  },
+  {
+   "name": "Microsoft WebView2 download",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "installer of the WebView2 runtime on Windows",
+   "mode": "HTTP download of the bootstrapper, then run",
+   "evidence": [
+    "packages/hoppscotch-desktop/src-tauri/src/webview/mod.rs:106",
+    "packages/hoppscotch-agent/src-tauri/src/webview/mod.rs:106"
+   ],
+   "what": "Microsoft's address the portable Windows programs download the WebView2 installer from when the computer has none.",
+   "proof": [
+    {
+     "at": "packages/hoppscotch-desktop/src-tauri/src/webview/mod.rs:106",
+     "has": "WEBVIEW2_BOOTSTRAPPER_URL"
+    }
+   ]
+  },
+  {
+   "name": "Azure Trusted Signing",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "signature of the Windows installers",
+   "mode": "trusted-signing-cli run by the build",
+   "evidence": [
+    ".github/workflows/build-hoppscotch-agent.yml:473",
+    ".github/workflows/build-hoppscotch-desktop.yml:194"
+   ],
+   "what": "The Azure service the build workflows sign the Windows installers with.",
+   "proof": [
+    {
+     "at": ".github/workflows/build-hoppscotch-agent.yml:473",
+     "has": "trusted-signing-cli -e"
+    }
+   ]
+  },
+  {
+   "name": "Apple notary service",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "signature check and notarisation of the macOS installers",
+   "mode": "Tauri's bundler with the maintainers' Apple account",
+   "evidence": [
+    ".github/workflows/build-hoppscotch-agent.yml:114",
+    ".github/workflows/build-hoppscotch-desktop.yml"
+   ],
+   "what": "Apple's service the build workflows send the macOS programs to for notarisation.",
+   "proof": [
+    {
+     "at": ".github/workflows/build-hoppscotch-agent.yml:114",
+     "has": "APPLE_ID:"
     }
    ]
   }
@@ -3095,8 +3194,8 @@
      "to": "Admin login",
      "data": "e-mail address or provider",
      "kind": "attiva",
-     "cite": "packages/hoppscotch-sh-admin/src/pages/index.vue:13",
-     "has": "<AppLogin />"
+     "cite": "packages/hoppscotch-sh-admin/src/components/app/Login.vue:58",
+     "has": "@submit.prevent=\"signInWithEmail\""
     },
     {
      "from": "Admin login",
@@ -3188,7 +3287,8 @@
     "Interceptors",
     "Agent local API",
     "Registration code",
-    "Registration store"
+    "Registration store",
+    "Local store"
    ],
    "entries": [
     {
@@ -3210,8 +3310,8 @@
      "to": "Interceptors",
      "data": "request to register with the Agent",
      "kind": "attiva",
-     "cite": "packages/hoppscotch-common/src/platform/std/kernel-interceptors/agent/store.ts:218",
-     "has": "axios.post("
+     "cite": "packages/hoppscotch-common/src/components/settings/AgentSubtitle.vue:97",
+     "has": "await initiateRegistration()"
     },
     {
      "from": "Interceptors",
@@ -3234,8 +3334,8 @@
      "to": "Interceptors",
      "data": "code read in the Agent's window",
      "kind": "attiva",
-     "cite": "packages/hoppscotch-common/src/platform/std/kernel-interceptors/agent/store.ts:235",
-     "has": "axios.post("
+     "cite": "packages/hoppscotch-common/src/components/settings/AgentSubtitle.vue:125",
+     "has": "store.verifyRegistration("
     },
     {
      "from": "Interceptors",
@@ -3252,6 +3352,14 @@
      "kind": "scrive",
      "cite": "packages/hoppscotch-agent/src-tauri/src/controller.rs:151",
      "has": "state.update_registrations"
+    },
+    {
+     "from": "Interceptors",
+     "to": "Local store",
+     "data": "keys agreed with the Agent, kept for the next requests",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-common/src/platform/std/kernel-interceptors/agent/store.ts:119",
+     "has": "Store.set("
     }
    ]
   },
@@ -3403,8 +3511,8 @@
      "to": "Local store",
      "data": "completed request for the history",
      "kind": "scrive",
-     "cite": "packages/hoppscotch-common/src/helpers/RequestRunner.ts:635",
-     "has": "executedResponses$.next(res)"
+     "cite": "packages/hoppscotch-common/src/newstore/history.ts:378",
+     "has": "addRESTHistoryEntry("
     }
    ]
   },
@@ -4684,6 +4792,14 @@
      "kind": "chiama",
      "cite": "packages/hoppscotch-common/src/composables/whats-new.ts:66",
      "has": "https://releases.hoppscotch.com/releases/"
+    },
+    {
+     "from": "Web app",
+     "to": "Local store",
+     "data": "version seen now",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-common/src/composables/whats-new.ts:60",
+     "has": "persistenceService.setLocalConfig(\"hopp_v\""
     }
    ]
   },
@@ -5079,7 +5195,9 @@
     "Caddy",
     "Mock server API",
     "Mock server",
-    "Mock server log"
+    "Mock server log",
+    "Personal request",
+    "Workspace request"
    ],
    "entries": [
     {
@@ -5118,12 +5236,36 @@
      "has": "prisma.mockServer.findFirst"
     },
     {
+     "from": "Personal request",
+     "to": "Mock server API",
+     "data": "saved examples, for a mock of a personal collection",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/mock-server/mock-server.service.ts:893",
+     "has": "prisma.userRequest.findMany"
+    },
+    {
+     "from": "Workspace request",
+     "to": "Mock server API",
+     "data": "saved examples, for a mock of a workspace collection",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/mock-server/mock-server.service.ts:903",
+     "has": "prisma.teamRequest.findMany"
+    },
+    {
      "from": "Mock server API",
      "to": "Mock server log",
      "data": "request received and response given",
      "kind": "scrive",
      "cite": "packages/hoppscotch-backend/src/mock-server/mock-server.service.ts:580",
      "has": "prisma.mockServerLog.create"
+    },
+    {
+     "from": "Mock server API",
+     "to": "Mock server",
+     "data": "number of requests received and time of the last",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/mock-server/mock-server.service.ts:707",
+     "has": "prisma.mockServer.update"
     }
    ]
   },
@@ -5139,7 +5281,9 @@
     "Backend client",
     "Published documentation API",
     "Published documentation",
-    "Documentation page"
+    "Documentation page",
+    "Personal collection",
+    "Workspace collection"
    ],
    "entries": [
     {
@@ -5211,16 +5355,32 @@
      "to": "Published documentation API",
      "data": "slug and version",
      "kind": "chiama",
-     "cite": "packages/hoppscotch-common/src/helpers/backend/queries/PublishedDocs.ts:299",
-     "has": "VITE_BACKEND_API_URL"
+     "cite": "packages/hoppscotch-common/src/helpers/backend/queries/PublishedDocs.ts:303",
+     "has": "await fetch(url)"
     },
     {
      "from": "Published documentation",
      "to": "Published documentation API",
      "data": "documentation of the slug",
      "kind": "legge",
-     "cite": "packages/hoppscotch-backend/src/published-docs/published-docs.controller.ts:39",
-     "has": "getPublishedDocBySlugPublic"
+     "cite": "packages/hoppscotch-backend/src/published-docs/published-docs.service.ts:337",
+     "has": "prisma.publishedDocs.findUnique"
+    },
+    {
+     "from": "Personal collection",
+     "to": "Published documentation API",
+     "data": "present content of a personal collection, when the documentation follows it",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/published-docs/published-docs.service.ts:353",
+     "has": "exportUserCollectionToJSONObject("
+    },
+    {
+     "from": "Workspace collection",
+     "to": "Published documentation API",
+     "data": "present content of a workspace collection, when the documentation follows it",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/published-docs/published-docs.service.ts:357",
+     "has": "exportCollectionToJSONObject("
     }
    ]
   },
@@ -5238,7 +5398,8 @@
     "Workspace collection",
     "Script sandbox",
     "User's API",
-    "JUnit report"
+    "JUnit report",
+    "Hoppscotch Cloud"
    ],
    "entries": [
     {
@@ -5267,6 +5428,14 @@
      "kind": "attiva",
      "cite": "packages/hoppscotch-cli/src/index.ts:91",
      "has": ".action(async (pathOrId, options)"
+    },
+    {
+     "from": "Test command",
+     "to": "Hoppscotch Cloud",
+     "data": "id of the collection and access token, when no server is given",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-cli/src/utils/getters.ts:203",
+     "has": "await axios.get(url"
     },
     {
      "from": "Test command",
@@ -5433,12 +5602,28 @@
      "has": "acceptTeamInvitation(inviteID.value)"
     },
     {
+     "from": "Workspace invitation",
+     "to": "Workspace invitation API",
+     "data": "invitation of the link",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/team-invitation/team-invitation.service.ts:55",
+     "has": "prisma.teamInvitation.findUniqueOrThrow"
+    },
+    {
      "from": "Workspace invitation API",
      "to": "Workspace member",
      "data": "new member with the invited role",
      "kind": "scrive",
      "cite": "packages/hoppscotch-backend/src/team-invitation/team-invitation.service.ts:221",
      "has": "teamService.addMemberToTeam("
+    },
+    {
+     "from": "Workspace invitation API",
+     "to": "Workspace invitation",
+     "data": "deletion of the accepted invitation",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/team-invitation/team-invitation.service.ts:179",
+     "has": "prisma.teamInvitation.delete"
     }
    ]
   },
@@ -5578,7 +5763,8 @@
     "Instance configuration API",
     "Instance configuration",
     "Backend",
-    "Newsletter service"
+    "Newsletter service",
+    "Admin API"
    ],
    "entries": [
     {
@@ -5605,8 +5791,8 @@
      "to": "First-time setup",
      "data": "sign-in ways and SMTP settings",
      "kind": "attiva",
-     "cite": "packages/hoppscotch-sh-admin/src/pages/onboarding.vue:41",
-     "has": "AuthSetup"
+     "cite": "packages/hoppscotch-sh-admin/src/components/onboarding/AuthSetup.vue:138",
+     "has": "@click=\"submitConfigs\""
     },
     {
      "from": "First-time setup",
@@ -5621,8 +5807,8 @@
      "to": "Instance configuration",
      "data": "entries of the configuration",
      "kind": "scrive",
-     "cite": "packages/hoppscotch-backend/src/infra-config/onboarding.controller.ts:83",
-     "has": "infraConfigService.updateOnboardingConfig(dto)"
+     "cite": "packages/hoppscotch-backend/src/infra-config/infra-config.service.ts:279",
+     "has": "tx.infraConfig.update"
     },
     {
      "from": "Instance configuration API",
@@ -5639,6 +5825,22 @@
      "kind": "trasferisce",
      "cite": "packages/hoppscotch-sh-admin/src/components/setup/DataSharingAndNewsletter.vue:115",
      "has": "listmonkApi.post('/subscription'"
+    },
+    {
+     "from": "First-time setup",
+     "to": "Admin API",
+     "data": "consent to send usage numbers, if the administrator gives it",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-sh-admin/src/components/setup/DataSharingAndNewsletter.vue:103",
+     "has": "dataSharingMutation.executeMutation"
+    },
+    {
+     "from": "Admin API",
+     "to": "Instance configuration",
+     "data": "consent to send usage numbers",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/infra-config/infra-config.service.ts:231",
+     "has": "prisma.infraConfig.update"
     },
     {
      "from": "First-time setup",
@@ -5688,24 +5890,24 @@
      "to": "Instance settings",
      "data": "changed settings, confirmed with a restart",
      "kind": "attiva",
-     "cite": "packages/hoppscotch-sh-admin/src/components/settings/ServerRestart.vue:50",
-     "has": "useMutation(UpdateInfraConfigsDocument)"
+     "cite": "packages/hoppscotch-sh-admin/src/pages/settings.vue:78",
+     "has": "@click=\"triggerSaveChangesModal\""
     },
     {
      "from": "Instance settings",
      "to": "Admin API",
      "data": "updateInfraConfigs mutation",
      "kind": "chiama",
-     "cite": "packages/hoppscotch-sh-admin/src/composables/useConfigHandler.ts:375",
-     "has": "const updateInfraConfigs = ("
+     "cite": "packages/hoppscotch-sh-admin/src/components/settings/ServerRestart.vue:104",
+     "has": "await updateInfraConfigs(updateInfraConfigsMutation)"
     },
     {
      "from": "Admin API",
      "to": "Instance configuration",
      "data": "changed entries",
      "kind": "scrive",
-     "cite": "packages/hoppscotch-backend/src/admin/infra.resolver.ts:301",
-     "has": "async updateInfraConfigs("
+     "cite": "packages/hoppscotch-backend/src/infra-config/infra-config.service.ts:279",
+     "has": "tx.infraConfig.update"
     },
     {
      "from": "Admin API",
@@ -5764,8 +5966,8 @@
      "to": "Admin API",
      "data": "inviteNewUser mutation",
      "kind": "chiama",
-     "cite": "packages/hoppscotch-backend/src/admin/admin.resolver.ts:54",
-     "has": "async inviteNewUser("
+     "cite": "packages/hoppscotch-sh-admin/src/pages/users/index.vue:496",
+     "has": "sendInvitation.executeMutation("
     },
     {
      "from": "Admin API",
@@ -5833,8 +6035,8 @@
      "to": "Admin API",
      "data": "removeUsersByAdmin mutation",
      "kind": "chiama",
-     "cite": "packages/hoppscotch-backend/src/admin/admin.resolver.ts:110",
-     "has": "async removeUsersByAdmin("
+     "cite": "packages/hoppscotch-sh-admin/src/pages/users/index.vue:636",
+     "has": "usersDeletion.executeMutation("
     },
     {
      "from": "Admin API",
@@ -5856,7 +6058,10 @@
     "Administrator",
     "Dashboard",
     "Admin API",
-    "Registered user"
+    "Registered user",
+    "Workspace",
+    "Workspace collection",
+    "Workspace request"
    ],
    "entries": [
     {
@@ -5894,8 +6099,32 @@
      "to": "Admin API",
      "data": "count of the users",
      "kind": "legge",
-     "cite": "packages/hoppscotch-backend/src/admin/infra.resolver.ts:235",
-     "has": "adminService.getUsersCount()"
+     "cite": "packages/hoppscotch-backend/src/user/user.service.ts:425",
+     "has": "prisma.user.count()"
+    },
+    {
+     "from": "Workspace",
+     "to": "Admin API",
+     "data": "count of the workspaces",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/team/team.service.ts:558",
+     "has": "prisma.team.count()"
+    },
+    {
+     "from": "Workspace collection",
+     "to": "Admin API",
+     "data": "count of the workspace collections",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/team-collection/team-collection.service.ts:1070",
+     "has": "prisma.teamCollection.count()"
+    },
+    {
+     "from": "Workspace request",
+     "to": "Admin API",
+     "data": "count of the workspace requests",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/team-request/team-request.service.ts:556",
+     "has": "prisma.teamRequest.count()"
     }
    ]
   },
@@ -6055,7 +6284,8 @@
     "Caddy",
     "Backend",
     "Web bundle server",
-    "Instance configuration"
+    "Instance configuration",
+    "Bundle signing key"
    ],
    "entries": [
     {
@@ -6164,6 +6394,14 @@
      "kind": "legge",
      "cite": "packages/hoppscotch-selfhost-web/webapp-server/internal/bundle/builder.go:87",
      "has": "os.ReadFile(path)"
+    },
+    {
+     "from": "Web bundle server",
+     "to": "Bundle signing key",
+     "data": "key that signs the bundle, created at the first start",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-selfhost-web/webapp-server/internal/crypto/keys.go:112",
+     "has": "os.WriteFile(path"
     }
    ]
   },
@@ -6306,9 +6544,25 @@
      "has": "fs::create_dir_all(&version_backup_dir)"
     },
     {
+     "from": "Desktop app data folder",
+     "to": "Instance loading",
+     "data": "connection in use and instances known",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-desktop/src/composables/useAppInitialization.ts:393",
+     "has": "persistence.connectionState.get()"
+    },
+    {
+     "from": "Instance loading",
+     "to": "Web app",
+     "data": "window opened on the bundle shipped with the app: no other instance is known, or its loading failed",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-desktop/src/composables/useAppInitialization.ts:112",
+     "has": "await load({"
+    },
+    {
      "from": "Instance loading",
      "to": "Web bundle server",
-     "data": "request for the manifest and the bundle of the instance",
+     "data": "request for the manifest and the bundle, when the instance is a self-hosted one",
      "kind": "chiama",
      "cite": "packages/hoppscotch-desktop/src/composables/useAppInitialization.ts:233",
      "has": "download({ serverUrl: instance.serverUrl })"
@@ -6324,7 +6578,7 @@
     {
      "from": "Instance loading",
      "to": "Web app",
-     "data": "window opened on the downloaded bundle",
+     "data": "window opened on the bundle downloaded from the instance",
      "kind": "attiva",
      "cite": "packages/hoppscotch-desktop/src/composables/useAppInitialization.ts:261",
      "has": "await load({"
@@ -6340,13 +6594,19 @@
    "nodes": [
     "Launcher screen",
     "Desktop app update",
-    "Update server"
+    "Update server",
+    "User"
    ],
    "entries": [
     {
      "node": "Launcher screen",
      "kind": "avvio di un processo",
      "what": "the desktop app starts and looks for an update"
+    },
+    {
+     "node": "Launcher screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Install is pressed on the version found"
     }
    ],
    "effects": [
@@ -6366,6 +6626,14 @@
      "has": "invoke(\"check_for_updates\""
     },
     {
+     "from": "User",
+     "to": "Launcher screen",
+     "data": "choice to install the new version",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-desktop/src/views/StandardHome.vue:24",
+     "has": "@install=\"installUpdate\""
+    },
+    {
      "from": "Desktop app update",
      "to": "Update server",
      "data": "request for the release manifest",
@@ -6376,7 +6644,7 @@
     {
      "from": "Update server",
      "to": "Desktop app update",
-     "data": "download of the new version",
+     "data": "new version, from the address the manifest gives",
      "kind": "legge",
      "cite": "packages/hoppscotch-desktop/src-tauri/src/updater.rs:188",
      "has": "update.download_and_install("
@@ -6578,7 +6846,9 @@
     "Maintainer",
     "CI workflows",
     "Web app",
-    "Desktop app"
+    "Desktop app",
+    "Azure Trusted Signing",
+    "Apple notary service"
    ],
    "entries": [
     {
@@ -6618,6 +6888,22 @@
      "kind": "usa",
      "cite": ".github/workflows/build-hoppscotch-desktop.yml:137",
      "has": "tauri build"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Azure Trusted Signing",
+     "data": "Windows installers to sign",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-hoppscotch-desktop.yml:194",
+     "has": "trusted-signing-cli -e"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Apple notary service",
+     "data": "macOS programs to notarise",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-hoppscotch-desktop.yml:336",
+     "has": "APPLE_ID:"
     }
    ]
   },
@@ -6630,7 +6916,9 @@
    "nodes": [
     "Maintainer",
     "CI workflows",
-    "Agent"
+    "Agent",
+    "Azure Trusted Signing",
+    "Apple notary service"
    ],
    "entries": [
     {
@@ -6662,6 +6950,22 @@
      "kind": "usa",
      "cite": ".github/workflows/build-hoppscotch-agent.yml:121",
      "has": "pnpm tauri build"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Azure Trusted Signing",
+     "data": "Windows installers to sign",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-hoppscotch-agent.yml:473",
+     "has": "trusted-signing-cli -e"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Apple notary service",
+     "data": "macOS programs to notarise",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-hoppscotch-agent.yml:114",
+     "has": "APPLE_ID:"
     }
    ]
   },
@@ -6706,6 +7010,1383 @@
      "kind": "trasferisce",
      "cite": "packages/hoppscotch-sh-admin/gql-codegen.yml:2",
      "has": "schema: \"../../gql-gen/*.gql\""
+    }
+   ]
+  },
+  {
+   "name": "Loading of the saved state when the web app opens",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Web app",
+    "Local store",
+    "Kernel",
+    "Data schemas"
+   ],
+   "entries": [
+    {
+     "node": "Web app",
+     "kind": "avvio di un processo",
+     "what": "the page of the app starts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web app",
+     "kind": "shown value",
+     "what": "collections, environments, history and tabs are as they were left"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Web app",
+     "to": "Local store",
+     "data": "start of the persistence",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/services/initialization.service.ts:65",
+     "has": "persistenceService.setupFirst()"
+    },
+    {
+     "from": "Local store",
+     "to": "Local store",
+     "data": "saved data brought to the present format",
+     "kind": "trasforma",
+     "cite": "packages/hoppscotch-common/src/services/persistence/index.ts:313",
+     "has": "await migration.migrate()"
+    },
+    {
+     "from": "Local store",
+     "to": "Kernel",
+     "data": "read of each saved key",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/services/persistence/index.ts:601",
+     "has": "await Store.get<any>("
+    },
+    {
+     "from": "Local store",
+     "to": "Data schemas",
+     "data": "saved requests, collections and environments to check and upgrade",
+     "kind": "usa",
+     "cite": "packages/hoppscotch-common/src/services/persistence/validation-schemas/index.ts:116",
+     "has": "entityReference(HoppCollection)"
+    },
+    {
+     "from": "Local store",
+     "to": "Web app",
+     "data": "saved state",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-common/src/services/initialization.service.ts:128",
+     "has": "persistenceService.setupLater()"
+    }
+   ]
+  },
+  {
+   "name": "Creation of a personal collection, with sync",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "REST",
+    "Local store",
+    "Sync",
+    "Backend client",
+    "Personal collection API",
+    "Personal collection",
+    "PubSub"
+   ],
+   "entries": [
+    {
+     "node": "REST",
+     "kind": "controllo dell'interfaccia",
+     "what": "a new collection is saved in the personal workspace"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local store",
+     "kind": "state change",
+     "what": "the collection is in the app"
+    },
+    {
+     "node": "Personal collection",
+     "kind": "state change",
+     "what": "the collection of a signed-in user is in the database"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "REST",
+     "data": "name of the collection",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/components/collections/index.vue:973",
+     "has": "addRESTCollection("
+    },
+    {
+     "from": "REST",
+     "to": "Local store",
+     "data": "new collection",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-common/src/components/collections/index.vue:973",
+     "has": "addRESTCollection("
+    },
+    {
+     "from": "Local store",
+     "to": "Sync",
+     "data": "new collection",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/lib/sync/collections/sync.ts:483",
+     "has": "async addCollection({ collection })"
+    },
+    {
+     "from": "Sync",
+     "to": "Backend client",
+     "data": "title and data of the collection",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/lib/sync/collections/api.ts:81",
+     "has": "createRESTRootUserCollection"
+    },
+    {
+     "from": "Backend client",
+     "to": "Personal collection API",
+     "data": "createRESTRootUserCollection mutation",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/helpers/backend/gql/mutations/CreateRESTRootUserCollection.graphql:2",
+     "has": "createRESTRootUserCollection("
+    },
+    {
+     "from": "Personal collection API",
+     "to": "Personal collection",
+     "data": "collection row",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/user-collection/user-collection.service.ts:249",
+     "has": "tx.userCollection.create("
+    },
+    {
+     "from": "Personal collection API",
+     "to": "PubSub",
+     "data": "collection created",
+     "kind": "trasferisce",
+     "cite": "packages/hoppscotch-backend/src/user-collection/user-collection.service.ts:273",
+     "has": "this.pubsub.publish("
+    },
+    {
+     "from": "PubSub",
+     "to": "Sync",
+     "data": "collection, for the user's other open apps",
+     "kind": "trasferisce",
+     "cite": "packages/hoppscotch-common/src/lib/sync/collections/api.ts:326",
+     "has": "runUserCollectionCreatedSubscription"
+    }
+   ]
+  },
+  {
+   "name": "Creation of a workspace collection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "REST",
+    "Backend client",
+    "Workspace collection API",
+    "Workspace collection",
+    "PubSub",
+    "Sync"
+   ],
+   "entries": [
+    {
+     "node": "REST",
+     "kind": "controllo dell'interfaccia",
+     "what": "a new collection is saved in a workspace"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Workspace collection",
+     "kind": "state change",
+     "what": "the collection is in the workspace"
+    },
+    {
+     "node": "Sync",
+     "kind": "shown value",
+     "what": "the other members' apps show it"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "REST",
+     "data": "name of the collection",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/components/collections/index.vue:1011",
+     "has": "createNewRootCollection(name"
+    },
+    {
+     "from": "REST",
+     "to": "Backend client",
+     "data": "name and workspace",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/components/collections/index.vue:1011",
+     "has": "createNewRootCollection(name"
+    },
+    {
+     "from": "Backend client",
+     "to": "Workspace collection API",
+     "data": "createRootCollection mutation",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/helpers/backend/gql/mutations/CreateNewRootCollection.graphql:2",
+     "has": "createRootCollection("
+    },
+    {
+     "from": "Workspace collection API",
+     "to": "Workspace collection",
+     "data": "collection row",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/team-collection/team-collection.service.ts:484",
+     "has": "tx.teamCollection.create("
+    },
+    {
+     "from": "Workspace collection API",
+     "to": "PubSub",
+     "data": "collection added to the workspace",
+     "kind": "trasferisce",
+     "cite": "packages/hoppscotch-backend/src/team-collection/team-collection.service.ts:502",
+     "has": "this.pubsub.publish("
+    },
+    {
+     "from": "PubSub",
+     "to": "Sync",
+     "data": "collection, for the other members",
+     "kind": "trasferisce",
+     "cite": "packages/hoppscotch-common/src/services/team-collection.service.ts:704",
+     "has": "runGQLSubscription"
+    }
+   ]
+  },
+  {
+   "name": "Sorting of collections",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "REST",
+    "Local store",
+    "Sync",
+    "Backend client",
+    "Sort API",
+    "Personal collection",
+    "Workspace collection",
+    "PubSub"
+   ],
+   "entries": [
+    {
+     "node": "REST",
+     "kind": "controllo dell'interfaccia",
+     "what": "Sort is pressed on the collections"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Personal collection",
+     "kind": "state change",
+     "what": "the personal collections have the new order"
+    },
+    {
+     "node": "Workspace collection",
+     "kind": "state change",
+     "what": "the workspace collections have the new order"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "REST",
+     "data": "order to give to the collections",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/components/collections/MyCollections.vue:31",
+     "has": "@click=\"debouncedSorting\""
+    },
+    {
+     "from": "REST",
+     "to": "Local store",
+     "data": "personal collections in the new order",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-common/src/components/collections/index.vue:4075",
+     "has": "sortRESTCollection(collectionIndex"
+    },
+    {
+     "from": "Local store",
+     "to": "Sync",
+     "data": "new order of the personal collections",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/lib/sync/collections/sync.ts:534",
+     "has": "sortUserCollections("
+    },
+    {
+     "from": "Sync",
+     "to": "Backend client",
+     "data": "order of the personal collections",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/lib/sync/collections/api.ts:217",
+     "has": "sortUserCollections"
+    },
+    {
+     "from": "REST",
+     "to": "Backend client",
+     "data": "order of the workspace collections",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/components/collections/index.vue:4085",
+     "has": "sortTeamCollections("
+    },
+    {
+     "from": "Backend client",
+     "to": "Sort API",
+     "data": "sortUserCollections mutation",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/helpers/backend/gql/mutations/SortUserCollections.graphql:5",
+     "has": "sortUserCollections("
+    },
+    {
+     "from": "Backend client",
+     "to": "Sort API",
+     "data": "sortTeamCollections mutation",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/helpers/backend/gql/mutations/SortTeamCollections.graphql:6",
+     "has": "sortTeamCollections("
+    },
+    {
+     "from": "Sort API",
+     "to": "Personal collection",
+     "data": "position of each collection",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/user-collection/user-collection.service.ts:1417",
+     "has": "tx.userCollection.update("
+    },
+    {
+     "from": "Sort API",
+     "to": "Workspace collection",
+     "data": "position of each collection",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/team-collection/team-collection.service.ts:1559",
+     "has": "tx.teamCollection.update("
+    },
+    {
+     "from": "Sort API",
+     "to": "PubSub",
+     "data": "collections sorted",
+     "kind": "trasferisce",
+     "cite": "packages/hoppscotch-backend/src/orchestration/sort/sort.service.ts:44",
+     "has": "this.pubsub.publish("
+    },
+    {
+     "from": "PubSub",
+     "to": "Sync",
+     "data": "new order, for the other open apps",
+     "kind": "trasferisce",
+     "cite": "packages/hoppscotch-common/src/services/team-collection.service.ts:944",
+     "has": "runGQLSubscription("
+    }
+   ]
+  },
+  {
+   "name": "Export of collections to a file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "REST",
+    "Local store",
+    "Backend client",
+    "Workspace collection API",
+    "Workspace collection",
+    "Kernel"
+   ],
+   "entries": [
+    {
+     "node": "REST",
+     "kind": "controllo dell'interfaccia",
+     "what": "Export is chosen in the collections"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Kernel",
+     "kind": "state change",
+     "what": "a file with the collections is saved on the computer"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "REST",
+     "data": "format of the file",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/components/collections/ImportExport.vue:743",
+     "has": "\"onExport-hoppscotch\""
+    },
+    {
+     "from": "Local store",
+     "to": "REST",
+     "data": "personal collections",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-common/src/components/collections/ImportExport.vue:615",
+     "has": "collections: myCollections.value"
+    },
+    {
+     "from": "REST",
+     "to": "Backend client",
+     "data": "workspace whose collections are asked for",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/components/collections/ImportExport.vue:623",
+     "has": "teamCollectionsExporter(team.teamID)"
+    },
+    {
+     "from": "Backend client",
+     "to": "Workspace collection API",
+     "data": "exportCollectionsToJSON query",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/helpers/backend/gql/queries/ExportAsJSON.graphql:2",
+     "has": "exportCollectionsToJSON("
+    },
+    {
+     "from": "Workspace collection",
+     "to": "Workspace collection API",
+     "data": "collections of the workspace",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/team-collection/team-collection.service.ts:175",
+     "has": "prisma.teamCollection.findMany"
+    },
+    {
+     "from": "REST",
+     "to": "Kernel",
+     "data": "content and name of the file to save",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/helpers/import-export/export/index.ts:19",
+     "has": "platform.kernelIO.saveFileWithDialog"
+    }
+   ]
+  },
+  {
+   "name": "OAuth 2 token for a request without a browser redirect",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "REST",
+    "OAuth redirect",
+    "Interceptors",
+    "Kernel",
+    "User's API"
+   ],
+   "entries": [
+    {
+     "node": "REST",
+     "kind": "controllo dell'interfaccia",
+     "what": "Generate token is pressed with the client credentials or the password grant"
+    }
+   ],
+   "effects": [
+    {
+     "node": "REST",
+     "kind": "state change",
+     "what": "the request carries the token obtained"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "REST",
+     "data": "OAuth 2 settings of the request",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/components/http/authorization/OAuth2.vue:530",
+     "has": "@click=\"generateOAuthToken()\""
+    },
+    {
+     "from": "REST",
+     "to": "OAuth redirect",
+     "data": "settings of the grant",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/components/http/authorization/OAuth2.vue:805",
+     "has": "runAction.value?.()"
+    },
+    {
+     "from": "OAuth redirect",
+     "to": "Interceptors",
+     "data": "request for the token",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/services/oauth/flows/clientCredentials.ts:72",
+     "has": "interceptorService.execute("
+    },
+    {
+     "from": "Interceptors",
+     "to": "Kernel",
+     "data": "request for the token, with the browser interceptor",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/platform/std/kernel-interceptors/browser/index.ts:58",
+     "has": "Relay.execute("
+    },
+    {
+     "from": "Kernel",
+     "to": "User's API",
+     "data": "HTTP request to the authorisation server",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-kernel/src/relay/impl/web/v/1.ts:209",
+     "has": "axios(config)"
+    }
+   ]
+  },
+  {
+   "name": "Cancellation of a request being sent",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "REST",
+    "Request execution",
+    "Interceptors",
+    "Kernel",
+    "Agent local API"
+   ],
+   "entries": [
+    {
+     "node": "REST",
+     "kind": "controllo dell'interfaccia",
+     "what": "Cancel is pressed while a request is being sent"
+    }
+   ],
+   "effects": [
+    {
+     "node": "REST",
+     "kind": "shown value",
+     "what": "the tab waits for no response"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "REST",
+     "data": "request to stop",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/components/http/Request.vue:79",
+     "has": "cancelRequest()"
+    },
+    {
+     "from": "REST",
+     "to": "Request execution",
+     "data": "stop of the request of the tab",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/components/http/Request.vue:492",
+     "has": "cancelFunction?.()"
+    },
+    {
+     "from": "Request execution",
+     "to": "Interceptors",
+     "data": "stop of the request handed over",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/helpers/network.ts:85",
+     "has": "result.cancel()"
+    },
+    {
+     "from": "Interceptors",
+     "to": "Kernel",
+     "data": "stop, with the browser interceptor",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/platform/std/kernel-interceptors/browser/index.ts:145",
+     "has": "cancel: relayExecution.cancel"
+    },
+    {
+     "from": "Interceptors",
+     "to": "Agent local API",
+     "data": "number of the request to stop, with the Agent interceptor",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/platform/std/kernel-interceptors/agent/store.ts:347",
+     "has": "http://localhost:9119/cancel/"
+    }
+   ]
+  },
+  {
+   "name": "Fetch of the types of an imported module in the script editor",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Web app",
+    "esm.sh"
+   ],
+   "entries": [
+    {
+     "node": "Web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "an import from esm.sh is typed in a script"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web app",
+     "kind": "shown value",
+     "what": "the editor knows the types of the module"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Web app",
+     "data": "script with the address of the module",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/components/MonacoScriptEditor.vue:236",
+     "has": "watchDebounced(() => props.modelValue"
+    },
+    {
+     "from": "Web app",
+     "to": "esm.sh",
+     "data": "address of the module, then of its type definitions",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/components/MonacoScriptEditor.vue:186",
+     "has": "await fetch(url, { method: \"HEAD\" })"
+    }
+   ]
+  },
+  {
+   "name": "Connection of the desktop app to an instance",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Web app",
+    "Web bundle server",
+    "Native shell",
+    "Desktop app data folder"
+   ],
+   "entries": [
+    {
+     "node": "Web app",
+     "kind": "controllo dell'interfaccia",
+     "what": "the address of a self-hosted instance is submitted in the desktop app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web app",
+     "kind": "shown value",
+     "what": "a window opens on the web app of the instance"
+    },
+    {
+     "node": "Desktop app data folder",
+     "kind": "state change",
+     "what": "the instance is the one the app opens at the next start"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Web app",
+     "data": "address of the instance",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/components/instance/Switcher.vue:123",
+     "has": "@submit.prevent=\"handleConnect\""
+    },
+    {
+     "from": "Web app",
+     "to": "Web bundle server",
+     "data": "request for the manifest and the bundle of the instance",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-selfhost-web/src/platform/instance/desktop/index.ts:844",
+     "has": "download({ serverUrl })"
+    },
+    {
+     "from": "Web app",
+     "to": "Native shell",
+     "data": "bundle to open in a new window",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-selfhost-web/src/platform/instance/desktop/index.ts:960",
+     "has": "load(loadOptions)"
+    },
+    {
+     "from": "Web app",
+     "to": "Desktop app data folder",
+     "data": "instance connected",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-selfhost-web/src/platform/instance/desktop/index.ts:754",
+     "has": "Store.set(STORE_NAMESPACE, \"connectionState\""
+    }
+   ]
+  },
+  {
+   "name": "Reading of the log of a mock server",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "REST",
+    "Backend client",
+    "Mock server API",
+    "Mock server log"
+   ],
+   "entries": [
+    {
+     "node": "REST",
+     "kind": "controllo dell'interfaccia",
+     "what": "the log of a mock server is opened"
+    }
+   ],
+   "effects": [
+    {
+     "node": "REST",
+     "kind": "shown value",
+     "what": "the requests the mock server received, with the responses given"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "REST",
+     "data": "mock server whose log is opened",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/components/mockServer/MockServerLogs.vue:155",
+     "has": "onMounted("
+    },
+    {
+     "from": "REST",
+     "to": "Backend client",
+     "data": "id of the mock server",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/components/mockServer/MockServerLogs.vue:141",
+     "has": "platform.backend.getMockServerLogs("
+    },
+    {
+     "from": "Backend client",
+     "to": "Mock server API",
+     "data": "mockServerLogs query",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/helpers/backend/gql/queries/GetMockServerLogs.graphql:2",
+     "has": "mockServerLogs("
+    },
+    {
+     "from": "Mock server log",
+     "to": "Mock server API",
+     "data": "last requests received",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/mock-server/mock-server.service.ts:628",
+     "has": "prisma.mockServerLog.findMany"
+    }
+   ]
+  },
+  {
+   "name": "Revocation of a personal access token",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Access tokens",
+    "Personal access token API",
+    "Personal access token"
+   ],
+   "entries": [
+    {
+     "node": "Access tokens",
+     "kind": "controllo dell'interfaccia",
+     "what": "the deletion of a token is confirmed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Personal access token",
+     "kind": "state change",
+     "what": "the token no longer gives access"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Access tokens",
+     "data": "token to delete",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-common/src/components/accessTokens/index.vue:147",
+     "has": "const deleteAccessToken"
+    },
+    {
+     "from": "Access tokens",
+     "to": "Personal access token API",
+     "data": "id of the token",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-common/src/components/accessTokens/index.vue:161",
+     "has": "await axios.delete(endpoint"
+    },
+    {
+     "from": "Personal access token API",
+     "to": "Personal access token",
+     "data": "deletion of the row",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/access-token/access-token.service.ts:110",
+     "has": "prisma.personalAccessToken.deleteMany"
+    }
+   ]
+  },
+  {
+   "name": "Review and clearing of the Agent's registrations",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Agent",
+    "Registrations",
+    "Registration store"
+   ],
+   "entries": [
+    {
+     "node": "Registrations",
+     "kind": "controllo dell'interfaccia",
+     "what": "Show Registrations is chosen in the Agent's tray menu"
+    },
+    {
+     "node": "Agent",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clear Registrations is chosen in the Agent's tray menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Registrations",
+     "kind": "shown value",
+     "what": "the registered web apps and their dates"
+    },
+    {
+     "node": "Registration store",
+     "kind": "state change",
+     "what": "no web app is registered any more"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Agent",
+     "data": "choice in the tray menu",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-agent/src-tauri/src/tray.rs:77",
+     "has": ".on_menu_event("
+    },
+    {
+     "from": "Agent",
+     "to": "Registrations",
+     "data": "request to show the list",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-agent/src-tauri/src/tray.rs:91",
+     "has": "app.emit(\"show-registrations\""
+    },
+    {
+     "from": "Registration store",
+     "to": "Registrations",
+     "data": "registered web apps, with their keys hidden",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-agent/src-tauri/src/command.rs:28",
+     "has": ".get_registrations()"
+    },
+    {
+     "from": "Agent",
+     "to": "Registration store",
+     "data": "removal of every registration",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-agent/src-tauri/src/state.rs:136",
+     "has": "registrations.clear()"
+    }
+   ]
+  },
+  {
+   "name": "Installation of WebView2 by the portable Windows programs",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Native shell",
+    "Microsoft WebView2 download",
+    "Agent"
+   ],
+   "entries": [
+    {
+     "node": "Native shell",
+     "kind": "avvio di un processo",
+     "what": "the portable desktop app starts on Windows"
+    },
+    {
+     "node": "Agent",
+     "kind": "avvio di un processo",
+     "what": "the portable Agent starts on Windows"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native shell",
+     "kind": "state change",
+     "what": "WebView2 is installed and the window can open"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Native shell",
+     "to": "Microsoft WebView2 download",
+     "data": "request for the installer, when the computer has no WebView2",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-desktop/src-tauri/src/webview/mod.rs:114",
+     "has": "client.get(WEBVIEW2_BOOTSTRAPPER_URL)"
+    },
+    {
+     "from": "Agent",
+     "to": "Microsoft WebView2 download",
+     "data": "request for the installer, when the computer has no WebView2",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-agent/src-tauri/src/webview/mod.rs:114",
+     "has": "client.get(WEBVIEW2_BOOTSTRAPPER_URL)"
+    }
+   ]
+  },
+  {
+   "name": "Revocation of a user's pending invitation to the instance",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Invited users",
+    "Admin API",
+    "Invited user"
+   ],
+   "entries": [
+    {
+     "node": "Invited users",
+     "kind": "controllo dell'interfaccia",
+     "what": "the removal of one or more invitations is confirmed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Invited user",
+     "kind": "state change",
+     "what": "the address is no longer among the invited users"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Invited users",
+     "data": "invitations to remove",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-sh-admin/src/pages/users/invited.vue:76",
+     "has": "confirmInviteDeletion(item.inviteeEmail)"
+    },
+    {
+     "from": "Invited users",
+     "to": "Admin API",
+     "data": "revokeUserInvitationsByAdmin mutation",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-sh-admin/src/pages/users/invited.vue:236",
+     "has": "deleteInvitationMutation.executeMutation"
+    },
+    {
+     "from": "Admin API",
+     "to": "Invited user",
+     "data": "deletion of the rows",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/admin/admin.service.ts:173",
+     "has": "prisma.invitedUsers.deleteMany"
+    }
+   ]
+  },
+  {
+   "name": "Change of the administrator role of users",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Users",
+    "Admin API",
+    "Registered user"
+   ],
+   "entries": [
+    {
+     "node": "Users",
+     "kind": "controllo dell'interfaccia",
+     "what": "the administrator role is given to or taken from one or more users"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Registered user",
+     "kind": "state change",
+     "what": "the users are administrators, or no longer are"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Users",
+     "data": "users whose role changes",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-sh-admin/src/pages/users/index.vue:532",
+     "has": "const makeUsersToAdmin"
+    },
+    {
+     "from": "Users",
+     "to": "Admin API",
+     "data": "makeUsersAdmin mutation",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-sh-admin/src/pages/users/index.vue:535",
+     "has": "usersToAdmin.executeMutation"
+    },
+    {
+     "from": "Users",
+     "to": "Admin API",
+     "data": "demoteUsersByAdmin mutation",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-sh-admin/src/pages/users/index.vue:583",
+     "has": "adminsToUser.executeMutation"
+    },
+    {
+     "from": "Admin API",
+     "to": "Registered user",
+     "data": "administrator flag set",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/user/user.service.ts:457",
+     "has": "prisma.user.updateMany"
+    },
+    {
+     "from": "Admin API",
+     "to": "Registered user",
+     "data": "administrator flag removed",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/user/user.service.ts:592",
+     "has": "prisma.user.updateMany"
+    }
+   ]
+  },
+  {
+   "name": "Creation of a workspace by an administrator",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Instance workspaces",
+    "Admin API",
+    "Workspace",
+    "Workspace member"
+   ],
+   "entries": [
+    {
+     "node": "Instance workspaces",
+     "kind": "controllo dell'interfaccia",
+     "what": "a new workspace is saved with the address of its owner"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Workspace",
+     "kind": "state change",
+     "what": "the workspace exists, with the chosen user as owner"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Instance workspaces",
+     "data": "name of the workspace and address of its owner",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-sh-admin/src/pages/teams/index.vue:288",
+     "has": "const createTeam ="
+    },
+    {
+     "from": "Instance workspaces",
+     "to": "Admin API",
+     "data": "createTeamByAdmin mutation",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-sh-admin/src/pages/teams/index.vue:304",
+     "has": "createTeamMutation.executeMutation"
+    },
+    {
+     "from": "Admin API",
+     "to": "Workspace",
+     "data": "new workspace",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/team/team.service.ts:249",
+     "has": "prisma.team.create"
+    },
+    {
+     "from": "Admin API",
+     "to": "Workspace member",
+     "data": "its owner",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/team/team.service.ts:253",
+     "has": "create: {"
+    }
+   ]
+  },
+  {
+   "name": "Deletion of a workspace by an administrator",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Instance workspaces",
+    "Admin API",
+    "Workspace member",
+    "Workspace"
+   ],
+   "entries": [
+    {
+     "node": "Instance workspaces",
+     "kind": "controllo dell'interfaccia",
+     "what": "the deletion of a workspace is confirmed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Workspace",
+     "kind": "state change",
+     "what": "the workspace and what it holds are gone"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Instance workspaces",
+     "data": "workspace to delete",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-sh-admin/src/pages/teams/index.vue:334",
+     "has": "const deleteTeamMutation"
+    },
+    {
+     "from": "Instance workspaces",
+     "to": "Admin API",
+     "data": "deleteTeamByAdmin mutation",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-sh-admin/src/pages/teams/index.vue:340",
+     "has": "teamDeletion.executeMutation"
+    },
+    {
+     "from": "Admin API",
+     "to": "Workspace member",
+     "data": "deletion of the memberships",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/team/team.service.ts:114",
+     "has": "prisma.teamMember.deleteMany"
+    },
+    {
+     "from": "Admin API",
+     "to": "Workspace",
+     "data": "deletion of the workspace",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/team/team.service.ts:120",
+     "has": "prisma.team.delete"
+    }
+   ]
+  },
+  {
+   "name": "Deletion of the history of every user",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Instance settings",
+    "Admin API",
+    "History entry",
+    "PubSub",
+    "Sync"
+   ],
+   "entries": [
+    {
+     "node": "Instance settings",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clear history is confirmed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "History entry",
+     "kind": "state change",
+     "what": "the database holds no history"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Instance settings",
+     "data": "confirmation of the deletion",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-sh-admin/src/components/settings/HistoryConfiguration.vue:84",
+     "has": "showConfirmHistoryClearModal = true"
+    },
+    {
+     "from": "Instance settings",
+     "to": "Admin API",
+     "data": "revokeAllUserHistoryByAdmin mutation",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-sh-admin/src/components/settings/HistoryConfiguration.vue:40",
+     "has": "revokeAllUserHistoryByAdmin({})"
+    },
+    {
+     "from": "Admin API",
+     "to": "History entry",
+     "data": "deletion of every row",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/user-history/user-history.service.ts:200",
+     "has": "prisma.userHistory.deleteMany()"
+    },
+    {
+     "from": "Admin API",
+     "to": "PubSub",
+     "data": "history of every user deleted",
+     "kind": "trasferisce",
+     "cite": "packages/hoppscotch-backend/src/user-history/user-history.service.ts:205",
+     "has": "user_history/all/deleted"
+    },
+    {
+     "from": "PubSub",
+     "to": "Sync",
+     "data": "deletion, for the open apps",
+     "kind": "trasferisce",
+     "cite": "packages/hoppscotch-common/src/lib/sync/history/index.ts:348",
+     "has": "userHistoryAllDeleted$"
+    }
+   ]
+  },
+  {
+   "name": "Recording of a user's last activity",
+   "area": "amministrazione",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Backend",
+    "Registered user"
+   ],
+   "entries": [
+    {
+     "node": "Backend",
+     "kind": "rotta",
+     "what": "any REST or GraphQL request of a signed-in user"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Registered user",
+     "kind": "state change",
+     "what": "the time of the last activity is up to date"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Backend",
+     "to": "Registered user",
+     "data": "time of the request",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/user/user.service.ts:345",
+     "has": "prisma.user.update"
+    }
+   ]
+  },
+  {
+   "name": "Preparation of the instance's configuration at start",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Backend",
+    "Instance configuration API",
+    "Instance configuration"
+   ],
+   "entries": [
+    {
+     "node": "Backend",
+     "kind": "avvio di un processo",
+     "what": "the back end starts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Instance configuration",
+     "kind": "state change",
+     "what": "every entry exists, encrypted where needed and aligned with the environment variables"
+    },
+    {
+     "node": "Backend",
+     "kind": "state change",
+     "what": "the back end stops, to start again with the new values, if an entry changed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Backend",
+     "to": "Instance configuration API",
+     "data": "start of the module",
+     "kind": "chiama",
+     "cite": "packages/hoppscotch-backend/src/infra-config/infra-config.service.ts:77",
+     "has": "this.initializeInfraConfigTable()"
+    },
+    {
+     "from": "Instance configuration",
+     "to": "Instance configuration API",
+     "data": "entries to compare with the environment variables",
+     "kind": "legge",
+     "cite": "packages/hoppscotch-backend/src/infra-config/helper.ts:430",
+     "has": "prisma.infraConfig.findMany("
+    },
+    {
+     "from": "Instance configuration API",
+     "to": "Instance configuration",
+     "data": "missing entries",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/infra-config/infra-config.service.ts:96",
+     "has": "prisma.infraConfig.createMany"
+    },
+    {
+     "from": "Instance configuration API",
+     "to": "Instance configuration",
+     "data": "values changed in the environment variables",
+     "kind": "scrive",
+     "cite": "packages/hoppscotch-backend/src/infra-config/infra-config.service.ts:132",
+     "has": "prisma.infraConfig.update("
+    },
+    {
+     "from": "Instance configuration API",
+     "to": "Backend",
+     "data": "stop of the process, which the container starts again",
+     "kind": "attiva",
+     "cite": "packages/hoppscotch-backend/src/infra-config/infra-config.service.ts:152",
+     "has": "stopApp()"
     }
    ]
   }
@@ -6884,36 +8565,44 @@
    "why": "tooling of the development environment and repository housekeeping"
   },
   {
-   "what": "the hosted Hoppscotch cloud (api.hoppscotch.io, the default back end of the GraphQL client and of the CLI when no server is given) is not a node",
-   "why": "it is another installation of this same back end, run by others: packages/hoppscotch-common/src/helpers/backend/GQLClient.ts:31 and packages/hoppscotch-cli/src/utils/getters.ts:194 only name its address"
-  },
-  {
    "what": "the arrows from the back-end client to a group of GraphQL operations cite the GraphQL document or the resolver, not a call",
    "why": "the client calls typed documents generated into src/helpers/backend/graphql.ts, which is not in the repository: operation names join the two sides, not a line of code"
   },
   {
-   "what": "the modules a script imports from a URL, and the type definitions the script editor fetches for those of esm.sh (packages/hoppscotch-common/src/components/MonacoScriptEditor.vue:186), are not drawn",
+   "what": "the loading of the modules a script imports from a URL when the script runs is not drawn; the fetch of their types in the editor is",
    "why": "the address is the one the user writes in the script and the loader is faraday-cage's, a dependency (packages/hoppscotch-js-sandbox/src/cage-modules/default.ts:67)"
   },
   {
-   "what": "export of collections to a GitHub Gist (packages/hoppscotch-common/src/helpers/gist.ts; the import from a gist is drawn) and the AI features (packages/hoppscotch-common/src/helpers/aichat, components/aiexperiments) are not flows",
-   "why": "the self-hosted build switches them off or gives them no platform implementation (packages/hoppscotch-selfhost-web/src/main.ts:182 sets exportAsGIST false, and no experiments platform is passed): whether a person can reach them was not established"
+   "what": "export of collections and environments to a GitHub Gist (packages/hoppscotch-common/src/helpers/gist.ts) and the AI features (packages/hoppscotch-common/src/services/ai-chat.service.ts, components/aichat, components/aiexperiments) are not flows, and no AI provider is a node",
+   "why": "a person cannot reach them in this repository: the gist exporter is offered only when exportAsGIST is true (packages/hoppscotch-common/src/components/collections/ImportExport.vue:891) and the only app sets it false (packages/hoppscotch-selfhost-web/src/main.ts:182); the AI features need a platform implementation (packages/hoppscotch-common/src/composables/ai-experiments.ts:106, packages/hoppscotch-common/src/layouts/default.vue:116) that main.ts does not pass"
   },
   {
    "what": "what Proxyscotch and the browser extension do with a request, and their call to the user's API, are not drawn",
    "why": "both are outside the repository: the proxy is a service of others, the extension is in another repository"
   },
   {
-   "what": "the code-signing and notarisation services the build workflows use (Apple certificates, Azure Trusted Signing) and the upload of the installers to the update server are not nodes or arrows",
-   "why": "they appear only as secrets and steps of the two build workflows, and the release to releases.hoppscotch.com is not in any workflow of the repository"
+   "what": "the upload of the installers and of the update manifests to the addresses the updaters read is not an arrow",
+   "why": "the two build workflows keep installers and manifests as workflow artifacts (.github/workflows/build-hoppscotch-desktop.yml:457 and following): the step that publishes them at releases.hoppscotch.com and in the GitHub repository the manifest names is not in this repository"
   },
   {
-   "what": "the desktop app's own sign-in with an e-mail link or a provider (packages/hoppscotch-selfhost-web/src/platform/auth/desktop/index.ts) is drawn only as the hand-off of tokens from the browser",
-   "why": "the login modal shows only the hand-off there (customLoginSelectorUI, packages/hoppscotch-common/src/components/firebase/Login.vue:9 and packages/hoppscotch-selfhost-web/src/platform/auth/desktop/index.ts:370); the file also calls /auth/signin?origin=desktop and /auth/verify and listens to the deep links of the app (line 453): what still reaches them was not established"
+   "what": "the desktop app's own sign-in with an e-mail link or a provider (packages/hoppscotch-selfhost-web/src/platform/auth/desktop/index.ts:81 to 105 and 494) and its listener of deep links (line 453) are not drawn: only the hand-off of tokens from the browser is",
+   "why": "no control reaches them: the functions are called only by the sign-in window (packages/hoppscotch-common/src/components/firebase/Login.vue:271, 287, 322, 344), which in the desktop app shows the hand-off instead (Login.vue:9, desktop/index.ts:370); nothing in the repository opens a deep link of the app with the tokens the listener expects"
   },
   {
    "what": "subscriptions are drawn as PubSub to Sync, without the WebSocket of /graphql",
    "why": "the transport is the framework's (subscriptions-transport-ws in packages/hoppscotch-backend/src/app.module.ts:60 and the SubscriptionClient of the front end): no line of the project joins a publish to the client that receives it"
+  },
+  {
+   "what": "Browser, Windows PC, Mac, Linux PC and Postgres are touched by no arrow",
+   "why": "they are where the parts run, not steps of a flow: the nodes name them in on (Postgres hosts Database, whose tables the flows read and write)"
+  },
+  {
+   "what": "Error page and GraphQL editor grammar are in no flow, and Hoppscotch, Shared libraries and Realtime only through the nodes inside them",
+   "why": "the page shows a status and a link back (packages/hoppscotch-common/src/pages/_.vue:15) and the grammar only colours text: neither starts, stores or sends anything; the other three only hold other nodes"
+  },
+  {
+   "what": "the editing, moving, duplicating and deleting of collections, requests, environments, members, mock servers, shared requests and published documentation have no flow each",
+   "why": "they follow the path of the creation or save already drawn, with another mutation of the same API node: packages/hoppscotch-common/src/lib/sync/collections/sync.ts, packages/hoppscotch-common/src/helpers/backend/mutations and packages/hoppscotch-sh-admin/src/helpers/backend/gql/mutations list them"
   }
  ]
 }

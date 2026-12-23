@@ -111,6 +111,21 @@
    "name": "Prometheus",
    "kind": "monitoring",
    "evidence": "requirements.txt#L9"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "netbox/netbox/configuration_example.py#L213"
+  },
+  {
+   "name": "Google Maps",
+   "kind": "maps",
+   "evidence": "netbox/netbox/config/parameters.py#L231"
+  },
+  {
+   "name": "Anthropic",
+   "kind": "ai",
+   "evidence": ".github/scripts/triage_issue.py#L36"
   }
  ],
  "unknown": [

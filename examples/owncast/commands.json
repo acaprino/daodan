@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "owncast",
   "commit": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -136,6 +136,39 @@
         "lefthook.yml:114"
       ],
       "what": "Runs the Go tests from the git hooks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "./bin/lefthook",
+        "run",
+        "test"
+      ],
+      "runner": "lefthook",
+      "scope": "unit",
+      "configured_in": "lefthook.yml:107",
+      "targets": [
+        "github.com/owncast/owncast",
+        "owncast-web"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "install-hooks"
+          ],
+          "declared_in": "lefthook.yml:7"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lefthook.yml:11",
+      "has": "./bin/lefthook run test",
+      "what": "Runs the Go tests and the web unit tests together, to try the git hooks.",
       "in_daodan": "not measured"
     },
     {
@@ -409,6 +442,114 @@
     {
       "kind": "tests",
       "unit": "github.com/owncast/owncast",
+      "root": "test/automated/activitypub",
+      "argv": [
+        "./run.sh",
+        "test-follower-validation.sh"
+      ],
+      "runner": "shell",
+      "scope": "integration",
+      "from_docs": true,
+      "configured_in": "test/automated/activitypub/entrypoint.sh:35",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "test/automated/activitypub/run.sh:21"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/activitypub/README.md:21",
+      "has": "./run.sh test-follower-validation.sh",
+      "what": "Runs the follower validation test in a container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/owncast/owncast",
+      "root": "test/automated/activitypub",
+      "argv": [
+        "./run.sh",
+        "test-featured-streams.sh"
+      ],
+      "runner": "shell",
+      "scope": "integration",
+      "from_docs": true,
+      "configured_in": "test/automated/activitypub/entrypoint.sh:35",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "test/automated/activitypub/run.sh:21"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/activitypub/README.md:24",
+      "has": "./run.sh test-featured-streams.sh",
+      "what": "Runs the featured streams test in a container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/owncast/owncast",
+      "root": "test/automated/activitypub",
+      "argv": [
+        "./run.sh",
+        "test-fediverse-otp.sh"
+      ],
+      "runner": "shell",
+      "scope": "integration",
+      "from_docs": true,
+      "configured_in": "test/automated/activitypub/entrypoint.sh:35",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "test/automated/activitypub/run.sh:21"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/activitypub/README.md:27",
+      "has": "./run.sh test-fediverse-otp.sh",
+      "what": "Runs the test of the sign-in with a Fediverse account in a container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/owncast/owncast",
+      "root": "test/automated/activitypub",
+      "argv": [
+        "./run.sh",
+        "test-indieauth.sh"
+      ],
+      "runner": "shell",
+      "scope": "integration",
+      "from_docs": true,
+      "configured_in": "test/automated/activitypub/entrypoint.sh:35",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "test/automated/activitypub/run.sh:21"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/activitypub/README.md:28",
+      "has": "./run.sh test-indieauth.sh",
+      "what": "Runs the test of the sign-in with IndieAuth in a container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/owncast/owncast",
       "root": ".",
       "argv": [
         "./test/automated/upgrades/run.sh"
@@ -507,7 +648,10 @@
         ]
       },
       "what": "Runs the server from the source, with the committed website.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:12"
+      ]
     },
     {
       "kind": "starts",
@@ -761,7 +905,8 @@
       "from_docs": true,
       "configured_in": "web/package.json:12",
       "also_in": [
-        "web/README.md:39"
+        "web/README.md:39",
+        "AGENTS.md:13"
       ],
       "port": 3000,
       "port_in": "webserver/router/middleware/auth.go:41",
@@ -864,6 +1009,28 @@
         }
       ],
       "what": "Runs the catalog of components.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "npm",
+        "run",
+        "storybook"
+      ],
+      "interface": "Storybook",
+      "from_docs": true,
+      "configured_in": "web/package.json:25",
+      "port": 6006,
+      "port_in": "web/package.json:25",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/components/_COMPONENT_HOW_TO.md:99",
+      "has": "npm run storybook",
+      "what": "Runs the catalog of components, as the component guide asks.",
       "in_daodan": "not measured"
     },
     {
@@ -1080,6 +1247,80 @@
     },
     {
       "kind": "builds",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "CGO_ENABLED=1",
+        "go",
+        "build",
+        "-o",
+        "$SCRATCH/owncast-dev",
+        "."
+      ],
+      "shell": true,
+      "inside": "test/automated/upgrades/run.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/upgrades/run.sh:174",
+      "has": "CGO_ENABLED=1 go build",
+      "what": "Builds the current code for the upgrade test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "CGO_ENABLED=1",
+        "go",
+        "build",
+        "-o",
+        "${OWNCAST_BIN}",
+        "main.go"
+      ],
+      "shell": true,
+      "inside": "test/automated/activitypub/test-federation.sh",
+      "also_in": [
+        "test/automated/activitypub/dev-up.sh:161",
+        "test/automated/activitypub/test-chat-sanitization.sh:280",
+        "test/automated/activitypub/test-featured-streams.sh:263",
+        "test/automated/activitypub/test-fediverse-otp.sh:143",
+        "test/automated/activitypub/test-follower-validation.sh:156",
+        "test/automated/activitypub/test-following.sh:232",
+        "test/automated/activitypub/test-indieauth.sh:84"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/activitypub/test-federation.sh:399",
+      "has": "CGO_ENABLED=1 go build",
+      "what": "Builds the server for the federation tests and for the pair of development servers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "earthly",
+        "+dockerfile"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "earthly",
+            "at": "docs/Release.md:9"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Earthfile:201",
+      "has": "dockerfile:",
+      "what": "Builds the container image of the Dockerfile, which the project keeps for convenience and does not publish.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -1116,8 +1357,16 @@
           }
         ]
       },
-      "what": "Builds the nightly container images, and pushes them.",
-      "in_daodan": "not measured"
+      "what": "Builds the nightly images of four platforms and pushes them to the GitHub container registry.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "nick-fields/retry@v4",
+        "job": "Earthly",
+        "step": 7,
+        "conditional": true
+      },
+      "note": "Only on the nightly schedule and on a manual run, after the login to ghcr.io of line 59."
     },
     {
       "kind": "builds",
@@ -1139,7 +1388,26 @@
       "has": "+docker-all",
       "inside": "build/develop/container.sh",
       "what": "Builds the images of four platforms.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "It pushes the images too when EARTHLY_PUSH is set, as the nightly workflow does.",
+      "needs": {
+        "tools": [
+          {
+            "name": "earthly",
+            "at": ".github/workflows/container.yaml:48"
+          }
+        ],
+        "env": [
+          {
+            "name": "EARTHLY_BUILD_TAG",
+            "at": "build/develop/container.sh:12"
+          },
+          {
+            "name": "EARTHLY_BUILD_BRANCH",
+            "at": "build/develop/container.sh:20"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1167,6 +1435,61 @@
       },
       "what": "Builds the zipped binaries of six platforms.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "earthly",
+        "+package-all",
+        "--version=0.1.0"
+      ],
+      "from_docs": true,
+      "configured_in": "Earthfile:11",
+      "needs": {
+        "tools": [
+          {
+            "name": "earthly",
+            "at": "docs/Release.md:9"
+          }
+        ]
+      },
+      "note": "The version is the example of the page.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Release.md:19",
+      "has": "earthly +package-all",
+      "what": "Builds the zipped binaries of six platforms for a release.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "earthly",
+        "+package",
+        "--platform=linux/amd64"
+      ],
+      "from_docs": true,
+      "configured_in": "Earthfile:123",
+      "needs": {
+        "tools": [
+          {
+            "name": "earthly",
+            "at": "docs/Release.md:9"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Release.md:33",
+      "has": "earthly +package --platform",
+      "what": "Builds the zipped binary of one platform.",
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "builds",
@@ -1206,6 +1529,25 @@
     {
       "kind": "builds",
       "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "ANALYZE=true",
+        "npx",
+        "next",
+        "build",
+        "--webpack"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/next.config.js:105",
+      "has": "ANALYZE=true npx next build --webpack",
+      "what": "Builds the website with the bundle analyzer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "owncast-web",
       "root": ".",
       "argv": [
         "build/web/bundleWeb.sh"
@@ -1223,7 +1565,10 @@
         ]
       },
       "what": "Builds the website and replaces static/web with it.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "test/automated/browser/run.sh:56"
+      ]
     },
     {
       "kind": "builds",
@@ -1283,8 +1628,11 @@
           "declared_in": ".github/workflows/storybook-screenshots.yml:89"
         }
       ],
-      "what": "Builds the static Storybook for the screenshots.",
-      "in_daodan": "not measured"
+      "what": "Builds the static Storybook.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:22"
+      ]
     },
     {
       "kind": "builds",
@@ -1513,6 +1861,68 @@
       "unit": "github.com/owncast/owncast",
       "root": ".",
       "argv": [
+        "npm",
+        "install",
+        "-g",
+        "@redocly/cli"
+      ],
+      "also_in": [
+        "AGENTS.md:42"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/gen-api.sh:12",
+      "has": "npm install -g @redocly/cli",
+      "what": "Installs the tool that validates openapi.yaml before the generation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/owncast/owncast/tools",
+      "root": ".",
+      "argv": [
+        "GOBIN=$(pwd)/bin",
+        "go",
+        "install",
+        "-C",
+        "tools",
+        "github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen"
+      ],
+      "shell": true,
+      "inside": "build/gen-api.sh",
+      "targets": [
+        "github.com/owncast/owncast/tools",
+        "github.com/owncast/owncast"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/gen-api.sh:28",
+      "has": "go install -C tools",
+      "what": "Installs the API generator before the generation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "inside": "build/gen-api.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/gen-api.sh:35",
+      "has": "go mod tidy",
+      "what": "Tidies the Go module after the generation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
         "sudo",
         "apt-get",
         "install",
@@ -1579,6 +1989,35 @@
       "declared_in": "Dockerfile:26",
       "has": "ffmpeg-libs",
       "what": "Installs the transcoder in the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/owncast/owncast",
+      "root": "test/automated/activitypub",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "${IMAGE_NAME}",
+        "${SCRIPT_DIR}"
+      ],
+      "shell": true,
+      "inside": "test/automated/activitypub/run.sh",
+      "configured_in": "test/automated/activitypub/Dockerfile:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "test/automated/activitypub/run.sh:21"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/activitypub/run.sh:21",
+      "has": "docker build -t",
+      "what": "Builds the image with Go, Caddy, mkcert and snac2 in which the federation tests run.",
       "in_daodan": "not measured"
     },
     {
@@ -2006,6 +2445,43 @@
     },
     {
       "kind": "prepares",
+      "unit": "owncast-auth-gate-integration-tests",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "inside": "test/automated/auth/run.sh",
+      "note": "It runs in the checkout of the plugin SDK.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/auth/run.sh:66",
+      "has": "npm install --no-audit",
+      "what": "Installs the build dependencies of the plugin SDK for the gate tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "owncast-auth-gate-integration-tests",
+      "root": ".",
+      "argv": [
+        "./tools/build-plugin.sh",
+        "examples/js/${PLUGIN_NAME}"
+      ],
+      "shell": true,
+      "inside": "test/automated/auth/run.sh",
+      "note": "It runs in the checkout of the plugin SDK.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/auth/run.sh:71",
+      "has": "examples/js/${PLUGIN_NAME}",
+      "what": "Builds the shared password gate plugin of the SDK for the gate tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
       "unit": "owncast-browser-tests",
       "root": "test/automated/browser",
       "argv": [
@@ -2057,6 +2533,25 @@
     },
     {
       "kind": "prepares",
+      "unit": "test/automated/hls",
+      "root": "test/automated/hls",
+      "argv": [
+        "npm",
+        "install",
+        "--silent",
+        ">/dev/null"
+      ],
+      "shell": true,
+      "inside": "test/automated/hls/run-s3.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/hls/run-s3.sh:15",
+      "has": "npm install --silent",
+      "what": "Installs the dependencies of the HLS tests before the S3 run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
       "unit": "owncast-plugin-integration-tests",
       "root": "test/automated/plugins",
       "argv": [
@@ -2071,6 +2566,65 @@
       "has": "npm install --quiet",
       "inside": "test/automated/plugins/run.sh",
       "what": "Installs the dependencies of the plugin tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "owncast-plugin-integration-tests",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "inside": "test/automated/plugins/run.sh",
+      "note": "It runs in the checkout of the plugin SDK.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/plugins/run.sh:85",
+      "has": "npm install --no-audit",
+      "what": "Installs the build dependencies of the plugin SDK for the plugin tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "owncast-plugin-integration-tests",
+      "root": ".",
+      "argv": [
+        "GOWORK=${HOST_WORK_DIR}/go.work",
+        "go",
+        "build",
+        "-o",
+        "${SDK_DIR}/sdks/js/bin/.cache/owncast-plugin-test",
+        "./cmd/owncast-plugin-test"
+      ],
+      "shell": true,
+      "inside": "test/automated/plugins/run.sh",
+      "note": "It runs in the checkout of the plugin SDK.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/plugins/run.sh:95",
+      "has": "go build",
+      "what": "Builds the plugin host of the SDK against the current server code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "owncast-plugin-integration-tests",
+      "root": ".",
+      "argv": [
+        "./tools/build-plugin.sh",
+        "examples/js/${name}"
+      ],
+      "shell": true,
+      "inside": "test/automated/plugins/run.sh",
+      "note": "It runs in the checkout of the plugin SDK.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/plugins/run.sh:108",
+      "has": "build-plugin.sh",
+      "what": "Builds the eight example plugins of the SDK that the tests install.",
       "in_daodan": "not measured"
     },
     {
@@ -2176,9 +2730,10 @@
       "declared_in": "lefthook.yml:105",
       "has": "npm test",
       "also_in": [
-        "lefthook.yml:112"
+        "lefthook.yml:112",
+        "AGENTS.md:15"
       ],
-      "what": "Runs the web unit tests from the git hooks.",
+      "what": "Runs the web unit tests from the git hooks and from the agents' guide.",
       "in_daodan": "not measured"
     },
     {
@@ -2207,7 +2762,10 @@
         ]
       },
       "what": "Load test of HTTP requests.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "test/README.md:7"
+      ]
     },
     {
       "kind": "tests",
@@ -2495,6 +3053,31 @@
       "unit": "owncast-browser-tests",
       "root": "test/automated/browser",
       "argv": [
+        "./run.sh"
+      ],
+      "runner": "cypress",
+      "scope": "ui",
+      "from_docs": true,
+      "configured_in": "test/automated/browser/run.sh:104",
+      "port": 8080,
+      "port_in": "test/automated/tools.sh:76",
+      "surface": "web",
+      "targets": [
+        "github.com/owncast/owncast",
+        "owncast-web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/browser/README.md:11",
+      "has": "./run.sh",
+      "what": "Bundles the website, starts a server and runs every group of browser tests on the own computer; a group name as argument runs that group only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "owncast-browser-tests",
+      "root": "test/automated/browser",
+      "argv": [
         "npx",
         "cypress",
         "run",
@@ -2555,6 +3138,36 @@
       "root": "test/automated/browser",
       "argv": [
         "run_cypress",
+        "mobile-offline",
+        "mobile",
+        "cypress/e2e/offline/*.cy.js",
+        "viewportWidth=375,viewportHeight=667"
+      ],
+      "shell": true,
+      "runner": "cypress",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/browser/run.sh:126",
+      "has": "mobile-offline",
+      "inside": "test/automated/browser/run.sh",
+      "port": 8080,
+      "port_in": "test/automated/tools.sh:76",
+      "surface": "web",
+      "what": "Tests the viewer website while offline, at the size of a phone.",
+      "in_daodan": "not measured",
+      "targets": [
+        "github.com/owncast/owncast",
+        "owncast-web"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "owncast-browser-tests",
+      "interface": "Viewer website",
+      "root": "test/automated/browser",
+      "argv": [
+        "run_cypress",
         "desktop-online",
         "desktop",
         "cypress/e2e/online/*.cy.js"
@@ -2579,6 +3192,44 @@
         ]
       },
       "what": "Tests the viewer website while a stream is live.",
+      "in_daodan": "not measured",
+      "targets": [
+        "github.com/owncast/owncast",
+        "owncast-web"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "owncast-browser-tests",
+      "interface": "Viewer website",
+      "root": "test/automated/browser",
+      "argv": [
+        "run_cypress",
+        "mobile-online",
+        "mobile",
+        "cypress/e2e/online/*.cy.js",
+        "viewportWidth=375,viewportHeight=667"
+      ],
+      "shell": true,
+      "runner": "cypress",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/browser/run.sh:135",
+      "has": "mobile-online",
+      "inside": "test/automated/browser/run.sh",
+      "port": 8080,
+      "port_in": "test/automated/tools.sh:76",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "test stream",
+            "at": "test/automated/browser/run.sh:132"
+          }
+        ]
+      },
+      "what": "Tests the viewer website while a stream is live, at the size of a phone.",
       "in_daodan": "not measured",
       "targets": [
         "github.com/owncast/owncast",
@@ -2617,7 +3268,7 @@
     {
       "kind": "tests",
       "unit": "owncast-browser-tests",
-      "interface": "Admin",
+      "interface": "Viewer website",
       "root": "test/automated/browser",
       "argv": [
         "run_cypress",
@@ -2636,7 +3287,7 @@
       "port": 8080,
       "port_in": "test/automated/tools.sh:76",
       "surface": "web",
-      "note": "The specs drive the viewer website and the admin's followers page.",
+      "note": "The follow spec also opens the admin's followers page.",
       "what": "Tests following and the Fediverse sign-in with a fake remote server.",
       "in_daodan": "not measured",
       "targets": [
@@ -3035,6 +3686,443 @@
       "why": "next dev runs on Node, whose inspector is the documented way to attach a debugger.",
       "what": "Runs the development server with the Node inspector.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "$f",
+        "s3://$S3_BUCKET/$PREFIX/$stable",
+        "--endpoint-url",
+        "$S3_ENDPOINT",
+        "--acl",
+        "public-read",
+        "--content-type",
+        "application/zip",
+        "--content-disposition",
+        "attachment; filename=$name",
+        "--no-progress"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "Earthly",
+        "step": 8,
+        "conditional": true,
+        "command": "aws s3 cp"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "earthly",
+            "-P",
+            "+package-all",
+            "--version=$VERSION"
+          ],
+          "declared_in": ".github/workflows/container.yaml:110"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "S3_BUCKET",
+            "at": ".github/workflows/container.yaml:97"
+          },
+          {
+            "name": "S3_ACCESS_KEY",
+            "at": ".github/workflows/container.yaml:98"
+          },
+          {
+            "name": "S3_SECRET",
+            "at": ".github/workflows/container.yaml:99"
+          },
+          {
+            "name": "S3_ENDPOINT",
+            "at": ".github/workflows/container.yaml:100"
+          },
+          {
+            "name": "S3_REGION",
+            "at": ".github/workflows/container.yaml:101"
+          }
+        ]
+      },
+      "note": "Only on the nightly schedule and on a manual run; without S3_BUCKET or S3_ENDPOINT it publishes nothing.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/container.yaml:174",
+      "has": "aws s3 cp \"$f\"",
+      "what": "Publishes the nightly zipped binaries of six platforms to the object store.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "dist/index.html",
+        "s3://$S3_BUCKET/$PREFIX/index.html",
+        "--endpoint-url",
+        "$S3_ENDPOINT",
+        "--acl",
+        "public-read",
+        "--content-type",
+        "text/html",
+        "--no-progress"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "Earthly",
+        "step": 8,
+        "conditional": true,
+        "command": "aws s3 cp"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "earthly",
+            "-P",
+            "+package-all",
+            "--version=$VERSION"
+          ],
+          "declared_in": ".github/workflows/container.yaml:110"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "S3_BUCKET",
+            "at": ".github/workflows/container.yaml:97"
+          },
+          {
+            "name": "S3_ACCESS_KEY",
+            "at": ".github/workflows/container.yaml:98"
+          },
+          {
+            "name": "S3_SECRET",
+            "at": ".github/workflows/container.yaml:99"
+          },
+          {
+            "name": "S3_ENDPOINT",
+            "at": ".github/workflows/container.yaml:100"
+          },
+          {
+            "name": "S3_REGION",
+            "at": ".github/workflows/container.yaml:101"
+          }
+        ]
+      },
+      "note": "Only on the nightly schedule and on a manual run.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/container.yaml:178",
+      "has": "aws s3 cp dist/index.html",
+      "what": "Publishes the page that lists the nightly binaries to the object store.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "earthly",
+        "--push",
+        "+docker-all",
+        "--images=owncast/owncast:0.1.0 owncast/owncast:latest gabekangas/owncast:0.1.0 gabekangas/owncast:latest",
+        "--version=0.1.0"
+      ],
+      "from_docs": true,
+      "configured_in": "Earthfile:14",
+      "needs": {
+        "tools": [
+          {
+            "name": "earthly",
+            "at": "docs/Release.md:9"
+          }
+        ]
+      },
+      "note": "A step by hand, after a login to Docker Hub (docs/Release.md:10); the version is the example of the page.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Release.md:42",
+      "has": "earthly --push +docker-all",
+      "what": "Builds the images of a release for four platforms and pushes them to Docker Hub.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [],
+      "interface": "Storybook",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "chromaui/action@v18",
+        "job": "chromatic-deployment",
+        "step": 7,
+        "conditional": true
+      },
+      "configured_in": "web/package.json:26",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/chromatic.yml:89"
+        }
+      ],
+      "note": "Not for changes of Renovate and only when a source of web/ changed.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/chromatic.yml:93",
+      "has": "chromaui/action@v18",
+      "what": "Builds the Storybook and publishes it to Chromatic, which compares the pictures of the stories.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "owncast-web",
+      "root": ".",
+      "argv": [],
+      "interface": "Storybook",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/repository-dispatch@v4",
+        "job": "build-and-deploy",
+        "step": 7,
+        "conditional": true
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "BUNDLE_STORYBOOK_OWNCAST_ONLINE",
+            "at": ".github/workflows/build-storybook.yml:86"
+          }
+        ]
+      },
+      "note": "The build of the same job is not sent: the other repository makes its own.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-storybook.yml:84",
+      "has": "peter-evans/repository-dispatch@v4",
+      "what": "Asks the repository of the project website to publish the library of components.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "screenshot-diff/img",
+        "s3://$S3_BUCKET/$PREFIX",
+        "--recursive",
+        "--acl",
+        "public-read",
+        "--content-type",
+        "image/png",
+        "--no-progress",
+        "--endpoint-url",
+        "$S3_ENDPOINT"
+      ],
+      "shell": true,
+      "interface": "Storybook",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "storybook-screenshots",
+        "step": 11,
+        "conditional": true,
+        "command": "aws s3 cp"
+      },
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "node",
+            ".storybook/tools/screenshot-changed-stories.mjs"
+          ],
+          "declared_in": ".github/workflows/storybook-screenshots.yml:111"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "S3_BUCKET",
+            "at": ".github/workflows/storybook-screenshots.yml:120"
+          },
+          {
+            "name": "S3_ACCESS_KEY",
+            "at": ".github/workflows/storybook-screenshots.yml:121"
+          },
+          {
+            "name": "S3_SECRET",
+            "at": ".github/workflows/storybook-screenshots.yml:122"
+          },
+          {
+            "name": "S3_ENDPOINT",
+            "at": ".github/workflows/storybook-screenshots.yml:123"
+          },
+          {
+            "name": "S3_REGION",
+            "at": ".github/workflows/storybook-screenshots.yml:124"
+          },
+          {
+            "name": "PR_NUMBER",
+            "at": ".github/workflows/storybook-screenshots.yml:125"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/storybook-screenshots.yml:135",
+      "has": "aws s3 cp screenshot-diff/img",
+      "what": "Publishes the pictures of the changed stories of a pull request to the object store.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "owncast-browser-tests",
+      "root": "test/automated/browser/cypress",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "$f",
+        "s3://$S3_BUCKET/$key",
+        "--endpoint-url",
+        "$S3_ENDPOINT",
+        "--acl",
+        "public-read",
+        "--content-type",
+        "video/mp4",
+        "--no-progress"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "cypress-run",
+        "step": 12,
+        "conditional": true,
+        "command": "aws s3 cp"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "S3_BUCKET",
+            "at": ".github/workflows/browser-testing.yml:201"
+          },
+          {
+            "name": "S3_ACCESS_KEY",
+            "at": ".github/workflows/browser-testing.yml:202"
+          },
+          {
+            "name": "S3_SECRET",
+            "at": ".github/workflows/browser-testing.yml:203"
+          },
+          {
+            "name": "S3_ENDPOINT",
+            "at": ".github/workflows/browser-testing.yml:204"
+          },
+          {
+            "name": "S3_REGION",
+            "at": ".github/workflows/browser-testing.yml:205"
+          },
+          {
+            "name": "PR_NUMBER",
+            "at": ".github/workflows/browser-testing.yml:206"
+          }
+        ]
+      },
+      "note": "Not for a pull request from a fork.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/browser-testing.yml:247",
+      "has": "aws s3 cp \"$f\"",
+      "what": "Publishes the videos of the browser tests of a pull request to the object store.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "owncast-browser-tests",
+      "root": "test/automated/browser/cypress",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "$preview",
+        "s3://$S3_BUCKET/$preview_key",
+        "--endpoint-url",
+        "$S3_ENDPOINT",
+        "--acl",
+        "public-read",
+        "--content-type",
+        "image/png",
+        "--no-progress"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "cypress-run",
+        "step": 12,
+        "conditional": true,
+        "command": "aws s3 cp"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "S3_BUCKET",
+            "at": ".github/workflows/browser-testing.yml:201"
+          },
+          {
+            "name": "S3_ACCESS_KEY",
+            "at": ".github/workflows/browser-testing.yml:202"
+          },
+          {
+            "name": "S3_SECRET",
+            "at": ".github/workflows/browser-testing.yml:203"
+          },
+          {
+            "name": "S3_ENDPOINT",
+            "at": ".github/workflows/browser-testing.yml:204"
+          },
+          {
+            "name": "S3_REGION",
+            "at": ".github/workflows/browser-testing.yml:205"
+          },
+          {
+            "name": "PR_NUMBER",
+            "at": ".github/workflows/browser-testing.yml:206"
+          }
+        ]
+      },
+      "note": "Not for a pull request from a fork.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/browser-testing.yml:258",
+      "has": "aws s3 cp \"$preview\"",
+      "what": "Publishes the preview picture of each video of the browser tests to the object store.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3282,6 +4370,11 @@
           "where": "ci",
           "at": ".github/workflows/container.yaml:58",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/container.yaml:85",
+          "how": "secret"
         }
       ],
       "what": "Token for the container registry."
@@ -3333,6 +4426,41 @@
         {
           "where": "ci",
           "at": ".github/workflows/translations.yml:67",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/activitypub-tests.yaml:108",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/activitypub-tests.yaml:187",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/activitypub-tests.yaml:231",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/activitypub-tests.yaml:277",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-storybook.yml:80",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/generate-api-documentation.yaml:35",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations.yml:85",
           "how": "secret"
         }
       ],
@@ -3396,6 +4524,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/browser-testing.yml:201",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/storybook-screenshots.yml:98",
           "how": "secret"
         }
       ],
@@ -3510,6 +4643,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/browser-testing.yml:204",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/storybook-screenshots.yml:99",
           "how": "secret"
         }
       ],
@@ -3634,6 +4772,11 @@
           "where": "ci",
           "at": ".github/workflows/storybook-screenshots.yml:132",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/browser-testing.yml:218",
+          "how": "reference"
         }
       ],
       "what": "Region for the aws command."
@@ -3654,6 +4797,11 @@
           "where": "ci",
           "at": ".github/workflows/translations.yml:68",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations.yml:86",
+          "how": "secret"
         }
       ],
       "what": "Project on Crowdin."
@@ -3673,6 +4821,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/translations.yml:69",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations.yml:87",
           "how": "secret"
         }
       ],
@@ -3715,12 +4868,12 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "web/.env.development",
+          "at": "web/.env.development:3",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "web/.env.production",
+          "at": "web/.env.production:1",
           "how": "literal"
         },
         {
@@ -3747,7 +4900,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "web/.env.development",
+          "at": "web/.env.development:1",
           "how": "literal"
         }
       ],
@@ -3769,7 +4922,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "web/.env.development",
+          "at": "web/.env.development:2",
           "how": "literal"
         }
       ],
@@ -4605,6 +5758,84 @@
       "what": "Folder of the test certificates."
     },
     {
+      "name": "CERT_FILE",
+      "secret": false,
+      "units": [
+        "github.com/owncast/owncast"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "test/automated/activitypub/Caddyfile:17",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/automated/activitypub/test-federation.sh:306",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "test/automated/activitypub/dev-up.sh:169",
+          "how": "reference"
+        }
+      ],
+      "what": "Certificate that the HTTPS proxy of the federation tests serves; the scripts set it."
+    },
+    {
+      "name": "KEY_FILE",
+      "secret": false,
+      "units": [
+        "github.com/owncast/owncast"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "test/automated/activitypub/Caddyfile:17",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/automated/activitypub/test-federation.sh:307",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "test/automated/activitypub/dev-up.sh:169",
+          "how": "reference"
+        }
+      ],
+      "what": "File with the private key of that certificate; the scripts set it."
+    },
+    {
+      "name": "GOCOVERDIR",
+      "secret": false,
+      "units": [
+        "github.com/owncast/owncast"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/automated/tools.sh:195",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/automated/tools.sh:91",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder where the server built with coverage writes its counters; the script makes it."
+    },
+    {
       "name": "HOST_UID",
       "secret": false,
       "units": [
@@ -4733,6 +5964,21 @@
           "where": "ci",
           "at": ".github/workflows/browser-testing.yml:206",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/storybook-screenshots.yml:100",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/storybook-screenshots.yml:125",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/browser-testing.yml:285",
+          "how": "reference"
         }
       ],
       "what": "Number of the pull request."
@@ -4756,10 +6002,35 @@
       "needed_for": [
         "tests of owncast-browser-tests",
         "tests of test/automated/api",
+        "tests of owncast-auth-gate-integration-tests",
+        "tests of owncast-plugin-integration-tests",
+        "tests of github.com/owncast/owncast",
         "Administrator sign-in",
-        "Server settings change"
+        "Server settings change",
+        "Streamer's identity on another site",
+        "Stream title change",
+        "Broadcast disconnection by the streamer",
+        "Stream keys change",
+        "Video output settings",
+        "Object storage settings",
+        "Logo change",
+        "Emoji upload",
+        "User moderation in the admin",
+        "Message visibility in the admin",
+        "Follow request decision",
+        "Follower removal",
+        "Post to the followers",
+        "Featured server request",
+        "Featured server removal",
+        "Directory registration reset",
+        "Webhook registration",
+        "Access token creation",
+        "Plugin installation from the catalog",
+        "Plugin upload",
+        "Plugin activation",
+        "Plugin settings change"
       ],
-      "what": "The one administrator, whose name is fixed and whose password has a built-in default until it is changed."
+      "what": "The one administrator, whose name is fixed and whose password has a built-in default until it is changed; after a request with the password the server also accepts a session cookie."
     },
     {
       "interface": "Admin",
@@ -4818,6 +6089,25 @@
         "tests of test/automated/api"
       ],
       "what": "An anonymous chat user, created when the page opens; its token identifies the viewer."
+    },
+    {
+      "interface": "Viewer website",
+      "unit": "github.com/owncast/owncast",
+      "method": "token",
+      "at": "webserver/handlers/handler.go:54",
+      "has": "RequireUserModerationScopeAccesstoken",
+      "checked_at": "webserver/router/middleware/auth.go:245",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "webserver/handlers/admin/chat.go:212"
+      },
+      "needed_for": [
+        "Message removal by a moderator",
+        "User ban by a moderator",
+        "User details for a moderator"
+      ],
+      "what": "A chat user whom the administrator made a moderator; the same chat token then opens the moderation routes."
     },
     {
       "interface": "Viewer website",
@@ -4925,9 +6215,28 @@
       },
       "needed_for": [
         "Live broadcast",
-        "tests of test/automated/hls"
+        "tests of test/automated/hls",
+        "tests of test/automated/api",
+        "tests of owncast-browser-tests"
       ],
       "what": "The stream key of the broadcasting software, with a built-in default."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/owncast/owncast",
+      "method": "api key",
+      "at": "main.go:60",
+      "has": "streamkey",
+      "checked_at": "services/rtmp/rtmp.go:77",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "main.go:449"
+      },
+      "needed_for": [
+        "Live broadcast"
+      ],
+      "what": "A stream key given with a command line flag at start; for that session it replaces the saved ones."
     },
     {
       "interface": null,
@@ -5010,48 +6319,6 @@
       "why": "the script gives none and the static export is not served that way"
     },
     {
-      "class": "environment_file",
-      "unit": "owncast-web",
-      "what": "web/.env.development (NEXT_PUBLIC_ADMIN_USERNAME, NEXT_PUBLIC_ADMIN_STREAMKEY, NEXT_PUBLIC_API_HOST) and web/.env.production (NEXT_PUBLIC_API_HOST): only the names were read",
-      "why": "committed files of values"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "github.com/owncast/owncast",
-      "what": "default administrator password and default stream key, config/defaults.go:47 and config/defaults.go:54",
-      "why": "built-in defaults until the streamer changes them"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "github.com/owncast/owncast",
-      "what": "default secret of webhooks that existed before the column, persistence/migrations/00005_add_secret_to_webhooks.sql",
-      "why": "default value of a migration"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "github.com/owncast/owncast",
-      "what": "the same default credentials in AGENTS.md:52, test/ocTestStream.sh:36, test/populateContent.sh:13, test/automated/tools.sh:164, test/automated/activitypub/dev-up.sh:48, test/automated/browser/cypress/e2e/admin/01-admin_smoke.cy.js:14 and other test helpers",
-      "why": "documentation and tests of a fresh server"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "owncast-browser-tests",
-      "what": "the record key of the Cypress project, test/automated/browser/run.sh:34",
-      "why": "written in the script"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "owncast-web",
-      "what": "the Chromatic project token, .github/workflows/chromatic.yml:96",
-      "why": "written in the workflow"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "owncast-auth-gate-integration-tests",
-      "what": "the client secret of the fake OAuth provider, test/automated/auth/fake-oauth-server.mjs:22",
-      "why": "fixture of the tests"
-    },
-    {
       "class": "no_test_account",
       "unit": "github.com/owncast/owncast",
       "what": "the sign-ins with IndieAuth and with a Fediverse account need a site or an account of a third party, outside the tests",
@@ -5060,44 +6327,62 @@
     {
       "class": "other_kind",
       "unit": "github.com/owncast/owncast",
-      "what": "make lint, make fmt, make install-hooks, make clean, golangci-lint in CI, shellcheck, actionlint, trivy config, the release steps of container.yaml, redocly build-docs, and the git hooks of lefthook.yml",
-      "why": "lint, format, clean, release and documentation"
+      "what": "make lint, make fmt, make install-hooks, make clean, make help, golangci-lint in CI, shellcheck, actionlint, trivy config, CodeQL, redocly lint, redocly build-docs (.github/workflows/generate-api-documentation.yaml:25), the other git hooks of lefthook.yml, and the workflows for pull request checklists, labels, reminders and stale issues",
+      "why": "lint, format, clean, documentation and care of the repository"
     },
     {
       "class": "other_kind",
       "unit": "owncast-web",
-      "what": "check, check:lint, check:format, check:unused, typecheck, lint, lint:changed, stylelint, stylelint:changed, format, format:changed, licenses, and in CI eslint, prettier, knip, stylelint, chromatic and screenshot-changed-stories.mjs",
-      "why": "lint, format, types, licenses and visual review"
+      "what": "check, check:lint, check:format, check:unused, typecheck, lint, lint:changed, stylelint, stylelint:changed, format, format:changed, licenses, and in CI eslint, prettier, knip, stylelint, screenshot-changed-stories.mjs, and the exchange of the interface texts with Crowdin (.github/workflows/translations.yml:60 and :72)",
+      "why": "lint, format, types, licenses, visual review and translations; none starts, tests or publishes the product"
     },
     {
       "class": "other_kind",
       "unit": "screenshots",
-      "what": "run.sh and node index.js",
+      "what": "run.sh and node index.js; the declared test script (test/automated/screenshots/package.json:7) only prints an error",
       "why": "a job that takes screenshots"
     },
     {
       "class": "other_kind",
       "unit": "test",
-      "what": "test-local.sh and contrib/local-test.bat, which publish a local server through a tunnel",
+      "what": "test-local.sh and contrib/local-test.bat, which publish a local server through a tunnel, and node userColorsTest.js, which prints a page with sample chat colours",
       "why": "neither starts nor tests a module"
     },
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "the publication of the Storybook and the plugin SDK",
+      "what": "the build and the address of the published library of components, after build-storybook.yml:84 asks for it, and the releases of the plugin SDK",
       "why": "they are in other repositories (owncast.github.io, plugin-sdk)"
     },
     {
       "class": "not_established",
       "unit": null,
-      "what": "how a tagged release is built and published",
-      "why": "docs/Release.md describes manual steps and the workflows publish only nightly builds"
+      "what": "how the archives of a release reach GitHub: the page says to create the release and to upload the archives by hand in the browser (docs/Release.md:22-24), so no command does it",
+      "why": "the build and the Docker Hub push of a release have commands in docs/Release.md:19, :33 and :42, and the workflows publish only nightly builds"
     },
     {
       "class": "not_established",
       "unit": "github.com/owncast/owncast",
-      "what": "test/automated/activitypub/test-following.sh is run by no workflow",
-      "why": "the README and the workflow name the other scripts"
+      "what": "test/automated/activitypub/test-following.sh is run by no workflow and by no documented command",
+      "why": "the README only describes it beside test-federation.sh, which is the script that runs by default"
+    },
+    {
+      "class": "other_kind",
+      "unit": "owncast-browser-tests",
+      "what": "the declared test script (test/automated/browser/package.json:7) only prints an error",
+      "why": "run.sh starts Cypress without it"
+    },
+    {
+      "class": "no_tests",
+      "unit": "github.com/owncast/owncast/tools",
+      "what": "the module of the development tools has no test",
+      "why": "tools/tools.go only keeps the versions of the tools"
+    },
+    {
+      "class": "no_tests",
+      "unit": "native-wasm-test",
+      "what": "the native plugin has no test of its own",
+      "why": "it is a fixture that the plugin tests install"
     }
   ]
 }

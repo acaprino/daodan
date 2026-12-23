@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "mremoteng",
   "commit": "647e51342c41d7c8f609f5fef50ef5238ab1e9ff",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -142,16 +142,7 @@
     },
     {
       "kind": "prepares",
-      "unit": null,
-      "whole_system": true,
-      "targets": [
-        "mRemoteNG",
-        "mRemoteNG.PluginContracts",
-        "mRemoteNG.Plugins.PortScan",
-        "mRemoteNG.Plugins.SshTransfer",
-        "mRemoteNG.Plugins.AWS",
-        "mRemoteNG.Plugins.MultiAddress"
-      ],
+      "unit": "mRemoteNG.PluginContracts",
       "root": ".",
       "argv": [
         "Copy-Item",
@@ -167,9 +158,22 @@
         "README.md:108"
       ],
       "has": "mRp.Contracts.dll .\\mRemoteNG\\bin\\x64\\Release\\Assemblies\\",
-      "what": "Copies the shared plugin contracts DLL into Assemblies\\ and the four built mRp.*.dll plugin assemblies into Plugins\\ (lines 30-34).",
-      "note": "Followed by four Copy-Item commands (README.plugins.md:31-34) copying mRp.PortScan.dll, mRp.SshTransfer.dll, mRp.AWS.dll, and mRp.MultiAddress.dll into mRemoteNG\\bin\\x64\\Release\\Plugins\\.",
-      "in_daodan": "not measured"
+      "what": "Copies the shared plugin contracts DLL into the Assemblies\\ folder of the built app.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "mRemoteNG.Plugins.sln",
+            "-c",
+            "Release",
+            "-p:Platform=x64"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -331,6 +335,12 @@
             "name": "dotnet 11 SDK",
             "at": "README.md:81"
           }
+        ],
+        "env": [
+          {
+            "name": "ProgramFiles(x86)",
+            "at": "README.md:88"
+          }
         ]
       },
       "what": "Builds the main mRemoteNG.sln solution (app, ExternalConnectors, PluginContracts, ObjectListView, tests, CustomActions, Installer) locally on Windows.",
@@ -389,6 +399,12 @@
             "name": "Visual Studio 2026 MSBuild",
             "at": "README.plugins.md:7"
           }
+        ],
+        "env": [
+          {
+            "name": "ProgramFiles(x86)",
+            "at": "README.plugins.md:10"
+          }
         ]
       },
       "what": "Builds mRemoteNG.Plugins.sln with Visual Studio 2026 MSBuild on Windows.",
@@ -424,9 +440,29 @@
       "grade": "dichiarato",
       "declared_in": "mRemoteNGInstaller/Installer/Installer.wixproj:36",
       "has": "Tools\\postbuild_installer.ps1",
-      "what": "Post-build MSBuild Exec step signing binaries and finalizing the WiX MSI installer output.",
-      "note": "Guarded by Condition=\"'$(APPVEYOR_BUILD_FOLDER)' != ''\" (Installer.wixproj:35), so it only runs under AppVeyor; requires optional MSBuild signing properties $(CertPath) and $(CertPassword).",
-      "in_daodan": "not measured"
+      "what": "Post-build step of the installer on AppVeyor: signs the binaries, verifies the signatures, renames and copies the MSI, then runs the scripts that publish the update files and releases.json to the website repository.",
+      "note": "Runs only when APPVEYOR_BUILD_FOLDER is set (Installer.wixproj:35), for a Release configuration and an AppVeyor project whose name has no (CI) (Tools/postbuild_installer.ps1:45). Without CertPath and CertPassword nothing is signed (Tools/sign_binaries.ps1:36, 56). The publications have their own entries.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "APPVEYOR_BUILD_FOLDER",
+            "at": "mRemoteNGInstaller/Installer/Installer.wixproj:35"
+          },
+          {
+            "name": "APPVEYOR_PROJECT_NAME",
+            "at": "Tools/postbuild_installer.ps1:45"
+          },
+          {
+            "name": "CertPath",
+            "at": "mRemoteNGInstaller/Installer/Installer.wixproj:36"
+          },
+          {
+            "name": "CertPassword",
+            "at": "mRemoteNGInstaller/Installer/Installer.wixproj:36"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -443,7 +479,20 @@
       "declared_in": "mRemoteNGInstaller/Installer/Installer.wixproj:1",
       "has": "WixToolset.Sdk/7.0.0",
       "what": "Builds the WiX Toolset v7 MSI installer package from Installer.wixproj.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "msbuild",
+            "mRemoteNG.sln",
+            "-p:Configuration=Release",
+            "-p:Platform=x64"
+          ],
+          "declared_in": "DEPLOYMENT_OPTIONS.md:29"
+        }
+      ],
+      "note": "The package harvests mRemoteNG/bin/x64/$(Configuration) (Installer.wixproj:12), so the app is built first. A build of mRemoteNG.sln also builds this project."
     },
     {
       "kind": "builds",
@@ -586,23 +635,23 @@
       "argv": [
         "dotnet",
         "test",
-        "mRemoteNGTests/mRemoteNGTests.csproj",
-        "-p:Platform=x64"
+        "mRemoteNGTests/mRemoteNGTests.csproj"
       ],
       "runner": "dotnet test (NUnit)",
       "scope": "unit",
-      "source": "convention",
+      "source": "project",
       "grade": "dichiarato",
-      "declared_in": "mRemoteNGTests/mRemoteNGTests.csproj:26",
-      "has": "<PackageReference Include=\"NUnit\" />",
+      "declared_in": ".github/copilot-instructions.md:39",
+      "has": "dotnet test mRemoteNGTests/mRemoteNGTests.csproj",
       "evidence": "mRemoteNGTests/App/ProgramRootTests.cs:9",
-      "what": "Runs the main NUnit unit and integration test suite (187 test files, 1,585 test/case attributes) against mRemoteNG.",
-      "note": "Requires mRemoteNG to be built first with Visual Studio MSBuild so Interop.MSTSCLib.dll exists in mRemoteNG/bin/x64/$(Configuration)/.",
+      "what": "Runs the main NUnit unit and integration test suite (189 test files, 1,589 test/case attributes) against mRemoteNG.",
+      "note": "Requires mRemoteNG to be built first with Visual Studio MSBuild: the project takes Interop.MSTSCLib.dll from mRemoteNG/bin/$(Platform)/$(Configuration)/ (mRemoteNGTests.csproj:60). The documented command sets no platform, while the build output is under x64 or arm64: -p:Platform=x64 selects the built folder.",
       "in_daodan": "not measured",
       "targets": [
         "mRemoteNG",
         "ExternalConnectors"
-      ]
+      ],
+      "from_docs": true
     },
     {
       "kind": "tests",
@@ -681,11 +730,10 @@
       "surface": "windows",
       "root": ".",
       "argv": [
-        "mRemoteNG/bin/x64/Debug/mRemoteNG.exe",
-        "--skip-runtime-checks"
+        "mRemoteNG/bin/x64/Debug/mRemoteNG.exe"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
       "before": [
         {
           "root": ".",
@@ -699,19 +747,12 @@
           "declared_in": "README.md:88"
         }
       ],
-      "rests_on": [
-        "README.md:81",
-        "README.md:88",
-        "mRemoteNG/mRemoteNG.csproj:10",
-        "mRemoteNG/mRemoteNG.csproj:43",
-        "mRemoteNG/mRemoteNG.csproj:117",
-        "mRemoteNG/App/ProgramRoot.cs:38",
-        "mRemoteNG/App/ProgramRoot.cs:146"
-      ],
-      "why": "The app builds only with Visual Studio MSBuild (README.md:81, COM reference at mRemoteNG.csproj:117), whose Debug|x64 output is mRemoteNG/bin/x64/Debug/mRemoteNG.exe; --skip-runtime-checks bypasses the VC++ Redistributable check on dev hosts.",
-      "what": "Starts the mRemoteNG Windows desktop application and opens the main DockPanelSuite workspace.",
-      "note": "Also hosts the docked Connection Tree Window, Connection Sessions Panel, Connection Config Panel, Options Window, Active Directory Import Window, External Tools Window, Update Window, Notifications and Error Window, and Export and Password Dialogs.",
-      "in_daodan": "not measured"
+      "what": "Starts the Debug build of the mRemoteNG Windows desktop application and opens the main DockPanelSuite workspace. Only this build shows the Options Management (Dev) page.",
+      "note": "Also hosts the docked Connection Tree Window, Connection Sessions Panel, Connection Config Panel, Options Window, Active Directory Import Window, External Tools Window, Update Window, Notifications and Error Window, and Export and Password Dialogs. The guide names no path: it is the Debug|x64 output (mRemoteNG.csproj:43). --skip-runtime-checks skips the check of the Visual C++ Redistributable (ProgramRoot.cs:146). The documented switches are /cons or /c with a connections file, /reset, /resetpos, /resetpanels, /resettoolbar and /noreconnect (mRemoteNGDocumentation/command_line_switches.rst:7-36).",
+      "in_daodan": "not measured",
+      "declared_in": "OptionsManagementDevGuide.md:61",
+      "has": "Open mRemoteNG in DEBUG build",
+      "from_docs": true
     },
     {
       "kind": "starts",
@@ -720,24 +761,20 @@
       "surface": "windows",
       "root": ".",
       "argv": [
-        "mRemoteNG/bin/x64/Release/mRemoteNG.exe",
-        "--skip-runtime-checks"
+        "mRemoteNG/bin/x64/Release/mRemoteNG.exe"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
       "before": [
         {
           "root": ".",
           "argv": [
-            "&",
-            "\"$env:MSBUILD_EXE\"",
-            "\"$Env:GITHUB_WORKSPACE\\mRemoteNG\\mRemoteNG.csproj\"",
-            "/p:Configuration=\"Release\"",
-            "/p:Platform=${{ matrix.platform }}",
-            "/p:MSBuildEnableWorkloadResolver=false",
-            "/verbosity:minimal"
+            "msbuild",
+            "mRemoteNG.sln",
+            "-p:Configuration=Release",
+            "-p:Platform=x64"
           ],
-          "declared_in": ".github/workflows/Build_mR-NB.yml:157"
+          "declared_in": "DEPLOYMENT_OPTIONS.md:29"
         },
         {
           "root": ".",
@@ -759,17 +796,51 @@
             ".\\mRemoteNG\\bin\\x64\\Release\\Assemblies\\"
           ],
           "declared_in": "README.plugins.md:30"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Copy-Item",
+            ".\\mRemoteNG.Plugins.PortScan\\bin\\x64\\Release\\net11.0-windows10.0.26100.0\\mRp.PortScan.dll",
+            ".\\mRemoteNG\\bin\\x64\\Release\\Plugins\\"
+          ],
+          "declared_in": "README.plugins.md:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Copy-Item",
+            ".\\mRemoteNG.Plugins.SshTransfer\\bin\\x64\\Release\\net11.0-windows10.0.26100.0\\mRp.SshTransfer.dll",
+            ".\\mRemoteNG\\bin\\x64\\Release\\Plugins\\"
+          ],
+          "declared_in": "README.plugins.md:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Copy-Item",
+            ".\\mRemoteNG.Plugins.AWS\\bin\\x64\\Release\\net11.0-windows10.0.26100.0\\mRp.AWS.dll",
+            ".\\mRemoteNG\\bin\\x64\\Release\\Plugins\\"
+          ],
+          "declared_in": "README.plugins.md:33"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Copy-Item",
+            ".\\mRemoteNG.Plugins.MultiAddress\\bin\\x64\\Release\\net11.0-windows10.0.26100.0\\mRp.MultiAddress.dll",
+            ".\\mRemoteNG\\bin\\x64\\Release\\Plugins\\"
+          ],
+          "declared_in": "README.plugins.md:34"
         }
       ],
-      "rests_on": [
-        "mRemoteNG/mRemoteNG.csproj:60",
-        "mRemoteNG/Plugins/PluginService.cs:72",
-        "README.plugins.md:30",
-        "mRemoteNG/App/ProgramRoot.cs:146"
-      ],
-      "why": "Running mRemoteNG with its four dynamically loaded plugins requires building both solutions and staging mRp.Contracts.dll into Assemblies\\ and mRp.*.dll into Plugins\\ before starting mRemoteNG.exe.",
-      "what": "Builds the app and plugins, stages plugin assemblies into Plugins\\, and launches mRemoteNG with all plugins enabled.",
-      "in_daodan": "not measured"
+      "what": "Starts the framework-dependent Release build of mRemoteNG with the plugins staged in its Plugins\\ folder.",
+      "in_daodan": "not measured",
+      "declared_in": "DEPLOYMENT_OPTIONS.md:151",
+      "has": "Run mRemoteNG.exe",
+      "from_docs": true,
+      "interface": "Main Workspace",
+      "note": "The guide starts this build on a machine without the .NET 11 Desktop Runtime to see the download prompt. The plugin build and the copies are needed only to have the four plugins: the app starts without them."
     },
     {
       "kind": "deploys",
@@ -787,7 +858,774 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/Build_mR-NB.yml:396",
       "has": "softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60",
-      "what": "Create or update a GitHub release (prerelease).",
+      "what": "Create or update a GitHub release (prerelease) with the four ZIP files: x64 and ARM64, framework-dependent and self-contained.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/Build_mR-NB.yml:398"
+          }
+        ]
+      },
+      "note": "Runs on a manual start, or on a push to v1.78.2-dev whose commit message contains \"NB release\" (Build_mR-NB.yml:3-7, 53-55)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "mRemoteNG.Plugins.PortScan",
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        ".\\mRemoteNG.Plugins.PortScan\\bin\\x64\\Release\\net11.0-windows10.0.26100.0\\mRp.PortScan.dll",
+        ".\\mRemoteNG\\bin\\x64\\Release\\Plugins\\"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.plugins.md:31",
+      "has": "mRp.PortScan.dll .\\mRemoteNG\\bin\\x64\\Release\\Plugins\\",
+      "shell": true,
+      "from_docs": true,
+      "also_in": [
+        "README.md:109"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "mRemoteNG.Plugins.sln",
+            "-c",
+            "Release",
+            "-p:Platform=x64"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
+      "what": "Copies the built PortScan plugin into the Plugins\\ folder of the app, which loads it at startup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mRemoteNG.Plugins.SshTransfer",
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        ".\\mRemoteNG.Plugins.SshTransfer\\bin\\x64\\Release\\net11.0-windows10.0.26100.0\\mRp.SshTransfer.dll",
+        ".\\mRemoteNG\\bin\\x64\\Release\\Plugins\\"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.plugins.md:32",
+      "has": "mRp.SshTransfer.dll .\\mRemoteNG\\bin\\x64\\Release\\Plugins\\",
+      "shell": true,
+      "from_docs": true,
+      "also_in": [
+        "README.md:110"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "mRemoteNG.Plugins.sln",
+            "-c",
+            "Release",
+            "-p:Platform=x64"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
+      "what": "Copies the built SshTransfer plugin into the Plugins\\ folder of the app, which loads it at startup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mRemoteNG.Plugins.AWS",
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        ".\\mRemoteNG.Plugins.AWS\\bin\\x64\\Release\\net11.0-windows10.0.26100.0\\mRp.AWS.dll",
+        ".\\mRemoteNG\\bin\\x64\\Release\\Plugins\\"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.plugins.md:33",
+      "has": "mRp.AWS.dll .\\mRemoteNG\\bin\\x64\\Release\\Plugins\\",
+      "shell": true,
+      "from_docs": true,
+      "also_in": [
+        "README.md:111"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "mRemoteNG.Plugins.sln",
+            "-c",
+            "Release",
+            "-p:Platform=x64"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
+      "what": "Copies the built AWS plugin into the Plugins\\ folder of the app, which loads it at startup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mRemoteNG.Plugins.MultiAddress",
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        ".\\mRemoteNG.Plugins.MultiAddress\\bin\\x64\\Release\\net11.0-windows10.0.26100.0\\mRp.MultiAddress.dll",
+        ".\\mRemoteNG\\bin\\x64\\Release\\Plugins\\"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.plugins.md:34",
+      "has": "mRp.MultiAddress.dll .\\mRemoteNG\\bin\\x64\\Release\\Plugins\\",
+      "shell": true,
+      "from_docs": true,
+      "also_in": [
+        "README.md:112"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "mRemoteNG.Plugins.sln",
+            "-c",
+            "Release",
+            "-p:Platform=x64"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
+      "what": "Copies the built MultiAddress plugin into the Plugins\\ folder of the app, which loads it at startup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mRemoteNG",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "-e",
+        "--id",
+        "mRemoteNG.mRemoteNG"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:147",
+      "has": "winget install -e --id mRemoteNG.mRemoteNG",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "winget",
+            "at": "README.md:147"
+          }
+        ]
+      },
+      "what": "Installs the published application with winget on Windows 11.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mRemoteNG",
+      "root": ".",
+      "argv": [
+        "msiexec",
+        "/i",
+        "C:\\Path\\To\\mRemoteNG-Installer.msi",
+        "[/qn]",
+        "[INSTALLDIR=value]",
+        "[IGNOREPREREQUISITES=value]",
+        "[/lv* <log path>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:157",
+      "has": "msiexec /i C:\\Path\\To\\mRemoteNG-Installer.msi",
+      "from_docs": true,
+      "note": "The parts in brackets are optional. /qn installs without a window, for all users; MSIINSTALLPERUSER=1 ALLUSERS=2 installs for the current user (README.md:159).",
+      "what": "Installs the MSI package from the command line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/copilot-instructions.md:26",
+      "has": "dotnet restore",
+      "from_docs": true,
+      "note": "The root folder holds two solutions, mRemoteNG.sln and mRemoteNG.Plugins.sln, and the command names neither.",
+      "what": "Restores the NuGet packages before a local build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "msbuild",
+        "mRemoteNG.sln",
+        "-p:Configuration=Release",
+        "-p:Platform=x64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DEPLOYMENT_OPTIONS.md:29",
+      "has": "msbuild mRemoteNG.sln -p:Configuration=Release -p:Platform=x64",
+      "from_docs": true,
+      "also_in": [
+        ".github/copilot-instructions.md:29"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 MSBuild",
+            "at": "README.md:81"
+          },
+          {
+            "name": "dotnet 11 SDK",
+            "at": "README.md:81"
+          }
+        ]
+      },
+      "what": "Builds the whole mRemoteNG.sln in the framework-dependent Release configuration for x64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "msbuild",
+        "mRemoteNG.sln",
+        "-p:Configuration=Release",
+        "-p:Platform=ARM64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DEPLOYMENT_OPTIONS.md:32",
+      "has": "msbuild mRemoteNG.sln -p:Configuration=Release -p:Platform=ARM64",
+      "from_docs": true,
+      "also_in": [
+        ".github/copilot-instructions.md:32"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 MSBuild",
+            "at": "README.md:81"
+          },
+          {
+            "name": "dotnet 11 SDK",
+            "at": "README.md:81"
+          }
+        ]
+      },
+      "what": "Builds the whole mRemoteNG.sln in the framework-dependent Release configuration for ARM64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mRemoteNG",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "mRemoteNG\\mRemoteNG.csproj",
+        "--configuration",
+        "Release",
+        "--runtime",
+        "win-x64",
+        "--self-contained",
+        "true",
+        "-p:Platform=x64",
+        "-p:PublishSingleFile=false",
+        "-p:PublishReadyToRun=true",
+        "-p:DefineConstants=\"SELF_CONTAINED\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DEPLOYMENT_OPTIONS.md:39",
+      "has": "dotnet publish mRemoteNG\\mRemoteNG.csproj",
+      "from_docs": true,
+      "shell": true,
+      "note": "The code compiles its portable form with the constant PORTABLE (ProgramRoot.cs:129), which only the configuration Release Self-Contained sets (mRemoteNG.csproj:78, 95). No code reads SELF_CONTAINED, so this build is not the one of the workflow.",
+      "what": "Publishes the app with the .NET runtime inside, for x64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mRemoteNG",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "mRemoteNG\\mRemoteNG.csproj",
+        "--configuration",
+        "Release",
+        "--runtime",
+        "win-arm64",
+        "--self-contained",
+        "true",
+        "-p:Platform=ARM64",
+        "-p:PublishSingleFile=false",
+        "-p:PublishReadyToRun=true",
+        "-p:DefineConstants=\"SELF_CONTAINED\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DEPLOYMENT_OPTIONS.md:49",
+      "has": "dotnet publish mRemoteNG\\mRemoteNG.csproj",
+      "from_docs": true,
+      "shell": true,
+      "note": "The code compiles its portable form with the constant PORTABLE (ProgramRoot.cs:129), which only the configuration Release Self-Contained sets (mRemoteNG.csproj:78, 95). No code reads SELF_CONTAINED, so this build is not the one of the workflow.",
+      "what": "Publishes the app with the .NET runtime inside, for ARM64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mRemoteNG",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build_mR-NB.yml:165",
+      "has": "(09) Validate SQL Client native asset layout",
+      "runner": "PowerShell",
+      "scope": "integration",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "Test-Path checks on the build output",
+        "job": "NB-Build-and-Release",
+        "step": 11
+      },
+      "what": "Checks that the framework-dependent build has the managed SQL client under Assemblies\\ and its native library under runtimes\\, and not the other way round.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mRemoteNG",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build_mR-NB.yml:186",
+      "has": "(09b) Validate Self-Contained publish layout",
+      "runner": "PowerShell",
+      "scope": "integration",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "Test-Path checks on the publish output",
+        "job": "NB-Build-and-Release",
+        "step": 12
+      },
+      "what": "Checks the folders of the self-contained publish: runtime files at the root, libraries and plugin contracts under Assemblies\\, translations under Languages\\.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mRemoteNG",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "\"$sourceDir\\*\"",
+        "-DestinationPath",
+        "${{ steps.version.outputs.zipname }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build_mR-NB.yml:307",
+      "has": "Compress-Archive -Path \"$sourceDir\\*\"",
+      "shell": true,
+      "what": "Packs the output of one variant in a ZIP, uploaded as a workflow artifact for one day. The release job publishes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mRemoteNGTests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "mRemoteNGTests/mRemoteNGTests.csproj",
+        "--filter",
+        "OptionsRepository"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "OptionsManagementDevGuide.md:152",
+      "has": "dotnet test mRemoteNGTests/mRemoteNGTests.csproj --filter \"OptionsRepository\"",
+      "runner": "dotnet test (NUnit)",
+      "scope": "unit",
+      "evidence": "mRemoteNGTests/Config/Settings/OptionsRepositoryTests.cs:1",
+      "from_docs": true,
+      "targets": [
+        "mRemoteNG"
+      ],
+      "what": "Runs only the tests of the options repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "mRemoteNG",
+      "root": ".",
+      "argv": [
+        "mRemoteNG/bin/x64/x64/Release/mRemoteNG.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DEPLOYMENT_OPTIONS.md:157",
+      "has": "Run mRemoteNG.exe",
+      "from_docs": true,
+      "interface": "Main Workspace",
+      "surface": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "&",
+            "\"$env:MSBUILD_EXE\"",
+            "\"$Env:GITHUB_WORKSPACE\\mRemoteNG\\mRemoteNG.csproj\"",
+            "/p:Configuration=\"Release Self-Contained\"",
+            "/p:Platform=${{ matrix.platform }}",
+            "/p:MSBuildEnableWorkloadResolver=false",
+            "/verbosity:minimal",
+            "/p:SelfContained=true",
+            "/p:RuntimeIdentifier=win-${{ matrix.arch }}",
+            "/p:PublishDir=\"$Env:GITHUB_WORKSPACE\\mRemoteNG\\bin\\${{ matrix.platform }}\\${{ matrix.arch }}\\Release\""
+          ],
+          "declared_in": ".github/workflows/Build_mR-NB.yml:163"
+        }
+      ],
+      "note": "The path is the PublishDir of the workflow for x64 (Build_mR-NB.yml:163). The guide names only the program.",
+      "what": "Starts the self-contained build, which needs no .NET runtime on the machine and keeps its settings beside the program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "mRemoteNGDocumentation",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:10",
+      "has": "configuration: mRemoteNGDocumentation/conf.py",
+      "launcher": {
+        "tool": "readthedocs",
+        "type": "sphinx"
+      },
+      "configured_in": ".readthedocs.yaml:10",
+      "needs": {
+        "files": [
+          {
+            "name": "mRemoteNGDocumentation/conf.py",
+            "at": ".readthedocs.yaml:10"
+          }
+        ]
+      },
+      "note": "The file has no command words: the service chooses the sphinx-build call. It installs no requirements, and mRemoteNGDocumentation/requirements.txt is empty.",
+      "what": "Read the Docs builds the Sphinx documentation and its PDF, and publishes them on mremoteng.readthedocs.io.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/create_upg_chk_files.ps1:137",
+      "has": "Set-GitHubContent -OwnerName $WebsiteTargetOwner",
+      "also_in": [
+        "Tools/create_upg_chk_files.ps1:157"
+      ],
+      "launcher": {
+        "tool": "powershell",
+        "type": "script",
+        "file": "Tools/create_upg_chk_files.ps1",
+        "command": "Set-GitHubContent"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "WEBSITE_UPDATE_ENABLED",
+            "at": "Tools/create_upg_chk_files.ps1:133"
+          },
+          {
+            "name": "WEBSITE_TARGET_OWNER",
+            "at": "Tools/postbuild_installer.ps1:53"
+          },
+          {
+            "name": "WEBSITE_TARGET_REPOSITORY",
+            "at": "Tools/postbuild_installer.ps1:53"
+          },
+          {
+            "name": "ACCESS_TOKEN",
+            "at": "Tools/github_functions.ps1:11"
+          }
+        ]
+      },
+      "note": "One file for the MSI (line 137) and one for the portable ZIP (line 157). Started by Tools/postbuild_installer.ps1:53 on AppVeyor.",
+      "what": "Writes the update check files that the installed app reads and commits them to the main branch of the website repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/update_and_upload_website_release_json_file.ps1:167",
+      "has": "-Path _data\\releases.json",
+      "launcher": {
+        "tool": "powershell",
+        "type": "script",
+        "file": "Tools/update_and_upload_website_release_json_file.ps1",
+        "command": "Set-GitHubContent"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "WEBSITE_UPDATE_ENABLED",
+            "at": "Tools/update_and_upload_website_release_json_file.ps1:163"
+          },
+          {
+            "name": "WEBSITE_TARGET_OWNER",
+            "at": "Tools/postbuild_installer.ps1:55"
+          },
+          {
+            "name": "WEBSITE_TARGET_REPOSITORY",
+            "at": "Tools/postbuild_installer.ps1:55"
+          },
+          {
+            "name": "ACCESS_TOKEN",
+            "at": "Tools/github_functions.ps1:11"
+          }
+        ]
+      },
+      "note": "Started by Tools/postbuild_installer.ps1:55 on AppVeyor.",
+      "what": "Commits the new version, address, checksum and size to _data/releases.json in the website repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/publish_to_github.ps1:75",
+      "has": "Publish-GitHubRelease -Owner $Owner -Repository $Repository",
+      "launcher": {
+        "tool": "powershell",
+        "type": "script",
+        "file": "Tools/publish_to_github.ps1",
+        "command": "Publish-GitHubRelease; Upload-GitHubReleaseAsset"
+      },
+      "note": "No file of the repository starts it. The token and the release data are mandatory parameters.",
+      "what": "Creates a GitHub release and uploads the MSI, the portable ZIP and their symbol packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/publish_draft_github_release.ps1:25",
+      "has": "Edit-GitHubRelease -Owner $Owner -Repository $Repository",
+      "launcher": {
+        "tool": "powershell",
+        "type": "script",
+        "file": "Tools/publish_draft_github_release.ps1",
+        "command": "Edit-GitHubRelease"
+      },
+      "note": "No file of the repository starts it. The release id and the token are mandatory parameters.",
+      "what": "Edits an existing GitHub release to publish its draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/zip_files.ps1:77",
+      "has": "7z a -bt -bd -bb1 -mx=9 -tzip",
+      "also_in": [
+        "Tools/zip_files.ps1:62"
+      ],
+      "launcher": {
+        "tool": "powershell",
+        "type": "script",
+        "file": "Tools/zip_files.ps1",
+        "command": "7z a"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": "Tools/zip_files.ps1:62"
+          }
+        ]
+      },
+      "note": "Called only by Tools/postbuild.ps1:63 and Tools/postbuild_portable.ps1:80, which no project or workflow starts.",
+      "what": "Packs the build output in the portable ZIP and the debug symbols in a second archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/signfiles.ps1:30",
+      "has": "Set-AuthenticodeSignature",
+      "launcher": {
+        "tool": "powershell",
+        "type": "script",
+        "file": "Tools/signfiles.ps1",
+        "command": "Set-AuthenticodeSignature"
+      },
+      "note": "No file of the repository starts it. The installer build uses Tools/sign_binaries.ps1.",
+      "what": "Signs the files of a folder by hand with a code-signing certificate, and asks for its password.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "openssl",
+        "enc",
+        "-base64",
+        "-aes-256-cbc",
+        "-md",
+        "sha512",
+        "-pbkdf2",
+        "-iter",
+        "100000",
+        "-e",
+        "-in",
+        "cert/CodeSigning_Cert_mRemoteNG_Certum.cer",
+        "-out",
+        "cert/CodeSigning_Cert_mRemoteNG_Certum.enc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/encrypt.bat:1",
+      "has": "openssl enc -base64 -aes-256-cbc",
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "Tools/encrypt.bat:1"
+          }
+        ]
+      },
+      "note": "The cert folder is not in the repository, and the script does not say from which folder it starts.",
+      "what": "Encrypts the code-signing certificate, and asks for the passphrase.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "openssl",
+        "enc",
+        "-base64",
+        "-aes-256-cbc",
+        "-md",
+        "sha512",
+        "-pbkdf2",
+        "-iter",
+        "100000",
+        "-d",
+        "-in",
+        "cert/CodeSigning_Cert_mRemoteNG_Certum.enc",
+        "-out",
+        "cert/CodeSigning_Cert_mRemoteNG_Certum.cer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/decrypt.bat:1",
+      "has": "openssl enc -base64 -aes-256-cbc",
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "Tools/decrypt.bat:1"
+          }
+        ]
+      },
+      "note": "The cert folder is not in the repository, and the script does not say from which folder it starts.",
+      "what": "Decrypts the code-signing certificate, and asks for the passphrase.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mRemoteNGDocumentation/howtos/bulk_connections.rst:12",
+      "has": "CreateBulkConnections_ConfCons2_6.ps1",
+      "from_docs": true,
+      "launcher": {
+        "tool": "powershell",
+        "type": "script",
+        "file": "Tools/CreateBulkConnections_ConfCons2_6.ps1",
+        "command": "Export-mRNGXml"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "APPDATA",
+            "at": "Tools/CreateBulkConnections_ConfCons2_6.ps1:229"
+          }
+        ]
+      },
+      "note": "A model to edit: the examples at the end of the script define the connections (lines 205-292). It writes the format of version 2.6 of the connections file.",
+      "what": "Writes a file of sample connections, PowerShellGenerated.xml, to import in mRemoteNG.",
       "in_daodan": "not measured"
     }
   ],
@@ -871,6 +1709,7 @@
         "prepares"
       ],
       "read_in": [
+        "mRemoteNG/Properties/AssemblyInfo.ttinclude:41",
         "mRemoteNG/Properties/AssemblyInfo.ttinclude:42"
       ],
       "required": false,
@@ -922,7 +1761,15 @@
       ],
       "read_in": [
         "mRemoteNGInstaller/Installer/Installer.wixproj:35",
-        "Tools/postbuild_installer.ps1:43"
+        "Tools/postbuild_installer.ps1:43",
+        "Tools/github_functions.ps1:5",
+        "Tools/sign_binaries.ps1:32",
+        "Tools/verify_binary_signatures.ps1:24",
+        "Tools/zip_files.ps1:18",
+        "Tools/update_and_upload_assemblyinfocs.ps1:7",
+        "Tools/update_and_upload_website_release_json_file.ps1:47",
+        "Tools/postbuild.ps1:44",
+        "Tools/postbuild_portable.ps1:63"
       ],
       "required": false,
       "feature": "enables AppVeyor post-build signing and release upload scripts",
@@ -975,7 +1822,7 @@
       "name": "ACCESS_TOKEN",
       "secret": true,
       "units": [
-        "mRemoteNG"
+        "Installer"
       ],
       "used_for": [
         "release"
@@ -983,10 +1830,11 @@
       "read_in": [
         "Tools/github_functions.ps1:11"
       ],
-      "required": true,
+      "required": false,
+      "feature": "commits to the website and source repositories after an AppVeyor build",
       "default_in": null,
       "set_in": [],
-      "what": "Personal access token used by Tools/github_functions.ps1 when publishing releases via PowerShell."
+      "what": "Personal access token that Tools/github_functions.ps1 gives to the GitHub PowerShell module, only when APPVEYOR_BUILD_FOLDER is set. Tools/publish_to_github.ps1 takes its token as a parameter."
     },
     {
       "name": "CLIENT_ID",
@@ -1092,6 +1940,458 @@
         }
       ],
       "what": "Target subreddit name posted to by post_2_Reddit.yml."
+    },
+    {
+      "name": "APPVEYOR_PROJECT_NAME",
+      "secret": false,
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "Tools/postbuild_installer.ps1:45",
+        "Tools/create_upg_chk_files.ps1:104",
+        "Tools/rename_and_copy_installer.ps1:22",
+        "Tools/zip_files.ps1:28",
+        "Tools/update_and_upload_assemblyinfocs.ps1:14",
+        "Tools/update_and_upload_website_release_json_file.ps1:31",
+        "Tools/postbuild.ps1:45"
+      ],
+      "required": false,
+      "feature": "update channel of an AppVeyor build",
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the AppVeyor project. (CI) in it stops signing and publication; (Nightly), (Preview) or (Stable) chooses the update channel."
+    },
+    {
+      "name": "APPVEYOR_BUILD_VERSION",
+      "secret": false,
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:65",
+        "Tools/postbuild_portable.ps1:84"
+      ],
+      "required": false,
+      "feature": "publication of the update files",
+      "default_in": null,
+      "set_in": [],
+      "what": "Version of the AppVeyor build, used in the tag of the update files."
+    },
+    {
+      "name": "APPVEYOR_REPO_NAME",
+      "secret": false,
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Tools/update_and_upload_assemblyinfocs.ps1:6",
+        "Tools/update_and_upload_website_release_json_file.ps1:28"
+      ],
+      "required": false,
+      "feature": "publication of the update files",
+      "default_in": null,
+      "set_in": [],
+      "what": "Owner and name of the source repository on AppVeyor."
+    },
+    {
+      "name": "WEBSITE_TARGET_OWNER",
+      "secret": false,
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:53",
+        "Tools/postbuild_portable.ps1:82"
+      ],
+      "required": false,
+      "feature": "publication of the update files",
+      "default_in": null,
+      "set_in": [],
+      "what": "GitHub owner of the website repository that receives the update files."
+    },
+    {
+      "name": "WEBSITE_TARGET_REPOSITORY",
+      "secret": false,
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:53",
+        "Tools/postbuild_portable.ps1:82"
+      ],
+      "required": false,
+      "feature": "publication of the update files",
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the website repository that receives the update files."
+    },
+    {
+      "name": "WEBSITE_UPDATE_ENABLED",
+      "secret": false,
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Tools/create_upg_chk_files.ps1:133",
+        "Tools/create_upg_chk_files.ps1:153",
+        "Tools/update_and_upload_website_release_json_file.ps1:163"
+      ],
+      "required": false,
+      "feature": "publication of the update files",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set to true, the scripts commit the update files to the website repository. The scripts call a method on it, so it must exist even when it is false."
+    },
+    {
+      "name": "NightlyBuildTagName",
+      "secret": false,
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:65",
+        "Tools/postbuild_portable.ps1:84"
+      ],
+      "required": false,
+      "feature": "publication of the update files",
+      "default_in": null,
+      "set_in": [],
+      "what": "First part of the tag of a nightly build."
+    },
+    {
+      "name": "cert_path",
+      "secret": false,
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Tools/sign_binaries.ps1:41",
+        "Tools/sign_binaries.ps1:42"
+      ],
+      "required": false,
+      "feature": "code signing on AppVeyor",
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the code-signing certificate on AppVeyor. Its encrypted copy has the same path with .enc."
+    },
+    {
+      "name": "CertPath",
+      "secret": false,
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "mRemoteNGInstaller/Installer/Installer.wixproj:36"
+      ],
+      "required": false,
+      "feature": "code signing of the installer",
+      "default_in": null,
+      "set_in": [],
+      "what": "MSBuild property with the path of the certificate, given on the command line or as an environment variable."
+    },
+    {
+      "name": "CertPassword",
+      "secret": true,
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "mRemoteNGInstaller/Installer/Installer.wixproj:36"
+      ],
+      "required": false,
+      "feature": "code signing of the installer",
+      "default_in": null,
+      "set_in": [],
+      "what": "MSBuild property with the password of the certificate, given on the command line or as an environment variable."
+    },
+    {
+      "name": "postbuild_installer_executed",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Tools/postbuild_portable.ps1:73"
+      ],
+      "required": false,
+      "feature": "signing in the portable post-build script",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set to true, the portable post-build does not sign again. No file of the repository sets it."
+    },
+    {
+      "name": "PATHEXT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Tools/find_vstool.ps1:40"
+      ],
+      "required": false,
+      "feature": "search of a Visual Studio tool",
+      "default_in": null,
+      "set_in": [],
+      "what": "Extensions of the executables on Windows, for the search of a Visual Studio tool."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "Tools/CreateBulkConnections_ConfCons2_6.ps1:229",
+        "Tools/CreateBulkConnections_ConfCons2_6.ps1:292"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows application data folder, where the script writes the generated connections file."
+    },
+    {
+      "name": "ProgramFiles(x86)",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "README.md:88",
+        "README.plugins.md:10"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows folder under which the documented commands look for MSBuild."
+    },
+    {
+      "name": "INPUT_DRYRUN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/add_PR_2_chlog.yml:60"
+      ],
+      "required": false,
+      "feature": "trial run of the changelog workflow",
+      "default_in": ".github/workflows/add_PR_2_chlog.yml:61",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/add_PR_2_chlog.yml:57",
+          "how": "reference"
+        }
+      ],
+      "what": "Set to true, the changelog workflow shows the change and commits nothing."
+    },
+    {
+      "name": "DOTNET_ROOT",
+      "secret": false,
+      "units": [
+        "mRemoteNG"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Build_mR-NB.yml:157",
+        ".github/workflows/Build_mR-NB.yml:163"
+      ],
+      "required": false,
+      "feature": "build with the installed .NET SDK in CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Build_mR-NB.yml:113",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of the .NET installation, for the tools that MSBuild starts at these lines. No file of the repository reads it by name."
+    },
+    {
+      "name": "MSBuildSDKsPath",
+      "secret": false,
+      "units": [
+        "mRemoteNG"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Build_mR-NB.yml:157",
+        ".github/workflows/Build_mR-NB.yml:163"
+      ],
+      "required": false,
+      "feature": "build with the installed .NET SDK in CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Build_mR-NB.yml:111",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of the MSBuild SDKs, for the MSBuild started at these lines. No file of the repository reads it by name."
+    },
+    {
+      "name": "DOTNET_MSBUILD_SDK_RESOLVER_CLI_DIR",
+      "secret": false,
+      "units": [
+        "mRemoteNG"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Build_mR-NB.yml:157",
+        ".github/workflows/Build_mR-NB.yml:163"
+      ],
+      "required": false,
+      "feature": "build with the installed .NET SDK in CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Build_mR-NB.yml:112",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder where the SDK resolver of the MSBuild started at these lines looks for .NET. No file of the repository reads it by name."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [
+        "mRemoteNG"
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/Build_mR-NB.yml:123",
+        ".github/workflows/Build_mR-NB.yml:124",
+        ".github/workflows/Build_mR-NB.yml:146",
+        ".github/workflows/Build_mR-NB.yml:157",
+        ".github/workflows/Build_mR-NB.yml:163",
+        ".github/workflows/Build_mR-NB.yml:169",
+        ".github/workflows/Build_mR-NB.yml:190",
+        ".github/workflows/Build_mR-NB.yml:271",
+        ".github/workflows/Build_mR-NB.yml:303",
+        ".github/workflows/Build_mR-NB.yml:305",
+        ".github/workflows/Build_mR-NB.yml:359",
+        ".github/workflows/add_PR_2_chlog.yml:93"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the checkout, set by the runner."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Build_mR-NB.yml:71",
+        ".github/workflows/Build_mR-NB.yml:110",
+        ".github/workflows/Build_mR-NB.yml:111",
+        ".github/workflows/Build_mR-NB.yml:112",
+        ".github/workflows/Build_mR-NB.yml:113"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File with which a step passes variables to the next ones, set by the runner."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/Build_mR-NB.yml:260",
+        ".github/workflows/Build_mR-NB.yml:295",
+        ".github/workflows/Build_mR-NB.yml:350",
+        ".github/workflows/Build_mR-NB.yml:383",
+        ".github/workflows/add_PR_2_chlog.yml:37",
+        ".github/workflows/add_PR_2_chlog.yml:84"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the step outputs, set by the runner."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/Build_mR-NB.yml:122"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder of the runner, to add the global .NET tools to the search path."
     }
   ],
   "logins": [
@@ -1171,6 +2471,189 @@
         "Open remote connection with plugin address resolution and protocol session"
       ],
       "what": "Interactive WinForms dialog prompting for AWS Access Key ID and Secret Access Key for EC2 instance IP lookup."
+    },
+    {
+      "interface": "Export and Password Dialogs",
+      "unit": "mRemoteNG",
+      "method": "form",
+      "at": "mRemoteNG/Config/Serializers/XmlConnectionsDecryptor.cs:135",
+      "has": "authenticator.Authenticate(password)",
+      "checked_at": "mRemoteNG/Security/Authentication/PasswordAuthenticator.cs:16",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Decrypt the connection file at startup and recover when it does not open",
+        "Edit and persist connections to XML, SQL database, or encrypted SQLite profile"
+      ],
+      "what": "Password of an encrypted connections file, asked when the built-in default password does not open it. The person has three attempts. There is no user name."
+    },
+    {
+      "interface": "Options Window",
+      "unit": "mRemoteNG",
+      "external": "Microsoft SQL Server",
+      "method": "form",
+      "at": "mRemoteNG/UI/Forms/OptionsPages/SqlServerPage.cs:145",
+      "has": "SQLUser = UserNameToSave",
+      "checked_at": "mRemoteNG/Config/DatabaseConnectors/MSSqlDatabaseConnector.cs:66",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Load shared connections from SQL and create or upgrade the schema",
+        "Edit and persist connections to XML, SQL database, or encrypted SQLite profile",
+        "Multi-user SQL connection synchronization",
+        "Test the SQL database settings from the options"
+      ],
+      "what": "User and password of the SQL Server connections database, saved in the options. With no user the app signs in with the Windows account (MSSqlDatabaseConnector.cs:82)."
+    },
+    {
+      "interface": "Options Window",
+      "unit": "mRemoteNG",
+      "external": "MySQL",
+      "method": "form",
+      "at": "mRemoteNG/UI/Forms/OptionsPages/SqlServerPage.cs:145",
+      "has": "SQLUser = UserNameToSave",
+      "checked_at": "mRemoteNG/Config/DatabaseConnectors/MySqlDatabaseConnector.cs:52",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Load shared connections from SQL and create or upgrade the schema",
+        "Edit and persist connections to XML, SQL database, or encrypted SQLite profile",
+        "Multi-user SQL connection synchronization",
+        "Test the SQL database settings from the options"
+      ],
+      "what": "User and password of the MySQL connections database, saved in the same options page."
+    },
+    {
+      "interface": "Connection Config Panel",
+      "unit": "mRemoteNG",
+      "external": "Remote Hosts",
+      "method": "form",
+      "at": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:787",
+      "has": "_rdpClient.UserName = userName",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Open remote connection with plugin address resolution and protocol session"
+      ],
+      "what": "User, password and domain of a Remote Desktop session, from the connection, from its parent folder, from the default credentials or from an external vault. The RD Gateway has its own user and password."
+    },
+    {
+      "interface": "Connection Config Panel",
+      "unit": "mRemoteNG",
+      "external": "Remote Hosts",
+      "method": "form",
+      "at": "mRemoteNG/Connection/Protocol/PuttyBase.cs:546",
+      "has": "arguments.Add(\"-l\", username)",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Open remote connection with plugin address resolution and protocol session"
+      ],
+      "what": "User and password of an SSH session, given to PuTTYNG. The password goes through a named pipe (line 555), or a one-time password comes from Vault / OpenBao."
+    },
+    {
+      "interface": "Connection Config Panel",
+      "unit": "mRemoteNG",
+      "external": "Remote Hosts",
+      "method": "form",
+      "at": "mRemoteNG/Connection/Protocol/VNC/Connection.Protocol.VNC.cs:153",
+      "has": "_vnc.GetPassword",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Open remote connection with plugin address resolution and protocol session"
+      ],
+      "what": "Password of a VNC session, from the connection."
+    },
+    {
+      "interface": "Main Workspace",
+      "unit": "mRemoteNG.Plugins.SshTransfer",
+      "external": "Remote Hosts",
+      "method": "form",
+      "at": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs:50",
+      "has": "new SftpClient(",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Upload files over SCP or SFTP via SSH File Transfer plugin"
+      ],
+      "what": "User and password typed in the panel of the SSH File Transfer plugin, for SFTP and for SCP (line 45)."
+    },
+    {
+      "interface": "Main Workspace",
+      "unit": null,
+      "external": "1Password",
+      "method": "external provider",
+      "at": "ExternalConnectors/OP/OnePasswordCli.cs:114",
+      "has": "RunCommand(OnePasswordCliExecutable",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Fetch remote session credentials from external password vaults"
+      ],
+      "what": "Reads the item with the 1Password command line program, which holds its own sign-in. mRemoteNG asks for no password."
+    },
+    {
+      "interface": "Options Window",
+      "unit": "mRemoteNG",
+      "method": "basic",
+      "at": "mRemoteNG/App/Checks/AppUpdater.cs:78",
+      "has": "_webProxy.Credentials = useAuthentication",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Check for application updates, verify package, and launch installer"
+      ],
+      "what": "Optional user and password of the web proxy that the update check uses, saved in the options."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Reddit",
+      "method": "token",
+      "at": ".github/workflows/post_2_Reddit.yml:31",
+      "has": "https://www.reddit.com/api/v1/access_token",
+      "account": {
+        "from": "external",
+        "env": [
+          "CLIENT_ID",
+          "CLIENT_SECRET",
+          "USERNAME",
+          "PASSWORD"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Nightly build, packaging, GitHub release, and Reddit announcement"
+      ],
+      "what": "The workflow exchanges the application id and secret and the account of the project for an access token."
     }
   ],
   "gaps": [
@@ -1178,7 +2661,7 @@
       "class": "no_tests",
       "unit": "mRemoteNG.PluginContracts",
       "what": "No tests for mRemoteNG.PluginContracts",
-      "why": "Contains only interfaces and DTOs exercised indirectly by plugin test suites."
+      "why": "Contains only interfaces and DTOs, exercised indirectly by the plugin test suites and by mRemoteNGTests/Plugins/PluginServiceTests.cs."
     },
     {
       "class": "no_tests",
@@ -1214,19 +2697,65 @@
       "class": "no_debug",
       "unit": "mRemoteNG",
       "what": "No declared CLI or VS Code debug launch configuration",
-      "why": "The repository contains no .vscode/launch.json or Properties/launchSettings.json; developers debug mRemoteNG.sln inside Visual Studio 2026."
+      "why": "The repository contains no .vscode/launch.json, Properties/launchSettings.json, .run or .idea profile (git ls-files), and no page names a debug port or a debugger. The guide only opens the DEBUG build (OptionsManagementDevGuide.md:61), which is an entry of kind starts."
     },
     {
       "class": "external_account_required",
       "unit": "ExternalConnectors",
-      "what": "External vault, AWS, SQL, and Active Directory flows require external accounts",
-      "why": "Delinea Secret Server, Passwordstate, 1Password CLI, HashiCorp Vault/OpenBao, AWS EC2, SQL Server/MySQL/ODBC, and Active Directory require real third-party/enterprise servers and credentials not present in the repo."
+      "what": "External vault and AWS flows require external accounts",
+      "why": "Delinea Secret Server, Passwordstate, the 1Password command line program, HashiCorp Vault/OpenBao and AWS EC2 require real servers and credentials that are not in the repository."
     },
     {
       "class": "other_kind",
       "unit": "mRemoteNG",
-      "what": "Release, signing, packaging, changelog, issue moderation, and Reddit workflows/scripts outside the five kinds",
-      "why": "Declared in .github/workflows/Build_mR-NB.yml (ZIP + GitHub Release), add_PR_2_chlog.yml (CHANGELOG update), filter-links.yml (issue comment sanitization), post_2_Reddit.yml (Reddit announcement), and Tools/*.ps1 / Tools/encrypt.bat / Tools/decrypt.bat (binary signing, LargeAddressAware, GitHub upload, update manifest generation)."
+      "what": "Changelog commit, version file commit, issue moderation, Reddit post, dependency updates and binary checks are outside the kinds",
+      "why": "add_PR_2_chlog.yml:128 pushes a CHANGELOG.md line. Tools/update_and_upload_assemblyinfocs.ps1:41 commits AssemblyInfo.cs to the source repository. filter-links.yml:19 edits issues and comments. post_2_Reddit.yml:47 sends a fixed greeting, started by hand, and publishes no software. renovate.json proposes dependency updates. Tools/set_LargeAddressAware.ps1:20, verify_LargeAddressAware.ps1:20 and verify_binary_signatures.ps1 change or check binaries."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Installer",
+      "what": "No tests for the MSI installer package",
+      "why": "No test project or workflow step builds or installs mRemoteNGInstaller/Installer/Installer.wixproj."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "mRemoteNG",
+      "what": "Remote sessions, the shared database and the directory import require external servers",
+      "why": "RDP, SSH and VNC hosts, SQL Server or MySQL and Active Directory need real servers and accounts. The repository has no compose file or test server for them. ODBC is not a third database: DatabaseConnectorFactory.cs refuses it."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "mRemoteNG",
+      "what": "The default password of connections files is in the source",
+      "why": "RootNodeInfo.cs:68 holds it, and it encrypts every connections file for which the user set no password. secrets.json lists the place."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "Installer",
+      "what": "The AppVeyor configuration that starts the signing and publication scripts",
+      "why": "No appveyor.yml is in the repository (git ls-files). The values of the AppVeyor, WEBSITE_, NightlyBuildTagName, ACCESS_TOKEN and certificate variables, and whether that build is still in use, are in the AppVeyor account."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "mRemoteNG",
+      "what": "vault-ssh-helper-plugin.exe, needed for SSH one-time passwords of Vault / OpenBao",
+      "why": "PuttyBase.cs:567 starts it from the folder of the app. No project builds it and no file of the repository contains it or says where it comes from."
+    },
+    {
+      "class": "not_established",
+      "what": "Who starts Tools/postbuild.ps1 and Tools/postbuild_portable.ps1",
+      "why": "No project, workflow or page names them (git grep of the two names). They tidy, sign, pack and publish the update files like the installer script, and stay without an entry because no launch line exists."
+    },
+    {
+      "class": "not_established",
+      "unit": "mRemoteNG",
+      "what": "Environment variables named by the user in an external tool",
+      "why": "ExternalToolArgumentParser.cs:109 reads any variable written as %NAME% in the arguments of a tool, so its names exist only in the settings of each user."
+    },
+    {
+      "class": "not_established",
+      "what": "Whether ObjectListView/Package.nuspec is still used",
+      "why": "No project, script or workflow packs it. It names ObjectListView.Updated and files outside this repository, so it looks like a remnant of the original library."
     }
   ]
 }

@@ -23,6 +23,10 @@
     {
       "path": "README.md",
       "language": "Markdown"
+    },
+    {
+      "path": "examples/vhs/generate.bash",
+      "language": "Shell"
     }
   ],
   "excluded": [
@@ -608,7 +612,21 @@
       "depends_on": [
         "ratatui"
       ],
-      "config": {}
+      "config": {
+        "entry_files": [
+          "examples/concepts/state/src/bin/component-trait.rs",
+          "examples/concepts/state/src/bin/immutable-consuming.rs",
+          "examples/concepts/state/src/bin/immutable-function.rs",
+          "examples/concepts/state/src/bin/immutable-shared-ref.rs",
+          "examples/concepts/state/src/bin/mutable-function.rs",
+          "examples/concepts/state/src/bin/mutable-widget.rs",
+          "examples/concepts/state/src/bin/nested-mutable-widget.rs",
+          "examples/concepts/state/src/bin/nested-stateful-widget.rs",
+          "examples/concepts/state/src/bin/refcell.rs",
+          "examples/concepts/state/src/bin/stateful-widget.rs",
+          "examples/concepts/state/src/bin/widget-with-mutable-ref.rs"
+        ]
+      }
     },
     {
       "name": "ratatui",
@@ -859,6 +877,26 @@
       "tool": "rust",
       "version": "stable",
       "declared_in": ".github/workflows/ci.yml#L283"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": "rust-toolchain.toml#toolchain.channel"
+    },
+    {
+      "tool": "rust",
+      "version": "nightly-2026-07-14",
+      "declared_in": ".github/workflows/ci.yml#L74"
+    },
+    {
+      "tool": "rust",
+      "version": "beta",
+      "declared_in": ".github/workflows/daily.yml#L29"
+    },
+    {
+      "tool": "tombi",
+      "version": "0.9.19",
+      "declared_in": ".github/workflows/ci.yml#L42"
     }
   ],
   "dependencies": [
@@ -874,7 +912,7 @@
       "unit": "hello-world",
       "name": "crossterm",
       "declared": "0.29",
-      "resolved": null,
+      "resolved": "0.29.0",
       "scope": "runtime",
       "declared_in": "Cargo.toml"
     },
@@ -922,7 +960,7 @@
       "unit": "ratatui",
       "name": "crossterm",
       "declared": "0.29",
-      "resolved": null,
+      "resolved": "0.29.0",
       "scope": "test",
       "declared_in": "Cargo.toml"
     },
@@ -954,7 +992,7 @@
       "unit": "ratatui",
       "name": "rand",
       "declared": "0.10",
-      "resolved": null,
+      "resolved": "0.10.4",
       "scope": "test",
       "declared_in": "Cargo.toml"
     },
@@ -994,7 +1032,7 @@
       "unit": "ratatui-core",
       "name": "bitflags",
       "declared": "2.11",
-      "resolved": null,
+      "resolved": "2.13.2",
       "scope": "runtime",
       "declared_in": "Cargo.toml"
     },
@@ -1026,7 +1064,7 @@
       "unit": "ratatui-core",
       "name": "hashbrown",
       "declared": "0.17",
-      "resolved": null,
+      "resolved": "0.17.2",
       "scope": "runtime",
       "declared_in": "Cargo.toml"
     },
@@ -1034,7 +1072,7 @@
       "unit": "ratatui-core",
       "name": "itertools",
       "declared": "0.15",
-      "resolved": null,
+      "resolved": "0.15.0",
       "scope": "runtime",
       "declared_in": "Cargo.toml"
     },
@@ -1082,7 +1120,7 @@
       "unit": "ratatui-core",
       "name": "thiserror",
       "declared": "2.0.12",
-      "resolved": null,
+      "resolved": "2.0.21",
       "scope": "runtime",
       "declared_in": "Cargo.toml"
     },
@@ -1162,7 +1200,7 @@
       "unit": "ratatui-crossterm",
       "name": "crossterm_0_28",
       "declared": "0.28",
-      "resolved": null,
+      "resolved": "0.28.1",
       "scope": "runtime",
       "declared_in": "ratatui-crossterm/Cargo.toml"
     },
@@ -1170,7 +1208,7 @@
       "unit": "ratatui-crossterm",
       "name": "crossterm_0_29",
       "declared": "0.29",
-      "resolved": null,
+      "resolved": "0.29.0",
       "scope": "runtime",
       "declared_in": "ratatui-crossterm/Cargo.toml"
     },
@@ -1202,7 +1240,7 @@
       "unit": "ratatui-widgets",
       "name": "bitflags",
       "declared": "2.11",
-      "resolved": null,
+      "resolved": "2.13.2",
       "scope": "runtime",
       "declared_in": "Cargo.toml"
     },
@@ -1234,7 +1272,7 @@
       "unit": "ratatui-widgets",
       "name": "itertools",
       "declared": "0.15",
-      "resolved": null,
+      "resolved": "0.15.0",
       "scope": "runtime",
       "declared_in": "Cargo.toml"
     },
@@ -1298,7 +1336,7 @@
       "unit": "ratatui-widgets",
       "name": "crossterm",
       "declared": "0.29",
-      "resolved": null,
+      "resolved": "0.29.0",
       "scope": "test",
       "declared_in": "Cargo.toml"
     },
@@ -1354,7 +1392,7 @@
       "unit": "xtask",
       "name": "tracing",
       "declared": "0.1.37",
-      "resolved": null,
+      "resolved": "0.1.44",
       "scope": "runtime",
       "declared_in": "Cargo.toml"
     },
@@ -1365,16 +1403,1031 @@
       "resolved": "0.3.23",
       "scope": "runtime",
       "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "advanced-widget-impl",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "advanced-widget-impl",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "async-github",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "async-github",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "async-github",
+      "name": "octocrab",
+      "declared": "0.54",
+      "resolved": "0.54.9",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "async-github",
+      "name": "tokio",
+      "declared": "1.35",
+      "resolved": "1.50.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "async-github",
+      "name": "tokio-stream",
+      "declared": "0.1",
+      "resolved": "0.1.19",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "canvas",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "canvas",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "canvas",
+      "name": "itertools",
+      "declared": "0.15",
+      "resolved": "0.15.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "chart",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "chart",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "color-explorer",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "color-explorer",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "color-explorer",
+      "name": "itertools",
+      "declared": "0.15",
+      "resolved": "0.15.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "colors-rgb",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "colors-rgb",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "colors-rgb",
+      "name": "palette",
+      "declared": "0.7.7",
+      "resolved": "0.7.7",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "constraint-explorer",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "constraint-explorer",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "constraint-explorer",
+      "name": "itertools",
+      "declared": "0.15",
+      "resolved": "0.15.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "constraint-explorer",
+      "name": "strum",
+      "declared": "0.28",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "constraints",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "constraints",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "constraints",
+      "name": "strum",
+      "declared": "0.28",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "custom-widget",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "custom-widget",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo",
+      "name": "clap",
+      "declared": "4.5",
+      "resolved": "4.6.10",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo",
+      "name": "rand",
+      "declared": "0.10",
+      "resolved": "0.10.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo",
+      "name": "termwiz",
+      "declared": "0.23",
+      "resolved": "0.23.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo",
+      "name": "termion",
+      "declared": "4",
+      "resolved": "4.0.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo2",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo2",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo2",
+      "name": "indoc",
+      "declared": "2.0.5",
+      "resolved": "2.0.8",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo2",
+      "name": "itertools",
+      "declared": "0.15",
+      "resolved": "0.15.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo2",
+      "name": "palette",
+      "declared": "0.7.7",
+      "resolved": "0.7.7",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo2",
+      "name": "rand",
+      "declared": "0.10",
+      "resolved": "0.10.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo2",
+      "name": "rand_chacha",
+      "declared": "0.10",
+      "resolved": "0.10.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo2",
+      "name": "strum",
+      "declared": "0.28",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo2",
+      "name": "jiff",
+      "declared": "1.0.0",
+      "resolved": "1.0.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "demo2",
+      "name": "unicode-width",
+      "declared": ">=0.2.3",
+      "resolved": "0.2.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "flex",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "flex",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "flex",
+      "name": "strum",
+      "declared": "0.28",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "gauge",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "gauge",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "hyperlink",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "hyperlink",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "hyperlink",
+      "name": "itertools",
+      "declared": "0.15",
+      "resolved": "0.15.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "inline",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "inline",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "inline",
+      "name": "rand",
+      "declared": "0.10",
+      "resolved": "0.10.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "inline-resizable",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "inline-resizable",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "input-form",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "input-form",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "input-form",
+      "name": "serde",
+      "declared": "1.0.228",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "input-form",
+      "name": "serde_json",
+      "declared": "1.0.142",
+      "resolved": "1.0.154",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "minimal",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "modifiers",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "modifiers",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "mouse-drawing",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "mouse-drawing",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "mouse-drawing",
+      "name": "line_drawing",
+      "declared": "1",
+      "resolved": "1.0.1",
+      "scope": "runtime",
+      "declared_in": "examples/apps/mouse-drawing/Cargo.toml"
+    },
+    {
+      "unit": "mouse-drawing",
+      "name": "rand",
+      "declared": "0.10",
+      "resolved": "0.10.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "panic",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "panic",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "popup",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "popup",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "release-header",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "scrollbar",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "scrollbar",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "table",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "table",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "table",
+      "name": "fakeit",
+      "declared": "1",
+      "resolved": "1.4.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "table",
+      "name": "itertools",
+      "declared": "0.15",
+      "resolved": "0.15.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "table",
+      "name": "unicode-width",
+      "declared": ">=0.2.3",
+      "resolved": "0.2.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "table-detail-tea",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "table-detail-tea",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "todo-list",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "todo-list",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "tracing",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "tracing",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "tracing",
+      "name": "tracing",
+      "declared": "0.1.37",
+      "resolved": "0.1.44",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "tracing",
+      "name": "tracing-appender",
+      "declared": "0.2",
+      "resolved": "0.2.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "tracing",
+      "name": "tracing-subscriber",
+      "declared": "0.3.10",
+      "resolved": "0.3.23",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "user-input",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "user-input",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "volatility-surface",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "volatility-surface",
+      "name": "colorgrad",
+      "declared": "0.9",
+      "resolved": "0.9.0",
+      "scope": "runtime",
+      "declared_in": "examples/apps/volatility-surface/Cargo.toml"
+    },
+    {
+      "unit": "volatility-surface",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "volatility-surface",
+      "name": "rand",
+      "declared": "0.10",
+      "resolved": "0.10.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "weather",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "weather",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "weather",
+      "name": "rand",
+      "declared": "0.10",
+      "resolved": "0.10.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "widget-ref-container",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "widget-ref-container",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-state-examples",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-state-examples",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-calendar",
+      "name": "document-features",
+      "declared": "0.2.11",
+      "resolved": "0.2.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-calendar",
+      "name": "hashbrown",
+      "declared": "0.17",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-calendar",
+      "name": "jiff",
+      "declared": "1.0.0",
+      "resolved": "1.0.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-calendar",
+      "name": "chrono",
+      "declared": "0.4.41",
+      "resolved": "0.4.45",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-calendar",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-calendar",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": "0.29.0",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-calendar",
+      "name": "rstest",
+      "declared": "0.29",
+      "resolved": "0.29.1",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-calendar",
+      "name": "time",
+      "declared": "0.3.55",
+      "resolved": "0.3.55",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-macros",
+      "name": "trybuild",
+      "declared": "1.0.19",
+      "resolved": "1.0.125",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-termina",
+      "name": "document-features",
+      "declared": "0.2.11",
+      "resolved": "0.2.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-termina",
+      "name": "instability",
+      "declared": "0.3.7",
+      "resolved": "0.3.14",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-termina",
+      "name": "termina",
+      "declared": "0.4",
+      "resolved": "0.4.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-termina",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-termion",
+      "name": "document-features",
+      "declared": "0.2.11",
+      "resolved": "0.2.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-termion",
+      "name": "instability",
+      "declared": "0.3.7",
+      "resolved": "0.3.14",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-termion",
+      "name": "termion",
+      "declared": "4",
+      "resolved": "4.0.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-termwiz",
+      "name": "document-features",
+      "declared": "0.2.11",
+      "resolved": "0.2.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-termwiz",
+      "name": "termwiz",
+      "declared": "0.23",
+      "resolved": "0.23.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
     }
   ],
   "frameworks": [
     {
       "name": "Crossterm",
       "unit": "ratatui-crossterm",
-      "evidence": "Cargo.toml#L40"
+      "evidence": "ratatui-crossterm/Cargo.toml#L60"
+    },
+    {
+      "name": "Termion",
+      "unit": "ratatui-termion",
+      "evidence": "ratatui-termion/Cargo.toml#L34"
+    },
+    {
+      "name": "Termina",
+      "unit": "ratatui-termina",
+      "evidence": "ratatui-termina/Cargo.toml#L42"
+    },
+    {
+      "name": "Termwiz",
+      "unit": "ratatui-termwiz",
+      "evidence": "ratatui-termwiz/Cargo.toml#L37"
+    },
+    {
+      "name": "Tokio",
+      "unit": "async-github",
+      "evidence": "examples/apps/async-github/Cargo.toml#L20"
+    },
+    {
+      "name": "rstest",
+      "unit": "ratatui-core",
+      "evidence": "ratatui-core/Cargo.toml#L87"
+    },
+    {
+      "name": "Criterion",
+      "unit": "ratatui",
+      "evidence": "ratatui/Cargo.toml#L149"
+    },
+    {
+      "name": "trybuild",
+      "unit": "ratatui-macros",
+      "evidence": "ratatui-macros/Cargo.toml#L17"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/ci.yml#L1"
+    },
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "examples/apps/async-github/src/main.rs#L150"
+    },
+    {
+      "name": "crates.io",
+      "kind": "registry",
+      "evidence": ".github/workflows/release-plz.yml#L40"
+    },
+    {
+      "name": "Codecov",
+      "kind": "coverage",
+      "evidence": ".github/workflows/ci.yml#L135"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "ci",
+      "evidence": ".github/dependabot.yml#L6"
+    },
+    {
+      "name": "docs.rs",
+      "kind": "documentation",
+      "evidence": "ratatui/Cargo.toml#L16"
+    },
+    {
+      "name": "RustSec Advisory Database",
+      "kind": "api",
+      "evidence": ".github/workflows/check-dependencies.yml#L43"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The library is linked by consumers and the example needs an interactive terminal."
@@ -1383,6 +2436,9 @@
     "The root manifest is a virtual workspace, so the library and runnable examples are separate packages.",
     "The default-members list excludes xtask and ratatui-termion. The Termion backend is unsupported on Windows.",
     "The no-std CI build uses a bare-metal target and turns off default features for the main library.",
-    "External dependencies are listed for the library, core, widgets, Crossterm backend, Hello World and xtask. Registry tracing is distinct from the example workspace member of the same name."
+    "The example workspace member named tracing is a different package from the registry crate tracing. Cargo.lock holds both.",
+    "ratatui-crossterm depends on two versions of the same crate, renamed crossterm_0_28 and crossterm_0_29. The workspace dependency crossterm is for the examples and tests.",
+    "ratatui-widgets, ratatui-calendar, ratatui-termina and ratatui-termwiz have ratatui as a development dependency, for their examples and documentation. This is not a cycle of the build.",
+    "The demo example has one event loop for each backend and compiles the ones that its features choose."
   ]
 }

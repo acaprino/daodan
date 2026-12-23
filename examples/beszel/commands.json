@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "beszel",
   "commit": "4c8b62b42ead4f6440a16eaca4c0d97d13ebf0a2",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -142,7 +142,7 @@
     {
       "kind": "prepares",
       "unit": "github.com/henrygd/beszel",
-      "root": "internal",
+      "root": ".",
       "argv": [
         "go",
         "mod",
@@ -553,58 +553,6 @@
       "unit": "github.com/henrygd/beszel",
       "root": ".",
       "argv": [
-        "goreleaser",
-        "release",
-        "--clean"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/release.yml:50",
-      "has": "args: release --clean",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "install",
-            "--no-save",
-            "--cwd",
-            "./internal/site"
-          ],
-          "declared_in": ".github/workflows/release.yml:24"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "run",
-            "--cwd",
-            "./internal/site",
-            "build"
-          ],
-          "declared_in": ".github/workflows/release.yml:27"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "dotnet",
-            "build",
-            "-c",
-            "Release",
-            "./agent/lhm/beszel_lhm.csproj"
-          ],
-          "declared_in": ".github/workflows/release.yml:41"
-        }
-      ],
-      "configured_in": ".goreleaser.yml:10",
-      "what": "On a v* tag, builds and publishes the hub and agent archives, Debian packages and other release artefacts with goreleaser.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "github.com/henrygd/beszel",
-      "root": "internal",
-      "argv": [
         "go",
         "build",
         "-ldflags",
@@ -624,7 +572,7 @@
       "has": "go build -ldflags \"-w -s\" -o /beszel ./internal/cmd/hub",
       "before": [
         {
-          "root": "internal",
+          "root": ".",
           "argv": [
             "go",
             "mod",
@@ -651,7 +599,7 @@
     {
       "kind": "builds",
       "unit": "github.com/henrygd/beszel",
-      "root": "internal",
+      "root": ".",
       "argv": [
         "go",
         "build",
@@ -676,7 +624,7 @@
       ],
       "before": [
         {
-          "root": "internal",
+          "root": ".",
           "argv": [
             "go",
             "mod",
@@ -692,7 +640,7 @@
     {
       "kind": "builds",
       "unit": "github.com/henrygd/beszel",
-      "root": "internal",
+      "root": ".",
       "argv": [
         "go",
         "build",
@@ -718,7 +666,7 @@
       ],
       "before": [
         {
-          "root": "internal",
+          "root": ".",
           "argv": [
             "go",
             "mod",
@@ -760,40 +708,11 @@
           }
         ]
       },
-      "what": "Packages the hub chart when it changed (matrix over changed charts), before helm push to ghcr.io on main.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "beszel-agent",
-      "root": ".",
-      "argv": [
-        "helm",
-        "package",
-        "$CHART_PATH",
-        "--destination",
-        ".helm-packages"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/helm-charts.yml:84",
-      "has": "helm package \"$CHART_PATH\" --destination .helm-packages",
-      "needs": {
-        "env": [
-          {
-            "name": "CHART_PATH",
-            "at": ".github/workflows/helm-charts.yml:78"
-          }
-        ],
-        "tools": [
-          {
-            "name": "helm",
-            "at": ".github/workflows/helm-charts.yml:66"
-          }
-        ]
-      },
-      "what": "Packages the agent chart when it changed, before helm push to ghcr.io on main.",
-      "in_daodan": "not measured"
+      "what": "Packages each chart whose folder changed (matrix over beszel-hub and beszel-agent); on pull requests the package is only validated, on main it is then pushed to ghcr.io.",
+      "in_daodan": "not measured",
+      "targets": [
+        "beszel-agent"
+      ]
     },
     {
       "kind": "tests",
@@ -839,7 +758,7 @@
           }
         ]
       },
-      "what": "Runs the Go tests of the hub and the agent with the testing tag (in-process PocketBase test apps from internal/tests); no file uses the no_ui tag, so internal/site/dist must exist for the embed to compile.",
+      "what": "Runs the Go tests of the hub and the agent with the testing tag (in-process PocketBase test apps from internal/tests); no file uses the no_ui tag, so internal/site/dist must exist for the embed to compile. No workflow runs it.",
       "in_daodan": "not measured"
     },
     {
@@ -1128,7 +1047,7 @@
       "kind": "starts",
       "unit": "github.com/henrygd/beszel",
       "interface": "Web dashboard",
-      "root": "internal",
+      "root": ".",
       "argv": [
         "/beszel",
         "serve",
@@ -1143,7 +1062,7 @@
       "surface": "web",
       "before": [
         {
-          "root": "internal",
+          "root": ".",
           "argv": [
             "go",
             "build",
@@ -1157,13 +1076,13 @@
         }
       ],
       "what": "Starts the hub in its container with data in the /beszel_data volume.",
-      "note": "ENTRYPOINT [\"/beszel\"] (internal/dockerfile_hub:36) plus this CMD; the final image's WORKDIR is /app.",
+      "note": "ENTRYPOINT [\"/beszel\"] (internal/dockerfile_hub:36) plus this CMD; the final stage is FROM scratch (internal/dockerfile_hub:26) and sets no WORKDIR.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
       "unit": "github.com/henrygd/beszel",
-      "root": "internal",
+      "root": ".",
       "argv": [
         "/agent"
       ],
@@ -1181,7 +1100,7 @@
       "port_in": "agent/server.go:270",
       "before": [
         {
-          "root": "internal",
+          "root": ".",
           "argv": [
             "go",
             "build",
@@ -1203,7 +1122,7 @@
         ]
       },
       "what": "Starts the agent in its container with data in /var/lib/beszel-agent.",
-      "note": "Same ENTRYPOINT in the five agent images; the builder WORKDIR is /app, and the NVIDIA slim image runs from WORKDIR /var/lib/beszel-agent (internal/dockerfile_agent_nvidia_slim:119).",
+      "note": "Same ENTRYPOINT in the five agent images; only the NVIDIA slim image sets a WORKDIR in its final stage, /var/lib/beszel-agent (internal/dockerfile_agent_nvidia_slim:119).",
       "in_daodan": "not measured"
     },
     {
@@ -1411,7 +1330,7 @@
         "Makefile:115",
         "internal/cmd/hub/hub.go:51"
       ],
-      "why": "No debugger configuration is in the repository; Delve runs the same development hub start that make dev-hub uses, with ENV=dev for PocketBase dev mode.",
+      "why": "No debugger configuration is tracked: no launch.json or .run file, and .gitignore only excludes .vscode and Delve's __debug_* binaries. Delve runs the same development hub start that make dev-hub uses, with ENV=dev for PocketBase dev mode.",
       "what": "Runs the development hub under the Delve debugger.",
       "in_daodan": "not measured"
     },
@@ -1442,7 +1361,7 @@
         "agent/server.go:270",
         "go.mod:3"
       ],
-      "why": "No debugger configuration is in the repository; Delve is the attach convention of Go and runs the same package that make dev-agent starts with go run.",
+      "why": "No debugger configuration is tracked: no launch.json or .run file, and .gitignore only excludes .vscode and Delve's __debug_* binaries. Delve is the attach convention of Go and runs the same package that make dev-agent starts with go run.",
       "what": "Runs the agent from source under the Delve debugger.",
       "in_daodan": "not measured"
     },
@@ -1658,15 +1577,19 @@
       "grade": "dichiarato",
       "declared_in": "supplemental/scripts/install-hub.sh:473",
       "has": "systemctl start --quiet beszel-hub.service",
-      "what": "Starts the installed hub service on the configured HTTP port.",
+      "what": "Starts the hub service that install-hub.sh writes; the unit runs beszel serve --http on the port chosen with -p, 8090 by default.",
       "in_daodan": "not measured",
       "port": 8090,
       "port_in": "supplemental/scripts/install-hub.sh:171",
       "interface": "Web dashboard",
-      "surface": "web"
+      "surface": "web",
+      "evidence": [
+        "supplemental/scripts/install-hub.sh:431",
+        "supplemental/scripts/install-hub.sh:472"
+      ]
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": "beszel-hub",
       "root": "supplemental/helm",
       "argv": [
@@ -1679,15 +1602,31 @@
       "grade": "dichiarato",
       "declared_in": "supplemental/helm/beszel-hub/README.md:20",
       "has": "helm install beszel-hub oci://ghcr.io/henrygd/beszel-charts/beszel-hub",
-      "what": "Installs the beszel-hub chart with its default port unless overridden.",
+      "what": "Installs the published hub chart in a cluster with the default values: one hub behind a service on port 8090 with a persistent volume.",
       "in_daodan": "not measured",
       "port": 8090,
       "port_in": "supplemental/helm/beszel-hub/values.yaml:36",
       "surface": "web",
-      "interface": "Web dashboard"
+      "interface": "Web dashboard",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-hub/README.md:12"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-hub/README.md:11"
+          }
+        ]
+      },
+      "note": "To reach it from outside the cluster the README forwards the port with kubectl port-forward svc/beszel-hub 8090:8090 (supplemental/helm/beszel-hub/README.md:35)."
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": "beszel-hub",
       "root": "supplemental/helm",
       "argv": [
@@ -1702,15 +1641,30 @@
       "grade": "dichiarato",
       "declared_in": "supplemental/helm/beszel-hub/README.md:26",
       "has": "helm install beszel-hub oci://ghcr.io/henrygd/beszel-charts/beszel-hub -f custom-values.yaml",
-      "what": "Installs the beszel-hub chart with its default port unless overridden.",
+      "what": "Installs the published hub chart with the values of a custom file.",
       "in_daodan": "not measured",
       "port": 8090,
       "port_in": "supplemental/helm/beszel-hub/values.yaml:36",
       "surface": "web",
-      "interface": "Web dashboard"
+      "interface": "Web dashboard",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-hub/README.md:12"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-hub/README.md:11"
+          }
+        ]
+      }
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": "beszel-hub",
       "root": "supplemental/helm",
       "argv": [
@@ -1725,15 +1679,30 @@
       "grade": "dichiarato",
       "declared_in": "supplemental/helm/beszel-hub/README.md:79",
       "has": "helm install beszel-hub ./beszel-hub -f custom-values.yaml",
-      "what": "Installs the beszel-hub chart with its default port unless overridden.",
+      "what": "Installs the hub chart from the local folder with the values of a custom file.",
       "in_daodan": "not measured",
       "port": 8090,
       "port_in": "supplemental/helm/beszel-hub/values.yaml:36",
       "surface": "web",
-      "interface": "Web dashboard"
+      "interface": "Web dashboard",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-hub/README.md:12"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-hub/README.md:11"
+          }
+        ]
+      }
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": "beszel-agent",
       "root": "supplemental/helm",
       "argv": [
@@ -1748,40 +1717,107 @@
       "grade": "dichiarato",
       "declared_in": "supplemental/helm/beszel-agent/README.md:56",
       "has": "helm install beszel-agent oci://ghcr.io/henrygd/beszel-charts/beszel-agent -f custom-values.yaml",
-      "what": "Installs the beszel-agent chart with its default port unless overridden.",
+      "what": "Installs the published agent chart with the values of a custom file, one agent per node by default.",
       "in_daodan": "not measured",
       "port": 45876,
-      "port_in": "supplemental/helm/beszel-agent/values.yaml:158"
+      "port_in": "supplemental/helm/beszel-agent/values.yaml:158",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-agent/README.md:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-agent/README.md:21"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "github.com/henrygd/beszel",
       "root": ".",
       "argv": [],
       "launcher": {
         "tool": "github-actions",
         "type": "docker/build-push-action@v7",
         "job": "build",
-        "step": 10
+        "step": 10,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker-images.yml:136",
       "has": "docker/build-push-action@v7",
-      "what": "Build and push the container image when the workflow enables publishing.",
-      "in_daodan": "not measured"
+      "what": "On a v* tag, builds the six images of the matrix (beszel, beszel-agent and its alpine variant, beszel-agent-nvidia and its slim variant, beszel-agent-intel) for their platforms and pushes them to ghcr.io and, when DOCKERHUB_TOKEN is set, to Docker Hub.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install",
+            "--no-save",
+            "--cwd",
+            "./internal/site"
+          ],
+          "declared_in": ".github/workflows/docker-images.yml:91"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "--cwd",
+            "./internal/site",
+            "build"
+          ],
+          "declared_in": ".github/workflows/docker-images.yml:94"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/docker-images.yml:18",
+        ".github/workflows/docker-images.yml:28",
+        ".github/workflows/docker-images.yml:38",
+        ".github/workflows/docker-images.yml:48",
+        ".github/workflows/docker-images.yml:59",
+        ".github/workflows/docker-images.yml:70",
+        ".github/workflows/docker-images.yml:141"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-images.yml:122"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-images.yml:109"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker-images.yml:131"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "beszel-hub",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "helm",
+        "push",
+        "${{ steps.package.outputs.package }}",
+        "oci://${OCI_REGISTRY}"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
-        "command": "helm push",
         "job": "validate-and-publish",
         "step": 8,
         "conditional": true
@@ -1790,26 +1826,1222 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/helm-charts.yml:109",
       "has": "helm push",
-      "what": "Push the Helm chart.",
-      "in_daodan": "not measured"
+      "what": "On a push to main that changes a chart folder, publishes the packaged chart to the OCI registry ghcr.io/henrygd/beszel-charts; the job stops earlier when that chart version is already published.",
+      "in_daodan": "not measured",
+      "targets": [
+        "beszel-agent"
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "helm",
+            "package",
+            "$CHART_PATH",
+            "--destination",
+            ".helm-packages"
+          ],
+          "declared_in": ".github/workflows/helm-charts.yml:84"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "OCI_REGISTRY",
+            "at": ".github/workflows/helm-charts.yml:18"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/helm-charts.yml:93"
+          }
+        ],
+        "tools": [
+          {
+            "name": "helm",
+            "at": ".github/workflows/helm-charts.yml:66"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "github.com/henrygd/beszel",
       "root": ".",
       "argv": [],
       "launcher": {
         "tool": "github-actions",
         "type": "goreleaser/goreleaser-action@v7",
         "job": "goreleaser",
-        "step": 8
+        "step": 8,
+        "args": "release --clean"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:45",
       "has": "goreleaser/goreleaser-action@v7",
-      "what": "Publish the GoReleaser distribution.",
+      "what": "On a v* tag, builds the hub and the agent for every target with GoReleaser and uploads the archives, the agent Debian package and the checksums to a draft GitHub Release that a person publishes; outside forks it also updates the Scoop bucket, the Homebrew tap and the WinGet repository.",
+      "in_daodan": "not measured",
+      "configured_in": ".goreleaser.yml:10",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install",
+            "--no-save",
+            "--cwd",
+            "./internal/site"
+          ],
+          "declared_in": ".github/workflows/release.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "--cwd",
+            "./internal/site",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "-c",
+            "Release",
+            "./agent/lhm/beszel_lhm.csproj"
+          ],
+          "declared_in": ".github/workflows/release.yml:41"
+        }
+      ],
+      "evidence": [
+        ".goreleaser.yml:143",
+        ".goreleaser.yml:181",
+        ".goreleaser.yml:215",
+        ".goreleaser.yml:246",
+        ".goreleaser.yml:283"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:52"
+          },
+          {
+            "name": "WINGET_TOKEN",
+            "at": ".github/workflows/release.yml:53"
+          },
+          {
+            "name": "IS_FORK",
+            "at": ".github/workflows/release.yml:54"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": "agent",
+      "argv": [
+        "go",
+        "run",
+        "./tools/fetchsmartctl",
+        "-out",
+        "./smartmontools/smartctl.exe",
+        "-url",
+        "<url>",
+        "-sha",
+        "<checksum>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agent/smart.go:1",
+      "has": "go run ./tools/fetchsmartctl",
+      "evidence": [
+        "agent/smart.go:2"
+      ],
+      "what": "The command behind the go:generate directive: downloads smartctl.exe for the Windows agent and checks its checksum.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": "supplemental/scripts",
+      "argv": [
+        "./install-hub.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/guides/systemd.md:29",
+      "has": "./install-hub.sh",
+      "from_docs": true,
+      "note": "The guide downloads the script first (supplemental/guides/systemd.md:21); it runs as root, or calls itself again with sudo.",
+      "what": "Installs the hub on a Linux or FreeBSD machine: downloads the latest release, creates the service user, writes the service and starts it; -p sets the port, --auto-update adds a daily update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": "supplemental/scripts",
+      "argv": [
+        "./install-agent.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/guides/systemd.md:59",
+      "has": "./install-agent.sh",
+      "from_docs": true,
+      "note": "The dashboard offers the same script as a ready command with the options filled in (internal/site/src/components/install-dropdowns.tsx:51).",
+      "what": "Installs or reconfigures the agent as a systemd, OpenRC, procd or FreeBSD service: checks the archive checksum, creates the service user and starts the service; the key, the token, the hub URL and the port are options.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "Powershell",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "$env:TEMP\\install-agent.ps1",
+        "-Key",
+        "<public key>",
+        "-Port",
+        "45876",
+        "-Token",
+        "<token>",
+        "-Url",
+        "<hub url>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/site/src/components/install-dropdowns.tsx:63",
+      "has": "& Powershell -ExecutionPolicy Bypass -File",
+      "shell": true,
+      "evidence": [
+        "supplemental/scripts/install-agent.ps1:203",
+        "supplemental/scripts/install-agent.ps1:221"
+      ],
+      "what": "Windows command that the Add system dialog copies: downloads install-agent.ps1, which installs the agent with Scoop or WinGet and registers it as an NSSM service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "beszel-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-agent-brew.sh:231",
+      "has": "brew install beszel-agent",
+      "inside": "supplemental/scripts/install-agent-brew.sh",
+      "what": "Installs the agent from homebrew-core inside install-agent-brew.sh, after writing the environment file of the service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "beszel-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-agent.ps1:203",
+      "has": "scoop install beszel-agent",
+      "inside": "supplemental/scripts/install-agent.ps1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "scoop",
+            "bucket",
+            "add",
+            "beszel",
+            "https://github.com/henrygd/beszel-scoops"
+          ],
+          "declared_in": "supplemental/scripts/install-agent.ps1:200"
+        }
+      ],
+      "what": "Installs the agent from the project's Scoop bucket inside install-agent.ps1.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "--exact",
+        "--id",
+        "henrygd.beszel-agent",
+        "--accept-source-agreements",
+        "--accept-package-agreements"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-agent.ps1:221",
+      "has": "winget install --exact --id henrygd.beszel-agent",
+      "inside": "supplemental/scripts/install-agent.ps1",
+      "what": "Installs the agent with WinGet inside install-agent.ps1.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "update",
+        "beszel-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/upgrade-agent.ps1:103",
+      "has": "scoop update beszel-agent",
+      "inside": "supplemental/scripts/upgrade-agent.ps1",
+      "what": "Upgrades an agent installed with Scoop inside upgrade-agent.ps1, which upgrade-agent-wrapper.ps1 downloads and runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "winget",
+        "upgrade",
+        "--exact",
+        "--id",
+        "henrygd.beszel-agent",
+        "--accept-source-agreements",
+        "--accept-package-agreements"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/upgrade-agent.ps1:121",
+      "has": "winget upgrade --exact --id henrygd.beszel-agent",
+      "inside": "supplemental/scripts/upgrade-agent.ps1",
+      "what": "Upgrades an agent installed with WinGet inside upgrade-agent.ps1.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "/opt/beszel/beszel",
+        "update",
+        "&&",
+        "sudo",
+        "systemctl",
+        "restart",
+        "beszel-hub"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/guides/systemd.md:41",
+      "has": "sudo /opt/beszel/beszel update && sudo systemctl restart beszel-hub",
+      "shell": true,
+      "from_docs": true,
+      "evidence": [
+        "supplemental/scripts/install-hub.sh:498"
+      ],
+      "what": "Updates an installed hub from the latest GitHub release and restarts its service; the optional daily timer runs the same update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "/opt/beszel-agent/beszel-agent",
+        "update",
+        "&&",
+        "sudo",
+        "systemctl",
+        "restart",
+        "beszel-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/guides/systemd.md:71",
+      "has": "sudo /opt/beszel-agent/beszel-agent update && sudo systemctl restart beszel-agent",
+      "shell": true,
+      "from_docs": true,
+      "evidence": [
+        "supplemental/scripts/install-agent.sh:1441",
+        "supplemental/scripts/install-agent.sh:1121"
+      ],
+      "what": "Updates an installed agent from the latest GitHub release and restarts its service; the optional daily job runs the same update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "service",
+        "beszel-hub",
+        "restart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-hub.sh:392",
+      "has": "service beszel-hub restart",
+      "port": 8090,
+      "port_in": "supplemental/scripts/install-hub.sh:171",
+      "evidence": [
+        "supplemental/scripts/install-hub.sh:94"
+      ],
+      "interface": "Web dashboard",
+      "surface": "web",
+      "what": "Starts the hub service on FreeBSD; its rc script runs beszel serve under daemon(8).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "systemctl",
+        "start",
+        "beszel.service"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/guides/systemd.md:101",
+      "has": "sudo systemctl start beszel.service",
+      "from_docs": true,
+      "evidence": [
+        "supplemental/guides/systemd.md:87"
+      ],
+      "note": "The unit passes no --http option, so the address is the default of the PocketBase library; the guide names 8090 only for the install script.",
+      "interface": "Web dashboard",
+      "surface": "web",
+      "what": "Starts a hub installed by hand from the unit written in the guide, whose ExecStart is beszel serve.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "systemctl",
+        "start",
+        "beszel-agent.service"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/guides/systemd.md:131",
+      "has": "sudo systemctl start beszel-agent.service",
+      "from_docs": true,
+      "evidence": [
+        "supplemental/guides/systemd.md:118"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PORT",
+            "at": "supplemental/guides/systemd.md:115"
+          },
+          {
+            "name": "KEY",
+            "at": "supplemental/guides/systemd.md:116"
+          }
+        ]
+      },
+      "what": "Starts an agent installed by hand from the unit written in the guide, with PORT and KEY set in the unit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "systemctl",
+        "restart",
+        "beszel-agent.service"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-agent.sh:1415",
+      "has": "systemctl restart beszel-agent.service",
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "evidence": [
+        "supplemental/scripts/install-agent.sh:1358"
+      ],
+      "what": "Starts the agent service that install-agent.sh writes on systemd machines.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "rc-service",
+        "beszel-agent",
+        "restart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-agent.sh:1097",
+      "has": "rc-service beszel-agent restart",
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "evidence": [
+        "supplemental/scripts/install-agent.sh:1057"
+      ],
+      "what": "Starts the agent service on Alpine Linux with OpenRC.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "/etc/init.d/beszel-agent",
+        "restart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-agent.sh:1191",
+      "has": "/etc/init.d/beszel-agent restart",
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "evidence": [
+        "supplemental/scripts/install-agent.sh:1146"
+      ],
+      "what": "Starts the agent service on OpenWrt with procd.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "service",
+        "beszel-agent",
+        "restart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-agent.sh:1299",
+      "has": "service beszel-agent restart",
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "evidence": [
+        "supplemental/scripts/install-agent.sh:188"
+      ],
+      "what": "Starts the agent service on FreeBSD under daemon(8).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "brew",
+        "services",
+        "restart",
+        "beszel-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-agent-brew.sh:242",
+      "has": "brew services restart beszel-agent",
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "what": "Starts the agent as a Homebrew service with the environment file that the script wrote.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": "supplemental/scripts",
+      "argv": [
+        "$(dirname \"$0\")/beszel-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/beszel-agent-launcher.sh:17",
+      "has": "exec \"$(dirname \"$0\")/beszel-agent\" \"$@\"",
+      "shell": true,
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "evidence": [
+        ".goreleaser.yml:239"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "HOME",
+            "at": "supplemental/scripts/beszel-agent-launcher.sh:12"
+          }
+        ]
+      },
+      "what": "Launcher of the Homebrew tap service: loads the user's environment file, then runs the agent beside it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "nssm",
+        "start",
+        "beszel-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-agent.ps1:454",
+      "has": "$nssmCommand start beszel-agent",
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "what": "Starts the agent as a Windows service managed by NSSM.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "deb-systemd-invoke",
+        "start",
+        "$SERVICE.service"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/debian/postinstall.sh:50",
+      "has": "deb-systemd-invoke start",
+      "shell": true,
+      "port": 45876,
+      "port_in": "supplemental/debian/beszel-agent.service:7",
+      "needs": {
+        "env": [
+          {
+            "name": "KEY",
+            "at": "supplemental/debian/postinstall.sh:45"
+          }
+        ]
+      },
+      "what": "Post-install script of the Debian package: starts the agent service with the key asked through debconf.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "beszel-agent",
+        "--network",
+        "host",
+        "--restart",
+        "unless-stopped",
+        "-v",
+        "/var/run/docker.sock:/var/run/docker.sock:ro",
+        "-v",
+        "beszel_agent_data:/var/lib/beszel-agent",
+        "-e",
+        "KEY=<public key>",
+        "-e",
+        "LISTEN=45876",
+        "-e",
+        "TOKEN=<token>",
+        "-e",
+        "HUB_URL=<hub url>",
+        "henrygd/beszel-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/site/src/components/install-dropdowns.tsx:46",
+      "has": "docker run -d --name beszel-agent --network host",
+      "port": 45876,
+      "port_in": "internal/site/src/components/install-dropdowns.tsx:44",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "internal/site/src/components/install-dropdowns.tsx:46"
+          }
+        ],
+        "env": [
+          {
+            "name": "KEY",
+            "at": "internal/site/src/components/install-dropdowns.tsx:46"
+          },
+          {
+            "name": "LISTEN",
+            "at": "internal/site/src/components/install-dropdowns.tsx:46"
+          },
+          {
+            "name": "TOKEN",
+            "at": "internal/site/src/components/install-dropdowns.tsx:46"
+          },
+          {
+            "name": "HUB_URL",
+            "at": "internal/site/src/components/install-dropdowns.tsx:46"
+          }
+        ]
+      },
+      "what": "Command that the Add system dialog copies to run the published agent image on a monitored machine, with the values of that system filled in.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beszel-agent",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "install",
+        "beszel-agent",
+        "oci://ghcr.io/henrygd/beszel-charts/beszel-agent",
+        "--set",
+        "env.KEY=<public key>",
+        "--set",
+        "env.TOKEN=<token>",
+        "--set",
+        "env.HUB_URL=http://beszel-hub:8090"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-agent/README.md:47",
+      "has": "helm install beszel-agent oci://ghcr.io/henrygd/beszel-charts/beszel-agent",
+      "port": 45876,
+      "port_in": "supplemental/helm/beszel-agent/values.yaml:158",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-agent/README.md:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-agent/README.md:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "KEY",
+            "at": "supplemental/helm/beszel-agent/README.md:48"
+          },
+          {
+            "name": "TOKEN",
+            "at": "supplemental/helm/beszel-agent/README.md:49"
+          },
+          {
+            "name": "HUB_URL",
+            "at": "supplemental/helm/beszel-agent/README.md:50"
+          }
+        ]
+      },
+      "what": "Installs the published agent chart with the key, the token and the hub URL given on the command line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beszel-agent",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "install",
+        "beszel-agent",
+        "./beszel-agent",
+        "--set",
+        "env.KEY=<public key>",
+        "--set",
+        "env.TOKEN=<token>",
+        "--set",
+        "env.HUB_URL=http://beszel-hub:8090"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-agent/README.md:90",
+      "has": "helm install beszel-agent ./beszel-agent",
+      "port": 45876,
+      "port_in": "supplemental/helm/beszel-agent/values.yaml:158",
+      "from_docs": true,
+      "also_in": [
+        "supplemental/helm/beszel-agent/README.md:312",
+        "supplemental/helm/beszel-agent/README.md:484"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-agent/README.md:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-agent/README.md:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "KEY",
+            "at": "supplemental/helm/beszel-agent/README.md:91"
+          },
+          {
+            "name": "TOKEN",
+            "at": "supplemental/helm/beszel-agent/README.md:92"
+          },
+          {
+            "name": "HUB_URL",
+            "at": "supplemental/helm/beszel-agent/README.md:93"
+          }
+        ]
+      },
+      "what": "Installs the agent chart from the local folder as a DaemonSet, one agent on every node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beszel-agent",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "install",
+        "beszel-agent",
+        "./beszel-agent",
+        "--set",
+        "image.repository=henrygd/beszel-agent-nvidia",
+        "--set",
+        "gpuRuntime=nvidia",
+        "--set",
+        "env.NVIDIA_VISIBLE_DEVICES=all",
+        "--set",
+        "env.NVIDIA_DRIVER_CAPABILITIES=compute,video,utility",
+        "--set",
+        "env.KEY=<public key>",
+        "--set",
+        "env.TOKEN=<token>",
+        "--set",
+        "env.HUB_URL=http://beszel-hub:8090"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-agent/README.md:139",
+      "has": "helm install beszel-agent ./beszel-agent",
+      "port": 45876,
+      "port_in": "supplemental/helm/beszel-agent/values.yaml:158",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-agent/README.md:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-agent/README.md:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "KEY",
+            "at": "supplemental/helm/beszel-agent/README.md:144"
+          },
+          {
+            "name": "TOKEN",
+            "at": "supplemental/helm/beszel-agent/README.md:145"
+          },
+          {
+            "name": "HUB_URL",
+            "at": "supplemental/helm/beszel-agent/README.md:146"
+          }
+        ]
+      },
+      "what": "Installs the agent chart with the NVIDIA image and runtime to monitor the GPUs of the nodes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beszel-agent",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "install",
+        "beszel-agent",
+        "./beszel-agent",
+        "--set",
+        "daemonset.enabled=false",
+        "--set",
+        "replicaCount=1",
+        "--set",
+        "env.KEY=<public key>",
+        "--set",
+        "env.TOKEN=<token>",
+        "--set",
+        "env.HUB_URL=http://beszel-hub:8090"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-agent/README.md:339",
+      "has": "helm install beszel-agent ./beszel-agent",
+      "port": 45876,
+      "port_in": "supplemental/helm/beszel-agent/values.yaml:158",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-agent/README.md:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-agent/README.md:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "KEY",
+            "at": "supplemental/helm/beszel-agent/README.md:342"
+          },
+          {
+            "name": "TOKEN",
+            "at": "supplemental/helm/beszel-agent/README.md:343"
+          },
+          {
+            "name": "HUB_URL",
+            "at": "supplemental/helm/beszel-agent/README.md:344"
+          }
+        ]
+      },
+      "what": "Installs a single agent as a Deployment instead of one per node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beszel-agent",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "upgrade",
+        "beszel-agent",
+        "./beszel-agent",
+        "--set",
+        "env.KEY=<public key>",
+        "--set",
+        "env.TOKEN=<token>",
+        "--set",
+        "env.HUB_URL=http://beszel-hub:8090"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-agent/README.md:381",
+      "has": "helm upgrade beszel-agent ./beszel-agent",
+      "port": 45876,
+      "port_in": "supplemental/helm/beszel-agent/values.yaml:158",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-agent/README.md:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-agent/README.md:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "KEY",
+            "at": "supplemental/helm/beszel-agent/README.md:382"
+          },
+          {
+            "name": "TOKEN",
+            "at": "supplemental/helm/beszel-agent/README.md:383"
+          },
+          {
+            "name": "HUB_URL",
+            "at": "supplemental/helm/beszel-agent/README.md:384"
+          }
+        ]
+      },
+      "what": "Changes the key, the token or the hub URL of an installed agent release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beszel-agent",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "upgrade",
+        "beszel-agent",
+        "./beszel-agent",
+        "--set",
+        "image.tag=0.21.2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-agent/README.md:387",
+      "has": "helm upgrade beszel-agent ./beszel-agent",
+      "port": 45876,
+      "port_in": "supplemental/helm/beszel-agent/values.yaml:158",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-agent/README.md:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-agent/README.md:21"
+          }
+        ]
+      },
+      "what": "Changes the image version of an installed agent release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beszel-hub",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "install",
+        "beszel-hub",
+        "./beszel-hub",
+        "--set",
+        "replicaCount=2",
+        "--set",
+        "persistentVolumeClaim.size=1Gi",
+        "--set",
+        "service.type=LoadBalancer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-hub/README.md:59",
+      "has": "helm install beszel-hub ./beszel-hub",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-hub/README.md:12"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-hub/README.md:11"
+          }
+        ]
+      },
+      "port": 8090,
+      "port_in": "supplemental/helm/beszel-hub/values.yaml:36",
+      "from_docs": true,
+      "interface": "Web dashboard",
+      "surface": "web",
+      "what": "Installs the hub chart from the local folder with two replicas, a larger volume and a load balancer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beszel-hub",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "upgrade",
+        "beszel-hub",
+        "./beszel-hub"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-hub/README.md:228",
+      "has": "helm upgrade beszel-hub ./beszel-hub",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-hub/README.md:12"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-hub/README.md:11"
+          }
+        ]
+      },
+      "port": 8090,
+      "port_in": "supplemental/helm/beszel-hub/values.yaml:36",
+      "from_docs": true,
+      "interface": "Web dashboard",
+      "surface": "web",
+      "what": "Upgrades an installed hub release from the local chart folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beszel-hub",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "upgrade",
+        "beszel-hub",
+        "./charts/beszel-hub",
+        "--set",
+        "persistentVolumeClaim.size=2Gi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-hub/README.md:307",
+      "has": "helm upgrade beszel-hub ./charts/beszel-hub",
+      "note": "The path is copied as written: no charts folder is tracked, the chart is in supplemental/helm/beszel-hub.",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-hub/README.md:12"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-hub/README.md:11"
+          }
+        ]
+      },
+      "port": 8090,
+      "port_in": "supplemental/helm/beszel-hub/values.yaml:36",
+      "from_docs": true,
+      "interface": "Web dashboard",
+      "surface": "web",
+      "what": "Grows the volume of an installed hub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beszel-agent",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "test",
+        "beszel-agent"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-agent/templates/tests/test-connection.yaml:8",
+      "has": "\"helm.sh/hook\": test",
+      "runner": "helm test",
+      "scope": "integration",
+      "evidence": [
+        "supplemental/helm/beszel-agent/templates/tests/test-connection.yaml:14"
+      ],
+      "before": [
+        {
+          "root": "supplemental/helm",
+          "argv": [
+            "helm",
+            "install",
+            "beszel-agent",
+            "oci://ghcr.io/henrygd/beszel-charts/beszel-agent",
+            "-f",
+            "custom-values.yaml"
+          ],
+          "declared_in": "supplemental/helm/beszel-agent/README.md:56"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-agent/README.md:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-agent/README.md:21"
+          }
+        ]
+      },
+      "note": "helm test takes the release name, here the one of the README. The port serves SSH, not HTTP (agent/server.go:78): whether wget ends with success needs a run.",
+      "what": "Runs the test pod of the agent chart, which points wget at the service port of the agent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beszel-hub",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "test",
+        "beszel-hub"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-hub/templates/tests/test-beszel-hub-endpoint.yaml:6",
+      "has": "\"helm.sh/hook\": test",
+      "runner": "helm test",
+      "scope": "integration",
+      "evidence": [
+        "supplemental/helm/beszel-hub/templates/tests/test-beszel-hub-endpoint.yaml:12"
+      ],
+      "before": [
+        {
+          "root": "supplemental/helm",
+          "argv": [
+            "helm",
+            "install",
+            "beszel-hub",
+            "oci://ghcr.io/henrygd/beszel-charts/beszel-hub"
+          ],
+          "declared_in": "supplemental/helm/beszel-hub/README.md:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "supplemental/helm/beszel-hub/README.md:12"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "supplemental/helm/beszel-hub/README.md:11"
+          }
+        ]
+      },
+      "note": "The pod asks for a service named <fullname>-web, while the only service of the chart is named <fullname> (supplemental/helm/beszel-hub/templates/service.yaml:4): the name does not exist in the release.",
+      "what": "Runs the smoke test pod of the hub chart, which requests the hub with curl.",
       "in_daodan": "not measured"
     }
   ],
@@ -2126,7 +3358,7 @@
           "how": "literal"
         }
       ],
-      "what": "true enables one-time passwords on the users collection."
+      "what": "true enables one-time passwords and multi-factor sign-in for users and superusers; superusers enables them for superusers only (internal/hub/collections.go:45)."
     },
     {
       "name": "OAUTH_DEFAULT_USER_ROLE",
@@ -2586,7 +3818,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Turns on the check of container images against their registry."
+      "what": "false turns off the check of container images against their registry, which is on by default (agent/docker.go:744)."
     },
     {
       "name": "DOCKER_TIMEOUT",
@@ -2964,6 +4196,11 @@
           "where": "script",
           "at": "supplemental/scripts/install-agent-brew.sh:208",
           "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": "internal/site/src/components/install-dropdowns.tsx:41",
+          "how": "reference"
         }
       ],
       "what": "Hub URL for the WebSocket connection; without it the agent only serves SSH."
@@ -2998,7 +4235,7 @@
       "read_in": [
         "internal/cmd/agent/agent.go:155"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -3185,9 +4422,14 @@
           "where": "script",
           "at": "supplemental/scripts/install-agent.sh:1187",
           "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": "internal/site/src/components/install-dropdowns.tsx:39",
+          "how": "reference"
         }
       ],
-      "what": "The hub's SSH public keys; the agent exits on Linux unless KEY or KEY_FILE provides them."
+      "what": "The hub's SSH public keys, separated by new lines; KEY, KEY_FILE or the -key option is needed. Without any of them the agent stops with an error, except on Windows where it only logs and exits (internal/cmd/agent/agent.go:176)."
     },
     {
       "name": "KEY_FILE",
@@ -3261,6 +4503,11 @@
         {
           "where": "script",
           "at": "supplemental/scripts/install-agent-brew.sh:206",
+          "how": "reference"
+        },
+        {
+          "where": "template",
+          "at": "internal/site/src/components/install-dropdowns.tsx:38",
           "how": "reference"
         }
       ],
@@ -3813,6 +5060,11 @@
           "where": "script",
           "at": "supplemental/scripts/install-agent.ps1:393",
           "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/guides/systemd.md:115",
+          "how": "literal"
         }
       ],
       "what": "Legacy listen port, read when LISTEN is unset."
@@ -4203,6 +5455,16 @@
           "where": "deployment",
           "at": "supplemental/helm/beszel-agent/values.yaml:166",
           "how": "empty"
+        },
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/templates/daemonset.yaml:55",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/templates/deployment.yaml:58",
+          "how": "reference"
         }
       ],
       "what": "System name sent to the hub when a WebSocket agent registers."
@@ -4409,9 +5671,14 @@
           "where": "ci",
           "at": ".github/workflows/release.yml:52",
           "how": "secret"
+        },
+        {
+          "where": "template",
+          "at": "internal/site/src/components/install-dropdowns.tsx:40",
+          "how": "reference"
         }
       ],
-      "what": "Registration token sent as X-Token; TOKEN or TOKEN_FILE is needed with HUB_URL."
+      "what": "Registration token sent as X-Token; TOKEN or TOKEN_FILE is needed with HUB_URL. The release workflow has a repository secret with the same name, a different thing: a GitHub token that replaces the job token in GITHUB_TOKEN (.github/workflows/release.yml:52)."
     },
     {
       "name": "TOKEN_FILE",
@@ -4561,10 +5828,15 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": [
-        "agent/data_dir.go:29"
+        "agent/data_dir.go:29",
+        "supplemental/scripts/install-agent.ps1:66",
+        "supplemental/scripts/install-agent.ps1:103",
+        "supplemental/scripts/upgrade-agent.ps1:36",
+        "supplemental/scripts/upgrade-agent.ps1:73"
       ],
       "required": false,
       "default_in": null,
@@ -4821,10 +6093,15 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": [
-        "agent/disk.go:870"
+        "agent/disk.go:870",
+        "supplemental/scripts/install-agent.ps1:71",
+        "supplemental/scripts/install-agent.ps1:106",
+        "supplemental/scripts/upgrade-agent.ps1:41",
+        "supplemental/scripts/upgrade-agent.ps1:76"
       ],
       "required": false,
       "default_in": "agent/disk.go:873",
@@ -5243,7 +6520,6 @@
       ],
       "read_in": [
         "agent/utils/utils.go:18",
-        "internal/hub/systems/system.go:77",
         "agent/server.go:52",
         "agent/connection_manager.go:177",
         "agent/connection_manager.go:391"
@@ -5984,6 +7260,708 @@
         }
       ],
       "what": "Prefixed override of TRUSTED_PROXY_IPS used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "ALL_PROXY",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/client.go:225"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/client.go:225",
+          "how": "reference"
+        }
+      ],
+      "what": "Proxy that the WebSocket library reads for the connection to the hub; the agent overwrites it with BESZEL_AGENT_ALL_PROXY when that is set."
+    },
+    {
+      "name": "HOST_PROC",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "agent/disk_io_linux_test.go:54"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/disk_io_linux_test.go:54",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/disk_io_linux_test.go:89",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder that the gopsutil library reads in place of the system one; the disk tests point it at a temporary folder."
+    },
+    {
+      "name": "HOST_DEV",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "agent/disk_io_linux_test.go:56"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/disk_io_linux_test.go:56",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/disk_io_linux_test.go:91",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder that the gopsutil library reads in place of the system one; the disk tests point it at a temporary folder."
+    },
+    {
+      "name": "HOST_RUN",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "agent/disk_io_linux_test.go:57"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/disk_io_linux_test.go:57",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/disk_io_linux_test.go:92",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder that the gopsutil library reads in place of the system one; the disk tests point it at a temporary folder."
+    },
+    {
+      "name": "BESZEL_AGENT_SKIP_WIFI",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/wifi/wifi_test.go:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of SKIP_WIFI used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_HUB_DISABLE_SSH",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "internal/hub/utils/utils.go:12",
+        "internal/hub/systems/system.go:77"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/systems/system_test.go:259",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of DISABLE_SSH for the hub, used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "TARGETOS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "internal/dockerfile_hub:23",
+        "internal/dockerfile_agent:18",
+        "internal/dockerfile_agent_alpine:16",
+        "internal/dockerfile_agent_intel:13",
+        "internal/dockerfile_agent_nvidia:13",
+        "internal/dockerfile_agent_nvidia_slim:20"
+      ],
+      "required": false,
+      "default_in": "internal/dockerfile_agent_nvidia_slim:12",
+      "set_in": [],
+      "what": "Target operating system given by Docker BuildKit; it becomes GOOS."
+    },
+    {
+      "name": "TARGETARCH",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "internal/dockerfile_hub:23",
+        "internal/dockerfile_agent:18",
+        "internal/dockerfile_agent_alpine:16",
+        "internal/dockerfile_agent_intel:13",
+        "internal/dockerfile_agent_nvidia:13",
+        "internal/dockerfile_agent_nvidia_slim:20"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Target architecture given by Docker BuildKit; it becomes GOARCH."
+    },
+    {
+      "name": "TARGETVARIANT",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "internal/dockerfile_hub:21",
+        "internal/dockerfile_agent:16",
+        "internal/dockerfile_agent_alpine:14",
+        "internal/dockerfile_agent_nvidia_slim:18"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "ARM variant given by Docker BuildKit; without its first letter it becomes GOARM."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:2"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:90",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:93",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:97",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_hub:23",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_agent:18",
+          "how": "reference"
+        }
+      ],
+      "what": "Target operating system of the Go compiler."
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:3"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:90",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:93",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:97",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_hub:23",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_agent:18",
+          "how": "reference"
+        }
+      ],
+      "what": "Target architecture of the Go compiler."
+    },
+    {
+      "name": "GOARM",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "internal/dockerfile_hub:21"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_hub:21",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_agent:16",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_agent_alpine:14",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_agent_nvidia_slim:18",
+          "how": "reference"
+        }
+      ],
+      "what": "ARM version of the Go compiler, set only for linux/arm images."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "internal/dockerfile_hub:23"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_hub:23",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_agent:18",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_agent_alpine:16",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_agent_intel:13",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_agent_nvidia:13",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "internal/dockerfile_agent_nvidia_slim:20",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".goreleaser.yml:15",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".goreleaser.yml:41",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".goreleaser.yml:93",
+          "how": "literal"
+        }
+      ],
+      "what": "0 builds static binaries without C code, in the images and in the release."
+    },
+    {
+      "name": "BASE_SHA",
+      "secret": false,
+      "units": [
+        "beszel-hub",
+        "beszel-agent"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/helm-charts.yml:42"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/helm-charts.yml:36",
+          "how": "variable"
+        }
+      ],
+      "what": "Commit the chart folders are compared with to find the changed charts."
+    },
+    {
+      "name": "CHART_VERSION",
+      "secret": false,
+      "units": [
+        "beszel-hub",
+        "beszel-agent"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/helm-charts.yml:102"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/helm-charts.yml:100",
+          "how": "variable"
+        }
+      ],
+      "what": "Version of the packaged chart, looked up in the registry before the push."
+    },
+    {
+      "name": "RELEASE_TAG",
+      "secret": false,
+      "units": [
+        "beszel-hub",
+        "beszel-agent"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/update-helm-charts.yml:36",
+        ".github/workflows/update-helm-charts.yml:80"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-helm-charts.yml:23",
+          "how": "variable"
+        }
+      ],
+      "what": "Tag of the published release; its version becomes the appVersion of the charts."
+    },
+    {
+      "name": "BRANCH",
+      "secret": false,
+      "units": [
+        "beszel-hub",
+        "beszel-agent"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/update-helm-charts.yml:86",
+        ".github/workflows/update-helm-charts.yml:94",
+        ".github/workflows/update-helm-charts.yml:96",
+        ".github/workflows/update-helm-charts.yml:100"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-helm-charts.yml:22",
+          "how": "literal"
+        }
+      ],
+      "what": "Branch of the automatic pull request that updates the charts."
+    },
+    {
+      "name": "NVIDIA_VISIBLE_DEVICES",
+      "secret": false,
+      "units": [
+        "beszel-agent"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "supplemental/helm/beszel-agent/templates/daemonset.yaml:71",
+        "supplemental/helm/beszel-agent/templates/deployment.yaml:74"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:130",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:142",
+          "how": "literal"
+        }
+      ],
+      "what": "GPUs that the NVIDIA container runtime gives to the agent; the chart only passes it on."
+    },
+    {
+      "name": "NVIDIA_DRIVER_CAPABILITIES",
+      "secret": false,
+      "units": [
+        "beszel-agent"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "supplemental/helm/beszel-agent/templates/daemonset.yaml:71",
+        "supplemental/helm/beszel-agent/templates/deployment.yaml:74"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:131",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:143",
+          "how": "literal"
+        }
+      ],
+      "what": "Driver features that the NVIDIA container runtime gives to the agent; the chart only passes it on."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "read_in": [
+        "supplemental/scripts/install-agent-brew.sh:19",
+        "supplemental/scripts/install-agent-brew.sh:172",
+        "supplemental/scripts/beszel-agent-launcher.sh:12"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder where the Homebrew installer and launcher look for the agent settings."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "supplemental/scripts/install-agent-brew.sh:167"
+      ],
+      "required": false,
+      "default_in": "supplemental/scripts/install-agent-brew.sh:172",
+      "set_in": [],
+      "what": "Settings folder where the Homebrew installer writes the environment file of the service."
+    },
+    {
+      "name": "HOMEBREW_XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "supplemental/scripts/install-agent-brew.sh:169"
+      ],
+      "required": false,
+      "default_in": "supplemental/scripts/install-agent-brew.sh:172",
+      "set_in": [],
+      "what": "Same folder as XDG_CONFIG_HOME, read when that is not set."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "supplemental/scripts/install-agent.ps1:64",
+        "supplemental/scripts/install-agent.ps1:101",
+        "supplemental/scripts/upgrade-agent.ps1:34",
+        "supplemental/scripts/upgrade-agent.ps1:71"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows user folder where the installers look for a Scoop installation."
+    },
+    {
+      "name": "ProgramData",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "supplemental/scripts/install-agent.ps1:65",
+        "supplemental/scripts/install-agent.ps1:102",
+        "supplemental/scripts/install-agent.ps1:396",
+        "supplemental/scripts/upgrade-agent.ps1:35",
+        "supplemental/scripts/upgrade-agent.ps1:72"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows shared data folder: global Scoop installation and logs of the agent service."
+    },
+    {
+      "name": "ProgramFiles",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "supplemental/scripts/install-agent.ps1:67",
+        "supplemental/scripts/install-agent.ps1:69",
+        "supplemental/scripts/install-agent.ps1:104",
+        "supplemental/scripts/upgrade-agent.ps1:37",
+        "supplemental/scripts/upgrade-agent.ps1:39",
+        "supplemental/scripts/upgrade-agent.ps1:74"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows program folder where the installers look for the agent and NSSM."
+    },
+    {
+      "name": "TEMP",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "supplemental/scripts/upgrade-agent-wrapper.ps1:17",
+        "internal/site/src/components/install-dropdowns.tsx:63"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows temporary folder where the install and upgrade scripts are downloaded."
     }
   ],
   "logins": [
@@ -5991,7 +7969,7 @@
       "interface": "Login screen",
       "unit": "beszel",
       "method": "form",
-      "at": "internal/site/src/components/login/auth-form.tsx:112",
+      "at": "internal/site/src/components/login/auth-form.tsx:114",
       "has": "authWithPassword(email, password)",
       "checked_at": "internal/hub/collections.go:28",
       "account": {
@@ -6000,16 +7978,31 @@
         "at": "internal/users/users.go:90"
       },
       "needed_for": [
-        "every dashboard screen",
-        "Beszel API routes behind RequireAuth"
+        "Password sign-in with optional MFA",
+        "First-run administrator creation",
+        "Live systems overview",
+        "System charts and realtime metrics",
+        "Adding a monitored system",
+        "Alert rule configuration",
+        "Notification settings and test",
+        "Quiet hours scheduling",
+        "Container logs and details",
+        "systemd service details and logs",
+        "Disk health refresh",
+        "ZFS pool refresh",
+        "Network monitor setup and probing",
+        "Proxmox guest monitoring",
+        "Package updates listing",
+        "Universal token and fingerprint management",
+        "API key creation and MCP access"
       ],
-      "what": "Email and password sign-in on the users collection; on an empty database the same form creates the first admin through POST /api/beszel/create-user."
+      "what": "Email and password sign-in on the users collection, unless DISABLE_PASSWORD_AUTH is true. On an empty database the same form first creates the administrator through POST /api/beszel/create-user (internal/site/src/components/login/auth-form.tsx:108)."
     },
     {
       "interface": "Login screen",
       "unit": "beszel",
       "method": "form",
-      "at": "internal/site/src/components/login/auth-form.tsx:112",
+      "at": "internal/site/src/components/login/auth-form.tsx:114",
       "has": "authWithPassword(email, password)",
       "checked_at": "internal/hub/collections.go:28",
       "account": {
@@ -6021,7 +8014,22 @@
         "at": "internal/migrations/initial-settings.go:30"
       },
       "needed_for": [
-        "every dashboard screen"
+        "Password sign-in with optional MFA",
+        "Live systems overview",
+        "System charts and realtime metrics",
+        "Adding a monitored system",
+        "Alert rule configuration",
+        "Notification settings and test",
+        "Quiet hours scheduling",
+        "Container logs and details",
+        "systemd service details and logs",
+        "Disk health refresh",
+        "ZFS pool refresh",
+        "Network monitor setup and probing",
+        "Proxmox guest monitoring",
+        "Package updates listing",
+        "Universal token and fingerprint management",
+        "API key creation and MCP access"
       ],
       "what": "With USER_EMAIL and USER_PASSWORD set at the first start, the initial migration creates the superuser and an admin user that can sign in directly."
     },
@@ -6042,7 +8050,22 @@
         "at": "internal/hub/collections.go:32"
       },
       "needed_for": [
-        "every dashboard screen"
+        "OAuth2 sign-in",
+        "Live systems overview",
+        "System charts and realtime metrics",
+        "Adding a monitored system",
+        "Alert rule configuration",
+        "Notification settings and test",
+        "Quiet hours scheduling",
+        "Container logs and details",
+        "systemd service details and logs",
+        "Disk health refresh",
+        "ZFS pool refresh",
+        "Network monitor setup and probing",
+        "Proxmox guest monitoring",
+        "Package updates listing",
+        "Universal token and fingerprint management",
+        "API key creation and MCP access"
       ],
       "what": "OAuth2 sign-in through providers configured in PocketBase; new users are created only with USER_CREATION=true."
     },
@@ -6061,9 +8084,9 @@
         "at": "internal/users/users.go:90"
       },
       "needed_for": [
-        "sign-in by emailed code or as second factor"
+        "Password sign-in with optional MFA"
       ],
-      "what": "One-time password sent by email; needs a configured SMTP server."
+      "what": "Code sent by email, as the second factor after the password or on its own from the login screen; needs MFA_OTP=true and a configured SMTP server."
     },
     {
       "interface": "Hub connection",
@@ -6124,6 +8147,82 @@
         "API key creation and MCP access"
       ],
       "what": "AI agents call /mcp with a static API key created by a signed-in user in Settings, API keys."
+    },
+    {
+      "interface": "Hub",
+      "unit": "github.com/henrygd/beszel",
+      "method": "external provider",
+      "external": "Authenticating reverse proxy",
+      "at": "internal/hub/api.go:104",
+      "has": "e.Request.Header.Get(trustedHeader)",
+      "checked_at": "internal/hub/api.go:73",
+      "account": {
+        "from": "registration",
+        "env": [
+          "TRUSTED_AUTH_HEADER",
+          "TRUSTED_PROXY_IPS"
+        ],
+        "at": "internal/hub/api.go:94"
+      },
+      "needed_for": [
+        "Live systems overview",
+        "System charts and realtime metrics",
+        "Adding a monitored system",
+        "Alert rule configuration",
+        "Notification settings and test",
+        "Quiet hours scheduling",
+        "Container logs and details",
+        "systemd service details and logs",
+        "Disk health refresh",
+        "ZFS pool refresh",
+        "Network monitor setup and probing",
+        "Proxmox guest monitoring",
+        "Package updates listing",
+        "Universal token and fingerprint management",
+        "API key creation and MCP access"
+      ],
+      "what": "A reverse proxy that has signed the person in sends the email in the header named by TRUSTED_AUTH_HEADER; the user must already exist. Without TRUSTED_PROXY_IPS any client that reaches the hub can send it. AUTO_LOGIN uses the same path to sign every visitor in as one user, with no credential (internal/hub/api.go:88)."
+    },
+    {
+      "interface": "Hub",
+      "unit": "github.com/henrygd/beszel",
+      "method": "form",
+      "at": "internal/site/src/components/navbar.tsx:290",
+      "has": "/_/#/collections?collection=users",
+      "checked_at": "internal/hub/collections.go:22",
+      "account": {
+        "from": "seed",
+        "env": [
+          "USER_EMAIL",
+          "USER_PASSWORD"
+        ],
+        "at": "internal/migrations/initial-settings.go:61"
+      },
+      "needed_for": [
+        "OAuth2 sign-in"
+      ],
+      "what": "Superuser sign-in to the PocketBase administration pages under /_/, where the dashboard links users, systems, logs, backups and mail, and where OAuth2 providers are configured; the form is in the PocketBase library. The first migration creates the superuser, with a random password when USER_PASSWORD is not set."
+    },
+    {
+      "interface": "Proxmox monitoring",
+      "unit": "github.com/henrygd/beszel",
+      "method": "token",
+      "external": "Proxmox VE API",
+      "at": "agent/pve/client.go:138",
+      "has": "c.authHeader",
+      "checked_at": "agent/pve/client.go:114",
+      "account": {
+        "from": "external",
+        "env": [
+          "PROXMOX_TOKEN",
+          "PROXMOX_URL"
+        ],
+        "at": "agent/proxmox.go:97"
+      },
+      "needed_for": [
+        "Proxmox guest monitoring"
+      ],
+      "what": "The agent calls the Proxmox VE API with an API token created in Proxmox; without PROXMOX_TOKEN the collector stays off."
     }
   ],
   "gaps": [
@@ -6136,26 +8235,26 @@
     {
       "class": "other_kind",
       "unit": "github.com/henrygd/beszel",
-      "what": "Declared commands that are none of the five kinds: golangci-lint run (Makefile:52), go install golang.org/x/vuln/cmd/govulncheck@latest and govulncheck -show verbose ./... (.github/workflows/vulncheck.yml:25 and :28), go clean (Makefile:48)",
-      "why": "Lint, vulnerability scan and clean-up; the closed command kinds have no lint or clean kind."
+      "what": "Declared commands that are none of the command kinds: golangci-lint run (Makefile:52), go install golang.org/x/vuln/cmd/govulncheck@latest and govulncheck -show verbose ./... (.github/workflows/vulncheck.yml:25 and :28), go clean (Makefile:48), and the issue maintenance of .github/workflows/inactivity-actions.yml",
+      "why": "Lint, vulnerability scan, clean-up and issue handling; the closed command kinds have none for them."
     },
     {
       "class": "other_kind",
       "unit": "beszel",
-      "what": "Declared scripts that are none of the five kinds: sync_no_compile and sync_and_purge (internal/site/package.json:11 and :12), which only extract or purge translation catalogues; Biome is configured (internal/site/biome.json) with no script",
-      "why": "Translation maintenance and formatting are not test, start, build, prepare or debug commands."
+      "what": "Declared scripts that are none of the command kinds: sync_no_compile and sync_and_purge (internal/site/package.json:11 and :12), which only extract or purge translation catalogues; Biome is configured (internal/site/biome.json) with no script",
+      "why": "Translation maintenance and formatting have no kind in the closed list."
     },
     {
       "class": "other_kind",
       "unit": "beszel-hub",
-      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72)",
-      "why": "The lint and template steps validate the chart before publication."
+      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), helm registry login (:94), helm show chart as a check that the version is unpublished (:102), and the pull request that updates the chart versions after a release (.github/workflows/update-helm-charts.yml:94, :98 and :100)",
+      "why": "They validate the chart, sign in or propose a change before publication; the closed command kinds have none for them. The registry login is a need of the helm push entry."
     },
     {
       "class": "other_kind",
       "unit": "beszel-agent",
-      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72)",
-      "why": "The lint and template steps validate the chart before publication."
+      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), helm registry login (:94), helm show chart as a check that the version is unpublished (:102), and the pull request that updates the chart versions after a release (.github/workflows/update-helm-charts.yml:94, :98 and :100)",
+      "why": "They validate the chart, sign in or propose a change before publication; the closed command kinds have none for them. The registry login is a need of the helm push entry."
     },
     {
       "class": "no_tests",
@@ -6196,14 +8295,8 @@
     {
       "class": "not_established",
       "unit": "github.com/henrygd/beszel",
-      "what": "Prefixed overrides not assigned by a tracked file.",
-      "why": "agent/utils/utils.go:18 and internal/hub/utils/utils.go:12 look up constructed names before bare ones. The overrides explicitly set by tests are listed separately."
-    },
-    {
-      "unit": "beszel-agent",
-      "what": "Endpoint checks in supplemental/helm/beszel-agent/templates/tests/test-connection.yaml:13 and beszel-hub/templates/tests/test-beszel-hub-endpoint.yaml:12.",
-      "why": "The test pods use a rendered Helm service name. Neither chart declares a concrete release test invocation.",
-      "class": "not_established"
+      "what": "The prefixed name of every other variable (BESZEL_AGENT_ or BESZEL_HUB_ before the listed name) is accepted too and is not listed one by one",
+      "why": "agent/utils/utils.go:18 and internal/hub/utils/utils.go:12 build the name at run time from the bare one and look it up first. Only the prefixed names that a tracked file writes in full are entries: listing the others would repeat each variable."
     }
   ]
 }

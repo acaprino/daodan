@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "lazygit",
   "commit": "509975043a0ac3965d1e72235a569063033e5703",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -35,7 +35,19 @@
       "has": "go install",
       "what": "Installs the CLI from the pinned source checkout.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "Makefile:10",
+        "justfile:9"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -55,7 +67,19 @@
       "surface": "tui",
       "interactive": true,
       "from_docs": true,
-      "note": "Requires Git on PATH, a terminal and a local Git repository for normal use."
+      "note": "Requires Git on PATH, a terminal and a local Git repository for normal use.",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -71,7 +95,19 @@
       "declared_in": "Makefile:6",
       "has": "go build -gcflags='all=-N -l'",
       "what": "Builds the TUI binary with compiler optimizations disabled.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "justfile:6"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "note": "It is also the default target of the Makefile (line 2). The run targets of the Makefile and the run, debug and print-log recipes of the justfile build with it first."
     },
     {
       "kind": "starts",
@@ -89,7 +125,37 @@
       "in_daodan": "not measured",
       "surface": "tui",
       "interactive": true,
-      "note": "Requires just, Go and Git."
+      "note": "Requires just, Go and Git.",
+      "also_in": [
+        "justfile:12"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "build",
+            "-gcflags=all=-N -l"
+          ],
+          "declared_in": "justfile:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "just",
+            "at": "flake.nix:105"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -109,7 +175,19 @@
       "in_daodan": "not measured",
       "surface": "tui",
       "interactive": true,
-      "note": "Requires Git on PATH and a terminal."
+      "note": "Requires Git on PATH and a terminal.",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -127,7 +205,15 @@
       "has": "go run main.go --logs",
       "what": "Tails application logs in a separate terminal.",
       "in_daodan": "not measured",
-      "note": "Run alongside the debug process to watch its log output."
+      "note": "Run alongside the debug process to watch its log output.",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -146,7 +232,19 @@
       "what": "Runs the short Go test suite.",
       "in_daodan": "not measured",
       "scope": "unit",
-      "runner": "go test"
+      "runner": "go test",
+      "env": {
+        "GOFLAGS": "-mod=vendor"
+      },
+      "note": "The job runs on Ubuntu and on Windows (.github/workflows/ci.yml:18-19). The -short flag skips TestIntegration (pkg/integration/clients/go_test.go:26).",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -164,7 +262,26 @@
       "in_daodan": "not measured",
       "scope": "integration",
       "note": "Requires just, Go and Git. Integration tests are supported on Unix.",
-      "runner": "go test"
+      "runner": "go test",
+      "also_in": [
+        "justfile:30"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "just",
+            "at": "flake.nix:105"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -183,7 +300,27 @@
       "from_docs": true,
       "scope": "integration",
       "note": "Requires just, Go, Git and a Unix environment.",
-      "runner": "go test"
+      "runner": "go test",
+      "also_in": [
+        "justfile:46",
+        "AGENTS.md:40"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "just",
+            "at": "flake.nix:105"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -204,7 +341,26 @@
       "surface": "tui",
       "interactive": true,
       "note": "Requires just, Go, Git, a Unix environment and a terminal.",
-      "runner": "LazyGit integration test browser"
+      "runner": "LazyGit integration test browser",
+      "also_in": [
+        "justfile:64"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "just",
+            "at": "flake.nix:105"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -220,7 +376,20 @@
       "has": "GOOS=linux go build",
       "what": "Cross-compiles the LazyGit TUI for linux.",
       "in_daodan": "not measured",
-      "note": "The CI shell sets GOOS=linux for this invocation."
+      "note": "The CI shell sets GOOS=linux for this invocation.",
+      "env": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "GOFLAGS": "-mod=vendor"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -236,7 +405,20 @@
       "has": "GOOS=windows go build",
       "what": "Cross-compiles the LazyGit TUI for windows.",
       "in_daodan": "not measured",
-      "note": "The CI shell sets GOOS=windows for this invocation."
+      "note": "The CI shell sets GOOS=windows for this invocation.",
+      "env": {
+        "GOOS": "windows",
+        "GOARCH": "amd64",
+        "GOFLAGS": "-mod=vendor"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -252,7 +434,20 @@
       "has": "GOOS=darwin go build",
       "what": "Cross-compiles the LazyGit TUI for darwin.",
       "in_daodan": "not measured",
-      "note": "The CI shell sets GOOS=darwin for this invocation."
+      "note": "The CI shell sets GOOS=darwin for this invocation.",
+      "env": {
+        "GOOS": "darwin",
+        "GOARCH": "amd64",
+        "GOFLAGS": "-mod=vendor"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -276,7 +471,22 @@
           "--debug",
           "--use-config-file=${workspaceFolder}/.vscode/debugger_config.yml"
         ]
-      }
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio Code with the Go extension",
+            "at": ".vscode/launch.json:6"
+          }
+        ],
+        "files": [
+          {
+            "name": ".vscode/debugger_config.yml",
+            "at": ".vscode/launch.json:12"
+          }
+        ]
+      },
+      "note": "The file .vscode/debugger_config.yml is not in the repository and nothing creates it. A custom configuration file that is missing is an error (pkg/config/app_config.go:96), so it must be written first."
     },
     {
       "kind": "debug",
@@ -300,7 +510,16 @@
           "--logs",
           "--use-config-file=${workspaceFolder}/.vscode/debugger_config.yml"
         ]
-      }
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio Code with the Go extension",
+            "at": ".vscode/launch.json:6"
+          }
+        ]
+      },
+      "note": "The file .vscode/debugger_config.yml is not in the repository and nothing creates it. The log viewer exits before the configuration is loaded (pkg/app/entry_point.go:127-134), so it does not need it."
     },
     {
       "kind": "debug",
@@ -321,6 +540,14 @@
         "mode": "auto",
         "program": "${workspaceFolder}/pkg/jsonschema/generator.go",
         "cwd": "${workspaceFolder}/pkg/jsonschema"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio Code with the Go extension",
+            "at": ".vscode/launch.json:6"
+          }
+        ]
       }
     },
     {
@@ -341,6 +568,14 @@
         "request": "attach",
         "mode": "local",
         "processId": "lazygit"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio Code with the Go extension",
+            "at": ".vscode/launch.json:6"
+          }
+        ]
       }
     },
     {
@@ -361,6 +596,17 @@
         "request": "attach",
         "mode": "local",
         "processId": "test_lazygit"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio Code with the Go extension",
+            "at": ".vscode/launch.json:6"
+          }
+        ],
+        "commands": [
+          "just e2e-cli --debug <name>, which builds test_lazygit and waits for the debugger (pkg/integration/clients/injector/main.go:34)"
+        ]
       }
     },
     {
@@ -383,6 +629,14 @@
           "Debug Lazygit"
         ],
         "stopAll": true
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio Code with the Go extension",
+            "at": ".vscode/launch.json:6"
+          }
+        ]
       }
     },
     {
@@ -406,6 +660,22 @@
         "tool": "vscode",
         "type": "task",
         "name": "Run current file integration test"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "just",
+            "at": "flake.nix:105"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
       }
     },
     {
@@ -432,6 +702,18 @@
         "tool": "vscode",
         "type": "task",
         "name": "Run current file integration test (slow)"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
       }
     },
     {
@@ -458,7 +740,21 @@
         "tool": "vscode",
         "type": "task",
         "name": "Run current file integration test (sandbox)"
-      }
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "interactive": true,
+      "note": "The setup of the test prepares the repository, then the person drives lazygit: the assertions do not run (pkg/gui/test_mode.go:22)."
     },
     {
       "kind": "starts",
@@ -478,7 +774,34 @@
       "interactive": true,
       "also_in": [
         "Makefile:14"
-      ]
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "build",
+            "-gcflags=all=-N -l"
+          ],
+          "declared_in": "Makefile:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "flake.nix:104"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -495,7 +818,23 @@
       "what": "Runs the unit and integration test targets.",
       "in_daodan": "not measured",
       "runner": "go test",
-      "scope": "integration"
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "flake.nix:104"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -512,7 +851,16 @@
       "in_daodan": "not measured",
       "surface": "tui",
       "interactive": true,
-      "port": null
+      "port": null,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:2"
+          }
+        ]
+      },
+      "note": "The path inside the image is /bin/lazygit (Dockerfile:16) and the working directory is the source copied into it, with no .git filter: the checkout itself is the repository it opens."
     },
     {
       "kind": "deploys",
@@ -523,14 +871,2011 @@
         "tool": "github-actions",
         "type": "goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94",
         "job": "check-and-release",
-        "step": 13
+        "step": 13,
+        "args": "release --clean",
+        "on": "workflow_dispatch"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:198",
       "has": "goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94",
-      "what": "Publish the GoReleaser distribution.",
-      "in_daodan": "not measured"
+      "what": "Builds the FreeBSD, Windows, macOS and Linux programs for amd64, arm, arm64 and 386 with GoReleaser and publishes the archives, checksums.txt and the notes generated by GitHub as a GitHub Release of jesseduffield/lazygit.",
+      "in_daodan": "not measured",
+      "configured_in": ".goreleaser.yml:3",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "push",
+            "origin",
+            "refs/tags/$NEW_TAG"
+          ],
+          "declared_in": ".github/workflows/release.yml:190"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:204"
+          },
+          {
+            "name": "LAZYGIT_RELEASE_PAT",
+            "at": ".github/workflows/release.yml:204"
+          }
+        ]
+      },
+      "note": "Started by hand only, with the size of the version step and the branch as inputs (.github/workflows/release.yml:10-29): the monthly schedule is commented out (lines 4-7). Before the tag the job stops when docs or schema differ from their master copies (line 96) or when an issue or a pull request has the label blocks-release (lines 113 and 116)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-Lo",
+        "lazygit.tar.gz",
+        "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_${LAZYGIT_ARCH}.tar.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:352",
+      "has": "curl -Lo lazygit.tar.gz",
+      "what": "Downloads the archive of the latest GitHub Release for Linux. The next two lines unpack the program and install it in /usr/local/bin.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "LAZYGIT_VERSION",
+            "at": "README.md:350"
+          },
+          {
+            "name": "LAZYGIT_ARCH",
+            "at": "README.md:351"
+          }
+        ]
+      },
+      "shell": true,
+      "from_docs": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "curl",
+            "-s",
+            "https://api.github.com/repos/jesseduffield/lazygit/releases/latest"
+          ],
+          "declared_in": "README.md:350"
+        }
+      ],
+      "also_in": [
+        "README.md:353",
+        "README.md:354"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy",
+        "&&",
+        "go",
+        "mod",
+        "vendor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:77",
+      "has": "go mod tidy && go mod vendor",
+      "what": "Cleans go.mod and go.sum and copies the dependencies into vendor/, which the CI builds use.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "shell": true,
+      "also_in": [
+        "justfile:82"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "generate",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:35",
+      "has": "go generate ./...",
+      "what": "Runs the three generators: the list of the integration tests, the key binding cheatsheets of docs-master and the configuration schema with its section of docs-master/Config.md.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "also_in": [
+        "justfile:34",
+        "AGENTS.md:31"
+      ],
+      "evidence": [
+        "pkg/integration/tests/tests.go:1",
+        "pkg/cheatsheet/generate.go:1",
+        "pkg/jsonschema/generate.go:1"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "generate",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:163",
+      "has": "go generate ./...",
+      "what": "Runs the generators again in CI; the git diff on the same line fails the job when a generated file was not committed.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "env": {
+        "GOARCH": "amd64",
+        "GOFLAGS": "-mod=vendor"
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "generate",
+        "pkg/integration/tests/tests.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:67",
+      "has": "go generate pkg/integration/tests/tests.go",
+      "what": "Writes the list of the integration tests, test_list.go, again.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "Sync tests list"
+      },
+      "also_in": [
+        "demo/record_demo.sh:79"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": "pkg/integration/tests",
+      "argv": [
+        "go",
+        "run",
+        "test_list_generator.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/integration/tests/tests.go:1",
+      "has": "go run test_list_generator.go",
+      "what": "Directive of go generate: writes test_list.go, the register of the integration tests.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": "pkg/cheatsheet",
+      "argv": [
+        "go",
+        "run",
+        "generator.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/cheatsheet/generate.go:1",
+      "has": "go run generator.go",
+      "what": "Directive of go generate: writes the key binding cheatsheets of every language into docs-master/keybindings.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": "pkg/jsonschema",
+      "argv": [
+        "go",
+        "run",
+        "generator.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/jsonschema/generate.go:1",
+      "has": "go run generator.go",
+      "what": "Directive of go generate: writes schema-master/config.json and the settings section of docs-master/Config.md.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/bump_lazycore.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:65",
+      "has": "scripts/bump_lazycore.sh",
+      "what": "Moves the lazycore dependency to its master branch and copies it into vendor/.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "GOPROXY",
+            "at": "scripts/bump_lazycore.sh:3"
+          }
+        ]
+      },
+      "also_in": [
+        "scripts/bump_lazycore.sh:3",
+        ".vscode/tasks.json:21"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/update_language_files.sh",
+        "<download_dir>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/i18n/translations/README.md:9",
+      "has": "scripts/update_language_files.sh",
+      "what": "Writes the translations unzipped from Crowdin into pkg/i18n/translations without their empty strings, then runs the generators.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "jq",
+            "at": "scripts/update_language_files.sh:12"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "scripts/update_language_files.sh:33",
+        "scripts/update_language_files.sh:38"
+      ],
+      "note": "The zip file is downloaded from Crowdin by hand."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "cmd/i18n/main.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/i18n/translations/README.md:16",
+      "has": "go run cmd/i18n/main.go",
+      "what": "Writes the English texts to en.json in the root, for the manual upload to Crowdin.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "./cmd/author_colors_repo",
+        "<path>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/author_colors_repo/main.go:13",
+      "has": "go run ./cmd/author_colors_repo <path>",
+      "what": "Creates a Git repository with 48 empty commits whose authors have the extreme automatic colours, to look at them in lazygit.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/update_docs_for_release.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:99",
+      "has": "scripts/update_docs_for_release.sh",
+      "what": "Before a release, copies docs-master and schema-master over docs and schema on a new branch, commits it and pushes it to origin.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "also_in": [
+        "AGENTS.md:211"
+      ],
+      "evidence": [
+        "scripts/update_docs_for_release.sh:26",
+        "scripts/update_docs_for_release.sh:31"
+      ],
+      "note": "The workflow only names it in its error message: a person runs it and opens the pull request."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "update",
+        "&&",
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "-y",
+        "build-essential",
+        "ca-certificates",
+        "curl",
+        "gettext",
+        "libexpat1-dev",
+        "libssl-dev",
+        "libz-dev",
+        "openssl",
+        "&&",
+        "curl",
+        "-sL",
+        "https://mirrors.edge.kernel.org/pub/software/scm/git/git-${{matrix.git-version}}.tar.xz",
+        "-o",
+        "-",
+        "|",
+        "tar",
+        "xJ",
+        "-C",
+        "$HOME",
+        "&&",
+        "cd",
+        "$HOME/git-${{matrix.git-version}}",
+        "&&",
+        "./configure",
+        "&&",
+        "make",
+        "-j"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:83",
+      "has": "sudo apt-get update && sudo apt-get install",
+      "what": "Downloads and compiles the older Git of the matrix (2.32.0, 2.38.2 or 2.44.0) for the integration tests, when the cache does not have it.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "linux",
+      "also_in": [
+        ".github/workflows/ci.yml:84",
+        ".github/workflows/ci.yml:87"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "make",
+        "-C",
+        "$HOME/git-${{matrix.git-version}}",
+        "-j",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:90",
+      "has": "sudo make -C",
+      "what": "Installs the compiled Git on the runner.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "rtx",
+        "install",
+        "git",
+        "2.20.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/integration/README.md:101",
+      "has": "rtx install git 2.20.0",
+      "what": "Installs an old Git to look into a test that fails only there; the next line selects it for the folder.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rtx",
+            "at": "pkg/integration/README.md:98"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "pkg/integration/README.md:102"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rtx",
+            "plugin",
+            "add",
+            "git"
+          ],
+          "declared_in": "pkg/integration/README.md:100"
+        }
+      ],
+      "note": "The version is the example of the page. CI starts from 2.32.0 (.github/workflows/ci.yml:45)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:8",
+      "has": "go mod download",
+      "what": "Downloads the modules in the build stage of the image.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:2"
+          }
+        ]
+      },
+      "note": "Runs in /go/src/github.com/jesseduffield/lazygit/ of the golang:1.26 image."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".devcontainer",
+      "argv": [
+        "go",
+        "install",
+        "mvdan.cc/gofumpt@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/Dockerfile:7",
+      "has": "go install mvdan.cc/gofumpt@latest",
+      "what": "Installs the formatter in the image of the development container.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:3",
+      "has": "\"build\": {",
+      "what": "Creates the development container of an editor: the Go image of .devcontainer/Dockerfile with a shell, Git and the Go extension.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:2"
+          }
+        ]
+      },
+      "launcher": {
+        "tool": "devcontainer",
+        "type": "build",
+        "dockerfile": "./Dockerfile",
+        "context": "."
+      },
+      "configured_in": ".devcontainer/Dockerfile:5"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "git",
+        "config",
+        "--global",
+        "--add",
+        "safe.directory",
+        "${containerWorkspaceFolder}",
+        "&&",
+        "git",
+        "config",
+        "--global",
+        "init.defaultBranch",
+        "master"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:65",
+      "has": "\"postStartCommand\"",
+      "what": "At each start of the development container, trusts the mounted folder and names master as the first branch of new repositories.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "launcher": {
+        "tool": "devcontainer",
+        "type": "postStartCommand"
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:444",
+      "has": "nix develop",
+      "what": "Opens the development shell of the flake with Go, gopls, Git, make and just.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "flake.nix:1"
+          }
+        ]
+      },
+      "from_docs": true,
+      "configured_in": "flake.nix:93",
+      "also_in": [
+        "README.md:442"
+      ],
+      "note": "README.md:442 gives the same shell without a checkout, with the address github:jesseduffield/lazygit."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "nix-shell"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "shell.nix:12",
+      "has": "shellNix",
+      "what": "Opens the same development shell without flakes, through flake-compat.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "flake.nix:1"
+          }
+        ]
+      },
+      "configured_in": "flake.nix:93"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "ttyd",
+        "ffmpeg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Demo_Recordings.md:12",
+      "has": "brew install ttyd ffmpeg",
+      "what": "Installs two of the programs that record the demos.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": "docs-master/dev/Demo_Recordings.md:12"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "docs/dev/Demo_Recordings.md:12"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "github.com/charmbracelet/vhs@v0.11.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Demo_Recordings.md:17",
+      "has": "go install github.com/charmbracelet/vhs@v0.11.0",
+      "what": "Installs the terminal recorder at the last version that writes a video.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "docs/dev/Demo_Recordings.md:17",
+        "demo/record_demo.sh:127"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "wget",
+        "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.0.2/SourceCodePro.tar.xz",
+        "&&",
+        "tar",
+        "-xf",
+        "SourceCodePro.tar.xz",
+        "-C",
+        "~/Library/Fonts",
+        "&&",
+        "rm",
+        "SourceCodePro.tar.xz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Demo_Recordings.md:20",
+      "has": "wget https://github.com/ryanoasis/nerd-fonts",
+      "what": "Installs the font with the icons used in the demos.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "shell": true,
+      "platform": "macos"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "cp",
+        "demo/fonts/FlogSymbolsDemo-*.ttf",
+        "~/Library/Fonts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Demo_Recordings.md:25",
+      "has": "cp demo/fonts/FlogSymbolsDemo-*.ttf ~/Library/Fonts",
+      "what": "Installs the font with the symbols of the commit graph.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "shell": true,
+      "platform": "macos"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "git",
+        "worktree",
+        "add",
+        ".worktrees/assets",
+        "assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Demo_Recordings.md:53",
+      "has": "git worktree add .worktrees/assets assets",
+      "what": "Checks out the assets branch beside the code: a recording that is uploaded is also kept there.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "demo/record_demo.sh:63"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "cmd/integration_test/main.go"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:136",
+      "has": "GOOS=linux go build cmd/integration_test/main.go",
+      "what": "Checks that the runner of the integration tests compiles.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "env": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "GOFLAGS": "-mod=vendor"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "pkg/integration/clients/injector/main.go"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:139",
+      "has": "GOOS=linux go build pkg/integration/clients/injector/main.go",
+      "what": "Checks that the lazygit variant that carries the integration tests compiles.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "env": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "GOFLAGS": "-mod=vendor"
+      },
+      "note": "At each test run the runner builds the same file to /tmp/lazygit/test_lazygit (pkg/integration/components/runner.go:181)."
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "lazygit",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:2",
+      "has": "docker build -t lazygit .",
+      "what": "Builds the Alpine image with lazygit, Git and xdg-utils. No file publishes it.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:10",
+      "has": "CGO_ENABLED=0 GOOS=linux go build",
+      "what": "Compiles the static Linux program in the build stage of the image.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:2"
+          }
+        ]
+      },
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "linux"
+      },
+      "note": "Runs in /go/src/github.com/jesseduffield/lazygit/ of the golang:1.26 image."
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "nix",
+        "build",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:435",
+      "has": "nix build .",
+      "what": "Builds the package of the flake, wrapped so that it finds Git. The version is dev and the tests are off.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "flake.nix:1"
+          }
+        ]
+      },
+      "from_docs": true,
+      "configured_in": "flake.nix:40",
+      "also_in": [
+        "README.md:433"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "nix-build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "default.nix:12",
+      "has": "defaultNix",
+      "what": "Builds the same package without flakes, through flake-compat.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "flake.nix:1"
+          }
+        ]
+      },
+      "configured_in": "flake.nix:89"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/record_demo.sh",
+        "--no-upload",
+        "pkg/integration/tests/demo/interactive_rebase.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Demo_Recordings.md:75",
+      "has": "scripts/record_demo.sh --no-upload",
+      "what": "Records one demo test in a terminal and writes the video to demo/output, without publishing it.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          },
+          {
+            "name": "vhs",
+            "at": "demo/record_demo.sh:39"
+          },
+          {
+            "name": "ttyd",
+            "at": "demo/record_demo.sh:39"
+          },
+          {
+            "name": "ffmpeg",
+            "at": "demo/record_demo.sh:39"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "docs/dev/Demo_Recordings.md:75"
+      ],
+      "evidence": [
+        "demo/record_demo.sh:121",
+        "demo/record_demo.sh:190"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/rerecord_demos.sh",
+        "--no-upload"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Demo_Recordings.md:130",
+      "has": "scripts/rerecord_demos.sh --no-upload",
+      "what": "Records again every demo that README.md embeds, without publishing the videos or changing the page.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          },
+          {
+            "name": "vhs",
+            "at": "demo/record_demo.sh:39"
+          },
+          {
+            "name": "ttyd",
+            "at": "demo/record_demo.sh:39"
+          },
+          {
+            "name": "ffmpeg",
+            "at": "demo/record_demo.sh:39"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "docs/dev/Demo_Recordings.md:130"
+      ],
+      "evidence": [
+        "demo/rerecord_demos.sh:86"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "lazygit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:542",
+      "has": "$ lazygit",
+      "what": "Opens the installed program on the repository of the current folder.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "from_docs": true,
+      "surface": "tui",
+      "interactive": true
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "nix",
+        "run",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:427",
+      "has": "nix run .",
+      "what": "Builds the package of the flake and starts it.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "flake.nix:1"
+          }
+        ]
+      },
+      "from_docs": true,
+      "surface": "tui",
+      "interactive": true,
+      "configured_in": "flake.nix:89",
+      "also_in": [
+        "README.md:425"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-it",
+        "lazygit:latest",
+        "/bin/sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:3",
+      "has": "docker run -it lazygit:latest /bin/sh",
+      "what": "Runs the image built from the checkout, as the comment of the Dockerfile says.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:2"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "lazygit",
+            "."
+          ],
+          "declared_in": "Dockerfile:2"
+        }
+      ],
+      "note": "The comment asks for a shell, but the image has lazygit as its entry point (Dockerfile:19): /bin/sh arrives as the first argument, which the program accepts only when it is status, branch, log or stash (pkg/app/entry_point.go:176)."
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "./lazygit",
+        "-debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:16",
+      "has": "./lazygit -debug",
+      "what": "Builds the program without optimizations and starts it with the debug log.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "just",
+            "at": "flake.nix:105"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "build",
+            "-gcflags=all=-N -l"
+          ],
+          "declared_in": "justfile:6"
+        }
+      ],
+      "note": "The recipe is just debug."
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "./lazygit",
+        "--logs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:19",
+      "has": "./lazygit --logs",
+      "what": "Builds the program and follows its log in a second terminal.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "just",
+            "at": "flake.nix:105"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "build",
+            "-gcflags=all=-N -l"
+          ],
+          "declared_in": "justfile:6"
+        }
+      ],
+      "note": "The recipe is just print-log."
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "lazygit",
+        "--debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:606",
+      "has": "lazygit --debug",
+      "what": "Starts the installed program with the debug log.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "from_docs": true,
+      "surface": "tui",
+      "interactive": true,
+      "evidence": [
+        "pkg/app/entry_point.go:219"
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "lazygit",
+        "--logs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:606",
+      "has": "lazygit --logs",
+      "what": "Follows the log of the program in a second terminal.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "evidence": [
+        "pkg/app/entry_point.go:222"
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "tail",
+        "-f",
+        "development.log",
+        "|",
+        "humanlog"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/logs/logs.go:60",
+      "has": "tail -f development.log | humanlog",
+      "what": "Follows the log file by hand with the humanlog program, as the comment of the code suggests. lazygit --logs does the same with humanlog as a library.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "humanlog",
+            "at": "pkg/logs/logs.go:61"
+          }
+        ]
+      },
+      "shell": true,
+      "note": "The log is in the state folder of the user, not in the checkout (pkg/config/app_config.go:847)."
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "lazygit",
+        "-profile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Profiling.md:4",
+      "has": "-profile",
+      "what": "Starts the program with the profiler of Go served on localhost:6060.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "from_docs": true,
+      "surface": "tui",
+      "interactive": true,
+      "port": 6060,
+      "port_in": "pkg/app/entry_point.go:170",
+      "also_in": [
+        "pkg/app/entry_point.go:225"
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-o",
+        "cpu.out",
+        "http://127.0.0.1:6060/debug/pprof/profile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Profiling.md:15",
+      "has": "curl -o cpu.out http://127.0.0.1:6060/debug/pprof/profile",
+      "what": "Records 30 seconds of processor use of the running program. A seconds parameter changes the length (line 21).",
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          "lazygit -profile in another terminal"
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "docs-master/dev/Profiling.md:21"
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-o",
+        "mem.out",
+        "http://127.0.0.1:6060/debug/pprof/heap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Profiling.md:30",
+      "has": "curl -o mem.out http://127.0.0.1:6060/debug/pprof/heap",
+      "what": "Saves the memory profile of the running program. A seconds parameter saves the difference over that time (line 37).",
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          "lazygit -profile in another terminal"
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "docs-master/dev/Profiling.md:37"
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "tool",
+        "pprof",
+        "-http=:8080",
+        "cpu.out"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Profiling.md:64",
+      "has": "go tool pprof -http=:8080 cpu.out",
+      "what": "Shows a saved profile in the browser.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "from_docs": true,
+      "port": 8080,
+      "port_in": "docs-master/dev/Profiling.md:64",
+      "surface": "web"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "cmd/integration_test/main.go",
+        "cli",
+        "-debug",
+        "tag/reset.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:50",
+      "has": "make integration-test-cli -- -debug tag/reset.go",
+      "what": "Runs one integration test without optimizations and makes it wait until a debugger attaches to test_lazygit.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "surface": "tui",
+      "also_in": [
+        "pkg/integration/README.md:45"
+      ],
+      "evidence": [
+        "pkg/integration/components/runner.go:173"
+      ],
+      "note": "The comment starts it with make integration-test-cli; just e2e-cli --debug <name> does the same. The debugger is recognised by its parent process debugserver, which the code says was tried on macOS only (pkg/integration/clients/injector/main.go:79-87)."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./...",
+        "-short"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:27",
+      "has": "go test ./... -short",
+      "what": "Runs the unit tests on the computer of who develops.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "runner": "go test",
+      "scope": "unit",
+      "also_in": [
+        "justfile:22",
+        "AGENTS.md:39"
+      ],
+      "note": "Targets make unit-test and just unit-test."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "./scripts/run_integration_tests.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:112",
+      "has": "./scripts/run_integration_tests.sh",
+      "what": "Runs the integration suite without a visible screen against Git 2.32.0, 2.38.2, 2.44.0 and the latest one, and once more under the race detector.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ],
+        "env": [
+          {
+            "name": "LAZYGIT_RACE_DETECTOR",
+            "at": ".github/workflows/ci.yml:107"
+          },
+          {
+            "name": "CGO_ENABLED",
+            "at": ".github/workflows/ci.yml:108"
+          },
+          {
+            "name": "LAZYGIT_TEST_TIMING",
+            "at": ".github/workflows/ci.yml:111"
+          }
+        ]
+      },
+      "runner": "go test",
+      "scope": "integration",
+      "env": {
+        "GOFLAGS": "-mod=vendor"
+      },
+      "platform": "linux",
+      "also_in": [
+        "scripts/run_integration_tests.sh:21"
+      ],
+      "note": "The race job uses Go 1.27.4 or a later 1.27 (.github/workflows/ci.yml:65). The script prints the time of each test at the end."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-timeout",
+        "30m",
+        "-cover",
+        "-coverpkg=github.com/jesseduffield/lazygit/pkg/...",
+        "pkg/integration/clients/*.go",
+        "-args",
+        "-test.gocoverdir=$LAZYGIT_GOCOVERDIR"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/run_integration_tests.sh:18",
+      "has": "-cover -coverpkg=github.com/jesseduffield/lazygit/pkg/...",
+      "what": "Runs the integration suite and collects the coverage of the runner and of the lazygit it starts.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ],
+        "env": [
+          {
+            "name": "LAZYGIT_GOCOVERDIR",
+            "at": "scripts/run_integration_tests.sh:6"
+          }
+        ]
+      },
+      "runner": "go test",
+      "scope": "integration",
+      "shell": true,
+      "note": "Taken only when LAZYGIT_GOCOVERDIR is set; no workflow sets it."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "pkg/integration/clients/*.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:57",
+      "has": "go test pkg/integration/clients/*.go",
+      "what": "Runs the integration suite without a visible screen, from make integration-test-all.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "flake.nix:104"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "runner": "go test",
+      "scope": "integration",
+      "shell": true,
+      "note": "The recipe just e2e adds a limit of 30 minutes (justfile:43). TestIntegration is not compiled on Windows (pkg/integration/clients/go_test.go:1)."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "just",
+        "e2e",
+        "commit/new_branch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/integration/README.md:44",
+      "has": "just e2e commit/new_branch",
+      "what": "Runs one integration test without a visible screen.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "just",
+            "at": "flake.nix:105"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "runner": "go test",
+      "scope": "integration",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:40"
+      ],
+      "note": "The name of a test is its path under pkg/integration/tests. More names run one after the other (justfile:54)."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "cmd/integration_test/main.go",
+        "cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:53",
+      "has": "go run cmd/integration_test/main.go cli",
+      "what": "Runs the named integration tests, or all of them, in a visible lazygit.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "runner": "Lazygit integration test runner",
+      "scope": "integration",
+      "surface": "tui",
+      "also_in": [
+        "justfile:60",
+        "pkg/integration/README.md:45",
+        "cmd/integration_test/main.go:16"
+      ],
+      "note": "Targets make integration-test-cli and just e2e-cli. Options: --slow, --sandbox, --debug and --race (cmd/integration_test/main.go:66-69)."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "cmd/integration_test/main.go",
+        "tui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:49",
+      "has": "go run cmd/integration_test/main.go tui",
+      "what": "Opens the browser of the integration tests, from make integration-test-tui.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "flake.nix:104"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "runner": "LazyGit integration test browser",
+      "scope": "ui",
+      "surface": "tui",
+      "interactive": true,
+      "also_in": [
+        "justfile:64",
+        "cmd/integration_test/main.go:22"
+      ],
+      "note": "Its only option is --race. Two keys open the test and its results in Visual Studio Code (pkg/integration/clients/tui.go:126 and 140)."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "./scripts/check_commit.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:68",
+      "has": "./scripts/check_commit.sh",
+      "what": "Runs the tests, the lint and the generators on the current commit, and fails when a generated file changes.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "just",
+            "at": "flake.nix:105"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          }
+        ]
+      },
+      "runner": "just",
+      "scope": "integration",
+      "also_in": [
+        "scripts/check_commit.sh:8"
+      ],
+      "note": "The recipe is just check. The script proposes itself for git rebase -x, to check each commit of a branch (scripts/check_commit.sh:4)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "refs/tags/$NEW_TAG"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:190",
+      "has": "git push origin \"refs/tags/$NEW_TAG\"",
+      "what": "Publishes the annotated tag of the new version in jesseduffield/lazygit, from which GoReleaser makes the release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "NEW_TAG",
+            "at": ".github/workflows/release.yml:184"
+          },
+          {
+            "name": "LAZYGIT_RELEASE_PAT",
+            "at": ".github/workflows/release.yml:58"
+          }
+        ]
+      },
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "check-and-release",
+        "step": 11,
+        "on": "workflow_dispatch"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "$NEW_TAG",
+            "-a",
+            "-m",
+            "Release $NEW_TAG"
+          ],
+          "declared_in": ".github/workflows/release.yml:189"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/release.yml:154"
+      ],
+      "note": "The push uses the credentials that the checkout step kept (line 58)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/record_demo.sh",
+        "pkg/integration/tests/demo/interactive_rebase.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Demo_Recordings.md:64",
+      "has": "scripts/record_demo.sh pkg/integration/tests/demo/interactive_rebase.go",
+      "what": "Records one demo, uploads the video to the attachments of GitHub, comments on issue 6051 so that everyone can see it and prints the tag for the page.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          },
+          {
+            "name": "vhs",
+            "at": "demo/record_demo.sh:39"
+          },
+          {
+            "name": "ttyd",
+            "at": "demo/record_demo.sh:39"
+          },
+          {
+            "name": "ffmpeg",
+            "at": "demo/record_demo.sh:39"
+          },
+          {
+            "name": "gh",
+            "at": "demo/record_demo.sh:43"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "docs/dev/Demo_Recordings.md:64",
+        "Makefile:69",
+        "justfile:75",
+        "scripts/record_demo.sh:3"
+      ],
+      "evidence": [
+        "demo/record_demo.sh:208",
+        "demo/record_demo.sh:230"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "worktree",
+            "add",
+            ".worktrees/assets",
+            "assets"
+          ],
+          "declared_in": "docs-master/dev/Demo_Recordings.md:53"
+        }
+      ],
+      "note": "It publishes documentation media, not the program. It needs push access to jesseduffield/lazygit (demo/record_demo.sh:203)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/rerecord_demos.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs-master/dev/Demo_Recordings.md:128",
+      "has": "scripts/rerecord_demos.sh",
+      "what": "Records and publishes again every demo that README.md embeds and writes the new addresses into the page.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "git",
+            "at": "flake.nix:103"
+          },
+          {
+            "name": "vhs",
+            "at": "demo/record_demo.sh:39"
+          },
+          {
+            "name": "ttyd",
+            "at": "demo/record_demo.sh:39"
+          },
+          {
+            "name": "ffmpeg",
+            "at": "demo/record_demo.sh:39"
+          },
+          {
+            "name": "gh",
+            "at": "demo/record_demo.sh:43"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "docs/dev/Demo_Recordings.md:128",
+        "Makefile:73",
+        "justfile:79",
+        "scripts/rerecord_demos.sh:3"
+      ],
+      "evidence": [
+        "demo/rerecord_demos.sh:93",
+        "demo/rerecord_demos.sh:109"
+      ],
+      "note": "It publishes documentation media, not the program. Other pages can be given as arguments."
     }
   ],
   "environment": [
@@ -544,42 +2889,1635 @@
       "units": [
         "github.com/jesseduffield/lazygit"
       ],
-      "what": "Overrides the user configuration directory.",
-      "default_in": null
+      "what": "Overrides the user configuration directory. It holds config.yml and the state files. The option --use-config-dir sets it for the process (pkg/app/entry_point.go:89).",
+      "default_in": "pkg/config/app_config.go:807",
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs-master/Config.md:1003",
+          "how": "literal"
+        }
+      ]
     },
     {
-      "name": "LAZYGIT_RELEASE_PAT",
+      "name": "LG_CONFIG_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/app_config.go:91"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Comma separated configuration files that replace config.yml of the configuration directory; a missing one is an error. The option --use-config-file sets it for the process (pkg/app/entry_point.go:85).",
+      "default_in": "pkg/config/app_config.go:100",
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs-master/Config.md:1012",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "LAZYGIT_KEYBINDING_PLATFORM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/app_config.go:153"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Platform whose default key bindings are used: darwin, linux or windows. Any other value is ignored and the real system counts.",
+      "default_in": "pkg/config/app_config.go:157",
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs-master/Config.md:1198",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "LAZYGIT_NEW_DIR_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/gui/controllers/helpers/record_directory_helper.go:31"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "File where lazygit writes its last folder on exit, so that a shell function can change to it. Unset, nothing is written.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:560",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/app/entry_point.go:250"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "The exact value TRUE turns on debug mode with its log, like the option --debug.",
+      "default_in": null,
+      "used_for": [
+        "debug"
+      ]
+    },
+    {
+      "name": "LOG_LEVEL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/logs/logs.go:68"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Level of the development log. An empty or unknown value gives debug.",
+      "default_in": "pkg/logs/logs.go:71",
+      "used_for": [
+        "debug"
+      ]
+    },
+    {
+      "name": "LAZYGIT_LOG_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/logs/logs.go:26",
+        "pkg/config/app_config.go:843"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "File of the development log. When it is set, a second logger that any code can call is opened too. Unset, development.log of the state folder is used.",
+      "default_in": "pkg/config/app_config.go:847",
+      "used_for": [
+        "debug"
+      ]
+    },
+    {
+      "name": "LAZYGIT_SLOW_RENDER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/tasks/tasks.go:691"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Milliseconds to wait after each line written to a view, to see the frames of a redraw.",
+      "default_in": null,
+      "used_for": [
+        "debug"
+      ]
+    },
+    {
+      "name": "LAZYGIT_RENDER_WITHOUT_PTY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/gui/main_view_render.go:194"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Any value draws the diffs through a pipe in place of a terminal, as on Windows, so that the tests can do it anywhere.",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "SHOW_RECENT_REPOS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/app/app.go:130"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "The value true opens the list of the recent repositories at the start. The code says it is for the tests.",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "LAZYGIT_DAEMON_KIND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/app/daemon/daemon.go:83"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Internal: number of the edit that lazygit, started again by git as its sequence editor, makes to the rebase list and then exits. A person does not set it.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "note": "lazygit writes it for its own child processes (pkg/app/daemon/daemon.go:132)."
+    },
+    {
+      "name": "LAZYGIT_DAEMON_INSTRUCTION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/app/daemon/daemon.go:50"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Internal: arguments of that edit, as JSON. A person does not set it.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "note": "lazygit writes it for its own child processes (pkg/app/daemon/daemon.go:133)."
+    },
+    {
+      "name": "GIT_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/app/entry_point.go:239",
+        "pkg/env/env.go:18"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Folder of the Git data when the repository is not found from the current folder, as for git; default of the option --git-dir.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "GIT_WORK_TREE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/app/entry_point.go:236",
+        "pkg/env/env.go:26"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Working tree that goes with GIT_DIR, as for git; default of the option --work-tree.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "GIT_EDITOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/git_commands/file.go:84"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Editor from which the editing preset is guessed when git has no core.editor.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "VISUAL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/git_commands/file.go:87"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Editor from which the preset is guessed when core.editor and GIT_EDITOR are empty.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "EDITOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/git_commands/file.go:90"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Last place where the editor is looked for before the default preset.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/oscommands/os_default_platform.go:32"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Shell that runs the custom commands on Linux and macOS.",
+      "default_in": "pkg/commands/oscommands/os_default_platform.go:36",
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "FISH_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/editor_presets.go:59"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Any value makes the nvim-remote preset write its commands for fish.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "NU_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/editor_presets.go:63"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Any value makes the nvim-remote preset write its commands for Nushell.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "NVIM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/editor_presets.go:83"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Set by a Neovim terminal: the nvim-remote preset then opens the files in that Neovim, without suspending lazygit.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "CONTAINER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/config_linux.go:17"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Any value marks a container: inside WSL, files and links are then opened with xdg-open and not with Windows programs.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/gocui/color_scheme.go:120",
+        "vendor/github.com/stefanhaller/tcell/v3/tscreen.go:445"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Terminal type, from which the questions about the colours are chosen. The tests give xterm to lazygit.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug",
+        "tests"
+      ]
+    },
+    {
+      "name": "TERM_PROGRAM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/gocui/color_scheme.go:121"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Name of the terminal program, used for the same choice.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "TCELL_NEGOTIATE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/gocui/color_scheme.go:122",
+        "vendor/github.com/stefanhaller/tcell/v3/tscreen.go:391"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Switch of the tcell library for the questions to the terminal, followed also for the ones lazygit asks about the colours.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "GH_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/git_commands/github.go:199"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Path of the gh program that gives the GitHub token. Unset, gh is looked for on PATH.",
+      "default_in": "pkg/commands/git_commands/github.go:205",
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "GH_TOKEN",
       "secret": true,
       "required": false,
-      "units": [],
-      "read_in": ".github/workflows/release.yml:204",
+      "read_in": [
+        "pkg/commands/git_commands/github.go:181",
+        "vendor/github.com/cli/go-gh/v2/pkg/auth/auth.go:69"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "GitHub token for github.com, with which the pull requests of the branches are read. lazygit reads it itself only when gh is not installed; otherwise gh auth token answers. The recording script takes its token from gh too (demo/record_demo.sh:210). An alternative to GITHUB_TOKEN and to the login of gh.",
       "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "pkg/commands/git_commands/github.go:181",
+        "vendor/github.com/cli/go-gh/v2/pkg/auth/auth.go:73",
+        ".github/workflows/release.yml:107",
+        ".github/workflows/release.yml:198"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "For a person, the alternative to GH_TOKEN. In the release workflow it carries the release token to gh, which looks for blocking issues, to the tag step and to GoReleaser, which creates the GitHub Release.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug",
+        "release"
+      ],
       "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:130",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:185",
+          "how": "secret"
+        },
         {
           "where": "ci",
           "at": ".github/workflows/release.yml:204",
           "how": "secret"
         }
+      ]
+    },
+    {
+      "name": "GH_ENTERPRISE_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "pkg/commands/git_commands/github.go:181",
+        "vendor/github.com/cli/go-gh/v2/pkg/auth/auth.go:77"
       ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "The same token for a GitHub Enterprise Server host set in the services section of the configuration.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "GITHUB_ENTERPRISE_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "pkg/commands/git_commands/github.go:181",
+        "vendor/github.com/cli/go-gh/v2/pkg/auth/auth.go:81"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Alternative to GH_ENTERPRISE_TOKEN.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "GH_CONFIG_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/git_commands/github.go:181",
+        "vendor/github.com/cli/go-gh/v2/pkg/config/config.go:252"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Folder of the gh configuration, where the token is looked for when gh is not installed and no token variable is set.",
+      "default_in": "vendor/github.com/cli/go-gh/v2/pkg/config/config.go:260",
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/app_config.go:802",
+        "vendor/github.com/adrg/xdg/paths_unix.go:23"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Base of the configuration directory when CONFIG_DIR is unset.",
+      "default_in": "vendor/github.com/adrg/xdg/paths_unix.go:23",
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs-master/Config.md:17",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "XDG_CONFIG_DIRS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/app_config.go:802",
+        "vendor/github.com/adrg/xdg/paths_unix.go:24"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Shared folders where a lazygit configuration is looked for after the one of the user.",
+      "default_in": "vendor/github.com/adrg/xdg/paths_unix.go:24",
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "XDG_STATE_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/app_config.go:821",
+        "vendor/github.com/adrg/xdg/paths_unix.go:25"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Base of the folder with state.yml and development.log when no older one exists in the configuration directory.",
+      "default_in": "vendor/github.com/adrg/xdg/paths_unix.go:25",
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "LC_ALL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/i18n/i18n.go:25",
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:12"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Locale from which the language of the interface is chosen when gui.language is auto, on Linux and macOS.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/i18n/i18n.go:25",
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:14"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "The same locale when LC_ALL is empty.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/oscommands/os.go:259",
+        "vendor/github.com/atotto/clipboard/clipboard_unix.go:52"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Set by a Wayland session: the clipboard then goes through wl-copy and wl-paste, if they are installed.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "TEST_NAME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "pkg/integration/clients/injector/main.go:53"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Name of the integration test that test_lazygit runs. The runner gives it (pkg/integration/components/runner.go:292); started without it, the program stops.",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "LAZYGIT_ROOT_DIR",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "pkg/integration/clients/injector/main.go:61"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Root of the checkout, given by the runner to test_lazygit (pkg/integration/components/runner.go:283).",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "SANDBOX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/gui/test_mode.go:22",
+        "pkg/gui/gui.go:889"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "The value true prepares the repository of a test and leaves lazygit to the person. The runner sets it for --sandbox (pkg/integration/components/runner.go:294).",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "WAIT_FOR_DEBUGGER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/integration/clients/injector/main.go:34",
+        "pkg/gui/test_mode.go:48",
+        "pkg/gui/gui.go:1003"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Any value makes the test wait for a debugger, with no time limit. The runner sets it for --debug (pkg/integration/components/runner.go:297).",
+      "default_in": null,
+      "used_for": [
+        "tests",
+        "debug"
+      ]
+    },
+    {
+      "name": "LAZYGIT_HEADLESS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/gui/test_mode.go:63"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Any value draws on a simulated screen. go test sets it for each lazygit it starts (pkg/integration/clients/go_test.go:77).",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "INPUT_DELAY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/integration/clients/cli.go:28",
+        "pkg/integration/components/test.go:252"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Milliseconds between the key presses of an integration test in a visible lazygit; --slow gives its own value.",
+      "default_in": "pkg/integration/components/test.go:254",
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "PARALLEL_TOTAL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/integration/clients/go_test.go:30"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Number of parts into which the integration suite is split. No workflow sets it.",
+      "default_in": "pkg/integration/clients/go_test.go:30",
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "PARALLEL_INDEX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/integration/clients/go_test.go:31"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Which of those parts this run takes.",
+      "default_in": "pkg/integration/clients/go_test.go:31",
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "LAZYGIT_RACE_DETECTOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/integration/clients/go_test.go:32"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Any value builds the tested lazygit with the race detector.",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:107",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "LAZYGIT_TEST_TIMING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/integration/clients/go_test.go:33",
+        "scripts/run_integration_tests.sh:28"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "File where the time of each integration test is written; the script prints it at the end.",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:111",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "LAZYGIT_GOCOVERDIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/integration/clients/go_test.go:37",
+        "scripts/run_integration_tests.sh:6"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Folder for the coverage data; when it is set the script runs the suite with coverage.",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "LAZYGIT_TEST_PIPELINE_ROLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/oscommands/pipeline_test.go:37"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Set by a unit test for the copies of itself that play the two ends of a pipe.",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "GIT_COMMITTER_DATE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/integration/components/shell.go:330"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Kept and put back by a helper of the integration tests, which changes it for the git command that makes a merge with a chosen date.",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "GIT_AUTHOR_DATE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/integration/components/shell.go:331"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "The same for the author date of that merge.",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "pkg/integration/components/env.go:49",
+        "pkg/integration/tests/misc/direnv_approves_envrc.go:18"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Kept by the test runner, with TERM, when it clears the environment of the tested lazygit. git and the optional gh and direnv are found through it.",
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "debug",
+        "tests"
+      ]
+    },
+    {
+      "name": "GOFLAGS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/ci.yml:38"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "-mod=vendor makes the go command of CI use the vendored modules.",
+      "default_in": null,
+      "used_for": [
+        "tests",
+        "builds",
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:28",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:69",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:116",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:143",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:170",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/ci.yml:127",
+        "Dockerfile:10"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "System for which go compiles: linux, windows and darwin in CI, linux in the image.",
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:127",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:130",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:133",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:10",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/ci.yml:127"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Processor for which go compiles in CI.",
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:117",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:144",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:10",
+        ".github/workflows/ci.yml:112",
+        "flake.nix:109"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "0 compiles without C code in the image, in the Nix shell and in the release; 1 in the race job of CI, whose detector needs it.",
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:10",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:108",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": ".goreleaser.yml:5",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "flake.nix:109",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "GOPROXY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/bump_lazycore.sh:3"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "direct makes go get read the repository of lazycore and not the module proxy, which lags behind.",
+      "default_in": null,
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/bump_lazycore.sh:3",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "VARIANT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".devcontainer/Dockerfile:5"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Build argument: tag of the Go image of the development container.",
+      "default_in": ".devcontainer/Dockerfile:4",
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:4",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "GO_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/ci.yml:35",
+        ".github/workflows/ci.yml:100",
+        ".github/workflows/ci.yml:124",
+        ".github/workflows/ci.yml:151",
+        ".github/workflows/ci.yml:177"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Go version that the CI jobs install; the race job writes its own.",
+      "default_in": null,
+      "used_for": [
+        "tests",
+        "builds",
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:4",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "PR_FETCH_DEPTH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/ci.yml:201"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Number of commits of the pull request, computed by the job that looks for fixup commits.",
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:194",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "LAZYGIT_VERSION",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "README.md:352"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Shell variable of the manual installation: the latest version, asked to the GitHub API.",
+      "default_in": null,
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:350",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "LAZYGIT_ARCH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "README.md:352"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Shell variable of the manual installation: the processor in the name of the archive.",
+      "default_in": null,
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:351",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "LAZYGIT_RELEASE_PAT",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:58",
+        ".github/workflows/release.yml:130",
+        ".github/workflows/release.yml:185",
+        ".github/workflows/release.yml:204"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Repository secret with a personal token that can write to jesseduffield/lazygit: the workflow runs in a fork and uses it to check out, to push the tag and to publish the release.",
+      "default_in": null,
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:58",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:130",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:185",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:204",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "LATEST_TAG",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:89",
+        ".github/workflows/release.yml:139"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Last version tag, found with git describe.",
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:87",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:134",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "EVENT_NAME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:141"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Event that started the release workflow; a scheduled run always makes a minor version.",
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:135",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "VERSION_BUMP",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:142"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Choice of the person who starts the release: minor or patch.",
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:136",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "NEW_TAG",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:189",
+        ".github/workflows/release.yml:190"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Tag of the version to release, computed by the workflow.",
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:184",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:65"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Given by GitHub Actions: the fork that runs the workflow, compared with the main repository.",
+      "default_in": null,
+      "used_for": [
+        "release"
+      ]
+    },
+    {
+      "name": "GITHUB_WORKFLOW_SHA",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:65",
+        ".github/workflows/release.yml:67"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Given by GitHub Actions: commit of the running workflow file, which must be the one of the main repository.",
+      "default_in": null,
+      "used_for": [
+        "release"
+      ]
+    },
+    {
+      "name": "SPONSORS_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/sponsors.yml:18"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Repository secret with which the sponsors job reads the list of the sponsors and writes it into README.md.",
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sponsors.yml:18",
+          "how": "secret"
+        }
+      ],
+      "note": "It serves a repository automation, not the release of the program: no word of used_for says that."
+    },
+    {
+      "name": "SPONSORS_PR_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/sponsors.yml:29"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Repository secret with which the same job opens the pull request for README.md.",
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sponsors.yml:29",
+          "how": "secret"
+        }
+      ],
+      "note": "It serves a repository automation, not the release of the program: no word of used_for says that."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": "github.com/jesseduffield/lazygit",
+      "external": "Git remote",
+      "method": "basic",
+      "at": "pkg/commands/oscommands/cmd_obj_runner.go:434",
+      "has": "Username,",
+      "checked_at": "pkg/gui/controllers/helpers/credentials_helper.go:30",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "what": "User name, password or 2FA code of a remote. When git asks for them during a fetch, a pull, a push or another command on a remote, lazygit shows a prompt and passes the answer to git; it keeps nothing. A background fetch never asks (pkg/commands/git_commands/sync.go:85)."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/jesseduffield/lazygit",
+      "external": "Git remote",
+      "method": "certificate",
+      "at": "pkg/commands/oscommands/cmd_obj_runner.go:435",
+      "has": "Passphrase,",
+      "checked_at": "pkg/gui/controllers/helpers/credentials_helper.go:59",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "what": "SSH key for a remote: ssh uses the key and lazygit only passes on its passphrase, or the PIN of a hardware key (pkg/commands/oscommands/cmd_obj_runner.go:436-437)."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/jesseduffield/lazygit",
+      "external": "GitHub",
+      "method": "token",
+      "at": "pkg/commands/git_commands/github.go:185",
+      "has": "\"auth\", \"token\"",
+      "checked_at": "pkg/commands/git_commands/github.go:277",
+      "account": {
+        "from": "external",
+        "env": [
+          "GH_TOKEN",
+          "GITHUB_TOKEN",
+          "GH_ENTERPRISE_TOKEN",
+          "GITHUB_ENTERPRISE_TOKEN"
+        ],
+        "at": "docs-master/Config.md:1249"
+      },
+      "what": "Optional token of the account signed in to gh, for the pull requests shown beside the branches. Without gh, the variables and the configuration file of gh are read (line 181). Without a token the feature stays off."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/jesseduffield/lazygit",
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/release.yml:58",
+      "has": "secrets.LAZYGIT_RELEASE_PAT",
+      "account": {
+        "from": "external",
+        "env": [
+          "LAZYGIT_RELEASE_PAT"
+        ]
+      },
+      "what": "The release workflow, which runs in a fork, acts on jesseduffield/lazygit with a personal token kept in the secrets of the fork."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/jesseduffield/lazygit",
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/sponsors.yml:18",
+      "has": "secrets.SPONSORS_TOKEN",
+      "account": {
+        "from": "external",
+        "env": [
+          "SPONSORS_TOKEN",
+          "SPONSORS_PR_TOKEN"
+        ]
+      },
+      "what": "The sponsors workflow reads the sponsors of the account with one token and opens its pull request with another (.github/workflows/sponsors.yml:29)."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/jesseduffield/lazygit",
+      "external": "GitHub",
+      "method": "token",
+      "at": "demo/record_demo.sh:210",
+      "has": "gh auth token",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "demo/record_demo.sh:203"
+      },
+      "what": "A maintainer signed in to gh with push access uploads the demo videos; the script sends the token of gh to the upload address of GitHub."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/jesseduffield/lazygit",
+      "external": "Git remote",
+      "method": "basic",
+      "at": "test/files/pre-push:21",
+      "has": "if [ \"$username\" =",
+      "checked_at": "pkg/integration/tests/sync/push_with_credential_prompt.go:26",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "test/files/pre-push:21"
+      },
+      "what": "Test only: a pre-push hook asks for a fixed user name and password, to try the prompt of lazygit without a server."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": "github.com/jesseduffield/lazygit",
-      "what": "Opening a local repository has no application login.",
-      "why": "A terminal session operates on a local Git checkout."
+      "what": "lazygit has no account or sign-in of its own.",
+      "why": "A session works on a local checkout and the options of pkg/app/entry_point.go:203-248 have none for an account. The entries of logins are the credentials of other systems: the Git remotes, GitHub and the fixture of two tests."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/jesseduffield/lazygit",
+      "what": "Four declared commands cannot work with the files of this commit, so they have no entry.",
+      "why": "bump-gocui (Makefile:61, justfile:71, .vscode/tasks.json:15) calls scripts/bump_gocui.sh, which is not tracked: gocui now lives in pkg/gocui. The task Generate cheatsheet (.vscode/tasks.json:9) runs scripts/cheatsheet/main.go, which is not tracked: go generate replaced it. scripts/bisect.sh has an apostrophe inside a quoted text (line 14) that leaves an unquoted > followed by <, a syntax error, and looks for integration tests in pkg/gui (line 19), where they no longer are. scripts/bump_modules.sh moves go.mod to /tmp and starts a new one, from the time before modules, and no file calls it."
     },
     {
       "class": "other_kind",
       "unit": "github.com/jesseduffield/lazygit",
-      "what": "GitHub Actions also compiles integration runner and injector helpers.",
-      "why": "They are test harness executables rather than application surfaces. See .github/workflows/ci.yml:136 and .github/workflows/ci.yml:139."
+      "what": "Lint, format, checks of the repository and commands that only print or comment have no command kind.",
+      "why": "Lint: golangci-lint 2.15.0 through its action (.github/workflows/ci.yml:184) and scripts/golangci-lint-shim.sh:8, from make lint and just lint (Makefile:44, justfile:41). Format: go tool gofumpt (Makefile:39, justfile:37, scripts/gofumpt-check.sh:16, scripts/gofumpt-tool.sh:12). Checks: vendor and go.mod are clean (.github/workflows/ci.yml:155 and 159), file names (line 166), fixup commits (line 205). Automation: one label for each pull request (.github/workflows/check-required-label.yml:11), closing of an issue by a trusted comment (.github/workflows/close-issues.yml:15), pull request with the sponsors after each push to master (.github/workflows/sponsors.yml:16 and 22), whose job is named deploy but publishes nothing. Print: just (justfile:2), lazygit --version (README.md:360), the preview of the release notes (scripts/preview_release_notes.sh:6) and the completion of the test names (scripts/just_e2e_completion.zsh:56)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/jesseduffield/lazygit",
+      "what": "How the packages of the other channels are made and published.",
+      "why": "README.md:250-523 names the feature for development containers, Homebrew, MacPorts, Void Linux, Scoop, gah, Arch Linux, Fedora, Terra, Solus, Debian and Ubuntu, Funtoo, Gentoo, openSUSE, nixpkgs, Flox, FreeBSD, Termux, Conda, Chocolatey and winget, and line 244 says that most are maintained by third parties. No recipe is in the checkout and .goreleaser.yml has no section for them, so their install commands have no entry. No workflow or script pushes the image of the Dockerfile."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "github.com/jesseduffield/lazygit",
+      "what": "The pull requests beside the branches, the release and the publication of demos need a GitHub account.",
+      "why": "The token comes from gh or from the environment (pkg/commands/git_commands/github.go:176), from the secrets of the fork (.github/workflows/release.yml:58) or from gh with push access (demo/record_demo.sh:203). The rest of lazygit works without an account."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/jesseduffield/lazygit",
+      "what": "Which fork runs the release and where its secrets are kept.",
+      "why": "The scheduled path accepts only stefanhaller/lazygit (.github/workflows/release.yml:40) and the comment at line 63 says that the workflow runs in a fork, but a manual run accepts any repository that has the token. The settings of the repositories are not in the files."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/jesseduffield/lazygit",
+      "what": "Variables that only the libraries read, and those that lazygit only sets for its child processes, have no entry.",
+      "why": "Read by vendored code: for example COLORTERM, NO_COLOR, FORCE_COLOR, LINES, COLUMNS, LC_CTYPE, HOME through os.UserHomeDir (pkg/utils/utils.go:125), RUNEWIDTH_EASTASIAN, TERMINFO, the other TCELL_ names (vendor/github.com/stefanhaller/tcell/v3/tscreen.go:331-484) and the proxy names of net/http, which acts at pkg/commands/git_commands/github.go:283 and pkg/updates/updates.go:273. Set for git, the diff renderer or the tests: GIT_OPTIONAL_LOCKS, GIT_TERMINAL_PROMPT, GIT_SEQUENCE_EDITOR, GIT_INDEX_FILE, GIT_REFLOG_ACTION, GIT_PAGER, GIT_EXTERNAL_DIFF, OSC1717, COLUMNS, GIT_CONFIG_GLOBAL, GIT_CONFIG_NOSYSTEM, GH_TELEMETRY, GORACE and GOCOVERDIR. LC_MESSAGES appears only in a test that saves and empties it (pkg/i18n/i18n_test.go:108). In a folder with an .envrc, direnv also adds to the process whatever that file exports (pkg/commands/direnv/direnv.go:56)."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/jesseduffield/lazygit",
+      "what": "The env tags VERSION, BUILD_DATE, NAME and BUILD_SOURCE of AppConfig are not variables.",
+      "why": "pkg/config/app_config.go:26-29 writes them as struct tags, but the fields are private, go.mod has no library that reads such tags and the values arrive from the linker flags (main.go:9-12). DEBUG is read by hand at pkg/app/entry_point.go:250."
     }
   ]
 }

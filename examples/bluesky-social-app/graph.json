@@ -13,9 +13,9 @@
     "javascript",
     "swift",
     "kotlin",
-    "objective-c",
     "css",
-    "html"
+    "html",
+    "shell"
    ],
    "toolchains": [
     {
@@ -37,6 +37,16 @@
      "tool": "node",
      "version": "24.22.1",
      "declared_in": "eas.json"
+    },
+    {
+     "tool": "java",
+     "version": "17",
+     "declared_in": ".github/workflows/nightly-e2e.yml"
+    },
+    {
+     "tool": "xcode",
+     "version": "27.1",
+     "declared_in": ".github/workflows/nightly-e2e.yml"
     }
    ],
    "technologies": [
@@ -73,7 +83,13 @@
     "pnpm",
     "react-dom",
     "husky",
-    "lint-staged"
+    "lint-staged",
+    "react-native-reanimated",
+    "react-native-webview",
+    "expo-widgets",
+    "emoji-mart",
+    "bsky-sdk",
+    "bitdrift"
    ],
    "runnable": true,
    "description": "The Bluesky social client, one Expo React Native app for Android, iOS and the web.",
@@ -121,7 +137,8 @@
    ],
    "toolchains": [],
    "technologies": [
-    "expo-modules"
+    "expo-modules",
+    "firebase-messaging"
    ],
    "runnable": false,
    "description": "Expo native module that handles push notifications received in the background.",
@@ -142,7 +159,9 @@
    ],
    "toolchains": [],
    "technologies": [
-    "expo-modules"
+    "expo-modules",
+    "sdwebimage",
+    "glide"
    ],
    "runnable": false,
    "description": "Expo native view that plays GIFs in the app.",
@@ -205,7 +224,9 @@
    ],
    "toolchains": [],
    "technologies": [
-    "expo-modules"
+    "expo-modules",
+    "emoji2-emojipicker",
+    "mcemojipicker"
    ],
    "runnable": false,
    "description": "Expo native emoji picker view used by the composer.",
@@ -537,18 +558,18 @@
    "at": "src/lib/strings/starter-pack.ts:88"
   },
   {
-   "from": "bsky.app",
-   "to": "github.com/bluesky-social/social-app/bskyweb",
-   "kind": "build-dependency",
-   "via": "post-web-build.js copies the web export into bskyweb/static and writes bskyweb/templates/scripts.html, embedded with go:embed",
-   "at": "scripts/post-web-build.js:8"
+   "from": "github.com/bluesky-social/social-app/bskyweb",
+   "to": "bsky.app",
+   "kind": "embeds",
+   "via": "go:embed of bskyweb/static and bskyweb/templates, which scripts/post-web-build.js of the app fills with its web export (_expo, assets, scripts.html, fonts.html)",
+   "at": "bskyweb/static.go:8"
   },
   {
-   "from": "bskyembed",
-   "to": "github.com/bluesky-social/social-app/bskyweb",
-   "kind": "build-dependency",
-   "via": "post-embed-build.js copies the bskyembed build into bskyweb/embedr-static and bskyweb/embedr-templates",
-   "at": "scripts/post-embed-build.js:10"
+   "from": "github.com/bluesky-social/social-app/bskyweb",
+   "to": "bskyembed",
+   "kind": "embeds",
+   "via": "go:embed of bskyweb/embedr-static and bskyweb/embedr-templates, which scripts/post-embed-build.js fills with the bskyembed build",
+   "at": "bskyweb/static.go:11"
   },
   {
    "from": "bskyembed",
@@ -580,10 +601,45 @@
   },
   {
    "from": "bsky.app",
-   "to": "bskylink",
+   "to": "bskyembed",
+   "kind": "build-dependency",
+   "via": "build-embed runs the build and build-snippet scripts of bskyembed",
+   "at": "package.json:67"
+  },
+  {
+   "from": "bsky.app",
+   "to": "github.com/bluesky-social/social-app/bskyweb",
    "kind": "http",
-   "at": "src/features/profileLinks/safelink.ts:15",
-   "via": "go.bsky.app safelink check (own service)"
+   "via": "the YouTube player opens bsky.app/iframe/youtube.html, a static page of bskyweb; the iOS App Clip opens bsky.app in a web view",
+   "at": "src/lib/strings/embed-player.ts:159"
+  },
+  {
+   "from": "bskyembed",
+   "to": "bskyogcard",
+   "kind": "http",
+   "via": "ogcard.cdn.bsky.app/start image of an embedded starter pack",
+   "at": "bskyembed/src/components/embed.tsx:539"
+  },
+  {
+   "from": "bskylink",
+   "to": "github.com/bluesky-social/social-app/bskyweb",
+   "kind": "http",
+   "via": "the link warning page loads its icons from web-cdn.bsky.app/static",
+   "at": "bskylink/src/html/linkWarningLayout.ts:81"
+  },
+  {
+   "from": "bsky.app",
+   "to": "@bsky.app/expo-background-notification-handler",
+   "kind": "shared-storage",
+   "via": "the notification service extension reads playSoundChat and updates badgeCount in the App Group group.app.bsky, which the module initialises and writes",
+   "at": "modules/BlueskyNSE/NotificationService.swift:213"
+  },
+  {
+   "from": "dev-env",
+   "to": "bsky.app",
+   "kind": "assets",
+   "via": "the mock network reads assets/default-avatar.png of the app",
+   "at": "dev-env/test-pds.ts:124"
   }
  ],
  "externals": [
@@ -602,7 +658,8 @@
     "src/components/moderation/ReportDialog/action.ts",
     "src/screens/Settings/components/ExportCarDialog.tsx::ExportCarDialog",
     "src/screens/Settings/components/DeleteAccountDialog.tsx",
-    "dev-env/test-pds.ts::createServer"
+    "dev-env/test-pds.ts::createServer",
+    "bskylink/src/cache/safelinkClient.ts"
    ]
   },
   {
@@ -627,7 +684,9 @@
     "bskyogcard/src/routes/starter-pack.tsx",
     "bskyogcard/src/routes/avatar-bubbles.tsx",
     "bskyembed/src/screens/post.tsx",
-    "bskyembed/src/screens/landing.tsx"
+    "bskyembed/src/screens/landing.tsx",
+    "bskyweb/cmd/bskyweb/rss.go",
+    "src/features/trendingWidget/BackgroundTask.native.ts"
    ]
   },
   {
@@ -643,7 +702,9 @@
    "used_by": [
     "src/state/messages/convo/agent.ts::Convo",
     "bskyweb/cmd/bskyweb/server.go::WebChatInvite",
-    "bskyogcard/src/routes/chat-invite.tsx"
+    "bskyogcard/src/routes/chat-invite.tsx",
+    "src/state/messages/events/agent.ts",
+    "src/state/queries/join-links.ts"
    ]
   },
   {
@@ -679,7 +740,8 @@
     "src/lib/constants.ts:124"
    ],
    "used_by": [
-    "src/lib/link-meta/link-meta.ts"
+    "src/lib/link-meta/link-meta.ts",
+    "src/features/profileLinks/state.ts"
    ]
   },
   {
@@ -690,7 +752,8 @@
     "src/lib/constants.ts:203"
    ],
    "used_by": [
-    "src/features/gifPicker/queries.ts"
+    "src/features/gifPicker/queries.ts",
+    "src/lib/strings/embed-player.ts"
    ]
   },
   {
@@ -718,7 +781,8 @@
     "scripts/denisPublish.sh:34"
    ],
    "used_by": [
-    "app.config.js"
+    "src/lib/hooks/useOTAUpdates.ts",
+    "scripts/denisPublish.sh"
    ]
   },
   {
@@ -744,19 +808,10 @@
    ],
    "used_by": [
     "src/logger/sentry/setup/index.ts",
-    "src/logger/sentry/setup/index.web.ts"
+    "src/logger/sentry/setup/index.web.ts",
+    "scripts/post-web-build.js",
+    ".github/workflows/build-submit-ios.yml"
    ]
-  },
-  {
-   "name": "Bitdrift",
-   "registry": null,
-   "type": "servizio o API",
-   "declared_in": [
-    "package.json:121",
-    "app.config.js:379"
-   ],
-   "used_by": [],
-   "note": "declared and configured, never initialized under src at this commit"
   },
   {
    "name": "Ozone",
@@ -775,11 +830,13 @@
    "type": "servizio o API",
    "declared_in": [
     "bskyweb/cmd/bskyweb/main.go:139",
-    ".github/workflows/publish-web-statics.yml:109"
+    ".github/workflows/publish-web-statics.yml:109",
+    "scripts/denisPublish.sh:23"
    ],
    "used_by": [
     "bskyweb/cmd/bskyweb/remotefs.go",
-    ".github/workflows/publish-web-statics.yml"
+    ".github/workflows/publish-web-statics.yml",
+    "scripts/denisPublish.sh"
    ]
   },
   {
@@ -813,7 +870,8 @@
     "google-services.json.example"
    ],
    "used_by": [
-    "src/lib/notifications/notifications.ts"
+    "src/lib/notifications/notifications.ts",
+    "modules/expo-background-notification-handler/android/build.gradle"
    ]
   },
   {
@@ -829,7 +887,7 @@
   },
   {
    "name": "jsDelivr",
-   "registry": null,
+   "registry": "jsdelivr",
    "type": "servizio o API",
    "declared_in": [
     "bskyogcard/scripts/install-fonts.ts:8"
@@ -917,10 +975,16 @@
    "registry": "slack",
    "type": "servizio o API",
    "declared_in": [
-    ".github/workflows/nightly-e2e.yml:502"
+    ".github/workflows/nightly-e2e.yml:502",
+    ".github/workflows/build-submit-android.yml:234",
+    ".github/workflows/build-submit-ios.yml:319",
+    ".github/workflows/nightly-changelog.yml:102"
    ],
    "used_by": [
-    ".github/workflows/nightly-e2e.yml"
+    ".github/workflows/nightly-e2e.yml",
+    ".github/workflows/build-submit-android.yml",
+    ".github/workflows/build-submit-ios.yml",
+    ".github/workflows/nightly-changelog.yml"
    ]
   },
   {
@@ -948,22 +1012,229 @@
    ]
   },
   {
+   "name": "GitHub Actions",
    "registry": "github.actions",
    "type": "servizio o API",
    "declared_in": [
     ".github/workflows/lint.yml:1"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/lint.yml",
+    ".github/workflows/bundle-deploy-eas-update.yml",
+    ".github/workflows/build-submit-ios.yml",
+    ".github/workflows/nightly-e2e.yml"
+   ]
   },
   {
    "name": "PLC Directory",
    "type": "servizio o API",
    "declared_in": [
-    "src/state/queries/pds-detection.ts:88"
+    "src/state/queries/pds-detection.ts:88",
+    "bskyweb/cmd/embedr/handle_resolution.go:41"
    ],
    "used_by": [
-    "src/state/queries/pds-detection.ts:88"
+    "src/state/queries/pds-detection.ts",
+    "bskyweb/cmd/embedr/handlers.go"
+   ],
+   "registry": null
+  },
+  {
+   "name": "Bluesky CDN",
+   "registry": "bluesky",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/features/profileLinks/components/LinkFavicon.tsx:22"
+   ],
+   "used_by": [
+    "src/features/profileLinks/components/LinkFavicon.tsx"
+   ],
+   "note": "cdn.bsky.app, the image CDN"
+  },
+  {
+   "name": "IPCC lookup service",
+   "registry": null,
+   "type": "servizio o API",
+   "declared_in": [
+    "bskyweb/cmd/bskyweb/main.go:98"
+   ],
+   "used_by": [
+    "bskyweb/cmd/bskyweb/server.go::WebIpCC"
+   ],
+   "note": "ipccdata.IpCcService/Lookup on IPCC_HOST; outside this repository"
+  },
+  {
+   "name": "Google Play Integrity",
+   "registry": null,
+   "type": "servizio o API",
+   "declared_in": [
+    "package.json:263"
+   ],
+   "used_by": [
+    "src/screens/Signup/index.tsx",
+    "src/screens/Signup/StepCaptcha/index.tsx"
+   ],
+   "note": "device attestation of a sign-up on Android, through react-native-device-attest"
+  },
+  {
+   "name": "Apple DeviceCheck",
+   "registry": "apple",
+   "type": "servizio o API",
+   "declared_in": [
+    "package.json:263"
+   ],
+   "used_by": [
+    "src/screens/Signup/StepCaptcha/index.tsx"
+   ],
+   "note": "device token of a sign-up on iOS, through react-native-device-attest"
+  },
+  {
+   "name": "Google Translate",
+   "registry": "gcp.translate",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/locale/helpers.ts:141"
+   ],
+   "used_by": [
+    "src/lib/hooks/useGoogleTranslate.ts"
+   ],
+   "note": "opened with the text of the post when the on-device translation is not used"
+  },
+  {
+   "name": "YouTube",
+   "registry": "youtube",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:164"
+   ],
+   "used_by": [
+    "src/lib/strings/embed-player.ts",
+    "src/components/Post/Embed/ExternalEmbed/ExternalPlayer.tsx"
+   ],
+   "note": "played inside bsky.app/iframe/youtube.html"
+  },
+  {
+   "name": "Twitch",
+   "registry": "twitch",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:203"
+   ],
+   "used_by": [
+    "src/lib/strings/embed-player.ts",
+    "src/components/Post/Embed/ExternalEmbed/ExternalPlayer.tsx"
    ]
+  },
+  {
+   "name": "Spotify",
+   "registry": "spotify",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:229"
+   ],
+   "used_by": [
+    "src/lib/strings/embed-player.ts",
+    "src/components/Post/Embed/ExternalEmbed/ExternalPlayer.tsx"
+   ]
+  },
+  {
+   "name": "SoundCloud",
+   "registry": null,
+   "type": "servizio o API",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:277"
+   ],
+   "used_by": [
+    "src/lib/strings/embed-player.ts",
+    "src/components/Post/Embed/ExternalEmbed/ExternalPlayer.tsx"
+   ]
+  },
+  {
+   "name": "Apple Music",
+   "registry": null,
+   "type": "servizio o API",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:304"
+   ],
+   "used_by": [
+    "src/lib/strings/embed-player.ts",
+    "src/components/Post/Embed/ExternalEmbed/ExternalPlayer.tsx"
+   ]
+  },
+  {
+   "name": "Vimeo",
+   "registry": "vimeo",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:344"
+   ],
+   "used_by": [
+    "src/lib/strings/embed-player.ts",
+    "src/components/Post/Embed/ExternalEmbed/ExternalPlayer.tsx"
+   ]
+  },
+  {
+   "name": "GIPHY",
+   "registry": "giphy",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:368"
+   ],
+   "used_by": [
+    "src/lib/strings/embed-player.ts",
+    "src/components/Post/Embed/ExternalEmbed/ExternalGif.tsx"
+   ]
+  },
+  {
+   "name": "Flickr",
+   "registry": null,
+   "type": "servizio o API",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:480"
+   ],
+   "used_by": [
+    "src/lib/strings/embed-player.ts",
+    "src/components/Post/Embed/ExternalEmbed/ExternalPlayer.tsx"
+   ]
+  },
+  {
+   "name": "Bandcamp",
+   "registry": null,
+   "type": "servizio o API",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:546"
+   ],
+   "used_by": [
+    "src/lib/strings/embed-player.ts",
+    "src/components/Post/Embed/ExternalEmbed/ExternalPlayer.tsx"
+   ]
+  },
+  {
+   "name": "FreeMix",
+   "registry": null,
+   "type": "servizio o API",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:128"
+   ],
+   "used_by": [
+    "src/lib/strings/embed-player.ts",
+    "src/components/Post/Embed/ExternalEmbed/ExternalPlayer.tsx"
+   ]
+  },
+  {
+   "name": "GitHub Releases",
+   "registry": "github",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:400",
+    "scripts/release/run.sh:26",
+    ".github/actions/setup-denis/action.yml:41"
+   ],
+   "used_by": [
+    ".github/workflows/build-submit-android.yml",
+    "scripts/release/run.sh",
+    ".github/actions/setup-denis/action.yml"
+   ],
+   "note": "releases of the app, the attached APK and the download of the private denis CLI"
   }
  ],
  "entry_points": {
@@ -997,7 +1268,16 @@
     "method": "GET",
     "path": "/.well-known/*",
     "handler": "bskyweb/cmd/bskyweb/server.go::staticHandler",
-    "at": "bskyweb/cmd/bskyweb/server.go:292"
+    "at": "bskyweb/cmd/bskyweb/server.go:292",
+    "note": "only with BSKY_CANONICAL_INSTANCE"
+   },
+   {
+    "module": "github.com/bluesky-social/social-app/bskyweb",
+    "method": "GET",
+    "path": "/.well-known/change-password",
+    "handler": "bskyweb/cmd/bskyweb/server.go",
+    "at": "bskyweb/cmd/bskyweb/server.go:294",
+    "note": "redirect to /settings/account, only with BSKY_CANONICAL_INSTANCE"
    },
    {
     "module": "github.com/bluesky-social/social-app/bskyweb",
@@ -1152,6 +1432,13 @@
     "path": "/settings/language",
     "handler": "bskyweb/cmd/bskyweb/server.go::WebGenericNoindex",
     "at": "bskyweb/cmd/bskyweb/server.go:347"
+   },
+   {
+    "module": "github.com/bluesky-social/social-app/bskyweb",
+    "method": "GET",
+    "path": "/settings/app-passwords",
+    "handler": "bskyweb/cmd/bskyweb/server.go::WebGenericNoindex",
+    "at": "bskyweb/cmd/bskyweb/server.go:348"
    },
    {
     "module": "github.com/bluesky-social/social-app/bskyweb",
@@ -1530,7 +1817,7 @@
     "path": "/:linkId",
     "handler": "bskyweb/cmd/bskyweb/server.go::LinkProxyMiddleware",
     "at": "bskyweb/cmd/bskyweb/server.go:424",
-    "note": "an Echo group with a proxy middleware, only when LINK_HOST is set; the methods are those the middleware forwards"
+    "note": "an Echo group with a proxy middleware, only when LINK_HOST is set; its Skipper forwards only GET requests of a top-level path that does not begin with /_"
    },
    {
     "module": "github.com/bluesky-social/social-app/bskyweb",
@@ -1675,7 +1962,7 @@
     "path": "/_dev/link-warning",
     "handler": "bskylink/src/routes/preview.ts",
     "at": "bskylink/src/routes/preview.ts:9",
-    "note": "only in the dev:preview server of src/preview.ts"
+    "note": "only with NODE_ENV=development, as the dev:preview script sets it"
    },
    {
     "module": "bskyogcard",
@@ -1713,6 +2000,38 @@
     "at": "dev-env/mock-server.ts:9",
     "literal": "req.url",
     "note": "the manager on port 1986 answers every POST; the query (users, invite, newposts) chooses the action"
+   },
+   {
+    "module": "github.com/bluesky-social/social-app/bskyweb",
+    "method": "GET",
+    "path": "/metrics",
+    "handler": "bskyweb/cmd/bskyweb/server.go::newMetricsHTTPServer",
+    "at": "bskyweb/cmd/bskyweb/server.go:474",
+    "note": "on METRICS_HTTP_ADDRESS"
+   },
+   {
+    "module": "github.com/bluesky-social/social-app/bskyweb",
+    "method": "GET",
+    "path": "/metrics",
+    "handler": "bskyweb/cmd/embedr/server.go",
+    "at": "bskyweb/cmd/embedr/server.go:76",
+    "note": "embedr, on METRICS_HTTP_ADDRESS"
+   },
+   {
+    "module": "bskylink",
+    "method": "GET",
+    "path": "/metrics",
+    "handler": "bskylink/src/index.ts",
+    "at": "bskylink/src/index.ts:59",
+    "note": "on LINK_METRICS_PORT"
+   },
+   {
+    "module": "bskyogcard",
+    "method": "GET",
+    "path": "/metrics",
+    "handler": "bskyogcard/src/metrics.ts",
+    "at": "bskyogcard/src/metrics.ts:133",
+    "note": "on CARD_METRICS_PORT; in a cluster it merges the metrics of the workers"
    }
   ],
   "page": [
@@ -2217,7 +2536,7 @@
    },
    {
     "module": "bsky.app",
-    "at": "index.web.ts",
+    "at": "index.web.ts:8",
     "what": "web entry"
    },
    {
@@ -2254,6 +2573,16 @@
     "module": "dev-env",
     "at": "dev-env/mock-server.ts:539",
     "what": "mock-server manager on port 1986"
+   },
+   {
+    "module": "bsky.app",
+    "at": "modules/BlueskyClip/AppDelegate.swift:3",
+    "what": "iOS App Clip of the starter packs"
+   },
+   {
+    "module": "bsky.app",
+    "at": "modules/Share-with-Bluesky/ShareViewController.swift:20",
+    "what": "iOS share extension, which opens the composer of the app"
    }
   ],
   "scheduled": [
@@ -2274,7 +2603,7 @@
    },
    {
     "module": "bsky.app",
-    "at": "src/analytics/metrics/client.ts:103",
+    "at": "src/analytics/metrics/client.ts:39",
     "what": "metrics batch flush"
    },
    {
@@ -2286,18 +2615,83 @@
     "module": null,
     "at": ".github/workflows/nightly-update-source-languages.yaml:4",
     "what": "nightly upload of the English catalogue at 02:00 UTC"
+   },
+   {
+    "module": "bsky.app",
+    "at": "src/state/messages/events/agent.ts:341",
+    "what": "poll of the chat event log"
+   },
+   {
+    "module": "bsky.app",
+    "at": "src/state/queries/notifications/unread.tsx:76",
+    "what": "poll of the unread notifications"
+   },
+   {
+    "module": "bsky.app",
+    "at": "src/screens/SignupQueued.tsx:75",
+    "what": "poll of the sign-up queue every 60 s"
+   },
+   {
+    "module": "bsky.app",
+    "at": "src/features/trendingWidget/BackgroundTask.native.ts:31",
+    "what": "background task that refreshes the trending widget, at most once an hour"
+   },
+   {
+    "module": "bsky.app",
+    "at": "src/features/liveEvents/context.tsx:52",
+    "what": "refetch of the live events every 5 minutes"
+   },
+   {
+    "module": null,
+    "at": ".github/workflows/nightly-changelog.yml:6",
+    "what": "nightly changelog to Slack at 02:10 UTC"
    }
   ],
   "event": [
    {
     "module": "bsky.app",
-    "at": "src/lib/notifications/notifications.ts:221",
+    "at": "src/lib/notifications/notifications.ts:232",
     "what": "push token change listener"
    },
    {
     "module": "bsky.app",
-    "at": "src/analytics/features/bootstrap/index.web.ts:34",
-    "what": "feature gate bootstrap read from the page"
+    "at": "src/lib/hooks/useNotificationHandler.ts:394",
+    "what": "tap on a push notification"
+   },
+   {
+    "module": "bsky.app",
+    "at": "modules/BlueskyNSE/NotificationService.swift:33",
+    "what": "push received by the iOS notification service extension, before it is shown"
+   },
+   {
+    "module": "bsky.app",
+    "at": "patches/expo-notifications@58.1.8.patch:163",
+    "what": "FCM message received on Android, passed to the background handler module when the app is not in the foreground"
+   },
+   {
+    "module": "bsky.app",
+    "at": "src/lib/hooks/useIntentHandler.ts:33",
+    "what": "deep link or shared intent that opens the app"
+   },
+   {
+    "module": "bsky.app",
+    "at": "modules/expo-receive-android-intents/android/src/main/java/xyz/blueskyweb/app/exporeceiveandroidintents/ExpoReceiveAndroidIntentsModule.kt:34",
+    "what": "Android share intent, turned into a compose link"
+   },
+   {
+    "module": "bsky.app",
+    "at": "src/state/persisted/index.web.ts:28",
+    "what": "persisted state changed in another browser tab (BroadcastChannel)"
+   },
+   {
+    "module": "bskyembed",
+    "at": "bskyembed/snippet/embed.ts:28",
+    "what": "message of the embed iframe with its height"
+   },
+   {
+    "module": "bskyogcard",
+    "at": "bskyogcard/src/metrics.ts:40",
+    "what": "metrics request that the cluster primary sends to a worker"
    }
   ],
   "test": [
@@ -2416,6 +2810,34 @@
    "method": "POST",
    "path": "/",
    "handler": "dev-env/mock-server.ts"
+  },
+  {
+   "caller": "src/lib/strings/embed-player.ts:159",
+   "module": "github.com/bluesky-social/social-app/bskyweb",
+   "method": "GET",
+   "path": "/iframe/*",
+   "handler": "bskyweb/cmd/bskyweb/server.go::staticHandler"
+  },
+  {
+   "caller": "modules/BlueskyClip/ViewController.swift:37",
+   "module": "github.com/bluesky-social/social-app/bskyweb",
+   "method": "GET",
+   "path": "/",
+   "handler": "bskyweb/cmd/bskyweb/server.go::WebHome"
+  },
+  {
+   "caller": "bskylink/src/html/linkWarningLayout.ts:81",
+   "module": "github.com/bluesky-social/social-app/bskyweb",
+   "method": "GET",
+   "path": "/static/*",
+   "handler": "bskyweb/cmd/bskyweb/server.go::staticHandler"
+  },
+  {
+   "caller": "bskyembed/src/components/embed.tsx:539",
+   "module": "bskyogcard",
+   "method": "GET",
+   "path": "/start/:actor/:rkey",
+   "handler": "bskyogcard/src/routes/starter-pack.tsx"
   }
  ],
  "external_calls": [
@@ -2471,7 +2893,7 @@
   },
   {
    "caller": "src/lib/notifications/notifications.ts:124",
-   "to": "apple",
+   "to": "Apple Push Notification service",
    "what": "device push token (APNs on iOS, FCM on Android)"
   },
   {
@@ -2495,7 +2917,7 @@
    "what": "events.bsky.app/t metrics batch"
   },
   {
-   "caller": "src/analytics/features/index.ts:42",
+   "caller": "src/analytics/features/index.ts:62",
    "to": "GrowthBook",
    "what": "feature payload through events.bsky.app/gb"
   },
@@ -2505,7 +2927,7 @@
    "what": "Sentry SDK init (native)"
   },
   {
-   "caller": "src/logger/sentry/setup/index.web.ts:16",
+   "caller": "src/logger/sentry/setup/index.web.ts:14",
    "to": "sentry",
    "what": "Sentry SDK init (web)"
   },
@@ -2575,7 +2997,7 @@
    "what": "AppView getFeedGenerator"
   },
   {
-   "caller": "bskyweb/cmd/bskyweb/server.go:1070",
+   "caller": "bskyweb/cmd/bskyweb/server.go:1076",
    "to": "Bluesky AppView",
    "what": "AppView sitemap pages"
   },
@@ -2585,14 +3007,14 @@
    "what": "GetObject of the published web build"
   },
   {
-   "caller": "bskyweb/cmd/bskyweb/feature_gates.go:48",
+   "caller": "bskyweb/cmd/bskyweb/feature_gates.go:53",
    "to": "GrowthBook",
    "what": "GET /api/features/<client key>"
   },
   {
    "caller": "bskyweb/cmd/embedr/handlers.go:25",
    "to": "Bluesky AppView",
-   "what": "AppView getPostThread for the embed"
+   "what": "AppView getPostThread for /oembed"
   },
   {
    "caller": "bskylink/src/cache/safelinkClient.ts:299",
@@ -2649,6 +3071,131 @@
    "to": "PLC Directory",
    "kind": "http",
    "what": "Resolve a PLC identifier to its DID document during PDS detection"
+  },
+  {
+   "caller": "src/lib/notifications/notifications.ts:354",
+   "to": "Bluesky PDS",
+   "what": "app.bsky.notification.unregisterPush"
+  },
+  {
+   "caller": "src/lib/notifications/notifications.ts:124",
+   "to": "firebase.messaging",
+   "what": "device push token on Android"
+  },
+  {
+   "caller": "src/lib/media/video/multipart/api.ts:39",
+   "to": "Bluesky video service",
+   "what": "start, finish, status and abort of the multipart video upload"
+  },
+  {
+   "caller": "src/lib/media/video/multipart/uploadPart.ts:129",
+   "to": "Bluesky video service",
+   "what": "upload of one video part"
+  },
+  {
+   "caller": "src/state/messages/events/agent.ts:375",
+   "to": "Bluesky Chat",
+   "what": "chat.bsky.convo.getLog, the polled event log"
+  },
+  {
+   "caller": "src/state/queries/join-links.ts:197",
+   "to": "Bluesky Chat",
+   "what": "preview of a group chat join link, direct to the chat service when signed out"
+  },
+  {
+   "caller": "src/state/queries/handle-availability.ts:91",
+   "to": "Bluesky PDS",
+   "what": "com.atproto.temp.checkHandleAvailability"
+  },
+  {
+   "caller": "src/state/queries/handle-availability.ts:129",
+   "to": "Bluesky AppView",
+   "what": "com.atproto.identity.resolveHandle on the public AppView"
+  },
+  {
+   "caller": "src/ageAssurance/useBeginAgeAssurance.ts:74",
+   "to": "Bluesky AppView",
+   "what": "app.bsky.ageassurance.begin with a service token"
+  },
+  {
+   "caller": "src/features/trendingWidget/BackgroundTask.native.ts:44",
+   "to": "Bluesky AppView",
+   "what": "getTrends for the widget"
+  },
+  {
+   "caller": "src/features/profileLinks/state.ts:218",
+   "to": "Bluesky link metadata proxy",
+   "what": "favicon of a profile link"
+  },
+  {
+   "caller": "src/lib/hooks/useOTAUpdates.ts:105",
+   "to": "Bluesky update server",
+   "what": "check for an over-the-air update"
+  },
+  {
+   "caller": "src/screens/Signup/StepCaptcha/CaptchaWebView.tsx:86",
+   "to": "Bluesky PDS",
+   "what": "sign-up gate page with the captcha, in a web view"
+  },
+  {
+   "caller": "src/screens/Signup/StepCaptcha/index.tsx:50",
+   "to": "Google Play Integrity",
+   "what": "integrity token of a sign-up on Android"
+  },
+  {
+   "caller": "src/screens/Signup/StepCaptcha/index.tsx:44",
+   "to": "Apple DeviceCheck",
+   "what": "DeviceCheck token of a sign-up on iOS"
+  },
+  {
+   "caller": "bskyweb/cmd/bskyweb/server.go:977",
+   "to": "Bluesky AppView",
+   "what": "AppView getProfile of a feed owner"
+  },
+  {
+   "caller": "bskyweb/cmd/bskyweb/server.go:1042",
+   "to": "IPCC lookup service",
+   "what": "country lookup of the client address"
+  },
+  {
+   "caller": "bskyweb/cmd/bskyweb/rss.go:73",
+   "to": "Bluesky AppView",
+   "what": "AppView getProfile for the RSS feed"
+  },
+  {
+   "caller": "bskyweb/cmd/bskyweb/rss.go:81",
+   "to": "Bluesky AppView",
+   "what": "AppView getAuthorFeed for the RSS feed"
+  },
+  {
+   "caller": "bskyweb/cmd/embedr/handlers.go:98",
+   "to": "PLC Directory",
+   "what": "identity lookup of the handle in an oEmbed URL"
+  },
+  {
+   "caller": "bskylink/src/cache/safelinkClient.ts:466",
+   "to": "Bluesky PDS",
+   "what": "sign-in of the safelink account on LINK_SAFELINK_PDS_URL"
+  },
+  {
+   "caller": "bskyembed/src/screens/landing.tsx:76",
+   "to": "Bluesky AppView",
+   "what": "public AppView resolveHandle"
+  },
+  {
+   "caller": "scripts/post-web-build.js:213",
+   "to": "sentry",
+   "what": "upload of the web source maps"
+  },
+  {
+   "caller": ".github/workflows/build-submit-ios.yml:315",
+   "to": "sentry",
+   "what": "upload of the iOS debug symbols"
+  },
+  {
+   "caller": "scripts/denisPublish.sh:34",
+   "to": "aws.s3",
+   "what": "publication of an over-the-air bundle"
   }
  ],
  "stores": {
@@ -2766,6 +3313,115 @@
    "reads": [
     "src/analytics/features/bootstrap/index.web.ts:34"
    ]
+  },
+  "device/bsky_features_cache": {
+   "node_type": "filesystem",
+   "kind": "MMKV store of the GrowthBook feature cache",
+   "declared_in": [
+    "src/analytics/features/index.ts:16"
+   ],
+   "writes": [
+    "src/analytics/features/index.ts:26"
+   ],
+   "reads": [
+    "src/analytics/features/index.ts:23"
+   ]
+  },
+  "device/bsky_archive_device": {
+   "node_type": "filesystem",
+   "kind": "MMKV store on native, IndexedDB on the web",
+   "declared_in": [
+    "src/storage/archive/index.ts:82"
+   ],
+   "writes": [
+    "src/storage/archive/index.ts:30"
+   ],
+   "reads": [
+    "src/storage/archive/index.ts:42"
+   ]
+  },
+  "device/react-query-cache": {
+   "node_type": "filesystem",
+   "kind": "persisted query cache, one MMKV or IndexedDB store per account and one for age assurance",
+   "declared_in": [
+    "src/lib/persisted-query-storage.ts:13"
+   ],
+   "writes": [
+    "src/lib/persisted-query-storage.ts:30"
+   ],
+   "reads": [
+    "src/lib/persisted-query-storage.ts:27"
+   ]
+  },
+  "device/bsky-draft-media": {
+   "node_type": "filesystem",
+   "kind": "folder of the app documents on native, IndexedDB on the web",
+   "declared_in": [
+    "src/view/com/composer/drafts/state/storage.ts:9"
+   ],
+   "writes": [
+    "src/view/com/composer/drafts/state/storage.ts:53",
+    "src/view/com/composer/drafts/state/storage.web.ts:71"
+   ],
+   "reads": [
+    "src/view/com/composer/drafts/state/storage.ts:71",
+    "src/view/com/composer/drafts/state/storage.web.ts:96"
+   ]
+  },
+  "device/bluesky-trending-widget-background-config": {
+   "node_type": "filesystem",
+   "kind": "AsyncStorage key",
+   "declared_in": [
+    "src/features/trendingWidget/BackgroundTask.native.ts:20"
+   ],
+   "writes": [
+    "src/features/trendingWidget/BackgroundTask.native.ts:83"
+   ],
+   "reads": [
+    "src/features/trendingWidget/BackgroundTask.native.ts:38"
+   ]
+  },
+  "device/group.app.bsky": {
+   "node_type": "filesystem",
+   "kind": "iOS App Group UserDefaults shared by the app, the App Clip and the notification service extension",
+   "declared_in": [
+    "app.config.js:151"
+   ],
+   "writes": [
+    "modules/BlueskyClip/ViewController.swift:52",
+    "modules/BlueskyNSE/NotificationService.swift:208",
+    "modules/expo-background-notification-handler/ios/ExpoBackgroundNotificationHandlerModule.swift:68",
+    "modules/expo-bluesky-swiss-army/ios/SharedPrefs/SharedPrefs.swift:23"
+   ],
+   "reads": [
+    "src/components/hooks/useLandingEntry.native.ts:70",
+    "modules/BlueskyNSE/NotificationService.swift:213",
+    "modules/expo-bluesky-swiss-army/ios/SharedPrefs/SharedPrefs.swift:43"
+   ]
+  },
+  "device/bsky.analytics.refParams": {
+   "node_type": "filesystem",
+   "kind": "localStorage key, web only, kept seven days",
+   "declared_in": [
+    "src/analytics/misc/refParams.ts:12"
+   ],
+   "writes": [
+    "src/analytics/misc/refParams.ts:67"
+   ],
+   "reads": [
+    "src/analytics/misc/refParams.ts:22"
+   ]
+  },
+  "s3/bsky-denis-ota-prod": {
+   "node_type": "filesystem",
+   "kind": "S3 bucket of the over-the-air bundles, read by the update server outside this repository",
+   "declared_in": [
+    "scripts/denisPublish.sh:23"
+   ],
+   "writes": [
+    "scripts/denisPublish.sh:34"
+   ],
+   "reads": []
   }
  },
  "config": [
@@ -2804,7 +3460,8 @@
   {
    "key": "EXPO_PUBLIC_BUNDLE_DATE",
    "declared_in": [
-    ".env.example:11"
+    ".env.example:11",
+    "Dockerfile:53"
    ],
    "reads": [
     "src/env/common.ts:53"
@@ -2922,7 +3579,9 @@
   },
   {
    "key": "EXPO_PUBLIC_GCP_PROJECT_ID",
-   "declared_in": [],
+   "declared_in": [
+    ".github/actions/write-env/action.yml:62"
+   ],
    "reads": [
     "src/env/common.ts:130"
    ]
@@ -3055,11 +3714,14 @@
    "key": "GOLOG_LOG_LEVEL",
    "declared_in": [
     "bskyweb/example.dev.env:1",
-    "bskyweb/Makefile:46"
+    "bskyweb/example.env:1",
+    "bskyweb/Makefile:46",
+    "bskyweb/Makefile:50"
    ],
    "reads": [
-    "bskyweb/Makefile:46"
-   ]
+    "bskyweb/cmd/bskyweb/main.go:12"
+   ],
+   "note": "read by the go-log library"
   },
   {
    "key": "OGCARD_HOST",
@@ -3187,7 +3849,8 @@
     "Dockerfile.bskylink:35"
    ],
    "reads": [
-    "bskylink/src/config.ts:61"
+    "bskylink/src/config.ts:61",
+    "bskylink/src/preview.ts:10"
    ],
    "default": "3000"
   },
@@ -3383,8 +4046,9 @@
     "bskyogcard/package.json:16"
    ],
    "reads": [
-    "bskyogcard/package.json:16"
-   ]
+    "bskyogcard/src/logger.ts:3"
+   ],
+   "note": "read by subsystemLogger of @atproto/common"
   },
   {
    "key": "LOG_LEVEL",
@@ -3392,7 +4056,103 @@
     "bskyogcard/package.json:16"
    ],
    "reads": [
-    "bskyogcard/package.json:16"
+    "bskyogcard/src/logger.ts:3"
+   ],
+   "note": "read by subsystemLogger of @atproto/common"
+  },
+  {
+   "key": "ATP_PDS_HOST",
+   "declared_in": [],
+   "reads": [
+    "bskyweb/cmd/bskyweb/main.go:59"
+   ],
+   "note": "second name of ATP_APPVIEW_HOST, bskyweb only"
+  },
+  {
+   "key": "AWS_REGION",
+   "declared_in": [],
+   "reads": [
+    "bskylink/src/db/awsIamAuth.ts:129"
+   ]
+  },
+  {
+   "key": "ANALYZE",
+   "declared_in": [
+    "bskyembed/package.json:25"
+   ],
+   "reads": [
+    "bskyembed/vite.config.ts:46"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "declared_in": [
+    "Dockerfile.bskylink:37",
+    "Dockerfile.bskyogcard:37",
+    "bskylink/package.json:8"
+   ],
+   "reads": [
+    "bskylink/src/routes/preview.ts:7",
+    "index.ts:9"
+   ]
+  },
+  {
+   "key": "BSKY_IOS_BUILD_NUMBER",
+   "declared_in": [
+    "scripts/useBuildNumberEnv.sh:20"
+   ],
+   "reads": [
+    "plugins/starterPackAppClipExtension/withXcodeTarget.js:64",
+    "scripts/denisPublish.sh:39"
+   ],
+   "default": "1"
+  },
+  {
+   "key": "BSKY_ANDROID_VERSION_CODE",
+   "declared_in": [
+    "scripts/useBuildNumberEnv.sh:20"
+   ],
+   "reads": [
+    "scripts/denisPublish.sh:40"
+   ]
+  },
+  {
+   "key": "RENDER_GIT_COMMIT",
+   "declared_in": [
+    "Dockerfile:26"
+   ],
+   "reads": [
+    "Dockerfile:37"
+   ]
+  },
+  {
+   "key": "DENIS_CDN_DOMAIN",
+   "declared_in": [],
+   "reads": [
+    "scripts/denisPublish.sh:22"
+   ],
+   "default": "updates.bsky.app"
+  },
+  {
+   "key": "DENIS_S3_BUCKET",
+   "declared_in": [],
+   "reads": [
+    "scripts/denisPublish.sh:23"
+   ],
+   "default": "bsky-denis-ota-prod"
+  },
+  {
+   "key": "RUNTIME_VERSION",
+   "declared_in": [],
+   "reads": [
+    "scripts/denisPublish.sh:17"
+   ]
+  },
+  {
+   "key": "CHANNEL_NAME",
+   "declared_in": [],
+   "reads": [
+    "scripts/denisPublish.sh:38"
    ]
   }
  ],
@@ -3402,20 +4162,12 @@
    "what": "the app links to its own pages from hundreds of places (Link components, navigation.navigate, makeProfileLink); none is joined to a page entry: only calls that cross modules are in routes"
   },
   {
-   "class": "masked_lines",
-   "what": "bskyweb/cmd/bskyweb/server.go lines 236-241, 293-294 and 348 were left unread by the secret mask: basic auth middleware, one canonical-instance redirect to /settings/account and the route that the app calls /settings/app-passwords; they are not listed"
-  },
-  {
-   "class": "group_route",
-   "what": "the bskyweb `/:linkId` entry is an Echo group with a proxy middleware, registered only when LINK_HOST is set; its exact methods are those Echo gives a group, not written in the project"
-  },
-  {
    "class": "proxied_xrpc",
    "what": "the app calls the AppView, Chat and notification service through the user's PDS with atproto-proxy headers (src/state/session/clients.ts); external_calls name the service that answers, the request goes to the PDS host"
   },
   {
    "class": "external_calls_not_enumerated",
-   "what": "the app makes about 300 XRPC calls (client.call(app.bsky..., chat.bsky..., com.atproto...)) across src/state/queries, src/lib and src/screens; external_calls lists the ones of the drawn flows and of the servers, not every one"
+   "what": "the sources of the app outside tests hold 270 call sites of the form client.call(app.bsky..., chat.bsky..., com.atproto..., tools.ozone...); external_calls lists the ones of the drawn flows, the direct clients and the servers, not every one"
   },
   {
    "class": "generated_code",
@@ -3423,11 +4175,23 @@
   },
   {
    "class": "native_projects",
-   "what": "the ios/ and android/ projects, the extension targets and the native entry points are generated by `expo prebuild` from app.config.js and plugins/; their files are not in the repository"
+   "what": "the ios/ and android/ projects, the extension targets (BlueskyClip, BlueskyNSE, Share-with-Bluesky, the trending widget) and the native entry points are generated by `expo prebuild` from app.config.js and plugins/; their project files are not in the repository, so the targets are not modules here"
   },
   {
    "class": "ci_store_names",
-   "what": "the S3 bucket of OTA bundles (bsky-denis-ota-prod) and the ECR registry come from CI secrets and scripts/denisPublish.sh; they are external calls of CI, not of a module"
+   "what": "the host names of the four ECR repositories come from CI secrets (AWS_ECR_REGISTRY_USEAST2_*), so the registry of the images is known only by its kind"
+  },
+  {
+   "class": "module_without_manifest",
+   "what": "modules/expo-receive-android-intents has no package.json: only expo-module.config.json and android/build.gradle, a library that Expo autolinking adds to the generated Android project. Its code is counted in bsky.app; lint-rules, linked as eslint-plugin-bsky-internal at package.json:322, has no manifest at all"
+  },
+  {
+   "class": "unused_sdk",
+   "what": "the Bitdrift SDK is a dependency (package.json:121) and a build plugin (app.config.js:379), but no source starts it: the exported BITDRIFT_API_KEY of src/env/common.ts:122 has no reader and nothing imports the package, so it is a technology and not an external; docs/build.md still says that the key enables it"
+  },
+  {
+   "class": "cdn_not_declared",
+   "what": "which provider serves ogcard.cdn.bsky.app, web-cdn.bsky.app and cdn.bsky.app is not written: the first two are read as the public names of bskyogcard and of the bskyweb statics, because their paths match the routes"
   }
  ]
 }

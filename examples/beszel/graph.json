@@ -20,7 +20,7 @@
         {
           "tool": "go",
           "version": "stable",
-          "declared_in": ".github/workflows/release.yml"
+          "declared_in": ".github/workflows/release.yml:32"
         }
       ],
       "technologies": [
@@ -30,10 +30,13 @@
         "gliderlabs-ssh",
         "cbor",
         "shoutrrr",
-        "mcp-go-sdk",
+        "mcp",
         "goreleaser",
         "docker",
-        "testify"
+        "testify",
+        "gws",
+        "gopsutil",
+        "systemd"
       ],
       "start": {
         "command": "go run -tags development . serve --http 0.0.0.0:8090",
@@ -70,17 +73,18 @@
         "vite",
         "tailwind",
         "lingui",
-        "radix-ui",
+        "radixui",
         "tanstack-table",
         "recharts",
         "nanostores",
         "pocketbase-js-sdk",
-        "biome",
         "bun",
         "react-dom",
         "valibot",
         "biomejs",
-        "typescript"
+        "typescript",
+        "lucideicons",
+        "shiki"
       ],
       "start": {
         "command": "bun run dev --host 0.0.0.0",
@@ -114,12 +118,12 @@
         {
           "tool": "dotnet",
           "version": "net48",
-          "declared_in": "agent/lhm/beszel_lhm.csproj"
+          "declared_in": "agent/lhm/beszel_lhm.csproj:4"
         },
         {
           "tool": "dotnet",
           "version": "9.0.x",
-          "declared_in": ".github/workflows/release.yml"
+          "declared_in": ".github/workflows/release.yml:37"
         }
       ],
       "technologies": [
@@ -174,8 +178,8 @@
   ],
   "module_edges": [
     {
-      "from": "beszel",
-      "to": "github.com/henrygd/beszel",
+      "from": "github.com/henrygd/beszel",
+      "to": "beszel",
       "kind": "embeds",
       "via": "the built internal/site/dist is embedded into the hub binary and served by the Web UI server",
       "declared_in": [
@@ -184,13 +188,33 @@
       ]
     },
     {
-      "from": "beszel_lhm",
-      "to": "github.com/henrygd/beszel",
+      "from": "github.com/henrygd/beszel",
+      "to": "beszel_lhm",
       "kind": "embeds",
-      "via": "the net48 Release output is embedded into the Windows agent and run as a helper process",
+      "via": "the net48 Release output is embedded into the Windows agent binary",
       "declared_in": [
         "agent/sensors_windows.go:45",
-        "agent/sensors_windows.go:161"
+        "agent/sensors_windows.go:138"
+      ]
+    },
+    {
+      "from": "github.com/henrygd/beszel",
+      "to": "beszel_lhm",
+      "kind": "launches",
+      "via": "the Windows agent with LHM=true starts the extracted beszel_lhm.exe as a child process and exchanges getTemps commands and readings over standard input and output",
+      "declared_in": [
+        "agent/sensors_windows.go:161",
+        "agent/sensors_windows.go:231"
+      ]
+    },
+    {
+      "from": "github.com/henrygd/beszel",
+      "to": "beszel",
+      "kind": "http",
+      "via": "a hub built with the development tag reverse-proxies the dashboard to the Vite dev server on localhost:5173",
+      "declared_in": [
+        "internal/hub/server_development.go:49",
+        "internal/hub/server_development.go:59"
       ]
     },
     {
@@ -239,23 +263,42 @@
       "registry": "github",
       "type": "servizio o API",
       "declared_in": [
-        "internal/ghupdate/ghupdate.go:404"
+        "internal/ghupdate/ghupdate.go:404",
+        ".goreleaser.yml:282",
+        ".goreleaser.yml:185",
+        ".goreleaser.yml:219",
+        ".goreleaser.yml:270"
       ],
       "used_by": [
         "internal/ghupdate/ghupdate.go::FetchLatestRelease",
-        "internal/hub/api.go:268"
+        "internal/hub/api.go:268",
+        "internal/ghupdate/ghupdate.go:299",
+        ".github/workflows/release.yml:45",
+        ".github/workflows/update-helm-charts.yml:100",
+        "supplemental/scripts/install-agent.sh:963",
+        "supplemental/scripts/install-hub.sh:344",
+        "supplemental/scripts/install-agent.ps1:200"
       ]
     },
     {
       "registry": "github.actions",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/release.yml:45",
-        ".github/workflows/docker-images.yml:135",
-        ".github/workflows/helm-charts.yml:109",
-        ".github/workflows/vulncheck.yml:28"
+        ".github/workflows/release.yml:3",
+        ".github/workflows/docker-images.yml:3",
+        ".github/workflows/helm-charts.yml:3",
+        ".github/workflows/update-helm-charts.yml:3",
+        ".github/workflows/vulncheck.yml:4",
+        ".github/workflows/inactivity-actions.yml:3"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/release.yml:45",
+        ".github/workflows/docker-images.yml:136",
+        ".github/workflows/helm-charts.yml:109",
+        ".github/workflows/update-helm-charts.yml:100",
+        ".github/workflows/vulncheck.yml:28",
+        ".github/workflows/inactivity-actions.yml:32"
+      ]
     },
     {
       "registry": "docker",
@@ -265,7 +308,9 @@
       ],
       "used_by": [
         "agent/docker.go:143",
-        "agent/docker.go:893"
+        "agent/docker.go:893",
+        "agent/docker.go:515",
+        "agent/docker_registry.go:63"
       ]
     },
     {
@@ -275,7 +320,8 @@
         "agent/docker.go:870"
       ],
       "used_by": [
-        "agent/docker.go:143"
+        "agent/docker.go:143",
+        "agent/docker.go:479"
       ]
     },
     {
@@ -286,7 +332,9 @@
         ".github/workflows/docker-images.yml:116"
       ],
       "used_by": [
-        "agent/docker_registry.go:139"
+        "agent/docker_registry.go:158",
+        "agent/docker_registry.go:193",
+        ".github/workflows/docker-images.yml:136"
       ]
     },
     {
@@ -298,7 +346,10 @@
         ".github/workflows/helm-charts.yml:18"
       ],
       "used_by": [
-        "agent/docker_registry.go:182"
+        "agent/docker_registry.go:158",
+        "agent/docker_registry.go:193",
+        ".github/workflows/docker-images.yml:136",
+        ".github/workflows/helm-charts.yml:109"
       ]
     },
     {
@@ -318,7 +369,7 @@
         "go.mod:19"
       ],
       "used_by": [
-        "internal/alerts/alerts.go:252",
+        "internal/alerts/alerts.go:344",
         "internal/alerts/alerts_api.go:159"
       ]
     },
@@ -362,7 +413,51 @@
         "agent/network_monitor_probe.go:72"
       ],
       "used_by": [
-        "agent/network_monitor_probe.go:77"
+        "agent/network_monitor_probe.go:210",
+        "agent/network_monitor_probe.go:149",
+        "agent/network_monitor_probe.go:89",
+        "agent/network_monitor_ping.go:286"
+      ]
+    },
+    {
+      "registry": "kubernetes",
+      "type": "servizio o API",
+      "declared_in": [
+        "supplemental/helm/beszel-hub/Chart.yaml:4",
+        "supplemental/helm/beszel-agent/Chart.yaml:4"
+      ],
+      "used_by": [
+        "supplemental/helm/beszel-hub/templates/deployment.yaml:2",
+        "supplemental/helm/beszel-agent/templates/daemonset.yaml:3",
+        "supplemental/helm/beszel-agent/templates/deployment.yaml:3"
+      ]
+    },
+    {
+      "name": "Beszel download hosts",
+      "type": "servizio o API",
+      "declared_in": [
+        "internal/ghupdate/ghupdate.go:402",
+        "agent/smart.go:2",
+        "supplemental/scripts/install-agent.sh:932"
+      ],
+      "used_by": [
+        "internal/ghupdate/ghupdate.go:256",
+        "internal/ghupdate/ghupdate.go:299",
+        "agent/tools/fetchsmartctl/main.go:58",
+        "supplemental/scripts/install-agent.sh:932",
+        "internal/site/src/components/install-dropdowns.tsx:15"
+      ]
+    },
+    {
+      "name": "SourceForge",
+      "type": "servizio o API",
+      "declared_in": [
+        "internal/dockerfile_agent_nvidia:23",
+        "internal/dockerfile_agent_nvidia_slim:41"
+      ],
+      "used_by": [
+        "internal/dockerfile_agent_nvidia:23",
+        "internal/dockerfile_agent_nvidia_slim:41"
       ]
     }
   ],
@@ -627,6 +722,14 @@
         "handler": "internal/hub/server_production.go:28",
         "at": "internal/hub/server_production.go:28",
         "auth": "none; serves the embedded dashboard and index.html for app routes"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/{path...}",
+        "handler": "internal/hub/server_development.go:59",
+        "at": "internal/hub/server_development.go:59",
+        "auth": "none; build tag development only, proxies to the Vite dev server"
       }
     ],
     "page": [
@@ -734,6 +837,20 @@
     "cli": [
       {
         "module": "github.com/henrygd/beszel",
+        "name": "serve",
+        "symbol": "internal/hub/hub.go::StartHub",
+        "at": "internal/hub/hub.go:128",
+        "what": "PocketBase serve command; its serve event registers middlewares, routes and jobs and starts the updaters"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "migrate",
+        "symbol": "internal/cmd/hub/hub.go::getBaseApp",
+        "at": "internal/cmd/hub/hub.go:73",
+        "what": "PocketBase migrate command (create, up, down, collections)"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
         "name": "update",
         "symbol": "internal/hub/update.go::Update",
         "at": "internal/cmd/hub/hub.go:62"
@@ -741,19 +858,19 @@
       {
         "module": "github.com/henrygd/beszel",
         "name": "health",
-        "symbol": "internal/cmd/hub/hub.go",
+        "symbol": "internal/cmd/hub/hub.go::newHealthCmd",
         "at": "internal/cmd/hub/hub.go:91"
       },
       {
         "module": "github.com/henrygd/beszel",
         "name": "health",
-        "symbol": "internal/cmd/agent/agent.go",
+        "symbol": "agent/health/health.go::Check",
         "at": "internal/cmd/agent/agent.go:65"
       },
       {
         "module": "github.com/henrygd/beszel",
         "name": "fingerprint",
-        "symbol": "internal/cmd/agent/agent.go",
+        "symbol": "internal/cmd/agent/agent.go::handleFingerprint",
         "at": "internal/cmd/agent/agent.go:72"
       },
       {
@@ -787,6 +904,54 @@
         "what": "per-system data fetch ticker",
         "symbol": "internal/hub/systems/system.go::StartUpdater",
         "at": "internal/hub/systems/system.go:139"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "realtime worker: fetch and broadcast every second while a dashboard is subscribed to rt_metrics",
+        "symbol": "internal/hub/systems/system_realtime.go::startRealtimeWorker",
+        "at": "internal/hub/systems/system_realtime.go:144"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "delayed system down alert after the configured minutes",
+        "symbol": "internal/alerts/alerts_status.go::schedulePendingStatusAlert",
+        "at": "internal/alerts/alerts_status.go:75"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "agent WebSocket connection attempts every 10 seconds while disconnected",
+        "symbol": "agent/connection_manager.go::startWsTicker",
+        "at": "agent/connection_manager.go:76"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "agent health file refresh every 90 seconds",
+        "symbol": "agent/connection_manager.go::Start",
+        "at": "agent/connection_manager.go:203"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "network monitor probes at the interval of each monitor, on the agent",
+        "symbol": "agent/network_monitor_schedule.go::runMonitorSchedule",
+        "at": "agent/network_monitor_schedule.go:44"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "systemd service states refresh every 10 minutes, on the agent",
+        "symbol": "agent/systemd.go::startWorker",
+        "at": "agent/systemd.go:145"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "daily agent self-update by systemd timer, or by cron on Alpine, OpenWRT and FreeBSD, created by the install script",
+        "symbol": "supplemental/scripts/install-agent.sh",
+        "at": "supplemental/scripts/install-agent.sh:1445"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "daily hub self-update by systemd timer, or by cron on FreeBSD, created by the install script",
+        "symbol": "supplemental/scripts/install-hub.sh",
+        "at": "supplemental/scripts/install-hub.sh:502"
       }
     ],
     "event": [
@@ -805,13 +970,13 @@
       {
         "module": "github.com/henrygd/beszel",
         "what": "realtime subscribe request starting live metrics",
-        "symbol": "internal/hub/systems/system_manager.go::bindEventHooks",
+        "symbol": "internal/hub/systems/system_realtime.go::onRealtimeSubscribeRequest",
         "at": "internal/hub/systems/system_manager.go:143"
       },
       {
         "module": "github.com/henrygd/beszel",
-        "what": "alerts record hooks refreshing the alert cache",
-        "symbol": "internal/alerts/alerts.go::bindEvents",
+        "what": "alerts record updated: alert history entry created or resolved",
+        "symbol": "internal/alerts/alerts_history.go::updateHistoryOnAlertUpdate",
         "at": "internal/alerts/alerts.go:123"
       },
       {
@@ -837,6 +1002,96 @@
         "what": "auth email hooks (verification, reset, email change, OTP, auth alert)",
         "symbol": "internal/email/email.go::BindAuthEmails",
         "at": "internal/email/email.go:82"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "alerts record deleted: open history entry resolved",
+        "symbol": "internal/alerts/alerts_history.go::resolveHistoryOnAlertDelete",
+        "at": "internal/alerts/alerts.go:124"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "smart_devices record updated: SMART failure alert",
+        "symbol": "internal/alerts/alerts_smart.go::handleSmartDeviceAlert",
+        "at": "internal/alerts/alerts.go:125"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "zfs_pools record created: ZFS pool health alert",
+        "symbol": "internal/alerts/alerts_zfs.go::handleZfsPoolCreateAlert",
+        "at": "internal/alerts/alerts.go:126"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "zfs_pools record updated: ZFS pool health alert",
+        "symbol": "internal/alerts/alerts_zfs.go::handleZfsPoolAlert",
+        "at": "internal/alerts/alerts.go:127"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "zfs_pools record deleted: open history entries resolved",
+        "symbol": "internal/alerts/alerts_zfs.go::resolveZfsPoolHistoryOnDelete",
+        "at": "internal/alerts/alerts.go:128"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "hub start: alert cache loaded, stale alerts resolved and pending down alerts restored",
+        "symbol": "internal/alerts/alerts.go::bindEvents",
+        "at": "internal/alerts/alerts.go:130"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "alerts create and update requests: network monitor alert state protected",
+        "symbol": "internal/alerts/alerts_network_monitors.go::bindNetworkMonitorAlertEvents",
+        "at": "internal/alerts/alerts_network_monitors.go:78"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "network_monitors deleted or disabled: its open incidents closed",
+        "symbol": "internal/alerts/alerts_network_monitors.go::bindNetworkMonitorAlertEvents",
+        "at": "internal/alerts/alerts_network_monitors.go:86"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "network_monitors record validation",
+        "symbol": "internal/hub/network_monitors.go::bindNetworkMonitorsEvents",
+        "at": "internal/hub/network_monitors.go:38"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "network_monitors create: stable id assigned",
+        "symbol": "internal/hub/network_monitors.go::bindNetworkMonitorsEvents",
+        "at": "internal/hub/network_monitors.go:51"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "network_monitors update request: monitor recreated, updated or removed on the agent",
+        "symbol": "internal/hub/network_monitors.go::bindNetworkMonitorsEvents",
+        "at": "internal/hub/network_monitors.go:79"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "network_monitors record deleted: monitor removed from the agent",
+        "symbol": "internal/hub/network_monitors.go::bindNetworkMonitorsEvents",
+        "at": "internal/hub/network_monitors.go:142"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "realtime client connected",
+        "symbol": "internal/hub/systems/system_manager.go::onRealtimeConnectRequest",
+        "at": "internal/hub/systems/system_manager.go:144"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "hub shutdown stops the system updaters",
+        "symbol": "internal/hub/systems/system_manager.go::onTerminate",
+        "at": "internal/hub/systems/system_manager.go:145"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "user_settings record created with default values",
+        "symbol": "internal/users/users.go::InitializeUserSettings",
+        "at": "internal/hub/hub.go:119"
       }
     ],
     "test": [
@@ -853,6 +1108,159 @@
         "runner": "bun:test",
         "scope": "unit",
         "what": "10 bun:test files in internal/site/tests and internal/site/src/lib; package.json declares no test script"
+      }
+    ],
+    "rpc": [
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "GetData",
+        "handler": "agent/handlers.go::GetDataHandler",
+        "at": "agent/handlers.go:53",
+        "what": "system, container, Proxmox, monitor and systemd data",
+        "transport": "CBOR over WebSocket or SSH"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "CheckFingerprint",
+        "handler": "agent/handlers.go::CheckFingerprintHandler",
+        "at": "agent/handlers.go:54",
+        "what": "signed challenge answered with the agent fingerprint, WebSocket only",
+        "transport": "CBOR over WebSocket or SSH"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "GetContainerLogs",
+        "handler": "agent/handlers.go::GetContainerLogsHandler",
+        "at": "agent/handlers.go:55",
+        "what": "container logs",
+        "transport": "CBOR over WebSocket or SSH"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "GetContainerInfo",
+        "handler": "agent/handlers.go::GetContainerInfoHandler",
+        "at": "agent/handlers.go:56",
+        "what": "container inspect data",
+        "transport": "CBOR over WebSocket or SSH"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "GetSmartData",
+        "handler": "agent/handlers.go::GetSmartDataHandler",
+        "at": "agent/handlers.go:57",
+        "what": "S.M.A.R.T. data",
+        "transport": "CBOR over WebSocket or SSH"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "GetSystemdInfo",
+        "handler": "agent/handlers.go::GetSystemdInfoHandler",
+        "at": "agent/handlers.go:58",
+        "what": "systemd service details",
+        "transport": "CBOR over WebSocket or SSH"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "GetSystemdLogs",
+        "handler": "agent/handlers.go::GetSystemdLogsHandler",
+        "at": "agent/handlers.go:59",
+        "what": "systemd journal lines",
+        "transport": "CBOR over WebSocket or SSH"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "SyncNetworkMonitors",
+        "handler": "agent/handlers.go::SyncNetworkMonitorsHandler",
+        "at": "agent/handlers.go:60",
+        "what": "network monitor configuration",
+        "transport": "CBOR over WebSocket or SSH"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "GetZfsData",
+        "handler": "agent/handlers.go::GetZfsDataHandler",
+        "at": "agent/handlers.go:61",
+        "what": "ZFS pool details",
+        "transport": "CBOR over WebSocket or SSH"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "GetPackageUpdates",
+        "handler": "agent/handlers.go::GetPackageUpdatesHandler",
+        "at": "agent/handlers.go:62",
+        "what": "pending package updates",
+        "transport": "CBOR over WebSocket or SSH"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "service": "agent",
+        "method": "GetProxmoxGuestDetails",
+        "handler": "agent/handlers.go::GetProxmoxGuestDetailsHandler",
+        "at": "agent/handlers.go:63",
+        "what": "live details of a Proxmox VE guest",
+        "transport": "CBOR over WebSocket or SSH"
+      }
+    ],
+    "mcp_tool": [
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "list_systems",
+        "at": "internal/hub/mcp/tools.go:37"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "get_system",
+        "at": "internal/hub/mcp/tools.go:42"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "get_system_stats",
+        "at": "internal/hub/mcp/tools.go:46"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "get_container_stats",
+        "at": "internal/hub/mcp/tools.go:55"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "list_containers",
+        "at": "internal/hub/mcp/tools.go:63"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "list_alerts",
+        "at": "internal/hub/mcp/tools.go:69"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "list_alert_events",
+        "at": "internal/hub/mcp/tools.go:73"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "list_services",
+        "at": "internal/hub/mcp/tools.go:78"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "get_disk_health",
+        "at": "internal/hub/mcp/tools.go:83"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "list_network_monitors",
+        "at": "internal/hub/mcp/tools.go:88"
       }
     ]
   },
@@ -1026,7 +1434,7 @@
       "what": "alert email through the PocketBase mail client"
     },
     {
-      "caller": "internal/alerts/alerts.go:256",
+      "caller": "internal/alerts/alerts.go:344",
       "to": "Notification services via Shoutrrr",
       "what": "alert message to each configured Shoutrrr URL",
       "used_by": [
@@ -1034,20 +1442,23 @@
       ]
     },
     {
-      "caller": "internal/ghupdate/ghupdate.go:404",
+      "caller": "internal/ghupdate/ghupdate.go:256",
       "to": "github",
       "method": "GET",
-      "what": "latest release lookup on api.github.com (gh.beszel.dev mirror with --china-mirrors)",
+      "what": "latest release lookup on api.github.com",
       "used_by": [
         "internal/ghupdate/ghupdate.go:132",
         "internal/hub/api.go:268"
       ]
     },
     {
-      "caller": "internal/ghupdate/ghupdate.go:167",
+      "caller": "internal/ghupdate/ghupdate.go:299",
       "to": "github",
       "method": "GET",
-      "what": "download of the release archive for the OS and architecture"
+      "what": "download of the release archive for the OS and architecture",
+      "used_by": [
+        "internal/ghupdate/ghupdate.go:167"
+      ]
     },
     {
       "caller": "internal/hub/heartbeat/heartbeat.go:180",
@@ -1066,10 +1477,11 @@
     {
       "caller": "agent/docker_registry.go:158",
       "to": "docker-hub",
-      "what": "registry token and manifest digest for the image update check"
+      "what": "manifest digest for the image update check",
+      "method": "HEAD"
     },
     {
-      "caller": "agent/docker_registry.go:182",
+      "caller": "agent/docker_registry.go:193",
       "to": "GitHub Container Registry",
       "method": "GET",
       "what": "registry token for ghcr.io images"
@@ -1084,14 +1496,136 @@
       ]
     },
     {
-      "caller": "agent/network_monitor_probe.go:77",
+      "caller": "agent/network_monitor_probe.go:210",
       "to": "Probed network targets",
-      "what": "HTTP probe; ICMP, TCP and DNS probes from the same switch"
+      "what": "HTTP probe",
+      "method": "GET"
     },
     {
       "caller": "internal/site/src/components/login/auth-form.tsx:186",
       "to": "OAuth2 provider",
       "what": "browser redirect to the provider authorize URL"
+    },
+    {
+      "caller": "agent/docker.go:515",
+      "to": "docker",
+      "method": "GET",
+      "what": "stats of one container"
+    },
+    {
+      "caller": "agent/docker_registry.go:63",
+      "to": "docker",
+      "method": "GET",
+      "what": "image digests for the image update check"
+    },
+    {
+      "caller": "agent/docker.go:479",
+      "to": "podman",
+      "method": "GET",
+      "what": "inspect of one container for its health state"
+    },
+    {
+      "caller": "agent/docker_registry.go:193",
+      "to": "docker-hub",
+      "method": "GET",
+      "what": "anonymous pull token from auth.docker.io"
+    },
+    {
+      "caller": "agent/docker_registry.go:158",
+      "to": "GitHub Container Registry",
+      "method": "HEAD",
+      "what": "manifest digest of ghcr.io and lscr.io images"
+    },
+    {
+      "caller": "agent/network_monitor_probe.go:149",
+      "to": "Probed network targets",
+      "what": "TCP connection probe"
+    },
+    {
+      "caller": "agent/network_monitor_probe.go:192",
+      "to": "Probed network targets",
+      "what": "DNS lookup sent to the configured DNS server"
+    },
+    {
+      "caller": "agent/network_monitor_ping.go:286",
+      "to": "Probed network targets",
+      "what": "ICMP probe through the system ping command when raw sockets are not available"
+    },
+    {
+      "caller": "internal/ghupdate/ghupdate.go:256",
+      "to": "Beszel download hosts",
+      "method": "GET",
+      "what": "latest release lookup on gh.beszel.dev with --china-mirrors"
+    },
+    {
+      "caller": "internal/ghupdate/ghupdate.go:299",
+      "to": "Beszel download hosts",
+      "method": "GET",
+      "what": "release archive download from gh.beszel.dev with --china-mirrors"
+    },
+    {
+      "caller": "agent/tools/fetchsmartctl/main.go:58",
+      "to": "Beszel download hosts",
+      "method": "GET",
+      "what": "smartctl.exe download from static.beszel.dev during the release build"
+    },
+    {
+      "caller": "supplemental/scripts/install-agent.sh:932",
+      "to": "Beszel download hosts",
+      "method": "GET",
+      "what": "latest version number from get.beszel.dev"
+    },
+    {
+      "caller": "supplemental/scripts/install-agent.sh:936",
+      "to": "github",
+      "method": "GET",
+      "what": "latest release lookup when get.beszel.dev does not answer"
+    },
+    {
+      "caller": "supplemental/scripts/install-agent.sh:963",
+      "to": "github",
+      "method": "GET",
+      "what": "agent release archive"
+    },
+    {
+      "caller": "supplemental/scripts/install-hub.sh:344",
+      "to": "github",
+      "method": "GET",
+      "what": "hub release archive"
+    },
+    {
+      "caller": ".github/workflows/docker-images.yml:136",
+      "to": "docker-hub",
+      "what": "push of the hub and agent images"
+    },
+    {
+      "caller": ".github/workflows/docker-images.yml:136",
+      "to": "GitHub Container Registry",
+      "what": "push of the hub and agent images"
+    },
+    {
+      "caller": ".github/workflows/helm-charts.yml:109",
+      "to": "GitHub Container Registry",
+      "what": "push of the packaged Helm charts"
+    },
+    {
+      "caller": ".github/workflows/release.yml:45",
+      "to": "github",
+      "what": "GoReleaser draft release with its assets and the Scoop, Homebrew and WinGet repositories"
+    },
+    {
+      "caller": ".github/workflows/update-helm-charts.yml:100",
+      "to": "github",
+      "what": "pull request with the new chart versions"
+    },
+    {
+      "caller": "internal/dockerfile_agent_nvidia:23",
+      "to": "SourceForge",
+      "method": "GET",
+      "used_by": [
+        "internal/dockerfile_agent_nvidia_slim:41"
+      ],
+      "what": "smartmontools source archive for the NVIDIA agent images"
     }
   ],
   "stores": {
@@ -1108,12 +1642,17 @@
         "internal/hub/agent_connect.go:290",
         "internal/hub/config/config.go:135",
         "internal/site/src/components/add-system.tsx:104",
-        "internal/site/src/components/system-actions-button.tsx:56"
+        "internal/site/src/components/system-actions-button.tsx:56",
+        "internal/hub/config/config.go:110",
+        "internal/hub/config/config.go:154",
+        "internal/site/src/components/add-system.tsx:102",
+        "internal/site/src/components/system-actions-button.tsx:119"
       ],
       "reads": [
         "internal/site/src/lib/systemsManager.ts:70",
         "internal/hub/heartbeat/heartbeat.go:206",
-        "internal/hub/mcp/mcp.go:150"
+        "internal/hub/mcp/mcp.go:150",
+        "internal/hub/systems/system_manager.go:112"
       ]
     },
     "sqlite/system_stats": {
@@ -1125,11 +1664,12 @@
       "writes": [
         "internal/hub/systems/system.go:283",
         "internal/records/records.go:181",
-        "internal/records/records_deletion.go:66"
+        "internal/records/records_deletion.go:85"
       ],
       "reads": [
-        "internal/records/records.go:96",
-        "internal/site/src/components/routes/system/use-system-data.ts:270"
+        "internal/records/records.go:151",
+        "internal/site/src/components/routes/system/use-system-data.ts:270",
+        "internal/hub/mcp/tools.go:343"
       ]
     },
     "sqlite/container_stats": {
@@ -1141,10 +1681,10 @@
       "writes": [
         "internal/hub/systems/system.go:302",
         "internal/records/records.go:181",
-        "internal/records/records_deletion.go:66"
+        "internal/records/records_deletion.go:85"
       ],
       "reads": [
-        "internal/records/records.go:96",
+        "internal/records/records.go:151",
         "internal/site/src/components/routes/system/use-system-data.ts:271"
       ]
     },
@@ -1170,9 +1710,13 @@
         "internal/hub/collections.go:136"
       ],
       "writes": [
-        "internal/alerts/alerts_api.go:39",
-        "internal/alerts/alerts_system.go:436",
-        "internal/alerts/alerts_status.go:145"
+        "internal/alerts/alerts_api.go:74",
+        "internal/alerts/alerts.go:362",
+        "internal/alerts/alerts_api.go:122",
+        "internal/alerts/alerts_container.go:151",
+        "internal/alerts/alerts_container.go:183",
+        "internal/alerts/alerts_network_monitors.go:269",
+        "internal/hub/systems/system_manager.go:440"
       ],
       "reads": [
         "internal/alerts/alerts_cache.go:147",
@@ -1187,7 +1731,10 @@
       ],
       "writes": [
         "internal/alerts/alerts_history.go:84",
-        "internal/records/records_deletion.go:55"
+        "internal/records/records_deletion.go:55",
+        "internal/alerts/alerts_history.go:65",
+        "internal/alerts/alerts_network_monitors.go:247",
+        "internal/site/src/components/routes/settings/alerts-history-data-table.tsx:163"
       ],
       "reads": [
         "internal/alerts/alerts_history.go:60",
@@ -1218,11 +1765,28 @@
       ],
       "writes": [
         "internal/users/users.go:135",
-        "internal/migrations/initial-settings.go:53"
+        "internal/migrations/initial-settings.go:55",
+        "internal/hub/api_keys.go:94"
       ],
       "reads": [
         "internal/hub/api.go:182",
-        "internal/site/src/components/login/auth-form.tsx:114"
+        "internal/site/src/components/login/auth-form.tsx:114",
+        "internal/hub/api.go:73"
+      ]
+    },
+    "sqlite/_superusers": {
+      "node_type": "entità",
+      "kind": "PocketBase auth collection built into the library",
+      "declared_in": [
+        "internal/migrations/initial-settings.go:26"
+      ],
+      "writes": [
+        "internal/migrations/initial-settings.go:61",
+        "internal/users/users.go:146",
+        "internal/users/users.go:150"
+      ],
+      "reads": [
+        "internal/users/users.go:118"
       ]
     },
     "sqlite/fingerprints": {
@@ -1232,7 +1796,7 @@
         "internal/migrations/0_collections_snapshot_0_20_0.go:400"
       ],
       "writes": [
-        "internal/hub/agent_connect.go:300",
+        "internal/hub/agent_connect.go:311",
         "internal/hub/config/config.go:277",
         "internal/site/src/components/add-system.tsx:108",
         "internal/site/src/components/routes/settings/tokens-fingerprints.tsx:386"
@@ -1253,7 +1817,8 @@
         "internal/records/records_deletion.go:104"
       ],
       "reads": [
-        "internal/site/src/components/systemd-table/systemd-table.tsx:77"
+        "internal/site/src/components/systemd-table/systemd-table.tsx:77",
+        "internal/alerts/alerts_systemd.go:85"
       ]
     },
     "sqlite/quiet_hours": {
@@ -1295,7 +1860,8 @@
         "internal/migrations/0_collections_snapshot_0_20_0.go:1678"
       ],
       "writes": [
-        "internal/hub/systems/system.go:401"
+        "internal/hub/systems/system.go:421",
+        "internal/hub/systems/system.go:418"
       ],
       "reads": [
         "internal/site/src/components/routes/system/use-system-data.ts:147",
@@ -1309,7 +1875,9 @@
         "internal/migrations/0_collections_snapshot_0_20_0.go:1747"
       ],
       "writes": [
-        "internal/hub/api.go:347"
+        "internal/hub/api.go:347",
+        "internal/hub/api.go:337",
+        "internal/hub/api.go:329"
       ],
       "reads": [
         "internal/hub/agent_connect.go:71",
@@ -1323,7 +1891,10 @@
         "internal/migrations/0_collections_snapshot_0_20_0.go:1941"
       ],
       "writes": [
-        "internal/hub/systems/system_zfs.go:160"
+        "internal/hub/systems/system_zfs.go:160",
+        "internal/hub/systems/system_zfs.go:194",
+        "internal/hub/systems/system_zfs.go:211",
+        "internal/hub/systems/system_zfs.go:114"
       ],
       "reads": [
         "internal/site/src/components/routes/system/storage-pools-table.tsx:477"
@@ -1339,11 +1910,14 @@
         "internal/site/src/components/network-monitors-table/monitor-dialog.tsx:845",
         "internal/site/src/components/network-monitors-table/network-monitors-table.tsx:223",
         "internal/site/src/components/network-monitors-table/network-monitors-table.tsx:195",
-        "internal/hub/network_monitors.go:224"
+        "internal/hub/network_monitors.go:224",
+        "internal/hub/network_monitors.go:115",
+        "internal/hub/network_monitors.go:118"
       ],
       "reads": [
         "internal/hub/systems/system_manager.go:383",
-        "internal/site/src/lib/use-network-monitors.ts:138"
+        "internal/site/src/lib/use-network-monitors.ts:138",
+        "internal/alerts/alerts_network_monitors.go:184"
       ]
     },
     "sqlite/network_monitor_stats": {
@@ -1353,8 +1927,9 @@
         "internal/migrations/0_collections_snapshot_0_20_0.go:2298"
       ],
       "writes": [
-        "internal/hub/systems/system.go:566",
-        "internal/records/records.go:242"
+        "internal/hub/systems/system.go:600",
+        "internal/records/records.go:242",
+        "internal/records/records_deletion.go:85"
       ],
       "reads": [
         "internal/records/records.go:102",
@@ -1370,10 +1945,10 @@
       "writes": [
         "internal/hub/systems/system_proxmox.go:38",
         "internal/records/records.go:181",
-        "internal/records/records_deletion.go:66"
+        "internal/records/records_deletion.go:85"
       ],
       "reads": [
-        "internal/records/records.go:96",
+        "internal/records/records.go:151",
         "internal/site/src/components/routes/system/use-system-data.ts:274"
       ]
     },
@@ -1385,7 +1960,8 @@
       ],
       "writes": [
         "internal/hub/systems/system_proxmox.go:55",
-        "internal/records/records_deletion.go:130"
+        "internal/records/records_deletion.go:130",
+        "internal/hub/systems/system_proxmox.go:65"
       ],
       "reads": [
         "internal/site/src/components/proxmox-table/proxmox-table.tsx:49"
@@ -1426,6 +2002,19 @@
       ],
       "reads": [
         "agent/fingerprint.go:66"
+      ]
+    },
+    "file/beszel_health": {
+      "node_type": "entità",
+      "kind": "empty agent file in /dev/shm or the temporary directory whose modification time is the health signal",
+      "declared_in": [
+        "agent/health/health.go:35"
+      ],
+      "writes": [
+        "agent/health/health.go:44"
+      ],
+      "reads": [
+        "agent/health/health.go:59"
       ]
     }
   },
@@ -2123,6 +2712,42 @@
       "reads": [
         "agent/proxmox.go:111"
       ]
+    },
+    {
+      "key": "APPDATA",
+      "declared_in": [
+        "agent/data_dir.go:28"
+      ],
+      "reads": [
+        "agent/data_dir.go:28"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "declared_in": [
+        "agent/data_dir.go:29"
+      ],
+      "reads": [
+        "agent/data_dir.go:29"
+      ]
+    },
+    {
+      "key": "SystemDrive",
+      "declared_in": [
+        "agent/disk.go:870"
+      ],
+      "reads": [
+        "agent/disk.go:870"
+      ]
+    },
+    {
+      "key": "container",
+      "declared_in": [
+        "agent/cpu_linux.go:58"
+      ],
+      "reads": [
+        "agent/cpu_linux.go:58"
+      ]
     }
   ],
   "gaps": [
@@ -2131,11 +2756,7 @@
       "class": "large_surface_not_enumerated"
     },
     {
-      "what": "Hub to agent requests (GetData, CheckFingerprint, container, SMART, systemd, ZFS, network monitor, package update and Proxmox requests) travel as CBOR messages over WebSocket or SSH and are dispatched by agent/handlers.go:53-63, not as HTTP routes",
-      "class": "websocket_rpc"
-    },
-    {
-      "what": "GET /api/beszel/getkey (kept for integrations), /mcp (external AI agents) and the separate AGENT_LISTEN listener have no caller inside the repository",
+      "what": "GET /api/beszel/getkey (kept for integrations), GET /api/beszel/universal-token (the dashboard only sends POST, internal/site/src/components/routes/settings/tokens-fingerprints.tsx:147), /mcp (external AI agents) and the separate AGENT_LISTEN listener have no caller inside the repository",
       "class": "no_caller_in_repository"
     },
     {
@@ -2143,8 +2764,8 @@
       "class": "conditional_route"
     },
     {
-      "what": "In development builds (tag development) the hub reverse-proxies the dashboard to localhost:5173 (internal/hub/server_development.go:51) instead of serving the embedded dist",
-      "class": "build_tag_variant"
+      "what": "With image update checks on, the agent also asks the registry named in each image reference (agent/docker_registry.go:148); those hosts depend on the containers of the monitored machine and only Docker Hub, ghcr.io and lscr.io are named in the source",
+      "class": "dynamic_url"
     }
   ]
 }

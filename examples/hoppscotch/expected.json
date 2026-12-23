@@ -1945,7 +1945,7 @@
   },
   {
    "kind": "database",
-   "key": "postgresql://postgres:testpass@localhost:5432/hoppscotch",
+   "key": "postgresql://localhost:5432/hoppscotch",
    "provided_by": [],
    "used_by": [
     "hoppscotch-backend"
@@ -2107,7 +2107,7 @@
    ],
    "evidence": [
     "packages/hoppscotch-agent/src-tauri/src/route.rs",
-    "packages/hoppscotch-common/src/platform/std/kernel-interceptors/agent/store.ts"
+    "packages/hoppscotch-common/src/platform/std/kernel-interceptors/agent/index.ts"
    ]
   },
   {
@@ -2132,9 +2132,12 @@
    "provided_by": [
     "hoppscotch-selfhost-web/webapp-server"
    ],
-   "used_by": [],
+   "used_by": [
+    "tauri-plugin-appload"
+   ],
    "evidence": [
-    "packages/hoppscotch-selfhost-web/webapp-server/internal/server/server.go"
+    "packages/hoppscotch-selfhost-web/webapp-server/internal/server/server.go",
+    "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/src/api/client.rs"
    ]
   },
   {

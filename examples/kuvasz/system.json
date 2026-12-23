@@ -3,7 +3,7 @@
  "root": "stack-kuvasz-16c87cb4",
  "commit": "16c87cb4467bbdb0259ee8f14db3ae0445ca24c0",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Kuvasz Uptime",
@@ -2786,6 +2786,14 @@
      "kind": "attiva",
      "cite": "app/src/main/resources/application.yml:41",
      "has": "login-success: /"
+    },
+    {
+     "from": "Authentication",
+     "to": "Sign in",
+     "data": "error of refused credentials",
+     "kind": "attiva",
+     "cite": "app/src/main/resources/application.yml:42",
+     "has": "login-failure: /login?error=true"
     }
    ]
   },
@@ -2829,8 +2837,8 @@
      "to": "Authentication",
      "data": "request of an OIDC login",
      "kind": "chiama",
-     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Login.kt:11",
-     "has": "/oauth/login/oidc"
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Login.kt:49",
+     "has": "OIDC_LOGIN_PATH"
     },
     {
      "from": "Authentication",
@@ -2855,6 +2863,74 @@
      "kind": "trasferisce",
      "cite": "app/src/main/resources/application.yml:44",
      "has": "authentication: cookie"
+    },
+    {
+     "from": "Authentication",
+     "to": "Sign in",
+     "data": "message that the provider cannot be reached, its metadata are asked again at the next request",
+     "kind": "attiva",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/oidc/OidcProviderMetadataFilter.kt:65",
+     "has": "oidcUnavailable=true"
+    }
+   ]
+  },
+  {
+   "name": "Redirect of a visit without a session",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Web UI",
+    "Authentication",
+    "Sign in"
+   ],
+   "entries": [
+    {
+     "node": "Web UI",
+     "kind": "rotta",
+     "what": "any protected page or fragment of the web UI, such as GET /"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sign in",
+     "what": "the sign-in page opens instead of the requested one"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Web UI",
+     "data": "address of a page",
+     "kind": "usa",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIController.kt:45",
+     "has": "@Get(DASHBOARD_PATH)"
+    },
+    {
+     "from": "Web UI",
+     "to": "Authentication",
+     "data": "role of the visitor",
+     "kind": "chiama",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/ui/WebSecured.kt:31",
+     "has": "throw WebAuthError()"
+    },
+    {
+     "from": "Authentication",
+     "to": "Sign in",
+     "data": "redirect of a whole page",
+     "kind": "attiva",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/GlobalErrorHandler.kt:122",
+     "has": "LOGIN_PATH"
+    },
+    {
+     "from": "Authentication",
+     "to": "Sign in",
+     "data": "redirect of an htmx fragment",
+     "kind": "attiva",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/GlobalErrorHandler.kt:120",
+     "has": "HX_REDIRECT"
     }
    ]
   },
@@ -3105,7 +3181,9 @@
     "Monitored web service",
     "Event history writer",
     "SSL event",
-    "Event dispatcher"
+    "Event dispatcher",
+    "Connectivity check",
+    "Maintenance scheduler"
    ],
    "entries": [
     {
@@ -3125,6 +3203,22 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Connectivity check",
+     "to": "HTTP check",
+     "data": "whether the check is postponed by 30 minutes",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/http/HttpCheckScheduler.kt:128",
+     "has": "isCheckSuppressedFor"
+    },
+    {
+     "from": "Maintenance scheduler",
+     "to": "HTTP check",
+     "data": "whether the monitor is under maintenance, which postpones the check",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/http/HttpCheckScheduler.kt:129",
+     "has": "isUnderMaintenance"
+    },
     {
      "from": "HTTP check",
      "to": "SSL check",
@@ -3198,7 +3292,9 @@
     "Pending failure",
     "Event history writer",
     "Uptime event",
-    "Event dispatcher"
+    "Event dispatcher",
+    "Connectivity check",
+    "Maintenance scheduler"
    ],
    "entries": [
     {
@@ -3225,6 +3321,22 @@
      "kind": "legge",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:91",
      "has": "fetchByEnabled(enabled = true)"
+    },
+    {
+     "from": "Connectivity check",
+     "to": "Ping check",
+     "data": "whether the checks are suspended",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:175",
+     "has": "isCheckSuppressedFor"
+    },
+    {
+     "from": "Maintenance scheduler",
+     "to": "Ping check",
+     "data": "whether the monitor is under maintenance",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:176",
+     "has": "isUnderMaintenance"
     },
     {
      "from": "Ping check",
@@ -3292,7 +3404,9 @@
     "Pending failure",
     "Event history writer",
     "Uptime event",
-    "Event dispatcher"
+    "Event dispatcher",
+    "Connectivity check",
+    "Maintenance scheduler"
    ],
    "entries": [
     {
@@ -3319,6 +3433,22 @@
      "kind": "legge",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:91",
      "has": "fetchByEnabled(enabled = true)"
+    },
+    {
+     "from": "Connectivity check",
+     "to": "TCP check",
+     "data": "whether the checks are suspended",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:175",
+     "has": "isCheckSuppressedFor"
+    },
+    {
+     "from": "Maintenance scheduler",
+     "to": "TCP check",
+     "data": "whether the monitor is under maintenance",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:176",
+     "has": "isUnderMaintenance"
     },
     {
      "from": "TCP check",
@@ -3394,7 +3524,9 @@
     "DNS snapshot",
     "Event history writer",
     "Uptime event",
-    "Event dispatcher"
+    "Event dispatcher",
+    "Connectivity check",
+    "Maintenance scheduler"
    ],
    "entries": [
     {
@@ -3425,6 +3557,22 @@
      "kind": "legge",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:91",
      "has": "fetchByEnabled(enabled = true)"
+    },
+    {
+     "from": "Connectivity check",
+     "to": "DNS check",
+     "data": "whether the checks are suspended",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:175",
+     "has": "isCheckSuppressedFor"
+    },
+    {
+     "from": "Maintenance scheduler",
+     "to": "DNS check",
+     "data": "whether the monitor is under maintenance",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:176",
+     "has": "isUnderMaintenance"
     },
     {
      "from": "DNS check",
@@ -3467,6 +3615,14 @@
      "has": "dnsUptimeEventRepository.insertFromMonitorEvent"
     },
     {
+     "from": "DNS snapshot",
+     "to": "DNS check",
+     "data": "records of the last check",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/dns/DnsUptimeChecker.kt:149",
+     "has": "snapshotRepository.getSnapshot"
+    },
+    {
      "from": "DNS check",
      "to": "DNS snapshot",
      "data": "resolved records",
@@ -3499,7 +3655,9 @@
     "Pending failure",
     "Event history writer",
     "Uptime event",
-    "Event dispatcher"
+    "Event dispatcher",
+    "Connectivity check",
+    "Maintenance scheduler"
    ],
    "entries": [
     {
@@ -3526,6 +3684,22 @@
      "kind": "legge",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:91",
      "has": "fetchByEnabled(enabled = true)"
+    },
+    {
+     "from": "Connectivity check",
+     "to": "Docker check",
+     "data": "whether the checks are suspended",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:175",
+     "has": "isCheckSuppressedFor"
+    },
+    {
+     "from": "Maintenance scheduler",
+     "to": "Docker check",
+     "data": "whether the monitor is under maintenance",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/UptimeCheckScheduler.kt:176",
+     "has": "isUnderMaintenance"
     },
     {
      "from": "Docker check",
@@ -3912,6 +4086,14 @@
     },
     {
      "from": "Monitor API",
+     "to": "Monitor",
+     "data": "new monitor removed when its checks cannot be scheduled",
+     "kind": "scrive",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/http/HttpMonitorActions.kt:144",
+     "has": "monitorRepository.deleteById"
+    },
+    {
+     "from": "Monitor API",
      "to": "Event dispatcher",
      "data": "monitor changed",
      "kind": "attiva",
@@ -4057,7 +4239,8 @@
     "Docker monitors",
     "Browser script",
     "Internal UI API",
-    "Docker daemon"
+    "Docker daemon",
+    "Administrator"
    ],
    "entries": [
     {
@@ -4073,6 +4256,14 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Docker monitors",
+     "data": "Docker host of the form",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/monitor/docker/MonitorCreateUpdateModal.kt:90",
+     "has": "dockerHostSelector("
+    },
     {
      "from": "Docker monitors",
      "to": "Browser script",
@@ -4100,6 +4291,143 @@
    ]
   },
   {
+   "name": "Monitor list view",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "HTTP & SSL monitors",
+    "Push monitors",
+    "ICMP monitors",
+    "TCP monitors",
+    "DNS monitors",
+    "Docker monitors",
+    "Monitor API",
+    "Monitor"
+   ],
+   "entries": [
+    {
+     "node": "HTTP & SSL monitors",
+     "kind": "controllo dell'interfaccia",
+     "what": "the item of a monitor type in the navigation, a filter or the sorting of the list; the other types have the same page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP & SSL monitors",
+     "what": "the page of the list with the state of each monitor, as for the other types"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "HTTP & SSL monitors",
+     "data": "opened list",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/layout/Navigation.kt:44",
+     "has": "link = \"/http-monitors\""
+    },
+    {
+     "from": "Administrator",
+     "to": "Push monitors",
+     "data": "opened list",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/layout/Navigation.kt:49",
+     "has": "link = \"/push-monitors\""
+    },
+    {
+     "from": "Administrator",
+     "to": "ICMP monitors",
+     "data": "opened list",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/layout/Navigation.kt:54",
+     "has": "link = \"/icmp-monitors\""
+    },
+    {
+     "from": "Administrator",
+     "to": "TCP monitors",
+     "data": "opened list",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/layout/Navigation.kt:59",
+     "has": "link = \"/tcp-monitors\""
+    },
+    {
+     "from": "Administrator",
+     "to": "DNS monitors",
+     "data": "opened list",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/layout/Navigation.kt:64",
+     "has": "link = \"/dns-monitors\""
+    },
+    {
+     "from": "Administrator",
+     "to": "Docker monitors",
+     "data": "opened list",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/layout/Navigation.kt:69",
+     "has": "link = \"/docker-monitors\""
+    },
+    {
+     "from": "HTTP & SSL monitors",
+     "to": "Monitor API",
+     "data": "filters, sorting and page",
+     "kind": "chiama",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIHttpMonitorController.kt:71",
+     "has": "monitorActions.getMonitorsPage("
+    },
+    {
+     "from": "Push monitors",
+     "to": "Monitor API",
+     "data": "filters, sorting and page",
+     "kind": "chiama",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIPushMonitorController.kt:71",
+     "has": "monitorActions.getMonitorsPage("
+    },
+    {
+     "from": "ICMP monitors",
+     "to": "Monitor API",
+     "data": "filters, sorting and page",
+     "kind": "chiama",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIIcmpMonitorController.kt:71",
+     "has": "monitorActions.getMonitorsPage("
+    },
+    {
+     "from": "TCP monitors",
+     "to": "Monitor API",
+     "data": "filters, sorting and page",
+     "kind": "chiama",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUITcpMonitorController.kt:71",
+     "has": "monitorActions.getMonitorsPage("
+    },
+    {
+     "from": "DNS monitors",
+     "to": "Monitor API",
+     "data": "filters, sorting and page",
+     "kind": "chiama",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDnsMonitorController.kt:73",
+     "has": "monitorActions.getMonitorsPage("
+    },
+    {
+     "from": "Docker monitors",
+     "to": "Monitor API",
+     "data": "filters, sorting and page",
+     "kind": "chiama",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/controllers/ui/WebUIDockerMonitorController.kt:71",
+     "has": "monitorActions.getMonitorsPage("
+    },
+    {
+     "from": "Monitor",
+     "to": "Monitor API",
+     "data": "monitors of the page",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/http/HttpMonitorActions.kt:120",
+     "has": "monitorRepository.getMonitorsPage("
+    }
+   ]
+  },
+  {
    "name": "Monitor details view",
    "area": "funzioni principali",
    "types": [
@@ -4113,7 +4441,8 @@
     "Browser script",
     "Internal UI API",
     "Metrics log",
-    "Uptime event"
+    "Uptime event",
+    "SSL event"
    ],
    "entries": [
     {
@@ -4152,6 +4481,14 @@
      "kind": "legge",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/check/http/HttpMonitorActions.kt:79",
      "has": "getMonitorWithDetails"
+    },
+    {
+     "from": "SSL event",
+     "to": "Monitor API",
+     "data": "state and expiry of the certificate",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpMonitorRepository.kt:355",
+     "has": ".leftJoin(SSL_EVENT)"
     },
     {
      "from": "HTTP & SSL monitors",
@@ -4197,7 +4534,9 @@
     "Administrator",
     "Dashboard",
     "Uptime event",
-    "Maintenance window"
+    "Maintenance window",
+    "Monitor",
+    "SSL event"
    ],
    "entries": [
     {
@@ -4236,6 +4575,22 @@
      "kind": "legge",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/ui/DashboardDataProvider.kt:35",
      "has": "getMaintenanceWindows()"
+    },
+    {
+     "from": "Monitor",
+     "to": "Dashboard",
+     "data": "monitors by type and state",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpMonitorRepository.kt:70",
+     "has": ".from(HTTP_MONITOR)"
+    },
+    {
+     "from": "SSL event",
+     "to": "Dashboard",
+     "data": "state and expiry of the certificates",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/repositories/HttpMonitorRepository.kt:72",
+     "has": ".leftJoin(SSL_EVENT)"
     }
    ]
   },
@@ -4566,13 +4921,20 @@
     "Status pages",
     "Browser script",
     "Status page API",
-    "Status page"
+    "Status page",
+    "Administrator",
+    "Status page cache"
    ],
    "entries": [
     {
      "node": "Status pages",
      "kind": "controllo dell'interfaccia",
      "what": "the delete confirmation"
+    },
+    {
+     "node": "Status page API",
+     "kind": "rotta",
+     "what": "DELETE /api/v2/status-pages/{statusPageId}"
     }
    ],
    "effects": [
@@ -4582,6 +4944,14 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Status pages",
+     "data": "confirmation of the deletion",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/statuspage/DeleteStatusPageModal.kt:14",
+     "has": "xOnApproval = \"deleteStatusPage()\""
+    },
     {
      "from": "Status pages",
      "to": "Browser script",
@@ -4605,6 +4975,14 @@
      "kind": "scrive",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/statuspage/StatusPageActions.kt:79",
      "has": "statusPageRepository.deleteById"
+    },
+    {
+     "from": "Status page API",
+     "to": "Status page cache",
+     "data": "invalidation of the page",
+     "kind": "scrive",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/statuspage/StatusPageActions.kt:74",
+     "has": "STATUS_PAGES_CACHE_NAME"
     }
    ]
   },
@@ -4823,13 +5201,20 @@
     "Maintenance window API",
     "Maintenance window",
     "Maintenance scheduler",
-    "Event dispatcher"
+    "Event dispatcher",
+    "Administrator",
+    "Status page cache"
    ],
    "entries": [
     {
      "node": "Maintenance windows",
      "kind": "controllo dell'interfaccia",
      "what": "the delete confirmation"
+    },
+    {
+     "node": "Maintenance window API",
+     "kind": "rotta",
+     "what": "DELETE /api/v2/maintenance-windows/{maintenanceWindowId}"
     }
    ],
    "effects": [
@@ -4843,6 +5228,14 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Maintenance windows",
+     "data": "confirmation of the deletion",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/fragments/maintenance/DeleteMaintenanceWindowModal.kt:14",
+     "has": "xOnApproval = \"deleteMaintenanceWindow()\""
+    },
     {
      "from": "Maintenance windows",
      "to": "Browser script",
@@ -4882,6 +5275,14 @@
      "kind": "attiva",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/maintenance/MaintenanceWindowScheduler.kt:106",
      "has": "MaintenanceWindowEndEvent(window)"
+    },
+    {
+     "from": "Maintenance window API",
+     "to": "Status page cache",
+     "data": "invalidation",
+     "kind": "scrive",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/maintenance/MaintenanceWindowActions.kt:79",
+     "has": "DEFAULT_PAGE_CACHE_NAME"
     }
    ]
   },
@@ -4913,7 +5314,9 @@
     "Pagerduty",
     "Pushover",
     "Apprise",
-    "Webhook receiver"
+    "Webhook receiver",
+    "Notifications",
+    "Integration registry"
    ],
    "entries": [
     {
@@ -4961,6 +5364,22 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Event dispatcher",
+     "to": "Notifications",
+     "data": "events every sender subscribes to",
+     "kind": "attiva",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/handlers/NotificationEventHandler.kt:26",
+     "has": "subscribeToUptimeMonitorEvents"
+    },
+    {
+     "from": "Integration registry",
+     "to": "Notifications",
+     "data": "enabled integrations of the monitor that do not exclude the event",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/handlers/IntegrationProvider.kt:45",
+     "has": "resolveTargetConfigs"
+    },
     {
      "from": "Event dispatcher",
      "to": "E-mail notifications",
@@ -5160,7 +5579,10 @@
     "Pagerduty",
     "Pushover",
     "Apprise",
-    "Webhook receiver"
+    "Webhook receiver",
+    "Notifications",
+    "Integration registry",
+    "Integration thread"
    ],
    "entries": [
     {
@@ -5223,6 +5645,22 @@
      "kind": "attiva",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/maintenance/MaintenanceWindowScheduler.kt:131",
      "has": "MaintenanceWindowStartEvent(window)"
+    },
+    {
+     "from": "Event dispatcher",
+     "to": "Notifications",
+     "data": "events every sender subscribes to",
+     "kind": "attiva",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/handlers/NotificationEventHandler.kt:44",
+     "has": "subscribeToMaintenanceWindowEvents"
+    },
+    {
+     "from": "Integration registry",
+     "to": "Notifications",
+     "data": "integrations assigned to the window",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/handlers/IntegrationProvider.kt:49",
+     "has": "getExplicitlyAssignedIntegrations"
     },
     {
      "from": "Event dispatcher",
@@ -5383,6 +5821,30 @@
      "kind": "chiama",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/handlers/WebhookEventHandler.kt:35",
      "has": "webhookService.sendWebhookEvent"
+    },
+    {
+     "from": "Slack bot notifications",
+     "to": "Integration thread",
+     "data": "thread opened at the start of the window",
+     "kind": "scrive",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/handlers/SlackBotEventHandler.kt:203",
+     "has": "integrationThreadRepository.upsert"
+    },
+    {
+     "from": "Integration thread",
+     "to": "Slack bot notifications",
+     "data": "thread to close at the end of the window",
+     "kind": "legge",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/handlers/SlackBotEventHandler.kt:137",
+     "has": "integrationThreadRepository.find("
+    },
+    {
+     "from": "Slack bot notifications",
+     "to": "Integration thread",
+     "data": "thread removed at the end of the window",
+     "kind": "scrive",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/handlers/SlackBotEventHandler.kt:140",
+     "has": "integrationThreadRepository.delete"
     }
    ]
   },
@@ -5979,7 +6441,8 @@
     "Status page",
     "Maintenance window",
     "Temporary export file",
-    "Browser"
+    "Browser",
+    "Administrator"
    ],
    "entries": [
     {
@@ -5995,6 +6458,22 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Settings",
+     "data": "download of the status pages",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Settings.kt:717",
+     "has": "downloadStatusPageBackup"
+    },
+    {
+     "from": "Administrator",
+     "to": "Settings",
+     "data": "download of the maintenance windows",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Settings.kt:729",
+     "has": "downloadMaintenanceWindowBackup"
+    },
     {
      "from": "Settings",
      "to": "Backup API",
@@ -6175,7 +6654,8 @@
     "Configuration import",
     "Status page",
     "Maintenance window",
-    "Maintenance scheduler"
+    "Maintenance scheduler",
+    "Administrator"
    ],
    "entries": [
     {
@@ -6195,6 +6675,22 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Settings",
+     "data": "import of the status pages",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Settings.kt:723",
+     "has": "importStatusPageBackup"
+    },
+    {
+     "from": "Administrator",
+     "to": "Settings",
+     "data": "import of the maintenance windows",
+     "kind": "usa",
+     "cite": "ui/src/main/kotlin/com/kuvaszuptime/kuvasz/ui/pages/Settings.kt:735",
+     "has": "importMaintenanceWindowBackup"
+    },
     {
      "from": "Settings",
      "to": "Browser script",
@@ -6338,6 +6834,22 @@
      "kind": "scrive",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/AppBootstrapper.kt:415",
      "has": "importMaintenanceWindowConfigs"
+    },
+    {
+     "from": "Configuration import",
+     "to": "Monitor",
+     "data": "removal of integrations no longer configured",
+     "kind": "scrive",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/AppBootstrapper.kt:250",
+     "has": "httpMonitorRepository.updateIntegrations"
+    },
+    {
+     "from": "Configuration import",
+     "to": "Maintenance window",
+     "data": "removal of integrations no longer configured",
+     "kind": "scrive",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/AppBootstrapper.kt:278",
+     "has": "maintenanceWindowRepository.updateIntegrations"
     },
     {
      "from": "Configuration import",
@@ -6722,7 +7234,9 @@
     "Incident API",
     "Maintenance window API",
     "Status page data",
-    "Integration registry"
+    "Integration registry",
+    "Status page API",
+    "Settings API"
    ],
    "entries": [
     {
@@ -6793,6 +7307,22 @@
      "kind": "legge",
      "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/mcp/IntegrationTools.kt:22",
      "has": "configuredIntegrations"
+    },
+    {
+     "from": "MCP server",
+     "to": "Status page API",
+     "data": "list of the status pages",
+     "kind": "chiama",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/mcp/StatusPageTools.kt:33",
+     "has": "statusPageActions.getStatusPagesPage"
+    },
+    {
+     "from": "MCP server",
+     "to": "Settings API",
+     "data": "effective settings",
+     "kind": "chiama",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/mcp/SettingsTools.kt:20",
+     "has": "settingsRepository.getSettings()"
     }
    ]
   },
@@ -6956,7 +7486,9 @@
     "Github Actions",
     "CI workflows",
     "Gradle build",
-    "Codecov"
+    "Codecov",
+    "Translations and utilities",
+    "Docker image"
    ],
    "entries": [
     {
@@ -7007,6 +7539,38 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/main.yml:139",
      "has": "codecov/codecov-action"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Gradle build",
+     "data": "check of the translations",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:62",
+     "has": "validateI18n"
+    },
+    {
+     "from": "Translations and utilities",
+     "to": "Gradle build",
+     "data": "message files compared with the English ones",
+     "kind": "legge",
+     "cite": "shared/build.gradle.kts:67",
+     "has": "i18nDir.listFiles()"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Docker image",
+     "data": "candidate image, built and not published",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:169",
+     "has": "app/docker/Dockerfile"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Docker image",
+     "data": "check of the AOT cache and of the content",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:174",
+     "has": "check-image.sh kuvasz:candidate"
     }
    ]
   },
@@ -7137,6 +7701,14 @@
      "has": "app/docker/Dockerfile"
     },
     {
+     "from": "CI workflows",
+     "to": "Docker image",
+     "data": "check of the image before it is pushed",
+     "kind": "chiama",
+     "cite": ".github/workflows/docker.yml:102",
+     "has": "check-image.sh"
+    },
+    {
      "from": "Docker image",
      "to": "Server",
      "data": "training requests that fill the AOT cache",
@@ -7151,6 +7723,75 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/docker.yml:157",
      "has": "docker buildx imagetools create"
+    }
+   ]
+  },
+  {
+   "name": "Local image build",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Docker image",
+    "Gradle build",
+    "Docker daemon",
+    "Server"
+   ],
+   "entries": [
+    {
+     "node": "Docker image",
+     "kind": "comando",
+     "what": "./docker-build.sh, with --no-aot to skip the training"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker daemon",
+     "what": "an image for this machine tagged with the version, not published"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Docker image",
+     "data": "choice between the trained and the quick image",
+     "kind": "usa",
+     "cite": "docker-build.sh:4",
+     "has": "docker-build.sh [--no-aot]"
+    },
+    {
+     "from": "Docker image",
+     "to": "Gradle build",
+     "data": "files of the image",
+     "kind": "chiama",
+     "cite": "docker-build.sh:19",
+     "has": ":app:dockerLayers"
+    },
+    {
+     "from": "Docker image",
+     "to": "Docker daemon",
+     "data": "build of the image",
+     "kind": "chiama",
+     "cite": "docker-build.sh:21",
+     "has": "docker buildx build"
+    },
+    {
+     "from": "Docker image",
+     "to": "Server",
+     "data": "training requests that fill the AOT cache",
+     "kind": "chiama",
+     "cite": "app/docker/training/train.sh:40",
+     "has": "/api/v2/health"
+    },
+    {
+     "from": "Docker image",
+     "to": "Docker daemon",
+     "data": "containers that check the AOT cache",
+     "kind": "chiama",
+     "cite": "app/docker/check-image.sh:13",
+     "has": "docker run --rm"
     }
    ]
   },
@@ -7224,7 +7865,8 @@
    "nodes": [
     "Github Actions",
     "CI workflows",
-    "Helm chart"
+    "Helm chart",
+    "Maintainer"
    ],
    "entries": [
     {
@@ -7240,6 +7882,14 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "data": "push or pull request on main that changes helm",
+     "kind": "attiva",
+     "cite": ".github/workflows/helm-ci.yml:4",
+     "has": "push:"
+    },
     {
      "from": "Github Actions",
      "to": "CI workflows",
@@ -7329,6 +7979,67 @@
    ]
   },
   {
+   "name": "Documentation build check",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "CI workflows",
+    "Documentation site",
+    "npm registry"
+   ],
+   "entries": [
+    {
+     "node": "CI workflows",
+     "kind": "evento del repository",
+     "what": "a push or a pull request on main that changes docs or docker-examples"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "the result of the strict build; nothing is published"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "data": "push or pull request on main",
+     "kind": "attiva",
+     "cite": ".github/workflows/docs-build.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "run of the build",
+     "kind": "attiva",
+     "cite": ".github/workflows/docs-build.yml:1",
+     "has": "Build docs"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Documentation site",
+     "data": "strict build of the site",
+     "kind": "chiama",
+     "cite": ".github/workflows/docs-build.yml:35",
+     "has": "mkdocs build --strict"
+    },
+    {
+     "from": "Documentation site",
+     "to": "npm registry",
+     "data": "KaTeX package",
+     "kind": "chiama",
+     "cite": "docs/overrides/hooks/katex.py:44",
+     "has": "urlopen(TARBALL"
+    }
+   ]
+  },
+  {
    "name": "Documentation visit",
    "area": "comunicazioni",
    "types": [
@@ -7387,7 +8098,8 @@
     "GitHub",
     "Installed compose files",
     "Docker daemon",
-    "Server"
+    "Server",
+    "Postgres"
    ],
    "entries": [
     {
@@ -7446,6 +8158,74 @@
      "kind": "attiva",
      "cite": "docker-examples/docker-compose.yml:18",
      "has": "kuvaszmonitoring/kuvasz:latest"
+    },
+    {
+     "from": "Docker daemon",
+     "to": "Postgres",
+     "data": "container of the bundled database",
+     "kind": "attiva",
+     "cite": "docker-examples/docker-compose.yml:5",
+     "has": "pgautoupgrade"
+    }
+   ]
+  },
+  {
+   "name": "Install script checks",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "CI workflows",
+    "Install script"
+   ],
+   "entries": [
+    {
+     "node": "CI workflows",
+     "kind": "evento del repository",
+     "what": "a push or a pull request on main that changes docker-examples"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "the result of the lint and of the tests on Linux and macOS"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "data": "push or pull request on main",
+     "kind": "attiva",
+     "cite": ".github/workflows/install-script.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "run of the checks",
+     "kind": "attiva",
+     "cite": ".github/workflows/install-script.yml:1",
+     "has": "Install script"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Install script",
+     "data": "lint",
+     "kind": "chiama",
+     "cite": ".github/workflows/install-script.yml:22",
+     "has": "shellcheck docker-examples/install.sh"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Install script",
+     "data": "tests",
+     "kind": "chiama",
+     "cite": ".github/workflows/install-script.yml:24",
+     "has": "bats docker-examples/test/install.bats"
     }
    ]
   },
@@ -7572,6 +8352,184 @@
    ]
   },
   {
+   "name": "Local development run",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Local development stack",
+    "Postgres",
+    "Keycloak",
+    "Gradle build",
+    "Server"
+   ],
+   "entries": [
+    {
+     "node": "Local development stack",
+     "kind": "comando",
+     "what": "docker compose up in localdev"
+    },
+    {
+     "node": "Gradle build",
+     "kind": "comando",
+     "what": "./gradlew app:run"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Server",
+     "what": "an instance runs from the sources on port 8080"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Local development stack",
+     "data": "services to start",
+     "kind": "usa",
+     "cite": "localdev/docker-compose.yml:2",
+     "has": "postgres-16"
+    },
+    {
+     "from": "Local development stack",
+     "to": "Postgres",
+     "data": "database of the development",
+     "kind": "attiva",
+     "cite": "localdev/docker-compose.yml:3",
+     "has": "postgres:16"
+    },
+    {
+     "from": "Local development stack",
+     "to": "Keycloak",
+     "data": "optional OIDC provider with an imported realm",
+     "kind": "attiva",
+     "cite": "localdev/docker-compose.yml:34",
+     "has": "quay.io/keycloak/keycloak"
+    },
+    {
+     "from": "Maintainer",
+     "to": "Gradle build",
+     "data": "run of the application",
+     "kind": "usa",
+     "cite": "AGENTS.md:31",
+     "has": "./gradlew app:run"
+    },
+    {
+     "from": "Local development stack",
+     "to": "Gradle build",
+     "data": "development settings",
+     "kind": "legge",
+     "cite": "app/build.gradle.kts:262",
+     "has": "../localdev/"
+    },
+    {
+     "from": "Gradle build",
+     "to": "Server",
+     "data": "application started from the sources",
+     "kind": "attiva",
+     "cite": "app/build.gradle.kts:141",
+     "has": "com.kuvaszuptime.kuvasz.Application"
+    },
+    {
+     "from": "Server",
+     "to": "Postgres",
+     "data": "JDBC connection",
+     "kind": "chiama",
+     "cite": "app/src/main/resources/application.yml:138",
+     "has": "jdbc:postgresql://"
+    }
+   ]
+  },
+  {
+   "name": "Seeding of the development database",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Local development stack",
+    "Monitor",
+    "Uptime event",
+    "Metrics log",
+    "SSL event",
+    "Maintenance window"
+   ],
+   "entries": [
+    {
+     "node": "Local development stack",
+     "kind": "comando",
+     "what": "psql with seed-chart-data.sql or seed-dashboard-data.sql"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Monitor",
+     "what": "sample monitors of every type"
+    },
+    {
+     "node": "Uptime event",
+     "what": "a sample history of incidents"
+    },
+    {
+     "node": "Metrics log",
+     "what": "sample measurements for the charts"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Local development stack",
+     "data": "seed to load",
+     "kind": "usa",
+     "cite": "localdev/seed-chart-data.sql:5",
+     "has": "localdev/seed-chart-data.sql"
+    },
+    {
+     "from": "Local development stack",
+     "to": "Monitor",
+     "data": "sample monitors",
+     "kind": "scrive",
+     "cite": "localdev/seed-chart-data.sql:102",
+     "has": "INSERT INTO http_monitor"
+    },
+    {
+     "from": "Local development stack",
+     "to": "Uptime event",
+     "data": "sample incidents",
+     "kind": "scrive",
+     "cite": "localdev/seed-chart-data.sql:107",
+     "has": "INSERT INTO http_uptime_event"
+    },
+    {
+     "from": "Local development stack",
+     "to": "Metrics log",
+     "data": "sample latencies",
+     "kind": "scrive",
+     "cite": "localdev/seed-chart-data.sql:116",
+     "has": "INSERT INTO http_latency_log"
+    },
+    {
+     "from": "Local development stack",
+     "to": "SSL event",
+     "data": "sample certificates",
+     "kind": "scrive",
+     "cite": "localdev/seed-dashboard-data.sql:405",
+     "has": "INSERT INTO ssl_event"
+    },
+    {
+     "from": "Local development stack",
+     "to": "Maintenance window",
+     "data": "sample windows",
+     "kind": "scrive",
+     "cite": "localdev/seed-dashboard-data.sql:446",
+     "has": "INSERT INTO maintenance_window"
+    }
+   ]
+  },
+  {
    "name": "OpenAPI document generation",
    "area": "esercizio",
    "types": [
@@ -7671,8 +8629,8 @@
      "to": "Monitor set generator",
      "data": "mix and scale",
      "kind": "chiama",
-     "cite": "benchmark/kbench/run.py:15",
-     "has": "generate"
+     "cite": "benchmark/kbench/run.py:216",
+     "has": "generate.write_step(GENERATED_DIR"
     },
     {
      "from": "Monitor set generator",
@@ -7689,6 +8647,14 @@
      "kind": "attiva",
      "cite": "benchmark/kbench/stack.py:79",
      "has": "\"docker\", \"compose\""
+    },
+    {
+     "from": "Benchmark runner",
+     "to": "Benchmark stack",
+     "data": "history of events and measurements, for the blocks that ask for it",
+     "kind": "scrive",
+     "cite": "benchmark/kbench/run.py:310",
+     "has": "backfill.load_into"
     },
     {
      "from": "Benchmark runner",
@@ -7737,6 +8703,174 @@
      "kind": "legge",
      "cite": "benchmark/kbench/report.py:41",
      "has": "metrics_file.read_text()"
+    },
+    {
+     "from": "Benchmark report",
+     "to": "Generated benchmark files",
+     "data": "report with its charts",
+     "kind": "scrive",
+     "cite": "benchmark/kbench/report.py:327",
+     "has": "report.md"
+    }
+   ]
+  },
+  {
+   "name": "Benchmark smoke test",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Benchmark runner",
+    "Monitor set generator",
+    "Generated benchmark files",
+    "Benchmark stack"
+   ],
+   "entries": [
+    {
+     "node": "Benchmark runner",
+     "kind": "comando",
+     "what": "uv run python -m kbench.smoke"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Benchmark runner",
+     "what": "the states Kuvasz recorded compared with the expected ones"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Benchmark runner",
+     "data": "profile, mix and scale",
+     "kind": "usa",
+     "cite": "benchmark/README.md:114",
+     "has": "kbench.smoke"
+    },
+    {
+     "from": "Benchmark runner",
+     "to": "Monitor set generator",
+     "data": "mix and scale",
+     "kind": "chiama",
+     "cite": "benchmark/kbench/smoke.py:76",
+     "has": "generate.write_step"
+    },
+    {
+     "from": "Monitor set generator",
+     "to": "Generated benchmark files",
+     "data": "configuration, expectations and push clients",
+     "kind": "scrive",
+     "cite": "benchmark/kbench/generate.py:341",
+     "has": "kuvasz.yml"
+    },
+    {
+     "from": "Generated benchmark files",
+     "to": "Benchmark runner",
+     "data": "expected state of each monitor",
+     "kind": "legge",
+     "cite": "benchmark/kbench/smoke.py:78",
+     "has": "expectations.json"
+    },
+    {
+     "from": "Benchmark runner",
+     "to": "Benchmark stack",
+     "data": "start of the targets and of the database",
+     "kind": "attiva",
+     "cite": "benchmark/kbench/smoke.py:90",
+     "has": "stack.up_dependencies()"
+    },
+    {
+     "from": "Benchmark runner",
+     "to": "Benchmark stack",
+     "data": "start of Kuvasz",
+     "kind": "attiva",
+     "cite": "benchmark/kbench/smoke.py:96",
+     "has": "stack.start_kuvasz()"
+    },
+    {
+     "from": "Benchmark runner",
+     "to": "Benchmark stack",
+     "data": "first heartbeat of each push monitor",
+     "kind": "chiama",
+     "cite": "benchmark/kbench/smoke.py:51",
+     "has": "client.post("
+    },
+    {
+     "from": "Benchmark stack",
+     "to": "Benchmark runner",
+     "data": "state of each monitor in the database",
+     "kind": "legge",
+     "cite": "benchmark/kbench/smoke.py:108",
+     "has": "schema.current_statuses"
+    }
+   ]
+  },
+  {
+   "name": "Disk use measurement of the check history",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Benchmark runner",
+    "Postgres"
+   ],
+   "entries": [
+    {
+     "node": "Benchmark runner",
+     "kind": "comando",
+     "what": "uv run python -m kbench.disksize"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Benchmark runner",
+     "what": "the size of the history tables per day and per 1000 monitors, printed or written to a file"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Benchmark runner",
+     "data": "mix, number of monitors and retention",
+     "kind": "usa",
+     "cite": "benchmark/README.md:223",
+     "has": "kbench.disksize"
+    },
+    {
+     "from": "Benchmark runner",
+     "to": "Postgres",
+     "data": "scratch container",
+     "kind": "attiva",
+     "cite": "benchmark/kbench/disksize.py:129",
+     "has": "\"docker\", \"run\""
+    },
+    {
+     "from": "Benchmark runner",
+     "to": "Postgres",
+     "data": "history of the retention period",
+     "kind": "scrive",
+     "cite": "benchmark/kbench/disksize.py:142",
+     "has": "insert_day_sql(day"
+    },
+    {
+     "from": "Benchmark runner",
+     "to": "Postgres",
+     "data": "replayed daily cleanup",
+     "kind": "scrive",
+     "cite": "benchmark/kbench/disksize.py:146",
+     "has": "delete_day_sql(cycle)"
+    },
+    {
+     "from": "Postgres",
+     "to": "Benchmark runner",
+     "data": "size of the tables",
+     "kind": "legge",
+     "cite": "benchmark/kbench/disksize.py:113",
+     "has": "pg_total_relation_size"
     }
    ]
   },
