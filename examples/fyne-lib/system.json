@@ -3,7 +3,7 @@
   "root": "fyne-lib",
   "scope": "sistema",
   "commit": "da3b739741cbf523c7583af356340f5aaade68bc",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Fyne",
@@ -16,36 +16,42 @@
         }
       ],
       "members": [
-        "app",
-        "widget",
-        "internal",
-        "cmd",
-        "test"
+        "."
       ]
     },
     {
       "name": "Fyne application lifecycle",
       "type": "funzionalità",
-      "what": "Creates windows and runs the selected backend's event loop.",
+      "what": "Creates the app and its windows, wires preferences, storage, cache, scheduler and settings, and runs the selected driver's event loop.",
       "proof": [
         {
           "at": "app/app.go:76",
           "has": "func (a *fyneApp) NewWindow"
+        },
+        {
+          "at": "app/app.go:196",
+          "has": "func newAppWithDriver"
         }
       ],
       "inside": "Fyne",
       "members": [
-        "app"
+        "app",
+        "internal/app",
+        "internal/docs.go"
       ]
     },
     {
       "name": "Desktop driver",
       "type": "funzionalità",
-      "what": "GLFW and GL desktop event loop and window backend.",
+      "what": "GLFW and GL event loop and window backend of the desktop builds; the same package, through glfw-js and WebGL, is the backend of the browser build.",
       "proof": [
         {
           "at": "internal/driver/glfw/driver.go:31",
           "has": "func NewGLDriver"
+        },
+        {
+          "at": "internal/driver/glfw/loop.go:105",
+          "has": "func (d *gLDriver) runGL()"
         }
       ],
       "inside": "Fyne",
@@ -66,13 +72,15 @@
       "inside": "Fyne",
       "members": [
         "widget",
-        "container"
+        "container",
+        "layout",
+        "canvas"
       ]
     },
     {
       "name": "Preferences",
       "type": "funzionalità",
-      "what": "Encodes app preferences as JSON using the platform storage abstraction.",
+      "what": "Keeps the key and value preferences of an app and encodes them as JSON, in a file on desktop and mobile and in local storage in a browser.",
       "proof": [
         {
           "at": "app/preferences.go:85",
@@ -82,7 +90,12 @@
       "inside": "Fyne",
       "members": [
         "app/preferences.go",
-        "app/preferences_nonweb.go"
+        "app/preferences_nonweb.go",
+        "app/preferences_other.go",
+        "app/preferences_wasm.go",
+        "app/preferences_mobile.go",
+        "app/preferences_android.go",
+        "app/preferences_ios.go"
       ]
     },
     {
@@ -103,7 +116,7 @@
     {
       "name": "Tests and build automation",
       "type": "altro",
-      "what": "CI runs toolkit tests and verifies desktop, mobile-tag and web paths.",
+      "what": "GitHub Actions workflows that test the toolkit on three systems, build the demo for the mobile driver and for the browser, and check the code and the licences.",
       "proof": [
         {
           "at": ".github/workflows/platform_tests.yml:54",
@@ -112,14 +125,13 @@
       ],
       "inside": "Fyne",
       "members": [
-        ".github/workflows",
-        "test"
+        ".github/workflows"
       ]
     },
     {
       "name": "Desktop user",
       "type": "attore",
-      "what": "Opens a Fyne desktop window and interacts with widgets.",
+      "what": "Opens a program made with Fyne and uses its windows, widgets, files and notifications.",
       "proof": [
         {
           "at": "cmd/hello/main.go:22",
@@ -131,11 +143,11 @@
     {
       "name": "Host desktop window system",
       "type": "servizio o API",
-      "what": "Window system and graphics support used by the native desktop driver.",
+      "what": "Window system and OpenGL of the computer (Windows, macOS, X11 or Wayland), reached through GLFW: windows, input events and the drawn frames.",
       "proof": [
         {
-          "at": "internal/driver/glfw/driver.go:128",
-          "has": "runGL()"
+          "at": "internal/driver/glfw/window_desktop.go:844",
+          "has": "glfw.CreateWindow("
         }
       ],
       "position": "external",
@@ -146,11 +158,15 @@
     {
       "name": "Application preference storage",
       "type": "filesystem",
-      "what": "App-specific local preferences on native desktop hosts.",
+      "what": "preferences.json in the configuration folder of the app, named after its unique ID; the key fyne-preferences.json of local storage in a browser.",
       "proof": [
         {
-          "at": "app/preferences_nonweb.go:64",
-          "has": "storageReaderForPath"
+          "at": "app/preferences_other.go:13",
+          "has": "\"preferences.json\""
+        },
+        {
+          "at": "app/preferences_wasm.go:12",
+          "has": "fyne-preferences.json"
         }
       ],
       "position": "external"
@@ -158,7 +174,7 @@
     {
       "name": "Github Actions",
       "type": "servizio o API",
-      "what": "Runs platform test jobs and browser demo compilation.",
+      "what": "Runs the four workflows on every push and pull request.",
       "proof": [
         {
           "at": ".github/workflows/platform_tests.yml:1",
@@ -170,6 +186,741 @@
       "family": "provider",
       "role": "continuous integration",
       "mode": "repository events"
+    },
+    {
+      "name": "Mobile driver",
+      "type": "funzionalità",
+      "what": "Runs an app on Android and iOS, or in the mobile simulation on macOS and Linux: life cycle, touch, keyboard and paint events.",
+      "proof": [
+        {
+          "at": "internal/driver/mobile/driver.go:184",
+          "has": "app.Main(func(a app.App)"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "internal/driver/mobile"
+      ]
+    },
+    {
+      "name": "Embedded driver",
+      "type": "funzionalità",
+      "what": "Runs an app on hardware with no operating system: the program gives the events and receives each frame as an image.",
+      "proof": [
+        {
+          "at": "internal/driver/embedded/driver.go:231",
+          "has": "func NewNoOSDriver("
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "internal/driver/embedded",
+        "driver/embedded",
+        "app/app_noos.go"
+      ]
+    },
+    {
+      "name": "Canvas painter",
+      "type": "funzionalità",
+      "what": "Draws the tree of canvas objects with OpenGL, OpenGL ES or WebGL, or in software to an image.",
+      "proof": [
+        {
+          "at": "internal/painter/gl/painter.go:106",
+          "has": "func (p *painter) Paint("
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "internal/painter"
+      ]
+    },
+    {
+      "name": "Data binding",
+      "type": "funzionalità",
+      "what": "Values, lists, maps and trees that tell their listeners when they change, also backed by a preference.",
+      "proof": [
+        {
+          "at": "data/binding/binding.go:91",
+          "has": "func (b *base) trigger()"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "data/binding"
+      ]
+    },
+    {
+      "name": "File dialog",
+      "type": "schermata",
+      "what": "Dialogs to open or save a file and to choose a folder, drawn by the toolkit or replaced by the picker of the browser, of mobile or of the desktop portal.",
+      "proof": [
+        {
+          "at": "dialog/file.go:733",
+          "has": "func (f *FileDialog) Show()"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "dialog"
+      ]
+    },
+    {
+      "name": "Storage repositories",
+      "type": "funzionalità",
+      "what": "Reads, writes and lists what a URI names, through the repository registered for its scheme: file, http and https, memory, IndexedDB and files chosen in a browser.",
+      "proof": [
+        {
+          "at": "storage/repository/repository.go:263",
+          "has": "func Register("
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "storage",
+        "internal/repository"
+      ]
+    },
+    {
+      "name": "Secret preferences",
+      "type": "funzionalità",
+      "what": "Second set of preferences whose data is protected by the secret store of the system or by a password.",
+      "proof": [
+        {
+          "at": "app/secret_preferences.go:222",
+          "has": "func (e *encryptedStore) save("
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "app/secret_preferences.go",
+        "app/secret_preferences_file.go",
+        "app/secret_preferences_darwin.go",
+        "app/secret_preferences_darwin.m",
+        "app/secret_preferences_windows.go",
+        "app/secret_preferences_android.go",
+        "app/secret_preferences_android.c",
+        "app/secret_preferences_wasm.go",
+        "app/secret_preferences_other.go"
+      ]
+    },
+    {
+      "name": "App settings and theme",
+      "type": "funzionalità",
+      "what": "Scale, theme, main colour and animations common to every Fyne app of the user, watched while the app runs, with the light or dark variant of the system.",
+      "proof": [
+        {
+          "at": "app/settings.go:125",
+          "has": "func (s *settings) fileChanged()"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "app/settings.go",
+        "app/settings_file.go",
+        "app/settings_desktop.go",
+        "app/app_xdg.go",
+        "theme"
+      ]
+    },
+    {
+      "name": "Appearance settings editor",
+      "type": "schermata",
+      "what": "Window where the user chooses scale, theme, main colour and animations; opened by fyne_settings and by the menu of the demo.",
+      "proof": [
+        {
+          "at": "cmd/fyne_settings/main.go:16",
+          "has": "LoadAppearanceScreen(w)"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "cmd/fyne_settings"
+      ]
+    },
+    {
+      "name": "Notification sender",
+      "type": "funzionalità",
+      "what": "Shows a notification through the service of each system, also at a later time.",
+      "proof": [
+        {
+          "at": "app/app_xdg.go:62",
+          "has": "SendNotification(n *fyne.Notification)"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "app/app_schedule.go",
+        "app/app_darwin.go",
+        "app/app_darwin.m",
+        "app/app_windows.go",
+        "app/app_mobile_and.go",
+        "app/app_mobile_and.c",
+        "app/app_wasm.go",
+        "app/icon_cache_file.go"
+      ]
+    },
+    {
+      "name": "Notification scheduler",
+      "type": "lavoro a orario",
+      "what": "Timers of the scheduled notifications where the system offers no scheduler or refuses the request; the waiting ones are kept in the app cache and armed again at the next start.",
+      "proof": [
+        {
+          "at": "internal/scheduler/scheduler.go:158",
+          "has": "time.AfterFunc(delay"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "internal/scheduler"
+      ]
+    },
+    {
+      "name": "App cache",
+      "type": "funzionalità",
+      "what": "Named entries that an app can lose: downloaded resources, waiting notifications and the notification icon.",
+      "proof": [
+        {
+          "at": "app/cache.go:58",
+          "has": "func (c *cache) Write(name string)"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "app/cache.go",
+        "app/cache_other.go",
+        "app/cache_mobile.go",
+        "app/cache_wasm.go",
+        "resource.go"
+      ]
+    },
+    {
+      "name": "Translations",
+      "type": "funzionalità",
+      "what": "Chooses the closest language to the locale of the user and translates the strings of the toolkit and of the app.",
+      "proof": [
+        {
+          "at": "lang/lang.go:248",
+          "has": "func updateLocalizer()"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "lang"
+      ]
+    },
+    {
+      "name": "Fyne demo window",
+      "type": "schermata",
+      "what": "Demo with a tree of tutorials, a menu and a tray icon; a notice says that it moved to another repository.",
+      "proof": [
+        {
+          "at": "cmd/fyne_demo/main.go:28",
+          "has": "NewWindow(\"Fyne Demo\")"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "cmd/fyne_demo"
+      ]
+    },
+    {
+      "name": "Test driver",
+      "type": "funzionalità",
+      "what": "In-memory app, windows and assertions with which the toolkit and the apps built with it are tested without a display.",
+      "proof": [
+        {
+          "at": "test/app.go:196",
+          "has": "func NewApp() fyne.App"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "test",
+        "internal/test"
+      ]
+    },
+    {
+      "name": "Fyne command line",
+      "type": "applicazione",
+      "what": "Deprecated fyne command: build, package, release, install, get, serve, bundle, translate, env, version and vendor.",
+      "proof": [
+        {
+          "at": "cmd/fyne/main.go:19",
+          "has": "app := &cli.App{"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "cmd/fyne"
+      ]
+    },
+    {
+      "name": "App builder",
+      "type": "funzionalità",
+      "what": "Compiles an app with its metadata and icon written in a temporary Go file.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/build.go:167",
+          "has": "func (b *Builder) build() error"
+        }
+      ],
+      "inside": "Fyne command line",
+      "members": [
+        "cmd/fyne/internal/commands/build.go"
+      ]
+    },
+    {
+      "name": "App packager",
+      "type": "funzionalità",
+      "what": "Turns the compiled app into the package of its system: tar archive, .app bundle, .exe with resources or folder for the web.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/package.go:242",
+          "has": "func (p *Packager) doPackage("
+        }
+      ],
+      "inside": "Fyne command line",
+      "members": [
+        "cmd/fyne/internal/commands/package.go",
+        "cmd/fyne/internal/commands/package-unix.go",
+        "cmd/fyne/internal/commands/package-darwin.go",
+        "cmd/fyne/internal/commands/package-windows.go",
+        "cmd/fyne/internal/commands/package-web.go",
+        "cmd/fyne/internal/templates"
+      ]
+    },
+    {
+      "name": "Mobile packager",
+      "type": "funzionalità",
+      "what": "Builds the Android .apk or .aab and the iOS .app of an app, from a fork of gomobile.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/mobile/build.go:99",
+          "has": "func runBuildImpl("
+        }
+      ],
+      "inside": "Fyne command line",
+      "members": [
+        "cmd/fyne/internal/mobile",
+        "cmd/fyne/internal/commands/package-mobile.go"
+      ]
+    },
+    {
+      "name": "Release signer",
+      "type": "funzionalità",
+      "what": "Checks the data that a store asks for, packages the app and signs it for Android, iOS, macOS or Windows.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/release.go:209",
+          "has": "func (r *Releaser) releaseAction("
+        }
+      ],
+      "inside": "Fyne command line",
+      "members": [
+        "cmd/fyne/internal/commands/release.go"
+      ]
+    },
+    {
+      "name": "App installer",
+      "type": "funzionalità",
+      "what": "Installs the packaged app on this computer, on a phone or in the iOS simulator, also from a remote repository.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/install.go:141",
+          "has": "func (i *Installer) install() error"
+        }
+      ],
+      "inside": "Fyne command line",
+      "members": [
+        "cmd/fyne/internal/commands/install.go",
+        "cmd/fyne/internal/commands/install_windows.go",
+        "cmd/fyne/internal/commands/get.go"
+      ]
+    },
+    {
+      "name": "Web app server",
+      "type": "funzionalità",
+      "what": "Packages an app for the web and serves its folder over HTTP, on port 8080 by default.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/serve.go:105",
+          "has": "http.ListenAndServe("
+        }
+      ],
+      "inside": "Fyne command line",
+      "members": [
+        "cmd/fyne/internal/commands/serve.go"
+      ]
+    },
+    {
+      "name": "Resource bundler",
+      "type": "funzionalità",
+      "what": "Writes files as Go source with one static resource each.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/bundle.go:259",
+          "has": "func writeResource("
+        }
+      ],
+      "inside": "Fyne command line",
+      "members": [
+        "cmd/fyne/internal/commands/bundle.go"
+      ]
+    },
+    {
+      "name": "Translation collector",
+      "type": "funzionalità",
+      "what": "Finds the calls to the lang package in Go source and adds their strings to a JSON translation file.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/translate.go:140",
+          "has": "func updateTranslationsFile("
+        }
+      ],
+      "inside": "Fyne command line",
+      "members": [
+        "cmd/fyne/internal/commands/translate.go"
+      ]
+    },
+    {
+      "name": "App developer",
+      "type": "attore",
+      "what": "Writes an app with Fyne, tests it and uses the fyne command to build and deliver it.",
+      "proof": [
+        {
+          "at": "README.md:124",
+          "has": "go install fyne.io/tools/cmd/fyne@latest"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Toolkit contributor",
+      "type": "attore",
+      "what": "Changes the toolkit and opens a pull request.",
+      "proof": [
+        {
+          "at": "CONTRIBUTING.md:24",
+          "has": "Open a PR"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "User files",
+      "type": "filesystem",
+      "what": "Files and folders that the user opens or saves through an app.",
+      "proof": [
+        {
+          "at": "internal/repository/file.go:77",
+          "has": "func NewFileRepository()"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "App documents",
+      "type": "filesystem",
+      "what": "Files that an app keeps for itself, in the folder Documents beside preferences.json; in a browser they are in IndexedDB.",
+      "proof": [
+        {
+          "at": "app/storage.go:30",
+          "has": "\"Documents\""
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "User settings file",
+      "type": "filesystem",
+      "what": "settings.json in the fyne configuration folder, one for all the Fyne apps of the user.",
+      "proof": [
+        {
+          "at": "app/settings.go:27",
+          "has": "settings.json"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Secret preference storage",
+      "type": "filesystem",
+      "what": "Encrypted file of the secret preferences beside preferences.json, or their base64 text in local storage in a browser.",
+      "proof": [
+        {
+          "at": "app/secret_preferences_file.go:57",
+          "has": "os.Rename(tmp, f.path)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "App cache folder",
+      "type": "filesystem",
+      "what": "Cache folder of the app, fyne/<ID> in the user cache folder on a desktop, with base64 file names.",
+      "proof": [
+        {
+          "at": "app/cache_other.go:14",
+          "has": "os.UserCacheDir()"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Browser IndexedDB",
+      "type": "database",
+      "what": "IndexedDB database files of the web page, with the object stores meta and data: documents and cache of an app in the browser.",
+      "proof": [
+        {
+          "at": "internal/repository/indexdb_wasm.go:36",
+          "has": "Open(ctx, \"files\", 1"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "file storage of the web build",
+      "mode": "browser JavaScript API"
+    },
+    {
+      "name": "System secret store",
+      "type": "servizio o API",
+      "what": "Keychain on macOS and iOS, Data Protection API on Windows and Keystore on Android.",
+      "proof": [
+        {
+          "at": "app/secret_preferences_windows.go:14",
+          "has": "CryptProtectData"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "protects the secret preferences",
+      "mode": "native operating system calls"
+    },
+    {
+      "name": "System notification service",
+      "type": "servizio o API",
+      "what": "Notification centre of the system: the freedesktop service over D-Bus, UserNotifications on macOS, toast notifications on Windows, NotificationManager on Android and the Notification API of a browser.",
+      "proof": [
+        {
+          "at": "app/app_xdg.go:88",
+          "has": "org.freedesktop.Notifications"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "shows the notifications of an app",
+      "mode": "D-Bus, native calls or a script"
+    },
+    {
+      "name": "Desktop screen saver service",
+      "type": "servizio o API",
+      "what": "Freedesktop service of the Linux and BSD desktops that locks and blanks the screen.",
+      "proof": [
+        {
+          "at": "internal/driver/glfw/driver_xdg.go:42",
+          "has": "org.freedesktop.ScreenSaver.Inhibit"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "keeps the screen on for an app",
+      "mode": "D-Bus"
+    },
+    {
+      "name": "XDG Desktop Portal",
+      "type": "servizio o API",
+      "what": "Portal of the Linux and BSD desktops: colour scheme for every build, file chooser, links and notifications for a Flatpak build.",
+      "proof": [
+        {
+          "at": "app/app_xdg.go:42",
+          "has": "appearance.GetColorScheme()"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "desktop services outside the sandbox",
+      "mode": "D-Bus"
+    },
+    {
+      "name": "System tray",
+      "type": "servizio o API",
+      "what": "Tray or menu bar of the desktop, where an app can put an icon with a menu.",
+      "proof": [
+        {
+          "at": "internal/driver/glfw/driver_desktop.go:68",
+          "has": "systray.RunWithExternalLoop"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "icon and menu of a running app",
+      "mode": "native calls or D-Bus through the systray module"
+    },
+    {
+      "name": "Default web browser",
+      "type": "applicazione",
+      "what": "Program that opens the links of an app, started by xdg-open, open or rundll32, by an Android intent or by the page itself.",
+      "proof": [
+        {
+          "at": "app/app_xdg.go:35",
+          "has": "exec.Command(\"xdg-open\""
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "opens web addresses",
+      "mode": "command of the operating system"
+    },
+    {
+      "name": "Remote web server",
+      "type": "servizio o API",
+      "what": "Any HTTP or HTTPS address given by the app; the toolkit names none.",
+      "proof": [
+        {
+          "at": "internal/repository/http.go:73",
+          "has": "http.Get(u.String())"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "source of remote files and images",
+      "mode": "HTTP GET and HEAD"
+    },
+    {
+      "name": "Mobile device",
+      "type": "dispositivo",
+      "what": "Android or iOS device that runs a packaged app: screen, touch and life cycle.",
+      "proof": [
+        {
+          "at": "internal/driver/mobile/app/android.go:527",
+          "has": "C.eglSwapBuffers("
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Embedded display",
+      "type": "dispositivo",
+      "what": "Screen and input of hardware for which the program supplies its own driver.",
+      "proof": [
+        {
+          "at": "driver/embedded/driver.go:20",
+          "has": "Queue() chan Event"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Browser page",
+      "type": "dispositivo",
+      "what": "Browser tab where the WebAssembly build of an app runs or where a served app is opened.",
+      "proof": [
+        {
+          "at": "internal/driver/glfw/window_wasm.go:556",
+          "has": "glfw.CreateWindow("
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "App project",
+      "type": "filesystem",
+      "what": "Source folder of an app: Go code, FyneApp.toml, icon, assets and translation files.",
+      "proof": [
+        {
+          "at": "internal/metadata/load.go:26",
+          "has": "FyneApp.toml"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "App package",
+      "type": "filesystem",
+      "what": "Output of the packaging: tar archive, .app, .exe, .apk, .aab, .ipa, .pkg, .appx or the folder wasm.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/package-unix.go:101",
+          "has": ".tar.xz"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Go toolchain",
+      "type": "altro",
+      "what": "go command that compiles the apps and answers about their modules.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/build.go:253",
+          "has": "runOutput(args...)"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "compiles the app",
+      "mode": "local command"
+    },
+    {
+      "name": "Mobile build tools",
+      "type": "altro",
+      "what": "Android SDK, NDK, bundletool and adb, and the Xcode tools with ios-deploy and simctl.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/mobile/build_iosapp.go:127",
+          "has": "execabs.Command(\"xcrun\""
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "build, conversion and installation of mobile apps",
+      "mode": "local commands"
+    },
+    {
+      "name": "Package signing tools",
+      "type": "altro",
+      "what": "codesign, productbuild and productsign, jarsigner, apksigner and zipalign, makeappx and signtool.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/release.go:424",
+          "has": "execabs.Command(signer"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "signature of store packages",
+      "mode": "local commands"
+    },
+    {
+      "name": "Remote Git host",
+      "type": "servizio o API",
+      "what": "Git repository found from the import path of the app that the user asks for.",
+      "proof": [
+        {
+          "at": "cmd/fyne/internal/commands/get.go:91",
+          "has": "\"git\", \"clone\""
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "source code of an app to install",
+      "mode": "git clone"
+    },
+    {
+      "name": "Coveralls",
+      "type": "servizio o API",
+      "what": "Receives the coverage of the Linux job with the stable Go version.",
+      "proof": [
+        {
+          "at": ".github/workflows/platform_tests.yml:80",
+          "has": "shogo82148/actions-goveralls"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "test coverage reports",
+      "mode": "GitHub action",
+      "registry": "coveralls"
     }
   ],
   "flows": [
@@ -219,12 +970,20 @@
           "has": "driver.CreateWindow(title)"
         },
         {
+          "from": "Fyne application lifecycle",
+          "to": "Desktop driver",
+          "kind": "attiva",
+          "data": "Start of the event loop",
+          "cite": "app/app.go:90",
+          "has": "a.driver.Run()"
+        },
+        {
           "from": "Desktop driver",
           "to": "Host desktop window system",
           "kind": "chiama",
-          "data": "Starts the desktop graphics loop",
-          "cite": "internal/driver/glfw/driver.go:128",
-          "has": "runGL()"
+          "data": "Native window with an OpenGL context",
+          "cite": "internal/driver/glfw/window_desktop.go:844",
+          "has": "glfw.CreateWindow("
         }
       ],
       "effects": [
@@ -242,6 +1001,8 @@
       ],
       "nodes": [
         "Desktop user",
+        "Host desktop window system",
+        "Desktop driver",
         "Widgets and callbacks",
         "Hello example window"
       ],
@@ -255,11 +1016,27 @@
       "arrows": [
         {
           "from": "Desktop user",
-          "to": "Widgets and callbacks",
+          "to": "Host desktop window system",
           "kind": "attiva",
-          "data": "Pointer tap",
-          "cite": "widget/button.go:201",
-          "has": "func (b *Button) Tapped"
+          "data": "Mouse press and release on the button",
+          "cite": "internal/driver/glfw/window_desktop.go:891",
+          "has": "SetMouseButtonCallback(w.mouseClicked)"
+        },
+        {
+          "from": "Host desktop window system",
+          "to": "Desktop driver",
+          "kind": "invia",
+          "data": "Mouse button event",
+          "cite": "internal/driver/glfw/window_desktop.go:473",
+          "has": "w.processMouseClicked("
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Widgets and callbacks",
+          "kind": "chiama",
+          "data": "Pointer tap on the object under the pointer",
+          "cite": "internal/driver/glfw/window.go:651",
+          "has": "wid.Tapped(ev)"
         },
         {
           "from": "Widgets and callbacks",
@@ -272,8 +1049,8 @@
         {
           "from": "Hello example window",
           "to": "Widgets and callbacks",
-          "kind": "scrive",
-          "data": "New greeting label",
+          "kind": "chiama",
+          "data": "New greeting text of the label",
           "cite": "cmd/hello/main.go:18",
           "has": "hello.SetText("
         }
@@ -282,6 +1059,204 @@
         {
           "node": "Hello example window",
           "what": "Replaces the greeting label text."
+        }
+      ]
+    },
+    {
+      "name": "Copy and paste text in an entry",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Host desktop window system",
+        "Desktop driver",
+        "Widgets and callbacks"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the copy or paste keys in a text entry."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Host desktop window system",
+          "kind": "attiva",
+          "data": "Key pressed with the control modifier",
+          "cite": "internal/driver/glfw/window_desktop.go:893",
+          "has": "SetKeyCallback(w.keyPressed)"
+        },
+        {
+          "from": "Host desktop window system",
+          "to": "Desktop driver",
+          "kind": "invia",
+          "data": "Key event",
+          "cite": "internal/driver/glfw/window_desktop.go:718",
+          "has": "w.processKeyPressed("
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Widgets and callbacks",
+          "kind": "chiama",
+          "data": "Copy, cut or paste shortcut with the clipboard, for the widget with the focus",
+          "cite": "internal/driver/glfw/window.go:927",
+          "has": "focused.TypedShortcut(shortcut)"
+        },
+        {
+          "from": "Widgets and callbacks",
+          "to": "Desktop driver",
+          "kind": "chiama",
+          "data": "Selected text to copy, never that of a password entry",
+          "cite": "widget/entry.go:987",
+          "has": "clipboard.SetContent("
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Host desktop window system",
+          "kind": "scrive",
+          "data": "Copied text, in the clipboard of the system",
+          "cite": "internal/driver/glfw/clipboard.go:46",
+          "has": "glfw.SetClipboardString(content)"
+        },
+        {
+          "from": "Host desktop window system",
+          "to": "Desktop driver",
+          "kind": "legge",
+          "data": "Text of the clipboard of the system",
+          "cite": "internal/driver/glfw/clipboard.go:29",
+          "has": "glfw.GetClipboardString()"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Widgets and callbacks",
+          "kind": "invia",
+          "data": "Text to paste",
+          "cite": "widget/entry.go:1049",
+          "has": "clipboard.Content()"
+        },
+        {
+          "from": "Widgets and callbacks",
+          "to": "Widgets and callbacks",
+          "kind": "trasforma",
+          "data": "Pasted text inserted at the cursor, on one line when the entry has one",
+          "cite": "widget/entry.go:1072",
+          "has": "provider.insertAt(pos, runes)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Widgets and callbacks",
+          "what": "The entry shows the pasted text and calls its OnChanged function."
+        },
+        {
+          "node": "Host desktop window system",
+          "what": "The clipboard holds the copied text."
+        }
+      ]
+    },
+    {
+      "name": "Receive files dropped on a window",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Host desktop window system",
+        "Desktop driver",
+        "Widgets and callbacks"
+      ],
+      "entries": [
+        {
+          "node": "Host desktop window system",
+          "kind": "evento del sistema operativo",
+          "what": "The user drops files on a desktop window."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Host desktop window system",
+          "to": "Desktop driver",
+          "kind": "invia",
+          "data": "Paths of the dropped files",
+          "cite": "internal/driver/glfw/window_desktop.go:179",
+          "has": "SetDropCallback("
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Desktop driver",
+          "kind": "trasforma",
+          "data": "Each path turned into a file URI",
+          "cite": "internal/driver/glfw/window_desktop.go:186",
+          "has": "storage.NewFileURI(name)"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Widgets and callbacks",
+          "kind": "chiama",
+          "data": "Position and URIs, for the function the app gave to SetOnDropped",
+          "cite": "internal/driver/glfw/window_desktop.go:190",
+          "has": "dropped(w.mousePos, uris)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Widgets and callbacks",
+          "what": "The function of the app receives the files. On phones and embedded displays SetOnDropped does nothing."
+        }
+      ]
+    },
+    {
+      "name": "Describe the interface to a screen reader",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop driver",
+        "Widgets and callbacks",
+        "Host desktop window system"
+      ],
+      "entries": [
+        {
+          "node": "Desktop driver",
+          "kind": "cambio di un dato",
+          "what": "A window built with the tag accessibility was drawn again."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop driver",
+          "to": "Desktop driver",
+          "kind": "trasforma",
+          "data": "Accessibility tree of the window to rebuild after a repaint",
+          "cite": "internal/driver/glfw/loop.go:78",
+          "has": "w.updateAccessibility()"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Widgets and callbacks",
+          "kind": "chiama",
+          "data": "Label and role of each visible widget",
+          "cite": "internal/driver/glfw/accessibility_darwin.go:97",
+          "has": "accessible.AccessibilityLabel()"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Host desktop window system",
+          "kind": "invia",
+          "data": "Elements with label, role and position, attached to the window on macOS",
+          "cite": "internal/driver/glfw/accessibility_darwin.go:73",
+          "has": "C.AccessibilityAttachToWindow("
+        }
+      ],
+      "effects": [
+        {
+          "node": "Host desktop window system",
+          "what": "The system can read the interface aloud. Windows, Android and iOS have their own code behind the same tag; without the tag nothing is sent."
         }
       ]
     },
@@ -322,11 +1297,35 @@
         },
         {
           "from": "Preferences",
+          "to": "Preferences",
+          "kind": "trasforma",
+          "data": "Save after each change, delayed while another one is less than 100 ms old",
+          "cite": "app/preferences.go:154",
+          "has": "p.save()"
+        },
+        {
+          "from": "Preferences",
           "to": "Application preference storage",
           "kind": "scrive",
           "data": "Encoded JSON preferences",
           "cite": "app/preferences.go:89",
           "has": "encode.Encode(&values)"
+        },
+        {
+          "from": "Application preference storage",
+          "to": "Preferences",
+          "kind": "legge",
+          "data": "File changed by another program, loaded again on a desktop",
+          "cite": "app/preferences_other.go:30",
+          "has": "p.load()"
+        },
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Preferences",
+          "kind": "chiama",
+          "data": "Last save, when the app stops",
+          "cite": "app/app.go:204",
+          "has": "prefs.forceImmediateSave()"
         }
       ],
       "effects": [
@@ -345,7 +1344,8 @@
       "nodes": [
         "Github Actions",
         "Tests and build automation",
-        "Fyne application lifecycle"
+        "Test driver",
+        "Coveralls"
       ],
       "entries": [
         {
@@ -365,17 +1365,2652 @@
         },
         {
           "from": "Tests and build automation",
-          "to": "Fyne application lifecycle",
+          "to": "Test driver",
           "kind": "attiva",
-          "data": "Go test with race detection and platform flags",
+          "data": "Go tests with the race detector and the build tags of each system",
           "cite": ".github/workflows/platform_tests.yml:54",
           "has": "go test -race"
+        },
+        {
+          "from": "Tests and build automation",
+          "to": "Tests and build automation",
+          "kind": "trasforma",
+          "data": "Total coverage compared with the minimum of 60 percent",
+          "cite": ".github/workflows/platform_tests.yml:76",
+          "has": "MIN_TEST_COVERAGE"
+        },
+        {
+          "from": "Tests and build automation",
+          "to": "Coveralls",
+          "kind": "invia",
+          "data": "coverage.out of the Linux job with the stable Go",
+          "cite": ".github/workflows/platform_tests.yml:80",
+          "has": "shogo82148/actions-goveralls"
         }
       ],
       "effects": [
         {
+          "node": "Tests and build automation",
+          "what": "The job fails when a test fails or the coverage of the Linux job is below the minimum."
+        },
+        {
+          "node": "Coveralls",
+          "what": "Receives the coverage of the pull request."
+        }
+      ]
+    },
+    {
+      "name": "Draw a frame of a desktop window",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Desktop driver",
+        "Host desktop window system",
+        "Canvas painter"
+      ],
+      "entries": [
+        {
+          "node": "Desktop driver",
+          "kind": "orario",
+          "what": "The ticker of the loop fires 60 times a second."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop driver",
+          "to": "Host desktop window system",
+          "kind": "chiama",
+          "data": "Request for the waiting input events",
+          "cite": "internal/driver/glfw/loop.go:164",
+          "has": "d.pollEvents()"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Desktop driver",
+          "kind": "trasforma",
+          "data": "Running animations moved to the current time",
+          "cite": "internal/driver/glfw/loop.go:194",
+          "has": "TickAnimations()"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Canvas painter",
+          "kind": "chiama",
+          "data": "Objects of each window marked as changed",
+          "cite": "internal/driver/glfw/loop.go:225",
+          "has": "canvas.paint("
+        },
+        {
+          "from": "Canvas painter",
+          "to": "Host desktop window system",
+          "kind": "invia",
+          "data": "OpenGL drawing commands of each object",
+          "cite": "internal/painter/gl/gl_core.go:176",
+          "has": "gl.DrawArrays("
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Host desktop window system",
+          "kind": "chiama",
+          "data": "Exchange of the frame buffers",
+          "cite": "internal/driver/glfw/loop.go:232",
+          "has": "view.SwapBuffers()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Host desktop window system",
+          "what": "Shows the new frame; a window with no change is not drawn again."
+        }
+      ]
+    },
+    {
+      "name": "Update a widget from bound data",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Data binding",
+        "Widgets and callbacks"
+      ],
+      "entries": [
+        {
+          "node": "Data binding",
+          "kind": "cambio di un dato",
+          "what": "The app sets a value of a bound item."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Data binding",
+          "to": "Data binding",
+          "kind": "trasforma",
+          "data": "New value compared with the previous one",
+          "cite": "data/binding/items.go:247",
+          "has": "b.comparator("
+        },
+        {
+          "from": "Data binding",
+          "to": "Widgets and callbacks",
+          "kind": "invia",
+          "data": "Change notice to every listener, on the main goroutine",
+          "cite": "data/binding/binding.go:97",
+          "has": "listen.DataChanged()"
+        },
+        {
+          "from": "Data binding",
+          "to": "Widgets and callbacks",
+          "kind": "legge",
+          "data": "Current value of the item",
+          "cite": "widget/label.go:215",
+          "has": "textSource.Get()"
+        },
+        {
+          "from": "Widgets and callbacks",
+          "to": "Widgets and callbacks",
+          "kind": "trasforma",
+          "data": "Text of the label replaced and drawn again",
+          "cite": "widget/label.go:220",
+          "has": "l.SetText(val)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Widgets and callbacks",
+          "what": "Shows the new value."
+        }
+      ]
+    },
+    {
+      "name": "Keep bound data in the preferences",
+      "area": "dati dell'utente",
+      "types": [
+        "dati"
+      ],
+      "nodes": [
+        "Widgets and callbacks",
+        "Data binding",
+        "Preferences"
+      ],
+      "entries": [
+        {
+          "node": "Widgets and callbacks",
+          "kind": "controllo dell'interfaccia",
+          "what": "The user changes a widget bound to a preference."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Widgets and callbacks",
+          "to": "Data binding",
+          "kind": "chiama",
+          "data": "New value of the bound entry",
+          "cite": "widget/entry.go:1553",
+          "has": "textTarget.Set(e.Text)"
+        },
+        {
+          "from": "Data binding",
+          "to": "Preferences",
+          "kind": "scrive",
+          "data": "Value under the key of the binding",
+          "cite": "data/binding/preference.go:171",
+          "has": "b.set(b.key, v)"
+        },
+        {
+          "from": "Preferences",
+          "to": "Data binding",
+          "kind": "invia",
+          "data": "Notice that the preferences changed",
+          "cite": "data/binding/pref_helper.go:44",
+          "has": "AddChangeListener("
+        },
+        {
+          "from": "Preferences",
+          "to": "Data binding",
+          "kind": "legge",
+          "data": "Current value of the key, compared with the last one",
+          "cite": "data/binding/preference.go:181",
+          "has": "b.get(b.key) == *val"
+        },
+        {
+          "from": "Data binding",
+          "to": "Widgets and callbacks",
+          "kind": "invia",
+          "data": "Change notice to every listener",
+          "cite": "data/binding/binding.go:97",
+          "has": "listen.DataChanged()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Preferences",
+          "what": "Holds the value, which the binding reads again at the next start."
+        }
+      ]
+    },
+    {
+      "name": "Run an app on a phone",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "hardware"
+      ],
+      "nodes": [
+        "Fyne application lifecycle",
+        "Mobile driver",
+        "Mobile device",
+        "Widgets and callbacks",
+        "Canvas painter"
+      ],
+      "entries": [
+        {
+          "node": "Mobile device",
+          "kind": "evento del sistema operativo",
+          "what": "The system starts the packaged app."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Mobile device",
+          "to": "Fyne application lifecycle",
+          "kind": "attiva",
+          "data": "Start of the main function of the app",
+          "cite": "internal/driver/mobile/app/android.go:150",
+          "has": "go callfn.CallFn(mainPC)"
+        },
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Mobile driver",
+          "kind": "attiva",
+          "data": "Start of the mobile event loop",
+          "cite": "app/app.go:90",
+          "has": "a.driver.Run()"
+        },
+        {
+          "from": "Mobile device",
+          "to": "Mobile driver",
+          "kind": "invia",
+          "data": "Life cycle, size, paint, touch and key events",
+          "cite": "internal/driver/mobile/driver.go:223",
+          "has": "<-a.Events()"
+        },
+        {
+          "from": "Mobile driver",
+          "to": "Widgets and callbacks",
+          "kind": "chiama",
+          "data": "Tap at the position where the finger was lifted",
+          "cite": "internal/driver/mobile/driver.go:269",
+          "has": "d.tapUpCanvas("
+        },
+        {
+          "from": "Mobile driver",
+          "to": "Canvas painter",
+          "kind": "chiama",
+          "data": "Objects of the current window, when something changed",
+          "cite": "internal/driver/mobile/driver.go:407",
+          "has": "c.Painter().Paint("
+        },
+        {
+          "from": "Mobile driver",
+          "to": "Mobile device",
+          "kind": "invia",
+          "data": "Finished frame",
+          "cite": "internal/driver/mobile/app/android.go:527",
+          "has": "C.eglSwapBuffers("
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mobile device",
+          "what": "Shows the interface and its answer to the touch."
+        }
+      ]
+    },
+    {
+      "name": "Run an app in a browser page",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Browser page",
+        "Fyne application lifecycle",
+        "Desktop driver",
+        "Canvas painter"
+      ],
+      "entries": [
+        {
+          "node": "Browser page",
+          "kind": "avvio di un processo",
+          "what": "The page of a packaged web app is loaded."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser page",
+          "to": "Fyne application lifecycle",
+          "kind": "attiva",
+          "data": "WebAssembly program of the app, once downloaded",
+          "cite": "cmd/fyne/internal/templates/data/index.html:98",
+          "has": "go.run(result.instance)"
+        },
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Desktop driver",
+          "kind": "chiama",
+          "data": "First window of the app",
+          "cite": "app/app.go:77",
+          "has": "driver.CreateWindow(title)"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Browser page",
+          "kind": "chiama",
+          "data": "Canvas of the page with its WebGL context",
+          "cite": "internal/driver/glfw/window_wasm.go:556",
+          "has": "glfw.CreateWindow("
+        },
+        {
+          "from": "Browser page",
+          "to": "Desktop driver",
+          "kind": "invia",
+          "data": "Mouse, wheel and key events of the page",
+          "cite": "internal/driver/glfw/window_wasm.go:582",
+          "has": "SetMouseButtonCallback(w.mouseClicked)"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Canvas painter",
+          "kind": "chiama",
+          "data": "Objects of the window marked as changed",
+          "cite": "internal/driver/glfw/loop.go:225",
+          "has": "canvas.paint("
+        },
+        {
+          "from": "Canvas painter",
+          "to": "Browser page",
+          "kind": "invia",
+          "data": "WebGL drawing calls",
+          "cite": "internal/painter/gl/gl_wasm.go:157",
+          "has": "gl.DrawArrays("
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser page",
+          "what": "Shows the app; its further windows are drawn inside the first one."
+        }
+      ]
+    },
+    {
+      "name": "Render an app on embedded hardware",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico",
+        "hardware"
+      ],
+      "nodes": [
+        "Embedded display",
+        "Embedded driver",
+        "Widgets and callbacks"
+      ],
+      "entries": [
+        {
+          "node": "Embedded display",
+          "kind": "evento hardware",
+          "what": "A key or a touch reaches the event queue supplied by the program."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Embedded display",
+          "to": "Embedded driver",
+          "kind": "invia",
+          "data": "Character, key and touch events",
+          "cite": "internal/driver/embedded/driver.go:83",
+          "has": "<-n.events"
+        },
+        {
+          "from": "Embedded driver",
+          "to": "Widgets and callbacks",
+          "kind": "chiama",
+          "data": "Key for the widget with the focus",
+          "cite": "internal/driver/embedded/driver.go:126",
+          "has": "focused.TypedKey(keyEvent)"
+        },
+        {
+          "from": "Embedded driver",
+          "to": "Embedded display",
+          "kind": "invia",
+          "data": "Whole window as an image",
+          "cite": "internal/driver/embedded/driver.go:228",
+          "has": "n.render(img)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Embedded display",
+          "what": "Shows the image of the updated window."
+        }
+      ]
+    },
+    {
+      "name": "Show a system tray menu",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fyne demo window",
+        "Desktop driver",
+        "System tray",
+        "Desktop user"
+      ],
+      "entries": [
+        {
+          "node": "Fyne demo window",
+          "kind": "avvio di un processo",
+          "what": "The app gives a menu to the tray when it starts."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne demo window",
+          "to": "Desktop driver",
+          "kind": "chiama",
+          "data": "Menu of the tray and window to show on a tap",
+          "cite": "cmd/fyne_demo/main.go:214",
+          "has": "SetSystemTrayMenu(menu)"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "System tray",
+          "kind": "chiama",
+          "data": "Registration of the tray icon",
+          "cite": "internal/driver/glfw/driver_desktop.go:68",
+          "has": "systray.RunWithExternalLoop"
+        },
+        {
+          "from": "Desktop user",
+          "to": "System tray",
+          "kind": "attiva",
+          "data": "Choice of a menu item",
+          "cite": "internal/driver/glfw/driver_desktop.go:221",
+          "has": "item.ClickedCh"
+        },
+        {
+          "from": "System tray",
+          "to": "Desktop driver",
+          "kind": "invia",
+          "data": "Chosen item, whose action runs on the main goroutine",
+          "cite": "internal/driver/glfw/driver_desktop.go:223",
+          "has": "runOnMain(fn)"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Fyne demo window",
+          "kind": "chiama",
+          "data": "Action of the chosen menu item",
+          "cite": "cmd/fyne_demo/main.go:209",
+          "has": "h.Action = func()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Fyne demo window",
+          "what": "Runs the action of the chosen item."
+        }
+      ]
+    },
+    {
+      "name": "Keep the screen on",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop driver",
+        "Desktop screen saver service"
+      ],
+      "entries": [
+        {
+          "node": "Desktop driver",
+          "kind": "comando",
+          "what": "The app calls SetDisableScreenBlanking."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop driver",
+          "to": "Desktop screen saver service",
+          "kind": "chiama",
+          "data": "Request not to blank the screen, with the ID of the app",
+          "cite": "internal/driver/glfw/driver_xdg.go:42",
+          "has": "org.freedesktop.ScreenSaver.Inhibit"
+        },
+        {
+          "from": "Desktop screen saver service",
+          "to": "Desktop driver",
+          "kind": "invia",
+          "data": "Cookie of the request, kept to end it",
+          "cite": "internal/driver/glfw/driver_xdg.go:47",
+          "has": "inhibitCookie, ok = callResult.(uint32)"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Desktop screen saver service",
+          "kind": "chiama",
+          "data": "End of the request, with its cookie",
+          "cite": "internal/driver/glfw/driver_xdg.go:28",
+          "has": "org.freedesktop.ScreenSaver.UnInhibit"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop screen saver service",
+          "what": "Leaves the screen on until the request ends. macOS and Windows use a system call, and a browser build does nothing."
+        }
+      ]
+    },
+    {
+      "name": "Browse the demo tutorials",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Fyne demo window",
+        "Preferences",
+        "Widgets and callbacks"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Selects a tutorial in the tree."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Fyne demo window",
+          "kind": "attiva",
+          "data": "Identifier of the chosen tutorial",
+          "cite": "cmd/fyne_demo/main.go:242",
+          "has": "OnSelected: func(uid string)"
+        },
+        {
+          "from": "Fyne demo window",
+          "to": "Preferences",
+          "kind": "scrive",
+          "data": "Identifier of the current tutorial",
+          "cite": "cmd/fyne_demo/main.go:249",
+          "has": "SetString(preferenceCurrentTutorial"
+        },
+        {
+          "from": "Fyne demo window",
+          "to": "Widgets and callbacks",
+          "kind": "chiama",
+          "data": "Title, introduction and view of the tutorial",
+          "cite": "cmd/fyne_demo/main.go:63",
+          "has": "t.View(w)"
+        },
+        {
+          "from": "Preferences",
+          "to": "Fyne demo window",
+          "kind": "legge",
+          "data": "Tutorial shown at the previous close, welcome when there is none",
+          "cite": "cmd/fyne_demo/main.go:256",
+          "has": "StringWithFallback(preferenceCurrentTutorial"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Fyne demo window",
+          "what": "Shows the tutorial, and opens on it at the next start on a desktop."
+        }
+      ]
+    },
+    {
+      "name": "Change the appearance of all Fyne apps",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User settings file",
+        "Appearance settings editor",
+        "Desktop user",
+        "App settings and theme",
+        "Desktop driver",
+        "Widgets and callbacks"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses scale, theme or colour and presses Apply."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "User settings file",
+          "to": "Appearance settings editor",
+          "kind": "legge",
+          "data": "Settings in use",
+          "cite": "cmd/fyne_settings/settings/appearance.go:149",
+          "has": "Decode(&s.fyneSettings)"
+        },
+        {
+          "from": "Desktop user",
+          "to": "Appearance settings editor",
+          "kind": "attiva",
+          "data": "Apply button",
+          "cite": "cmd/fyne_settings/settings/appearance.go:96",
+          "has": "Text: \"Apply\""
+        },
+        {
+          "from": "Appearance settings editor",
+          "to": "User settings file",
+          "kind": "scrive",
+          "data": "Scale, theme, main colour and animations as JSON",
+          "cite": "cmd/fyne_settings/settings/appearance.go:171",
+          "has": "os.WriteFile(path, data"
+        },
+        {
+          "from": "User settings file",
+          "to": "App settings and theme",
+          "kind": "legge",
+          "data": "Changed settings, seen by the file watcher of every running app",
+          "cite": "app/settings_desktop.go:70",
+          "has": "s.fileChanged"
+        },
+        {
+          "from": "App settings and theme",
+          "to": "Desktop driver",
+          "kind": "invia",
+          "data": "Notice to the listeners of the settings",
+          "cite": "app/settings.go:121",
+          "has": "l(s)"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Widgets and callbacks",
+          "kind": "chiama",
+          "data": "Theme applied to the content of every window",
+          "cite": "internal/app/theme.go:59",
+          "has": "ApplyThemeTo(window.Content()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Widgets and callbacks",
+          "what": "Every open Fyne app takes the new look without a restart."
+        }
+      ]
+    },
+    {
+      "name": "Follow the light or dark theme of the desktop",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "App settings and theme",
+        "XDG Desktop Portal",
+        "Desktop driver",
+        "Widgets and callbacks"
+      ],
+      "entries": [
+        {
+          "node": "XDG Desktop Portal",
+          "kind": "evento del sistema operativo",
+          "what": "The user changes the colour scheme of the desktop."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App settings and theme",
+          "to": "XDG Desktop Portal",
+          "kind": "chiama",
+          "data": "Request for the current colour scheme",
+          "cite": "app/app_xdg.go:42",
+          "has": "appearance.GetColorScheme()"
+        },
+        {
+          "from": "XDG Desktop Portal",
+          "to": "App settings and theme",
+          "kind": "invia",
+          "data": "Change of the color-scheme setting",
+          "cite": "app/app_xdg.go:153",
+          "has": "OnSignalSettingChanged("
+        },
+        {
+          "from": "App settings and theme",
+          "to": "Desktop driver",
+          "kind": "invia",
+          "data": "New variant to the listeners of the settings",
+          "cite": "app/app_xdg.go:157",
+          "has": "s.applyVariant(themeVariant)"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Widgets and callbacks",
+          "kind": "chiama",
+          "data": "Theme applied to the content of every window",
+          "cite": "internal/app/theme.go:59",
+          "has": "ApplyThemeTo(window.Content()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Widgets and callbacks",
+          "what": "Shows the light or dark variant, unless FYNE_THEME or the settings force one."
+        }
+      ]
+    },
+    {
+      "name": "Protect secret preferences with a password",
+      "area": "dati dell'utente",
+      "types": [
+        "dati",
+        "funzionale"
+      ],
+      "nodes": [
+        "Fyne application lifecycle",
+        "Secret preferences",
+        "Secret preference storage"
+      ],
+      "entries": [
+        {
           "node": "Fyne application lifecycle",
-          "what": "Produces Go test results using per-platform tags."
+          "kind": "cambio di un dato",
+          "what": "The app opens the secret preferences with the password typed by its user, then changes a value."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Secret preferences",
+          "kind": "chiama",
+          "data": "Password of the store",
+          "cite": "app/app.go:133",
+          "has": "newSecretPreferences(a, newStore"
+        },
+        {
+          "from": "Secret preference storage",
+          "to": "Secret preferences",
+          "kind": "legge",
+          "data": "Encrypted data of the previous run",
+          "cite": "app/secret_preferences.go:188",
+          "has": "e.storage.load()"
+        },
+        {
+          "from": "Secret preferences",
+          "to": "Secret preferences",
+          "kind": "trasforma",
+          "data": "Key derived with PBKDF2 and data opened with AES-GCM; a wrong or missing password is an error and nothing is overwritten",
+          "cite": "app/secret_preferences.go:205",
+          "has": "decryptSecret(key, data)"
+        },
+        {
+          "from": "Secret preferences",
+          "to": "Secret preferences",
+          "kind": "trasforma",
+          "data": "Values encrypted with a new nonce",
+          "cite": "app/secret_preferences.go:289",
+          "has": "gcm.Seal("
+        },
+        {
+          "from": "Secret preferences",
+          "to": "Secret preference storage",
+          "kind": "scrive",
+          "data": "Encrypted data, through a temporary file that is then renamed",
+          "cite": "app/secret_preferences_file.go:57",
+          "has": "os.Rename(tmp, f.path)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Secret preference storage",
+          "what": "Holds the encrypted values. This is the way of Linux, BSD, the browser and macOS programs with no bundle."
+        }
+      ]
+    },
+    {
+      "name": "Protect secret preferences with the system store",
+      "area": "dati dell'utente",
+      "types": [
+        "dati",
+        "funzionale"
+      ],
+      "nodes": [
+        "Fyne application lifecycle",
+        "Secret preferences",
+        "System secret store",
+        "Secret preference storage"
+      ],
+      "entries": [
+        {
+          "node": "Fyne application lifecycle",
+          "kind": "cambio di un dato",
+          "what": "The app changes a secret preference on Windows, Android, iOS or a packaged macOS app."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Secret preferences",
+          "kind": "chiama",
+          "data": "Request for the secret preferences",
+          "cite": "app/app.go:133",
+          "has": "newSecretPreferences(a, newStore"
+        },
+        {
+          "from": "Secret preferences",
+          "to": "System secret store",
+          "kind": "chiama",
+          "data": "Encoded values to protect, on Windows for the current user",
+          "cite": "app/secret_preferences_windows.go:54",
+          "has": "procCryptProtectData, data"
+        },
+        {
+          "from": "Secret preferences",
+          "to": "Secret preference storage",
+          "kind": "scrive",
+          "data": "Protected data, on Windows and Android",
+          "cite": "app/secret_preferences_windows.go:58",
+          "has": "d.storage.save(protected)"
+        },
+        {
+          "from": "Secret preferences",
+          "to": "System secret store",
+          "kind": "scrive",
+          "data": "Encoded values kept in the Keychain itself, on macOS and iOS",
+          "cite": "app/secret_preferences_darwin.go:70",
+          "has": "C.keychainSave("
+        },
+        {
+          "from": "System secret store",
+          "to": "Secret preferences",
+          "kind": "legge",
+          "data": "Values of the previous run",
+          "cite": "app/secret_preferences_darwin.go:49",
+          "has": "C.keychainLoad("
+        }
+      ],
+      "effects": [
+        {
+          "node": "System secret store",
+          "what": "Holds the values or the key that protects them; with no Android key store the app goes back to the password."
+        }
+      ]
+    },
+    {
+      "name": "Keep documents in the app storage",
+      "area": "dati dell'utente",
+      "types": [
+        "dati"
+      ],
+      "nodes": [
+        "Fyne application lifecycle",
+        "Storage repositories",
+        "App documents"
+      ],
+      "entries": [
+        {
+          "node": "Fyne application lifecycle",
+          "kind": "comando",
+          "what": "The app creates or opens a document by name."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "Storage folder of the app, created at the first start",
+          "cite": "app/app.go:186",
+          "has": "storage.CreateListable(uri)"
+        },
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "Writer of a new document; a name already used is an error",
+          "cite": "internal/docs.go:45",
+          "has": "storage.Writer(u)"
+        },
+        {
+          "from": "Storage repositories",
+          "to": "App documents",
+          "kind": "scrive",
+          "data": "What the app writes",
+          "cite": "internal/repository/file.go:128",
+          "has": "openFile("
+        },
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "Reader of a document by its name",
+          "cite": "internal/docs.go:82",
+          "has": "storage.Reader(u)"
+        },
+        {
+          "from": "App documents",
+          "to": "Storage repositories",
+          "kind": "legge",
+          "data": "Content of the document",
+          "cite": "internal/repository/file.go:100",
+          "has": "openFile("
+        }
+      ],
+      "effects": [
+        {
+          "node": "App documents",
+          "what": "Holds the documents, which the file dialog offers as a place once there is one."
+        }
+      ]
+    },
+    {
+      "name": "Open or save a file chosen in the dialog",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "File dialog",
+        "Storage repositories",
+        "User files",
+        "Desktop user"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Uses the open or save command of an app."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "File dialog",
+          "kind": "attiva",
+          "data": "Open or save command of the app, which shows the dialog",
+          "cite": "dialog/file.go:733",
+          "has": "func (f *FileDialog) Show()"
+        },
+        {
+          "from": "File dialog",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "Folder to list",
+          "cite": "dialog/file.go:436",
+          "has": "dir.List()"
+        },
+        {
+          "from": "User files",
+          "to": "Storage repositories",
+          "kind": "legge",
+          "data": "Names of the files in the folder",
+          "cite": "internal/repository/file.go:206",
+          "has": "os.ReadDir"
+        },
+        {
+          "from": "Desktop user",
+          "to": "File dialog",
+          "kind": "attiva",
+          "data": "Chosen file or typed name, with a question before an overwrite",
+          "cite": "dialog/file.go:306",
+          "has": "ShowConfirm(\"Overwrite?\""
+        },
+        {
+          "from": "File dialog",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "Reader of the chosen file, given to the app",
+          "cite": "dialog/file.go:324",
+          "has": "storage.Reader(f.selected)"
+        },
+        {
+          "from": "File dialog",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "Writer of the named file, given to the app",
+          "cite": "dialog/file.go:295",
+          "has": "storage.Writer(location)"
+        },
+        {
+          "from": "Storage repositories",
+          "to": "User files",
+          "kind": "scrive",
+          "data": "What the app writes",
+          "cite": "internal/repository/file.go:128",
+          "has": "openFile("
+        }
+      ],
+      "effects": [
+        {
+          "node": "File dialog",
+          "what": "Gives the app a reader or a writer, or the error."
+        },
+        {
+          "node": "User files",
+          "what": "Holds the saved file."
+        }
+      ]
+    },
+    {
+      "name": "Choose a file through the desktop portal",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "File dialog",
+        "XDG Desktop Portal",
+        "Storage repositories"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens or saves a file in an app built for Flatpak."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "File dialog",
+          "kind": "attiva",
+          "data": "Request to open or save",
+          "cite": "dialog/file.go:739",
+          "has": "fileOpenOSOverride(f)"
+        },
+        {
+          "from": "File dialog",
+          "to": "XDG Desktop Portal",
+          "kind": "chiama",
+          "data": "Title, filters and starting folder",
+          "cite": "dialog/file_xdg_flatpak.go:39",
+          "has": "filechooser.OpenFile("
+        },
+        {
+          "from": "XDG Desktop Portal",
+          "to": "File dialog",
+          "kind": "invia",
+          "data": "Address of the chosen file",
+          "cite": "dialog/file_xdg_flatpak.go:48",
+          "has": "storage.ParseURI(uris[0])"
+        },
+        {
+          "from": "File dialog",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "Reader of the chosen file",
+          "cite": "dialog/file_xdg_flatpak.go:25",
+          "has": "storage.Reader(uri)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Storage repositories",
+          "what": "Gives the app the file outside the sandbox."
+        }
+      ]
+    },
+    {
+      "name": "Open and download files in a browser",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "File dialog",
+        "Browser page",
+        "Storage repositories"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens or saves a file in the web build of an app."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "File dialog",
+          "kind": "attiva",
+          "data": "Request to open or save",
+          "cite": "dialog/file.go:739",
+          "has": "fileOpenOSOverride(f)"
+        },
+        {
+          "from": "File dialog",
+          "to": "Browser page",
+          "kind": "chiama",
+          "data": "Hidden file input that shows the picker of the browser",
+          "cite": "dialog/file_wasm.go:115",
+          "has": "input.Call(\"click\")"
+        },
+        {
+          "from": "Browser page",
+          "to": "Storage repositories",
+          "kind": "invia",
+          "data": "Content of the chosen file",
+          "cite": "dialog/file_wasm.go:51",
+          "has": "ReadBrowserFile(chosen"
+        },
+        {
+          "from": "File dialog",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "Name of the file to save",
+          "cite": "dialog/file_wasm.go:162",
+          "has": "Download("
+        },
+        {
+          "from": "Storage repositories",
+          "to": "Browser page",
+          "kind": "invia",
+          "data": "Written content, when the app closes the writer",
+          "cite": "internal/repository/browser_wasm.go:340",
+          "has": "Call(\"click\")"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser page",
+          "what": "Downloads the saved file."
+        }
+      ]
+    },
+    {
+      "name": "Open or save a file on a phone",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "File dialog",
+        "Mobile driver",
+        "Mobile device"
+      ],
+      "entries": [
+        {
+          "node": "File dialog",
+          "kind": "controllo dell'interfaccia",
+          "what": "The person uses the open or save command of an app on a phone."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "File dialog",
+          "to": "Mobile driver",
+          "kind": "chiama",
+          "data": "File types to open and the function to call back",
+          "cite": "dialog/file_mobile.go:31",
+          "has": "mobile.ShowFileOpenPicker("
+        },
+        {
+          "from": "File dialog",
+          "to": "Mobile driver",
+          "kind": "chiama",
+          "data": "Name and types of the file to save",
+          "cite": "dialog/file_mobile.go:37",
+          "has": "mobile.ShowFileSavePicker("
+        },
+        {
+          "from": "Mobile driver",
+          "to": "Mobile device",
+          "kind": "chiama",
+          "data": "Document picker of the system to open a file or a folder",
+          "cite": "internal/driver/mobile/app/GoNativeActivity.java:261",
+          "has": "\"Open File\""
+        },
+        {
+          "from": "Mobile driver",
+          "to": "Mobile device",
+          "kind": "chiama",
+          "data": "Document picker of the system to save a file",
+          "cite": "internal/driver/mobile/app/GoNativeActivity.java:278",
+          "has": "\"Save File\""
+        },
+        {
+          "from": "Mobile device",
+          "to": "Mobile driver",
+          "kind": "invia",
+          "data": "Address of the chosen document, empty when the person cancels",
+          "cite": "internal/driver/mobile/app/GoNativeActivity.java:469",
+          "has": "filePickerReturned(uri.toString())"
+        },
+        {
+          "from": "Mobile driver",
+          "to": "File dialog",
+          "kind": "invia",
+          "data": "Reader of the document, for the function of the app",
+          "cite": "internal/driver/mobile/file.go:62",
+          "has": "callback(f, err)"
+        },
+        {
+          "from": "Mobile device",
+          "to": "Mobile driver",
+          "kind": "legge",
+          "data": "Bytes of the document, through the content resolver",
+          "cite": "internal/driver/mobile/file_android.go:58",
+          "has": "C.readStream("
+        },
+        {
+          "from": "Mobile driver",
+          "to": "Mobile device",
+          "kind": "scrive",
+          "data": "Bytes written by the app",
+          "cite": "internal/driver/mobile/file_android.go:171",
+          "has": "C.writeStream("
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mobile device",
+          "what": "Holds the saved document. The arrows follow Android; iOS has its own picker behind the same functions."
+        }
+      ]
+    },
+    {
+      "name": "Keep app files in the browser",
+      "area": "dati dell'utente",
+      "types": [
+        "dati"
+      ],
+      "nodes": [
+        "Fyne application lifecycle",
+        "Storage repositories",
+        "Browser IndexedDB"
+      ],
+      "entries": [
+        {
+          "node": "Fyne application lifecycle",
+          "kind": "avvio di un processo",
+          "what": "The WebAssembly build of an app starts in a page."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "Repository for the idbfile scheme, where documents and cache live",
+          "cite": "app/app_wasm.go:87",
+          "has": "repository.Register(\"idbfile\""
+        },
+        {
+          "from": "Storage repositories",
+          "to": "Browser IndexedDB",
+          "kind": "chiama",
+          "data": "Database files with the object stores meta and data, created at the first visit",
+          "cite": "internal/repository/indexdb_wasm.go:36",
+          "has": "Open(ctx, \"files\""
+        },
+        {
+          "from": "Storage repositories",
+          "to": "Browser IndexedDB",
+          "kind": "scrive",
+          "data": "Content of a file and its metadata",
+          "cite": "internal/repository/indexdb_file_wasm.go:137",
+          "has": "store.PutKey("
+        },
+        {
+          "from": "Browser IndexedDB",
+          "to": "Storage repositories",
+          "kind": "legge",
+          "data": "Content of a file, by its path",
+          "cite": "internal/repository/indexdb_wasm.go:103",
+          "has": "store.Get(js.ValueOf(p))"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser IndexedDB",
+          "what": "Keeps the documents and the cache of the app between visits."
+        }
+      ]
+    },
+    {
+      "name": "Cache a remote resource",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fyne application lifecycle",
+        "App cache",
+        "App cache folder",
+        "Remote web server"
+      ],
+      "entries": [
+        {
+          "node": "Fyne application lifecycle",
+          "kind": "comando",
+          "what": "The app asks for a resource by its web address."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne application lifecycle",
+          "to": "App cache",
+          "kind": "usa",
+          "data": "Cache of the app, created with it",
+          "cite": "app/app.go:215",
+          "has": "makeCache(newApp)"
+        },
+        {
+          "from": "App cache folder",
+          "to": "App cache",
+          "kind": "legge",
+          "data": "Copy of a previous request, when there is one",
+          "cite": "resource.go:93",
+          "has": "cache.Read(urlStr)"
+        },
+        {
+          "from": "App cache",
+          "to": "Remote web server",
+          "kind": "chiama",
+          "data": "GET of the address, when the cache has no copy",
+          "cite": "resource.go:71",
+          "has": "http.Get(urlStr)"
+        },
+        {
+          "from": "Remote web server",
+          "to": "App cache",
+          "kind": "invia",
+          "data": "Body of the response",
+          "cite": "resource.go:77",
+          "has": "io.ReadAll(res.Body)"
+        },
+        {
+          "from": "App cache",
+          "to": "App cache folder",
+          "kind": "scrive",
+          "data": "Downloaded content, under the encoded address",
+          "cite": "resource.go:109",
+          "has": "cache.Write(urlStr)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "App cache folder",
+          "what": "Holds the copy used by the next requests."
+        }
+      ]
+    },
+    {
+      "name": "Read a remote file by its address",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fyne application lifecycle",
+        "Storage repositories",
+        "Widgets and callbacks",
+        "Remote web server"
+      ],
+      "entries": [
+        {
+          "node": "Widgets and callbacks",
+          "kind": "comando",
+          "what": "An image or a reader is given an http or https address."
+        },
+        {
+          "node": "Fyne application lifecycle",
+          "kind": "avvio di un processo",
+          "what": "The app starts and registers the repository of http and https addresses."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "HTTP repository for the http and https schemes",
+          "cite": "app/app.go:224",
+          "has": "repository.Register(\"http\""
+        },
+        {
+          "from": "Widgets and callbacks",
+          "to": "Storage repositories",
+          "kind": "chiama",
+          "data": "Address of the image to load",
+          "cite": "canvas/image.go:257",
+          "has": "storage.Reader(uri)"
+        },
+        {
+          "from": "Storage repositories",
+          "to": "Remote web server",
+          "kind": "chiama",
+          "data": "GET of the address",
+          "cite": "internal/repository/http.go:73",
+          "has": "http.Get(u.String())"
+        },
+        {
+          "from": "Remote web server",
+          "to": "Storage repositories",
+          "kind": "invia",
+          "data": "Body of the response, given as a reader",
+          "cite": "internal/repository/http.go:74",
+          "has": "remoteFile{Response: resp"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Widgets and callbacks",
+          "what": "Shows the remote content, or the error reaches the app."
+        }
+      ]
+    },
+    {
+      "name": "Send a desktop notification",
+      "area": "comunicazioni",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Fyne demo window",
+        "Notification sender",
+        "App cache folder",
+        "System notification service"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the Notification button of the demo."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Fyne demo window",
+          "kind": "attiva",
+          "data": "Notification button",
+          "cite": "cmd/fyne_demo/tutorials/window.go:93",
+          "has": "\"Notification\""
+        },
+        {
+          "from": "Fyne demo window",
+          "to": "Notification sender",
+          "kind": "chiama",
+          "data": "Title and content",
+          "cite": "cmd/fyne_demo/tutorials/window.go:94",
+          "has": "SendNotification("
+        },
+        {
+          "from": "Notification sender",
+          "to": "App cache folder",
+          "kind": "scrive",
+          "data": "Icon of the app as a file, once",
+          "cite": "app/icon_cache_file.go:47",
+          "has": "file.Write(icon.Content())"
+        },
+        {
+          "from": "Notification sender",
+          "to": "System notification service",
+          "kind": "invia",
+          "data": "Title, content, icon and sound hint",
+          "cite": "app/app_xdg.go:89",
+          "has": "org.freedesktop.Notifications.Notify"
+        }
+      ],
+      "effects": [
+        {
+          "node": "System notification service",
+          "what": "Shows the notification; a Flatpak build sends it through the portal, Windows through a PowerShell script and macOS through UserNotifications or osascript."
+        }
+      ]
+    },
+    {
+      "name": "Deliver a scheduled notification",
+      "area": "comunicazioni",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Fyne demo window",
+        "Notification sender",
+        "Notification scheduler",
+        "App cache folder",
+        "System notification service"
+      ],
+      "entries": [
+        {
+          "node": "Fyne demo window",
+          "kind": "controllo dell'interfaccia",
+          "what": "The user asks for a notification in 30 seconds."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne demo window",
+          "to": "Notification sender",
+          "kind": "chiama",
+          "data": "Notification and delivery time",
+          "cite": "cmd/fyne_demo/tutorials/window.go:100",
+          "has": "ScheduleNotification("
+        },
+        {
+          "from": "Notification sender",
+          "to": "Notification scheduler",
+          "kind": "chiama",
+          "data": "Notification to keep, where the system has no scheduler of its own",
+          "cite": "app/app_schedule.go:13",
+          "has": "a.scheduler.Schedule(n, when)"
+        },
+        {
+          "from": "Notification scheduler",
+          "to": "App cache folder",
+          "kind": "scrive",
+          "data": "List of the waiting notifications",
+          "cite": "internal/scheduler/scheduler.go:200",
+          "has": "Encode(list)"
+        },
+        {
+          "from": "App cache folder",
+          "to": "Notification scheduler",
+          "kind": "legge",
+          "data": "Waiting notifications of the previous run; those already due are sent at once",
+          "cite": "internal/scheduler/scheduler.go:70",
+          "has": "s.loadLocked()"
+        },
+        {
+          "from": "Notification scheduler",
+          "to": "Notification scheduler",
+          "kind": "trasforma",
+          "data": "Timer until the delivery time",
+          "cite": "internal/scheduler/scheduler.go:158",
+          "has": "time.AfterFunc(delay"
+        },
+        {
+          "from": "Notification scheduler",
+          "to": "Notification sender",
+          "kind": "chiama",
+          "data": "Due notification",
+          "cite": "internal/scheduler/scheduler.go:179",
+          "has": "s.fire("
+        },
+        {
+          "from": "Notification sender",
+          "to": "System notification service",
+          "kind": "invia",
+          "data": "Title, content and icon",
+          "cite": "app/app_xdg.go:89",
+          "has": "org.freedesktop.Notifications.Notify"
+        }
+      ],
+      "effects": [
+        {
+          "node": "System notification service",
+          "what": "Shows the notification at its time, or at the next start of the app. Windows and packaged macOS apps leave the timer to the system, and Android does when the package declares the receiver of the alarm."
+        }
+      ]
+    },
+    {
+      "name": "Deliver a scheduled notification on Android",
+      "area": "comunicazioni",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Fyne demo window",
+        "Notification sender",
+        "Mobile driver",
+        "Mobile device",
+        "System notification service",
+        "Notification scheduler"
+      ],
+      "entries": [
+        {
+          "node": "Fyne demo window",
+          "kind": "controllo dell'interfaccia",
+          "what": "The user asks for a notification in 30 seconds, on a phone."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne demo window",
+          "to": "Notification sender",
+          "kind": "chiama",
+          "data": "Notification and delivery time",
+          "cite": "cmd/fyne_demo/tutorials/window.go:100",
+          "has": "ScheduleNotification("
+        },
+        {
+          "from": "Notification sender",
+          "to": "Mobile driver",
+          "kind": "chiama",
+          "data": "Identifier, text and delivery time, through the Java bridge",
+          "cite": "app/app_mobile_and.go:77",
+          "has": "C.scheduleNotification("
+        },
+        {
+          "from": "Mobile driver",
+          "to": "Mobile device",
+          "kind": "chiama",
+          "data": "Alarm at the delivery time, only when the package declares the receiver",
+          "cite": "internal/driver/mobile/app/GoNativeActivity.java:333",
+          "has": "setAndAllowWhileIdle("
+        },
+        {
+          "from": "Mobile device",
+          "to": "Mobile driver",
+          "kind": "attiva",
+          "data": "Alarm that wakes the receiver, also with the app closed",
+          "cite": "internal/driver/mobile/app/FyneNotificationReceiver.java:26",
+          "has": "onReceive("
+        },
+        {
+          "from": "Mobile driver",
+          "to": "System notification service",
+          "kind": "invia",
+          "data": "Title and content",
+          "cite": "internal/driver/mobile/app/FyneNotificationReceiver.java:62",
+          "has": "mgr.notify("
+        },
+        {
+          "from": "Notification sender",
+          "to": "Notification scheduler",
+          "kind": "chiama",
+          "data": "Same notification for the timer of the app, when the bridge refuses it",
+          "cite": "app/app_mobile_and.go:83",
+          "has": "a.scheduleViaScheduler(n, when)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "System notification service",
+          "what": "Shows the notification at its time. A package with no receiver in its manifest shows it only while the app runs, or at its next start."
+        }
+      ]
+    },
+    {
+      "name": "Open a link in the default browser",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Widgets and callbacks",
+        "Fyne application lifecycle",
+        "Default web browser"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Taps a hyperlink."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Widgets and callbacks",
+          "kind": "attiva",
+          "data": "Tap on the link",
+          "cite": "widget/hyperlink.go:246",
+          "has": "Tapped(e"
+        },
+        {
+          "from": "Widgets and callbacks",
+          "to": "Fyne application lifecycle",
+          "kind": "chiama",
+          "data": "Address of the link",
+          "cite": "widget/hyperlink.go:278",
+          "has": "OpenURL(u)"
+        },
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Default web browser",
+          "kind": "attiva",
+          "data": "Address, through the opener of the system",
+          "cite": "app/app_xdg.go:35",
+          "has": "exec.Command(\"xdg-open\""
+        }
+      ],
+      "effects": [
+        {
+          "node": "Default web browser",
+          "what": "Shows the page; a Flatpak build asks the portal, Windows rundll32, macOS open and Android an intent."
+        }
+      ]
+    },
+    {
+      "name": "Translate the interface to the user language",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translations",
+        "File dialog"
+      ],
+      "entries": [
+        {
+          "node": "Translations",
+          "kind": "avvio di un processo",
+          "what": "The package is loaded with the program."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translations",
+          "to": "Translations",
+          "kind": "trasforma",
+          "data": "Built-in JSON translations loaded in the catalogue",
+          "cite": "lang/lang.go:225",
+          "has": "AddTranslationsFS(translations"
+        },
+        {
+          "from": "Translations",
+          "to": "Translations",
+          "kind": "trasforma",
+          "data": "Closest supported language to the locales of the system, English when none can be read",
+          "cite": "lang/lang.go:263",
+          "has": "closestSupportedLocale(all)"
+        },
+        {
+          "from": "File dialog",
+          "to": "Translations",
+          "kind": "chiama",
+          "data": "English text of a label",
+          "cite": "dialog/file.go:126",
+          "has": "lang.L(\"Enter filename\")"
+        },
+        {
+          "from": "Translations",
+          "to": "File dialog",
+          "kind": "invia",
+          "data": "Translated text, or the English one when it is missing",
+          "cite": "lang/lang.go:101",
+          "has": "localizer.Localize("
+        }
+      ],
+      "effects": [
+        {
+          "node": "File dialog",
+          "what": "Shows its labels in the language of the user."
+        }
+      ]
+    },
+    {
+      "name": "Build an app binary",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "App developer",
+        "App builder",
+        "App project",
+        "Go toolchain"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs fyne build."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "App builder",
+          "kind": "attiva",
+          "data": "Source folder, target, tags and release flag",
+          "cite": "cmd/fyne/internal/commands/build.go:102",
+          "has": "b.Build()"
+        },
+        {
+          "from": "App project",
+          "to": "App builder",
+          "kind": "legge",
+          "data": "Metadata of FyneApp.toml and icon",
+          "cite": "cmd/fyne/internal/commands/build.go:325",
+          "has": "metadata.LoadStandard(srcdir)"
+        },
+        {
+          "from": "App builder",
+          "to": "App project",
+          "kind": "scrive",
+          "data": "Temporary Go file with the metadata, removed after the build",
+          "cite": "cmd/fyne/internal/commands/build.go:356",
+          "has": "FyneMetadataInit.Execute("
+        },
+        {
+          "from": "App builder",
+          "to": "Go toolchain",
+          "kind": "attiva",
+          "data": "go build with the flags and variables of the target",
+          "cite": "cmd/fyne/internal/commands/build.go:253",
+          "has": "b.runner.runOutput(args...)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Go toolchain",
+          "what": "Writes the executable of the app; its output is printed when the build fails."
+        }
+      ]
+    },
+    {
+      "name": "Package an app for desktop or web",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "App developer",
+        "App packager",
+        "App builder",
+        "Go toolchain",
+        "App package",
+        "App project"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs fyne package."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "App packager",
+          "kind": "attiva",
+          "data": "Target system, icon, name and version",
+          "cite": "cmd/fyne/main.go:28",
+          "has": "commands.Package()"
+        },
+        {
+          "from": "App packager",
+          "to": "App builder",
+          "kind": "chiama",
+          "data": "App to compile, when the executable is not given",
+          "cite": "cmd/fyne/internal/commands/package.go:258",
+          "has": "p.buildPackage(runner, tags)"
+        },
+        {
+          "from": "App builder",
+          "to": "Go toolchain",
+          "kind": "attiva",
+          "data": "go build for the target",
+          "cite": "cmd/fyne/internal/commands/build.go:253",
+          "has": "b.runner.runOutput(args...)"
+        },
+        {
+          "from": "App packager",
+          "to": "App package",
+          "kind": "scrive",
+          "data": "Linux and BSD archive with binary, icon, desktop entry and Makefile",
+          "cite": "cmd/fyne/internal/commands/package-unix.go:108",
+          "has": "execabs.Command(\"tar\""
+        },
+        {
+          "from": "App packager",
+          "to": "App package",
+          "kind": "scrive",
+          "data": "macOS bundle with Info.plist and icon",
+          "cite": "cmd/fyne/internal/commands/package-darwin.go:61",
+          "has": "util.CopyExeFile(p.exe, binName)"
+        },
+        {
+          "from": "App packager",
+          "to": "App package",
+          "kind": "scrive",
+          "data": "Folder wasm with page, scripts, icon and binary",
+          "cite": "cmd/fyne/internal/commands/package-web.go:86",
+          "has": "util.CopyFile(exeWasmSrc, exeWasmDst)"
+        },
+        {
+          "from": "App packager",
+          "to": "App project",
+          "kind": "scrive",
+          "data": "Build number of FyneApp.toml raised by one",
+          "cite": "cmd/fyne/internal/commands/package.go:212",
+          "has": "metadata.SaveStandard(data"
+        }
+      ],
+      "effects": [
+        {
+          "node": "App package",
+          "what": "Holds the package of the chosen system; on Windows it is the .exe built again with icon and version."
+        }
+      ]
+    },
+    {
+      "name": "Package an app for Android or iOS",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "App developer",
+        "App packager",
+        "Mobile packager",
+        "Go toolchain",
+        "App package",
+        "Mobile build tools"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs fyne package with a mobile target."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "App packager",
+          "kind": "attiva",
+          "data": "Target, app ID, icon and version",
+          "cite": "cmd/fyne/main.go:28",
+          "has": "commands.Package()"
+        },
+        {
+          "from": "App packager",
+          "to": "Mobile packager",
+          "kind": "chiama",
+          "data": "Data of the app to build",
+          "cite": "cmd/fyne/internal/commands/package-mobile.go:18",
+          "has": "mobile.RunNewBuild("
+        },
+        {
+          "from": "Mobile packager",
+          "to": "Go toolchain",
+          "kind": "attiva",
+          "data": "Shared library of each Android architecture",
+          "cite": "cmd/fyne/internal/mobile/build_androidapp.go:97",
+          "has": "goBuild("
+        },
+        {
+          "from": "Mobile packager",
+          "to": "App package",
+          "kind": "scrive",
+          "data": "Android .apk with libraries, dex, manifest and icon",
+          "cite": "cmd/fyne/internal/mobile/build_androidapp.go:138",
+          "has": "buildAPK(out"
+        },
+        {
+          "from": "Mobile packager",
+          "to": "Mobile build tools",
+          "kind": "attiva",
+          "data": "Conversion of the .apk to an .aab with bundletool, for a release",
+          "cite": "cmd/fyne/internal/mobile/build_androidapp.go:161",
+          "has": "convertAPKToAAB(buildO)"
+        },
+        {
+          "from": "Mobile packager",
+          "to": "Mobile build tools",
+          "kind": "attiva",
+          "data": "iOS project built by xcodebuild with the team of the certificate",
+          "cite": "cmd/fyne/internal/mobile/build_iosapp.go:127",
+          "has": "execabs.Command(\"xcrun\""
+        }
+      ],
+      "effects": [
+        {
+          "node": "App package",
+          "what": "Holds the .apk, .aab or .app; the command stops when the SDK, Xcode or bundletool is missing."
+        }
+      ]
+    },
+    {
+      "name": "Sign an app for a store",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "App developer",
+        "Release signer",
+        "App packager",
+        "Package signing tools",
+        "App package"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs fyne release with the data of the store."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "Release signer",
+          "kind": "attiva",
+          "data": "Target, version, certificate, profile or key store",
+          "cite": "cmd/fyne/internal/commands/release.go:213",
+          "has": "r.validate()"
+        },
+        {
+          "from": "Release signer",
+          "to": "App packager",
+          "kind": "chiama",
+          "data": "App to package in release mode",
+          "cite": "cmd/fyne/internal/commands/release.go:221",
+          "has": "r.packageWithoutValidate()"
+        },
+        {
+          "from": "Release signer",
+          "to": "Package signing tools",
+          "kind": "attiva",
+          "data": "Android package to align and sign",
+          "cite": "cmd/fyne/internal/commands/release.go:424",
+          "has": "execabs.Command(signer"
+        },
+        {
+          "from": "Release signer",
+          "to": "Package signing tools",
+          "kind": "attiva",
+          "data": "iOS and macOS bundle to sign with its entitlements",
+          "cite": "cmd/fyne/internal/commands/release.go:333",
+          "has": "execabs.Command(\"codesign\""
+        },
+        {
+          "from": "Release signer",
+          "to": "Package signing tools",
+          "kind": "attiva",
+          "data": "Windows .appx to create and sign",
+          "cite": "cmd/fyne/internal/commands/release.go:437",
+          "has": "signtool.exe"
+        },
+        {
+          "from": "Package signing tools",
+          "to": "App package",
+          "kind": "scrive",
+          "data": "Signed macOS installer",
+          "cite": "cmd/fyne/internal/commands/release.go:349",
+          "has": "\"productsign\", \"--sign\""
+        }
+      ],
+      "effects": [
+        {
+          "node": "App package",
+          "what": "Holds the signed .aab, .ipa, .pkg or .appx. The upload to the store is left to the developer."
+        }
+      ]
+    },
+    {
+      "name": "Install an app on a device",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "App developer",
+        "App installer",
+        "App packager",
+        "Mobile build tools",
+        "Mobile device"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs fyne install, with a target for a phone."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "App installer",
+          "kind": "attiva",
+          "data": "Target and options",
+          "cite": "cmd/fyne/internal/commands/install.go:133",
+          "has": "i.install()"
+        },
+        {
+          "from": "App installer",
+          "to": "App packager",
+          "kind": "chiama",
+          "data": "App to package, in the folder of the programs when the target is this computer",
+          "cite": "cmd/fyne/internal/commands/install.go:177",
+          "has": "p.doPackage(nil)"
+        },
+        {
+          "from": "App installer",
+          "to": "Mobile build tools",
+          "kind": "attiva",
+          "data": "adb with the .apk, for Android",
+          "cite": "cmd/fyne/internal/commands/install.go:196",
+          "has": "runMobileInstall(\"adb\""
+        },
+        {
+          "from": "App installer",
+          "to": "Mobile build tools",
+          "kind": "attiva",
+          "data": "ios-deploy or simctl with the .app, for iOS",
+          "cite": "cmd/fyne/internal/commands/install.go:210",
+          "has": "runMobileInstall(\"ios-deploy\""
+        },
+        {
+          "from": "Mobile build tools",
+          "to": "Mobile device",
+          "kind": "trasferisce",
+          "data": "Package of the app",
+          "cite": "cmd/fyne/internal/commands/install.go:224",
+          "has": "execabs.Command(tool"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mobile device",
+          "what": "Has the app installed; with no target the app is installed on this computer."
+        }
+      ]
+    },
+    {
+      "name": "Install an app from its repository",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "App developer",
+        "App installer",
+        "Remote Git host",
+        "App packager"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs fyne get with an import path."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "App installer",
+          "kind": "attiva",
+          "data": "Import path of the app",
+          "cite": "cmd/fyne/internal/commands/get.go:51",
+          "has": "g.Get(pkg)"
+        },
+        {
+          "from": "App installer",
+          "to": "Remote Git host",
+          "kind": "chiama",
+          "data": "Repository of the import path",
+          "cite": "cmd/fyne/internal/commands/get.go:84",
+          "has": "vcs.RepoRootForImportPath("
+        },
+        {
+          "from": "Remote Git host",
+          "to": "App installer",
+          "kind": "trasferisce",
+          "data": "Last commit, cloned in a temporary folder",
+          "cite": "cmd/fyne/internal/commands/get.go:91",
+          "has": "\"git\", \"clone\""
+        },
+        {
+          "from": "App installer",
+          "to": "App packager",
+          "kind": "chiama",
+          "data": "Cloned app to package and install in release mode",
+          "cite": "cmd/fyne/internal/commands/get.go:113",
+          "has": "install.install()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "App packager",
+          "what": "Installs the app among the programs of this computer; a repository that is not Git is refused."
+        }
+      ]
+    },
+    {
+      "name": "Serve a web app to the browser",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "App developer",
+        "Web app server",
+        "App packager",
+        "App package",
+        "Browser page"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs fyne serve."
+        },
+        {
+          "node": "Browser page",
+          "kind": "rotta",
+          "what": "A browser opens the address printed by fyne serve."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "Web app server",
+          "kind": "attiva",
+          "data": "Source folder, icon and port",
+          "cite": "cmd/fyne/main.go:31",
+          "has": "commands.Serve()"
+        },
+        {
+          "from": "Web app server",
+          "to": "App packager",
+          "kind": "chiama",
+          "data": "App to package for WebAssembly",
+          "cite": "cmd/fyne/internal/commands/serve.go:94",
+          "has": "s.requestPackage()"
+        },
+        {
+          "from": "App packager",
+          "to": "App package",
+          "kind": "scrive",
+          "data": "Folder wasm with page, scripts and binary",
+          "cite": "cmd/fyne/internal/commands/package-web.go:86",
+          "has": "util.CopyFile(exeWasmSrc, exeWasmDst)"
+        },
+        {
+          "from": "App package",
+          "to": "Web app server",
+          "kind": "legge",
+          "data": "Files of the folder wasm",
+          "cite": "cmd/fyne/internal/commands/serve.go:100",
+          "has": "http.FileServer(http.Dir(webDir))"
+        },
+        {
+          "from": "Browser page",
+          "to": "Web app server",
+          "kind": "chiama",
+          "data": "HTTP requests of the page and its files",
+          "cite": "cmd/fyne/internal/commands/serve.go:102",
+          "has": "http.Handle(\"/\", fileServer)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser page",
+          "what": "Loads and runs the app."
+        }
+      ]
+    },
+    {
+      "name": "Bundle files as Go resources",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "App developer",
+        "Resource bundler",
+        "App project"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs fyne bundle with a file or a folder."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "Resource bundler",
+          "kind": "attiva",
+          "data": "Path, package and output file",
+          "cite": "cmd/fyne/main.go:24",
+          "has": "commands.Bundle()"
+        },
+        {
+          "from": "App project",
+          "to": "Resource bundler",
+          "kind": "legge",
+          "data": "Content of each file",
+          "cite": "cmd/fyne/internal/commands/bundle.go:260",
+          "has": "LoadResourceFromPath(file)"
+        },
+        {
+          "from": "Resource bundler",
+          "to": "App project",
+          "kind": "scrive",
+          "data": "Go variable with name and bytes of the file",
+          "cite": "cmd/fyne/internal/commands/bundle.go:267",
+          "has": "fmt.Fprintf(f, format"
+        }
+      ],
+      "effects": [
+        {
+          "node": "App project",
+          "what": "Has a Go file with the resources, or the text goes to standard output."
+        }
+      ]
+    },
+    {
+      "name": "Collect strings to translate",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "App developer",
+        "Translation collector",
+        "App project"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs fyne translate with a JSON file."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "Translation collector",
+          "kind": "attiva",
+          "data": "Translation file and sources to scan",
+          "cite": "cmd/fyne/main.go:32",
+          "has": "commands.Translate()"
+        },
+        {
+          "from": "App project",
+          "to": "Translation collector",
+          "kind": "legge",
+          "data": "Existing translations",
+          "cite": "cmd/fyne/internal/commands/translate.go:150",
+          "has": "dec.Decode(&translations)"
+        },
+        {
+          "from": "App project",
+          "to": "Translation collector",
+          "kind": "legge",
+          "data": "Syntax tree of each Go file",
+          "cite": "cmd/fyne/internal/commands/translate.go:214",
+          "has": "parser.ParseFile("
+        },
+        {
+          "from": "Translation collector",
+          "to": "App project",
+          "kind": "scrive",
+          "data": "Updated JSON file, replaced in one step",
+          "cite": "cmd/fyne/internal/commands/translate.go:205",
+          "has": "atomic.ReplaceFile("
+        }
+      ],
+      "effects": [
+        {
+          "node": "App project",
+          "what": "Has the new strings beside the translations already written."
+        }
+      ]
+    },
+    {
+      "name": "Report the development environment",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "App developer",
+        "Fyne command line",
+        "App project",
+        "Go toolchain"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs fyne env."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "Fyne command line",
+          "kind": "attiva",
+          "data": "Command env",
+          "cite": "cmd/fyne/main.go:25",
+          "has": "commands.Env()"
+        },
+        {
+          "from": "App project",
+          "to": "Fyne command line",
+          "kind": "legge",
+          "data": "Version of Fyne in the module of the current folder",
+          "cite": "cmd/fyne/internal/commands/env.go:28",
+          "has": "report.GoMod{WorkDir: workDir"
+        },
+        {
+          "from": "Go toolchain",
+          "to": "Fyne command line",
+          "kind": "legge",
+          "data": "Go version, target system and cgo settings",
+          "cite": "cmd/fyne/internal/commands/env.go:30",
+          "has": "report.GoEnv{"
+        },
+        {
+          "from": "Fyne command line",
+          "to": "App developer",
+          "kind": "invia",
+          "data": "Report as text on standard output",
+          "cite": "cmd/fyne/internal/commands/env.go:34",
+          "has": "goinfo.Write(os.Stdout"
+        }
+      ],
+      "effects": [
+        {
+          "node": "App developer",
+          "what": "Reads the versions and settings, for example to add them to a bug report."
+        }
+      ]
+    },
+    {
+      "name": "Test an interface without a display",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "App developer",
+        "Test driver",
+        "Widgets and callbacks",
+        "Canvas painter"
+      ],
+      "entries": [
+        {
+          "node": "App developer",
+          "kind": "comando",
+          "what": "Runs the Go tests of an app or of the toolkit."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "App developer",
+          "to": "Test driver",
+          "kind": "attiva",
+          "data": "In-memory app created by the test",
+          "cite": "test/app.go:196",
+          "has": "func NewApp() fyne.App"
+        },
+        {
+          "from": "Test driver",
+          "to": "Widgets and callbacks",
+          "kind": "chiama",
+          "data": "Simulated tap",
+          "cite": "test/test.go:139",
+          "has": "func Tap("
+        },
+        {
+          "from": "Test driver",
+          "to": "Canvas painter",
+          "kind": "chiama",
+          "data": "Object to draw in software",
+          "cite": "test/test_helper.go:42",
+          "has": "NewCanvasWithPainter(software.NewPainter())"
+        },
+        {
+          "from": "Test driver",
+          "to": "Test driver",
+          "kind": "trasforma",
+          "data": "Pixels compared with the master image",
+          "cite": "internal/test/util_helper.go:51",
+          "has": "bytes.Equal(masterPix, capturePix)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Test driver",
+          "what": "Fails the test and writes the image in testdata/failed when it differs."
+        }
+      ]
+    },
+    {
+      "name": "Check code style and licences",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Toolkit contributor",
+        "Github Actions",
+        "Tests and build automation"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Runs on push or pull request."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Toolkit contributor",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Pushed commit or pull request",
+          "cite": ".github/workflows/static_analysis.yml:2",
+          "has": "on: [push, pull_request]"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Tests and build automation",
+          "kind": "attiva",
+          "data": "Job on macOS, Linux and Windows",
+          "cite": ".github/workflows/static_analysis.yml:10",
+          "has": "static_analysis:"
+        },
+        {
+          "from": "Tests and build automation",
+          "to": "Tests and build automation",
+          "kind": "trasforma",
+          "data": "golangci-lint, on macOS and Linux",
+          "cite": ".github/workflows/static_analysis.yml:40",
+          "has": "golangci-lint-action"
+        },
+        {
+          "from": "Tests and build automation",
+          "to": "Tests and build automation",
+          "kind": "trasforma",
+          "data": "Format checked with gofumpt and goimports",
+          "cite": ".github/workflows/static_analysis.yml:53",
+          "has": "gofumpt -d -e ."
+        },
+        {
+          "from": "Tests and build automation",
+          "to": "Tests and build automation",
+          "kind": "trasforma",
+          "data": "Licences of the dependencies compared with the allowed ones",
+          "cite": ".github/workflows/static_analysis.yml:57",
+          "has": "lian -d --allowed="
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tests and build automation",
+          "what": "The job fails on a finding, a difference of format or a licence that is not allowed."
+        }
+      ]
+    },
+    {
+      "name": "Compile the demo for mobile and web",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Tests and build automation",
+        "Test driver",
+        "Go toolchain"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Runs on push or pull request."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Tests and build automation",
+          "kind": "attiva",
+          "data": "Mobile and web workflows",
+          "cite": ".github/workflows/web_tests.yml:2",
+          "has": "on: [push, pull_request]"
+        },
+        {
+          "from": "Tests and build automation",
+          "to": "Test driver",
+          "kind": "attiva",
+          "data": "Tests with the mobile tag, under a virtual display",
+          "cite": ".github/workflows/mobile_tests.yml:35",
+          "has": "xvfb-run go test -race"
+        },
+        {
+          "from": "Tests and build automation",
+          "to": "Go toolchain",
+          "kind": "attiva",
+          "data": "go build of the demo with the mobile driver on Linux",
+          "cite": ".github/workflows/mobile_tests.yml:39",
+          "has": "go build -tags mobile"
+        },
+        {
+          "from": "Tests and build automation",
+          "to": "Go toolchain",
+          "kind": "attiva",
+          "data": "go build of the demo for js and wasm",
+          "cite": ".github/workflows/web_tests.yml:23",
+          "has": "go build"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tests and build automation",
+          "what": "The job fails when the demo no longer compiles; the binaries are not kept."
         }
       ]
     }
@@ -399,11 +4034,11 @@
     },
     {
       "name": "integrazioni esterne",
-      "present": false
+      "present": true
     },
     {
       "name": "comunicazioni",
-      "present": false
+      "present": true
     },
     {
       "name": "amministrazione",
@@ -423,8 +4058,24 @@
   ],
   "gaps": [
     {
-      "what": "The system map traces the representative desktop path.",
-      "why": "Mobile and Wasm commands are documented, while native event behavior is platform-specific and needs runtime observation."
+      "what": "The arrows of a flow follow one system where the code has a file for each.",
+      "why": "Links, notifications, colour scheme and secret store have separate implementations for Linux and BSD, macOS, Windows, Android, iOS and the browser, chosen by build tags. The arrows cite the Linux and BSD one, or the one named in their text, and the effects name the others; one flow for each system would repeat the same behaviour."
+    },
+    {
+      "what": "No flow follows a cloud provider.",
+      "why": "App.SetCloudProvider replaces preferences and storage with those of a provider (app/cloud.go:5 and :28), but the repository holds only the interfaces (cloud.go) and test doubles, so no external service can be named."
+    },
+    {
+      "what": "The download of the ANGLE libraries from dl.google.com is in graph.json and in no flow.",
+      "why": "internal/driver/mobile/gl/dll_windows.go:25 runs on Windows when package internal/driver/mobile/app is loaded (internal/driver/mobile/app/app.go:76) and the libraries are not found on the computer. No Windows app loads that package (app/app_mobile.go:1 excludes Windows); only the Go tests of the mobile driver do, so whether the download happens depends on the machine that runs them."
+    },
+    {
+      "what": "What the native window systems and devices do with the events and frames is not described.",
+      "why": "Window managers, accessibility services and phone life cycles answer outside the repository; only a run on each system shows it."
+    },
+    {
+      "what": "Whether an Android app shows a scheduled notification after it is closed depends on its package.",
+      "why": "The Java code needs the receiver FyneNotificationReceiver in the manifest (internal/driver/mobile/app/GoNativeActivity.java:309), and the template of the deprecated fyne command here declares only the activity (cmd/fyne/internal/templates/data/AndroidManifest.xml:8). An app can bring a manifest of its own (cmd/fyne/internal/mobile/build_androidapp.go:52), and the template of the current tool is in another repository."
     }
   ]
 }
