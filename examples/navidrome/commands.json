@@ -9253,7 +9253,10 @@
         "builds",
         "release"
       ],
-      "read_in": ".github/workflows/pipeline.yml:45",
+      "read_in": [
+        ".github/workflows/pipeline.yml:45",
+        ".github/workflows/pipeline.yml:37"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],

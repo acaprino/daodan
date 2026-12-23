@@ -5695,6 +5695,64 @@
     "ui/src/personal/defaultViews.js:20",
     "ui/src/common/perPageStore.js:6"
    ]
+  },
+  "localStorage/locale": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "ui/src/App.jsx:100"
+   ],
+   "writes": [
+    "ui/src/App.jsx:100",
+    "ui/src/personal/SelectLanguage.jsx:33"
+   ],
+   "reads": [
+    "ui/src/App.jsx:96",
+    "ui/src/App.jsx:192",
+    "ui/src/i18n/provider.js:8"
+   ]
+  },
+  "localStorage/name": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "ui/src/authProvider.js:19"
+   ],
+   "writes": [
+    "ui/src/authProvider.js:19",
+    "ui/src/authProvider.js:105"
+   ],
+   "reads": [
+    "ui/src/authProvider.js:96"
+   ]
+  },
+  "localStorage/avatar": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "ui/src/authProvider.js:21"
+   ],
+   "writes": [
+    "ui/src/authProvider.js:21",
+    "ui/src/authProvider.js:107"
+   ],
+   "reads": [
+    "ui/src/authProvider.js:97"
+   ]
+  },
+  "localStorage/translation": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "ui/src/i18n/provider.js:22"
+   ],
+   "writes": [
+    "ui/src/i18n/provider.js:22"
+   ],
+   "reads": [
+    "ui/src/i18n/provider.js:9",
+    "ui/src/i18n/provider.js:60"
+   ]
   }
  },
  "config": [
@@ -7408,6 +7466,583 @@
    ],
    "reads": [
     "conf/configuration.go:407"
+   ]
+  },
+  {
+   "key": "PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "ui/vite.config.js:5"
+   ],
+   "reads": [
+    "ui/vite.config.js:5"
+   ]
+  },
+  {
+   "key": "ND_CONFIGFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:208"
+   ],
+   "reads": [
+    "conf/configuration.go:1217"
+   ]
+  },
+  {
+   "key": "ND_SYSTEMD_PRIORITY_LOGGING",
+   "kind": "environment variable",
+   "declared_in": [
+    "cmd/svc.go:257"
+   ],
+   "reads": [
+    "conf/configuration.go:407"
+   ]
+  },
+  {
+   "key": "JOURNAL_STREAM",
+   "kind": "environment variable",
+   "declared_in": [
+    "conf/configuration.go:407"
+   ],
+   "reads": [
+    "conf/configuration.go:407"
+   ]
+  },
+  {
+   "key": "NOLOG",
+   "kind": "environment variable",
+   "declared_in": [
+    "tests/init_tests.go:32"
+   ],
+   "reads": [
+    "tests/init_tests.go:32"
+   ]
+  },
+  {
+   "key": "UPDATE_SNAPSHOTS",
+   "kind": "environment variable",
+   "declared_in": [
+    "Makefile:165"
+   ],
+   "reads": [
+    "server/subsonic/responses/responses_suite_test.go:43"
+   ]
+  },
+  {
+   "key": "GIT_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:404",
+    ".github/workflows/pipeline.yml:434",
+    ".github/workflows/pipeline.yml:606",
+    ".github/workflows/pipeline.yml:469"
+   ],
+   "reads": [
+    "release/wix/build_msi.sh:8"
+   ]
+  },
+  {
+   "key": "BASE_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:148",
+    ".github/workflows/nolint-gate.yml:30"
+   ],
+   "reads": [
+    ".github/workflows/check-new-nolint.sh:7",
+    ".github/workflows/validate-migrations.sh:24"
+   ]
+  },
+  {
+   "key": "DOCKER_HUB_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:389",
+    ".github/workflows/pipeline.yml:420",
+    ".github/workflows/pipeline.yml:555"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:389",
+    ".github/workflows/pipeline.yml:420",
+    ".github/workflows/pipeline.yml:555"
+   ]
+  },
+  {
+   "key": "DOCKER_HUB_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:421",
+    ".github/workflows/pipeline.yml:556"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:421",
+    ".github/workflows/pipeline.yml:556"
+   ]
+  },
+  {
+   "key": "DOCKER_HUB_REPO",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:419",
+    ".github/workflows/pipeline.yml:538",
+    ".github/actions/prepare-docker/action.yml:50"
+   ],
+   "reads": [
+    ".github/actions/prepare-docker/action.yml:35"
+   ]
+  },
+  {
+   "key": "POEDITOR_APIKEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-translations.yml:16",
+    ".github/workflows/push-translations.yml:29"
+   ],
+   "reads": [
+    ".github/workflows/update-translations.sh:42",
+    ".github/workflows/push-translations.sh:38"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:418",
+    ".github/workflows/pipeline.yml:514",
+    ".github/workflows/pipeline.yml:553",
+    ".github/workflows/pipeline.yml:650"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:418",
+    ".github/workflows/pipeline.yml:514",
+    ".github/workflows/pipeline.yml:553",
+    ".github/workflows/pipeline.yml:650"
+   ]
+  },
+  {
+   "key": "IS_RELEASE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:17"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:641"
+   ]
+  },
+  {
+   "key": "COVERAGE_COMMENT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:223",
+    ".github/workflows/coverage-on-pr.yml:16"
+   ],
+   "reads": [
+    ".octocov.yml:19",
+    ".octocov.yml:37"
+   ]
+  },
+  {
+   "key": "FFMPEG_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:259"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:284"
+   ]
+  },
+  {
+   "key": "IS_LINUX",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:399"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:437",
+    ".github/workflows/pipeline.yml:444",
+    ".github/workflows/pipeline.yml:460"
+   ]
+  },
+  {
+   "key": "IS_ARMV5",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:400"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:460"
+   ]
+  },
+  {
+   "key": "IS_DOCKER_PUSH_CONFIGURED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:401"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:460"
+   ]
+  },
+  {
+   "key": "REGISTRY_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:499"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:520",
+    ".github/workflows/pipeline.yml:524"
+   ]
+  },
+  {
+   "key": "RELEASE_FLAGS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:642"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:648"
+   ]
+  },
+  {
+   "key": "HEAD_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/coverage-on-pr.yml:40"
+   ],
+   "reads": [
+    ".github/workflows/coverage-on-pr.yml:47"
+   ]
+  },
+  {
+   "key": "POEDITOR_PROJECTID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-translations.yml:15",
+    ".github/workflows/push-translations.yml:30"
+   ],
+   "reads": [
+    ".github/workflows/update-translations.sh:43",
+    ".github/workflows/push-translations.sh:39"
+   ]
+  },
+  {
+   "key": "PAT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-translations.yml:29"
+   ],
+   "reads": [
+    ".github/workflows/update-translations.yml:29"
+   ]
+  },
+  {
+   "key": "GORACE",
+   "kind": "environment variable",
+   "declared_in": [
+    "tests/fakeproc/fakeproc.go:71"
+   ],
+   "reads": [
+    "tests/fakeproc/fakeproc.go:71"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "ui/src/store/createAdminStore.js:34"
+   ],
+   "reads": [
+    "ui/src/store/createAdminStore.js:34"
+   ]
+  },
+  {
+   "key": "EN_FILE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/validate-translations.sh:34"
+   ],
+   "reads": [
+    ".github/workflows/validate-translations.sh:34"
+   ]
+  },
+  {
+   "key": "TRANSLATION_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/validate-translations.sh:35"
+   ],
+   "reads": [
+    ".github/workflows/validate-translations.sh:35"
+   ]
+  },
+  {
+   "key": "GITHUB_ACTIONS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/validate-migrations.sh:40"
+   ],
+   "reads": [
+    ".github/workflows/validate-migrations.sh:40"
+   ]
+  },
+  {
+   "key": "GOOS",
+   "kind": "environment variable",
+   "declared_in": [
+    "plugins/examples/Makefile:78",
+    "plugins/testdata/Makefile:35",
+    "plugins/testdata_builder_test.go:79",
+    "plugins/cmd/ndpgen/integration_test.go:401"
+   ],
+   "reads": [
+    "release/xxgo:10"
+   ]
+  },
+  {
+   "key": "GOARCH",
+   "kind": "environment variable",
+   "declared_in": [
+    "plugins/examples/Makefile:78",
+    "plugins/testdata/Makefile:35",
+    "plugins/testdata_builder_test.go:79",
+    "plugins/cmd/ndpgen/integration_test.go:401"
+   ],
+   "reads": [
+    "release/xxgo:10"
+   ]
+  },
+  {
+   "key": "GOARM",
+   "kind": "environment variable",
+   "declared_in": [
+    "release/xxgo:12"
+   ],
+   "reads": [
+    "release/xxgo:12"
+   ]
+  },
+  {
+   "key": "WORKBOX_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "ui/bin/update-workbox.sh:5"
+   ],
+   "reads": [
+    "ui/bin/update-workbox.sh:7"
+   ]
+  },
+  {
+   "key": "VARIANT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/devcontainer.json:7"
+   ],
+   "reads": [
+    ".devcontainer/Dockerfile:5"
+   ]
+  },
+  {
+   "key": "INSTALL_NODE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/devcontainer.json:9"
+   ],
+   "reads": [
+    ".devcontainer/Dockerfile:10"
+   ]
+  },
+  {
+   "key": "NODE_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/devcontainer.json:10"
+   ],
+   "reads": [
+    ".devcontainer/Dockerfile:10"
+   ]
+  },
+  {
+   "key": "BUILDPLATFORM",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:46"
+   ],
+   "reads": [
+    "Dockerfile:46",
+    "Dockerfile:93"
+   ]
+  },
+  {
+   "key": "PLATFORM",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:410"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:430",
+    ".github/workflows/pipeline.yml:446"
+   ]
+  },
+  {
+   "key": "DOCKER_HUB_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/prepare-docker/action.yml:51",
+    ".github/actions/prepare-docker/action.yml:48"
+   ],
+   "reads": [
+    ".github/actions/prepare-docker/action.yml:38"
+   ]
+  },
+  {
+   "key": "DOCKER_METADATA_OUTPUT_JSON",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:519"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:519",
+    ".github/workflows/pipeline.yml:566"
+   ]
+  },
+  {
+   "key": "SECRET_INTERNAL_DOMAIN_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/k8s/manifest.yml:98"
+   ],
+   "reads": [
+    "contrib/k8s/manifest.yml:98",
+    "contrib/k8s/manifest.yml:110"
+   ]
+  },
+  {
+   "key": "GITHUB_WORKSPACE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:609"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:609",
+    ".github/workflows/pipeline.yml:610"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:45"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:45",
+    ".github/workflows/pipeline.yml:37"
+   ]
+  },
+  {
+   "key": "GITHUB_EVENT_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:51"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/coverage-on-pr.yml:46"
+   ],
+   "reads": [
+    ".github/workflows/coverage-on-pr.yml:46",
+    ".octocov.yml:33"
+   ]
+  },
+  {
+   "key": "XX_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:8"
+   ],
+   "reads": [
+    "Dockerfile:13"
+   ]
+  },
+  {
+   "key": "RC_SVCNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/navidrome:3"
+   ],
+   "reads": [
+    "contrib/navidrome:3"
+   ]
+  },
+  {
+   "key": "LD_EXTRA",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:126",
+    "Dockerfile:134"
+   ],
+   "reads": [
+    "Dockerfile:141"
+   ]
+  },
+  {
+   "key": "EXT",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:137"
+   ],
+   "reads": [
+    "Dockerfile:144"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/prepare-docker/action.yml:47"
+   ],
+   "reads": [
+    ".github/actions/prepare-docker/action.yml:47",
+    ".github/actions/prepare-docker/action.yml:48",
+    ".github/actions/prepare-docker/action.yml:50",
+    ".github/actions/prepare-docker/action.yml:51",
+    ".github/workflows/pipeline.yml:410",
+    ".github/workflows/pipeline.yml:642"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/coverage-on-pr.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/coverage-on-pr.yml:51",
+    ".github/workflows/pipeline.yml:48",
+    ".github/workflows/pipeline.yml:56",
+    ".github/workflows/pipeline.yml:75",
+    ".github/workflows/pipeline.yml:101",
+    ".github/workflows/pipeline.yml:389",
+    ".github/workflows/pipeline.yml:670",
+    ".github/workflows/push-translations.yml:23",
+    ".github/workflows/update-translations.yml:20"
+   ]
+  },
+  {
+   "key": "GITHUB_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:277"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:277",
+    ".github/workflows/pipeline.yml:300"
    ]
   }
  ],
