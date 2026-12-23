@@ -1622,6 +1622,243 @@
         ".github/release-drafter-next.yml:1"
       ],
       "what": "Tag prefix, included paths and categories of the release draft of each published package."
+    },
+    {
+      "key": "TWM_OPTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/next/tests/helpers.ts:185"
+      ],
+      "reads": [
+        "packages/next/tests/fixtures/app/next.config.mjs:4",
+        "packages/next/tests/fixtures/pages/next.config.mjs:4",
+        "packages/next/tests/fixtures/no-tailwind/next.config.mjs:4"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/next/tests/helpers.ts:184",
+        "packages/next/scripts/test-packed-package.mjs:321"
+      ],
+      "reads": [
+        "packages/next/scripts/test-packed-package.mjs:321"
+      ]
+    },
+    {
+      "key": "NEXT_TELEMETRY_DISABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/next/tests/helpers.ts:186",
+        "packages/next/scripts/test-packed-package.mjs:321"
+      ],
+      "reads": [
+        "packages/next/scripts/test-packed-package.mjs:321"
+      ]
+    },
+    {
+      "key": "RELEASE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:106"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:109",
+        ".github/workflows/npm-publish.yml:123"
+      ]
+    },
+    {
+      "key": "PACKAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:144",
+        ".github/workflows/npm-publish.yml:148",
+        ".github/workflows/npm-publish.yml:153",
+        ".github/workflows/npm-publish.yml:182"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:142",
+        ".github/workflows/npm-publish.yml:146",
+        ".github/workflows/npm-publish.yml:151",
+        ".github/workflows/npm-publish.yml:180"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/metrics-report.yml:72",
+        ".github/workflows/label.yml:21"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:228"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:14"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:14"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:15"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:15",
+        ".github/workflows/comment-released-prs-and-issues.yml:62"
+      ]
+    },
+    {
+      "key": "GITHUB_API_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:16"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:16"
+      ]
+    },
+    {
+      "key": "GITHUB_GRAPHQL_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:17"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:17"
+      ]
+    },
+    {
+      "key": "GITHUB_SERVER_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:18"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:18"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:19"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:19"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:943"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:943"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:127"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:127",
+        ".github/workflows/npm-publish.yml:128",
+        ".github/workflows/comment-released-prs-and-issues.yml:64",
+        ".github/workflows/metrics-report.yml:39",
+        ".github/workflows/metrics-report.yml:41",
+        ".github/workflows/label.yml:47"
+      ]
+    },
+    {
+      "key": "BASE_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/metrics-report.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/metrics-report.yml:36",
+        ".github/workflows/metrics-report.yml:38"
+      ]
+    },
+    {
+      "key": "HEAD_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/comment-released-prs-and-issues.yml:52"
+      ],
+      "reads": [
+        ".github/workflows/comment-released-prs-and-issues.yml:54",
+        ".github/workflows/comment-released-prs-and-issues.yml:62",
+        ".github/workflows/comment-released-prs-and-issues.yml:64"
+      ]
+    },
+    {
+      "key": "REPO_OWNER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/label.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:46"
+      ]
+    },
+    {
+      "key": "REPO_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/label.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:46"
+      ]
+    },
+    {
+      "key": "LABEL_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/label.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:46"
+      ]
+    },
+    {
+      "key": "DISCUSSION_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/label.yml:54"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:61"
+      ]
+    },
+    {
+      "key": "LABEL_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/label.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:62"
+      ]
     }
   ],
   "gaps": [

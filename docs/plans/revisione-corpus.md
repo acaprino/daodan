@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 92 · aggiornato il 23/12/2026 alle 11:57, ora italiana
+**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 93 · aggiornato il 23/12/2026 alle 11:57, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,12 +15,13 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 56496 voci aggiunte, 15621 corrette e 4036 rimosse. Una voce sostituita con una più precisa conta
+In tutto 56517 voci aggiunte, 15621 corrette e 4036 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [yazi](../../examples/yazi/) | 270 | 318 | 38 | 14 → 56 | 40 → 58 | 7 → 11 | 38 → 43 | 23/12 11:57 |
+| [tailwind-merge](../../examples/tailwind-merge/) | 321 | 128 | 8 | 4 → 24 | 30 → 71 | 5 → 8 | 2 → 16 | 23/12 11:57 |
 | [linkwarden](../../examples/linkwarden/) | 782 | 107 | 17 | 19 → 43 | 95 → 108 | 5 → 7 | 40 → 41 | 23/12 11:57 |
 | [docuseal](../../examples/docuseal/) | 285 | 69 | 14 | 72 → 94 | 36 → 40 | 1 → 1 | 48 → 56 | 23/12 11:57 |
 | [reflex-chat](../../examples/reflex-chat/) | 4 | 2 | 0 | 5 → 5 | 7 → 7 | 0 → 0 | 18 → 19 | 23/12 11:56 |
@@ -212,7 +213,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [notepad-next](../../examples/notepad-next/) | 118 | 51 | 11 | 20 → 51 | 26 → 45 | 6 → 11 | 26 → 33 | 23/12 10:29 |
 | [actual](../../examples/actual/) | 238 | 144 | 35 | 99 → 139 | 169 → 214 | 16 → 25 | 68 → 78 | 23/12 10:29 |
 | [flutter-wonderous](../../examples/flutter-wonderous/) | 107 | 31 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 10:27 |
-| [tailwind-merge](../../examples/tailwind-merge/) | 300 | 128 | 8 | 4 → 24 | 30 → 71 | 5 → 8 | 2 → 16 | 23/12 10:25 |
 | [mantine](../../examples/mantine/) | 313 | 134 | 69 | 10 → 35 | 61 → 79 | 15 → 22 | 4 → 22 | 23/12 10:22 |
 | [dokploy](../../examples/dokploy/) | 1051 | 242 | 225 | 18 → 100 | 93 → 129 | 12 → 22 | 29 → 38 | 23/12 10:19 |
 
