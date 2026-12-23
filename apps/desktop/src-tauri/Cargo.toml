@@ -15,7 +15,7 @@ custom-protocol = ["tauri/custom-protocol"]
 tauri-build = { version = "=2.7.4", features = [] }
 
 [dependencies]
-tauri-plugin-sigrid = { git = "https://github.com/acaprino/sigrid", tag = "v0.0.68", features = ["shell"] }
+tauri-plugin-sigrid = { git = "https://github.com/acaprino/sigrid", tag = "v0.0.72", features = ["shell"] }
 tauri = { version = "=2.12.5", features = [] }
 # The version tauri-plugin-sigrid links. The job of the server's process.
 windows-sys = { version = "=0.61.2", features = [
