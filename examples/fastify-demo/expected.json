@@ -95,6 +95,16 @@
       "tool": "node",
       "version": "24",
       "declared_in": ".github/workflows/ci.yml#jobs.build-and-test.strategy.matrix.node-version"
+    },
+    {
+      "tool": "node",
+      "version": ">=22",
+      "declared_in": "README.md"
+    },
+    {
+      "tool": "typescript",
+      "version": "~6.0.3",
+      "declared_in": "package.json#devDependencies.typescript"
     }
   ],
   "dependencies": [
@@ -399,14 +409,14 @@
   "traps": [
     "package.json declares main as app.js, which does not exist: TypeScript compiles src/ to dist/ and npm run start launches dist/server.js while npm run dev runs src/server.ts via tsx",
     "no lockfile is committed (.gitignore excludes package-lock.json, pnpm-lock.yaml, yarn.lock, and bun.lockb), so every dependency has resolved null",
-    "package.json declares no engines or packageManager field; the Node.js versions (22 and 24) come only from the CI workflow matrix in .github/workflows/ci.yml",
+    "package.json declares no engines or packageManager field; the Node.js versions come from the CI workflow matrix in .github/workflows/ci.yml (22 and 24) and from the prose of README.md (22 or higher)",
     "tsconfig.json has a trailing comma after rootDir (JSONC syntax) and extends fastify-tsconfig from devDependencies, while test/tsconfig.json extends ../tsconfig.json and includes @types, ../src/**/*.ts, and **/*.ts",
     "typebox and @fastify/type-provider-typebox are runtime dependencies alongside pino-pretty in devDependencies, which src/server.ts dynamically loads via Pino transport only when process.stdout.isTTY is true",
     "routes and plugins are loaded dynamically by @fastify/autoload in src/app.ts rather than static imports, deriving URL prefixes (/api, /api/auth, /api/users, /api/tasks) from folder names and applying src/routes/api/autohooks.ts to every route under src/routes/api/",
     "src/plugins/external/swagger.ts mounts Swagger UI at /api/docs on the root instance (before autoloading routes), so it bypasses src/routes/api/autohooks.ts; meanwhile src/routes/api/index.ts still references /documentation in its greeting text",
     "docker-compose.yml defines only the MySQL 8.4 database service and does not run the Fastify application",
     ".npmrc sets ignore-scripts=true and min-release-age=7; CI also runs npm i --ignore-scripts",
-    "migrations/003.do.user_tasks.sql creates a user_tasks table that no source file or script queries",
+    "migrations/003.do.user_tasks.sql creates a user_tasks table that no source file or script names; scripts/seed-database.ts empties it with every other table",
     "test/routes/api/tasks/fixtures/one_line.csv is plain-text fixture data (not excluded), whereas test/routes/api/tasks/fixtures/short-logo.png is a binary PNG image"
   ],
   "cases": [

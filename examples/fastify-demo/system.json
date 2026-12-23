@@ -3,7 +3,7 @@
   "root": "fastify-demo",
   "scope": "sistema",
   "commit": "895908e4e706b896aa3991f3f6507617edddb1dd",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Fastify Demo",
@@ -217,7 +217,9 @@
       "members": [
         "src/plugins/external/static.ts",
         "src/plugins/app/file-manager.ts",
-        "src/plugins/app/tasks/tasks-file-manager.ts"
+        "src/plugins/app/tasks/tasks-file-manager.ts",
+        "store:files/uploads/tasks",
+        "store:files/uploads/tasks/temp"
       ],
       "routes": ["GET /uploads/*"],
       "what": "Local upload folder (uploads/tasks and uploads/tasks/temp) storing task image attachments, temporary rollback copies, and static files served under /uploads.",
@@ -241,8 +243,8 @@
       "name": "Environment configuration",
       "type": "filesystem",
       "inside": "API server",
-      "members": ["src/plugins/external/env.ts", ".env.example"],
-      "what": "Local .env file loaded by @fastify/env and tsx --env-file=.env; only the .env.example template is tracked in the repository.",
+      "members": ["src/plugins/external/env.ts", ".env.example", "store:files/.env"],
+      "what": "Local .env file loaded by @fastify/env and, for npm run dev and the database scripts, by tsx --env-file=.env; Docker Compose takes its MYSQL_* values from it; only the .env.example template is tracked in the repository.",
       "proof": [
         {"at": "src/plugins/external/env.ts:93", "has": "dotenv: true"},
         {"at": ".gitignore:79", "has": ".env"}
@@ -276,7 +278,7 @@
       "inside": "Database",
       "on": ["Database"],
       "members": ["migrations/003.do.user_tasks.sql", "migrations/003.undo.user_tasks.sql", "store:mysql/user_tasks"],
-      "what": "SQL join table linking users and tasks created by migration 003; not read or written by application code.",
+      "what": "SQL join table linking users and tasks created by migration 003; application code does not read or write it and the seed script only empties it.",
       "proof": [
         {"at": "migrations/003.do.user_tasks.sql:1", "has": "CREATE TABLE user_tasks"}
       ]
@@ -343,7 +345,7 @@
       "type": "altro",
       "inside": "Repository automation",
       "members": [".github/dependabot.yml"],
-      "what": "Dependabot configuration scheduling weekly update checks for GitHub Actions and npm dependencies.",
+      "what": "Dependabot configuration scheduling weekly checks for major updates of GitHub Actions and npm dependencies.",
       "proof": [
         {"at": ".github/dependabot.yml:3", "has": "package-ecosystem: \"github-actions\""},
         {"at": ".github/dependabot.yml:18", "has": "package-ecosystem: \"npm\""}
@@ -436,6 +438,21 @@
       "proof": [
         {"at": "docker-compose.yml:3", "has": "image: mysql:8.4"},
         {"at": ".github/workflows/ci.yml:37", "has": "image: mysql:8.4"}
+      ]
+    },
+    {
+      "name": "npm registry",
+      "type": "altro",
+      "position": "external",
+      "registry": "npm",
+      "family": "provider",
+      "role": "package registry",
+      "mode": "package download by npm install, locally and in CI",
+      "evidence": [".github/workflows/ci.yml:62", "README.md:18"],
+      "what": "Public registry npm uses by default: .npmrc names no other one. Supplies the packages of package.json.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:62", "has": "npm i --ignore-scripts"},
+        {"at": "README.md:18", "has": "npm install"}
       ]
     },
     {
@@ -577,6 +594,14 @@
           "kind": "trasferisce",
           "cite": "src/routes/api/auth/index.ts:49",
           "has": "return { success: true }"
+        },
+        {
+          "from": "Authentication routes",
+          "to": "API user",
+          "data": "401 for an unknown email or a wrong password",
+          "kind": "trasferisce",
+          "cite": "src/routes/api/auth/index.ts:55",
+          "has": "Invalid email or password."
         }
       ],
       "entries": [
@@ -670,6 +695,14 @@
         },
         {
           "from": "User routes",
+          "to": "API user",
+          "data": "401 for a wrong current password, 400 when the new one is the same",
+          "kind": "trasferisce",
+          "cite": "src/routes/api/users/index.ts:50",
+          "has": "Invalid current password."
+        },
+        {
+          "from": "User routes",
           "to": "Users repository",
           "data": "new scrypt hash for the user email",
           "kind": "chiama",
@@ -687,7 +720,7 @@
         {
           "from": "User routes",
           "to": "API user",
-          "data": "confirmation message or 400/401/429 error response",
+          "data": "confirmation message",
           "kind": "trasferisce",
           "cite": "src/routes/api/users/index.ts:61",
           "has": "Password updated successfully"
@@ -760,10 +793,18 @@
         {
           "from": "Session and access control",
           "to": "API user",
-          "data": "401 unauthorized or 403 forbidden response when checks fail",
+          "data": "401 when the request has no signed-in session",
           "kind": "trasferisce",
           "cite": "src/routes/api/autohooks.ts:10",
           "has": "reply.unauthorized("
+        },
+        {
+          "from": "Session and access control",
+          "to": "API user",
+          "data": "403 when the session lacks the role the route asks for",
+          "kind": "trasferisce",
+          "cite": "src/plugins/app/authorization.ts:14",
+          "has": "reply.status(403)"
         }
       ],
       "entries": [
@@ -782,28 +823,58 @@
       ]
     },
     {
-      "name": "Service welcome check",
+      "name": "Public welcome message",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": [
-        "API user",
-        "Home and API root routes",
-        "Session and access control",
-        "Session"
-      ],
+      "nodes": ["API user", "Home and API root routes"],
       "arrows": [
         {
           "from": "API user",
           "to": "Home and API root routes",
-          "data": "public GET / request",
+          "data": "GET /, with no session asked",
           "kind": "attiva",
           "cite": "src/routes/home.ts:8",
           "has": "'/',"
         },
         {
+          "from": "Home and API root routes",
+          "to": "API user",
+          "data": "JSON welcome message",
+          "kind": "trasferisce",
+          "cite": "src/routes/home.ts:19",
+          "has": "Welcome to the official fastify demo!"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Home and API root routes",
+          "kind": "rotta",
+          "what": "GET /"
+        }
+      ],
+      "effects": [
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "200 with the welcome message"
+        }
+      ]
+    },
+    {
+      "name": "Signed-in greeting",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "API user",
+        "Session and access control",
+        "Session",
+        "Home and API root routes"
+      ],
+      "arrows": [
+        {
           "from": "API user",
           "to": "Session and access control",
-          "data": "authenticated GET /api request",
+          "data": "GET /api with the session cookie",
           "kind": "attiva",
           "cite": "src/routes/api/autohooks.ts:4",
           "has": "fastify.addHook('onRequest'"
@@ -827,7 +898,7 @@
         {
           "from": "Session",
           "to": "Home and API root routes",
-          "data": "username for personalized greeting",
+          "data": "username put in the greeting",
           "kind": "legge",
           "cite": "src/routes/api/index.ts:7",
           "has": "session.user.username"
@@ -835,24 +906,24 @@
         {
           "from": "Home and API root routes",
           "to": "API user",
-          "data": "JSON welcome or greeting message",
+          "data": "greeting with a link to /documentation, a path no route serves",
           "kind": "trasferisce",
-          "cite": "src/routes/home.ts:19",
-          "has": "Welcome to the official fastify demo!"
+          "cite": "src/routes/api/index.ts:7",
+          "has": "See documentation at"
         }
       ],
       "entries": [
         {
           "node": "Home and API root routes",
           "kind": "rotta",
-          "what": "GET / and GET /api"
+          "what": "GET /api"
         }
       ],
       "effects": [
         {
           "node": "API user",
           "kind": "returned value",
-          "what": "200 JSON welcome message"
+          "what": "200 with a greeting by username, or 401 with no session"
         }
       ]
     },
@@ -860,20 +931,28 @@
       "name": "API documentation browsing",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": ["API user", "Swagger UI"],
+      "nodes": ["API user", "Browser", "Swagger UI"],
       "arrows": [
         {
           "from": "API user",
+          "to": "Browser",
+          "data": "address of the documentation page",
+          "kind": "attiva",
+          "cite": "README.md:81",
+          "has": "http://localhost:3000/api/docs"
+        },
+        {
+          "from": "Browser",
           "to": "Swagger UI",
-          "data": "opening of /api/docs in the browser",
+          "data": "GET /api/docs, with no session asked",
           "kind": "attiva",
           "cite": "src/plugins/external/swagger.ts:28",
           "has": "routePrefix: '/api/docs'"
         },
         {
           "from": "Swagger UI",
-          "to": "API user",
-          "data": "interactive OpenAPI v3 specification and explorer page",
+          "to": "Browser",
+          "data": "OpenAPI v3 specification and explorer page",
           "kind": "trasferisce",
           "cite": "src/plugins/external/swagger.ts:15",
           "has": "title: 'Fastify demo API'"
@@ -895,7 +974,7 @@
       ]
     },
     {
-      "name": "Task creation, listing, and update",
+      "name": "Task listing",
       "area": "funzioni principali",
       "types": ["funzionale"],
       "nodes": [
@@ -910,7 +989,7 @@
         {
           "from": "API user",
           "to": "Session and access control",
-          "data": "requests to GET/POST /api/tasks and GET/PATCH /api/tasks/:id",
+          "data": "GET /api/tasks with page, limit, order and filters",
           "kind": "attiva",
           "cite": "src/routes/api/autohooks.ts:4",
           "has": "fastify.addHook('onRequest'"
@@ -926,39 +1005,23 @@
         {
           "from": "Session and access control",
           "to": "Task routes",
-          "data": "authenticated task request",
+          "data": "authenticated list request",
           "kind": "chiama",
-          "cite": "src/routes/api/tasks/index.ts:19",
-          "has": "fastify.get("
-        },
-        {
-          "from": "Session",
-          "to": "Task routes",
-          "data": "author_id of the signed-in user on task creation",
-          "kind": "legge",
-          "cite": "src/routes/api/tasks/index.ts:77",
-          "has": "author_id: request.session.user.id"
+          "cite": "src/routes/api/tasks/index.ts:20",
+          "has": "'/',"
         },
         {
           "from": "Task routes",
           "to": "Tasks repository",
-          "data": "pagination query, task id lookup, creation payload, or patch fields",
+          "data": "page, limit, order and the author, assignee and status filters",
           "kind": "chiama",
-          "cite": "src/routes/api/tasks/index.ts:81",
-          "has": "tasksRepository.create(newTask)"
-        },
-        {
-          "from": "Tasks repository",
-          "to": "Task",
-          "data": "inserted or updated task row",
-          "kind": "scrive",
-          "cite": "src/plugins/app/tasks/tasks-repository.ts:79",
-          "has": "knex<Task>('tasks').insert(newTask)"
+          "cite": "src/routes/api/tasks/index.ts:31",
+          "has": "return tasksRepository.paginate(request.query)"
         },
         {
           "from": "Task",
           "to": "Tasks repository",
-          "data": "filtered paginated task list or single task row",
+          "data": "filtered page of task rows with their total count",
           "kind": "legge",
           "cite": "src/plugins/app/tasks/tasks-repository.ts:34",
           "has": ".knex<Task & { total: number }>('tasks')"
@@ -966,15 +1029,185 @@
         {
           "from": "Tasks repository",
           "to": "Task routes",
-          "data": "created task id, paginated results, or task record",
+          "data": "page of tasks with the total",
           "kind": "trasferisce",
-          "cite": "src/routes/api/tasks/index.ts:31",
-          "has": "return tasksRepository.paginate(request.query)"
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:60",
+          "has": "return {"
         },
         {
           "from": "Task routes",
           "to": "API user",
-          "data": "JSON task payload, paginated list, or 404 not found",
+          "data": "page of tasks and their total as JSON",
+          "kind": "trasferisce",
+          "cite": "src/routes/api/tasks/index.ts:31",
+          "has": "return tasksRepository.paginate(request.query)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Task routes",
+          "kind": "rotta",
+          "what": "GET /api/tasks"
+        }
+      ],
+      "effects": [
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "200 with the filtered page of tasks and their total, 0 when none matches"
+        }
+      ]
+    },
+    {
+      "name": "Task reading",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "API user",
+        "Session and access control",
+        "Session",
+        "Task routes",
+        "Tasks repository",
+        "Task"
+      ],
+      "arrows": [
+        {
+          "from": "API user",
+          "to": "Session and access control",
+          "data": "GET /api/tasks/:id",
+          "kind": "attiva",
+          "cite": "src/routes/api/autohooks.ts:4",
+          "has": "fastify.addHook('onRequest'"
+        },
+        {
+          "from": "Session",
+          "to": "Session and access control",
+          "data": "signed-in session user",
+          "kind": "legge",
+          "cite": "src/routes/api/autohooks.ts:9",
+          "has": "if (!request.session.user)"
+        },
+        {
+          "from": "Session and access control",
+          "to": "Task routes",
+          "data": "authenticated read request",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:36",
+          "has": "'/:id',"
+        },
+        {
+          "from": "Task routes",
+          "to": "Tasks repository",
+          "data": "id of the task to read",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:51",
+          "has": "await tasksRepository.findById(id)"
+        },
+        {
+          "from": "Task",
+          "to": "Tasks repository",
+          "data": "one task row by id",
+          "kind": "legge",
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:67",
+          "has": "(trx ?? knex)<Task>('tasks').where({ id }).first()"
+        },
+        {
+          "from": "Task routes",
+          "to": "API user",
+          "data": "404 when no task has the id",
+          "kind": "trasferisce",
+          "cite": "src/routes/api/tasks/index.ts:54",
+          "has": "reply.notFound('Task not found')"
+        },
+        {
+          "from": "Task routes",
+          "to": "API user",
+          "data": "task as JSON",
+          "kind": "trasferisce",
+          "cite": "src/routes/api/tasks/index.ts:57",
+          "has": "return task"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Task routes",
+          "kind": "rotta",
+          "what": "GET /api/tasks/:id"
+        }
+      ],
+      "effects": [
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "200 with the task, or 404 when the id does not exist"
+        }
+      ]
+    },
+    {
+      "name": "Task creation",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "API user",
+        "Session and access control",
+        "Session",
+        "Task routes",
+        "Tasks repository",
+        "Task"
+      ],
+      "arrows": [
+        {
+          "from": "API user",
+          "to": "Session and access control",
+          "data": "POST /api/tasks with a name and an optional assignee",
+          "kind": "attiva",
+          "cite": "src/routes/api/autohooks.ts:4",
+          "has": "fastify.addHook('onRequest'"
+        },
+        {
+          "from": "Session",
+          "to": "Session and access control",
+          "data": "signed-in session user",
+          "kind": "legge",
+          "cite": "src/routes/api/autohooks.ts:9",
+          "has": "if (!request.session.user)"
+        },
+        {
+          "from": "Session and access control",
+          "to": "Task routes",
+          "data": "authenticated creation request",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:62",
+          "has": "'/',"
+        },
+        {
+          "from": "Session",
+          "to": "Task routes",
+          "data": "id of the signed-in user, written as author_id",
+          "kind": "legge",
+          "cite": "src/routes/api/tasks/index.ts:77",
+          "has": "author_id: request.session.user.id"
+        },
+        {
+          "from": "Task routes",
+          "to": "Tasks repository",
+          "data": "new task with author and status",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:81",
+          "has": "await tasksRepository.create(newTask)"
+        },
+        {
+          "from": "Tasks repository",
+          "to": "Task",
+          "data": "inserted task row",
+          "kind": "scrive",
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:79",
+          "has": "knex<Task>('tasks').insert(newTask)"
+        },
+        {
+          "from": "Task routes",
+          "to": "API user",
+          "data": "201 with the new id",
           "kind": "trasferisce",
           "cite": "src/routes/api/tasks/index.ts:85",
           "has": "return { id }"
@@ -984,24 +1217,114 @@
         {
           "node": "Task routes",
           "kind": "rotta",
-          "what": "GET /api/tasks, GET /api/tasks/:id, POST /api/tasks, PATCH /api/tasks/:id"
+          "what": "POST /api/tasks"
         }
       ],
       "effects": [
         {
           "node": "Task",
           "kind": "state change",
-          "what": "task row created or updated"
+          "what": "task row inserted with status new"
         },
         {
           "node": "API user",
           "kind": "returned value",
-          "what": "201 with task id, 200 with task(s), or 404 when not found"
+          "what": "201 with the id of the new task"
         }
       ]
     },
     {
-      "name": "Task image upload, retrieval, and deletion",
+      "name": "Task update",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "API user",
+        "Session and access control",
+        "Session",
+        "Task routes",
+        "Tasks repository",
+        "Task"
+      ],
+      "arrows": [
+        {
+          "from": "API user",
+          "to": "Session and access control",
+          "data": "PATCH /api/tasks/:id with a new name or assignee",
+          "kind": "attiva",
+          "cite": "src/routes/api/autohooks.ts:4",
+          "has": "fastify.addHook('onRequest'"
+        },
+        {
+          "from": "Session",
+          "to": "Session and access control",
+          "data": "signed-in session user",
+          "kind": "legge",
+          "cite": "src/routes/api/autohooks.ts:9",
+          "has": "if (!request.session.user)"
+        },
+        {
+          "from": "Session and access control",
+          "to": "Task routes",
+          "data": "authenticated update request",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:90",
+          "has": "'/:id',"
+        },
+        {
+          "from": "Task routes",
+          "to": "Tasks repository",
+          "data": "id and changed fields",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:106",
+          "has": "await tasksRepository.update(id, request.body)"
+        },
+        {
+          "from": "Tasks repository",
+          "to": "Task",
+          "data": "changed columns",
+          "kind": "scrive",
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:86",
+          "has": ".update(changes)"
+        },
+        {
+          "from": "Task",
+          "to": "Tasks repository",
+          "data": "updated row read back",
+          "kind": "legge",
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:92",
+          "has": "return this.findById(id)"
+        },
+        {
+          "from": "Task routes",
+          "to": "API user",
+          "data": "updated task as JSON, or 404",
+          "kind": "trasferisce",
+          "cite": "src/routes/api/tasks/index.ts:112",
+          "has": "return updatedTask"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Task routes",
+          "kind": "rotta",
+          "what": "PATCH /api/tasks/:id"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Task",
+          "kind": "state change",
+          "what": "name or assignee of the task changed"
+        },
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "200 with the updated task, or 404 when no row was changed"
+        }
+      ]
+    },
+    {
+      "name": "Task image upload",
       "area": "funzioni principali",
       "types": ["funzionale"],
       "nodes": [
@@ -1017,7 +1340,7 @@
         {
           "from": "API user",
           "to": "Session and access control",
-          "data": "multipart image upload, image GET, or image DELETE request",
+          "data": "multipart POST /api/tasks/:id/upload",
           "kind": "attiva",
           "cite": "src/routes/api/autohooks.ts:4",
           "has": "fastify.addHook('onRequest'"
@@ -1033,55 +1356,79 @@
         {
           "from": "Session and access control",
           "to": "Task routes",
-          "data": "authenticated image route request",
+          "data": "authenticated upload request",
           "kind": "chiama",
           "cite": "src/routes/api/tasks/index.ts:177",
           "has": "'/:id/upload'"
         },
         {
           "from": "Task routes",
+          "to": "API user",
+          "data": "400 for a truncated file or a type other than JPEG and PNG",
+          "kind": "trasferisce",
+          "cite": "src/routes/api/tasks/index.ts:208",
+          "has": "reply.badRequest('Invalid file type')"
+        },
+        {
+          "from": "Task routes",
           "to": "Tasks repository",
-          "data": "task lookup, filename update, or filename clearing inside transaction",
+          "data": "lookup of the task the image belongs to",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:211",
+          "has": "await tasksRepository.findById(id)"
+        },
+        {
+          "from": "Task",
+          "to": "Tasks repository",
+          "data": "task row with its current filename",
+          "kind": "legge",
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:67",
+          "has": "(trx ?? knex)<Task>('tasks').where({ id }).first()"
+        },
+        {
+          "from": "Task routes",
+          "to": "Uploaded task images",
+          "data": "current image moved to the temp folder before it is replaced",
+          "kind": "scrive",
+          "cite": "src/routes/api/tasks/index.ts:219",
+          "has": "await tasksFileManager.moveOldToTemp(oldFilename)"
+        },
+        {
+          "from": "Task routes",
+          "to": "Tasks repository",
+          "data": "new filename, inside a transaction",
           "kind": "chiama",
           "cite": "src/routes/api/tasks/index.ts:225",
           "has": "tasksRepository.update(id, { filename: newFilename }, trx)"
         },
         {
-          "from": "Task",
-          "to": "Tasks repository",
-          "data": "existing task and filename",
-          "kind": "legge",
-          "cite": "src/plugins/app/tasks/tasks-repository.ts:72",
-          "has": ".knex<Task>('tasks')"
-        },
-        {
           "from": "Tasks repository",
           "to": "Task",
-          "data": "updated or nulled task filename",
+          "data": "filename column",
           "kind": "scrive",
-          "cite": "src/plugins/app/tasks/tasks-repository.ts:98",
-          "has": ".update({ filename: value })"
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:86",
+          "has": ".update(changes)"
         },
         {
           "from": "Task routes",
           "to": "Uploaded task images",
-          "data": "JPEG or PNG image written, temporarily moved on replace, or unlinked on delete",
+          "data": "image bytes written to uploads/tasks",
           "kind": "scrive",
           "cite": "src/routes/api/tasks/index.ts:227",
           "has": "tasksFileManager.upload(newFilename, file)"
         },
         {
-          "from": "Uploaded task images",
-          "to": "Task routes",
-          "data": "stored task image file sent via reply.sendFile",
-          "kind": "legge",
-          "cite": "src/routes/api/tasks/index.ts:263",
-          "has": "return reply.sendFile("
+          "from": "Task routes",
+          "to": "Uploaded task images",
+          "data": "previous image moved back when the transaction fails",
+          "kind": "scrive",
+          "cite": "src/routes/api/tasks/index.ts:233",
+          "has": "tasksFileManager.moveTempToOld(oldTempFilename, oldFilename)"
         },
         {
           "from": "Task routes",
           "to": "API user",
-          "data": "upload confirmation, binary image stream, or 204 deletion response",
+          "data": "upload confirmation",
           "kind": "trasferisce",
           "cite": "src/routes/api/tasks/index.ts:229",
           "has": "File uploaded successfully"
@@ -1091,24 +1438,244 @@
         {
           "node": "Task routes",
           "kind": "rotta",
-          "what": "POST /api/tasks/:id/upload, GET /api/tasks/:filename/image, DELETE /api/tasks/:filename/image"
+          "what": "POST /api/tasks/:id/upload"
         }
       ],
       "effects": [
         {
           "node": "Task",
           "kind": "state change",
-          "what": "task filename column set or cleared transactionally"
+          "what": "filename of the task set to the new image"
         },
         {
           "node": "Uploaded task images",
           "kind": "state change",
-          "what": "image file saved, replaced with temp rollback, or removed from uploads/tasks"
+          "what": "new image written, the replaced one kept in uploads/tasks/temp"
         },
         {
           "node": "API user",
           "kind": "returned value",
-          "what": "200 confirmation or image bytes, 204 on delete, or 400/404 on validation or missing resource"
+          "what": "200 confirmation, 400 for a file over 1 MB or not JPEG or PNG, 404 when the file or the task is missing"
+        }
+      ]
+    },
+    {
+      "name": "Task image retrieval",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "API user",
+        "Session and access control",
+        "Session",
+        "Task routes",
+        "Tasks repository",
+        "Task",
+        "Uploaded task images"
+      ],
+      "arrows": [
+        {
+          "from": "API user",
+          "to": "Session and access control",
+          "data": "GET /api/tasks/:filename/image",
+          "kind": "attiva",
+          "cite": "src/routes/api/autohooks.ts:4",
+          "has": "fastify.addHook('onRequest'"
+        },
+        {
+          "from": "Session",
+          "to": "Session and access control",
+          "data": "signed-in session user",
+          "kind": "legge",
+          "cite": "src/routes/api/autohooks.ts:9",
+          "has": "if (!request.session.user)"
+        },
+        {
+          "from": "Session and access control",
+          "to": "Task routes",
+          "data": "authenticated image request",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:242",
+          "has": "'/:filename/image'"
+        },
+        {
+          "from": "Task routes",
+          "to": "Tasks repository",
+          "data": "lookup of a task by filename",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:258",
+          "has": "await tasksRepository.findByFilename(filename)"
+        },
+        {
+          "from": "Task",
+          "to": "Tasks repository",
+          "data": "filename of the task",
+          "kind": "legge",
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:72",
+          "has": ".knex<Task>('tasks')"
+        },
+        {
+          "from": "Uploaded task images",
+          "to": "Task routes",
+          "data": "stored image file",
+          "kind": "legge",
+          "cite": "src/routes/api/tasks/index.ts:263",
+          "has": "return reply.sendFile("
+        },
+        {
+          "from": "Task routes",
+          "to": "API user",
+          "data": "image bytes, or 404",
+          "kind": "trasferisce",
+          "cite": "src/routes/api/tasks/index.ts:263",
+          "has": "return reply.sendFile("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Task routes",
+          "kind": "rotta",
+          "what": "GET /api/tasks/:filename/image"
+        }
+      ],
+      "effects": [
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "image bytes, or 404 when no task has that filename"
+        }
+      ]
+    },
+    {
+      "name": "Task image deletion",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "API user",
+        "Session and access control",
+        "Session",
+        "Task routes",
+        "Tasks repository",
+        "Task",
+        "Uploaded task images"
+      ],
+      "arrows": [
+        {
+          "from": "API user",
+          "to": "Session and access control",
+          "data": "DELETE /api/tasks/:filename/image",
+          "kind": "attiva",
+          "cite": "src/routes/api/autohooks.ts:4",
+          "has": "fastify.addHook('onRequest'"
+        },
+        {
+          "from": "Session",
+          "to": "Session and access control",
+          "data": "signed-in session user",
+          "kind": "legge",
+          "cite": "src/routes/api/autohooks.ts:9",
+          "has": "if (!request.session.user)"
+        },
+        {
+          "from": "Session and access control",
+          "to": "Task routes",
+          "data": "authenticated deletion request",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:274",
+          "has": "'/:filename/image'"
+        },
+        {
+          "from": "Task routes",
+          "to": "Tasks repository",
+          "data": "filename to clear, inside a transaction",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:292",
+          "has": "await tasksRepository.deleteFilename(filename, null, trx)"
+        },
+        {
+          "from": "Tasks repository",
+          "to": "Task",
+          "data": "filename column set to null",
+          "kind": "scrive",
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:98",
+          "has": ".update({ filename: value })"
+        },
+        {
+          "from": "Task routes",
+          "to": "Uploaded task images",
+          "data": "removal of the image file",
+          "kind": "scrive",
+          "cite": "src/routes/api/tasks/index.ts:298",
+          "has": "await tasksFileManager.delete(filename)"
+        },
+        {
+          "from": "Task routes",
+          "to": "API user",
+          "data": "204 with no content",
+          "kind": "trasferisce",
+          "cite": "src/routes/api/tasks/index.ts:300",
+          "has": "reply.code(204)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Task routes",
+          "kind": "rotta",
+          "what": "DELETE /api/tasks/:filename/image"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Task",
+          "kind": "state change",
+          "what": "filename of the task cleared, rolled back when the file cannot be removed"
+        },
+        {
+          "node": "Uploaded task images",
+          "kind": "state change",
+          "what": "image file removed from uploads/tasks; a file already missing is only logged"
+        },
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "204, or 404 when no task has that filename"
+        }
+      ]
+    },
+    {
+      "name": "Direct download of an uploaded file",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["API user", "Uploaded task images"],
+      "arrows": [
+        {
+          "from": "API user",
+          "to": "Uploaded task images",
+          "data": "path of a file under /uploads, such as a task image",
+          "kind": "attiva",
+          "cite": "src/plugins/external/static.ts:14",
+          "has": "prefix: `/${fastify.config.UPLOAD_DIRNAME}`"
+        },
+        {
+          "from": "Uploaded task images",
+          "to": "API user",
+          "data": "content of the file in the upload folder",
+          "kind": "trasferisce",
+          "cite": "src/plugins/external/static.ts:13",
+          "has": "root: dirPath"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Uploaded task images",
+          "kind": "rotta",
+          "what": "GET /uploads/*, outside the /api session hook"
+        }
+      ],
+      "effects": [
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "the file, with no session asked"
         }
       ]
     },
@@ -1198,7 +1765,7 @@
       ]
     },
     {
-      "name": "Privileged task assignment and deletion",
+      "name": "Task assignment by a moderator",
       "area": "amministrazione",
       "types": ["funzionale"],
       "nodes": [
@@ -1213,23 +1780,137 @@
         {
           "from": "API user",
           "to": "Session and access control",
-          "data": "POST /api/tasks/:id/assign or DELETE /api/tasks/:id request",
+          "data": "POST /api/tasks/:id/assign with an optional user id",
           "kind": "attiva",
-          "cite": "src/routes/api/tasks/index.ts:157",
-          "has": "request.isModerator(reply)"
+          "cite": "src/routes/api/autohooks.ts:4",
+          "has": "fastify.addHook('onRequest'"
         },
         {
           "from": "Session",
           "to": "Session and access control",
-          "data": "user role list checked for moderator or admin role",
+          "data": "role list of the session, checked for moderator",
           "kind": "legge",
           "cite": "src/plugins/app/authorization.ts:13",
           "has": "this.session.user.roles.includes(role)"
         },
         {
           "from": "Session and access control",
+          "to": "API user",
+          "data": "403 when the session lacks the moderator role",
+          "kind": "trasferisce",
+          "cite": "src/plugins/app/authorization.ts:14",
+          "has": "reply.status(403)"
+        },
+        {
+          "from": "Session and access control",
           "to": "Task routes",
-          "data": "authorized moderator or admin request",
+          "data": "request of a moderator",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:157",
+          "has": "request.isModerator(reply)"
+        },
+        {
+          "from": "Task routes",
+          "to": "Tasks repository",
+          "data": "lookup of the task",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:162",
+          "has": "await tasksRepository.findById(id)"
+        },
+        {
+          "from": "Task",
+          "to": "Tasks repository",
+          "data": "existing task row",
+          "kind": "legge",
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:67",
+          "has": "(trx ?? knex)<Task>('tasks').where({ id }).first()"
+        },
+        {
+          "from": "Task routes",
+          "to": "Tasks repository",
+          "data": "new assignee, or null",
+          "kind": "chiama",
+          "cite": "src/routes/api/tasks/index.ts:168",
+          "has": "tasksRepository.update(id, { assigned_user_id: userId ?? null })"
+        },
+        {
+          "from": "Tasks repository",
+          "to": "Task",
+          "data": "assigned_user_id column",
+          "kind": "scrive",
+          "cite": "src/plugins/app/tasks/tasks-repository.ts:86",
+          "has": ".update(changes)"
+        },
+        {
+          "from": "Task routes",
+          "to": "API user",
+          "data": "task with its new assignee, or 404",
+          "kind": "trasferisce",
+          "cite": "src/routes/api/tasks/index.ts:172",
+          "has": "return task"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Task routes",
+          "kind": "rotta",
+          "what": "POST /api/tasks/:id/assign"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Task",
+          "kind": "state change",
+          "what": "assigned_user_id set, or cleared when no user id is sent"
+        },
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "200 with the task, 403 without the moderator role, 404 when the task is missing"
+        }
+      ]
+    },
+    {
+      "name": "Task deletion by an administrator",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "API user",
+        "Session and access control",
+        "Session",
+        "Task routes",
+        "Tasks repository",
+        "Task"
+      ],
+      "arrows": [
+        {
+          "from": "API user",
+          "to": "Session and access control",
+          "data": "DELETE /api/tasks/:id",
+          "kind": "attiva",
+          "cite": "src/routes/api/autohooks.ts:4",
+          "has": "fastify.addHook('onRequest'"
+        },
+        {
+          "from": "Session",
+          "to": "Session and access control",
+          "data": "role list of the session, checked for admin",
+          "kind": "legge",
+          "cite": "src/plugins/app/authorization.ts:13",
+          "has": "this.session.user.roles.includes(role)"
+        },
+        {
+          "from": "Session and access control",
+          "to": "API user",
+          "data": "403 when the session lacks the admin role",
+          "kind": "trasferisce",
+          "cite": "src/plugins/app/authorization.ts:14",
+          "has": "reply.status(403)"
+        },
+        {
+          "from": "Session and access control",
+          "to": "Task routes",
+          "data": "request of an admin",
           "kind": "chiama",
           "cite": "src/routes/api/tasks/index.ts:129",
           "has": "request.isAdmin(reply)"
@@ -1237,23 +1918,15 @@
         {
           "from": "Task routes",
           "to": "Tasks repository",
-          "data": "task lookup, assigned_user_id update, or task deletion by id",
+          "data": "id of the task to delete",
           "kind": "chiama",
-          "cite": "src/routes/api/tasks/index.ts:168",
-          "has": "tasksRepository.update(id, { assigned_user_id: userId ?? null })"
-        },
-        {
-          "from": "Task",
-          "to": "Tasks repository",
-          "data": "existing task record",
-          "kind": "legge",
-          "cite": "src/plugins/app/tasks/tasks-repository.ts:67",
-          "has": "(trx ?? knex)<Task>('tasks').where({ id }).first()"
+          "cite": "src/routes/api/tasks/index.ts:132",
+          "has": "await tasksRepository.delete(request.params.id)"
         },
         {
           "from": "Tasks repository",
           "to": "Task",
-          "data": "updated assigned_user_id or deleted task row",
+          "data": "deleted row",
           "kind": "scrive",
           "cite": "src/plugins/app/tasks/tasks-repository.ts:104",
           "has": "knex<Task>('tasks').where({ id }).delete()"
@@ -1261,7 +1934,7 @@
         {
           "from": "Task routes",
           "to": "API user",
-          "data": "updated task JSON, 204 no content, or 403/404 error",
+          "data": "204 with no content, or 404",
           "kind": "trasferisce",
           "cite": "src/routes/api/tasks/index.ts:137",
           "has": "reply.code(204).send(null)"
@@ -1271,19 +1944,19 @@
         {
           "node": "Task routes",
           "kind": "rotta",
-          "what": "POST /api/tasks/:id/assign (moderator) and DELETE /api/tasks/:id (admin)"
+          "what": "DELETE /api/tasks/:id"
         }
       ],
       "effects": [
         {
           "node": "Task",
           "kind": "state change",
-          "what": "task assignee changed or task row deleted"
+          "what": "task row deleted"
         },
         {
           "node": "API user",
           "kind": "returned value",
-          "what": "200 updated task, 204 deleted, 403 when lacking role, or 404 when missing"
+          "what": "204, 403 without the admin role, 404 when the task is missing"
         }
       ]
     },
@@ -1321,7 +1994,7 @@
       "entries": [
         {
           "node": "Session",
-          "kind": "rotta",
+          "kind": "cambio di un dato",
           "what": "POST /api/auth/login copies identity and roles from MySQL into the in-memory session"
         }
       ],
@@ -1334,7 +2007,7 @@
       ]
     },
     {
-      "name": "Server startup and graceful shutdown",
+      "name": "Server startup",
       "area": "esercizio",
       "types": ["tecnico"],
       "nodes": [
@@ -1344,7 +2017,8 @@
         "Database",
         "Mysql",
         "Uploaded task images",
-        "Swagger UI"
+        "Swagger UI",
+        "Health check"
       ],
       "arrows": [
         {
@@ -1366,7 +2040,7 @@
         {
           "from": "Server bootstrap",
           "to": "Database",
-          "data": "Knex MySQL connection pool creation and onClose teardown registration",
+          "data": "creation of the Knex MySQL connection pool",
           "kind": "chiama",
           "cite": "src/plugins/external/knex.ts:26",
           "has": "fastify.decorate('knex', knex(opts))"
@@ -1394,6 +2068,22 @@
           "kind": "chiama",
           "cite": "src/plugins/external/swagger.ts:27",
           "has": "fastify.register(fastifySwaggerUi,"
+        },
+        {
+          "from": "Server bootstrap",
+          "to": "Health check",
+          "data": "start of the pressure and database monitor",
+          "kind": "attiva",
+          "cite": "src/plugins/external/under-pressure.ts:37",
+          "has": "export default fp(fastifyUnderPressure"
+        },
+        {
+          "from": "Server bootstrap",
+          "to": "Server bootstrap",
+          "data": "ready application put to listen on PORT, 3000 when it is not set; the process ends with code 1 when it cannot",
+          "kind": "trasforma",
+          "cite": "src/server.ts:70",
+          "has": "await app.listen({ port: process.env.PORT ?? 3000 })"
         }
       ],
       "entries": [
@@ -1407,7 +2097,76 @@
         {
           "node": "Server bootstrap",
           "kind": "state change",
-          "what": "Fastify server listening on PORT (default 3000) with closeWithGrace handler installed"
+          "what": "Fastify server listening on PORT (default 3000)"
+        },
+        {
+          "node": "Uploaded task images",
+          "kind": "state change",
+          "what": "upload folders exist"
+        }
+      ]
+    },
+    {
+      "name": "Graceful shutdown",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": [
+        "Developer",
+        "Server bootstrap",
+        "Environment configuration",
+        "Database"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Server bootstrap",
+          "data": "stop of the running process",
+          "kind": "attiva",
+          "cite": "src/server.ts:55",
+          "has": "closeWithGrace("
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Server bootstrap",
+          "data": "FASTIFY_CLOSE_GRACE_DELAY, 500 ms when it is not set",
+          "kind": "legge",
+          "cite": "src/server.ts:56",
+          "has": "process.env.FASTIFY_CLOSE_GRACE_DELAY ?? 500"
+        },
+        {
+          "from": "Server bootstrap",
+          "to": "Server bootstrap",
+          "data": "open server closed",
+          "kind": "trasforma",
+          "cite": "src/server.ts:62",
+          "has": "await app.close()"
+        },
+        {
+          "from": "Server bootstrap",
+          "to": "Database",
+          "data": "onClose hook that destroys the connection pool",
+          "kind": "chiama",
+          "cite": "src/plugins/external/knex.ts:29",
+          "has": "await instance.knex.destroy()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Server bootstrap",
+          "kind": "evento del sistema operativo",
+          "what": "stop signal or uncaught error handled by close-with-grace"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Server bootstrap",
+          "kind": "state change",
+          "what": "Fastify closed within the grace delay"
+        },
+        {
+          "node": "Database",
+          "kind": "state change",
+          "what": "Knex connection pool destroyed"
         }
       ]
     },
@@ -1415,7 +2174,7 @@
       "name": "Periodic health check",
       "area": "esercizio",
       "types": ["operativo", "tecnico"],
-      "nodes": ["Health check", "Database", "Mysql"],
+      "nodes": ["Health check", "Database", "Mysql", "API user"],
       "arrows": [
         {
           "from": "Health check",
@@ -1432,6 +2191,14 @@
           "kind": "chiama",
           "cite": "src/plugins/external/knex.ts:13",
           "has": "client: 'mysql2'"
+        },
+        {
+          "from": "Health check",
+          "to": "API user",
+          "data": "503 while a limit on event loop, heap or memory is passed or the check fails",
+          "kind": "trasferisce",
+          "cite": "src/plugins/external/under-pressure.ts:11",
+          "has": "The server is under pressure, retry later!"
         }
       ],
       "entries": [
@@ -1445,7 +2212,112 @@
         {
           "node": "Health check",
           "kind": "state change",
-          "what": "marks server healthy or triggers 503 Service Unavailable with retry-after 50s"
+          "what": "failed or passed state of the last check"
+        },
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "503 with the message of the plugin and retry-after 50 while the process is under pressure"
+        }
+      ]
+    },
+    {
+      "name": "Request rate limiting",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["API user", "Server bootstrap", "Environment configuration"],
+      "arrows": [
+        {
+          "from": "API user",
+          "to": "Server bootstrap",
+          "data": "any HTTP request, counted per minute",
+          "kind": "attiva",
+          "cite": "src/plugins/external/rate-limit.ts:7",
+          "has": "timeWindow: '1 minute'"
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Server bootstrap",
+          "data": "RATE_LIMIT_MAX, 100 when it is not set",
+          "kind": "legge",
+          "cite": "src/plugins/external/rate-limit.ts:6",
+          "has": "max: fastify.config.RATE_LIMIT_MAX"
+        },
+        {
+          "from": "Server bootstrap",
+          "to": "API user",
+          "data": "429 past the limit of the minute, or past 3 unknown paths in 500 ms",
+          "kind": "trasferisce",
+          "cite": "src/app.ts:61",
+          "has": "preHandler: fastify.rateLimit({"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Server bootstrap",
+          "kind": "rotta",
+          "what": "every request; the password route and unknown paths have a stricter limit of their own"
+        }
+      ],
+      "effects": [
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "429 over the limit"
+        }
+      ]
+    },
+    {
+      "name": "Error and unknown path replies",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["API user", "Server bootstrap"],
+      "arrows": [
+        {
+          "from": "API user",
+          "to": "Server bootstrap",
+          "data": "request to a path no route serves",
+          "kind": "attiva",
+          "cite": "src/app.ts:59",
+          "has": "fastify.setNotFoundHandler("
+        },
+        {
+          "from": "Server bootstrap",
+          "to": "API user",
+          "data": "404 for a path no route serves",
+          "kind": "trasferisce",
+          "cite": "src/app.ts:81",
+          "has": "return { message: 'Not Found' }"
+        },
+        {
+          "from": "Server bootstrap",
+          "to": "Server bootstrap",
+          "data": "error of a route logged with its method, address, query and parameters",
+          "kind": "trasforma",
+          "cite": "src/app.ts:35",
+          "has": "fastify.log.error("
+        },
+        {
+          "from": "Server bootstrap",
+          "to": "API user",
+          "data": "JSON message of an unhandled error, generic for 5xx",
+          "kind": "trasferisce",
+          "cite": "src/app.ts:55",
+          "has": "return { message }"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Server bootstrap",
+          "kind": "rotta",
+          "what": "any request no route serves, or whose route fails"
+        }
+      ],
+      "effects": [
+        {
+          "node": "API user",
+          "kind": "returned value",
+          "what": "404 for an unknown path; for an error its status and message, with a generic message for 5xx"
         }
       ]
     },
@@ -1453,7 +2325,13 @@
       "name": "Local database container startup",
       "area": "esercizio",
       "types": ["devops"],
-      "nodes": ["Developer", "Database", "Docker Hub", "Mysql"],
+      "nodes": [
+        "Developer",
+        "Environment configuration",
+        "Database",
+        "Docker Hub",
+        "Mysql"
+      ],
       "arrows": [
         {
           "from": "Developer",
@@ -1462,6 +2340,14 @@
           "kind": "attiva",
           "cite": "README.md:31",
           "has": "docker compose up"
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Database",
+          "data": "MYSQL_DATABASE, MYSQL_USER and MYSQL_PASSWORD that Compose puts in the container",
+          "kind": "legge",
+          "cite": "docker-compose.yml:6",
+          "has": "MYSQL_DATABASE: ${MYSQL_DATABASE}"
         },
         {
           "from": "Database",
@@ -1496,61 +2382,145 @@
       ]
     },
     {
-      "name": "Database setup, migration, and seeding",
+      "name": "Database creation",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Developer",
+        "Database scripts",
+        "Environment configuration",
+        "Mysql"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Database scripts",
+          "data": "npm run db:create",
+          "kind": "attiva",
+          "cite": "package.json:19",
+          "has": "\"db:create\""
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Database scripts",
+          "data": "CAN_CREATE_DATABASE flag, which must be 1, and the MYSQL_* settings",
+          "kind": "legge",
+          "cite": "scripts/create-database.ts:3",
+          "has": "process.env.CAN_CREATE_DATABASE"
+        },
+        {
+          "from": "Database scripts",
+          "to": "Mysql",
+          "data": "CREATE DATABASE IF NOT EXISTS",
+          "kind": "scrive",
+          "cite": "scripts/create-database.ts:26",
+          "has": "CREATE DATABASE IF NOT EXISTS"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Database scripts",
+          "kind": "comando",
+          "what": "npm run db:create"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mysql",
+          "kind": "state change",
+          "what": "database MYSQL_DATABASE exists"
+        }
+      ]
+    },
+    {
+      "name": "Database schema migration",
       "area": "esercizio",
       "types": ["devops", "operativo"],
       "nodes": [
         "Developer",
         "Database scripts",
         "Environment configuration",
-        "Session and access control",
         "Database",
         "Mysql",
-        "Schema version",
         "User",
+        "Task",
+        "User task",
         "Role",
-        "User role"
+        "User role",
+        "Schema version"
       ],
       "arrows": [
         {
           "from": "Developer",
           "to": "Database scripts",
-          "data": "npm run db:create, db:migrate, db:seed, or db:drop",
+          "data": "npm run db:migrate",
           "kind": "attiva",
           "cite": "package.json:21",
-          "has": "\"db:migrate\":"
+          "has": "\"db:migrate\""
         },
         {
           "from": "Environment configuration",
           "to": "Database scripts",
-          "data": "MYSQL_* connection settings and CAN_*_DATABASE safety flags from .env",
+          "data": "MYSQL_* connection settings",
           "kind": "legge",
           "cite": "scripts/migrate.ts:14",
           "has": "host: process.env.MYSQL_HOST"
         },
         {
-          "from": "Database scripts",
-          "to": "Session and access control",
-          "data": "scryptHash call to hash seeded user password",
-          "kind": "chiama",
-          "cite": "scripts/seed-database.ts:2",
-          "has": "import { scryptHash }"
-        },
-        {
-          "from": "Database scripts",
-          "to": "Database",
-          "data": "database creation, drop, table truncation, and Postgrator migration execution",
-          "kind": "scrive",
-          "cite": "scripts/migrate.ts:41",
-          "has": "await postgrator.migrate()"
-        },
-        {
           "from": "Database",
+          "to": "Database scripts",
+          "data": "SQL migration files",
+          "kind": "legge",
+          "cite": "scripts/migrate.ts:31",
+          "has": "migrationPattern: path.join(migrationDir, '*')"
+        },
+        {
+          "from": "Database scripts",
           "to": "Mysql",
-          "data": "DDL and DML statements over mysql2 connection",
+          "data": "connection that runs the statements",
+          "kind": "chiama",
+          "cite": "scripts/migrate.ts:12",
+          "has": "await mysql.createConnection({"
+        },
+        {
+          "from": "Database scripts",
+          "to": "User",
+          "data": "users table created",
           "kind": "scrive",
-          "cite": "scripts/create-database.ts:26",
-          "has": "CREATE DATABASE IF NOT EXISTS"
+          "cite": "migrations/001.do.users.sql:1",
+          "has": "CREATE TABLE users"
+        },
+        {
+          "from": "Database scripts",
+          "to": "Task",
+          "data": "tasks table created",
+          "kind": "scrive",
+          "cite": "migrations/002.do.tasks.sql:1",
+          "has": "CREATE TABLE tasks"
+        },
+        {
+          "from": "Database scripts",
+          "to": "User task",
+          "data": "user_tasks table created",
+          "kind": "scrive",
+          "cite": "migrations/003.do.user_tasks.sql:1",
+          "has": "CREATE TABLE user_tasks"
+        },
+        {
+          "from": "Database scripts",
+          "to": "Role",
+          "data": "roles table created",
+          "kind": "scrive",
+          "cite": "migrations/004.do.roles.sql:1",
+          "has": "CREATE TABLE roles"
+        },
+        {
+          "from": "Database scripts",
+          "to": "User role",
+          "data": "user_roles table created",
+          "kind": "scrive",
+          "cite": "migrations/005.do.user_roles.sql:1",
+          "has": "CREATE TABLE user_roles"
         },
         {
           "from": "Database scripts",
@@ -1559,19 +2529,114 @@
           "kind": "scrive",
           "cite": "scripts/migrate.ts:38",
           "has": "schemaTable: 'schemaversion'"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Database scripts",
+          "kind": "comando",
+          "what": "npm run db:migrate"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Database",
+          "kind": "state change",
+          "what": "the five tables of migrations/ exist"
+        },
+        {
+          "node": "Schema version",
+          "kind": "state change",
+          "what": "applied migration versions recorded by Postgrator"
+        }
+      ]
+    },
+    {
+      "name": "Database seeding",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Developer",
+        "Database scripts",
+        "Environment configuration",
+        "Mysql",
+        "Task",
+        "User task",
+        "Schema version",
+        "Session and access control",
+        "User",
+        "Role",
+        "User role"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Database scripts",
+          "data": "npm run db:seed",
+          "kind": "attiva",
+          "cite": "package.json:22",
+          "has": "\"db:seed\""
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Database scripts",
+          "data": "CAN_SEED_DATABASE flag, which must be 1, and the MYSQL_* settings",
+          "kind": "legge",
+          "cite": "scripts/seed-database.ts:4",
+          "has": "process.env.CAN_SEED_DATABASE"
+        },
+        {
+          "from": "Database scripts",
+          "to": "Mysql",
+          "data": "connection and list of the tables to empty",
+          "kind": "chiama",
+          "cite": "scripts/seed-database.ts:29",
+          "has": "connection.query('SHOW TABLES')"
+        },
+        {
+          "from": "Database scripts",
+          "to": "Task",
+          "data": "tasks table emptied",
+          "kind": "scrive",
+          "cite": "scripts/seed-database.ts:41",
+          "has": "await connection.query(truncateQueries)"
+        },
+        {
+          "from": "Database scripts",
+          "to": "User task",
+          "data": "user_tasks table emptied",
+          "kind": "scrive",
+          "cite": "scripts/seed-database.ts:41",
+          "has": "await connection.query(truncateQueries)"
+        },
+        {
+          "from": "Database scripts",
+          "to": "Schema version",
+          "data": "Postgrator table emptied with the others",
+          "kind": "scrive",
+          "cite": "scripts/seed-database.ts:41",
+          "has": "await connection.query(truncateQueries)"
+        },
+        {
+          "from": "Database scripts",
+          "to": "Session and access control",
+          "data": "password of the sample users to hash with scrypt",
+          "kind": "chiama",
+          "cite": "scripts/seed-database.ts:55",
+          "has": "const hash = await scryptHash("
         },
         {
           "from": "Database scripts",
           "to": "User",
-          "data": "seeded basic, moderator, and admin user rows",
+          "data": "basic, moderator and admin users",
           "kind": "scrive",
-          "cite": "scripts/seed-database.ts:50",
-          "has": "const users = ["
+          "cite": "scripts/seed-database.ts:63",
+          "has": "INSERT INTO users"
         },
         {
           "from": "Database scripts",
           "to": "Role",
-          "data": "seeded basic, moderator, and admin role rows",
+          "data": "basic, moderator and admin roles",
           "kind": "scrive",
           "cite": "scripts/seed-database.ts:70",
           "has": "INSERT INTO roles"
@@ -1579,7 +2644,7 @@
         {
           "from": "Database scripts",
           "to": "User role",
-          "data": "hierarchical role assignments for seeded users",
+          "data": "role hierarchy of the sample users",
           "kind": "scrive",
           "cite": "scripts/seed-database.ts:80",
           "has": "INSERT INTO user_roles"
@@ -1589,34 +2654,80 @@
         {
           "node": "Database scripts",
           "kind": "comando",
-          "what": "npm run db:create, db:migrate, db:seed, db:drop"
+          "what": "npm run db:seed"
         }
       ],
       "effects": [
         {
-          "node": "Database",
-          "kind": "state change",
-          "what": "MySQL database created, migrated to latest SQL version, seeded, or dropped"
-        },
-        {
-          "node": "Schema version",
-          "kind": "state change",
-          "what": "applied migration versions recorded by Postgrator"
-        },
-        {
           "node": "User",
           "kind": "state change",
-          "what": "basic, moderator, and admin users seeded"
-        },
-        {
-          "node": "Role",
-          "kind": "state change",
-          "what": "basic, moderator, and admin roles seeded"
+          "what": "the basic, moderator and admin users exist"
         },
         {
           "node": "User role",
           "kind": "state change",
-          "what": "hierarchical user-role assignments seeded"
+          "what": "each user has its own role and those below it"
+        },
+        {
+          "node": "Task",
+          "kind": "state change",
+          "what": "all tasks removed"
+        },
+        {
+          "node": "Schema version",
+          "kind": "state change",
+          "what": "migration records removed with every other table"
+        }
+      ]
+    },
+    {
+      "name": "Database removal",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Developer",
+        "Database scripts",
+        "Environment configuration",
+        "Mysql"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Database scripts",
+          "data": "npm run db:drop",
+          "kind": "attiva",
+          "cite": "package.json:20",
+          "has": "\"db:drop\""
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Database scripts",
+          "data": "CAN_DROP_DATABASE flag, which must be 1, and the MYSQL_* settings",
+          "kind": "legge",
+          "cite": "scripts/drop-database.ts:3",
+          "has": "process.env.CAN_DROP_DATABASE"
+        },
+        {
+          "from": "Database scripts",
+          "to": "Mysql",
+          "data": "DROP DATABASE IF EXISTS",
+          "kind": "scrive",
+          "cite": "scripts/drop-database.ts:26",
+          "has": "DROP DATABASE IF EXISTS"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Database scripts",
+          "kind": "comando",
+          "what": "npm run db:drop"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mysql",
+          "kind": "state change",
+          "what": "database MYSQL_DATABASE no longer exists"
         }
       ]
     },
@@ -1632,7 +2743,8 @@
         "Mysql",
         "Database scripts",
         "Test suite",
-        "API server"
+        "API server",
+        "npm registry"
       ],
       "arrows": [
         {
@@ -1669,6 +2781,22 @@
         },
         {
           "from": "CI workflow",
+          "to": "npm registry",
+          "data": "packages of package.json, installed without lifecycle scripts",
+          "kind": "usa",
+          "cite": ".github/workflows/ci.yml:62",
+          "has": "npm i --ignore-scripts"
+        },
+        {
+          "from": "CI workflow",
+          "to": "API server",
+          "data": "TypeScript sources type-checked with no output",
+          "kind": "usa",
+          "cite": ".github/workflows/ci.yml:65",
+          "has": "npm run build -- --noEmit"
+        },
+        {
+          "from": "CI workflow",
           "to": "Database scripts",
           "data": "db:migrate and db:seed execution before tests",
           "kind": "attiva",
@@ -1690,6 +2818,14 @@
           "kind": "chiama",
           "cite": "test/helper.ts:70",
           "has": "app.register(fp(serviceApp), config())"
+        },
+        {
+          "from": "Database scripts",
+          "to": "Mysql",
+          "data": "migrations and sample data",
+          "kind": "scrive",
+          "cite": "scripts/migrate.ts:41",
+          "has": "await postgrator.migrate()"
         }
       ],
       "entries": [
@@ -1770,6 +2906,14 @@
           "kind": "legge",
           "cite": ".github/dependabot.yml:18",
           "has": "package-ecosystem: \"npm\""
+        },
+        {
+          "from": "Dependabot",
+          "to": "Fastify Demo",
+          "data": "pull requests with major version updates",
+          "kind": "trasferisce",
+          "cite": ".github/dependabot.yml:16",
+          "has": "open-pull-requests-limit: 10"
         }
       ],
       "entries": [
@@ -1783,7 +2927,7 @@
         {
           "node": "Dependabot",
           "kind": "emitted event",
-          "what": "pull requests updating npm packages and GitHub Actions"
+          "what": "pull requests with major updates of npm packages and GitHub Actions, at most 10 open for each"
         }
       ]
     },
@@ -1813,7 +2957,7 @@
         {
           "node": "SonarCloud",
           "kind": "returned value",
-          "what": "static analysis report excluding test/**/* and scripts/seed-database.ts"
+          "what": "analysis that leaves out test/**/* and scripts/seed-database.ts"
         }
       ]
     }
@@ -1837,28 +2981,24 @@
   ],
   "gaps": [
     {
-      "what": "The npm registry is not modeled as an external node.",
-      "why": "npm install uses the default public registry; no project file declares a custom registry URL."
-    },
-    {
       "what": "The SonarCloud scan workflow itself is not present in the repository.",
-      "why": "Only .sonarcloud.properties exists in the checkout; scanning is triggered externally via the SonarCloud GitHub integration."
+      "why": "Only .sonarcloud.properties exists in the checkout and neither workflow of .github/workflows runs a scan, so what starts it and when cannot be read here."
     },
     {
-      "what": "The user_tasks SQL table (migrations/003.do.user_tasks.sql) participates in no application flow.",
-      "why": "No route, repository, or script reads or writes user_tasks; tasks store author_id and assigned_user_id directly on the tasks table."
+      "what": "The user_tasks SQL table (migrations/003.do.user_tasks.sql) takes part in no application flow.",
+      "why": "src/ never names it: tasks keep author_id and assigned_user_id on the tasks table. Only the migration that creates it and the seed script that empties every table (scripts/seed-database.ts:29-41) touch it."
     },
     {
       "what": "GET /api (src/routes/api/index.ts:7) returns a documentation link pointing to /documentation, which does not match any route.",
       "why": "Swagger UI is mounted at /api/docs in src/plugins/external/swagger.ts:28; /documentation yields 404."
     },
     {
-      "what": "Static direct access to GET /uploads/* via @fastify/static has no dedicated flow or caller in the repository.",
-      "why": "src/plugins/external/static.ts mounts uploads under /uploads, while task image routes serve images through GET /api/tasks/:filename/image using reply.sendFile."
-    },
-    {
       "what": "README.md, LICENSE, src/plugins/README.md, src/routes/README.md, and .gitignore have no dedicated nodes.",
       "why": "Documentation and git metadata at the repository root and subfolders."
+    },
+    {
+      "what": "Images replaced by a new upload stay in uploads/tasks/temp.",
+      "why": "src/routes/api/tasks/index.ts:219 moves the old image there and only the rollback (line 233) takes it back; no code in src/ or scripts/ deletes the temp folder, so whether something outside the repository cleans it is not known."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "fastify-demo",
   "commit": "895908e4e706b896aa3991f3f6507617edddb1dd",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -101,6 +101,10 @@
           {
             "name": "docker-compose.yml",
             "at": "docker-compose.yml:1"
+          },
+          {
+            "name": ".env",
+            "at": "docker-compose.yml:6"
           }
         ],
         "tools": [
@@ -150,6 +154,10 @@
           {
             "name": "docker-compose.yml",
             "at": "docker-compose.yml:1"
+          },
+          {
+            "name": ".env",
+            "at": "docker-compose.yml:6"
           }
         ],
         "tools": [
@@ -639,7 +647,8 @@
         ]
       },
       "what": "Runs database migrations, seeds MySQL, and executes all node:test integration and unit tests under c8 coverage in CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs once on Node.js 22 and once on Node.js 24 (.github/workflows/ci.yml:33)."
     },
     {
       "kind": "tests",
@@ -886,7 +895,8 @@
         ]
       },
       "what": "Compiles TypeScript to dist/ and starts the Fastify API server and Swagger UI in production mode (npm run start).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "No --env-file here: .env is read by @fastify/env (src/plugins/external/env.ts:93), after src/server.ts:29 and 56 have read LOG_LEVEL and FASTIFY_CLOSE_GRACE_DELAY, so those two must come from the process environment."
     },
     {
       "kind": "starts",
@@ -899,8 +909,11 @@
         "run",
         "dev"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:68",
+      "has": "npm run dev",
+      "from_docs": true,
       "port": 3000,
       "port_in": "src/server.ts:70",
       "before": [
@@ -929,7 +942,7 @@
             "run",
             "db:migrate"
           ],
-          "declared_in": "package.json:21"
+          "declared_in": "README.md:46"
         },
         {
           "root": ".",
@@ -938,7 +951,7 @@
             "run",
             "db:seed"
           ],
-          "declared_in": "package.json:22"
+          "declared_in": "README.md:51"
         }
       ],
       "needs": {
@@ -979,18 +992,21 @@
             "name": ".env",
             "at": "package.json:14"
           }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": "README.md:7"
+          },
+          {
+            "name": "docker",
+            "at": "README.md:29"
+          }
         ]
       },
-      "rests_on": [
-        "docker-compose.yml:1",
-        "package.json:14",
-        "package.json:21",
-        "package.json:22",
-        "src/server.ts:70"
-      ],
-      "why": "No single file starts both MySQL and the Fastify server: docker-compose.yml runs only the MySQL 8.4 database, which must be migrated and seeded before launching the API server.",
-      "what": "Starts MySQL via Docker Compose, migrates and seeds the database, and launches the Fastify API server and Swagger UI.",
-      "in_daodan": "not measured"
+      "what": "Starts the whole system by the steps of the README: MySQL with Docker Compose, migrations, sample data, then the Fastify API server and Swagger UI in development mode.",
+      "in_daodan": "not measured",
+      "note": "The .env file is made by hand from .env.example (README.md:23). README.md:41 also lists npm run db:create, which the Compose container makes unnecessary by creating MYSQL_DATABASE itself (docker-compose.yml:6)."
     },
     {
       "kind": "debug",
@@ -1092,7 +1108,7 @@
           "how": "literal"
         }
       ],
-      "what": "Hostname of the MySQL server; defaults to localhost in the Fastify app, read without fallback by database scripts."
+      "what": "Hostname of the MySQL server; defaults to localhost in the Fastify app, read without a default by the database scripts."
     },
     {
       "name": "MYSQL_PORT",
@@ -1128,7 +1144,7 @@
           "how": "literal"
         }
       ],
-      "what": "TCP port of the MySQL server; defaults to 3306 in @fastify/env."
+      "what": "TCP port of the MySQL server; defaults to 3306 in the Fastify app, read without a default by the database scripts."
     },
     {
       "name": "MYSQL_DATABASE",
@@ -1196,7 +1212,9 @@
         "scripts/create-database.ts:11",
         "scripts/drop-database.ts:11",
         "scripts/migrate.ts:17",
-        "scripts/seed-database.ts:14"
+        "scripts/seed-database.ts:14",
+        "docker-compose.yml:12",
+        ".github/workflows/ci.yml:46"
       ],
       "required": true,
       "default_in": null,
@@ -1243,7 +1261,9 @@
         "scripts/create-database.ts:12",
         "scripts/drop-database.ts:12",
         "scripts/migrate.ts:18",
-        "scripts/seed-database.ts:15"
+        "scripts/seed-database.ts:15",
+        "docker-compose.yml:12",
+        ".github/workflows/ci.yml:46"
       ],
       "required": true,
       "default_in": null,
@@ -1380,7 +1400,7 @@
       "required": false,
       "default_in": "src/plugins/external/env.ts:63",
       "set_in": [],
-      "what": "Sets the Secure attribute on the session cookie (defaults to true; must be false for plain HTTP browser sessions)."
+      "what": "Sets the Secure attribute on the session cookie; defaults to true."
     },
     {
       "name": "RATE_LIMIT_MAX",
@@ -1492,7 +1512,7 @@
           "how": "literal"
         }
       ],
-      "what": "Pino log level when stdout is not a TTY; defaults to silent."
+      "what": "Pino log level when stdout is not a TTY; defaults to silent. With npm run start a value in .env arrives too late: src/server.ts:33 builds the logger before @fastify/env loads the file."
     },
     {
       "name": "FASTIFY_CLOSE_GRACE_DELAY",
@@ -1514,7 +1534,7 @@
           "how": "literal"
         }
       ],
-      "what": "Graceful shutdown delay in milliseconds passed to close-with-grace; defaults to 500."
+      "what": "Graceful shutdown delay in milliseconds passed to close-with-grace; defaults to 500. With npm run start a value in .env arrives too late, as for LOG_LEVEL."
     },
     {
       "name": "CAN_CREATE_DATABASE",
@@ -1604,7 +1624,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to production in .env.example for Node.js/ecosystem behavior; src/server.ts explicitly avoids branching on it."
+      "what": "Set to production in .env.example. No file of the project reads it (src/server.ts:11 advises against it); the template is given as its place because only the installed packages could read it."
     }
   ],
   "logins": [
@@ -1626,9 +1646,14 @@
         "User sign-in",
         "API request authentication and role authorization",
         "Password update",
-        "Service welcome check",
-        "Task creation, listing, and update",
-        "Task image upload, retrieval, and deletion",
+        "Signed-in greeting",
+        "Task listing",
+        "Task reading",
+        "Task creation",
+        "Task update",
+        "Task image upload",
+        "Task image retrieval",
+        "Task image deletion",
         "Task CSV export"
       ],
       "what": "JSON email/password login as the seeded basic user, issuing a signed session cookie."
@@ -1648,7 +1673,7 @@
       },
       "needed_for": [
         "tests of fastify-demo",
-        "Privileged task assignment and deletion"
+        "Task assignment by a moderator"
       ],
       "what": "JSON email/password login as the seeded moderator user (roles: basic, moderator) required for task assignment."
     },
@@ -1667,7 +1692,8 @@
       },
       "needed_for": [
         "tests of fastify-demo",
-        "Privileged task assignment and deletion"
+        "Task deletion by an administrator",
+        "Task assignment by a moderator"
       ],
       "what": "JSON email/password login as the seeded admin user (roles: basic, moderator, admin) required for task deletion."
     },
@@ -1704,12 +1730,18 @@
       "needed_for": [
         "tests of fastify-demo",
         "API request authentication and role authorization",
-        "Service welcome check",
+        "Signed-in greeting",
         "Password update",
-        "Task creation, listing, and update",
-        "Task image upload, retrieval, and deletion",
+        "Task listing",
+        "Task reading",
+        "Task creation",
+        "Task update",
+        "Task image upload",
+        "Task image retrieval",
+        "Task image deletion",
         "Task CSV export",
-        "Privileged task assignment and deletion"
+        "Task assignment by a moderator",
+        "Task deletion by an administrator"
       ],
       "what": "Signed HTTP-only session cookie (named by COOKIE_NAME) obtained from POST /api/auth/login and verified by src/routes/api/autohooks.ts on every /api/* route."
     }
@@ -1719,25 +1751,13 @@
       "class": "no_ui_tests",
       "unit": "fastify-demo",
       "what": "Swagger UI (/api/docs) has no browser or UI tests.",
-      "why": "All 56 tests in test/ use in-process fastify.inject calls against API endpoints and plugins; none opens /api/docs in a browser."
+      "why": "The 56 tests of test/ run in the test process, most of them through fastify.inject; none names /api/docs or opens a browser."
     },
     {
       "class": "other_kind",
       "unit": "fastify-demo",
       "what": "npm run lint (package.json:17, .github/workflows/ci.yml:68) and npm run lint:fix (package.json:18).",
-      "why": "ESLint code linting and auto-fixing commands do not belong to tests, starts, builds, prepares, or debug."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "fastify-demo",
-      "what": "Hardcoded MySQL password literals in docker-compose.yml:5, .github/workflows/ci.yml:41, .github/workflows/ci.yml:44, .github/workflows/ci.yml:84, and .env.example:14.",
-      "why": "Development and CI MySQL passwords are written literally in configuration files; values were not read or copied."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "fastify-demo",
-      "what": "Hardcoded password literals in scripts/seed-database.ts:55, test/helper.ts:34, test/plugins/scrypt.test.ts:15, test/routes/api/auth/auth.test.ts:22, test/routes/api/tasks/tasks.test.ts:65, and test/routes/api/users/users.test.ts:25.",
-      "why": "Seed and test accounts use literal passwords written in TypeScript source rather than environment variables; values were not read or copied."
+      "why": "ESLint checks and fixes do not belong to tests, starts, builds, prepares, debug or deploys."
     },
     {
       "class": "outside_repository",
@@ -1746,10 +1766,22 @@
       "why": "Their commands and execution definitions live outside this repository."
     },
     {
+      "class": "environment_file",
+      "unit": "fastify-demo",
+      "what": "The local .env file that npm run dev and the four database scripts load (package.json:14, 19-22) and that Docker Compose reads for its MYSQL_* values (docker-compose.yml:6-8).",
+      "why": "It is untracked (.gitignore:79). .env.example gives the MySQL and cookie names but leaves COOKIE_SECRET empty (line 21, at least 32 characters by README.md:25) and the three CAN_*_DATABASE flags at 0 (lines 5-7), so each person writes these values."
+    },
+    {
       "class": "not_established",
       "unit": "fastify-demo",
-      "what": "Local .env file values and HTTP vs HTTPS session cookie setup.",
-      "why": ".env is untracked (.gitignore:79), .env.example:21 leaves COOKIE_SECRET empty (requires >=32 chars per README.md:25), and COOKIE_SECURED defaults to true (src/plugins/external/env.ts:63), which prevents browsers from storing cookies over plain local HTTP unless overridden."
+      "what": "Whether a browser keeps the session cookie on http://localhost:3000 with the default settings.",
+      "why": "COOKIE_SECURED defaults to true (src/plugins/external/env.ts:63) and neither README.md nor .env.example mentions it. CI does not set it either and its tests do obtain the cookie (test/helper.ts:38), but through in-process injection: the answer depends on @fastify/session and on the browser, and needs a run."
+    },
+    {
+      "class": "not_established",
+      "unit": "fastify-demo",
+      "what": "How and where the application is deployed.",
+      "why": "No deployment or publication is declared: the two workflows only test and lock threads, docker-compose.yml holds only MySQL, there is no Dockerfile, hosting configuration or publish script, and package.json is at version 0.0.0."
     }
   ]
 }
