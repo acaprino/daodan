@@ -13,10 +13,16 @@ export type Job = { state: string; step?: string | null; detail?: string };
 export type Memory = { free: number; needed: number };
 export type Pass = { state?: string | null; reason?: string | null; memory?: Memory | null };
 export type RunProgress = { step?: string; analyzer?: string; message?: string; done: number; total: number };
+export type EngineProfile = {
+  id: string; label: string; source: 'saved' | 'mukade' | 'vago' | 'env';
+  engine: string; endpoint?: string; base_url?: string; model?: string; protocol?: string; effort?: string;
+  harness_exe?: string; harness_root?: string; harness_target?: string; api_key?: string;
+};
 export type Engine = {
-  engine: string | null; engines: string[]; base_url?: string; model?: string; api_key?: string; unkept?: string | null;
+  engine: string | null; engines: string[]; endpoint?: string; base_url?: string; model?: string; api_key?: string; unkept?: string | null;
   protocol?: string; protocols?: string[]; effort?: string;
   harness_exe?: string; harness_root?: string; harness_target?: string;
+  profile_id?: string | null; profile_label?: string; active_profile?: string | null; profiles?: EngineProfile[];
   vago?: boolean; mukade?: boolean;
 };
 export type HarnessInstallation = {

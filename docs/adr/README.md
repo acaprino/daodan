@@ -182,6 +182,7 @@ reasons live here.
 | 2026-12-11 | [Leave UI detection a stub with a declared gap until a person configures an engine](2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) | Accepted |
 | 2026-12-14 | [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md) | Accepted |
 | 2026-12-18 | [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) | Accepted |
+| 2026-12-23 | [Run configured AI profiles across non-mechanical pipeline steps](2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | Accepted |
 
 ### Map, project file and UI
 

@@ -3056,7 +3056,9 @@
     "benchmarks/minimum-product/results/pilot-2026-12-23-recheck-desktop.json",
     "benchmarks/module-runtime/pilot_targets.py",
     "benchmarks/module-runtime/pilot-targets.tsv",
-    "benchmarks/module-runtime/modal_corpus.py"
+    "benchmarks/module-runtime/modal_corpus.py",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-catalogue-base.jsonl",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-catalogue-django.json"
    ],
    "madre": null,
    "storia": [
@@ -3233,6 +3235,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Dopo la PR #199 il pilota ritrova 101 comandi su 101, inclusi 39 spostati, e le tre build delle prove esplicite. Un riferimento ambiguo o cambiato blocca la prova prima delle macchine. Passano 174 test. Restano da misurare gli esiti automatici."
+    },
+    {
+     "giro": 106,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Pilota automatico sui cinque progetti. Passano 4 obiettivi di test su 15, due in più. Dei 4 avvii osservati su 6 solo Paperless UI risponde con stato ready. Healthchecks perde questo stato. Wger e NetBox restano fuori dai conteggi. W3 resta aperta."
     }
    ]
   },
@@ -4596,7 +4604,8 @@
     "benchmarks/minimum-product/results/pilot-2026-12-23-control-reverse.jsonl",
     "benchmarks/module-runtime/modal_corpus.py",
     "benchmarks/minimum-product/results/pilot-2026-12-23-correction.jsonl",
-    "benchmarks/minimum-product/results/pilot-2026-12-23-recheck-janura.jsonl"
+    "benchmarks/minimum-product/results/pilot-2026-12-23-recheck-janura.jsonl",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-catalogue-janura.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -4647,6 +4656,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Una coppia di prove dopo le correzioni. Janura risponde a 14 richieste su 26. Quattro progetti riprendono il piano di base. Due correzioni eseguite su LLDAP senza avviare il server. Nessun obiettivo guadagnato o perso. Piani incompleti, decisione di D19.3 invariata."
+    },
+    {
+     "giro": 106,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Janura risponde a 12 richieste su 23. Quattro progetti usano il piano di base. Le due correzioni eseguite su LLDAP lasciano fermo il server. Nessun obiettivo guadagnato o perso rispetto alla base. Confronto incompleto."
     }
    ]
   },
@@ -7587,6 +7602,18 @@
    "testa": "3784ed87b5ddacd646d2aaa183f42c052021cf00",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 106,
+   "data": "2026-12-23",
+   "testa": "a0b26b36f765ad0f924e89a2bfb2ef9292a4bf7a",
+   "eseguite": [
+    "D07.4",
+    "D19.2"
    ],
    "chiuse": [],
    "riparazione": false,

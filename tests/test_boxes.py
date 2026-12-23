@@ -153,6 +153,27 @@ def test_existing_settings_and_snapshot_survive_the_rename(tmp_path):
     assert delegated_tasks.recorded(path, box.TASK) == saved
 
 
+def test_daodan_engine_environment_feeds_delegated_tasks_without_exposing_api_keys():
+    assert delegated_tasks.raw_setting("commands", {"OPENAI_API_KEY": "sk-only"}) is None
+    assert delegated_tasks.setting("commands", {"DAODAN_ENGINE": "claude_code"}) == {"engine": "claude_code"}
+    remote_env = {
+        "DAODAN_ENGINE": "remote",
+        "DAODAN_API_BASE_URL": "https://e.example/v1",
+        "DAODAN_API_MODEL": "m",
+        "DAODAN_API_KEY": "sk-secret",
+    }
+    raw = delegated_tasks.raw_setting("commands", remote_env)
+    assert raw is not None and "sk-secret" not in raw
+    assert json.loads(raw) == {
+        "api_key_env": "DAODAN_API_KEY",
+        "base_url": "https://e.example/v1",
+        "engine": "remote",
+        "model": "m",
+        "protocol": "openai-chat",
+    }
+    assert delegated_tasks.raw_setting("commands", {**remote_env, "DAODAN_TASK": '{"engine":"codex"}'}) == '{"engine":"codex"}'
+
+
 def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(tmp_path):
     readme = f"token {SECRET}\n"
     write(tmp_path, {"package.json": PACKAGE, "README.md": readme})

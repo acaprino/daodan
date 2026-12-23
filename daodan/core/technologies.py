@@ -208,26 +208,106 @@ def python_installed(module: dict, environment: dict, evidence: dict) -> list[di
 
 
 def runtime_stack(manifest: Path) -> dict:
-    """Overlay the optional host proposals and installed Python evidence only when reading."""
-    from daodan.core.delegated_tasks import hosts
-    record = ensure(manifest)
-    if review := hosts.recorded(manifest, record):
-        record = {**record, "host_review": review}
-    if not manifest.with_name("engine-edges.sqlite").is_file():
-        return record
-    from daodan.core import engine_pass
-    environment, _, _ = engine_pass.indexed_dependencies(manifest)
-    if not environment:
-        return record
-    graph = modules.load_graph(modules.graph_name(manifest))
-    evidence = {unit["id"]: unit for unit in record["modules"]}
-    packages = {m["id"]: python_installed(m, environment, evidence.get(m["id"], {})) for m in graph["modules"]}
+    """Overlay Step 4 AI consolidations (`hosts`, `stack_review`, `runnable`, `ui.json`) and installed Python evidence
+    when reading, keeping raw tool declarations (`technologies`, `libraries`, `resolved_libraries`) intact."""
+    import posixpath
+    from daodan.core import ui_context
+    from daodan.core.delegated_tasks import hosts, runnable, stack_review
 
-    def enrich(unit):
+    record = ensure(manifest)
+    if host_rev := hosts.recorded(manifest, record):
+        record = {**record, "host_review": host_rev}
+    stack_rev = stack_review.recorded(manifest)
+    if stack_rev:
+        record = {**record, "stack_review": stack_rev}
+    run_rec = runnable.recorded(manifest)
+    classified = ({one["id"]: one for one in (run_rec.get("output") or {}).get("modules") or ()
+                   if isinstance(one, dict) and one.get("id")}
+                  if run_rec.get("state") == "ran" else {})
+    proposals_by_mod: dict[str, list[dict]] = {}
+    if stack_rev and stack_rev.get("state") == "ran":
+        for prop in (stack_rev.get("output") or {}).get("proposals") or ():
+            if isinstance(prop, dict) and isinstance(prop.get("module"), str):
+                proposals_by_mod.setdefault(prop["module"], []).append(prop)
+    ui_rec = ui_context.recorded(manifest)
+    ui_by_root: dict[str, list[dict]] = {}
+    if ui_rec.get("state") == "ran":
+        for target in ui_rec.get("targets") or ():
+            if isinstance(target, dict) and target.get("surface") and target.get("kind"):
+                root = posixpath.normpath(str(target.get("root") or "."))
+                ui_by_root.setdefault(root, []).append({
+                    "surface": target["surface"],
+                    "kind": target["kind"],
+                    "technology": target.get("technology"),
+                    "name": target.get("name"),
+                    "provenance": "model",
+                })
+
+    packages: dict[str, list[dict]] = {}
+    if manifest.with_name("engine-edges.sqlite").is_file():
+        from daodan.core import engine_pass
+        environment, _, _ = engine_pass.indexed_dependencies(manifest)
+        if environment:
+            graph = modules.load_graph(modules.graph_name(manifest))
+            evidence = {unit["id"]: unit for unit in record["modules"]}
+            packages = {m["id"]: python_installed(m, environment, evidence.get(m["id"], {})) for m in graph["modules"]}
+
+    registry_by_id = {entry["id"]: entry for entry in service_registry.load()["entries"]}
+
+    def enrich(unit: dict) -> dict:
+        out = dict(unit)
         installed = packages.get(unit["id"])
-        if not installed:
-            return unit
-        return {**unit, "installed_libraries": [*unit.get("installed_libraries", ()), *installed]}
+        if installed:
+            out["installed_libraries"] = [*unit.get("installed_libraries", ()), *installed]
+        verdict = classified.get(unit["id"])
+        if verdict is not None:
+            if verdict.get("category") is not None:
+                out["module_category"] = verdict["category"]
+            if verdict.get("kind") is not None:
+                out["module_kind"] = verdict["kind"]
+            if isinstance(verdict.get("surfaces"), list):
+                out["surfaces"] = list(verdict["surfaces"])
+            if isinstance(verdict.get("runnable"), bool):
+                out["runnable"] = verdict["runnable"]
+            if isinstance(verdict.get("description"), str) and verdict["description"].strip():
+                out["ai_description"] = verdict["description"].strip()
+        props = proposals_by_mod.get(unit["id"])
+        if props:
+            scopes: dict[str, str] = {}
+            challenged: list[dict] = []
+            suggested: list[dict] = []
+            for prop in props:
+                cand = prop.get("candidate")
+                decision = prop.get("decision")
+                scope = prop.get("scope") or "unknown"
+                if not isinstance(cand, str):
+                    continue
+                if decision == "support":
+                    scopes[cand] = scope
+                elif decision == "challenge":
+                    challenged.append({"id": cand, "scope": scope, "cited": prop.get("cited") or [], "provenance": "model"})
+                elif decision == "suggest" and not prop.get("component"):
+                    reg = registry_by_id.get(cand, {})
+                    suggested.append({
+                        "id": cand,
+                        "name": reg.get("name") or cand,
+                        "category": reg.get("category") or "tecnologia",
+                        "type": reg.get("type") or "altro",
+                        "scope": scope,
+                        "cited": prop.get("cited") or [],
+                        "provenance": "model",
+                    })
+            if scopes:
+                out["technology_scopes"] = scopes
+            if challenged:
+                out["challenged_technologies"] = challenged
+            if suggested:
+                out["suggested_technologies"] = suggested
+        roots = [posixpath.normpath(str(p or ".")) for p in (unit.get("paths") or ())]
+        ui_hits = [item for r in roots for item in ui_by_root.get(r, ())]
+        if ui_hits:
+            out["ui_targets"] = ui_hits
+        return out
 
     return {**record, **{key: [enrich(unit) for unit in record[key]] for key in ("modules", "units")}}
 

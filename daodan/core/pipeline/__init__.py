@@ -127,7 +127,7 @@ class ReadCode(Step[SnapshotContext]):
 
 
 class FindModules(Step[Context]):
-    TASKS = ("hosts",)
+    TASKS = ("hosts", "stack_review", "runnable")
     NAME, INPUTS, OPTIONAL = "find_modules", ("inventory", "stack"), ("stack",)
     PRODUCTS = {
         "modules": Product({"count": COUNT}, lambda r: {"count": r["modules"]}),
@@ -227,6 +227,17 @@ class FindModules(Step[Context]):
             except Exception as error:  # noqa: BLE001 - the same: only the exception's type is said
                 gap = {"kind": "box_stack_review_failed", "detail": f"stack review unavailable ({type(error).__name__})"}
                 bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
+        runnable_ready = False
+        try:  # Step 4 module role/category/surface/runnable classification, reused by Step 7 and visual envelope
+            from daodan.core.delegated_tasks import runnable
+            run_rec = runnable.ensure(manifest, graph=synced, premap_record=record)
+            runnable_ready = run_rec["state"] != "failed"
+            if run_rec["state"] != "stub":
+                for gap in run_rec["gaps"]:
+                    bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
+        except Exception as error:  # noqa: BLE001 - classification failure never blocks module discovery
+            gap = {"kind": "box_runnable_failed", "detail": f"module classification unavailable ({type(error).__name__})"}
+            bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
         try:  # cached pre-Step-7 UI classification (`ui.json`): read in < 5 ms by plan/visual/dynamic
             ui_context.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None)
             ui_ready = True
@@ -235,18 +246,17 @@ class FindModules(Step[Context]):
                      cause=f"{type(error).__name__}: {error}",
                      remedy="the analysis goes on without the detected interfaces; analyze again")
         return {**FindModules.summary(manifest, graph, synced, record, found),
-                "hosts_ready": hosts_ready, "ui_ready": ui_ready}
+                "hosts_ready": hosts_ready, "runnable_ready": runnable_ready, "ui_ready": ui_ready}
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
-        """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies and
-        `ui.json` are fresh and the graph holds this pre-map (`modules.sync_with_premap` would leave it as it is); else
-        None."""
+        """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies,
+        `runnable` and `ui.json` are fresh and the graph holds this pre-map; else None."""
         from daodan.core import modules
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
-        from daodan.core.delegated_tasks import hosts, stack_review
+        from daodan.core.delegated_tasks import hosts, runnable, stack_review
         manifest = context.manifest
         try:
             record = premap.current(manifest, runner=context.runner)
@@ -261,14 +271,19 @@ class FindModules(Step[Context]):
         tech = technologies.fresh(manifest, facts=record)
         if not tech or stack_review.state(manifest, records=(tech, record, synced)) != "fresh":
             return None
+        if runnable.state(manifest, graph=synced, premap_record=record) != "fresh":
+            return None
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
             return None
         if context.runner is not None:
             premap.ask_again(record)
         # The optional review can supply partial findings. It never determines whether the build model is fresh.
         review = hosts.recorded(manifest, tech)
+        run_rec = runnable.recorded(manifest)
         return {**FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech),
-                "hosts_ready": bool(review and review["state"] != "failed"), "ui_ready": True}
+                "hosts_ready": bool(review and review["state"] != "failed"),
+                "runnable_ready": bool(run_rec and run_rec["state"] != "failed"),
+                "ui_ready": True}
 
     @staticmethod
     def summary(manifest: Path, graph: dict, synced: dict, record: dict, found: dict | str) -> dict:
@@ -309,6 +324,13 @@ class FindEntryPoints(Step[Context]):
         found = entry_points.ensure(manifest, runner=context.runner, report=source)
         for gap in found.get("gaps", []):
             bus.emit("gap", gap.get("detail") or gap["kind"], step=FindEntryPoints.NAME, gap=gap)
+        if not context.fast_scan:
+            from daodan.core import graph_consolidation
+            try:
+                graph_consolidation.classify_entry_shapes(manifest)
+            except Exception as error:  # noqa: BLE001 - model shape classification never blocks entry discovery
+                bus.emit("log", f"entry shape classification: {type(error).__name__}", step=FindEntryPoints.NAME,
+                         level="warning")
         return FindEntryPoints.summary(manifest, found)
 
     @staticmethod
@@ -588,7 +610,27 @@ class AssembleGraph(Step[Context]):
             detail = (f"calls between {one} and {other} are not resolved: each analyzer reads its own index, so a "
                       "project symbol of the other language can read as external")
             say(detail, {"kind": "not-joined", "languages": [one, other], "detail": detail})
+        consolidation: dict[str, dict] = {}
+        if state is not None and not context.fast_scan:
+            from daodan.core import graph_consolidation
+            try:
+                consolidation["links"] = graph_consolidation.consolidate_links(context.manifest)
+            except Exception as error:  # noqa: BLE001 - AI consolidation never blocks static graph assembly
+                context.bus.emit("log", f"link rules consolidation: {type(error).__name__}", step=AssembleGraph.NAME,
+                                 level="warning")
         routes = AssembleGraph.routes(context, say) if state is not None else None
+        if state is not None and graph["state"] == "fresh" and not context.fast_scan:
+            from daodan.core import graph_consolidation
+            try:
+                consolidation["system_map"] = graph_consolidation.consolidate_system_map(context.manifest)
+            except Exception as error:  # noqa: BLE001
+                context.bus.emit("log", f"system map consolidation: {type(error).__name__}", step=AssembleGraph.NAME,
+                                 level="warning")
+            try:
+                consolidation["cards"] = graph_consolidation.consolidate_cards(context.manifest)
+            except Exception as error:  # noqa: BLE001
+                context.bus.emit("log", f"documentation cards consolidation: {type(error).__name__}",
+                                 step=AssembleGraph.NAME, level="warning")
         ui_controls = (dynamic or {}).get("ui_controls", [])
         ui_gaps = (dynamic or {}).get("ui_gaps", [])
         optional = {"not-observed"} if dynamic is None else set()
@@ -608,6 +650,7 @@ class AssembleGraph(Step[Context]):
                                     for language, entry in languages.items()})
         return {"languages": languages, "module_graph": graph["state"], "assembly": assembly,
                 **({"routes": routes} if routes else {}),
+                **({"consolidation": consolidation} if consolidation else {}),
                 **({"no_analyzer": unserved} if unserved else {}), **({"not_joined": apart} if apart else {})}
 
     @staticmethod

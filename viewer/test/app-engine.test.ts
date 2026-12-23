@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  askedWord, askNote, DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions,
-  harnessInstallOptions, hasKey, isLocalHarness, keyHelp, lastQuestion, mcpFacts, modelChoiceOptions, needsEndpoint,
-  NO_ENGINE, protocolOptions, responseAgent, responseStreamStatus, toolUse,
+  analysisProfileGate, askedWord, askNote, DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions,
+  engineProfileOptions, harnessInstallOptions, hasKey, isLocalHarness, keyHelp, lastQuestion, mcpFacts, modelChoiceOptions, needsEndpoint,
+  NEW_PROFILE, NO_ENGINE, protocolOptions, responseAgent, responseStreamStatus, selectedAnalysisProfile, toolUse,
 } from '../app/engine.ts';
 
 const context = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'r1' };
@@ -130,4 +130,29 @@ test('Vago installations, Mukade models, remote protocol and efforts are mapped 
     { id: 'motore', name: 'Motore' },
     { id: 'custom', name: 'custom' },
   ]);
+});
+
+test('multiple AI profiles list saved, Mukade and Vago entries and gate pre-analysis selection cleanly', () => {
+  const profiles = [
+    { id: 'openai-work', label: 'OpenAI Lavoro', source: 'saved' as const, engine: 'remote', base_url: 'https://api.openai.com/v1', model: 'gpt-5.4', api_key: 'set' },
+    { id: 'mukade-janura', label: 'janura · qwen3', source: 'mukade' as const, engine: 'remote', endpoint: 'janura', model: 'qwen3' },
+    { id: 'vago-codex', label: 'Codex', source: 'vago' as const, engine: 'codex', harness_target: 'codex@native' },
+  ];
+  assert.deepEqual(engineProfileOptions(profiles, true), [
+    { value: 'openai-work', label: 'OpenAI Lavoro' },
+    { value: 'mukade-janura', label: 'janura · qwen3 · Mukade' },
+    { value: 'vago-codex', label: 'Codex · locale' },
+    { value: NEW_PROFILE, label: '+ Nuovo profilo…' },
+  ]);
+  assert.equal(engineProfileOptions(profiles, false).length, 3);
+  assert.equal(analysisProfileGate({ server: { engine: { engine: null, engines: ['remote'], profiles: [] } } }), 'configure');
+  assert.equal(analysisProfileGate({ server: { engine: { engine: null, engines: ['remote', 'codex'], profiles, active_profile: null } } }), 'choose');
+  assert.equal(analysisProfileGate({
+    server: { engine: { engine: null, engines: ['remote', 'codex'], profiles, active_profile: null } },
+    analysisProfile: 'vago-codex',
+  }), 'ready');
+  assert.equal(selectedAnalysisProfile({
+    server: { engine: { engine: 'remote', engines: ['remote'], profiles, active_profile: 'openai-work' } },
+    analysisProfile: '',
+  }), 'openai-work');
 });

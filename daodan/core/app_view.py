@@ -206,17 +206,26 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
         for service in module.get("configured_services", []):
             service_roots.setdefault((service["name"], service["declared_in"]), set()).add(root)
         declared = [tool["declared_in"] for tool in module.get("toolchains", [])]
-        units.append({
+        mod_info = described.get(module["id"], {})
+        unit_desc = mod_info.get("description") or module.get("ai_description") or ""
+        desc_prov = mod_info.get("description_provenance") or ("model" if not mod_info.get("description") and module.get("ai_description") else None)
+        unit_row = {
             "id": module["id"], "name": module["name"], "root": root, "kind": module.get("kind"),
-            "status": described.get(module["id"], {}).get("status"),
-            "description": described.get(module["id"], {}).get("description") or "",
+            "status": mod_info.get("status"),
+            "description": unit_desc,
+            **({"description_provenance": desc_prov} if desc_prov else {}),
+            **({k: module[k] for k in ("module_category", "module_kind", "surfaces", "runnable", "ui_targets") if k in module}),
             "manifest": next(iter(declared + [item["path"] for item in module.get("libraries", [])]), None),
-            "dependencies": _dependencies(module)})
+            "dependencies": _dependencies(module),
+        }
+        units.append(unit_row)
         library_sources = {item["id"]: item for item in module.get("libraries", []) if item.get("id")}
         installed_versions = defaultdict(set)
         for lib, row in zip(module.get("libraries", []), units[-1]["dependencies"]):
             if lib.get("id") and row.get("installed_version"):
                 installed_versions[lib["id"]].add(row["installed_version"])
+        scopes = module.get("technology_scopes") or {}
+        challenged = {item["id"]: item for item in module.get("challenged_technologies") or () if isinstance(item, dict) and item.get("id")}
         for ident in module.get("technologies", []):
             found = known.get(ident)
             if found is None:
@@ -225,10 +234,29 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             if sign is None:  # older records did not retain the module's declaring site
                 signs = (s for s in found.get("signs", []) if module_declaration(s))
                 sign = library_sources.get(ident) or next((s for s in signs if any(inside(s["path"], path) for path in paths)), {})
+            review_meta = {}
+            if ident in scopes:
+                review_meta = {"scope": scopes[ident], "review": "supported", "review_provenance": "model"}
+            elif ident in challenged:
+                review_meta = {"scope": challenged[ident].get("scope") or "unknown", "review": "challenged", "review_provenance": "model"}
             technologies.append({"name": found["name"], "category": found.get("category") or "tecnologia",
                                  "source": (sign.get("path") or "") + (f":{sign['line']}" if sign.get("line") else ""),
                                  **({"version": next(iter(installed_versions[ident]))} if len(installed_versions[ident]) == 1 else {}),
-                                 "unit": root, "state": "recognized", **({"mark": ident} if ident in logos else {})})
+                                 "unit": root, "state": "recognized", **review_meta,
+                                 **({"mark": ident} if ident in logos else {})})
+        for sug in module.get("suggested_technologies") or ():
+            cited = (sug.get("cited") or [{}])[0]
+            cite_src = (cited.get("path") or "") + (f":{cited['line']}" if cited.get("line") else "")
+            technologies.append({
+                "name": sug["name"],
+                "category": sug.get("category") or "tecnologia",
+                "source": cite_src,
+                "unit": root,
+                "state": "inferred",
+                "provenance": "model",
+                "scope": sug.get("scope") or "unknown",
+                **({"mark": sug["id"]} if sug.get("id") in logos else {}),
+            })
         technologies.extend({"name": tool["tool"], "category": "toolchain", "version": tool.get("version") or "",
                              "source": tool["declared_in"], "unit": root, "state": "declared"}
                             for tool in module.get("toolchains", []))

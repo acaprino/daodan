@@ -1,0 +1,53 @@
+{
+  "daodan": "a0b26b36f765ad0f924e89a2bfb2ef9292a4bf7a",
+  "verify": true,
+  "explore": false,
+  "planner": false,
+  "repetition": 1,
+  "automatic_approvals": true,
+  "run": "ap-zdp9IlMrOm7uz5tEbcTwLy",
+  "projects": {
+    "netbox": {
+      "commit": "836c1e43a0e812984d54bc6ccf59e869e4aaed6b",
+      "state": "blocked",
+      "phase": "baseline",
+      "seconds": 1817.3,
+      "kiri_seconds": 1802.0,
+      "exit": -1
+    },
+    "wger": {
+      "commit": "d4cc7d7769e6d77354242510a08cac89e8704c69",
+      "state": "ran",
+      "seconds": 293.8,
+      "kiri_seconds": 278.8,
+      "django": [
+        {
+          "root": ".",
+          "runner": "django test",
+          "argv": [
+            "uv",
+            "run",
+            "./manage.py",
+            "test",
+            "--parallel",
+            "auto"
+          ],
+          "declared_in": ".github/workflows/ci.yml#jobs.ci-job.steps.7"
+        }
+      ],
+      "checks": [
+        {
+          "path": ".github/workflows/ci.yml#jobs.ci-job.steps.7",
+          "state": "failed",
+          "exit": 1
+        }
+      ],
+      "gaps": [
+        "ci_step_not_run",
+        "image_build_failed",
+        "module_test_failed"
+      ],
+      "setup_error": "KeyError: DJANGO_DB_ENGINE"
+    }
+  }
+}

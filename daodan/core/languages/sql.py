@@ -106,23 +106,63 @@ def _byte_span(content: str, start: int, end: int) -> list[int]:
 
 
 _HOLE_TOKEN = "__daodan_hole__"
+_SKIP_LEAD_WORDS = frozenset({
+    "begin", "commit", "end", "rollback", "savepoint", "release", "pragma",
+    "set", "show", "deallocate", "discard", "listen", "unlisten", "notify", "checkpoint",
+})
+
+
+def _leading_keyword(stmt: str) -> str:
+    idx = 0
+    size = len(stmt)
+    while idx < size:
+        if stmt[idx].isspace():
+            idx += 1
+        elif stmt.startswith("--", idx):
+            nl = stmt.find("\n", idx + 2)
+            idx = size if nl < 0 else nl + 1
+        elif stmt.startswith("/*", idx):
+            end = stmt.find("*/", idx + 2)
+            idx = size if end < 0 else end + 2
+        else:
+            break
+    start = idx
+    while idx < size and (stmt[idx].isalpha() or stmt[idx] == "_"):
+        idx += 1
+    return stmt[start:idx].casefold()
 
 
 def _replace_unquoted_holes(content: str) -> str | None:
-    """Replace `${...}` holes outside SQL quotes with `_HOLE_TOKEN`; return None on an unclosed hole."""
+    """Replace `${...}` holes and PEP 249 `%s` / `%(name)s` placeholders outside SQL quotes and comments."""
     out: list[str] = []
     idx = 0
     size = len(content)
     while idx < size:
         ch = content[idx]
-        if ch in ("'", '"'):
-            quote = ch
+        if content.startswith("--", idx):
+            nl = content.find("\n", idx + 2)
+            end = size if nl < 0 else nl + 1
+            out.append(content[idx:end])
+            idx = end
+            continue
+        if content.startswith("/*", idx):
+            close = content.find("*/", idx + 2)
+            end = size if close < 0 else close + 2
+            out.append(content[idx:end])
+            idx = end
+            continue
+        if ch in ("'", '"', "`", "["):
+            quote = "]" if ch == "[" else ch
             out.append(ch)
             idx += 1
             while idx < size:
                 cur = content[idx]
                 out.append(cur)
                 idx += 1
+                if cur == "\\" and quote == "'" and idx < size:
+                    out.append(content[idx])
+                    idx += 1
+                    continue
                 if cur == quote:
                     if idx < size and content[idx] == quote:
                         out.append(content[idx])
@@ -146,6 +186,25 @@ def _replace_unquoted_holes(content: str) -> str | None:
             out.append(_HOLE_TOKEN)
             idx = end + 1
             continue
+        if ch == "%" and idx + 1 < size:
+            nxt = content[idx + 1]
+            if nxt == "%":
+                out.append("%")
+                idx += 2
+                continue
+            if nxt == "s" and (idx + 2 >= size or not (content[idx + 2].isalnum() or content[idx + 2] in ("_", "$"))):
+                if idx == 0 or not (content[idx - 1].isalnum() or content[idx - 1] in ("_", "$", ")", '"', "'", "`", "]")):
+                    out.append("?")
+                    idx += 2
+                    continue
+            if nxt == "(":
+                end = content.find(")s", idx + 2)
+                if end > idx + 2 and "\n" not in content[idx + 2:end] and (
+                    end + 2 >= size or not (content[end + 2].isalnum() or content[end + 2] in ("_", "$"))
+                ):
+                    out.append("?")
+                    idx = end + 2
+                    continue
         out.append(ch)
         idx += 1
     return "".join(out)
@@ -191,6 +250,8 @@ def statement_tables(content: str) -> tuple[list[dict[str, object]], bool, bool]
     parse_failed = False
 
     for stmt_line, stmt_text in statements:
+        if _leading_keyword(stmt_text) in _SKIP_LEAD_WORDS:
+            continue
         prepared = _replace_unquoted_holes(stmt_text)
         if prepared is None:
             parse_failed = True

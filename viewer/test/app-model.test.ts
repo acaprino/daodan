@@ -1011,6 +1011,43 @@ test('Vago harnesses and Mukade models load through the engine actions, stay qui
   racing.editEngine({ engine: 'claude_code', base_url: 'https://evil.test/v1', api_key: 'sk-hidden', model: '' });
   await racing.saveEngine();
   assert.deepEqual(racingAsked('/api/app/engine')[1].body, { engine: 'claude_code', model: '' });
+
+  // Creating, switching, deleting, and pre-selecting named AI profiles before starting an analysis
+  const profilesList = [
+    { id: 'openai-work', label: 'OpenAI Lavoro', source: 'saved' as const, engine: 'remote', base_url: 'https://api.openai.com/v1', model: 'gpt-5.4', api_key: 'set' },
+    { id: 'vago-codex', label: 'Codex', source: 'vago' as const, engine: 'codex', harness_target: 'codex@native' },
+  ];
+  const { model: multi, sources: multiSources, now: multiNow, asked: multiAsked } = setup({
+    '/api/app/check': () => ({ state: 'accessible', repository: context.repository, default: 'main', branches: [{ name: 'main', commit: context.commit }] }),
+    '/api/app/engine': call => ({
+      engine: call.body.select_profile === 'vago-codex' ? 'codex' : 'remote',
+      engines: ['remote', 'codex'],
+      active_profile: call.body.select_profile || 'openai-2',
+      profile_id: call.body.select_profile || 'openai-2',
+      profile_label: call.body.profile_label || 'Codex',
+      profiles: profilesList,
+    }),
+    '/api/app/select': () => ({ ...none, job: { state: 'preparing', step: 'checkout', detail: 'main' } }),
+  });
+  multi.start();
+  multiSources[0].send('app', {
+    ...none,
+    engine: { engine: 'remote', engines: ['remote', 'codex'], active_profile: 'openai-work', profile_id: 'openai-work', profiles: profilesList },
+  });
+  assert.equal(multiNow().analysisProfile, 'openai-work');
+  multi.startNewProfile();
+  multi.editEngine({ profile_label: 'OpenAI Personale', model: 'gpt-5.4-mini', api_key: 'sk-2' });
+  await multi.saveEngine();
+  assert.equal(multiAsked('/api/app/engine')[0].body.profile_id, 'new');
+  assert.equal(multiAsked('/api/app/engine')[0].body.profile_label, 'OpenAI Personale');
+  await multi.selectEngineProfile('vago-codex');
+  assert.deepEqual(multiAsked('/api/app/engine')[1].body, { select_profile: 'vago-codex' });
+  assert.equal(multiNow().analysisProfile, 'vago-codex');
+  multi.setRepositoryUrl('https://github.com/demo/shop');
+  await multi.verifyRepositoryUrl();
+  multi.pickAnalysisProfile('openai-work');
+  await multi.selectRepository();
+  assert.deepEqual(multiAsked('/api/app/select')[0].body, { url: 'https://github.com/demo/shop', branch: 'main', profile: 'openai-work' });
 });
 
 test('a question is asked once and its answer read to the end', async t => {

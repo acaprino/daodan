@@ -3247,6 +3247,18 @@ di supporto in base alla revisione, al modulo, alla fonte e al comando completo.
 di interfaccia disponibili. Si ferma prima di avviare le macchine se una voce è cambiata o ambigua.
 Passano 174 test. I comandi di riferimento restano separati dalle scelte automatiche.
 
+**Controllo del 23 dicembre, giro 106.** Nel [pilota automatico su `a0b26b36f`](../../../benchmarks/minimum-product/pilot.md#pilot-after-the-catalogue-review)
+passano quattro obiettivi di test su 15. Si aggiungono i 132 test del terminale di Alacritty
+e i 31 del browser di Paperless. Restano validi entrambi gli obiettivi della mattina.
+Si osservano quattro avvii su sei. Solo Paperless UI risponde con stato `ready` (HTTP 200).
+Healthchecks risponde ancora HTTP 400. La suite Django ora riconosciuta non parte nell’immagine.
+Nella prova separata manca `coverage`. Nessuno dei cinque progetti soddisfa tutti i criteri di W3.
+
+Nei [due controlli esterni](../../../benchmarks/minimum-product/pilot.md#django-controls-outside-the-pilot)
+Wger usa il comando diretto e si ferma perché manca `DJANGO_DB_ENGINE`. NetBox raggiunge
+il limite di tempo senza restituire il piano. Manca una seconda conferma del problema con `coverage`.
+Passano 176 test di regressione, compreso il confronto dei singoli moduli nelle due modalità.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):
@@ -4678,6 +4690,13 @@ Janura risponde a 14 richieste su 26. Le altre 12 raggiungono il limite prima di
 Quattro visite usano il piano di base. Per LLDAP due correzioni vengono eseguite senza avviare il server.
 La terza richiesta resta senza risposta. Nessun obiettivo guadagnato o perso.
 Una sola coppia con piani incompleti lascia invariata la decisione di D19.3.
+
+**Controllo del 23 dicembre, giro 106.** Nel [confronto su `a0b26b36f`](../../../benchmarks/minimum-product/pilot.md#one-assisted-comparison)
+Janura risponde a 10 richieste iniziali su 17 e a due richieste di correzione su sei.
+Quattro progetti usano il piano di base. Per LLDAP, l’unico piano parziale, entrambe le correzioni
+lasciano fermo il server. Restano quattro obiettivi di test su 15 e un avvio verificato su sei.
+Il piano di base impiega 55,58 minuti Kiri e quello assistito 53,67 con 680.033 caratteri in ingresso.
+Il confronto incompleto non dimostra un beneficio aggiuntivo. Resta valida la decisione di D19.3.
 
 **Scheda originale del foglio Jira.** Titolo: Confrontare piano nativo, piano IA e correzioni. Bloccata da: D19.1, D07.3, D07.2. Sblocca: D19.3.
 
