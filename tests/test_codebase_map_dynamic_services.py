@@ -1458,6 +1458,10 @@ def test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them
 
     with mock.patch.object(container, "run_commands", recorded), \
             mock.patch.object(container_runner, "fetched", lambda url, sha, name: Path("/host") / name):
+        from daodan.core import egress, preparation
+        asked, _ = egress.preflight(str(project.resolve()), preparation.toolchains([], required=["rust"])["hosts"])
+        for request in asked:
+            egress.respond(request["host"], str(project.resolve()), "once")
         for tool in ("daodan-dockerfile", "renovate", "cargo"):
             container_runner.runner(manifest)([{"tool": tool, "argv": [tool], "cwd": ".", "env": {}}])
     assert given == [True, False, False]

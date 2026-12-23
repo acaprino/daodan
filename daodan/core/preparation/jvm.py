@@ -390,19 +390,10 @@ def properties(path: Path) -> tuple[dict[str, str], dict[str, int], str | None]:
     return parse_properties(path.read_text(encoding="utf-8", errors="replace"))
 
 
-def wanted(
-    project_dir: Path,
-    *,
-    gradle: tuple[str, str] = GRADLE,
-    maven: tuple[str, str] = MAVEN,
-) -> list[tuple[str, str, str | None, str]]:
+def wanted(project_dir: Path) -> list[tuple[str, str, str | None, str]]:
     """`(tool, url, sha256, where)` of each Gradle or Maven build tool `project_dir` asks for."""
     project_dir, out = Path(project_dir), []
     wrappers = {"gradle": "gradle/wrapper/gradle-wrapper.properties", "maven": ".mvn/wrapper/maven-wrapper.properties"}
-    defaults = {
-        "gradle": (f"{GRADLE_SITE}gradle-{gradle[0]}-bin.zip", gradle[1]),
-        "maven": (f"{MAVEN_SITE}{maven[0]}/apache-maven-{maven[0]}-bin.zip", maven[1]),
-    }
     for tool in BUILD_TOOLS:
         if not any((project_dir / name).is_file() for name in RESTORES[tool]["marks"]):
             continue
@@ -417,9 +408,16 @@ def wanted(
             from daodan.core import container
             raise container.Gap(f"the {tool} wrapper ({wrappers[tool]}) could not be read: {unread}",
                                 f"check the syntax of {wrappers[tool]}")
-        else:
-            out.append((tool, *defaults[tool], "Daodan's default"))
     return out
+
+
+def unwrapped(project_dir: Path, only: str | None = None) -> set[str]:
+    """Build tools without a wrapper distribution. Leave wrapper URL and digest validation to builders."""
+    if only in ("ant", "sbt"):
+        return {only}
+    wrapped = {item[0] for item in wanted(project_dir)}
+    return {tool for tool in BUILD_TOOLS if tool not in wrapped and only in (None, tool)
+            and (tool == only or any((project_dir / name).is_file() for name in RESTORES[tool]["marks"]))}
 
 
 def registries(project_dir: Path) -> tuple[str, ...]:
@@ -467,8 +465,6 @@ def builders(
     only: str | None = None,
     *,
     fetch_tool: Callable[..., Path] | None = None,
-    gradle: tuple[str, str] = GRADLE,
-    maven: tuple[str, str] = MAVEN,
 ) -> dict[str, Path]:
     """Container input paths and host files for Temurin's JDK and the build tools `project_dir` asks for."""
     from daodan.core import container, preparation as _prep
@@ -476,7 +472,7 @@ def builders(
 
     inputs = {JDK_IN: _prep.fetched(*_prep.TEMURIN, JDK_IN.rsplit("/", 1)[1])}
     downloader = fetch_tool or fetched
-    for tool, url, digest, where in wanted(project_dir, gradle=gradle, maven=maven):
+    for tool, url, digest, where in wanted(project_dir):
         if only not in (None, tool):
             continue
         if not valid_distribution_url(tool, url):
@@ -511,9 +507,15 @@ def script(
         f"# daodan {phase}\nPHASE_OUT={KEPT if phase == 'prepare' else OUT}\nDAODAN_JDK={jdk}\n"
         + (f"DAODAN_ROOT={shlex.quote(root)}\n" if root else "")
     )
-    selected = ""
-    if java:
-        selected = f"DAODAN_JAVA={shlex.quote(java)}\nDAODAN_JAVA_EXACT=1\n"
+    selected = f'export PATH={T}/bin:$PATH\n'
+    if java == "latest":
+        selected += (f'export JAVA_HOME={T}/mise/default-jdk\n'
+                     'DAODAN_JAVA_EXACT=1\n'
+                     'read -r _ _ release _ < <("$JAVA_HOME/bin/java" -version 2>&1) || exit 70\n'
+                     'release=${release#\\"}; DAODAN_JDK=${release%%.*}\n'
+                     'echo "DAODAN-JDK $DAODAN_JDK" >&2\n')
+    elif java:
+        selected += f"DAODAN_JAVA={shlex.quote(java)}\nDAODAN_JAVA_EXACT=1\n"
         selected += (
             f"export JAVA_HOME={JDK_HOME}\n"
             if java == "bundled"
@@ -533,7 +535,7 @@ def script(
 # Not the specialists' `toolchains(record, one)` hook: a JVM start takes its JDK from `jvm_build` below (the app's
 # `jvm` key), so the specialist states no toolchains of its own to the runner.
 def record_toolchains(record: dict) -> list[dict]:
-    return [item for item in record.get("toolchains", []) if item.get("tool") in ("java", *ANDROID)]
+    return [item for item in record.get("toolchains", []) if item.get("tool") in ("java", "ant", "sbt", *BUILD_TOOLS, *ANDROID)]
 
 
 def daemon_jdk(item: dict) -> bool:
@@ -581,7 +583,12 @@ def build_jdk(run: dict, stated) -> dict | None:
     return {**newest, "version": str(max(level, 8)), "stated": newest["version"]} if level < JDK else None
 
 
-def jdks(jdk: dict | None, stated_toolchains) -> dict:
+def default_java(stated) -> str:
+    """The bundled JDK can satisfy a declared compiler level. Only a missing request follows latest."""
+    return "bundled" if any(item.get("tool") == "java" and item.get("version") for item in stated) else "latest"
+
+
+def jdks(jdk: dict | None, stated_toolchains, builders=()) -> dict:
     from daodan.core import preparation as _prep
 
     others, runs_on = {}, jdk_major(jdk["version"]) if jdk else JDK
@@ -589,7 +596,13 @@ def jdks(jdk: dict | None, stated_toolchains) -> dict:
         major = jdk_major(item.get("version")) if item.get("tool") == "java" else None
         if major and major >= 8 and ".gradle" in item.get("declared_in", "") and major not in (JDK, runs_on):
             others.setdefault(major, {**item, "version": str(major)})
+    required = set(builders)
+    if not jdk and default_java(stated_toolchains) == "latest":
+        required.add("java")
     parts = [_prep.toolchains([item]) for item in [*([jdk] if jdk else []), *others.values()]]
+    if required:
+        parts.append(_prep.toolchains([item for item in stated_toolchains if item.get("tool") in builders],
+                                      required=required))
     return {
         "files": list(dict.fromkeys(file for part in parts for file in part["files"])),
         "lines": ([f"mkdir -p {T}/bin"] if parts else []) + [line for part in parts for line in part["lines"]],
@@ -678,7 +691,7 @@ def jvm_prepared(
         setup="".join(f"{line}\n" for line in chain["lines"]),
         jdk=build_jdk_major(build),
         root=root,
-        java=mise_version(build["jdk"]) if build["jdk"] else "bundled",
+        java=mise_version(build["jdk"]) if build["jdk"] else default_java(build["toolchains"]),
     )
     return f"bash -c {shlex.quote(bash)}"
 
@@ -699,7 +712,7 @@ printf 'DAODAN-VERSION {number} java %s\\n' "$v"
         body,
         jdk=build_jdk_major(build),
         root=build["root"],
-        java=mise_version(build["jdk"]) if build["jdk"] else "bundled",
+        java=mise_version(build["jdk"]) if build["jdk"] else default_java(build["toolchains"]),
     )
     return f"DAODAN_OUT={OUT} bash -c {shlex.quote(bash)}"
 
@@ -725,7 +738,8 @@ def plan(
     if not builds:
         return {}
     maven_tests = {one["jvm"]["root"] for one in apps if one.get("family") == "maven" and one.get("verify")}
-    jvm_chains = [jdks(build["jdk"], build["toolchains"]) for build in builds.values()]
+    jvm_chains = [jdks(build["jdk"], build["toolchains"], unwrapped(Path(project) / root, tool))
+                  for (root, tool), build in builds.items()]
     hosts = tuple(
         host
         for (root, tool), chain in zip(builds, jvm_chains)

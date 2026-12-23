@@ -112,6 +112,16 @@ def real_stack():
 
 
 @pytest.fixture
+def node_registry(monkeypatch):
+    """Allow just the Node resolver hosts for recorded framework commands with a fake engine."""
+    from daodan.core import egress, preparation
+    hosts = preparation.toolchains([], required=["node"])["hosts"]
+    decide = egress.decide
+    monkeypatch.setattr(egress, "decide", lambda host, project, state, session=None: "allow" if host in hosts
+                        else decide(host, project, state, session))
+
+
+@pytest.fixture
 def secretlint_token():
     """A synthetic GitHub token that the secret check masks (Secretlint's `github` rule and the catalogues')."""
     import hashlib

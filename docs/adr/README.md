@@ -142,18 +142,14 @@ reasons live here.
 | 2026-12-05 | [Take command nodes from the build tool first, and read a file statically only as a fallback](2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md) | Accepted |
 | 2026-12-06 | [Build the Dockerfile stage a CI names as a test, read with Buildx's own `build` command](2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md) | Accepted |
 | 2026-12-06 | [Widen the Dockerfile stage replay only with an indexer that reads it](2026-12-06-widen-dockerfile-stage-replay-only-with-an-indexer-that-reads-it.md) | Accepted |
-| 2026-12-10 | [Choose a folder's pnpm from Corepack's declaration, then an exact `engines.pnpm`, then the lockfile format](2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md) | Accepted |
 | 2026-12-10 | [Lay out Yarn Plug'n'Play projects in node_modules only for the index](2026-12-10-lay-out-yarn-plug-n-play-in-node-modules-only-for-the-index.md) | Accepted |
 | 2026-12-11 | [Configure Meson projects without downloading wraps](2026-12-11-configure-meson-without-downloading-wraps.md) | Accepted |
 | 2026-12-11 | [List mise tasks from the shared configuration files only](2026-12-11-list-mise-tasks-from-the-shared-configuration-files.md) | Accepted |
-| 2026-12-11 | [Model CMake builds with a recent CMake, and configure them for the index and the run with Ubuntu 24.04's](2026-12-11-model-cmake-with-a-recent-cmake-and-build-with-ubuntus.md) | Accepted |
 | 2026-12-11 | [Model Makefiles with Make's own database, only in the container](2026-12-11-model-makefiles-with-makes-own-database-in-the-container.md) | Accepted |
 | 2026-12-11 | [Model monorepo tasks with the project's own Nx and Turborepo, and Turborepo with a dry run](2026-12-11-model-monorepo-tasks-with-the-projects-own-nx-and-turborepo.md) | Accepted |
 | 2026-12-11 | [Rate each build tool's support on a 1–5 scale, judging support tools by their role](2026-12-11-rate-build-tool-support-on-a-one-to-five-scale-by-role.md) | Accepted |
 | 2026-12-11 | [Restore Conan and vcpkg dependencies only for CMake consumers, with Conan's in Release](2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md) | Accepted |
 | 2026-12-11 | [Run recorded monorepo tests live, never from the task runner's cache](2026-12-11-run-recorded-monorepo-tests-live-never-from-the-runners-cache.md) | Accepted |
-| 2026-12-11 | [Take Gradle and Maven only from verified official distributions, never through the project's wrapper](2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md) | Accepted |
-| 2026-12-12 | [Install the most specific version of each declared toolchain, with mise, in the container](2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md) | Accepted |
 | 2026-12-18 | [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md) | Accepted |
 | 2026-12-21 | [Preserve CI alternatives and report unread configuration](2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md) | Accepted |
 | 2026-12-21 | [Query Node projects at their declared workspace scope](2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) | Accepted |
@@ -165,6 +161,10 @@ reasons live here.
 | 2026-12-22 | [Resolve desktop wheel libraries from Ubuntu dependencies](2026-12-22-resolve-desktop-wheel-libraries-from-ubuntu-dependencies.md) | Accepted |
 | 2026-12-22 | [Offer local setup scripts by citation and content](2026-12-22-offer-local-setup-scripts-by-citation-and-content.md) | Accepted |
 | 2026-12-22 | [Request a private display from Cargo and event loop evidence](2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md) | Accepted |
+| 2026-12-23 | [Resolve project toolchains in Kiri and use the latest stable release by default](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md) | Accepted |
+| 2026-12-23 | [Use pnpm declarations and keep lockfile formats separate](2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md) | Accepted |
+| 2026-12-23 | [Use the project's CMake requirement or the latest stable release](2026-12-23-use-the-projects-cmake-requirement-or-the-latest-stable-release.md) | Accepted |
+| 2026-12-23 | [Verify Gradle and Maven wrapper distributions and resolve unwrapped builds](2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md) | Accepted |
 
 ### Models
 

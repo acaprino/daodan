@@ -385,7 +385,7 @@ def test_a_package_folder_is_read_against_its_own_files(tmp_path):
     assert starts(record, "/api/pay") == {"POST": "POST", "GET": "GET"}
 
 
-def test_the_setup_installs_no_package_the_project_s_own_command_is_in_the_packages_the_restore_installs(tmp_path):
+def test_the_setup_installs_no_package_the_project_s_own_command_is_in_the_packages_the_restore_installs(tmp_path, node_registry):
     from daodan.core import preparation
     from daodan.core.snapshot_store import open_snapshot
     project_dir, manifest = manifest_of(tmp_path, {"package.json": '{"devDependencies": {"@sveltejs/kit": "2.70.4"}}\n'})
@@ -398,7 +398,7 @@ def test_the_setup_installs_no_package_the_project_s_own_command_is_in_the_packa
     with patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)(asked)
     first, *rest = calls[0]["commands"]
-    plan = preparation.node_prepare(["package.json"], lambda rel: (project_dir / rel).read_text(encoding="utf-8"))
+    plan = preparation.node_prepare(["package.json"], lambda rel: (project_dir / rel).read_text(encoding="utf-8"), runtime_roots=())
     assert f"( {plan['lines'][0]} )" in first["argv"][-1] and "install -g" not in first["argv"][-1]
     assert [c["phase"] for c in rest] == ["execute", "execute"]  # the restore has the registries; the commands run in the execution
 
@@ -460,7 +460,7 @@ def nothing_started(started, marks):
     assert sorted(path.name for path in marks.iterdir()) == []
 
 
-def test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine(tmp_path, monkeypatch):
+def test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine(tmp_path, monkeypatch, node_registry):
     """Every file the tool would load is code of the project: each leaves a mark if it runs here. Without an engine the source
     states a gap with the cause, and no process of the project starts and no mark appears; with an engine's answer in hand, reading
     it starts nothing of the project either."""

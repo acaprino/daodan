@@ -441,7 +441,7 @@ def test_the_folders_share_the_time_so_that_folders_that_all_hang_do_not_take_th
     assert "did not end in 300 seconds" in gap["detail"]  # the seconds the command was given, told from its own argument
 
 
-def test_the_setup_installs_no_package_the_project_s_own_command_is_in_the_packages_the_restore_installs(tmp_path):
+def test_the_setup_installs_no_package_the_project_s_own_command_is_in_the_packages_the_restore_installs(tmp_path, node_registry):
     from daodan.core import preparation
     from daodan.core.snapshot_store import open_snapshot
     project_dir, manifest = manifest_of(tmp_path, {"package.json": '{"devDependencies": {"@react-router/dev": "7.18.6"}}\n'})
@@ -454,7 +454,7 @@ def test_the_setup_installs_no_package_the_project_s_own_command_is_in_the_packa
     with patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)(asked)
     first, *rest = calls[0]["commands"]
-    plan = preparation.node_prepare(["package.json"], lambda rel: (project_dir / rel).read_text(encoding="utf-8"))
+    plan = preparation.node_prepare(["package.json"], lambda rel: (project_dir / rel).read_text(encoding="utf-8"), runtime_roots=())
     assert f"( {plan['lines'][0]} )" in first["argv"][-1] and "install -g" not in first["argv"][-1]
     assert [c["phase"] for c in rest] == ["execute"]  # the restore has the registries; the command runs in the execution
 
@@ -521,7 +521,7 @@ class Host:
         assert sorted(path.name for path in self.marks.iterdir()) == []
 
 
-def test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine(tmp_path, monkeypatch):
+def test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine(tmp_path, monkeypatch, node_registry):
     host = Host(tmp_path, monkeypatch)
     _, run = recorder(state="gap")
     with patch.object(container, "run_commands", run):

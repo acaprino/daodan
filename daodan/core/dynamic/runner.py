@@ -112,6 +112,13 @@ def stated_toolchains(record: dict, one: dict) -> list[dict]:
         for item in preparation.base.stated_toolchains(technology, record, one):
             if item not in found:
                 found.append(item)
+    required = _required_tools({"apps": [one]}) - {*TOOLCHAINS, "rust"}
+    for name in tuple(required):
+        required.update(getattr(preparation.TECHNOLOGIES.get(name), "PROJECT_MANAGERS", ()))
+    root = posixpath.normpath(one.get("root") or ".")
+    for item in preparation.base.nearest_toolchains(record.get("toolchains") or (), root, required):
+        if item not in found:
+            found.append(item)
     return found
 
 
@@ -132,13 +139,31 @@ def _exec_command(entry: dict) -> str:
     return command_text(entry)
 
 
-def chains(planned: dict) -> dict:
+def _required_tools(planned: dict) -> set[str]:
+    """Only runtimes for commands in this run. Node and Bun normally resolve per directory."""
+    apps = planned.get("apps") or ()
+    required = {name for name, technology in preparation.TECHNOLOGIES.items()
+                if name in preparation.MISE_HOSTS and any(technology.used(one) for one in apps)}
+    if required & {"ant", "sbt", "clojure"}:
+        required.add("java")
+    if "meson" in required:
+        required.add("ninja")
+    for name in ("uv", "poetry"):
+        if any(preparation.base.runs(one, name) for one in apps):
+            required.add(name)
+    if "node_toolchains" in planned:
+        required.discard("node")
+    else:
+        required.update(name for name in ("bun", "npm") if any(preparation.base.runs(one, name) for one in apps))
+    return required
+
+
+def chains(planned: dict, project_tools=()) -> dict:
     return preparation.toolchains([
         item for item in planned.get("toolchains") or ()
         if ("node_toolchains" not in planned or item.get("tool") not in TOOLCHAINS
             or any(one.get("family") == "mise" for one in planned["apps"]))
-        and item.get("version")
-    ], bundled={"go": preparation.NEEDS["go"]["version"]})
+    ], required=_required_tools(planned).union(project_tools), bundled={"go": preparation.NEEDS["go"]["version"]})
 
 
 managers = preparation.corepack_managers
@@ -148,8 +173,9 @@ packaged = preparation.packaged
 def restored(project: Path, planned: dict) -> dict:
     """Aggregate tool setups, dependency restores, hosts, paths, Daodan's own input files, and JVM build scripts across
     `TECHNOLOGIES`."""
-    stated = preparation.mised_tools(planned.get("toolchains") or ())
+    stated = preparation.mised_tools(planned.get("toolchains") or (), required=_required_tools(planned))
     needs: set[str] = set()
+    project_tools: set[str] = set()
     extra_setup: list[str] = []
     extra_files: list[tuple] = []
     extra_inputs: dict[str, Path] = {}
@@ -170,6 +196,7 @@ def restored(project: Path, planned: dict) -> dict:
             name, technology, project, planned, mised=stated, restore_fn=preparation.restore
         )
         needs.update(part.get("needs", ()))
+        project_tools.update(part.get("project_tools", ()))
         extra_setup.extend(part.get("setup", ()))
         extra_files.extend(part.get("files", ()))
         extra_inputs.update(part.get("inputs") or {})
@@ -189,6 +216,7 @@ def restored(project: Path, planned: dict) -> dict:
         keep_root = keep_root or bool(part.get("keep_root", False))
     tools = preparation.setup(needs)
     return {
+        "project_tools": sorted(project_tools),
         "setup": [*tools["lines"], *extra_setup],
         "files": [*tools["files"], *extra_files],
         "inputs": extra_inputs,
@@ -229,7 +257,7 @@ def build_scripts(
     overrides (keys: `driver`, `more`, `pre_lines`, `app_env`, `extra_timeout`).
     """
     own = own or {"setup": [], "lines": [], "jvm": []}
-    tc = chains(planned)
+    tc = chains(planned, own.get("project_tools", ()))
     runtime = own.get("node") or {}
     scopes = runtime.get("scopes") or {}
     mgrs, corepack = preparation.corepack_prepare(planned, scopes)
@@ -893,7 +921,11 @@ def run_processes(
                             "remedy": "supply the value or change the selection", "apps": [], "gaps": unrun}
                 secret_env[var_name] = val
 
-        node_roots = [one["root"] for one in runnable_apps if _node_app(one)]
+        node_roots: dict[str, set[str]] = {}
+        for one in runnable_apps:
+            if _node_app(one):
+                tools = node_roots.setdefault(posixpath.normpath(one["root"] or "."), set())
+                tools.update(name for name in (*MISE, "npm") if preparation.base.runs(one, name))
         scoped = "node_toolchains" in run_plan and bool(node_roots)
         restored_node = preparation.node_prepared_roots(
             project,
@@ -937,7 +969,7 @@ def run_processes(
                 before_start = ["sh", "-c", checks]
                 run_plan = {**run_plan, "_phase": "start"}
         prepare, execute = make_scripts(run_plan, restore_lines, others)
-        tc = chains(run_plan)
+        tc = chains(run_plan, others.get("project_tools", ()))
         opts = run_options(run_plan) if run_options else {}
         extra_inputs_fn = opts.get("inputs")
         extra_env = {**(others.get("env") or {}), **(opts.get("env") or {})}

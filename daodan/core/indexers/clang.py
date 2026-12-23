@@ -738,15 +738,10 @@ def _sha256(path: Path) -> str:
 
 
 def _carried(builds) -> list[tuple[str, str, str]]:
-    """`(name, url, sha256)` of what the other `builds` run: Meson and Ninja, its backend; Bear for Make and cgo;
-    the Go and Bazel pins, which a version the project states, installed by the preparation, replaces."""
-    from daodan.core.premap import bazel, meson
-    return [*((name, url, digest) for name, (url, digest) in zip(("meson.whl", "ninja.whl"), meson.DOWNLOAD)
-              if "meson" in builds),
-            *((f"bear/{posixpath.basename(url)}", url, digest) for url, digest in BEAR
+    """Only Bear and the Go compiler for an already satisfied go.mod minimum are image inputs."""
+    return [*((f"bear/{posixpath.basename(url)}", url, digest) for url, digest in BEAR
               if {"make", "go", "autotools"} & set(builds)),
-            *([("go.tar.gz", *preparation.GO[:2])] if "go" in builds else []),
-            *([("bazel", *bazel.DOWNLOAD[0])] if "bazel" in builds else [])]
+            *([("go.tar.gz", *preparation.GO[:2])] if "go" in builds else [])]
 
 
 def clang_headers() -> Path:
@@ -991,18 +986,27 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
     kinds = {item["build"] for item in chosen if "build" in item}
     fetches = "bazel" in kinds or any(item.get("download") for item in chosen)  # Bazel's aquery, Go's modules
     cmake = wanted_cmake([item for item in toolchains or () if item.get("tool") == "cmake"])
-    chains = preparation.toolchains(wanted(toolchains, kinds))
-    needs = preparation.setup(sorted({item["manager"] for item in restored.values()}))
-    mise = [f"{preparation.T}/bin/cmake"] if cmake else []  # mise's, linked there; the pin when it is not
-    lines = [*chains["lines"], *needs["lines"], *([CMAKE_ON_PATH] if restored else []),
+    required = kinds & set(STATED)
+    if "meson" in kinds:
+        required.update(("meson", "ninja"))
+    if any("build" not in item for item in chosen) or restored:
+        required.add("cmake")
+    required.difference_update(item.get("tool") for item in toolchains or ()
+                               if item.get("version") and item.get("tool") in STATED)
+    managers = {item["manager"] for item in restored.values()}
+    extra = managers | (required & {"meson", "ninja"})
+    requests = [*wanted(toolchains, kinds), *(item for item in toolchains or () if item.get("tool") in extra)]
+    chains = preparation.toolchains(requests, required=required | managers)
+    mise = [f"{preparation.T}/bin/cmake"] if cmake or "cmake" in required else []
+    lines = [*chains["lines"], *([CMAKE_ON_PATH] if restored and not mise else []),
              *(item["line"] for item in restored.values()),
              *([shlex.join(["python3", f"{TOOLS}/clang_run.py", "prepare", f"{TOOLS}/units.json", *mise]) + " || true"]
                if fetches or any(item.get("fetch") for item in chosen) else [])]
     from daodan.core.container_runner import TOOLS as RUNNERS
     command = ["python3", f"{TOOLS}/clang_run.py", f"{TOOLS}/units.json", OUT, str(cpus), *mise]
     options = {"prepare": ["sh", "-c", "\n".join([f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}", *lines])],
-               "registries": tuple(dict.fromkeys([*(container.REGISTRIES if needs["registries"] or fetches else ()),
-                                                  *chains["hosts"], *needs["hosts"],
+               "registries": tuple(dict.fromkeys([*(container.REGISTRIES if managers or fetches else ()),
+                                                  *chains["hosts"],
                                                   *(RUNNERS["bazel"]["hosts"] if "bazel" in kinds else ()),
                                                   *(declared or {}).get("hosts", ()), *hosts])),
                "env": {**preparation.ENV, "TERM": "dumb"}} if lines else {"env": {"TERM": "dumb"}}
@@ -1017,7 +1021,7 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
         **({"keep_engine": True} if isinstance(engine, container.Engine) else {}), **options,
         inputs=lambda: {**tools(kinds), f"{TOOLS}/units.json": plan,
                         **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
-                           for url, digest, name in [*chains["files"], *needs["files"]]}})
+                           for url, digest, name in chains["files"]}})
     log = out_dir / "prepare.log"
     prepared = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
     gaps = chains["gaps"] + preparation.log_gaps(prepared) + list(

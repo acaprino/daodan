@@ -11,7 +11,7 @@ Basic projects (`.sln`, `.slnx`, `.csproj`). It belongs to no family page: this 
 | Support level | 5/5 for C# ([scale](README.md#support-scale)) |
 | Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts` and `tests`). Restore: yes. Index: yes (C#). Run and test: yes (C#) |
 | Official site | [dotnet.microsoft.com](https://dotnet.microsoft.com/) |
-| Pinned version | .NET SDK `10.0.404` (`VERSION` in `daodan/core/preparation/dotnet.py`; the same in `daodan/core/premap/dotnet.py`), scip-dotnet `0.2.16` built from the owner's fork at `COMMIT` (`daodan/core/indexers/csharp.py`), Mono.Cecil `0.11.6` (`CECIL` in `daodan/core/dynamic/dotnet.py`) |
+| Bundled tools | .NET SDK `10.0.404` (`VERSION` in `daodan/core/preparation/dotnet.py`; the same in `daodan/core/premap/dotnet.py`), scip-dotnet `0.2.16` built from the owner's fork at `COMMIT` (`daodan/core/indexers/csharp.py`), Mono.Cecil `0.11.6` (`CECIL` in `daodan/core/dynamic/dotnet.py`) |
 | Trigger files | `.csproj`, `.fsproj`, `.vbproj` (model, restore), `.sln`, `.slnx` (restore, index, tests), `nuget.config` (registries, through `dotnet nuget list source`), `global.json` (the SDK and the test runner) |
 | Gate | None: `daodan/data/build-tools.json` does not name the `dotnet` source, so it runs on every project and emits a command only where a project or solution file exists |
 
@@ -33,8 +33,8 @@ MSBuild. A missing listing leaves a gap.
 
 The restore is `dotnet restore`, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
-The SDK is the one `global.json` states, installed by mise, else the pin
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
+The SDK follows `global.json`. Without a project constraint mise installs the latest stable SDK
+([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 The reasons for the fork and for the recorder are in
 [Build scip-dotnet from the owner's fork at a pinned commit](../../adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)
 and

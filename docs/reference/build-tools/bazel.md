@@ -12,11 +12,14 @@ Bazel is a multi-language build system that evaluates `BUILD` files into a graph
 | Support level | 5/5, with steps 5 and 7 for C and C++ targets ([scale](README.md#support-scale)) |
 | Capabilities | Read on host: no. Model: yes. Command nodes: yes. Restore: yes (`bazel fetch`). Index: yes (C and C++). Run and test: yes (tests of C and C++ targets; `bazel build`, `run` and `test` commands) |
 | Official site | [bazel.build](https://bazel.build/) |
-| Pinned version | `9.3.1` (`VERSION` in `daodan/core/preparation/bazel.py`; the same binary and SHA-256 in `DOWNLOAD` of `daodan/core/premap/bazel.py`), scip-clang `v0.4.1` (`VERSION` in `daodan/core/indexers/clang.py`), Valgrind `3.22.0` (`VALGRIND_VERSION` in `daodan/core/dynamic/callgrind.py`) |
+| Bundled tools | `9.3.1` (`VERSION` in `daodan/core/preparation/bazel.py`; the same binary and SHA-256 in `DOWNLOAD` of `daodan/core/premap/bazel.py`), scip-clang `v0.4.1` (`VERSION` in `daodan/core/indexers/clang.py`), Valgrind `3.22.0` (`VALGRIND_VERSION` in `daodan/core/dynamic/callgrind.py`) |
 | Trigger files | `MODULE.bazel`, `WORKSPACE`, `WORKSPACE.bazel` (`WORKSPACES`): the model runs in the top folder that holds one |
 | Gate | None: `daodan/data/build-tools.json` does not name the `bazel` source, so it runs on every project and emits a command only where a workspace file exists |
 
 ## In the pipeline
+
+Project builds use the version selected by [mise](mise.md) from the project's declarations.
+An unconstrained project uses the latest stable Bazel.
 
 No static reader exists for Bazel: loading a `BUILD` file runs Starlark, so the model comes only from Bazel in
 Daodan's container

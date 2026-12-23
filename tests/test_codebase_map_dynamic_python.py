@@ -124,7 +124,7 @@ def test_an_exact_python_the_image_does_not_hold_is_installed_at_that_version():
 
 @pytest.mark.parametrize("stated, installed", [
     ([">=3.13"], [">=3.13"]), ([">=3.9", ">=3.13", "<3.15"], [">=3.9", ">=3.13", "<3.15"]), ([">=3.13", "3.14"], ["3.14", ">=3.13"]),
-    (["3.13", ">=3.12"], ["3.13", ">=3.12"]), (["3.12", ">=3.12"], []), (["3.12", ">=3.13"], None),
+    (["3.13", ">=3.12"], ["3.13", ">=3.12"]), (["3.12", ">=3.12"], ["3.12", ">=3.12"]), (["3.12", ">=3.13"], None),
     ([">=3.14", "3.13"], None), (["3.12", ">=3.12.4"], ["3.12", ">=3.12.4"]), (["3.12", "^3.12.4"], ["3.12", "^3.12.4"]),
     (["3.13", "==3.13.2"], ["3.13", "==3.13.2"]), (["3.13", ">=3.10,<3.13"], None), ([">=3.13", "<3.13"], None),
     (["3.13", "whatever"], ["3.13"]), (["3.15.0rc2", ">=3.15"], ["3.15.0rc2", ">=3.15"])])
@@ -154,8 +154,8 @@ def two_suites(first: str, second: str) -> dict:
 
 
 @pytest.mark.parametrize("first, second, asked", [
-    (">=3.13", ">=3.10,<3.13", [[">=3.13"], None]), ("3.13", ">=3.14", [["3.13"], [">=3.14"]]),
-    (">=3.9", ">=3.10,<3.13", [None, None])])
+    (">=3.13", ">=3.10,<3.13", [[">=3.13"], [">=3.10,<3.13"]]), ("3.13", ">=3.14", [["3.13"], [">=3.14"]]),
+    (">=3.9", ">=3.10,<3.13", [[">=3.9"], [">=3.10,<3.13"]])])
 def test_each_suite_says_the_python_it_asks_and_no_folder_takes_another_folders_suite_away(first, second, asked):
     """The plan offers both suites, with what each asks: `dynamic.run` gives different Pythons different containers."""
     found = two_suites(first, second)
@@ -169,7 +169,7 @@ def test_a_suite_whose_python_was_not_installed_does_not_run_on_the_images(tmp_p
     planned = two_suites(">=3.15", ">=3.9")
     _prepare, execute, _needs = observer.scripts(planned)
     [a, b] = [line for line in execute.splitlines() if " -m pytest" in line]
-    assert a.startswith("if [ -x ") and b.startswith("run 1 b ")
+    assert a.startswith("if [ -x ") and b.startswith("if [ -x ") and "run 1 b " in b
     played = Played(prepare="DAODAN-MISSING python@>=3.15,>=3.9 uv lists no CPython release\n"
                             f"DAODAN-DYNAMIC 0 brought pytest {observer.PYTEST}\n",
                     execute="DAODAN-DYNAMIC 0 no-python\nDAODAN-DYNAMIC 1 python 3.12.3 1\nDAODAN-DYNAMIC 1 exit 0 3\n")
@@ -244,6 +244,7 @@ def test_a_project_with_a_build_configuration_is_installed_as_its_tests_import_i
     planned, prepare, execute = scripts_of([PYTEST], ["pyproject.toml", "uv.lock"],
                                            texts={"pyproject.toml": PACKAGED})
     assert preparation.restore("uv", ["."]) in prepare
+    assert prepare.index(" latest uv") < prepare.index("uv sync")
     assert "--no-deps -e /work/." in prepare
     assert f"run 0 . {preparation.python.venv('.')}/bin/python -m pytest" in execute
 
@@ -251,6 +252,7 @@ def test_a_project_with_a_build_configuration_is_installed_as_its_tests_import_i
 def test_poetry_runs_the_tests_in_the_environment_poetry_made():
     planned, prepare, execute = scripts_of([PYTEST], ["pyproject.toml", "poetry.lock"])
     assert preparation.restore("poetry", ["."]) in prepare
+    assert prepare.index(" latest poetry") < prepare.index("poetry install")
     assert 'run 0 . "$(cd /work/. && poetry env info -e)" -m pytest' in execute
 
 
@@ -267,7 +269,7 @@ def test_the_declared_vcs_requirements_bring_git_and_their_hosts_and_nothing_els
         preparation.restore("pip", ["."]))
     planned, prepare, _execute = scripts_of([PYTEST], ["requirements.txt"], texts={"requirements.txt": "click\n"})
     assert planned["vcs"] == {"names": [], "hosts": []} and "apt-get" not in prepare
-    assert f"> {preparation.WITHOUT}" not in prepare and "github.com" not in observer.scripts(planned)[2]["hosts"]
+    assert f"> {preparation.WITHOUT}" not in prepare and "latest python" in prepare
     # Without git, which apt installs into the image, uv installs as root before the preparation, which runs as
     # 65532 (`T3.A`, `preparer:dynamic.python` of `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/egress/modal_hardening.py`); with it, all as root.
     uv = preparation.setup(["uv"])

@@ -242,7 +242,7 @@ def test_dynamic_python_plans_and_scripts_tox_runs():
     assert "toxrun 0 ." in execute and "--skip-pkg-install" in execute
     assert "testenv.pass_env+=PYTHONPATH" in execute and "testenv.pass_env+=DYN_OUT" in execute
     assert "-x testenv.pass_env+=PYTHON_CPU_COUNT,PYTEST_XDIST_AUTO_NUM_WORKERS" in execute  # the run's worker caps
-    assert needs["tools"] is not None and any("tox==" in line for line in needs["tools"]["lines"])
+    assert "latest pypi:tox" in prepare
 
 
 def test_dynamic_python_prefers_tox_over_pytest_with_unexpanded_tox_deps():
@@ -273,7 +273,7 @@ def test_dynamic_runner_supports_tox_starts(tmp_path):
     planned = app.plan({"starts": [entry], "units": [], "toolchains": []}, project=project)
     assert len(planned["apps"]) == 1 and not planned["gaps"]
     own = runner.restored(project, planned)
-    assert any("tox==" in line for line in own["setup"])
+    assert "latest pypi:tox" in runner.build_scripts(planned, [], own)[0]
     assert any("--notest" in line and "-e serve" in line for line in own["lines"])
     _, execute = runner.build_scripts(planned, [], own)
     assert "TOX_WORK_DIR=" in execute and "TOX_SKIP_PKG_INSTALL=1" in execute
@@ -299,7 +299,7 @@ def test_tox_needed_only_by_the_tests_is_prepared_per_module(tmp_path):
     ]}
     own = runner.restored(tmp_path, planned)
     _, execute = runner.build_scripts(planned, [], own)
-    assert any("tox==" in line for line in own["setup"])
+    assert "latest pypi:tox" in runner.build_scripts(planned, [], own)[0]
     assert tox.workdir("api") != tox.workdir("ui")
     for root in ("api", "ui"):
         assert any(f"--workdir {tox.workdir(root)} -e unit --notest" in line for line in own["lines"])

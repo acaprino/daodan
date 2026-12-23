@@ -261,7 +261,10 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         if gap and recorder:
             gaps.append(gap)
             continue
-        wanted = {} if all(admits(str(item["version"]), PYTHON) for item in asked) else {"toolchains": asked}
+        manager = "tox" if test["runner"] == "tox" else held.get(env)
+        if manager in preparation.python.PROJECT_MANAGERS or manager == "tox":
+            asked.extend(preparation.base.nearest_toolchains(record.get("toolchains", ()), root, {manager}))
+        wanted = {"toolchains": asked} if asked else {}
         request = _request(stated, env) if picked else None
         deps = test.get("deps")
         if test["runner"] == "tox":
@@ -307,18 +310,18 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     stated: list[dict] = []  # the runs of one container ask the same (`dynamic.run`)
     for run in runs:
         stated += [item for item in run.get("toolchains", ()) if item not in stated]
-    chains = preparation.toolchains(stated)
     restores: dict[str, list[str]] = {}
     for run in runs:
         if run["env"] is not None and run["env"] not in restores.setdefault(run["manager"], []):
             restores[run["manager"]].append(run["env"])
     vcs = planned.get("vcs") or {"names": [], "hosts": []}
     has_tox = any(run["runner"] == "tox" for run in runs)
-    needs = preparation.setup({"uv", *(["git"] if vcs["names"] or vcs["hosts"] else []),
-                               *(["tox"] if has_tox else ()),
-                               *(need for manager in restores
-                                 for need in preparation.RESTORES[manager].get("needs", ()))})
+    required = {"python", *(restores.keys() & preparation.python.PROJECT_MANAGERS)}
+    if has_tox:
+        required.add("tox")
+    chains = preparation.toolchains(stated, required=required)
     apart = not vcs["names"] and not vcs["hosts"]  # no git (`preparation.IMAGE_NEEDS`)
+    needs = preparation.setup(({"uv"} if apart else {"uv", "git"}) - required)
     prepare = ["set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']} {VENVS}", *chains["lines"],
                *([] if apart else needs["lines"]), preparation.UV_ENV, *([preparation.without(vcs["names"])] if vcs["names"] else []),
                *(preparation.restore(manager, folders) for manager, folders in restores.items())]

@@ -126,7 +126,7 @@ def test_a_file_belongs_to_the_nearest_package_json_that_declares_astro(tmp_path
     assert [(c["cwd"], listed(c)["files"]) for c in asked] == [(".", ["docs/y.astro", "root.astro"]), ("a", ["x.astro"])]
 
 
-def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_network_and_the_setup_installs_no_package(tmp_path):
+def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_network_and_the_setup_installs_no_package(tmp_path, node_registry):
     from daodan.core import preparation
     from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, project_files())
@@ -146,7 +146,7 @@ def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_ne
                                                                     if url or name != "astro_templates.mjs" else (container_runner.SCRIPTS / name)):
         container_runner.runner(manifest)(asked)
     first, *rest = calls[0]["commands"]
-    plan = preparation.node_prepare(["package.json"], lambda rel: (project / rel).read_text(encoding="utf-8"))
+    plan = preparation.node_prepare(["package.json"], lambda rel: (project / rel).read_text(encoding="utf-8"), runtime_roots=())
     setup = first["argv"][-1]
     assert f"( {plan['lines'][0]} )" in setup and "install -g" not in setup  # the restore of the project's packages, nothing else
     assert f"{container_runner.T}/bin/daodan-astro" in setup and "astro_templates.mjs" in setup
@@ -291,7 +291,7 @@ def test_an_event_that_holds_nothing_is_no_row_and_each_callee_of_a_string_is_on
     assert gaps == [] and [called(r) for r in record["framework_entries"]] == ["one", "two"]  # each call once, in the order it is written
 
 
-def test_nothing_of_astro_starts_on_the_host_without_an_engine(tmp_path, monkeypatch):
+def test_nothing_of_astro_starts_on_the_host_without_an_engine(tmp_path, monkeypatch, node_registry):
     """A project that declares Astro has, on this machine, all a build would start: its packages with the compiler and scripts that
     run at install. With no container engine the source states nothing, and none of it starts: not node, npx, npm, astro nor Daodan's
     own `daodan-astro` (each leaves a mark in a folder if it starts), not a package of the project (each leaves a mark if it is

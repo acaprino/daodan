@@ -78,11 +78,11 @@ and `react-scripts test` run once. Gaps: `tests_not_declared`, `test_script_plac
 
 Daodan's own Node is pinned in `daodan/core/preparation/node.py`: `VERSION = "24.22.3"`, downloaded from
 `nodejs.org` and verified by SHA-256 (`NODE`), unpacked to `/daodan/state/tools/node`. npm and npx are the ones
-this Node ships.
+this Node ships for Daodan's own tools.
 
-The project's Node or Bun is installed by mise when the pre-map states a version, a name or a range, at the most
-specific release the declaration allows
-([ADR](../../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)):
+For project commands, mise installs Node, Bun and npm as needed. Each tool gets the release allowed by the
+nearest declaration, or the latest stable release if there is none. npm is resolved independently of Node
+([ADR](../../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)):
 
 - A whole or partial version and a name (`lts`, `lts/iron`, `latest`) go to mise as written. nvm's `node`, `stable`
   and `lts/*` become mise's `latest`, `latest` and `lts` (`NVM`).
@@ -94,8 +94,8 @@ specific release the declaration allows
   wins over a Dockerfile.
 - `plan_runtime` builds, for step 7's builds, tests and starts, one scope per folder: the `bin` directory of the
   versions, names and ranges it states (`/daodan/state/tools/node-env/<n>/bin`, one per distinct set of them), the
-  manager that restores it, the pnpm version, and the declarations to verify. An image's tag that names no release
-  installs nothing there: the folder runs on Daodan's Node, and the tag is only verified.
+  manager that restores it, the pnpm version, and the declarations to verify. An image tag that names
+  no release produces a gap. It never authorizes selecting another release.
 - `verify` is the check a module passes before its build, tests and start: no failed restore, each required tool
   installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or `lts/<name>` matched against
   `process.release.lts`. A second version or name of one tool for one folder fails the check. A failed check is the
@@ -110,8 +110,8 @@ for the exact working directory of that step. A missing scope, a conflicting too
 or an explicit step setting for `PATH`, `COREPACK_HOME` or `COREPACK_DEFAULT_TO_LATEST`
 leaves the shell unchanged. A step in the repository root cannot borrow a child folder's tools.
 
-scip-typescript always runs on Daodan's Node, whatever Node the project states. The TypeScript analyzer installs the
-project's Node only for a whole or partial version.
+scip-typescript runs on Daodan's Node. The TypeScript analyzer uses the prepared project runtime for
+restores and reads the selected Node major for `@types/node` when the declaration leaves it open.
 
 ## Corepack
 
@@ -130,8 +130,8 @@ corepack enable --install-directory /daodan/state/tools/bin <pnpm|yarn ...>
 ( cd /work/<root> && <manager> --version )
 ```
 
-How a folder's pnpm version is chosen when Corepack finds no declaration, and the `PNPM_LOCKS` table, are on the
-[pnpm](../pnpm.md) card.
+Without a Corepack declaration, the [pnpm](../pnpm.md) specialist honors an exact `engines.pnpm`.
+Unversioned pnpm and Yarn use their latest stable releases. The lockfile version describes the file format.
 
 ## Restore, then lifecycle scripts
 

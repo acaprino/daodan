@@ -14,7 +14,7 @@ build, start, test and record calls with them in the container?
   [.NET](../../docs/reference/build-tools/dotnet.md).
 
 Decisions: [Collect dependencies during module discovery and indexing](../../docs/adr/2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md),
-[Take Gradle and Maven only from verified official distributions](../../docs/adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md),
+[Take Gradle and Maven only from verified official distributions](../../docs/adr/2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md),
 [Record .NET calls with Daodan's own IL rewriter](../../docs/adr/2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md).
 
 ## Method

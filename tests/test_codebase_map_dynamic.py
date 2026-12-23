@@ -1570,7 +1570,7 @@ def test_suites_that_ask_different_pythons_are_all_offered_and_each_runs_in_a_co
         result, _, _ = step(manifest, run_commands="chosen")
     assert result["outcome"] == "total"
     assert [[(run["root"], [item["version"] for item in run.get("toolchains", ())]) for run in call.args[1]["runs"]]
-            for call in stub.observe.call_args_list] == [[("a", [])], [("b", ["3.13"]), ("c", ["3.13"])]]
+            for call in stub.observe.call_args_list] == [[("a", ["3.12"])], [("b", ["3.13"]), ("c", ["3.13"])]]
 
 
 def test_independent_suites_share_neither_custom_values_nor_ci_choices(tmp_path, monkeypatch):

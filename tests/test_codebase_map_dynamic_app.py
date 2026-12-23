@@ -27,7 +27,7 @@ from daodan.core import container  # noqa: E402
 from daodan.core import dynamic  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.premap import make as premap_make  # noqa: E402
-from daodan.core.dynamic import app, recipe, rust  # noqa: E402
+from daodan.core.dynamic import app, recipe  # noqa: E402
 from daodan.core.dynamic import runner as runner_module  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
@@ -73,7 +73,7 @@ def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start
     runtime = restored["runtime"]
     docs, web = (runtime["scopes"][root] for root in ("docs", "web"))
     assert docs["bin"] != web["bin"]
-    assert docs["pnpm"] == {"version": "8", "declared_in": "docs/pnpm-lock.yaml"}
+    assert docs["pnpm"] == {"version": "latest"}
     assert web["pnpm"] == {"version": "9.15.9", "declared_in": "web/package.json#engines.pnpm"}
     assert all(any(node_runtime.prefix(scope) in line for line in restored[key])
                for scope in (docs, web) for key in ("lines", "generate"))
@@ -735,7 +735,7 @@ def test_pnpm_yarn_and_node_s_own_programs_run_and_a_runner_with_no_preparation_
     assert "no preparation" in planned["gaps"][0]["detail"]
 
 
-def test_bun_runs_at_the_version_the_pre_map_states_and_without_one_is_a_gap():
+def test_bun_honors_declarations_and_is_runnable_without_one():
     """mise installs Bun at the version the project states (`preparation.toolchains`; a range as its newest
     release), never one it would pick."""
     record = {"starts": [start(".", "start", runner="bun")]}
@@ -744,9 +744,8 @@ def test_bun_runs_at_the_version_the_pre_map_states_and_without_one_is_a_gap():
         assert [one["argv"] for one in stated["apps"]] == [["bun", "run", "start"]] and stated["gaps"] == []
         assert stated["toolchains"] == [{"tool": "bun", "version": version, "declared_in": at}]
     planned = app.plan({**record, "toolchains": []})
-    assert planned["apps"] == [] and [(gap["kind"], gap["runner"]) for gap in planned["gaps"]] == [
-        ("start_runner_not_supported", "bun")]
-    assert "no bun version" in planned["gaps"][0]["detail"]
+    assert [one["runner"] for one in planned["apps"]] == ["bun"]
+    assert planned["toolchains"] == [] and not planned["gaps"]
 
 
 def test_a_build_whose_runner_has_no_preparation_keeps_its_start_from_running():
@@ -784,7 +783,7 @@ def test_each_family_of_the_restores_is_prepared_and_a_runner_of_none_is_a_gap_w
     assert planned["roots"] == []  # no Node start: the project's Node restore does not run, Node is only the driver's
 
 
-def test_a_family_runs_on_the_toolchain_the_pre_map_states_for_its_folder_else_on_daodan_s():
+def test_a_family_runs_on_the_toolchain_the_pre_map_states_for_its_folder():
     """As the observers: the rustup file of the crate's folder (a `rust-version` is a minimum, never installed), Go's go.mod, the
     .NET SDK of global.json."""
     stated = [{"tool": "rust", "version": "1.80", "declared_in": "cli/Cargo.toml"},
@@ -807,8 +806,8 @@ def test_each_family_s_toolchain_and_restore_run_in_the_preparation_and_the_decl
     planned = app.plan({"starts": [CARGO, GO, DOTNET], "builds": [CARGO_BUILD]})
     own = app._restored(Path("/nowhere"), planned)
     prepare, execute = app.scripts(planned, [], own)
-    assert all(line in prepare for line in preparation.setup(["rust", "go", "dotnet"])["lines"])
-    assert rust.STD_SETUP in prepare and rust.RUST_STD in own["files"]  # `cargo build` needs `core` (T3.B.13 on Docker)
+    assert all(f" latest {name}" in prepare for name in ("rust", "go", "dotnet"))
+    assert preparation.rust.STD_SETUP not in prepare and preparation.rust.RUST_STD not in own["files"]
     assert preparation.restore("cargo", ["cli"]) in prepare and preparation.restore("go", ["."]) in prepare
     assert preparation.restore("dotnet", ["src/Api"]) in prepare
     assert prepare.index(preparation.setup(["node"])["lines"][0]) < prepare.index("cd /work")  # Node: the driver's
@@ -887,8 +886,8 @@ def test_a_just_recipe_or_a_task_is_a_start_and_a_build_of_its_runner_s_family(r
     assert [one["family"] for one in planned["apps"]] == [runner] and planned["gaps"] == []
     own = app._restored(Path("/nowhere"), planned)
     prepare, execute = app.scripts(planned, [], own)
-    assert all(line in prepare for line in preparation.setup([runner])["lines"])
-    assert preparation.NEEDS[runner]["files"][0] in own["files"]
+    assert f" latest {runner}" in prepare
+    assert preparation.NEEDS[runner]["files"][0] not in own["files"]
     assert f"( cd /work/web && timeout -k 30 900 {runner} build )" in execute and f"'{runner} serve'" in execute
 
 
@@ -906,7 +905,7 @@ def test_a_cmake_executable_is_configured_in_the_preparation_then_built_and_star
     assert one["family"] == "cmake" and planned["gaps"] == []
     own = app._restored(Path("/nowhere"), planned)
     prepare, execute = app.scripts(planned, [], own)
-    assert all(line in prepare for line in preparation.setup(["cmake"])["lines"])
+    assert " latest cmake" in prepare
     assert f"( cd /work && cmake -S . -B {built} -DCMAKE_BUILD_TYPE=Debug )" in prepare
     assert f"( cd /work/app && timeout -k 30 900 cmake --build {built} )" in execute
     assert f" {built}/app/calc > " in execute  # the artifact, as the driver's command
@@ -927,7 +926,7 @@ def test_a_cmake_app_whose_top_folder_declares_conan_is_restored_as_the_analyzer
     own = app._restored(tmp_path, planned)
     prepare, _execute = app.scripts(planned, [], own)
     [restore] = clang_index.restores(tmp_path, ["."], "Debug").values()
-    assert all(line in prepare for line in preparation.setup(["cmake", "conan"])["lines"])
+    assert " latest cmake" in prepare and prepare.index(" latest conan") < prepare.index(restore["line"])
     after_restore = prepare.partition(restore["line"])[2]
     assert after_restore.index(restore["init"]) < after_restore.index(f'cmake "$@" -S . -B {built}')
     assert '-s "&:build_type=Debug"' in restore["line"]
@@ -969,7 +968,8 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
     assert preparation.restore("uv", ["py"]) in prepare and f"uv pip install -q --python {venv} --no-deps -e /work/py" in prepare
     assert f'_daodan_py={venv}' in execute and 'export PATH="$VIRTUAL_ENV/bin:$PATH"' in execute
     assert 'export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"' in execute and " serve > " in execute
-    assert f"{app.IN}/uv.tar.gz" in inputs and f"{app.IN}/node.tar.gz" in inputs  # uv for the restore, Node for the driver
+    assert f"{app.IN}/mise" in inputs and f"{app.IN}/node.tar.gz" in inputs  # Node for the driver
+    assert f"{app.IN}/uv.tar.gz" not in inputs and prepare.index(" latest uv") < prepare.index("uv sync")
     assert set(container.REGISTRIES) <= set(played.given["registries"])
     assert "npm ci" not in prepare and "npm install --ignore-scripts" not in prepare  # no Node restore of the project
 
@@ -1060,7 +1060,8 @@ def test_a_jvm_app_carries_the_jdk_and_its_own_build_tool_alone_and_gets_the_jvm
             mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
         app.observe(project, app.plan(record), tmp_path / "runs")
         inputs = played.given["inputs"]()
-    assert preparation.JDK_IN in inputs and f"{jvm.TOOLS}/apache-maven-{jvm.MAVEN[0]}-bin.zip" in inputs
+    assert f"{preparation.IN}/mise" in inputs and not any("apache-maven-" in path for path in inputs)
+    assert "latest maven" in played.given["prepare"][2] and "latest java" in played.given["prepare"][2]
     assert not any("gradle" in path or path.startswith(jvm.LIB) for path in inputs)  # its tool alone, no scip-java
     assert played.given["pids"] == jvm.PIDS
     assert set(jvm.READ_ONLY) <= set(played.given["registries"])
@@ -1120,7 +1121,8 @@ def test_a_tauri_app_gets_webkitgtk_its_crates_and_the_time_to_compile(tmp_path)
     assert f" {app.T}/node/bin/node " in desk  # Daodan's Node, whatever the project states
     assert f" {app.READY + app.BUILD} " in desk and desk.split(" > ")[0].endswith(" tauri") and f" {app.READY} " in web
     planned = app.plan({"starts": [TAURI]}, explore=True)
-    assert app._restored(project, planned)["setup"] and not planned["toolchains"]  # Daodan's Rust
+    assert "latest rust" in app.scripts(planned, [], app._restored(project, planned))[0]
+    assert not planned["toolchains"]
 
 
 def test_the_drivers_of_the_exploration_are_all_carried_into_the_container_and_key_its_reuse(tmp_path):

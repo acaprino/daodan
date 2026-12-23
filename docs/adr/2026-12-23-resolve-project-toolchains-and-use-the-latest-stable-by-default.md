@@ -1,7 +1,7 @@
-# Install the most specific version of each declared toolchain, with mise, in the container
+# Resolve project toolchains in Kiri and use the latest stable release by default
 
 - **Status:** Accepted
-- **Date:** 2026-12-12
+- **Date:** 2026-12-23
 
 ## Context
 
@@ -14,26 +14,49 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
 
 ## Decision
 
+**Example.** The shop pins Node 22.14.0 for checkout. Its separate catalog has no Node requirement.
+Checkout keeps 22.14.0 and catalog uses the latest stable release. Each command runs with the copy selected
+during preparation, even if the registry publishes another release before the tests start.
+
+**Example.** The shop needs Bun and the registry returns a release candidate or times out.
+The preparation reports `toolchain_unavailable` for `bun@latest`. The user can retry when a stable release is available.
+
+- A project command tells preparation which tools it requires. A declaration gives the constraint, if any.
+  The planner never invents a version, and a default never enters the pre-map as a project fact.
+- With no constraint on a mise-managed tool, Kiri runs `mise latest` for that backend. Only a numeric release with optional numeric
+  build metadata is eligible. Install, executable lookup and the generated launchers use that concrete result.
+  The preparation records `DAODAN-RESOLVED` and stops on an empty answer, preview or failed installation.
+  An unsupported constraint or conflicting requests remain visible as gaps.
+- Use the publisher's release data directly where mise lacks a current installer. On 23 December 2026 its
+  Arm backend stopped at 13.3 while [Arm](https://gitlab.arm.com/tooling/gnu-toolchains-for-arm) offered
+  16.2.rel1. Git sorts the official release branches. Accept only Arm release identifiers and verify the
+  archive against the published SHA-256. For [vcpkg](../reference/build-tools/vcpkg.md), verify the
+  Linux binary using the digest on the GitHub release. Keep registry tags and manifest baselines
+  separate from the program version. Conan uses mise's PyPI backend.
+- Daodan's own utilities keep their verified inputs. For example, the Go compiler that builds a recorder can
+  differ from the Go compiler that runs project tests. A user-supplied environment, a wrapper distribution and
+  a project's dependency lock continue to govern their own contents.
+
 - The pre-map states the toolchains the project declares (the `toolchains` facet, from Daodan's readers and
   Renovate's version-file managers, `premap/renovate.py`). The preparation in Daodan's container installs them with
   mise, pinned at `preparation.mise.VERSION` with the binary checked by sha256 (`preparation.toolchains`), and wraps
   each executable in the container's tool folder so every step runs on the declared version.
 - The version installed is always the most specific one the project allows, at every level, major, minor and patch:
-  what the project states is kept, and each level it does not state takes the newest release. A request is told
-  apart by its characters before its tool's own authority reads it (`preparation.is_range`, `EXACT`, `NAME`).
+  what the project states is kept, and each level it does not state takes the newest release. Each request is
+  classified by `versions.tool_request` before the native resolver reads it.
   - A whole version (`24.3.1`) is installed as it is.
-  - A partial version (`24`, `24.3`) is installed as the newest release that starts with it, which mise resolves
-    (`preparation.EXACT` admits it). `.nvmrc` `24` installs the newest `24.x.y`.
-  - A name (`lts`, `lts/hydrogen`, `latest`, `stable`, `nightly`) is mise's to resolve, and is handed to it as written
-    (`preparation.NAME`); one mise refuses is its `DAODAN-MISSING` line, a `toolchain_unavailable` gap. nvm's `node`,
+  - mise selects the newest release matching a partial version (`24`, `24.3`). A project with `24` in
+    `.nvmrc` gets the newest `24.x.y`.
+  - mise resolves channel names (`lts`, `lts/hydrogen`, `latest`, `stable`, `nightly`). A refusal produces a
+    `DAODAN-MISSING` line and a `toolchain_unavailable` gap. nvm's `node`,
     `stable` and `lts/*`, which mise does not take as requests (`lts/*` only in an `.nvmrc` it reads itself),
     become mise's `latest` and `lts`
     (`preparation.node.NVM`, with nvm's README and mise's source cited beside it). An image's tag that holds no
     version (`alpine`, `lts-alpine`, in a Dockerfile, a Compose file or a dev container) names a variant, not a
     release: a `toolchain_unavailable` gap (`preparation._imaged`).
   - A range (`>=20`, `^20.1`, `20.x`, `>=3.10,<3.13`) is installed as the newest release that satisfies it, found in
-    the container by the ecosystem's own resolver (`preparation.RESOLVERS`), then installed by mise. For Node, Bun
-    and Deno, npm's own `semver`, in the npm of Daodan's pinned Node (`preparation.node.NODE`, sha256-checked),
+    the container by the ecosystem's own resolver (`preparation.RESOLVERS`), then installed by mise. For Node, npm,
+    Bun and Deno, npm's own `semver`, in the npm of Daodan's pinned Node (`preparation.node.NODE`, sha256-checked),
     judges the releases `mise ls-remote` lists (`preparation.node.newest`). For Python, the pinned uv judges the PEP
     440 specifier over the CPython downloads built into it, with no network, and the newest final release is taken
     (`preparation.python.newest`). When none satisfies it, the resolver writes `DAODAN-MISSING` with that cause: a
@@ -48,22 +71,20 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
     satisfies them all.
   - The `go` line of `go.mod` or `go.work` is a minimum: the highest one is installed, unless Daodan's own Go already
     meets it.
-- A tool with no installer in `preparation.MISE_HOSTS`, or a JDK vendor mise does not have, is a
+- A tool with no installer in `preparation.PROJECT_HOSTS`, or a JDK vendor mise does not have, is a
   `toolchain_unavailable` gap that names the tool, the version and the declaring file.
 - mise's downloads go through the egress proxy like every other host. At `run_and_observe` mise tasks run with
   `MISE_TASK_RUN_AUTO_INSTALL=false` (`preparation.mise.ENV`): a toolchain the preparation did not install is the
   task's error, never a download.
-- Not in code yet:
-  - A tool the project needs and declares no version of runs at Daodan's own pinned version (`preparation.NEEDS`).
-    Under the rule above it is the newest release.
-  - Three steps choose a toolchain themselves rather than handing every request to `preparation.toolchains`. The
-    TypeScript analyzer installs the project's Node only from a version, because it reads the major of
-    `@types/node` from it (`indexers/typescript.py`). The Python observer runs on uv's choice in a folder uv restores and
-    elsewhere on the image's Python where every statement admits it; otherwise it hands `preparation.toolchains` the
-    version a file names with the ranges. A suite's statements no release satisfies together are `python_unavailable`,
-    suites that ask different Pythons run in containers of their own (`dynamic.run`), and a suite whose Python was not
-    installed does not start on the image's (`dynamic/python.py`, `_python`). The Python analyzer hands the stated
-    request to uv (`indexers/python_prep.py`).
+- A scoped Node, npm or Bun install is shared only by folders with the same requests. The release of npm
+  shipped by Node may lag behind npm's stable release. Resolve npm separately, honoring the project's
+  package manager declaration or npm engine constraint. TypeScript obtains the
+  Node major from the selected executable when the declaration does not identify it. Python suites with
+  different requests run separately. A Python lockfile selects uv or Poetry for the restore. Its file
+  format does not set the version of that manager. Daodan's own uv still prepares plain pip requirements.
+  PyPI tools such as Meson and tox use the uv backend in Kiri.
+- The declaration takes precedence over a default even if it is unreadable or unsatisfiable. A failure to
+  satisfy a declaration is never a reason to request the latest release.
 
 ## Alternatives considered
 
@@ -89,12 +110,14 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
 
 ## Evidence
 
+- [Executable version checks](../../benchmarks/module-runtime/README.md#project-tool-releases)
+- [Preparation contracts](../../tests/test_toolchain_defaults.py)
+
 - [Per-folder CI steps, tests and starts](../../benchmarks/module-runtime/README.md#the-ci-shell-in-the-module-environment)
   with two versions each of Node, pnpm and Bun.
 - [Pre-map tools survey](../research/stack-project-model-tools.md), §1.2 and §2.4
 - [Mise](../reference/build-tools/mise.md)
-- [`daodan/core/preparation/__init__.py`](../../daodan/core/preparation/__init__.py) (`EXACT`, `NAME`, `is_range`,
-  `RESOLVERS`, `_requests`, `_fuzzy`, `toolchains`, `MISE_HOSTS`)
+- [`daodan/core/preparation/__init__.py`](../../daodan/core/preparation/__init__.py) (`RESOLVERS`, `_requests`, `_fuzzy`, `toolchains`, `MISE_HOSTS`)
 - [`daodan/core/preparation/node.py`](../../daodan/core/preparation/node.py) (`NVM`, `SEMVER`, `newest`) and
   [`daodan/core/preparation/python.py`](../../daodan/core/preparation/python.py) (`newest`)
 - [mise's Node page](https://mise.jdx.dev/lang/node.html): `lts`, `lts/<line>` and `latest`; mise reads no

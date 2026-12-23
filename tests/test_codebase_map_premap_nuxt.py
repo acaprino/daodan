@@ -453,7 +453,7 @@ def test_the_folders_share_the_time_of_the_script_and_none_has_less_than_ten_sec
     assert [entry_points.nuxt.pages_seconds(n) for n in (1, 2, 3, 90, 91, 500)] == [900, 450, 300, 10, 10, 10]
 
 
-def test_the_commands_use_the_projects_own_nuxt_without_network_and_the_setup_installs_no_package(tmp_path):
+def test_the_commands_use_the_projects_own_nuxt_without_network_and_the_setup_installs_no_package(tmp_path, node_registry):
     from daodan.core import preparation
     from daodan.core.snapshot_store import open_snapshot
     project_dir, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"nuxt": "4.6.4"}}\n'})
@@ -474,7 +474,7 @@ def test_the_commands_use_the_projects_own_nuxt_without_network_and_the_setup_in
     with patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)(asked)
     first, *rest = calls[0]["commands"]
-    plan = preparation.node_prepare(["package.json"], lambda rel: (project_dir / rel).read_text(encoding="utf-8"))
+    plan = preparation.node_prepare(["package.json"], lambda rel: (project_dir / rel).read_text(encoding="utf-8"), runtime_roots=())
     assert f"( {plan['lines'][0]} )" in first["argv"][-1] and "install -g" not in first["argv"][-1]
     assert [c["phase"] for c in rest] == ["execute", "execute", "execute"]  # the restore has the registries; the commands run in the execution
 
@@ -488,7 +488,7 @@ def test_the_setup_installs_daodans_script_as_a_command_and_the_script_is_beside
     assert entry_points.nuxt.SCRIPT == "daodan-nuxt"
 
 
-def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_restore_before_its_commands(tmp_path):
+def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_restore_before_its_commands(tmp_path, node_registry):
     from daodan.core import node_preparation
     from daodan.core.snapshot_store import open_snapshot
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"nuxt": "4.6.4"}}\n'})
@@ -502,7 +502,7 @@ def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_resto
     assert [c["phase"] for c in call["commands"][1:]] == ["execute", "execute", "execute"]
 
 
-def test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine(tmp_path):
+def test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine(tmp_path, node_registry):
     """Every file the tool would load is code of the project: each leaves a mark if it runs here. Without an engine the source
     states a gap with the cause, and neither a process starts nor a mark appears."""
     mark = tmp_path / "ran-on-the-host"

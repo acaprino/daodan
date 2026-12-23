@@ -414,11 +414,16 @@ class ObserveTest(unittest.TestCase):
         for rel, text in files.items():
             (self.project / rel).parent.mkdir(parents=True, exist_ok=True)
             (self.project / rel).write_text(text, encoding="utf-8")
+        asked, _ = egress.preflight(str(self.project), preparation.toolchains([], required=["dotnet"])["hosts"])
+        for request in asked:
+            egress.respond(request["host"], str(self.project), "once")
         self.planned = {**dotnet.plan({}, sorted(files), files.get), "declared": {"hosts": ("nuget.corp.example",)}}
         pinned = preparation.NEEDS["dotnet"]
-        self.served = {dotnet.CECIL[0]: CECIL_PACKAGE, pinned["files"][0][0]: SDK}
+        mise = b"fixture for the project SDK installer"
+        self.served = {dotnet.CECIL[0]: CECIL_PACKAGE, pinned["files"][0][0]: SDK, preparation.MISE[0]: mise}
         cache = self.scratch / "cache"
         for patcher in (mock.patch.dict(os.environ, {"LOCALAPPDATA": str(cache), "XDG_CACHE_HOME": str(cache)}),
+                        mock.patch.object(preparation, "MISE", (preparation.MISE[0], digest(mise), "mise")),
                         mock.patch.object(dotnet, "CECIL", (dotnet.CECIL[0], digest(CECIL_PACKAGE), dotnet.CECIL[2])),
                         mock.patch.dict(preparation.NEEDS, {"dotnet": {**pinned, "files": [
                             (pinned["files"][0][0], digest(SDK), pinned["files"][0][2])]}}),

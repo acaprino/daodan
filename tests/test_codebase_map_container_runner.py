@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 from daodan.core import container  # noqa: E402
 from daodan.core import egress  # noqa: E402
 from daodan.core import entry_points  # noqa: E402
-from daodan.core import premap  # noqa: E402
+from daodan.core import premap, preparation  # noqa: E402
 from daodan.core import container_runner  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 
@@ -101,14 +101,14 @@ def test_one_container_run_per_source_with_its_setup_first_and_its_answers_back(
     [call] = calls
     assert call["project"] == project and call["image"] == container_runner.IMAGE
     first, *rest = call["commands"]
-    assert first["phase"] == "prepare" and "go.tar.gz" in first["argv"][-1]  # unpacked before the preparation
+    assert first["phase"] == "prepare" and "latest go" in first["argv"][-1]
     assert [c["argv"] for c in rest] == [["go", "x"], ["go", "x"]]
     assert first["env"]["TAR_OPTIONS"] == "--no-same-owner"
     assert all("TAR_OPTIONS" not in c["env"] for c in rest)
     assert rest[0]["env"]["A"] == "1" and rest[0]["env"]["PATH"].startswith(container_runner.T)
     assert call["env"] == container_runner.ENV  # separate lifecycle phases use the same tool paths
-    assert call["inputs"]() == {f"{container_runner.IN}/go.tar.gz": Path("/host/go.tar.gz")}
-    assert call["registries"] == container.REGISTRIES
+    assert call["inputs"]() == {f"{container_runner.IN}/mise": Path("/host/mise")}
+    assert set(call["registries"]) == set(container.REGISTRIES) | set(preparation.MISE_OWN + preparation.MISE_HOSTS["go"])
     assert call["out_dir"] == manifest.parent / "premap-runs" / "go"
     assert answers == [{"returncode": 0, "stdout": "out 0", "stderr": "", "root": "/work"},
                        {"returncode": 0, "stdout": "out 1", "stderr": "", "root": "/work"}]
@@ -160,14 +160,14 @@ def test_tsc_reads_the_tsconfigs_after_the_packages_are_restored_with_what_their
     assert [c["argv"] for c in rest] == [c["argv"] for c in asked] and rest[0]["phase"] == "execute"
     setup = first["argv"][-1]
     plan = preparation.node_prepare(["package.json", "docs/package.json", "docs/yarn.lock"],
-                                    lambda rel: (project / rel).read_text(encoding="utf-8"))
+                                    lambda rel: (project / rel).read_text(encoding="utf-8"), runtime_roots=())
     assert plan["restores"] == {"npm": ["."], "yarn": ["docs"]}
     assert first["phase"] == "prepare" and first["cwd"] == "."
     assert setup.index(f"typescript@{premap.tsc.VERSION}") < setup.index(f"( {plan['lines'][0]} )") < setup.index(
         f"( {plan['lines'][1]} )")
     assert "npm install --ignore-scripts" in plan["lines"][0]  # the lifecycle scripts after, with no network
     assert calls[0]["generate"] == "\n".join(plan["generate"])
-    assert set(calls[0]["registries"]) - set(container.REGISTRIES) == set()  # corepack's host is a registry now
+    assert set(calls[0]["registries"]) == set(container.REGISTRIES) | set(preparation.MISE_OWN + preparation.MISE_HOSTS["node"]) | {"repo.yarnpkg.com"}
     assert "repo.yarnpkg.com" in calls[0]["registries"]
     assert calls[0]["memory"] == 3 * 2**30
 
@@ -191,11 +191,12 @@ def test_a_package_with_only_its_manifest_is_installed_by_npm_with_its_lifecycle
     with mock.patch.object(container, "run_commands", fake):
         answer, *_ = container_runner.runner(manifest)(asked)
     first = calls[0]["commands"][0]
-    line = preparation.restore("npm", ["."])
+    plan = preparation.node_prepare(files, files.get, runtime_roots=())
+    line, = plan["lines"]
     assert "npm install --ignore-scripts --no-audit --no-fund" in line and "timeout" not in line
     assert f"( {line} )" in first["argv"][-1] and first["phase"] == "prepare"
-    assert calls[0]["generate"] == preparation.rebuild("npm", ["."])  # with no network (`run_in_container`)
-    assert "timeout 600 sh -c 'npm rebuild'" in calls[0]["generate"]
+    assert calls[0]["generate"] == plan["generate"][0]
+    assert "timeout 600 sh -c" in calls[0]["generate"] and "npm rebuild" in calls[0]["generate"]
     assert "gaps" not in answer
 
 
@@ -212,8 +213,9 @@ def test_each_nested_app_with_its_own_lockfile_is_restored_beside_the_root_and_n
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
         [answer] = container_runner.runner(manifest)([command("tsc")])
-    line = preparation.restore("npm", [".", *apps])
-    assert f"( {line} )" in calls[0]["commands"][0]["argv"][-1]
+    plan = preparation.node_prepare(files, files.get, runtime_roots=())
+    assert plan["restores"]["npm"] == [".", *apps]
+    assert all(f"( {line} )" in calls[0]["commands"][0]["argv"][-1] for line in plan["lines"])
     assert "gaps" not in answer
 
 
@@ -232,7 +234,9 @@ def test_a_folder_the_pre_map_refused_for_its_yarn_lock_is_not_restored(tmp_path
     with mock.patch.object(container, "run_commands", fake):
         [answer] = container_runner.runner(manifest)([command("tsc")], refused=refused)
     setup = calls[0]["commands"][0]["argv"][-1]
-    assert preparation.restore("yarn", ["ok"]) in setup and "'out'" not in setup
+    plan = preparation.node_prepare(files, files.get, refused, runtime_roots=())
+    assert plan["restores"] == {"yarn": ["ok"]}
+    assert "corepack yarn install" in setup and plan["lines"][0] in setup and "'out'" not in setup
     assert "gaps" not in answer  # the refusal is the pre-map's gap, not said again
 
 
@@ -295,7 +299,8 @@ def test_only_tsc_restores_the_packages_before_its_commands(tmp_path, no_downloa
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)([command("npm")])
-    assert "install" not in calls[0]["commands"][0]["argv"][-1] and calls[0]["registries"] == container.REGISTRIES
+    setup = calls[0]["commands"][0]["argv"][-1]
+    assert "npm install" not in setup and "npm ci" not in setup and "latest node" in setup
 
 
 def test_bazel_reaches_its_own_hosts_beside_the_registries_and_no_other_tool_does(tmp_path, no_download):
@@ -305,10 +310,11 @@ def test_bazel_reaches_its_own_hosts_beside_the_registries_and_no_other_tool_doe
         container_runner.runner(manifest)([command("bazel", "prepare")])
         container_runner.runner(manifest)([command("cmake")])
     bazel_run, cmake_run = calls
-    assert set(bazel_run["registries"]) - set(container.REGISTRIES) == {
+    assert set(bazel_run["registries"]) == set(container.REGISTRIES) | set(preparation.MISE_OWN) | {
         "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com", "codeload.github.com"}
     assert {"bcr.bazel.build", "mirror.bazel.build"} <= set(container.REGISTRIES)
-    assert cmake_run["registries"] == container.REGISTRIES and cmake_run["commands"][0]["phase"] == "execute"
+    assert set(cmake_run["registries"]) == set(container.REGISTRIES) | set(preparation.MISE_OWN)
+    assert cmake_run["commands"][0]["phase"] == "prepare" and "latest cmake" in cmake_run["commands"][0]["argv"][-1]
 
 
 def test_without_an_engine_the_source_states_nothing_and_its_gap_says_why(tmp_path, no_download):
@@ -493,7 +499,7 @@ def test_the_runner_prepares_the_go_toolchain(tmp_path, no_download, version, de
         container_runner.runner(manifest, toolchains=stated)([command("go")])
     [call] = calls
     first, inputs = call["commands"][0], call["inputs"]()
-    assert f"{container_runner.IN}/go.tar.gz" in inputs
+    assert (f"{container_runner.IN}/go.tar.gz" in inputs) == (not installed)
     if installed:
         assert first["phase"] == "prepare" and f"install go@{installed}" in first["argv"][-1]
         assert "go.dev" in call["registries"] and f"{container_runner.IN}/mise" in inputs
@@ -516,10 +522,10 @@ def test_only_the_toolchains_a_tool_runs_on_are_installed(tmp_path, no_download)
     assert "install node@20.11.0" in tsc_setup and "go@" not in tsc_setup
 
 
-def test_uv_reads_the_lock_on_no_python_of_the_project(tmp_path, no_download, undecided):
+def test_uv_reads_the_lock_on_no_python_of_the_project(tmp_path, no_download):
     """`uv export --frozen` and `uv tree --frozen --universal` need no interpreter (measured on Modal, 28 November 2026:
     Bank of Anthos states Python 3.14, the image holds 3.12, both answer). The project's Python is not installed for
-    them, and mise's hosts on GitHub, which ask the user, do not stop the source."""
+    them. The resolver needs its approved hosts for uv only."""
     from daodan.core import premap
     _, manifest = manifest_of(tmp_path, {"pyproject.toml": "[project]\nname = 'a'\n"})
     calls, fake = recorder()
@@ -529,8 +535,9 @@ def test_uv_reads_the_lock_on_no_python_of_the_project(tmp_path, no_download, un
         answers = container_runner.runner(manifest, toolchains=[{"tool": "python", "version": "3.14.7"}])(commands)
     [call] = calls
     assert "--universal" in premap.uv.TREE and len(answers) == 2
-    assert "python@" not in call["commands"][0]["argv"][-1] and call["commands"][0]["phase"] == "execute"
-    assert "github.com" not in call["registries"]
+    command = call["commands"][0]
+    assert "python@" not in command["argv"][-1] and command["phase"] == "prepare"
+    assert "latest uv" in command["argv"][-1] and "github.com" in call["registries"]
 
 
 def test_a_toolchain_the_preparation_could_not_install_is_a_gap_on_the_answers(tmp_path, no_download):
@@ -586,7 +593,10 @@ def test_every_need_names_the_version_a_failed_install_reports():
     from daodan.core import preparation
     assert all(spec.get("version") for spec in preparation.NEEDS.values())
     lines = preparation.setup(set(preparation.NEEDS))["lines"]
-    assert all("DAODAN-MISSING" in line for line in lines) and any("vcpkg@2026-10-29" in line for line in lines)
+    assert all("DAODAN-MISSING" in line for line in lines)
+    for tool in preparation.NATIVE_HOSTS:
+        [line] = preparation.toolchains([], required=[tool])["lines"]
+        assert f"DAODAN-MISSING {tool}@latest" in line
 
 
 def test_the_needs_install_as_root_before_the_setup_and_one_into_the_image_keeps_one_root_preparation():
@@ -594,10 +604,10 @@ def test_the_needs_install_as_root_before_the_setup_and_one_into_the_image_keeps
     then runs as 65532; apt's git installs into the image, which a phase apart would lose: none apart then."""
     from daodan.core import preparation
     first, *_, tools = container_runner.plan("cargo", [command("cargo", needs=["rust"])])
-    assert tools == {"lines": preparation.setup(["rust"])["lines"], "caps": []}
-    assert not any(line in first["argv"][-1] for line in tools["lines"])
+    assert tools == {"lines": [], "caps": []}
+    assert "latest rust" in first["argv"][-1]
     first, *_, tools = container_runner.plan("cargo", [command("cargo", needs=["rust", "git"])])
-    assert tools is None and all(line in first["argv"][-1] for line in preparation.setup(["git", "rust"])["lines"])
+    assert tools is None and all(line in first["argv"][-1] for line in preparation.setup(["git"])["lines"])
 
 
 def test_an_offline_tool_runs_preparation_when_its_command_needs_a_toolchain(tmp_path, no_download):
@@ -608,7 +618,8 @@ def test_an_offline_tool_runs_preparation_when_its_command_needs_a_toolchain(tmp
         run([command("task")])
         run([command("task", needs=["go"])])
     plain, build = calls
-    assert plain["commands"][0]["phase"] == "execute"
+    assert plain["commands"][0]["phase"] == "prepare"
+    assert "latest task" in plain["commands"][0]["argv"][-1]
     assert build["commands"][0]["phase"] == "prepare"
     assert "go@" in build["tools"]["lines"][0]
     assert build["commands"][1]["phase"] == "execute"
@@ -646,19 +657,18 @@ def test_the_jvm_build_tools_run_on_the_common_base_with_the_jdk_and_the_proxy_s
         container_runner.runner(manifest)([command("dotnet")])
     images = [c["image"] for c in calls]
     assert images[:3] == [preparation.IMAGE] * 3 and images[3] == container_runner.IMAGE
-    jdk = preparation.JDK_IN.rsplit("/", 1)[1]
     for call, tool in zip(calls[:3], ("maven", "gradle", "sbt")):
-        assert call["inputs"]()[preparation.JDK_IN] == Path("/host") / jdk  # carried in like the build tool
-        setup = call["commands"][0]["argv"][-1]  # the JDK first: `jar` unpacks the build tool
-        assert setup.index(preparation.UNPACK_JDK) < setup.index(container_runner.TOOLS[tool]["setup"][-1])
+        assert f"{preparation.IN}/mise" in call["inputs"]()
+        setup = call["commands"][0]["argv"][-1]
+        assert "latest java" in setup and f"latest {tool}" in setup
         for given in call["commands"][1:]:  # the JVM ignores HTTPS_PROXY: each command gets Java's own settings;
             script = given["argv"][2]       # the execution's container keeps the state volume, not the link
-            assert script.startswith(preparation.UNPACK_JDK) and preparation.JAVA_PROXY in script
+            assert preparation.JAVA_PROXY in script and preparation.UNPACK_JDK not in script
             assert given["argv"][-2:] == [tool, "x"]
     assert calls[3]["commands"][1]["argv"] == ["dotnet", "x"]
 
 
-def test_the_jdk_of_the_jvm_build_tools_is_temurin_s_checked_by_the_sha256_daodan_pins(tmp_path, monkeypatch):
+def test_jvm_installer_uses_daodans_checksum_verified_mise(tmp_path, monkeypatch):
     from daodan.core import preparation
     asked = []
     monkeypatch.setattr(container_runner, "fetched", lambda url, sha, name: asked.append((url, sha, name))
@@ -668,7 +678,7 @@ def test_the_jdk_of_the_jvm_build_tools_is_temurin_s_checked_by_the_sha256_daoda
     with mock.patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)([command("maven", "prepare")])
     calls[0]["inputs"]()
-    assert (*preparation.TEMURIN, preparation.JDK_IN.rsplit("/", 1)[1]) in asked
+    assert asked == [preparation.MISE]
 
 
 def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_project_states_or_gradle_names(
@@ -693,7 +703,8 @@ def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_proj
         with mock.patch.object(container, "run_commands", run_commands):
             [answer] = container_runner.runner(manifest)([command("gradle", "prepare")], stated)
         assert len(calls) == 2, stated
-        assert "install java@" not in calls[0]["commands"][0]["argv"][2]
+        initial = calls[0]["commands"][0]["argv"][2]
+        assert (f"install java@{stated[0]['version']}" in initial) if stated else ("latest java" in initial)
         assert f"install {installed}" in calls[1]["commands"][0]["argv"][2]
         assert "JAVA_HOME" in calls[1]["commands"][1]["argv"][2]
         assert answer["returncode"] == 0

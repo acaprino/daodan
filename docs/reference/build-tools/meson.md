@@ -10,7 +10,7 @@ Family: [C and C++](families/c-cpp.md).
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | container model, command nodes, step 5 index, step 7 tests and starts; no static read, no restore |
 | Official site | [mesonbuild.com](https://mesonbuild.com/) |
-| Pinned version | `1.12.1`, the PyPI wheel checked by SHA-256 (`VERSION` and `DOWNLOAD` in `daodan/core/premap/meson.py`; `VERSION` and `WHEEL` in `daodan/core/preparation/meson.py`), with Ninja `1.13.2` |
+| Project version | [mise](mise.md) selects Meson and Ninja separately. Each uses the latest stable release without a constraint. |
 | Trigger files | `meson.build`; a cross file under the same top folder (`.txt`, `.ini`, `.cross`, `.cfg` with a `[host_machine]` section) |
 | `build-tools.json` gate | none: the source runs on every project |
 
@@ -47,8 +47,8 @@ b=$(mktemp -d) && meson setup --wrap-mode nodownload --cross-file "$1" "$b" >&2 
 Step 5 (`clang_run.py`, `meson`):
 
 ```sh
-env PYTHONPATH=/tmp/daodan-clang/meson NINJA=/tmp/daodan-clang/ninja \
-  python3 -m mesonbuild.mesonmain setup --wrap-mode nodownload <build>
+env NINJA=/daodan/state/tools/bin/ninja \
+  /daodan/state/tools/bin/meson setup --wrap-mode nodownload <build>
 ```
 
 Step 7, tests (`<b>` is `/daodan/state/build/meson-<key>`, `<valgrind>` the family's Callgrind command; the whole

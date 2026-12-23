@@ -108,7 +108,7 @@ def test_the_range_the_real_compiler_got_for_the_fixture_s_first_inline_template
     assert start == [5, 13] and tuple([*start, *end]) in ranges
 
 
-def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_network_and_the_setup_installs_no_package(tmp_path):
+def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_network_and_the_setup_installs_no_package(tmp_path, node_registry):
     from daodan.core import preparation
     from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, project_files())
@@ -128,7 +128,7 @@ def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_ne
                                                                     if url or name != "angular_templates.mjs" else (container_runner.SCRIPTS / name)):
         container_runner.runner(manifest)(asked)
     first, *rest = calls[0]["commands"]
-    plan = preparation.node_prepare(["package.json"], lambda rel: (project / rel).read_text(encoding="utf-8"))
+    plan = preparation.node_prepare(["package.json"], lambda rel: (project / rel).read_text(encoding="utf-8"), runtime_roots=())
     setup = first["argv"][-1]
     assert len(rest) == 2 and rest[1]["argv"][:4] == ["timeout", "--kill-after=10", str(entry_points.angular.types_seconds(1)), "daodan-angular"]
     assert f"( {plan['lines'][0]} )" in setup and "install -g" not in setup  # the restore of the project's packages, nothing else
@@ -321,7 +321,7 @@ def test_a_project_of_many_templates_gives_the_container_the_whole_list_as_a_fil
     assert len(listed(command)) == 400 and len(command["inputs"]["angular-jobs-0.json"]) > 20000 and gaps == []
 
 
-def test_nothing_of_angular_starts_on_the_host_without_an_engine(tmp_path, monkeypatch):
+def test_nothing_of_angular_starts_on_the_host_without_an_engine(tmp_path, monkeypatch, node_registry):
     """A project that declares Angular has, on this machine, all a build would start: packages with the compiler, the compiler-cli
     and TypeScript, and scripts that run at install. With no container engine the source states nothing, and none of it starts:
     not node, npx, npm, ngc, tsc, `timeout` nor Daodan's own `daodan-angular` (each leaves a mark in a folder if it starts), not a

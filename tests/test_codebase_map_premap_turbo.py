@@ -221,7 +221,8 @@ def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
     assert dynamic_js.PLAYWRIGHT_PREPARE.name in prepare and dynamic_js.PLAYWRIGHT_CONTROLS.name in execute
     plan = planned([build, task], None, "bun test")
     assert [(run["root"], run["runner"]) for run in plan["runs"]] == [("apps/web", "bun"), ("apps/web", "turbo-run")]
-    assert "apps/web" in plan["roots"] and preparation.BUN_INSTALL in dynamic_js.scripts(plan, [])[0]
+    prepare, _, chains = dynamic_js.scripts(plan, [])
+    assert "apps/web" in plan["roots"] and "latest bun" in prepare and preparation.MISE in chains["files"]
 
 
 def test_turbo_read_reports_model_failed_on_nonzero():
