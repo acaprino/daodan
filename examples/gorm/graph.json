@@ -118,7 +118,18 @@
       "type": "database",
       "declared_in": "gorm.go:211",
       "used_by": [
-        "."
+        ".",
+        "callbacks/query.go",
+        "callbacks/create.go",
+        "finisher_api.go",
+        "callbacks/update.go",
+        "callbacks/delete.go",
+        "callbacks/raw.go",
+        "callbacks/row.go",
+        "internal/stmt_store/stmt_store.go",
+        "prepare_stmt.go",
+        "gorm.go",
+        "migrator/migrator.go"
       ]
     },
     {
@@ -137,7 +148,8 @@
       "registry": "sqlite",
       "declared_in": "tests/tests_test.go:101",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -146,7 +158,8 @@
       "registry": "mysql",
       "declared_in": ".github/workflows/tests.yml:51",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -155,7 +168,8 @@
       "registry": "mariadb",
       "declared_in": ".github/workflows/tests.yml:94",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -164,7 +178,8 @@
       "registry": "postgresql",
       "declared_in": ".github/workflows/tests.yml:137",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -173,7 +188,8 @@
       "registry": "microsoft-sql-server",
       "declared_in": ".github/workflows/tests.yml:179",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -182,7 +198,8 @@
       "registry": "tidb",
       "declared_in": ".github/workflows/tests.yml:221",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -191,7 +208,8 @@
       "registry": "opengauss",
       "declared_in": ".github/workflows/tests.yml:254",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -200,7 +218,12 @@
       "type": "servizio o API",
       "declared_in": ".github/workflows/create-release.yml:31",
       "used_by": [
-        "."
+        ".",
+        ".github/workflows/create-release.yml",
+        ".github/workflows/labeler.yml",
+        ".github/workflows/stale.yml",
+        ".github/workflows/invalid_question.yml",
+        ".github/workflows/missing_playground.yml"
       ]
     },
     {
@@ -218,7 +241,8 @@
       "type": "servizio o API",
       "declared_in": "tests/tests_all.sh:12",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_all.sh"
       ]
     },
     {
@@ -227,7 +251,9 @@
       "type": "servizio o API",
       "declared_in": "tests/compose.yml:3",
       "used_by": [
-        "tests"
+        "tests",
+        ".github/workflows/tests.yml",
+        "tests/tests_all.sh"
       ]
     },
     {
@@ -235,7 +261,9 @@
       "type": "servizio o API",
       "declared_in": ".github/workflows/tests.yml:179",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_all.sh",
+        ".github/workflows/tests.yml"
       ]
     }
   ],
@@ -1316,6 +1344,119 @@
     {
       "at": ".github/labels.json:2",
       "what": "Labels and rules for issues and pull requests."
+    },
+    {
+      "key": "GORM_DIALECT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:39",
+        ".github/workflows/tests.yml:82",
+        ".github/workflows/tests.yml:125",
+        ".github/workflows/tests.yml:168",
+        ".github/workflows/tests.yml:209",
+        ".github/workflows/tests.yml:242",
+        ".github/workflows/tests.yml:310",
+        "tests/tests_all.sh:45",
+        "tests/tests_all.sh:49",
+        "tests/tests_all.sh:53",
+        "tests/tests_all.sh:57"
+      ],
+      "reads": [
+        "tests/tests_all.sh:39",
+        "tests/tests_test.go:54",
+        "tests/connpool_test.go:86",
+        "tests/helper_test.go:277",
+        "tests/helper_test.go:281",
+        "tests/helper_test.go:318"
+      ]
+    },
+    {
+      "key": "GORM_DSN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:82",
+        ".github/workflows/tests.yml:125",
+        ".github/workflows/tests.yml:168",
+        ".github/workflows/tests.yml:209",
+        ".github/workflows/tests.yml:242",
+        ".github/workflows/tests.yml:310"
+      ],
+      "reads": [
+        "tests/tests_test.go:53",
+        "tests/connpool_test.go:91"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:39",
+        ".github/workflows/tests.yml:82",
+        ".github/workflows/tests.yml:125",
+        ".github/workflows/tests.yml:168",
+        ".github/workflows/tests.yml:209",
+        ".github/workflows/tests.yml:242",
+        ".github/workflows/tests.yml:310"
+      ],
+      "reads": [
+        "tests/tests_all.sh:19"
+      ]
+    },
+    {
+      "key": "GORM_VERBOSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/tests_all.sh:43"
+      ],
+      "reads": [
+        "tests/tests_all.sh:43"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/tests_test.go:111"
+      ],
+      "reads": [
+        "tests/tests_test.go:111"
+      ]
+    },
+    {
+      "key": "MSSQL_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/tests_all.sh:22",
+        "tests/tests_all.sh:32"
+      ],
+      "reads": [
+        "tests/compose.yml:21"
+      ]
+    },
+    {
+      "key": "MSSQL_SA_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/compose.yml:27",
+        ".github/workflows/tests.yml:183"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:187"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-release.yml:31",
+        ".github/workflows/labeler.yml:19",
+        ".github/workflows/invalid_question.yml:21",
+        ".github/workflows/missing_playground.yml:21",
+        ".github/workflows/stale.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/create-release.yml:31"
+      ]
     }
   ],
   "gaps": [
