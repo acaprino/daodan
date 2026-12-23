@@ -277,9 +277,11 @@
     "setuptools and setuptools-scm are declared only in [build-system].requires (scope build) and do not appear in uv.lock; package version is dynamic via setuptools-scm",
     "psycopg2-binary is imported as psycopg2; fastapi-forge provides importable package fastapi_forge and console script fastapi-forge = fastapi_forge.__main__:main",
     "docker-compose.yaml and init.sql at the repository root define a 7-table sample PostgreSQL database for testing schema introspection (--conn-string / UI upload), not an internal persistence store for fastapi-forge",
-    "[tool.pytest] testpaths = [\"tests\", \"integration\"] names an integration directory that does not exist in the repository",
+    "[tool.pytest] testpaths = [\"tests\", \"integration\"] names an integration directory that does not exist in the repository; the locked pytest 8.3.5 reads only [tool.pytest.ini_options], so the table has no effect and every command names tests/ itself",
     "fastapi_forge/template/hooks/post_gen_project.py contains a Cookiecutter Jinja string ({{cookiecutter.project_name}}) and runs subprocesses (uv lock, cp .env.example .env, make lint) inside generated projects",
-    "Makefile defines target version calling python -m fastapi_forge version, whereas fastapi_forge/__main__.py exposes --version via @click.version_option instead of a version subcommand"
+    "Makefile defines target version calling python -m fastapi_forge version, whereas fastapi_forge/__main__.py exposes --version via @click.version_option instead of a version subcommand",
+    "README.md:121 shows --conn-string with the scheme postgres://, which the program refuses: fastapi_forge/project_io/database/postgres_inspector.py:18 accepts only postgresql://",
+    "README.md:44-47 names Celery and S3 as integrations: both are disabled checkboxes marked Coming soon! (fastapi_forge/frontend/panels/project_config_panel.py:189-194, 224-229), with no code behind them"
   ],
   "cases": [
     "one-unit-many-parts",
