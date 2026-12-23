@@ -2127,6 +2127,77 @@
       "reads": [
         "src/args.rs:249"
       ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:144"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:144"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:156"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:156"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:170"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:170"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:171"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:171"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:65"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:112"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:112"
+      ]
+    },
+    {
+      "key": "RUNNER_OS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:118"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:118",
+        ".github/workflows/release.yml:126"
+      ]
     }
   ],
   "gaps": [

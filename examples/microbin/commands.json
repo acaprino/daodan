@@ -1901,7 +1901,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:118",
+      "read_in": [
+        ".github/workflows/release.yml:118",
+        ".github/workflows/release.yml:126"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
