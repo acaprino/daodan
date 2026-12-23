@@ -20,37 +20,37 @@
         {
           "tool": "node",
           "version": ">=22.23.4",
-          "declared_in": "package.json"
+          "declared_in": "package.json:6"
         },
         {
           "tool": "node",
           "version": "24",
-          "declared_in": ".github/workflows/ci.yml"
+          "declared_in": ".github/workflows/ci.yml:33"
         },
         {
           "tool": "pnpm",
           "version": "11.3.0",
-          "declared_in": ".github/workflows/ci.yml"
+          "declared_in": ".github/workflows/ci.yml:28"
         },
         {
           "tool": "node",
           "version": "lts",
-          "declared_in": "Dockerfile"
+          "declared_in": "Dockerfile:2"
         },
         {
           "tool": "pnpm",
           "version": "latest",
-          "declared_in": "Dockerfile"
+          "declared_in": "Dockerfile:6"
         },
         {
           "tool": "node",
           "version": "24",
-          "declared_in": "compose.yaml"
+          "declared_in": "compose.yaml:9"
         },
         {
           "tool": "pnpm",
           "version": "11.3.0",
-          "declared_in": "compose.yaml"
+          "declared_in": "compose.yaml:3"
         }
       ],
       "technologies": [
@@ -82,18 +82,18 @@
       ],
       "start": {
         "command": "astro dev",
-        "declared_in": "package.json",
+        "declared_in": "package.json:9",
         "port": 4321,
         "port_in": "compose.yaml:5"
       },
       "build": {
         "command": "astro check && astro build && pagefind --site dist && node copy-pagefind.mjs",
-        "declared_in": "package.json"
+        "declared_in": "package.json:10"
       },
       "test": null,
       "lint": {
         "command": "eslint .",
-        "declared_in": "package.json"
+        "declared_in": "package.json:16"
       },
       "runnable": true,
       "description": "Static Astro blog theme with Markdown posts, tags, Pagefind search and generated OG images.",
@@ -108,6 +108,7 @@
   "externals": [
     {
       "name": "Google Fonts",
+      "registry": "googlefonts",
       "type": "servizio o API",
       "declared_in": [
         "astro.config.ts:73"
@@ -137,17 +138,46 @@
       "registry": "github.actions",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/ci.yml"
+        ".github/workflows/ci.yml:18"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
     },
     {
       "registry": "dependabot",
       "type": "servizio o API",
       "declared_in": [
-        ".github/dependabot.yml"
+        ".github/dependabot.yml:3",
+        ".github/dependabot.yml:19"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "Dockerfile:2",
+        "Dockerfile:15"
+      ],
+      "used_by": [
+        "Dockerfile"
+      ],
+      "note": "the base images node:lts and nginx:mainline-alpine-slim name no registry, which is Docker Hub for Docker; nothing is pushed"
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "compose.yaml:3"
+      ],
+      "used_by": [
+        "compose.yaml"
+      ],
+      "note": "gives the image ghcr.io/pnpm/pnpm:11.3.0 of the development container; nothing is pushed"
     }
   ],
   "entry_points": {
@@ -1192,7 +1222,8 @@
       ],
       "reads": [
         "src/config.ts:21",
-        "src/layouts/Layout.astro:88"
+        "src/layouts/Layout.astro:88",
+        "src/layouts/Layout.astro:91"
       ]
     },
     {
@@ -1206,6 +1237,109 @@
         "astro.config.ts:26",
         "src/pages/rss.xml.ts:14",
         "src/pages/og.png.ts:138"
+      ]
+    },
+    {
+      "key": "site.title",
+      "kind": "theme configuration",
+      "value": "AstroPaper",
+      "declared_in": [
+        "astro-paper.config.ts:6"
+      ],
+      "reads": [
+        "src/layouts/Layout.astro:21",
+        "src/layouts/Layout.astro:60",
+        "src/components/Header.astro:55",
+        "src/pages/rss.xml.ts:12",
+        "src/pages/og.png.ts:111",
+        "src/layouts/PostLayout.astro:22",
+        "src/components/Socials.astro:18",
+        "src/components/Socials.astro:19",
+        "src/layouts/Layout.astro:77",
+        "src/pages/404.astro:14",
+        "src/pages/about.astro:22",
+        "src/pages/archives/index.astro:44",
+        "src/pages/posts/[...page].astro:26",
+        "src/pages/posts/[...slug]/index.astro:104",
+        "src/pages/posts/[...slug]/index.png.ts:155",
+        "src/pages/search.astro:30",
+        "src/pages/tags/[tag]/[...page].astro:40",
+        "src/pages/tags/index.astro:20"
+      ]
+    },
+    {
+      "key": "site.description",
+      "kind": "theme configuration",
+      "value": "A minimal, responsive and SEO-friendly Astro blog theme.",
+      "declared_in": [
+        "astro-paper.config.ts:7"
+      ],
+      "reads": [
+        "src/layouts/Layout.astro:22",
+        "src/pages/rss.xml.ts:13",
+        "src/pages/og.png.ts:118"
+      ]
+    },
+    {
+      "key": "site.author",
+      "kind": "theme configuration: the author of a post that names none",
+      "value": "Sat Naing",
+      "declared_in": [
+        "astro-paper.config.ts:8"
+      ],
+      "reads": [
+        "src/content.config.ts:12",
+        "src/layouts/Layout.astro:55",
+        "src/layouts/PostLayout.astro:29"
+      ]
+    },
+    {
+      "key": "site.profile",
+      "kind": "theme configuration, optional: the address of the author in the structured data",
+      "value": "https://satna.ing",
+      "declared_in": [
+        "astro-paper.config.ts:9"
+      ],
+      "reads": [
+        "src/layouts/PostLayout.astro:30"
+      ]
+    },
+    {
+      "key": "site.lang",
+      "kind": "theme configuration",
+      "value": "en",
+      "declared_in": [
+        "astro-paper.config.ts:11"
+      ],
+      "reads": [
+        "src/layouts/Layout.astro:34",
+        "src/utils/getPostPaths.ts:49",
+        "src/pages/rss.xml.ts:16",
+        "src/components/Breadcrumb.astro:7",
+        "src/components/Header.astro:17",
+        "src/components/Main.astro:13",
+        "src/components/Tag.astro:14",
+        "src/pages/404.astro:10",
+        "src/pages/archives/index.astro:22",
+        "src/pages/index.astro:18",
+        "src/pages/posts/[...page].astro:22",
+        "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro:20",
+        "src/pages/posts/[...slug]/_components/BackButton.astro:8",
+        "src/pages/posts/[...slug]/index.astro:64",
+        "src/pages/search.astro:13",
+        "src/pages/tags/[tag]/[...page].astro:36",
+        "src/pages/tags/index.astro:16"
+      ]
+    },
+    {
+      "key": "site.dir",
+      "kind": "theme configuration",
+      "value": "ltr",
+      "declared_in": [
+        "astro-paper.config.ts:13"
+      ],
+      "reads": [
+        "src/layouts/Layout.astro:33"
       ]
     },
     {
@@ -1404,8 +1538,9 @@
         "astro.config.ts:36"
       ],
       "reads": [
-        "src/i18n/index.ts:22"
-      ]
+        "src/layouts/Layout.astro:34"
+      ],
+      "note": "read through Astro.currentLocale, which Astro sets from this list"
     },
     {
       "key": "BLOG_PATH",
@@ -1483,6 +1618,10 @@
       "class": "forbidden_link"
     },
     {
+      "what": "30 lines of 9 posts embed images and videos of other hosts: github.com (12), user-images.githubusercontent.com (7), res.cloudinary.com (4), i.ibb.co (4), satnaing.dev (2) and astro.build (1); one place each: src/content/posts/_color-schemes/predefined-color-schemes.mdx:185 and :149, src/content/posts/examples/portfolio-website-development.md:61, src/content/posts/examples/terminal-development.md:60, src/content/posts/examples/portfolio-website-development.md:23, src/content/posts/_releases/astro-paper-4.md:23. They are content of the blog: no host is in externals, and whether the reader's browser asks them is up to how Astro writes remote images (astro.config.ts sets no image option)",
+      "class": "note"
+    },
+    {
       "what": "the fetch of src/pages/og.png.ts:18 and :21 and of src/pages/posts/[...slug]/index.png.ts:40 and :43 takes its address from experimental_getFontFileURL over the site's own URL: a font file that Astro holds, not a route of the project and not a call to Google Fonts",
       "class": "framework_data"
     },
@@ -1499,7 +1638,7 @@
       "class": "note"
     },
     {
-      "what": "Vite is configured under the vite key (astro.config.ts:66) and paired with @tailwindcss/vite (package.json:23); @astrojs/mdx, @astrojs/sitemap and @astrojs/rss are Astro integrations and helpers; remark-toc and remark-collapse stay in package.json (package.json:28-29) as deprecated compatibility dependencies and nothing imports them (astro.config.ts:43)",
+      "what": "Vite is configured under the vite key (astro.config.ts:66) and paired with @tailwindcss/vite (package.json:23); @astrojs/mdx, @astrojs/sitemap and @astrojs/rss are Astro integrations and helpers; remark-toc and remark-collapse stay in package.json (package.json:28-29) as deprecated compatibility dependencies and nothing imports them (astro.config.ts:43); esbuild, allowed to run its build script in pnpm-workspace.yaml:4, is not a package of pnpm-lock.yaml",
       "class": "note"
     },
     {
@@ -1507,11 +1646,11 @@
       "class": "note"
     },
     {
-      "what": "the images node:lts, nginx:mainline-alpine-slim and ghcr.io/pnpm/pnpm:11.3.0 (Dockerfile:2, Dockerfile:15, compose.yaml:3) come from registries; Nginx is the container that serves the app's own build and its start command is the image's, not the project's",
+      "what": "the base images node:lts and nginx:mainline-alpine-slim (Dockerfile:2, Dockerfile:15) and ghcr.io/pnpm/pnpm:11.3.0 (compose.yaml:3) are in externals by their registries; Nginx is the container that serves the app's own build and its configuration and start command are the image's, not the project's; the npm registry, from which pnpm installs, is named by no file and is not in externals",
       "class": "note"
     },
     {
-      "what": ".dockerignore:2 holds the pattern *.astro and the Dockerfile builds from COPY . . (Dockerfile:11): which files the pattern leaves out of the context, and so whether the image builds, was not established",
+      "what": "whether the image of the Dockerfile builds was not established. The Dockerfile copies only package.json and pnpm-lock.yaml before the install (Dockerfile:8), so the build scripts allowed in pnpm-workspace.yaml:3-5 are not allowed there; node:lts and pnpm@latest are moving versions (Dockerfile:2, Dockerfile:6), and corepack enable needs a Node image that still ships corepack. The result shows only by running. The pattern *.astro of .dockerignore:2 is not the reason: without **/ it matches only at the root of the context, where it can meet the generated .astro folder and no page.",
       "class": "note"
     },
     {

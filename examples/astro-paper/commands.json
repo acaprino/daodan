@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "astro-paper",
   "commit": "4bc2dafac5405c6c4f06d1daba275e836e656097",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
@@ -99,7 +99,7 @@
         ]
       },
       "what": "Starts the one service of compose.yaml, app: a container with pnpm that installs the dependencies and runs the development server on port 4321.",
-      "note": "No file of the project writes docker compose up: it is Docker Compose's own command for the file that is there. The service mounts the project's folder on /app and keeps node_modules in a volume of its own (compose.yaml:19-21).",
+      "note": "No file of the project writes docker compose up: it is Docker Compose's own command for the file that is there. The service mounts the project's folder on /app and keeps node_modules in a volume of its own (compose.yaml:19-21). Its healthcheck asks http://localhost:4321 with curl every 10 seconds (compose.yaml:13-18).",
       "in_daodan": "not measured"
     },
     {
@@ -194,7 +194,8 @@
             "-t",
             "astro-paper",
             "."
-          ]
+          ],
+          "declared_in": "Dockerfile:2"
         }
       ],
       "port": 80,
@@ -208,8 +209,8 @@
           }
         ]
       },
-      "what": "Builds the production image and serves the static site with Nginx on port 80.",
-      "note": "The image name astro-paper and the host port 80 are the proposal's. .dockerignore:2 holds the pattern *.astro: which files it leaves out of the context, and so whether the image builds, is not established.",
+      "what": "Serves the static site from the production image with Nginx on port 80.",
+      "note": "The image name astro-paper and the host port 80 are the proposal's. The image is built first (docker build, the convention of the Dockerfile).",
       "in_daodan": "not measured"
     },
     {
@@ -322,15 +323,41 @@
         "tools": [
           {
             "name": "pnpm 11.3.0",
-            "at": ".github/workflows/ci.yml:26"
+            "at": ".github/workflows/ci.yml:28"
           },
           {
             "name": "node 24",
-            "at": ".github/workflows/ci.yml:31"
+            "at": ".github/workflows/ci.yml:33"
           }
         ]
       },
       "what": "The last step of the job Code standards & build: builds the site at every pull request.",
+      "in_daodan": "not measured",
+      "note": "The workflow also accepts workflow_call (.github/workflows/ci.yml:13), but no workflow of the repository calls it. The build uploads nothing and publishes nothing."
+    },
+    {
+      "kind": "builds",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:2",
+      "has": "FROM node:lts AS base",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:2"
+          }
+        ]
+      },
+      "what": "Builds the production image: a Node stage builds the site and the Nginx stage keeps only dist.",
+      "note": "No file of the project writes docker build: it is Docker's own command for the Dockerfile that is there. Nothing pushes the image.",
       "in_daodan": "not measured"
     },
     {
@@ -384,7 +411,7 @@
         ]
       },
       "what": "The build of the site in the Node stage of the Dockerfile, from which the Nginx stage copies dist.",
-      "note": "It runs in /app inside the image, on what COPY . . copies (Dockerfile:11); .dockerignore:2 holds the pattern *.astro, and which files it leaves out was not established.",
+      "note": "It runs in /app inside the image, on what COPY . . copies (Dockerfile:11). The pattern *.astro of .dockerignore:2 leaves the pages in: without **/ it matches only at the root of the context, where it can meet the generated .astro folder and no page.",
       "in_daodan": "not measured"
     },
     {
@@ -404,11 +431,11 @@
         "tools": [
           {
             "name": "pnpm 11.3.0",
-            "at": ".github/workflows/ci.yml:26"
+            "at": ".github/workflows/ci.yml:28"
           },
           {
             "name": "node 24",
-            "at": ".github/workflows/ci.yml:31"
+            "at": ".github/workflows/ci.yml:33"
           }
         ]
       },
@@ -432,7 +459,32 @@
         "compose.yaml:10"
       ],
       "what": "Installs the dependencies from the lockfile, in the Docker image and in the development container.",
-      "note": "pnpm-workspace.yaml:3-5 allows the install scripts of esbuild and sharp.",
+      "note": "In the image only package.json and pnpm-lock.yaml are there at this step (Dockerfile:8): the build scripts allowed in pnpm-workspace.yaml:3-5 are not. In the development container the whole folder is mounted, so they are.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "create",
+        "astro@latest",
+        "--template",
+        "satnaing/astro-paper"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:105",
+      "has": "pnpm create astro@latest --template satnaing/astro-paper",
+      "from_docs": true,
+      "also_in": [
+        "README.md:108",
+        "README.md:111",
+        "README.md:114"
+      ],
+      "what": "Creates a new blog from this repository used as a template.",
+      "note": "It runs in the folder where the person wants the new blog, not in this checkout. README.md:108, :111 and :114 give the same command for npm, yarn and bun.",
       "in_daodan": "not measured"
     },
     {
@@ -452,8 +504,17 @@
         "README.md:149"
       ],
       "configured_in": "pnpm-workspace.yaml:3",
+      "needs": {
+        "tools": [
+          {
+            "name": "node >=22.23.4",
+            "at": "package.json:6"
+          }
+        ]
+      },
       "what": "Installs the dependencies for local work, as the README says.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "pnpm-workspace.yaml:3-5 allows the build scripts of esbuild and sharp; esbuild is not in pnpm-lock.yaml."
     },
     {
       "kind": "prepares",
@@ -494,6 +555,20 @@
       "grade": "dichiarato",
       "declared_in": "package.json:12",
       "has": "\"sync\": \"astro sync\"",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "README.md:121"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node >=22.23.4",
+            "at": "package.json:6"
+          }
+        ]
+      },
       "what": "Generates the TypeScript types of Astro's modules, as README.md:153 says.",
       "note": "It is the sync script of package.json (pnpm sync in README.md:153). No other command of the project calls it.",
       "in_daodan": "not measured"
@@ -508,10 +583,12 @@
       ],
       "used_for": [
         "builds",
-        "starts"
+        "starts",
+        "debug"
       ],
       "read_in": [
         "astro.config.ts:82",
+        "src/config.ts:9",
         "src/config.ts:21"
       ],
       "required": false,
@@ -546,7 +623,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Base path used for internal links. Provided through import.meta.env."
+      "what": "Base path of the site's links and assets. It is not read from the environment: Astro gives it through import.meta.env from its base option, which astro.config.ts does not set."
     },
     {
       "name": "DEV",
@@ -566,7 +643,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Development mode used by search and post filtering. Provided through import.meta.env."
+      "what": "True under astro dev: scheduled posts are shown and the Search page warns that a build is needed. It is not read from the environment: Astro gives it through import.meta.env."
     }
   ],
   "logins": [],
@@ -592,8 +669,8 @@
     {
       "class": "other_kind",
       "unit": "astro-paper-v6",
-      "what": "Declared commands that are not tests, starts, builds, prepares or debug: lint (eslint ., package.json:16; pnpm run lint in .github/workflows/ci.yml:40), format:check (prettier --check ., package.json:14; pnpm run format:check in .github/workflows/ci.yml:43), format (prettier --write ., package.json:15), astro (the pass-through to Astro's CLI, package.json:13).",
-      "why": "Lint, format and an alias of the CLI are none of the five kinds. cz.yaml configures Commitizen for versions and the changelog, but no file writes its command."
+      "what": "Declared commands that are not tests, starts, builds, prepares, debug or deploys: lint (eslint ., package.json:16; pnpm run lint in .github/workflows/ci.yml:40), format:check (prettier --check ., package.json:14; pnpm run format:check in .github/workflows/ci.yml:43), format (prettier --write ., package.json:15), astro (the pass-through to Astro's CLI, package.json:13; pnpm astro ... in README.md:154), and the recipes of the posts for whoever owns a blog: updating the dependencies and the theme (ncu and git pull, src/content/posts/how-to-update-dependencies.md:28-96) setting Git hooks with Husky (npx husky init, src/content/posts/setting-dates-via-git-hooks.md:29) and adding optional packages (src/content/posts/how-to-integrate-giscus-comments.md:104-105, src/content/posts/how-to-add-latex-equations-in-blog-posts.md:30, src/content/posts/adding-new-post.mdx:201).",
+      "why": "Lint, format, an alias of the CLI and edits of the person's own copy are none of the six kinds. cz.yaml configures Commitizen for versions and the changelog, but no file writes its command."
     },
     {
       "class": "port_not_declared",
@@ -611,13 +688,13 @@
       "class": "not_established",
       "unit": "astro-paper-v6",
       "what": "Whether the build of the Docker image succeeds.",
-      "why": ".dockerignore:2 holds the pattern *.astro and the Dockerfile builds from COPY . . (Dockerfile:11-12): which files the pattern leaves out of the context shows only by running."
+      "why": "The Dockerfile copies only package.json and pnpm-lock.yaml before the install (Dockerfile:8), so the build scripts allowed in pnpm-workspace.yaml:3-5 are not allowed there; node:lts and pnpm@latest are moving versions (Dockerfile:2, Dockerfile:6), and corepack enable needs a Node image that still ships corepack. The result shows only by running. The pattern *.astro of .dockerignore:2 is not the reason: without **/ it matches only at the root of the context, where it can meet the generated .astro folder and no page."
     },
     {
       "class": "not_established",
       "unit": "astro-paper-v6",
-      "what": "How the site is published in production.",
-      "why": "The README names Cloudflare Pages (README.md:95) and no file writes a command or a workflow that publishes."
+      "what": "How the site is published in production and how a version is released.",
+      "why": "The README names Cloudflare Pages (README.md:95) and site.url is a pages.dev address (astro-paper.config.ts:5), but no file configures it: the only workflow checks and builds with read permission (.github/workflows/ci.yml:4), package.json has no script that publishes and cz.yaml:4 gives only the shape of the tags."
     },
     {
       "class": "not_established",
