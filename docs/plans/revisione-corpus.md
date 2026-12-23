@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16593 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16594 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [lobsters](../../examples/lobsters/) | 228 | 83 | 14 | 97 → 126 | 34 → 63 | 1 → 6 | 46 → 46 | 23/12 12:13 |
 | [lldap](../../examples/lldap/) | 166 | 36 | 0 | 63 → 63 | 77 → 77 | 4 → 4 | 48 → 48 | 23/12 12:13 |
 | [lively](../../examples/lively/) | 339 | 134 | 13 | 8 → 53 | 16 → 49 | 0 → 0 | 19 → 28 | 23/12 12:13 |
 | [litestar-fullstack](../../examples/litestar-fullstack/) | 405 | 132 | 30 | 24 → 56 | 75 → 98 | 4 → 8 | 22 → 29 | 23/12 12:13 |
@@ -210,7 +211,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [mall](../../examples/mall/) | 168 | 59 | 9 | 73 → 120 | 36 → 48 | 0 → 0 | 56 → 66 | 23/12 11:54 |
 | [locust](../../examples/locust/) | 359 | 57 | 22 | 21 → 43 | 61 → 139 | 3 → 11 | 14 → 18 | 23/12 11:54 |
 | [localsend](../../examples/localsend/) | 201 | 33 | 28 | 54 → 74 | 102 → 137 | 17 → 20 | 66 → 68 | 23/12 11:54 |
-| [lobsters](../../examples/lobsters/) | 228 | 82 | 14 | 97 → 126 | 34 → 63 | 1 → 6 | 46 → 46 | 23/12 11:54 |
 | [lapce](../../examples/lapce/) | 190 | 84 | 12 | 22 → 32 | 52 → 89 | 1 → 2 | 18 → 18 | 23/12 11:54 |
 | [ink-lib](../../examples/ink-lib/) | 253 | 32 | 4 | 6 → 21 | 8 → 15 | 0 → 0 | 5 → 11 | 23/12 11:54 |
 | [devtoys](../../examples/devtoys/) | 132 | 66 | 17 | 19 → 38 | 40 → 61 | 0 → 1 | 19 → 28 | 23/12 11:54 |

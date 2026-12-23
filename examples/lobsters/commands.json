@@ -2967,14 +2967,14 @@
         "documented_in": "CONTRIBUTING.md:97"
       },
       "needed_for": [
-        "starts of Website past the public pages",
         "Login with password",
         "Story submission",
         "Comment posting",
         "User ban",
         "Story deletion by a moderator"
       ],
-      "what": "The seeded administrator and moderator of a development database signs in with a username or an e-mail and a password. In production the operator creates the first account in the console (README.md:139)."
+      "what": "The seeded administrator and moderator of a development database signs in with a username or an e-mail and a password. In production the operator creates the first account in the console (README.md:139).",
+      "note": "Command context · starts of Website past the public pages."
     },
     {
       "interface": "Login",
@@ -3009,9 +3009,10 @@
         "at": "spec/factories/user.rb:2"
       },
       "needed_for": [
-        "tests of ."
+        "Login with password"
       ],
-      "what": "The specs sign in with a user of the factory (spec/support/authentication_helper.rb:9 and :19)."
+      "what": "The specs sign in with a user of the factory (spec/support/authentication_helper.rb:9 and :19).",
+      "note": "Command context · tests of .."
     },
     {
       "interface": "Signup",
