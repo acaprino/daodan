@@ -122,7 +122,6 @@
         "winston",
         "nodemon",
         "eslint",
-        "dompurify",
         "dotenv",
         "jsdom",
         "marked",
@@ -169,7 +168,6 @@
         "tremor",
         "markdown-it",
         "katex",
-        "onnxruntime-web",
         "fetch-event-source",
         "eslint",
         "dompurify",
@@ -292,21 +290,21 @@
     {
       "from": "anything-llm",
       "to": "anything-llm-server",
-      "kind": "dependency",
+      "kind": "launches",
       "declared_in": "package.json:26",
       "via": "orchestrates"
     },
     {
       "from": "anything-llm",
       "to": "anything-llm-frontend",
-      "kind": "dependency",
+      "kind": "launches",
       "declared_in": "package.json:28",
       "via": "orchestrates"
     },
     {
       "from": "anything-llm",
       "to": "anything-llm-document-collector",
-      "kind": "dependency",
+      "kind": "launches",
       "declared_in": "package.json:27",
       "via": "orchestrates"
     },
@@ -325,35 +323,93 @@
     {
       "from": "anything-llm-frontend",
       "to": "anything-llm-server",
-      "kind": "ipc",
-      "declared_in": "frontend/src/utils/constants.js:1",
+      "kind": "http",
+      "declared_in": "frontend/src/models/workspace.js:184",
       "via": "http-and-websocket-client"
     },
     {
-      "from": "anything-llm-frontend",
-      "to": "anything-llm-server",
+      "from": "anything-llm-server",
+      "to": "anything-llm-frontend",
       "kind": "assets",
-      "declared_in": "docker/Dockerfile:173",
-      "via": "build-assets-target"
+      "declared_in": "server/index.js:142",
+      "via": "built-frontend-in-server-public"
     },
     {
       "from": "anything-llm-server",
       "to": "anything-llm-document-collector",
       "kind": "http",
-      "declared_in": "server/utils/collectorApi/index.js:54",
+      "declared_in": "server/utils/collectorApi/index.js:126",
       "via": "http-client"
     },
     {
       "from": "anything-llm-server",
       "to": "anything-llm-document-collector",
       "kind": "shared-storage",
-      "declared_in": "server/utils/files/index.js:21"
+      "declared_in": "server/utils/files/multer.js:15",
+      "via": "collector-hotdir"
     },
     {
       "from": "anything-llm-document-collector",
       "to": "anything-llm-server",
       "kind": "shared-storage",
-      "declared_in": "collector/utils/files/index.js:120"
+      "declared_in": "collector/utils/files/index.js:140",
+      "via": "server-storage-documents"
+    },
+    {
+      "from": "anything-llm",
+      "to": "anything-llm-frontend",
+      "kind": "dependency",
+      "declared_in": "extras/translator/index.mjs:2",
+      "via": "locale-resources-of-the-translator"
+    },
+    {
+      "from": "anything-llm",
+      "to": "anything-llm-server",
+      "kind": "config",
+      "declared_in": "extras/scripts/verifyPackageVersions.mjs:1",
+      "via": "package-version-check"
+    },
+    {
+      "from": "anything-llm",
+      "to": "anything-llm-document-collector",
+      "kind": "config",
+      "declared_in": "extras/scripts/verifyPackageVersions.mjs:2",
+      "via": "package-version-check"
+    },
+    {
+      "from": "anythingllm",
+      "to": "anything-llm-server",
+      "kind": "launches",
+      "declared_in": "cloud-deployments/helm/charts/anythingllm/templates/deployment.yaml:43",
+      "via": "container-image-with-server-and-collector"
+    },
+    {
+      "from": "anythingllm",
+      "to": "anything-llm-document-collector",
+      "kind": "launches",
+      "declared_in": "cloud-deployments/helm/charts/anythingllm/templates/deployment.yaml:43",
+      "via": "container-image-with-server-and-collector"
+    },
+    {
+      "from": "cloud-deployments/digitalocean/terraform",
+      "to": "anything-llm-server",
+      "kind": "launches",
+      "declared_in": "cloud-deployments/digitalocean/terraform/user_data.tp1:17",
+      "via": "container-image-with-server-and-collector"
+    },
+    {
+      "from": "cloud-deployments/digitalocean/terraform",
+      "to": "anything-llm-document-collector",
+      "kind": "launches",
+      "declared_in": "cloud-deployments/digitalocean/terraform/user_data.tp1:17",
+      "via": "container-image-with-server-and-collector"
+    },
+    {
+      "from": "cloud-deployments/digitalocean/terraform",
+      "to": "anything-llm",
+      "kind": "config",
+      "declared_in": "cloud-deployments/digitalocean/terraform/main.tf:30",
+      "via": "docker-env-file"
     }
   ],
   "externals": [
@@ -374,19 +430,19 @@
         "server/package.json:27"
       ],
       "used_by": [
-        "server/utils/vectorDbProviders/lance/index.js"
+        "server/utils/vectorDbProviders/lance/index.js:39"
       ]
     },
     {
       "registry": "postgresql",
       "type": "database",
       "declared_in": [
-        "server/prisma/schema.prisma:10",
         "server/package.json:85"
       ],
       "used_by": [
-        "server/utils/vectorDbProviders/pgvector/index.js",
-        "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/Postgresql.js"
+        "server/utils/vectorDbProviders/pgvector/index.js:396",
+        "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/Postgresql.js:35",
+        "server/utils/vectorDbProviders/pgvector/index.js:453"
       ]
     },
     {
@@ -396,7 +452,7 @@
         "server/package.json:79"
       ],
       "used_by": [
-        "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MySQL.js"
+        "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MySQL.js:43"
       ]
     },
     {
@@ -406,7 +462,7 @@
         "server/package.json:77"
       ],
       "used_by": [
-        "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MSSQL.js"
+        "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MSSQL.js:77"
       ]
     },
     {
@@ -416,7 +472,8 @@
         "server/package.json:52"
       ],
       "used_by": [
-        "server/utils/vectorDbProviders/chroma/index.js"
+        "server/utils/vectorDbProviders/chroma/index.js:149",
+        "server/utils/vectorDbProviders/chromacloud/index.js:33"
       ]
     },
     {
@@ -426,7 +483,7 @@
         "server/package.json:37"
       ],
       "used_by": [
-        "server/utils/vectorDbProviders/pinecone/index.js"
+        "server/utils/vectorDbProviders/pinecone/index.js:65"
       ]
     },
     {
@@ -436,7 +493,7 @@
         "server/package.json:39"
       ],
       "used_by": [
-        "server/utils/vectorDbProviders/qdrant/index.js"
+        "server/utils/vectorDbProviders/qdrant/index.js:76"
       ]
     },
     {
@@ -446,7 +503,7 @@
         "server/package.json:99"
       ],
       "used_by": [
-        "server/utils/vectorDbProviders/weaviate/index.js"
+        "server/utils/vectorDbProviders/weaviate/index.js:136"
       ]
     },
     {
@@ -456,8 +513,8 @@
         "server/package.json:42"
       ],
       "used_by": [
-        "server/utils/vectorDbProviders/milvus/index.js",
-        "server/utils/vectorDbProviders/zilliz/index.js"
+        "server/utils/vectorDbProviders/milvus/index.js:368",
+        "server/utils/vectorDbProviders/zilliz/index.js:21"
       ]
     },
     {
@@ -467,7 +524,7 @@
         "server/package.json:25"
       ],
       "used_by": [
-        "server/utils/vectorDbProviders/astra/index.js"
+        "server/utils/vectorDbProviders/astra/index.js:434"
       ]
     },
     {
@@ -478,8 +535,12 @@
         "collector/package.json:38"
       ],
       "used_by": [
-        "server/utils/AiProviders/openAi/index.js",
-        "collector/utils/WhisperProviders/OpenAiWhisper.js"
+        "server/utils/AiProviders/openAi/index.js:222",
+        "collector/utils/WhisperProviders/OpenAiWhisper.js:21",
+        "server/utils/EmbeddingEngines/openAi/index.js:43",
+        "server/utils/TextToSpeech/openAi/index.js:14",
+        "server/utils/SpeechToText/openAi/index.js:20",
+        "server/utils/ImageGenerators/base.js:145"
       ]
     },
     {
@@ -489,47 +550,50 @@
         "server/package.json:23"
       ],
       "used_by": [
-        "server/utils/AiProviders/anthropic/index.js"
+        "server/utils/AiProviders/anthropic/index.js:282"
       ]
     },
     {
       "registry": "geminiai",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/gemini/index.js:1"
+        "server/utils/AiProviders/gemini/index.js:59"
       ],
       "used_by": [
-        "server/utils/AiProviders/gemini/index.js"
+        "server/utils/AiProviders/gemini/index.js:447",
+        "server/utils/EmbeddingEngines/gemini/index.js:77",
+        "server/utils/ImageGenerators/gemini/index.js:135"
       ]
     },
     {
       "registry": "azure.openai",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/azureOpenAi/index.js:1"
+        "server/utils/AiProviders/azureOpenAi/index.js:24"
       ],
       "used_by": [
-        "server/utils/AiProviders/azureOpenAi/index.js"
+        "server/utils/AiProviders/azureOpenAi/index.js:212",
+        "server/utils/EmbeddingEngines/azureOpenAi/index.js:56"
       ]
     },
     {
       "registry": "aws.bedrock",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/bedrock/index.js:1"
+        "server/utils/AiProviders/bedrock/endpoints.js:89"
       ],
       "used_by": [
-        "server/utils/AiProviders/bedrock/index.js"
+        "server/utils/AiProviders/bedrock/index.js:296"
       ]
     },
     {
       "registry": "gcp.vertex",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/vertex/index.js:1"
+        "server/utils/AiProviders/vertex/index.js:65"
       ],
       "used_by": [
-        "server/utils/AiProviders/vertex/index.js"
+        "server/utils/AiProviders/vertex/index.js:195"
       ]
     },
     {
@@ -539,84 +603,91 @@
         "server/package.json:81"
       ],
       "used_by": [
-        "server/utils/AiProviders/ollama/index.js"
+        "server/utils/AiProviders/ollama/index.js:372",
+        "server/utils/EmbeddingEngines/ollama/index.js:103",
+        "extras/translator/index.mjs:173"
       ]
     },
     {
       "registry": "mistralai",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/mistral/index.js:1"
+        "server/utils/AiProviders/mistral/index.js:27"
       ],
       "used_by": [
-        "server/utils/AiProviders/mistral/index.js"
+        "server/utils/AiProviders/mistral/index.js:239",
+        "server/utils/EmbeddingEngines/mistral/index.js:76"
       ]
     },
     {
       "registry": "cohereai",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/cohere/index.js:1"
+        "server/utils/AiProviders/cohere/index.js:24"
       ],
       "used_by": [
-        "server/utils/AiProviders/cohere/index.js",
         "server/utils/AiProviders/cohere/index.js:164",
-        "server/utils/helpers/customModels.js:1010"
+        "server/utils/helpers/customModels.js:1010",
+        "server/utils/AiProviders/cohere/index.js:133",
+        "server/utils/EmbeddingEngines/cohere/index.js:45"
       ]
     },
     {
       "registry": "groq",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/groq/index.js:1"
+        "server/utils/AiProviders/groq/index.js:21"
       ],
       "used_by": [
-        "server/utils/AiProviders/groq/index.js"
+        "server/utils/AiProviders/groq/index.js:229",
+        "server/utils/SpeechToText/groq/index.js:27"
       ]
     },
     {
       "registry": "perplexityai",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/perplexity/index.js:1"
+        "server/utils/AiProviders/perplexity/index.js:30"
       ],
       "used_by": [
-        "server/utils/AiProviders/perplexity/index.js",
-        "server/utils/agents/aibitat/plugins/web-browsing.js:1287"
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1287",
+        "server/utils/AiProviders/perplexity/index.js:153"
       ]
     },
     {
       "registry": "deepseek",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/deepseek/index.js:1"
+        "server/utils/AiProviders/deepseek/index.js:27"
       ],
       "used_by": [
-        "server/utils/AiProviders/deepseek/index.js",
-        "server/utils/agents/aibitat/plugins/web-browsing.js:1922"
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1922",
+        "server/utils/AiProviders/deepseek/index.js:200"
       ]
     },
     {
       "registry": "openrouter",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/openRouter/index.js:1"
+        "server/utils/AiProviders/openRouter/index.js:55"
       ],
       "used_by": [
-        "server/utils/AiProviders/openRouter/index.js",
+        "server/utils/AiProviders/openRouter/index.js:337",
         "server/utils/AiProviders/openRouter/index.js:558",
         "server/utils/EmbeddingEngines/openRouter/index.js:103",
-        "server/utils/helpers/customModels.js:1750"
+        "server/utils/helpers/customModels.js:1750",
+        "server/utils/EmbeddingEngines/openRouter/index.js:45",
+        "server/utils/ImageGenerators/openRouter/index.js:36"
       ]
     },
     {
       "registry": "xai",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/AiProviders/xai/index.js:1"
+        "server/utils/AiProviders/xai/index.js:22"
       ],
       "used_by": [
-        "server/utils/AiProviders/xai/index.js"
+        "server/utils/AiProviders/xai/index.js:172"
       ]
     },
     {
@@ -626,17 +697,17 @@
         "server/package.json:59"
       ],
       "used_by": [
-        "server/utils/TextToSpeech/elevenLabs/index.js"
+        "server/utils/TextToSpeech/elevenLabs/index.js:39"
       ]
     },
     {
       "registry": "deepgram",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/SpeechToText/deepgram/index.js:1"
+        "server/utils/SpeechToText/deepgram/index.js:8"
       ],
       "used_by": [
-        "server/utils/SpeechToText/deepgram/index.js",
+        "server/utils/SpeechToText/deepgram/index.js:50",
         "server/utils/helpers/customModels.js:1173"
       ]
     },
@@ -647,7 +718,7 @@
         "server/package.json:88"
       ],
       "used_by": [
-        "server/models/telemetry.js"
+        "server/models/telemetry.js:114"
       ]
     },
     {
@@ -657,7 +728,19 @@
         "server/package.json:80"
       ],
       "used_by": [
-        "server/utils/telegramBot/index.js"
+        "server/utils/telegramBot/index.js:117",
+        "server/utils/telegramBot/index.js:631",
+        "server/utils/telegramBot/utils/media.js:12"
+      ]
+    },
+    {
+      "name": "Browser push service",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/package.json:100"
+      ],
+      "used_by": [
+        "server/utils/PushNotifications/index.js:184"
       ]
     },
     {
@@ -667,37 +750,42 @@
         "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js:27"
       ],
       "used_by": [
-        "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js"
+        "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js:265",
+        "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js:197",
+        "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js:306",
+        "server/utils/AiProviders/modelMap/index.js:108"
       ]
     },
     {
       "registry": "gitlab",
       "type": "servizio o API",
       "declared_in": [
-        "collector/utils/extensions/RepoLoader/GitlabRepo/RepoLoader/index.js:1"
+        "collector/utils/extensions/RepoLoader/GitlabRepo/RepoLoader/index.js:44"
       ],
       "used_by": [
-        "collector/utils/extensions/RepoLoader/GitlabRepo/RepoLoader/index.js"
+        "collector/utils/extensions/RepoLoader/GitlabRepo/RepoLoader/index.js:488",
+        "collector/utils/extensions/RepoLoader/GitlabRepo/RepoLoader/index.js:440"
       ]
     },
     {
       "registry": "gitea",
       "type": "servizio o API",
       "declared_in": [
-        "collector/utils/extensions/RepoLoader/GiteaRepo/RepoLoader/index.js:1"
+        "collector/utils/extensions/RepoLoader/GiteaRepo/RepoLoader/index.js:127"
       ],
       "used_by": [
-        "collector/utils/extensions/RepoLoader/GiteaRepo/RepoLoader/index.js"
+        "collector/utils/extensions/RepoLoader/GiteaRepo/RepoLoader/index.js:377",
+        "collector/utils/extensions/RepoLoader/GiteaRepo/RepoLoader/index.js:337"
       ]
     },
     {
       "registry": "atlassian.confluence",
       "type": "servizio o API",
       "declared_in": [
-        "collector/utils/extensions/Confluence/index.js:52"
+        "collector/utils/extensions/Confluence/ConfluenceLoader/index.js:68"
       ],
       "used_by": [
-        "collector/utils/extensions/Confluence/index.js"
+        "collector/utils/extensions/Confluence/ConfluenceLoader/index.js:68"
       ]
     },
     {
@@ -707,7 +795,6 @@
         "collector/package.json:51"
       ],
       "used_by": [
-        "collector/utils/extensions/YoutubeTranscript/index.js",
         "collector/utils/extensions/YoutubeTranscript/YoutubeLoader/youtube-transcript.js:150",
         "collector/utils/extensions/YoutubeTranscript/YoutubeLoader/youtube-transcript.js:197"
       ]
@@ -716,31 +803,31 @@
       "registry": "google.gmail",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/agents/aibitat/plugins/gmail/index.js:33"
+        "server/utils/agents/aibitat/plugins/gmail/lib.js:333"
       ],
       "used_by": [
-        "server/utils/agents/aibitat/plugins/gmail/index.js"
+        "server/utils/agents/aibitat/plugins/gmail/lib.js:349"
       ]
     },
     {
       "registry": "google.calendar",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/agents/aibitat/plugins/google-calendar/index.js:14"
+        "server/utils/agents/aibitat/plugins/google-calendar/lib.js:126"
       ],
       "used_by": [
-        "server/utils/agents/aibitat/plugins/google-calendar/index.js"
+        "server/utils/agents/aibitat/plugins/google-calendar/lib.js:142"
       ]
     },
     {
       "registry": "microsoft.outlook",
       "type": "servizio o API",
       "declared_in": [
-        "server/endpoints/utils/outlookAgentUtils.js:22"
+        "server/utils/agents/aibitat/plugins/outlook/lib.js:531"
       ],
       "used_by": [
-        "server/endpoints/utils/outlookAgentUtils.js",
-        "server/utils/agents/aibitat/plugins/outlook/index.js"
+        "server/utils/agents/aibitat/plugins/outlook/lib.js:970",
+        "server/utils/agents/aibitat/plugins/outlook/lib.js:712"
       ]
     },
     {
@@ -751,7 +838,10 @@
         "server/models/communityHub.js:11"
       ],
       "used_by": [
-        "server/models/communityHub.js"
+        "server/models/communityHub.js:79",
+        "server/models/communityHub.js:39",
+        "server/models/communityHub.js:172",
+        "server/models/communityHub.js:202"
       ]
     },
     {
@@ -762,17 +852,17 @@
         "server/utils/MCP/hypervisor/index.js:486"
       ],
       "used_by": [
-        "server/utils/MCP/hypervisor/index.js"
+        "server/utils/MCP/index.js:149",
+        "server/utils/MCP/hypervisor/index.js:549"
       ]
     },
     {
       "registry": "firecrawl",
       "type": "servizio o API",
       "declared_in": [
-        "server/utils/agents/aibitat/plugins/web-browsing.js:1819"
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1834"
       ],
       "used_by": [
-        "server/utils/agents/aibitat/plugins/web-browsing.js",
         "server/utils/agents/aibitat/plugins/web-browsing.js:1834"
       ]
     },
@@ -780,10 +870,13 @@
       "registry": "huggingface",
       "type": "servizio o API",
       "declared_in": [
-        "cloud-deployments/huggingface-spaces/Dockerfile:21"
+        "server/utils/EmbeddingRerankers/native/index.js:49"
       ],
       "used_by": [
-        "cloud-deployments/huggingface-spaces/Dockerfile"
+        "server/utils/EmbeddingEngines/native/index.js:154",
+        "server/utils/EmbeddingRerankers/native/index.js:133",
+        "collector/utils/WhisperProviders/localWhisper.js:131",
+        "cloud-deployments/huggingface-spaces/Dockerfile:21"
       ]
     },
     {
@@ -817,7 +910,8 @@
       ],
       "used_by": [
         ".github/workflows/build-and-push-image.yaml",
-        ".github/workflows/build-qa-tag.yaml"
+        ".github/workflows/build-qa-tag.yaml",
+        ".github/workflows/cleanup-qa-tag.yaml:45"
       ]
     },
     {
@@ -839,7 +933,8 @@
         "server/utils/AiProviders/apipie/index.js:346"
       ],
       "used_by": [
-        "server/utils/AiProviders/apipie/index.js:346"
+        "server/utils/AiProviders/apipie/index.js:346",
+        "server/utils/AiProviders/apipie/index.js:246"
       ]
     },
     {
@@ -851,7 +946,8 @@
       "used_by": [
         "server/utils/AiProviders/cerebras/index.js:57",
         "server/utils/AiProviders/cerebras/index.js:255",
-        "server/utils/helpers/customModels.js:1303"
+        "server/utils/helpers/customModels.js:1303",
+        "server/utils/AiProviders/cerebras/index.js:229"
       ]
     },
     {
@@ -861,7 +957,8 @@
         "server/utils/AiProviders/cometapi/index.js:397"
       ],
       "used_by": [
-        "server/utils/AiProviders/cometapi/index.js:397"
+        "server/utils/AiProviders/cometapi/index.js:397",
+        "server/utils/AiProviders/cometapi/index.js:251"
       ]
     },
     {
@@ -871,7 +968,8 @@
         "server/utils/AiProviders/novita/index.js:419"
       ],
       "used_by": [
-        "server/utils/AiProviders/novita/index.js:419"
+        "server/utils/AiProviders/novita/index.js:419",
+        "server/utils/AiProviders/novita/index.js:277"
       ]
     },
     {
@@ -881,7 +979,8 @@
         "server/utils/AiProviders/ppio/index.js:249"
       ],
       "used_by": [
-        "server/utils/AiProviders/ppio/index.js:249"
+        "server/utils/AiProviders/ppio/index.js:249",
+        "server/utils/AiProviders/ppio/index.js:216"
       ]
     },
     {
@@ -912,6 +1011,503 @@
       ],
       "used_by": [
         "server/utils/agents/aibitat/plugins/web-browsing.js:1751"
+      ]
+    },
+    {
+      "name": "Together AI",
+      "type": "servizio o API",
+      "url": "https://api.together.xyz/v1",
+      "declared_in": [
+        "server/utils/AiProviders/togetherAi/index.js:51"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/togetherAi/index.js:256"
+      ]
+    },
+    {
+      "name": "Fireworks AI",
+      "type": "servizio o API",
+      "url": "https://api.fireworks.ai/inference/v1",
+      "declared_in": [
+        "server/utils/AiProviders/fireworksAi/index.js:30"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/fireworksAi/index.js:194"
+      ]
+    },
+    {
+      "name": "Moonshot AI",
+      "type": "servizio o API",
+      "url": "https://api.moonshot.ai/v1",
+      "declared_in": [
+        "server/utils/AiProviders/moonshotAi/index.js:22"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/moonshotAi/index.js:160"
+      ]
+    },
+    {
+      "name": "Z.AI",
+      "type": "servizio o API",
+      "url": "https://api.z.ai/api/paas/v4",
+      "declared_in": [
+        "server/utils/AiProviders/zai/index.js:21"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/zai/index.js:157"
+      ]
+    },
+    {
+      "name": "GiteeAI",
+      "type": "servizio o API",
+      "url": "https://ai.gitee.com/v1",
+      "declared_in": [
+        "server/utils/AiProviders/giteeai/index.js:31"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/giteeai/index.js:173",
+        "server/utils/AiProviders/giteeai/index.js:210"
+      ]
+    },
+    {
+      "name": "SambaNova",
+      "type": "servizio o API",
+      "url": "https://api.sambanova.ai/v1",
+      "declared_in": [
+        "server/utils/AiProviders/sambanova/index.js:25"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/sambanova/index.js:161"
+      ]
+    },
+    {
+      "name": "MiniMax",
+      "type": "servizio o API",
+      "url": "https://api.minimax.io/v1",
+      "declared_in": [
+        "server/utils/AiProviders/minimax/index.js:22"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/minimax/index.js:143",
+        "server/utils/ImageGenerators/minimax/index.js:41"
+      ]
+    },
+    {
+      "name": "Voyage AI",
+      "type": "servizio o API",
+      "url": "https://api.voyageai.com/v1/embeddings",
+      "declared_in": [
+        "server/utils/EmbeddingEngines/voyageAi/index.js:4"
+      ],
+      "used_by": [
+        "server/utils/EmbeddingEngines/voyageAi/index.js:61"
+      ]
+    },
+    {
+      "registry": "lm-studio",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/lmStudio/index.js:28"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/lmStudio/index.js:271",
+        "server/utils/EmbeddingEngines/lmstudio/index.js:68"
+      ]
+    },
+    {
+      "name": "LocalAI",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/localAi/index.js:22"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/localAi/index.js:311",
+        "server/utils/EmbeddingEngines/localAi/index.js:65",
+        "server/utils/ImageGenerators/localAi/index.js:71"
+      ]
+    },
+    {
+      "name": "KoboldCPP",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/koboldCPP/index.js:24"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/koboldCPP/index.js:216"
+      ]
+    },
+    {
+      "name": "Text Generation Web UI",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/textGenWebUI/index.js:22"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/textGenWebUI/index.js:170"
+      ]
+    },
+    {
+      "name": "LiteLLM proxy",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/liteLLM/index.js:22"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/liteLLM/index.js:173",
+        "server/utils/EmbeddingEngines/liteLLM/index.js:43"
+      ]
+    },
+    {
+      "name": "NVIDIA NIM",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/nvidiaNim/index.js:21"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/nvidiaNim/index.js:209"
+      ]
+    },
+    {
+      "name": "Microsoft Foundry Local",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/foundry/index.js:36"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/foundry/index.js:368"
+      ]
+    },
+    {
+      "name": "llmman",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/llmman/index.js:27"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/llmman/index.js:395"
+      ]
+    },
+    {
+      "name": "Lemonade Server",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/lemonade/index.js:29"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/lemonade/index.js:202",
+        "server/utils/EmbeddingEngines/lemonade/index.js:46",
+        "server/utils/SpeechToText/lemonade/index.js:46",
+        "server/utils/AiProviders/embeddedLemonade/index.js:286",
+        "server/utils/AiProviders/embeddedLemonade/index.js:671"
+      ]
+    },
+    {
+      "name": "oMLX",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/omlx/index.js:26"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/omlx/index.js:267"
+      ]
+    },
+    {
+      "name": "Privatemode proxy",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/privatemode/index.js:53"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/privatemode/index.js:193"
+      ]
+    },
+    {
+      "name": "OpenAI-compatible server",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/genericOpenAi/index.js:32"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/genericOpenAi/index.js:288",
+        "server/utils/EmbeddingEngines/genericOpenAi/index.js:138",
+        "collector/utils/WhisperProviders/GenericOpenAiWhisper.js:23",
+        "server/utils/SpeechToText/openAiGeneric/index.js:50",
+        "server/utils/TextToSpeech/openAiGeneric/index.js:43"
+      ]
+    },
+    {
+      "name": "Kokoro TTS server",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/TextToSpeech/kokoro/index.js:13"
+      ],
+      "used_by": [
+        "server/utils/TextToSpeech/kokoro/index.js:35"
+      ]
+    },
+    {
+      "name": "SerpApi",
+      "type": "servizio o API",
+      "url": "https://serpapi.com/search.json",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:192"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:193"
+      ]
+    },
+    {
+      "name": "SearchApi",
+      "type": "servizio o API",
+      "url": "https://www.searchapi.io/api/v1/search",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:448"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:449"
+      ]
+    },
+    {
+      "name": "Bing Web Search",
+      "type": "servizio o API",
+      "url": "https://api.bing.microsoft.com/v7.0/search",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:732"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:742"
+      ]
+    },
+    {
+      "name": "Serply",
+      "type": "servizio o API",
+      "url": "https://api.serply.io/v1/search",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:915"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:916"
+      ]
+    },
+    {
+      "name": "SearXNG",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:977"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:994"
+      ]
+    },
+    {
+      "name": "Tavily",
+      "type": "servizio o API",
+      "url": "https://api.tavily.com/search",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1055"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1056"
+      ]
+    },
+    {
+      "name": "DuckDuckGo",
+      "type": "servizio o API",
+      "url": "https://html.duckduckgo.com/html",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1143"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1146"
+      ]
+    },
+    {
+      "name": "Exa",
+      "type": "servizio o API",
+      "url": "https://api.exa.ai/search",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1217"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1218"
+      ]
+    },
+    {
+      "name": "Brave Search",
+      "type": "servizio o API",
+      "url": "https://api.search.brave.com/res/v1/web/search",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1358"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1380"
+      ]
+    },
+    {
+      "name": "fastCRW",
+      "type": "servizio o API",
+      "url": "https://fastcrw.com/api",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1437"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1451"
+      ]
+    },
+    {
+      "name": "Keenable",
+      "type": "servizio o API",
+      "url": "https://api.keenable.ai",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1510"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1551"
+      ]
+    },
+    {
+      "name": "You.com",
+      "type": "servizio o API",
+      "url": "https://api.you.com/v1/agents/search",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1627"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1641"
+      ]
+    },
+    {
+      "name": "models.dev",
+      "type": "servizio o API",
+      "url": "https://models.dev/api.json",
+      "declared_in": [
+        "server/utils/helpers/modelPricing/index.js:70"
+      ],
+      "used_by": [
+        "server/utils/helpers/modelPricing/index.js:237"
+      ]
+    },
+    {
+      "name": "Azure AI Foundry model catalog",
+      "type": "servizio o API",
+      "url": "https://ai.azure.com/api/eastus/ux/v1.0/entities/crossRegion",
+      "declared_in": [
+        "server/utils/AiProviders/foundry/catalog.js:31"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/foundry/catalog.js:146"
+      ]
+    },
+    {
+      "name": "AnythingLLM CDN",
+      "type": "servizio o API",
+      "url": "https://cdn.anythingllm.com",
+      "declared_in": [
+        "server/utils/AiProviders/embeddedLemonade/config.js:22",
+        "server/utils/EmbeddingEngines/native/index.js:37"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/embeddedLemonade/engine.js:225",
+        "server/utils/EmbeddingEngines/native/index.js:154"
+      ]
+    },
+    {
+      "name": "AnythingLLM onboarding survey",
+      "type": "servizio o API",
+      "url": "https://onboarding.anythingllm.com",
+      "declared_in": [
+        "frontend/src/utils/constants.js:2"
+      ],
+      "used_by": [
+        "frontend/src/pages/OnboardingFlow/Steps/Survey/index.jsx:27"
+      ]
+    },
+    {
+      "name": "DrupalWiki",
+      "type": "servizio o API",
+      "declared_in": [
+        "collector/utils/extensions/DrupalWiki/DrupalWiki/index.js:239"
+      ],
+      "used_by": [
+        "collector/utils/extensions/DrupalWiki/DrupalWiki/index.js:239",
+        "collector/utils/extensions/DrupalWiki/DrupalWiki/index.js:311"
+      ]
+    },
+    {
+      "name": "Paperless-ngx",
+      "type": "servizio o API",
+      "declared_in": [
+        "collector/utils/extensions/PaperlessNgx/PaperlessNgxLoader/index.js:47"
+      ],
+      "used_by": [
+        "collector/utils/extensions/PaperlessNgx/PaperlessNgxLoader/index.js:47",
+        "collector/utils/extensions/PaperlessNgx/PaperlessNgxLoader/index.js:170"
+      ]
+    },
+    {
+      "name": "Websites chosen by the user",
+      "type": "servizio o API",
+      "declared_in": [
+        "collector/processLink/convert/generic.js:168"
+      ],
+      "used_by": [
+        "collector/processLink/convert/generic.js:187",
+        "collector/processLink/convert/generic.js:198",
+        "collector/utils/extensions/WebsiteDepth/index.js:87",
+        "collector/utils/downloadURIToFile/index.js:44"
+      ]
+    },
+    {
+      "name": "HTTP APIs called by agent flows",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/agentFlows/executors/api-call.js:55"
+      ],
+      "used_by": [
+        "server/utils/agentFlows/executors/api-call.js:55"
+      ]
+    },
+    {
+      "registry": "aws.ec2",
+      "type": "servizio o API",
+      "declared_in": [
+        "cloud-deployments/aws/cloudformation/cloudformation_create_anythingllm.json:19"
+      ],
+      "used_by": [
+        "cloud-deployments/aws/cloudformation/cloudformation_create_anythingllm.json:19"
+      ]
+    },
+    {
+      "registry": "gcp",
+      "type": "servizio o API",
+      "declared_in": [
+        "cloud-deployments/gcp/deployment/gcp_deploy_anything_llm.yaml:3"
+      ],
+      "used_by": [
+        "cloud-deployments/gcp/deployment/gcp_deploy_anything_llm.yaml:3"
+      ]
+    },
+    {
+      "registry": "kubernetes",
+      "type": "servizio o API",
+      "declared_in": [
+        "cloud-deployments/helm/charts/anythingllm/Chart.yaml:1",
+        "cloud-deployments/k8/manifest.yaml:41"
+      ],
+      "used_by": [
+        "cloud-deployments/helm/charts/anythingllm/templates/deployment.yaml:1",
+        "cloud-deployments/k8/manifest.yaml:41"
+      ]
+    },
+    {
+      "name": "Red Hat OpenShift",
+      "type": "altro",
+      "declared_in": [
+        "cloud-deployments/openshift/README.md:68"
+      ],
+      "used_by": [
+        "cloud-deployments/openshift/README.md:68",
+        "cloud-deployments/openshift/Dockerfile"
       ]
     }
   ],
@@ -1091,14 +1687,6 @@
         "path": "/api/agent-flows/:uuid",
         "at": "server/endpoints/agentFlows.js:76",
         "literal": "/agent-flows/:uuid",
-        "prefix_at": "server/index.js:98"
-      },
-      {
-        "module": "anything-llm-server",
-        "method": "POST",
-        "path": "/api/agent-flows/:uuid/run",
-        "at": "server/endpoints/agentFlows.js:105",
-        "literal": "/agent-flows/:uuid/run",
         "prefix_at": "server/index.js:98"
       },
       {
@@ -3582,6 +4170,58 @@
         "method": "POST",
         "path": "/ext/paperless-ngx",
         "at": "collector/extensions/index.js:222"
+      },
+      {
+        "module": "anything-llm-server",
+        "method": "GET",
+        "path": "/api/utils/embedded-lemonade/status",
+        "at": "server/utils/AiProviders/embeddedLemonade/endpoints.js:27",
+        "literal": "/utils/embedded-lemonade/status",
+        "prefix_at": "server/index.js:98"
+      },
+      {
+        "module": "anything-llm-server",
+        "method": "GET",
+        "path": "/api/utils/embedded-lemonade/recommendations",
+        "at": "server/utils/AiProviders/embeddedLemonade/endpoints.js:36",
+        "literal": "/utils/embedded-lemonade/recommendations",
+        "prefix_at": "server/index.js:98"
+      },
+      {
+        "module": "anything-llm-server",
+        "method": "POST",
+        "path": "/api/utils/embedded-lemonade/download-model",
+        "at": "server/utils/AiProviders/embeddedLemonade/endpoints.js:51",
+        "literal": "/utils/embedded-lemonade/download-model",
+        "prefix_at": "server/index.js:98"
+      },
+      {
+        "module": "anything-llm-server",
+        "method": "DELETE",
+        "path": "/api/utils/embedded-lemonade/download-model",
+        "at": "server/utils/AiProviders/embeddedLemonade/endpoints.js:101",
+        "literal": "/utils/embedded-lemonade/download-model",
+        "prefix_at": "server/index.js:98"
+      },
+      {
+        "module": "anything-llm-server",
+        "method": "DELETE",
+        "path": "/api/utils/embedded-lemonade/remove-model",
+        "at": "server/utils/AiProviders/embeddedLemonade/endpoints.js:111",
+        "literal": "/utils/embedded-lemonade/remove-model",
+        "prefix_at": "server/index.js:98"
+      },
+      {
+        "module": "anything-llm-server",
+        "method": "GET",
+        "path": "/api/docs",
+        "at": "server/swagger/utils.js:31"
+      },
+      {
+        "module": "anything-llm-server",
+        "method": "GET",
+        "path": "/api/docs",
+        "at": "server/swagger/utils.js:41"
       }
     ],
     "page": [
@@ -3595,31 +4235,31 @@
         "module": "anything-llm-frontend",
         "route": "/login",
         "at": "frontend/src/main.jsx:31",
-        "component": "Login"
+        "component": "frontend/src/pages/Login"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/sso/simple",
         "at": "frontend/src/main.jsx:35",
-        "component": "SimpleSSOPassthrough"
+        "component": "frontend/src/pages/Login/SSO/simple"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/workspace/:slug/settings/:tab",
         "at": "frontend/src/main.jsx:39",
-        "component": "ManagerRoute"
+        "component": "frontend/src/pages/WorkspaceSettings"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/workspace/:slug",
         "at": "frontend/src/main.jsx:48",
-        "component": "PrivateRoute"
+        "component": "frontend/src/pages/WorkspaceChat"
       },
       {
         "module": "anything-llm-frontend",
         "route": "t/:threadSlug",
         "at": "frontend/src/main.jsx:59",
-        "component": "frontend/src/pages/Invite"
+        "component": "frontend/src/pages/WorkspaceChat"
       },
       {
         "module": "anything-llm-frontend",
@@ -3631,43 +4271,43 @@
         "module": "anything-llm-frontend",
         "route": "/settings/llm-preference",
         "at": "frontend/src/main.jsx:70",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/LLMPreference"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/transcription-preference",
         "at": "frontend/src/main.jsx:79",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/TranscriptionPreference"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/audio-preference",
         "at": "frontend/src/main.jsx:90",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/AudioPreference"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/embedding-preference",
         "at": "frontend/src/main.jsx:101",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/EmbeddingPreference"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/image-generation-preference",
         "at": "frontend/src/main.jsx:112",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/ImageGenerationPreference"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/text-splitter-preference",
         "at": "frontend/src/main.jsx:123",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/EmbeddingTextSplitterPreference"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/vector-database",
         "at": "frontend/src/main.jsx:134",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/VectorDatabase"
       },
       {
         "module": "anything-llm-frontend",
@@ -3679,13 +4319,13 @@
         "module": "anything-llm-frontend",
         "route": "/settings/agents/builder",
         "at": "frontend/src/main.jsx:152",
-        "component": null
+        "component": "frontend/src/pages/Admin/AgentBuilder"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/agents/builder/:flowId",
         "at": "frontend/src/main.jsx:165",
-        "component": null
+        "component": "frontend/src/pages/Admin/AgentBuilder"
       },
       {
         "module": "anything-llm-frontend",
@@ -3697,91 +4337,91 @@
         "module": "anything-llm-frontend",
         "route": "/settings/embed-chat-widgets",
         "at": "frontend/src/main.jsx:185",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/ChatEmbedWidgets"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/security",
         "at": "frontend/src/main.jsx:195",
-        "component": "ManagerRoute"
+        "component": "frontend/src/pages/GeneralSettings/Security"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/privacy",
         "at": "frontend/src/main.jsx:204",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/PrivacyAndData"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/interface",
         "at": "frontend/src/main.jsx:213",
-        "component": "ManagerRoute"
+        "component": "frontend/src/pages/GeneralSettings/Settings/Interface"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/branding",
         "at": "frontend/src/main.jsx:222",
-        "component": "ManagerRoute"
+        "component": "frontend/src/pages/GeneralSettings/Settings/Branding"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/default-system-prompt",
         "at": "frontend/src/main.jsx:231",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/Admin/DefaultSystemPrompt"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/chat",
         "at": "frontend/src/main.jsx:240",
-        "component": "ManagerRoute"
+        "component": "frontend/src/pages/GeneralSettings/Settings/Chat"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/beta-features",
         "at": "frontend/src/main.jsx:249",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/Admin/ExperimentalFeatures"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/api-keys",
         "at": "frontend/src/main.jsx:258",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/ApiKeys"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/model-routers",
         "at": "frontend/src/main.jsx:267",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/ModelRouters"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/model-routers/:id",
         "at": "frontend/src/main.jsx:276",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/ModelRouters/RouterRulesPage"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/system-prompt-variables",
         "at": "frontend/src/main.jsx:285",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/Admin/SystemPromptVariables"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/browser-extension",
         "at": "frontend/src/main.jsx:296",
-        "component": "ManagerRoute"
+        "component": "frontend/src/pages/GeneralSettings/BrowserExtensionApiKey"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/workspace-chats",
         "at": "frontend/src/main.jsx:307",
-        "component": "ManagerRoute"
+        "component": "frontend/src/pages/GeneralSettings/Chats"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/invites",
         "at": "frontend/src/main.jsx:316",
-        "component": "ManagerRoute"
+        "component": "frontend/src/pages/Admin/Invitations"
       },
       {
         "module": "anything-llm-frontend",
@@ -3793,73 +4433,73 @@
         "module": "anything-llm-frontend",
         "route": "/settings/workspaces",
         "at": "frontend/src/main.jsx:332",
-        "component": "ManagerRoute"
+        "component": "frontend/src/pages/Admin/Workspaces"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/onboarding",
         "at": "frontend/src/main.jsx:342",
-        "component": "OnboardingFlow"
+        "component": "frontend/src/pages/OnboardingFlow"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/onboarding/:step",
         "at": "frontend/src/main.jsx:346",
-        "component": "OnboardingFlow"
+        "component": "frontend/src/pages/OnboardingFlow"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/beta-features/live-document-sync/manage",
         "at": "frontend/src/main.jsx:351",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/Admin/ExperimentalFeatures/Features/LiveSync/manage"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/community-hub/trending",
         "at": "frontend/src/main.jsx:362",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/CommunityHub/Trending"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/community-hub/authentication",
         "at": "frontend/src/main.jsx:371",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/CommunityHub/Authentication"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/community-hub/import-item",
         "at": "frontend/src/main.jsx:382",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/CommunityHub/ImportItem"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/mobile-connections",
         "at": "frontend/src/main.jsx:393",
-        "component": "ManagerRoute"
+        "component": "frontend/src/pages/GeneralSettings/MobileConnections"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/external-connections/telegram",
         "at": "frontend/src/main.jsx:402",
-        "component": "AdminRoute"
+        "component": "frontend/src/pages/GeneralSettings/Connections/TelegramBot"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/scheduled-jobs",
         "at": "frontend/src/main.jsx:411",
-        "component": "SingleUserRoute"
+        "component": "frontend/src/pages/GeneralSettings/ScheduledJobs"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/scheduled-jobs/:id/runs",
         "at": "frontend/src/main.jsx:420",
-        "component": "SingleUserRoute"
+        "component": "frontend/src/pages/GeneralSettings/ScheduledJobs/RunHistoryPage"
       },
       {
         "module": "anything-llm-frontend",
         "route": "/settings/scheduled-jobs/:id/runs/:runId",
         "at": "frontend/src/main.jsx:429",
-        "component": "SingleUserRoute"
+        "component": "frontend/src/pages/GeneralSettings/ScheduledJobs/RunDetailPage"
       },
       {
         "module": "anything-llm-frontend",
@@ -3908,7 +4548,7 @@
         "module": "anything-llm-server",
         "name": "run-scheduled-job",
         "schedule": "cron expressions from scheduled_jobs table",
-        "at": "server/jobs/run-scheduled-job.js:23",
+        "at": "server/utils/BackgroundWorkers/index.js:305",
         "handler": "server/jobs/run-scheduled-job.js"
       },
       {
@@ -3928,8 +4568,20 @@
       {
         "module": "anything-llm-server",
         "name": "embedding-worker-ipc",
-        "at": "server/jobs/embedding-worker.js:23",
+        "at": "server/jobs/embedding-worker.js:163",
         "handler": "server/jobs/embedding-worker.js"
+      },
+      {
+        "module": "anything-llm-server",
+        "name": "scheduled-job-worker-ipc",
+        "at": "server/jobs/run-scheduled-job.js:23",
+        "handler": "server/jobs/run-scheduled-job.js"
+      },
+      {
+        "module": "anything-llm-server",
+        "name": "telegram-chat-worker-ipc",
+        "at": "server/jobs/handle-telegram-chat.js:10",
+        "handler": "server/jobs/handle-telegram-chat.js"
       },
       {
         "module": "anything-llm-frontend",
@@ -3962,7 +4614,7 @@
       },
       {
         "module": "anything-llm-frontend",
-        "at": "frontend/scripts/postbuild.js:6",
+        "at": "frontend/scripts/postbuild.js:7",
         "what": "Post-build script renaming dist/index.html to _index.html"
       },
       {
@@ -3972,7 +4624,7 @@
       },
       {
         "module": "anything-llm-server",
-        "at": "server/swagger/init.js:31",
+        "at": "server/swagger/init.js:45",
         "what": "Swagger OpenAPI 3.0 spec generator"
       },
       {
@@ -3984,6 +4636,11 @@
         "module": "anything-llm",
         "at": "extras/translator/index.mjs:1",
         "what": "LLM-assisted locale translation generator"
+      },
+      {
+        "module": "anything-llm",
+        "at": "docker/docker-entrypoint.sh:25",
+        "what": "Container entry point: applies the Prisma migrations, then starts the server and the collector"
       }
     ],
     "test": [
@@ -4649,14 +5306,6 @@
       "method": "GET",
       "path": "/api/agent-flows/:uuid",
       "at": "server/endpoints/agentFlows.js:76"
-    },
-    {
-      "caller": "frontend/src/models/agentFlows.js:79",
-      "caller_module": "anything-llm-frontend",
-      "module": "anything-llm-server",
-      "method": "POST",
-      "path": "/api/agent-flows/:uuid/run",
-      "at": "server/endpoints/agentFlows.js:105"
     },
     {
       "caller": "frontend/src/models/agentFlows.js:105",
@@ -6417,183 +7066,338 @@
       "method": "GET",
       "path": "/api/ping",
       "at": "server/endpoints/system.js:85"
+    },
+    {
+      "caller": "frontend/src/components/LLMSelection/EmbeddedLemonadeOptions/utils.js:13",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/utils/embedded-lemonade/status",
+      "at": "server/utils/AiProviders/embeddedLemonade/endpoints.js:27"
+    },
+    {
+      "caller": "frontend/src/components/LLMSelection/EmbeddedLemonadeOptions/utils.js:25",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/utils/embedded-lemonade/recommendations",
+      "at": "server/utils/AiProviders/embeddedLemonade/endpoints.js:36"
+    },
+    {
+      "caller": "frontend/src/components/LLMSelection/EmbeddedLemonadeOptions/utils.js:41",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "POST",
+      "path": "/api/utils/embedded-lemonade/download-model",
+      "at": "server/utils/AiProviders/embeddedLemonade/endpoints.js:51"
+    },
+    {
+      "caller": "frontend/src/components/LLMSelection/EmbeddedLemonadeOptions/utils.js:96",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "DELETE",
+      "path": "/api/utils/embedded-lemonade/download-model",
+      "at": "server/utils/AiProviders/embeddedLemonade/endpoints.js:101"
+    },
+    {
+      "caller": "frontend/src/components/LLMSelection/EmbeddedLemonadeOptions/utils.js:109",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "DELETE",
+      "path": "/api/utils/embedded-lemonade/remove-model",
+      "at": "server/utils/AiProviders/embeddedLemonade/endpoints.js:111"
+    },
+    {
+      "caller": "frontend/src/EmbeddingProgressContext.jsx:184",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/workspace/:slug/embed-progress",
+      "at": "server/endpoints/workspaces.js:1039"
+    },
+    {
+      "caller": "frontend/src/components/WorkspaceChat/ChatContainer/index.jsx:384",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "WS",
+      "path": "/api/agent-invocation/:uuid",
+      "at": "server/endpoints/agentWebsocket.js:29"
+    },
+    {
+      "caller": "frontend/src/hooks/useWebPushNotifications.js:46",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/web-push/pubkey",
+      "at": "server/endpoints/webPush.js:21"
+    },
+    {
+      "caller": "frontend/src/hooks/useWebPushNotifications.js:104",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "POST",
+      "path": "/api/web-push/subscribe",
+      "at": "server/endpoints/webPush.js:9"
+    },
+    {
+      "caller": "frontend/src/models/communityHub.js:168",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "POST",
+      "path": "/api/community-hub/:communityHubItemType/create",
+      "at": "server/endpoints/communityHub.js:186"
+    },
+    {
+      "caller": "frontend/src/models/communityHub.js:191",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "POST",
+      "path": "/api/community-hub/:communityHubItemType/create",
+      "at": "server/endpoints/communityHub.js:186"
+    },
+    {
+      "caller": "frontend/src/models/communityHub.js:215",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "POST",
+      "path": "/api/community-hub/:communityHubItemType/create",
+      "at": "server/endpoints/communityHub.js:186"
+    },
+    {
+      "caller": "frontend/src/models/system.js:25",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/system/system-vectors",
+      "at": "server/endpoints/system.js:453"
+    },
+    {
+      "caller": "frontend/src/models/system.js:87",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/system/local-files",
+      "at": "server/endpoints/system.js:516"
+    },
+    {
+      "caller": "frontend/src/models/system.js:470",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/system/logo",
+      "at": "server/endpoints/system.js:737"
+    },
+    {
+      "caller": "frontend/src/models/system.js:676",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/system/export-chats",
+      "at": "server/endpoints/system.js:1236"
+    },
+    {
+      "caller": "frontend/src/models/workspace.js:319",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/workspace/:slug/parsed-files",
+      "at": "server/endpoints/workspacesParsedFiles.js:19"
+    },
+    {
+      "caller": "frontend/src/palettes/index.js:176",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/system/theme-palettes",
+      "at": "server/endpoints/themePalettes.js:9"
+    },
+    {
+      "caller": "frontend/src/utils/session.js:6",
+      "caller_module": "anything-llm-frontend",
+      "module": "anything-llm-server",
+      "method": "GET",
+      "path": "/api/system/check-token",
+      "at": "server/endpoints/system.js:136"
+    },
+    {
+      "caller": "server/utils/collectorApi/index.js:87",
+      "caller_module": "anything-llm-server",
+      "module": "anything-llm-document-collector",
+      "method": "ALL",
+      "path": "*",
+      "at": "collector/index.js:221"
     }
   ],
   "external_calls": [
     {
-      "caller": "server/utils/AiProviders/openAi/index.js:28",
+      "caller": "server/utils/AiProviders/openAi/index.js:222",
       "to": "openai",
-      "what": "OpenAI chat completions, embeddings, and image generation"
+      "what": "OpenAI Responses API for chat answers"
     },
     {
-      "caller": "server/utils/AiProviders/anthropic/index.js:1",
+      "caller": "server/utils/AiProviders/anthropic/index.js:282",
       "to": "anthropic",
-      "what": "Anthropic Claude chat and tool-calling completions"
+      "what": "Anthropic Claude chat completions"
     },
     {
-      "caller": "server/utils/AiProviders/ollama/index.js:1",
+      "caller": "server/utils/AiProviders/ollama/index.js:372",
       "to": "ollama",
-      "what": "Local Ollama chat and embedding inference"
+      "what": "Local Ollama chat inference"
     },
     {
-      "caller": "server/utils/AiProviders/gemini/index.js:1",
+      "caller": "server/utils/AiProviders/gemini/index.js:447",
       "to": "geminiai",
-      "what": "Google Gemini completions and embeddings"
+      "what": "Google Gemini chat completions"
     },
     {
-      "caller": "server/utils/AiProviders/azureOpenAi/index.js:1",
+      "caller": "server/utils/AiProviders/azureOpenAi/index.js:212",
       "to": "azure.openai",
-      "what": "Azure OpenAI chat and embeddings"
+      "what": "Azure OpenAI chat completions"
     },
     {
-      "caller": "server/utils/AiProviders/bedrock/index.js:1",
+      "caller": "server/utils/AiProviders/bedrock/index.js:296",
       "to": "aws.bedrock",
-      "what": "AWS Bedrock inference"
+      "what": "AWS Bedrock inference with the Anthropic client; index.js:307 uses the Responses API"
     },
     {
-      "caller": "server/utils/AiProviders/vertex/index.js:1",
+      "caller": "server/utils/AiProviders/vertex/index.js:195",
       "to": "gcp.vertex",
       "what": "Google Cloud Vertex AI inference"
     },
     {
-      "caller": "server/utils/AiProviders/openRouter/index.js:1",
+      "caller": "server/utils/AiProviders/openRouter/index.js:337",
       "to": "openrouter",
       "what": "OpenRouter multi-model completions"
     },
     {
-      "caller": "server/utils/TextToSpeech/elevenLabs/index.js:1",
+      "caller": "server/utils/TextToSpeech/elevenLabs/index.js:39",
       "to": "elevenlabs",
       "what": "ElevenLabs text-to-speech synthesis"
     },
     {
-      "caller": "server/utils/SpeechToText/deepgram/index.js:1",
+      "caller": "server/utils/SpeechToText/deepgram/index.js:50",
       "to": "deepgram",
       "what": "Deepgram speech-to-text transcription"
     },
     {
-      "caller": "server/utils/vectorDbProviders/lance/index.js:29",
+      "caller": "server/utils/vectorDbProviders/lance/index.js:39",
       "to": "lancedb",
       "what": "Embedded LanceDB vector upsert and similarity search"
     },
     {
-      "caller": "server/utils/vectorDbProviders/pinecone/index.js:1",
+      "caller": "server/utils/vectorDbProviders/pinecone/index.js:65",
       "to": "pinecone",
       "what": "Pinecone vector upsert and query"
     },
     {
-      "caller": "server/utils/vectorDbProviders/chroma/index.js:1",
+      "caller": "server/utils/vectorDbProviders/chroma/index.js:149",
       "to": "chromadb",
       "what": "ChromaDB vector upsert and query"
     },
     {
-      "caller": "server/utils/vectorDbProviders/qdrant/index.js:1",
+      "caller": "server/utils/vectorDbProviders/qdrant/index.js:76",
       "to": "qdrant",
       "what": "Qdrant vector upsert and query"
     },
     {
-      "caller": "server/utils/vectorDbProviders/weaviate/index.js:1",
+      "caller": "server/utils/vectorDbProviders/weaviate/index.js:136",
       "to": "weaviate",
       "what": "Weaviate vector upsert and query"
     },
     {
-      "caller": "server/utils/vectorDbProviders/milvus/index.js:1",
+      "caller": "server/utils/vectorDbProviders/milvus/index.js:368",
       "to": "milvusdb",
       "what": "Milvus vector insert and search"
     },
     {
-      "caller": "server/utils/vectorDbProviders/astra/index.js:1",
+      "caller": "server/utils/vectorDbProviders/astra/index.js:434",
       "to": "datastax",
       "what": "DataStax Astra DB vector operations"
     },
     {
-      "caller": "server/utils/vectorDbProviders/pgvector/index.js:1",
+      "caller": "server/utils/vectorDbProviders/pgvector/index.js:396",
       "to": "postgresql",
       "what": "PGVector embedding storage and cosine similarity queries"
     },
     {
-      "caller": "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/Postgresql.js:14",
+      "caller": "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/Postgresql.js:35",
       "to": "postgresql",
       "what": "SQL agent queries against external PostgreSQL"
     },
     {
-      "caller": "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MySQL.js:25",
+      "caller": "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MySQL.js:43",
       "to": "mysql",
       "what": "SQL agent queries against external MySQL"
     },
     {
-      "caller": "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MSSQL.js:1",
+      "caller": "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MSSQL.js:77",
       "to": "mssql",
       "what": "SQL agent queries against external Microsoft SQL Server"
     },
     {
-      "caller": "server/models/telemetry.js:52",
+      "caller": "server/models/telemetry.js:114",
       "to": "posthog",
       "what": "Anonymous product telemetry event capture"
     },
     {
-      "caller": "server/utils/telegramBot/index.js:115",
+      "caller": "server/utils/telegramBot/index.js:117",
       "to": "telegram",
-      "what": "Telegram Bot API polling and replies"
+      "what": "Telegram Bot API long polling for messages"
     },
     {
       "caller": "server/utils/PushNotifications/index.js:184",
-      "to": "Browser",
-      "what": "VAPID Web Push notifications to subscribed browsers"
+      "to": "Browser push service",
+      "what": "VAPID Web Push notifications sent to the push service of the subscribed browser"
     },
     {
-      "caller": "server/utils/MCP/hypervisor/index.js:486",
+      "caller": "server/utils/MCP/index.js:149",
       "to": "External MCP servers",
       "what": "MCP tool calls over stdio, SSE, or Streamable HTTP"
     },
     {
-      "caller": "server/utils/agents/aibitat/plugins/gmail/index.js:40",
+      "caller": "server/utils/agents/aibitat/plugins/gmail/lib.js:349",
       "to": "google.gmail",
-      "what": "Gmail inbox search, drafts, and send actions"
+      "what": "Gmail search, drafts and send actions through the user's Google Apps Script deployment"
     },
     {
-      "caller": "server/utils/agents/aibitat/plugins/google-calendar/index.js:21",
+      "caller": "server/utils/agents/aibitat/plugins/google-calendar/lib.js:142",
       "to": "google.calendar",
-      "what": "Google Calendar event list and creation"
+      "what": "Google Calendar event list and creation through the user's Google Apps Script deployment"
     },
     {
-      "caller": "server/utils/agents/aibitat/plugins/outlook/index.js:24",
+      "caller": "server/utils/agents/aibitat/plugins/outlook/lib.js:970",
       "to": "microsoft.outlook",
       "what": "Microsoft Graph Outlook inbox search, drafts, and send actions"
     },
     {
-      "caller": "server/models/communityHub.js:80",
+      "caller": "server/models/communityHub.js:79",
       "to": "AnythingLLM Community Hub",
       "method": "GET",
       "path": "/v1/{entityType}/{entityId}/pull",
-      "what": "Explore, pull, and publish Community Hub items"
+      "what": "Pull an item of the Community Hub"
     },
     {
-      "caller": "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js:27",
+      "caller": "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js:265",
       "to": "github",
-      "what": "Fetch GitHub repo branches and files"
+      "what": "List the branches of a GitHub repository"
     },
     {
-      "caller": "collector/utils/extensions/RepoLoader/GitlabRepo/RepoLoader/index.js:1",
+      "caller": "collector/utils/extensions/RepoLoader/GitlabRepo/RepoLoader/index.js:488",
       "to": "gitlab",
-      "what": "Fetch GitLab repo branches and files"
+      "what": "Read GitLab branches, file trees and issues page by page"
     },
     {
-      "caller": "collector/utils/extensions/RepoLoader/GiteaRepo/RepoLoader/index.js:1",
+      "caller": "collector/utils/extensions/RepoLoader/GiteaRepo/RepoLoader/index.js:377",
       "to": "gitea",
-      "what": "Fetch Gitea repo branches and files"
+      "what": "Read Gitea branches and file trees"
     },
     {
-      "caller": "collector/utils/extensions/Confluence/index.js:52",
+      "caller": "collector/utils/extensions/Confluence/ConfluenceLoader/index.js:68",
       "to": "atlassian.confluence",
       "what": "Fetch Confluence space pages"
     },
     {
-      "caller": "collector/utils/extensions/YoutubeTranscript/index.js:101",
-      "to": "youtube",
-      "what": "Fetch YouTube transcripts"
-    },
-    {
-      "caller": "collector/utils/WhisperProviders/OpenAiWhisper.js:1",
+      "caller": "collector/utils/WhisperProviders/OpenAiWhisper.js:21",
       "to": "openai",
       "what": "OpenAI Whisper audio transcription"
     },
@@ -6722,6 +7526,570 @@
       "to": "deepseek",
       "kind": "http",
       "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/AiProviders/mistral/index.js:239",
+      "to": "mistralai",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/cohere/index.js:133",
+      "to": "cohereai",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/groq/index.js:229",
+      "to": "groq",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/perplexity/index.js:153",
+      "to": "perplexityai",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/deepseek/index.js:200",
+      "to": "deepseek",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/xai/index.js:172",
+      "to": "xai",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/apipie/index.js:246",
+      "to": "APIpie",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/cerebras/index.js:229",
+      "to": "Cerebras",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/cometapi/index.js:251",
+      "to": "CometAPI",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/novita/index.js:277",
+      "to": "Novita AI",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/ppio/index.js:216",
+      "to": "PPIO",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/openAi/index.js:43",
+      "to": "openai",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/azureOpenAi/index.js:56",
+      "to": "azure.openai",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/cohere/index.js:45",
+      "to": "cohereai",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/gemini/index.js:77",
+      "to": "geminiai",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/mistral/index.js:76",
+      "to": "mistralai",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/openRouter/index.js:45",
+      "to": "openrouter",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/ollama/index.js:103",
+      "to": "ollama",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/TextToSpeech/openAi/index.js:14",
+      "to": "openai",
+      "what": "OpenAI text-to-speech synthesis"
+    },
+    {
+      "caller": "server/utils/SpeechToText/openAi/index.js:20",
+      "to": "openai",
+      "what": "OpenAI speech-to-text transcription"
+    },
+    {
+      "caller": "server/utils/SpeechToText/groq/index.js:27",
+      "to": "groq",
+      "what": "Groq speech-to-text transcription"
+    },
+    {
+      "caller": "server/utils/ImageGenerators/base.js:145",
+      "to": "openai",
+      "what": "Image generation of the engines that keep the shared OpenAI client (OpenAI, Ollama, Lemonade, llmman)"
+    },
+    {
+      "caller": "server/utils/ImageGenerators/gemini/index.js:135",
+      "to": "geminiai",
+      "kind": "http",
+      "what": "Gemini image generation and editing"
+    },
+    {
+      "caller": "server/utils/ImageGenerators/openRouter/index.js:36",
+      "to": "openrouter",
+      "what": "OpenRouter image generation"
+    },
+    {
+      "caller": "server/utils/vectorDbProviders/zilliz/index.js:21",
+      "to": "milvusdb",
+      "what": "Zilliz Cloud connection; the other operations are those of the Milvus provider"
+    },
+    {
+      "caller": "server/utils/vectorDbProviders/chromacloud/index.js:33",
+      "to": "chromadb",
+      "what": "Chroma Cloud connection; the other operations are those of the Chroma provider"
+    },
+    {
+      "caller": "server/utils/vectorDbProviders/pgvector/index.js:453",
+      "to": "postgresql",
+      "what": "PGVector embedding insert"
+    },
+    {
+      "caller": "server/utils/telegramBot/index.js:631",
+      "to": "telegram",
+      "what": "Send a reply to a Telegram chat"
+    },
+    {
+      "caller": "server/utils/telegramBot/utils/media.js:12",
+      "to": "telegram",
+      "kind": "http",
+      "what": "Download a voice message, photo or document sent to the bot"
+    },
+    {
+      "caller": "server/utils/MCP/hypervisor/index.js:549",
+      "to": "External MCP servers",
+      "what": "Connect to each configured MCP server over stdio, SSE or Streamable HTTP"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/outlook/lib.js:712",
+      "to": "microsoft.outlook",
+      "kind": "http",
+      "what": "Exchange the authorization code for a Microsoft identity token"
+    },
+    {
+      "caller": "server/models/communityHub.js:39",
+      "to": "AnythingLLM Community Hub",
+      "kind": "http",
+      "what": "List the public items of the Community Hub",
+      "method": "GET",
+      "path": "/v1/explore"
+    },
+    {
+      "caller": "server/models/communityHub.js:172",
+      "to": "AnythingLLM Community Hub",
+      "kind": "http",
+      "what": "List the items of the connected account",
+      "method": "GET",
+      "path": "/v1/items"
+    },
+    {
+      "caller": "server/models/communityHub.js:202",
+      "to": "AnythingLLM Community Hub",
+      "kind": "http",
+      "what": "Publish an item to the Community Hub",
+      "method": "POST",
+      "path": "/v1/{itemType}/create"
+    },
+    {
+      "caller": "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js:197",
+      "to": "github",
+      "what": "Load the files of a GitHub repository"
+    },
+    {
+      "caller": "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js:306",
+      "to": "github",
+      "kind": "http",
+      "what": "Read one file of a GitHub repository again"
+    },
+    {
+      "caller": "collector/utils/extensions/RepoLoader/GitlabRepo/RepoLoader/index.js:440",
+      "to": "gitlab",
+      "kind": "http",
+      "what": "Read one file of a GitLab repository"
+    },
+    {
+      "caller": "collector/utils/extensions/RepoLoader/GiteaRepo/RepoLoader/index.js:337",
+      "to": "gitea",
+      "kind": "http",
+      "what": "Read one file of a Gitea repository"
+    },
+    {
+      "caller": "server/utils/AiProviders/modelMap/index.js:108",
+      "to": "github",
+      "kind": "http",
+      "what": "Download the LiteLLM table of prices and context windows from raw.githubusercontent.com"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/native/index.js:154",
+      "to": "huggingface",
+      "what": "Download the embedding model on first use"
+    },
+    {
+      "caller": "server/utils/EmbeddingRerankers/native/index.js:133",
+      "to": "huggingface",
+      "what": "Download the reranker model on first use"
+    },
+    {
+      "caller": "collector/utils/WhisperProviders/localWhisper.js:131",
+      "to": "huggingface",
+      "what": "Download the Whisper model on first use"
+    },
+    {
+      "caller": "server/utils/AiProviders/togetherAi/index.js:256",
+      "to": "Together AI",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/fireworksAi/index.js:194",
+      "to": "Fireworks AI",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/moonshotAi/index.js:160",
+      "to": "Moonshot AI",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/zai/index.js:157",
+      "to": "Z.AI",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/giteeai/index.js:173",
+      "to": "GiteeAI",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/sambanova/index.js:161",
+      "to": "SambaNova",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/minimax/index.js:143",
+      "to": "MiniMax",
+      "what": "Stream chat completions through the OpenAI-compatible API"
+    },
+    {
+      "caller": "server/utils/AiProviders/giteeai/index.js:210",
+      "to": "GiteeAI",
+      "kind": "http",
+      "what": "Read the model catalog"
+    },
+    {
+      "caller": "server/utils/ImageGenerators/minimax/index.js:41",
+      "to": "MiniMax",
+      "what": "MiniMax image generation"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/voyageAi/index.js:61",
+      "to": "Voyage AI",
+      "kind": "http",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/AiProviders/lmStudio/index.js:271",
+      "to": "lm-studio",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/localAi/index.js:311",
+      "to": "LocalAI",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/koboldCPP/index.js:216",
+      "to": "KoboldCPP",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/textGenWebUI/index.js:170",
+      "to": "Text Generation Web UI",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/liteLLM/index.js:173",
+      "to": "LiteLLM proxy",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/nvidiaNim/index.js:209",
+      "to": "NVIDIA NIM",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/foundry/index.js:368",
+      "to": "Microsoft Foundry Local",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/llmman/index.js:395",
+      "to": "llmman",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/lemonade/index.js:202",
+      "to": "Lemonade Server",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/embeddedLemonade/index.js:286",
+      "to": "Lemonade Server",
+      "what": "Stream chat completions from the bundled lemond process on the local host"
+    },
+    {
+      "caller": "server/utils/AiProviders/embeddedLemonade/index.js:671",
+      "to": "Lemonade Server",
+      "kind": "http",
+      "what": "Download a model into the bundled engine"
+    },
+    {
+      "caller": "server/utils/AiProviders/omlx/index.js:267",
+      "to": "oMLX",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/privatemode/index.js:193",
+      "to": "Privatemode proxy",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/AiProviders/genericOpenAi/index.js:288",
+      "to": "OpenAI-compatible server",
+      "what": "Stream chat completions from the server at the address the user configured"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/lmstudio/index.js:68",
+      "to": "lm-studio",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/localAi/index.js:65",
+      "to": "LocalAI",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/liteLLM/index.js:43",
+      "to": "LiteLLM proxy",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/lemonade/index.js:46",
+      "to": "Lemonade Server",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/genericOpenAi/index.js:138",
+      "to": "OpenAI-compatible server",
+      "what": "Create text embeddings"
+    },
+    {
+      "caller": "server/utils/ImageGenerators/localAi/index.js:71",
+      "to": "LocalAI",
+      "kind": "http",
+      "what": "LocalAI image generation"
+    },
+    {
+      "caller": "server/utils/SpeechToText/lemonade/index.js:46",
+      "to": "Lemonade Server",
+      "what": "Lemonade speech-to-text transcription"
+    },
+    {
+      "caller": "server/utils/SpeechToText/openAiGeneric/index.js:50",
+      "to": "OpenAI-compatible server",
+      "what": "Speech-to-text transcription of a dictated prompt"
+    },
+    {
+      "caller": "server/utils/TextToSpeech/openAiGeneric/index.js:43",
+      "to": "OpenAI-compatible server",
+      "what": "Speech synthesis of an answer"
+    },
+    {
+      "caller": "server/utils/TextToSpeech/kokoro/index.js:35",
+      "to": "Kokoro TTS server",
+      "what": "Text-to-speech synthesis from the server the user configured"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:193",
+      "to": "SerpApi",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:449",
+      "to": "SearchApi",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:742",
+      "to": "Bing Web Search",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:916",
+      "to": "Serply",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:994",
+      "to": "SearXNG",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1056",
+      "to": "Tavily",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1146",
+      "to": "DuckDuckGo",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1218",
+      "to": "Exa",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1380",
+      "to": "Brave Search",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1451",
+      "to": "fastCRW",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1551",
+      "to": "Keenable",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1641",
+      "to": "You.com",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/helpers/modelPricing/index.js:237",
+      "to": "models.dev",
+      "kind": "http",
+      "what": "Refresh the prices of the models"
+    },
+    {
+      "caller": "server/utils/AiProviders/foundry/catalog.js:146",
+      "to": "Azure AI Foundry model catalog",
+      "kind": "http",
+      "what": "Read the catalog of the Foundry Local models"
+    },
+    {
+      "caller": "server/utils/AiProviders/embeddedLemonade/engine.js:225",
+      "to": "AnythingLLM CDN",
+      "kind": "http",
+      "what": "Download the embedded Lemonade engine"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/native/index.js:154",
+      "to": "AnythingLLM CDN",
+      "what": "Download the embedding model when Hugging Face does not answer"
+    },
+    {
+      "caller": "frontend/src/pages/OnboardingFlow/Steps/Survey/index.jsx:27",
+      "to": "AnythingLLM onboarding survey",
+      "kind": "http",
+      "what": "Send the answers of the onboarding survey"
+    },
+    {
+      "caller": "collector/utils/extensions/DrupalWiki/DrupalWiki/index.js:239",
+      "to": "DrupalWiki",
+      "kind": "http",
+      "what": "Read the pages of a DrupalWiki space"
+    },
+    {
+      "caller": "collector/utils/extensions/DrupalWiki/DrupalWiki/index.js:311",
+      "to": "DrupalWiki",
+      "kind": "http",
+      "what": "Download the attachments of a page"
+    },
+    {
+      "caller": "collector/utils/extensions/PaperlessNgx/PaperlessNgxLoader/index.js:47",
+      "to": "Paperless-ngx",
+      "kind": "http",
+      "what": "List the documents page by page"
+    },
+    {
+      "caller": "collector/utils/extensions/PaperlessNgx/PaperlessNgxLoader/index.js:170",
+      "to": "Paperless-ngx",
+      "kind": "http",
+      "what": "Read the content of one document"
+    },
+    {
+      "caller": "collector/processLink/convert/generic.js:187",
+      "to": "Websites chosen by the user",
+      "what": "Open a page with Puppeteer and read its content"
+    },
+    {
+      "caller": "collector/processLink/convert/generic.js:198",
+      "to": "Websites chosen by the user",
+      "kind": "http",
+      "what": "Fetch the page when Puppeteer fails"
+    },
+    {
+      "caller": "collector/utils/extensions/WebsiteDepth/index.js:87",
+      "to": "Websites chosen by the user",
+      "what": "Follow the links of a site down to the chosen depth"
+    },
+    {
+      "caller": "collector/utils/downloadURIToFile/index.js:44",
+      "to": "Websites chosen by the user",
+      "kind": "http",
+      "what": "Download a file from a link"
+    },
+    {
+      "caller": "server/utils/agentFlows/executors/api-call.js:55",
+      "to": "HTTP APIs called by agent flows",
+      "kind": "http",
+      "what": "Call the HTTP address set in an agent flow block"
+    },
+    {
+      "caller": "collector/utils/WhisperProviders/GenericOpenAiWhisper.js:23",
+      "to": "OpenAI-compatible server",
+      "what": "Transcribe the audio of a document"
+    },
+    {
+      "caller": "extras/translator/index.mjs:173",
+      "to": "ollama",
+      "kind": "http",
+      "what": "Translate the interface texts with a local model"
     }
   ],
   "stores": {
@@ -6873,7 +8241,9 @@
       "declared_in": [
         "server/prisma/schema.prisma:170"
       ],
-      "writes": [],
+      "writes": [
+        "server/models/workspacesSuggestedMessages.js"
+      ],
       "reads": [
         "server/models/workspacesSuggestedMessages.js"
       ]
@@ -7176,13 +8546,17 @@
         "server/utils/vectorDbProviders/lance/index.js",
         "server/models/documents.js",
         "server/jobs/embedding-worker.js",
-        "server/jobs/sync-watched-documents.js"
+        "server/jobs/sync-watched-documents.js",
+        "server/utils/agents/aibitat/plugins/memory.js"
       ],
       "reads": [
         "server/utils/vectorDbProviders/lance/index.js",
         "server/utils/chats/stream.js",
         "server/utils/chats/embed.js",
-        "server/utils/chats/openaiCompatible.js"
+        "server/utils/chats/openaiCompatible.js",
+        "server/utils/chats/apiChatHandler.js",
+        "server/utils/telegramBot/chat/stream.js",
+        "server/utils/agents/aibitat/plugins/memory.js"
       ]
     },
     "localStorage/anythingllm_authToken": {
@@ -7192,12 +8566,23 @@
         "frontend/src/utils/constants.js:5"
       ],
       "writes": [
-        "frontend/src/components/Modals/Password/SingleUserAuth.jsx",
+        "frontend/src/AuthContext.jsx",
         "frontend/src/components/Modals/Password/MultiUserAuth.jsx",
-        "frontend/src/pages/Login/SSO/simple.jsx"
+        "frontend/src/components/Modals/Password/SingleUserAuth.jsx",
+        "frontend/src/components/Modals/Password/index.jsx",
+        "frontend/src/components/PrivateRoute/index.jsx",
+        "frontend/src/components/UserMenu/UserButton/index.jsx",
+        "frontend/src/pages/GeneralSettings/Security/index.jsx",
+        "frontend/src/pages/Invite/NewUserModal/index.jsx",
+        "frontend/src/pages/Login/SSO/simple.jsx",
+        "frontend/src/pages/OnboardingFlow/Steps/UserSetup/index.jsx"
       ],
       "reads": [
-        "frontend/src/AuthContext.jsx"
+        "frontend/src/AuthContext.jsx",
+        "frontend/src/components/Modals/Password/index.jsx",
+        "frontend/src/components/PrivateRoute/index.jsx",
+        "frontend/src/hooks/useLoginMode.js",
+        "frontend/src/utils/request.js"
       ]
     },
     "localStorage/anythingllm_user": {
@@ -7207,12 +8592,24 @@
         "frontend/src/utils/constants.js:4"
       ],
       "writes": [
+        "frontend/src/AuthContext.jsx",
         "frontend/src/components/Modals/Password/MultiUserAuth.jsx",
+        "frontend/src/components/Modals/Password/index.jsx",
+        "frontend/src/components/PrivateRoute/index.jsx",
+        "frontend/src/components/UserMenu/AccountModal/index.jsx",
+        "frontend/src/components/UserMenu/UserButton/index.jsx",
+        "frontend/src/pages/Admin/Users/UserRow/EditUserModal/index.jsx",
+        "frontend/src/pages/GeneralSettings/Security/index.jsx",
+        "frontend/src/pages/Invite/NewUserModal/index.jsx",
         "frontend/src/pages/Login/SSO/simple.jsx",
-        "frontend/src/AuthContext.jsx"
+        "frontend/src/pages/OnboardingFlow/Steps/UserSetup/index.jsx"
       ],
       "reads": [
-        "frontend/src/AuthContext.jsx"
+        "frontend/src/AuthContext.jsx",
+        "frontend/src/components/PrivateRoute/index.jsx",
+        "frontend/src/components/UserMenu/AccountModal/index.jsx",
+        "frontend/src/hooks/useLoginMode.js",
+        "frontend/src/utils/request.js"
       ]
     },
     "files/server-storage-sqlite-db": {
@@ -7239,12 +8636,16 @@
       "writes": [
         "collector/utils/files/index.js",
         "server/utils/files/index.js",
-        "server/jobs/cleanup-orphan-documents.js"
+        "server/utils/files/purgeDocument.js",
+        "server/jobs/helpers/index.js",
+        "server/models/workspaceParsedFiles.js"
       ],
       "reads": [
         "server/utils/files/index.js",
         "server/jobs/embedding-worker.js",
-        "server/models/documents.js"
+        "server/models/documents.js",
+        "server/jobs/sync-watched-documents.js",
+        "server/utils/files/purgeDocument.js"
       ]
     },
     "files/server-storage-comkey": {
@@ -7290,17 +8691,18 @@
     },
     "files/server-storage-generated-files": {
       "node_type": "filesystem",
-      "kind": "Agent-generated files and images under server/storage",
+      "kind": "Files made by the agent skills under server/storage/generated-files",
       "declared_in": [
-        "server/utils/files/index.js:25",
-        "server/endpoints/agentFileServer.js:24"
+        "server/utils/agents/aibitat/plugins/create-files/lib.js:23"
       ],
       "writes": [
-        "server/jobs/cleanup-generated-files.js",
-        "server/jobs/cleanup-generated-images.js"
+        "server/utils/agents/aibitat/plugins/create-files/lib.js",
+        "server/jobs/cleanup-generated-files.js"
       ],
       "reads": [
-        "server/endpoints/agentFileServer.js"
+        "server/utils/agents/aibitat/plugins/create-files/lib.js",
+        "server/endpoints/agentFileServer.js",
+        "server/endpoints/api/document/index.js"
       ]
     },
     "files/collector-hotdir": {
@@ -7311,11 +8713,275 @@
         "collector/utils/files/index.js:159"
       ],
       "writes": [
-        "server/endpoints/workspaces.js",
+        "server/utils/files/multer.js",
+        "server/utils/chats/apiChatHandler.js",
+        "server/utils/telegramBot/utils/media.js",
+        "collector/utils/downloadURIToFile/index.js",
+        "collector/utils/extensions/DrupalWiki/DrupalWiki/index.js",
+        "collector/convertAudioToWav/index.js",
         "collector/utils/files/index.js"
       ],
       "reads": [
-        "collector/processSingleFile/index.js"
+        "collector/processSingleFile/index.js",
+        "collector/convertAudioToWav/index.js",
+        "server/utils/SpeechToText/helpers.js"
+      ]
+    },
+    "localStorage/anythingllm_authTimestamp": {
+      "node_type": "entità",
+      "kind": "Browser localStorage time of the last session check",
+      "declared_in": [
+        "frontend/src/utils/constants.js:6"
+      ],
+      "writes": [
+        "frontend/src/AuthContext.jsx",
+        "frontend/src/components/Modals/Password/index.jsx",
+        "frontend/src/components/PrivateRoute/index.jsx",
+        "frontend/src/components/UserMenu/UserButton/index.jsx",
+        "frontend/src/models/system.js",
+        "frontend/src/pages/GeneralSettings/Security/index.jsx",
+        "frontend/src/pages/Login/SSO/simple.jsx",
+        "frontend/src/pages/OnboardingFlow/Steps/UserSetup/index.jsx"
+      ],
+      "reads": [
+        "frontend/src/models/system.js"
+      ]
+    },
+    "localStorage/anythingllm_last_visited_workspace": {
+      "node_type": "entità",
+      "kind": "Browser localStorage last workspace opened",
+      "declared_in": [
+        "frontend/src/utils/constants.js:10"
+      ],
+      "writes": [
+        "frontend/src/components/DefaultChat/index.jsx",
+        "frontend/src/components/UserMenu/UserButton/index.jsx",
+        "frontend/src/pages/WorkspaceChat/index.jsx"
+      ],
+      "reads": [
+        "frontend/src/components/DefaultChat/index.jsx",
+        "frontend/src/components/Sidebar/ActiveWorkspaces/index.jsx",
+        "frontend/src/pages/Main/Home/index.jsx"
+      ]
+    },
+    "localStorage/anythingllm_user_prompt_input_map": {
+      "node_type": "entità",
+      "kind": "Browser localStorage unsent prompts of each thread",
+      "declared_in": [
+        "frontend/src/utils/constants.js:11"
+      ],
+      "writes": [
+        "frontend/src/AuthContext.jsx",
+        "frontend/src/components/UserMenu/UserButton/index.jsx",
+        "frontend/src/hooks/usePromptInputStorage.js"
+      ],
+      "reads": [
+        "frontend/src/hooks/usePromptInputStorage.js"
+      ]
+    },
+    "localStorage/anythingllm_appearance_settings": {
+      "node_type": "entità",
+      "kind": "Browser localStorage appearance settings JSON",
+      "declared_in": [
+        "frontend/src/utils/constants.js:16"
+      ],
+      "writes": [
+        "frontend/src/models/appearance.js"
+      ],
+      "reads": [
+        "frontend/src/models/appearance.js"
+      ]
+    },
+    "localStorage/anythingllm_session_reasoning_effort_map": {
+      "node_type": "entità",
+      "kind": "Browser localStorage reasoning effort chosen for each chat",
+      "declared_in": [
+        "frontend/src/utils/constants.js:13"
+      ],
+      "writes": [
+        "frontend/src/utils/chat/reasoningEffort.js"
+      ],
+      "reads": [
+        "frontend/src/utils/chat/reasoningEffort.js"
+      ]
+    },
+    "files/server-storage-generated-images": {
+      "node_type": "filesystem",
+      "kind": "Generated PNG images under server/storage/generated-images",
+      "declared_in": [
+        "server/utils/files/index.js:25"
+      ],
+      "writes": [
+        "server/utils/files/index.js",
+        "server/jobs/cleanup-generated-images.js",
+        "server/utils/agents/aibitat/plugins/create-files/pptx/images.js"
+      ],
+      "reads": [
+        "server/utils/files/index.js",
+        "server/endpoints/agentFileServer.js",
+        "server/endpoints/api/document/index.js",
+        "server/utils/chats/commands/img.js"
+      ]
+    },
+    "files/server-storage-direct-uploads": {
+      "node_type": "filesystem",
+      "kind": "Files parsed for a chat without embedding, under server/storage/direct-uploads",
+      "declared_in": [
+        "server/utils/files/index.js:13",
+        "collector/utils/files/index.js:21"
+      ],
+      "writes": [
+        "collector/utils/files/index.js",
+        "server/models/workspaceParsedFiles.js",
+        "server/jobs/cleanup-orphan-documents.js"
+      ],
+      "reads": [
+        "server/models/workspaceParsedFiles.js",
+        "server/jobs/cleanup-orphan-documents.js"
+      ]
+    },
+    "files/server-storage-agent-flows": {
+      "node_type": "filesystem",
+      "kind": "Agent flow definitions, one JSON file each, under server/storage/plugins/agent-flows",
+      "declared_in": [
+        "server/utils/agentFlows/index.js:20"
+      ],
+      "writes": [
+        "server/utils/agentFlows/index.js"
+      ],
+      "reads": [
+        "server/utils/agentFlows/index.js"
+      ]
+    },
+    "files/server-storage-agent-skills": {
+      "node_type": "filesystem",
+      "kind": "Custom agent skills, code and plugin.json, under server/storage/plugins/agent-skills",
+      "declared_in": [
+        "server/utils/agents/imported.js:9"
+      ],
+      "writes": [
+        "server/utils/agents/imported.js"
+      ],
+      "reads": [
+        "server/utils/agents/imported.js"
+      ]
+    },
+    "files/server-storage-push-notifications": {
+      "node_type": "filesystem",
+      "kind": "VAPID key pair and primary subscription for Web Push under server/storage/push-notifications",
+      "declared_in": [
+        "server/utils/PushNotifications/index.js:74"
+      ],
+      "writes": [
+        "server/utils/PushNotifications/index.js"
+      ],
+      "reads": [
+        "server/utils/PushNotifications/index.js"
+      ]
+    },
+    "files/server-storage-assets": {
+      "node_type": "filesystem",
+      "kind": "Custom logo and profile pictures under server/storage/assets",
+      "declared_in": [
+        "server/utils/files/multer.js:53",
+        "server/utils/files/multer.js:73"
+      ],
+      "writes": [
+        "server/utils/files/multer.js",
+        "server/utils/files/logo.js",
+        "server/endpoints/system.js"
+      ],
+      "reads": [
+        "server/utils/files/logo.js",
+        "server/utils/files/pfp.js"
+      ]
+    },
+    "files/server-storage-models": {
+      "node_type": "filesystem",
+      "kind": "Downloaded models and the cached catalogs and prices of the providers under server/storage/models",
+      "declared_in": [
+        "server/utils/EmbeddingEngines/native/index.js:46",
+        "server/utils/helpers/modelPricing/index.js:77",
+        "server/utils/AiProviders/modelMap/index.js:35",
+        "collector/utils/WhisperProviders/localWhisper.js:17"
+      ],
+      "writes": [
+        "server/utils/EmbeddingEngines/native/index.js",
+        "server/utils/EmbeddingRerankers/native/index.js",
+        "collector/utils/WhisperProviders/localWhisper.js",
+        "collector/utils/OCRLoader/index.js",
+        "server/utils/helpers/modelPricing/index.js",
+        "server/utils/AiProviders/modelMap/index.js",
+        "server/utils/AiProviders/apipie/index.js",
+        "server/utils/AiProviders/cometapi/index.js",
+        "server/utils/AiProviders/fireworksAi/index.js",
+        "server/utils/AiProviders/gemini/index.js",
+        "server/utils/AiProviders/giteeai/index.js",
+        "server/utils/AiProviders/novita/index.js",
+        "server/utils/AiProviders/openRouter/index.js",
+        "server/utils/AiProviders/ppio/index.js",
+        "server/utils/AiProviders/togetherAi/index.js",
+        "server/utils/AiProviders/foundry/catalog.js"
+      ],
+      "reads": [
+        "server/utils/EmbeddingEngines/native/index.js",
+        "server/utils/EmbeddingRerankers/native/index.js",
+        "collector/utils/WhisperProviders/localWhisper.js",
+        "collector/utils/OCRLoader/index.js",
+        "server/utils/helpers/modelPricing/index.js",
+        "server/utils/AiProviders/modelMap/index.js",
+        "server/utils/AiProviders/apipie/index.js",
+        "server/utils/AiProviders/cometapi/index.js",
+        "server/utils/AiProviders/fireworksAi/index.js",
+        "server/utils/AiProviders/gemini/index.js",
+        "server/utils/AiProviders/giteeai/index.js",
+        "server/utils/AiProviders/novita/index.js",
+        "server/utils/AiProviders/openRouter/index.js",
+        "server/utils/AiProviders/ppio/index.js",
+        "server/utils/AiProviders/togetherAi/index.js",
+        "server/utils/AiProviders/foundry/catalog.js"
+      ]
+    },
+    "files/server-storage-embedded-lemonade": {
+      "node_type": "filesystem",
+      "kind": "Embedded Lemonade engine, its configuration and cache under server/storage/engines/embedded-lemonade",
+      "declared_in": [
+        "server/utils/AiProviders/embeddedLemonade/config.js:102"
+      ],
+      "writes": [
+        "server/utils/AiProviders/embeddedLemonade/engine.js"
+      ],
+      "reads": [
+        "server/utils/AiProviders/embeddedLemonade/engine.js"
+      ]
+    },
+    "files/server-env-file": {
+      "node_type": "filesystem",
+      "kind": "server/.env, rewritten with the settings changed from the interface",
+      "declared_in": [
+        "server/utils/helpers/updateENV.js:1751"
+      ],
+      "writes": [
+        "server/utils/helpers/updateENV.js"
+      ],
+      "reads": [
+        "server/index.js"
+      ]
+    },
+    "files/server-storage-agent-files": {
+      "node_type": "filesystem",
+      "kind": "Files the filesystem skill of the agents reads and writes, under server/storage/anythingllm-fs",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/filesystem/lib.js:57"
+      ],
+      "writes": [
+        "server/utils/agents/aibitat/plugins/filesystem/lib.js",
+        "server/utils/agents/aibitat/plugins/filesystem/copy-file.js",
+        "server/utils/agents/aibitat/plugins/filesystem/create-directory.js",
+        "server/utils/agents/aibitat/plugins/filesystem/move-file.js"
+      ],
+      "reads": [
+        "server/utils/agents/aibitat/plugins/filesystem/lib.js"
       ]
     }
   },
@@ -7394,7 +9060,7 @@
         "server/.env.example:4"
       ],
       "reads": [
-        "server/utils/EncryptionManager/index.js"
+        "server/utils/EncryptionManager/index.js:7"
       ]
     },
     {
@@ -7403,7 +9069,7 @@
         "server/.env.example:5"
       ],
       "reads": [
-        "server/utils/EncryptionManager/index.js"
+        "server/utils/EncryptionManager/index.js:8"
       ]
     },
     {
@@ -7412,7 +9078,8 @@
         "server/.env.example:10"
       ],
       "reads": [
-        "server/models/systemSettings.js"
+        "server/utils/helpers/index.js:173",
+        "server/models/systemSettings.js:469"
       ]
     },
     {
@@ -7421,7 +9088,8 @@
         "server/.env.example:329"
       ],
       "reads": [
-        "server/endpoints/api/openai/index.js:151"
+        "server/utils/helpers/index.js:88",
+        "server/models/systemSettings.js:470"
       ],
       "value": "lancedb"
     },
@@ -7431,22 +9099,25 @@
         "server/.env.example:211"
       ],
       "reads": [
-        "server/models/systemSettings.js"
+        "server/utils/helpers/index.js:315",
+        "server/models/systemSettings.js:471"
       ]
     },
     {
       "key": "SIMPLE_SSO_ENABLED",
       "declared_in": [
-        "server/.env.example:526"
+        "server/.env.example:526",
+        "docker/.env.example:528"
       ],
       "reads": [
-        "server/utils/middleware/simpleSSOEnabled.js"
+        "server/utils/middleware/simpleSSOEnabled.js:12",
+        "server/utils/middleware/simpleSSOEnabled.js:47"
       ]
     },
     {
       "key": "DISABLE_TELEMETRY",
       "declared_in": [
-        "server/utils/telemetry/index.js:9"
+        "docker/.env.example:428"
       ],
       "reads": [
         "server/utils/telemetry/index.js:9",
@@ -7456,42 +9127,83 @@
     {
       "key": "ENABLE_HTTPS",
       "declared_in": [
-        "server/.env.example:447"
+        "server/.env.example:447",
+        "docker/.env.example:449"
       ],
       "reads": [
         "server/index.js:92",
         "server/index.js:198"
       ]
+    },
+    {
+      "key": "HTTPS_CERT_PATH",
+      "declared_in": [
+        "server/.env.example:448",
+        "docker/.env.example:450"
+      ],
+      "reads": [
+        "server/utils/boot/index.js:29",
+        "server/utils/boot/index.js:56"
+      ]
+    },
+    {
+      "key": "HTTPS_KEY_PATH",
+      "declared_in": [
+        "server/.env.example:449",
+        "docker/.env.example:451"
+      ],
+      "reads": [
+        "server/utils/boot/index.js:28",
+        "server/utils/boot/index.js:55"
+      ]
+    },
+    {
+      "key": "ENABLE_HTTP_LOGGER",
+      "declared_in": [
+        "server/.env.example:548",
+        "collector/.env.example:7"
+      ],
+      "reads": [
+        "collector/index.js:27",
+        "server/index.js:59"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "About 317 Express routes in server/endpoints/** (routes lists only those a caller of the repository reaches) are registered on apiRouter mounted at /api in server/index.js:98, so full paths span two lines",
-      "class": "prefix_elsewhere"
+      "what": "99 of the 344 registered routes have no caller in the repository: 70 of the developer API (/api/v1), 3 of the chat widget (/api/embed), 14 of the browser extension, 3 of the mobile application and 9 others",
+      "class": "no_caller_in_repository",
+      "why": "The callers are external clients, the mobile application and the two submodules embed/ and browser-extension/, which this checkout does not hold; the others are opened by a browser, a provider's redirect or a person (documentation page, OAuth callback, manifest, migration, environment dump and fallback routes)"
     },
     {
-      "what": "Developer API routes (/api/v1/*), public embed routes (/api/embed/:embedId/*), browser extension ingestion routes (/api/browser-extension/*), and mobile device routes (/api/mobile/*) are called by external clients, mobile apps, or absent Git submodules (embed/, browser-extension/)",
-      "class": "no_caller_in_repository"
+      "what": "CollectorApi.forwardExtensionRequest sends to an address it receives (server/utils/collectorApi/index.js:267); routes lists each of its call sites joined (14 entries) to the collector route",
+      "class": "dynamic_url",
+      "why": "The path is an argument and the repository name in it (/ext/:repo_platform-repo) is known only when the program runs"
     },
     {
-      "what": "Server-to-collector extension calls route dynamically through CollectorApi.forwardExtensionRequest at server/utils/collectorApi/index.js:265",
-      "class": "dynamic_url"
-    },
-    {
-      "what": "The environment variables span 39 LLM provider adapters (server/utils/AiProviders), 10 vector databases (LanceDB and 9 optional ones), 14 embedding engines, the TTS/STT providers and the agent web-search engines; config lists the core runtime keys while commands.json lists every variable the code or a deployment file reads, 308 in all",
-      "class": "dynamic_dispatch"
+      "what": "39 LLM providers (plus the model router), 10 vector databases, 14 embedding engines, 8 image engines and 18 web search engines are chosen by environment variables; config lists the keys that choose or start the system, and commands.json lists every variable; external_calls lists one chat call for each provider, not the second set of adapters the agent runtime has in server/utils/agents/aibitat/providers",
+      "class": "dynamic_dispatch",
+      "why": "A provider's own keys, model names and limits configure one adapter each and change nothing in the graph"
     },
     {
       "what": "AI provider, embedding engine, vector DB, TTS/STT, and agent skill selections resolve dynamically at runtime from process.env and system_settings",
-      "class": "dynamic_dispatch"
+      "class": "dynamic_dispatch",
+      "why": "The chosen provider is a value of process.env or of system_settings, which the screens change while the server runs"
     },
     {
-      "what": "Frontend UI action controls across 489 JSX files are not enumerated in entry_points.action; all 47 React Router pages and 241 joined route callers are captured",
-      "class": "not_enumerated"
+      "what": "The buttons and other controls of the 489 JSX files are not listed one by one; the 47 pages of the router and the 237 frontend calls to the server are",
+      "class": "not_enumerated",
+      "why": "A control has no address of its own in the source: it is known by its label, which comes from the translation files"
     },
     {
       "what": "Git submodules embed/ (a3a2fea57cfc753698110dd0973a607e3209f634) and browser-extension/ (385d36c0807221e6674d1325ef06505746c49ceb) are absent in this checkout; only prebuilt embed widget bundles exist in frontend/public/embed/",
-      "class": "submodule_absent"
+      "class": "submodule_absent",
+      "why": "The commits are in other repositories, and the analysis reads only this checkout"
+    },
+    {
+      "what": "Display preferences the web interface keeps in localStorage or sessionStorage (theme, text size, sidebar state, order of the workspaces, alerts already seen, cached logo and footer texts, prompt waiting on the home page) are not in stores, which lists the seven keys that hold the session or the work of the person",
+      "class": "not_enumerated",
+      "why": "Each is one value written and read by one screen; their names are in frontend/src/utils/constants.js:7-12 and in the cacheKeys of frontend/src/models/system.js"
     }
   ]
 }
