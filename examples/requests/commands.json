@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "requests",
   "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -164,16 +164,1011 @@
       "has": "publish:",
       "what": "Build and upload distributions using Twine.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "make",
+        "init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:2",
+      "has": "init:",
+      "what": "Install development dependencies.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:2"
+          },
+          {
+            "name": "python",
+            "at": "Makefile:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:4",
+      "has": "test:",
+      "what": "Run pytest for the test suite.",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:4"
+          },
+          {
+            "name": "python",
+            "at": "Makefile:4"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "make",
+        "ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:7",
+      "has": "ci:",
+      "what": "Generate the pytest JUnit report.",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:7"
+          },
+          {
+            "name": "python",
+            "at": "Makefile:7"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "make",
+        "coverage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:13",
+      "has": "coverage:",
+      "what": "Run pytest with terminal and XML coverage reports.",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:13"
+          },
+          {
+            "name": "python",
+            "at": "Makefile:13"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "make",
+        "docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:25",
+      "has": "docs:",
+      "what": "Build the HTML documentation with Sphinx.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:25"
+          },
+          {
+            "name": "python",
+            "at": "Makefile:25"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "tox"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:10",
+      "has": "pytest {posargs:tests}",
+      "what": "Run the Python and optional charset detector matrix with pytest.",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "needs": {
+        "tools": [
+          {
+            "name": "tox",
+            "at": "tox.ini:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": "tests/certs/expired",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/expired/Makefile:9",
+      "has": "all:",
+      "what": "Prepare the certificate fixtures declared in tests/certs/expired/Makefile.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "tests/certs/expired/Makefile:9"
+          },
+          {
+            "name": "openssl",
+            "at": "tests/certs/expired/Makefile:9"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": "tests/certs/expired/ca",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/expired/ca/Makefile:8",
+      "has": "all:",
+      "what": "Prepare the certificate fixtures declared in tests/certs/expired/ca/Makefile.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "tests/certs/expired/ca/Makefile:8"
+          },
+          {
+            "name": "openssl",
+            "at": "tests/certs/expired/ca/Makefile:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": "tests/certs/expired/server",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/expired/server/Makefile:13",
+      "has": "all:",
+      "what": "Prepare the certificate fixtures declared in tests/certs/expired/server/Makefile.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "tests/certs/expired/server/Makefile:13"
+          },
+          {
+            "name": "openssl",
+            "at": "tests/certs/expired/server/Makefile:13"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": "tests/certs/mtls",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/mtls/Makefile:3",
+      "has": "all:",
+      "what": "Prepare the certificate fixtures declared in tests/certs/mtls/Makefile.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "tests/certs/mtls/Makefile:3"
+          },
+          {
+            "name": "openssl",
+            "at": "tests/certs/mtls/Makefile:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": "tests/certs/mtls/client",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/mtls/client/Makefile:13",
+      "has": "all:",
+      "what": "Prepare the certificate fixtures declared in tests/certs/mtls/client/Makefile.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "tests/certs/mtls/client/Makefile:13"
+          },
+          {
+            "name": "openssl",
+            "at": "tests/certs/mtls/client/Makefile:13"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": "tests/certs/valid/server",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/valid/server/Makefile:13",
+      "has": "all:",
+      "what": "Prepare the certificate fixtures declared in tests/certs/valid/server/Makefile.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "tests/certs/valid/server/Makefile:13"
+          },
+          {
+            "name": "openssl",
+            "at": "tests/certs/valid/server/Makefile:13"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "html"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:55",
+      "has": "html:",
+      "what": "Run the Sphinx html documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:55"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:55"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "dirhtml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:61",
+      "has": "dirhtml:",
+      "what": "Run the Sphinx dirhtml documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:61"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:61"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "singlehtml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:67",
+      "has": "singlehtml:",
+      "what": "Run the Sphinx singlehtml documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:67"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "pickle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:73",
+      "has": "pickle:",
+      "what": "Run the Sphinx pickle documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:73"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:73"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:79",
+      "has": "json:",
+      "what": "Run the Sphinx json documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:79"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:79"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "htmlhelp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:85",
+      "has": "htmlhelp:",
+      "what": "Run the Sphinx htmlhelp documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:85"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:85"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "qthelp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:92",
+      "has": "qthelp:",
+      "what": "Run the Sphinx qthelp documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:92"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:92"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "applehelp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:102",
+      "has": "applehelp:",
+      "what": "Run the Sphinx applehelp documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:102"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:102"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "devhelp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:111",
+      "has": "devhelp:",
+      "what": "Run the Sphinx devhelp documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:111"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:111"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "epub"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:121",
+      "has": "epub:",
+      "what": "Run the Sphinx epub documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:121"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:121"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "latex"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:127",
+      "has": "latex:",
+      "what": "Run the Sphinx latex documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:127"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:127"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "latexpdf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:135",
+      "has": "latexpdf:",
+      "what": "Run the Sphinx latexpdf documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:135"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:135"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "latexpdfja"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:142",
+      "has": "latexpdfja:",
+      "what": "Run the Sphinx latexpdfja documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:142"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:142"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "text"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:149",
+      "has": "text:",
+      "what": "Run the Sphinx text documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:149"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:149"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "man"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:155",
+      "has": "man:",
+      "what": "Run the Sphinx man documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:155"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:155"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "texinfo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:161",
+      "has": "texinfo:",
+      "what": "Run the Sphinx texinfo documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:161"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:161"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "info"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:169",
+      "has": "info:",
+      "what": "Run the Sphinx info documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:169"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:169"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "gettext"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:176",
+      "has": "gettext:",
+      "what": "Run the Sphinx gettext documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:176"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:176"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "changes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:182",
+      "has": "changes:",
+      "what": "Run the Sphinx changes documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:182"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:182"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "doctest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:195",
+      "has": "doctest:",
+      "what": "Run the Sphinx doctest documentation target.",
+      "in_daodan": "not measured",
+      "runner": "Sphinx doctest",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:195"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:195"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "xml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:207",
+      "has": "xml:",
+      "what": "Run the Sphinx xml documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:207"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:207"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "make",
+        "pseudoxml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:213",
+      "has": "pseudoxml:",
+      "what": "Run the Sphinx pseudoxml documentation target.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:213"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:213"
+          }
+        ]
+      }
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "CURL_CA_BUNDLE",
+      "secret": false,
+      "required": false,
+      "read_in": "src/requests/sessions.py:858",
+      "default_in": null,
+      "what": "Runtime configuration used by src/requests/sessions.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "NETRC",
+      "secret": false,
+      "required": false,
+      "read_in": "src/requests/utils.py:239",
+      "default_in": null,
+      "what": "Runtime configuration used by src/requests/utils.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "NO_PROXY",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/test_utils.py:917",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "REQUESTS_CA_BUNDLE",
+      "secret": false,
+      "required": false,
+      "read_in": "src/requests/sessions.py:857",
+      "default_in": null,
+      "what": "Runtime configuration used by src/requests/sessions.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "no_proxy",
+      "secret": false,
+      "required": false,
+      "read_in": "src/requests/utils.py:826",
+      "default_in": null,
+      "what": "Hosts excluded from proxy handling, checked first in lowercase.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [
+        "requests"
+      ],
+      "set_in": []
+    }
+  ],
   "logins": [],
   "gaps": [
     {
-      "class": "other_kind",
-      "unit": "requests",
-      "what": "No declared UV workflow or lockfile at this revision.",
-      "why": "Declared setup and tests use pip and Make. The distribution workflow uses python -m build."
+      "what": "Style, policy and maintenance targets.",
+      "why": "Makefile test-readme checks documentation markup. Documentation help, linkcheck, coverage and cleanup, certificate cleanup, repository lint, type-checking, issue maintenance, CodeQL and zizmor are separate checks.",
+      "class": "other_kind"
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "Make, tox and workflows invoke Python and pytest without debugger options. There is no tracked launch profile.",
+      "class": "no_debug"
+    },
+    {
+      "what": "No application login.",
+      "why": "The client receives authentication data from its caller or a netrc file. Authentication is defined by the destination server.",
+      "class": "no_login"
     }
   ]
 }

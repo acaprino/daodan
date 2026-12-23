@@ -36,18 +36,48 @@
     {
       "name": "urllib3 transport",
       "type": "servizio o API",
-      "declared_in": "pyproject.toml:21"
+      "declared_in": "pyproject.toml:21",
+      "used_by": [
+        "src/requests/adapters.py:634"
+      ]
     },
     {
       "name": "Caller-selected HTTP server",
       "type": "servizio o API",
-      "declared_in": "docs/user/quickstart.rst:66"
+      "declared_in": "docs/user/quickstart.rst:66",
+      "used_by": [
+        "src/requests/adapters.py:696"
+      ]
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
       "declared_in": ".github/workflows/run-tests.yml:39",
-      "registry": "github.actions"
+      "registry": "github.actions",
+      "used_by": [
+        ".github/workflows/run-tests.yml:39",
+        ".github/workflows/publish.yml:41"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/publish.yml:70"
+      ],
+      "used_by": [
+        ".github/workflows/publish.yml:70"
+      ]
+    },
+    {
+      "name": "TestPyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/publish.yml:92"
+      ],
+      "used_by": [
+        ".github/workflows/publish.yml:92"
+      ]
     }
   ],
   "entry_points": {
@@ -61,6 +91,36 @@
         "module": "requests",
         "symbol": "src/requests/api.py::request",
         "at": "src/requests/api.py:24"
+      },
+      {
+        "module": "requests",
+        "symbol": "src/requests/api.py::options",
+        "at": "src/requests/api.py:99"
+      },
+      {
+        "module": "requests",
+        "symbol": "src/requests/api.py::head",
+        "at": "src/requests/api.py:114"
+      },
+      {
+        "module": "requests",
+        "symbol": "src/requests/api.py::post",
+        "at": "src/requests/api.py:134"
+      },
+      {
+        "module": "requests",
+        "symbol": "src/requests/api.py::put",
+        "at": "src/requests/api.py:151"
+      },
+      {
+        "module": "requests",
+        "symbol": "src/requests/api.py::patch",
+        "at": "src/requests/api.py:168"
+      },
+      {
+        "module": "requests",
+        "symbol": "src/requests/api.py::delete",
+        "at": "src/requests/api.py:180"
       }
     ],
     "test": [
@@ -86,9 +146,54 @@
       "to": "Caller-selected HTTP server",
       "kind": "HTTP client",
       "what": "Sends an outbound request to the URL provided by the caller."
+    },
+    {
+      "caller": ".github/workflows/publish.yml:70",
+      "at": ".github/workflows/publish.yml:70",
+      "to": "PyPI",
+      "what": "Upload the distribution to PyPI."
+    },
+    {
+      "caller": ".github/workflows/publish.yml:92",
+      "at": ".github/workflows/publish.yml:92",
+      "to": "TestPyPI",
+      "what": "Upload the distribution to TestPyPI."
     }
   ],
-  "stores": {},
+  "stores": {
+    "memory/session-cookies": {
+      "kind": "Session cookie jar",
+      "declared_in": [
+        "src/requests/sessions.py:498"
+      ],
+      "reads": [
+        "src/requests/sessions.py:268",
+        "src/requests/sessions.py:532"
+      ],
+      "writes": [
+        "src/requests/sessions.py:498",
+        "src/requests/sessions.py:303",
+        "src/requests/sessions.py:797",
+        "src/requests/sessions.py:799"
+      ]
+    },
+    "memory/session-adapters": {
+      "kind": "Ordered mapping from URL prefixes to adapters",
+      "declared_in": [
+        "src/requests/sessions.py:501"
+      ],
+      "reads": [
+        "src/requests/sessions.py:876",
+        "src/requests/sessions.py:885",
+        "src/requests/sessions.py:894"
+      ],
+      "writes": [
+        "src/requests/sessions.py:501",
+        "src/requests/sessions.py:893",
+        "src/requests/sessions.py:897"
+      ]
+    }
+  },
   "config": [
     {
       "at": "pyproject.toml:3",
@@ -97,12 +202,57 @@
     {
       "at": "pyproject.toml:111",
       "what": "Pytest options and test discovery."
+    },
+    {
+      "key": "CURL_CA_BUNDLE",
+      "kind": "environment",
+      "declared_in": [
+        "src/requests/sessions.py:858"
+      ],
+      "reads": [
+        "src/requests/sessions.py:858"
+      ]
+    },
+    {
+      "key": "NETRC",
+      "kind": "environment",
+      "declared_in": [
+        "src/requests/utils.py:239"
+      ],
+      "reads": [
+        "src/requests/utils.py:239"
+      ]
+    },
+    {
+      "key": "NO_PROXY",
+      "kind": "environment",
+      "declared_in": [
+        "tests/test_utils.py:917"
+      ],
+      "reads": [
+        "tests/test_utils.py:917"
+      ]
+    },
+    {
+      "key": "REQUESTS_CA_BUNDLE",
+      "kind": "environment",
+      "declared_in": [
+        "src/requests/sessions.py:857"
+      ],
+      "reads": [
+        "src/requests/sessions.py:857"
+      ]
+    },
+    {
+      "key": "no_proxy",
+      "kind": "environment",
+      "declared_in": [
+        "src/requests/utils.py:826"
+      ],
+      "reads": [
+        "src/requests/utils.py:826"
+      ]
     }
   ],
-  "gaps": [
-    {
-      "what": "Representative ordinary HTTP GET",
-      "why": "Requests also supports other methods and session options. The library does not own the server to which the caller sends requests."
-    }
-  ]
+  "gaps": []
 }
