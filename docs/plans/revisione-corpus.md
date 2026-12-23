@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63390 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63392 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [kotaemon](../../examples/kotaemon/) | 588 | 42 | 11 | 4 → 46 | 18 → 81 | 2 → 5 | 6 → 24 | 23/12 12:24 |
 | [clash-verge-rev](../../examples/clash-verge-rev/) | 581 | 124 | 16 | 8 → 49 | 37 → 63 | 7 → 14 | 13 → 20 | 23/12 12:24 |
 | [wger](../../examples/wger/) | 103 | 48 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 52 | 23/12 12:21 |
 | [netnewswire](../../examples/netnewswire/) | 265 | 103 | 43 | 22 → 51 | 34 → 45 | 0 → 5 | 17 → 28 | 23/12 12:21 |
@@ -252,7 +253,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [umami](../../examples/umami/) | 351 | 88 | 17 | 104 → 143 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 11:47 |
 | [tinyxml2](../../examples/tinyxml2/) | 55 | 46 | 21 | 12 → 19 | 34 → 40 | 0 → 1 | 19 → 16 | 23/12 11:46 |
 | [seal-android](../../examples/seal-android/) | 93 | 45 | 13 | 22 → 40 | 11 → 11 | 1 → 0 | 13 → 19 | 23/12 11:46 |
-| [kotaemon](../../examples/kotaemon/) | 586 | 42 | 11 | 4 → 46 | 18 → 81 | 2 → 5 | 6 → 24 | 23/12 11:46 |
 | [gui-for-singbox](../../examples/gui-for-singbox/) | 325 | 35 | 13 | 6 → 55 | 15 → 23 | 2 → 3 | 8 → 20 | 23/12 11:46 |
 | [glow](../../examples/glow/) | 219 | 42 | 7 | 6 → 32 | 13 → 36 | 1 → 1 | 5 → 12 | 23/12 11:46 |
 | [fluent-m3u8](../../examples/fluent-m3u8/) | 85 | 38 | 21 | 13 → 21 | 16 → 29 | 4 → 4 | 25 → 32 | 23/12 11:46 |

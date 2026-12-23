@@ -2129,6 +2129,19 @@
       "reads": [
         ".github/workflows/build-push-docker.yaml:53"
       ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/unit-test.yaml:29"
+      ],
+      "reads": [
+        ".github/workflows/unit-test.yaml:44",
+        ".github/workflows/unit-test.yaml:50",
+        ".github/workflows/unit-test.yaml:71",
+        ".github/workflows/unit-test.yaml:89"
+      ]
     }
   ],
   "gaps": [

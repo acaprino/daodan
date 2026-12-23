@@ -4457,6 +4457,31 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "units": [],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/unit-test.yaml:29",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "read_in": [
+        ".github/workflows/unit-test.yaml:44",
+        ".github/workflows/unit-test.yaml:50",
+        ".github/workflows/unit-test.yaml:71",
+        ".github/workflows/unit-test.yaml:89"
+      ],
+      "what": "The job matrix carries a shell reference to the output file. Steps expand this entry to pass values between steps."
     }
   ],
   "logins": [
