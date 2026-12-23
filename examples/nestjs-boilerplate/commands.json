@@ -5275,14 +5275,14 @@
         "user": "admin@example.com"
       },
       "needed_for": [
-        "tests of nestjs-boilerplate",
         "User creation by an administrator",
         "User list for administrators",
         "User view by an administrator",
         "User update by an administrator",
         "User removal by an administrator"
       ],
-      "what": "Sign-in of the seeded administrator with e-mail and password, in the body of a request."
+      "what": "Sign-in of the seeded administrator with e-mail and password, in the body of a request.",
+      "note": "Command context · tests of nestjs-boilerplate."
     },
     {
       "interface": null,
@@ -5301,14 +5301,14 @@
         "user": "john.doe@example.com"
       },
       "needed_for": [
-        "tests of nestjs-boilerplate",
         "Profile view",
         "Profile update",
         "Account deletion",
         "Sign-out",
         "Token refresh"
       ],
-      "what": "Sign-in of the seeded user with e-mail and password, in the body of a request."
+      "what": "Sign-in of the seeded user with e-mail and password, in the body of a request.",
+      "note": "Command context · tests of nestjs-boilerplate."
     },
     {
       "interface": null,
@@ -5341,9 +5341,11 @@
         "at": "test/user/auth.e2e-spec.ts:38"
       },
       "needed_for": [
-        "tests of nestjs-boilerplate"
+        "Sign-in with e-mail and password",
+        "Seeded accounts of the tests"
       ],
-      "what": "Sign-in of the accounts the end-to-end specs register, with an address made from the time."
+      "what": "Sign-in of the accounts the end-to-end specs register, with an address made from the time.",
+      "note": "Command context · tests of nestjs-boilerplate."
     },
     {
       "interface": "API docs",
