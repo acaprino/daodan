@@ -6677,7 +6677,9 @@
       ],
       "read_in": [
         ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:31",
-        ".github/actions/auth/oauth2/setup-keycloak/action.yml:29"
+        ".github/actions/auth/oauth2/setup-keycloak/action.yml:29",
+        ".github/actions/auth/oauth2/collect-keycloak-logs/action.yml:18",
+        ".github/actions/auth/oauth2/collect-keycloak-logs/action.yml:24"
       ],
       "required": true,
       "default_in": null,
@@ -6695,7 +6697,8 @@
       ],
       "read_in": [
         ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:26",
-        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:62"
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:62",
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:38"
       ],
       "required": true,
       "default_in": null,
@@ -6713,7 +6716,11 @@
       ],
       "read_in": [
         ".github/actions/auth/oauth2/setup-keycloak/action.yml:32",
-        ".github/workflows/flaky-test-detector.yml:43"
+        ".github/workflows/flaky-test-detector.yml:43",
+        ".github/actions/auth/oauth1/linux/setup-feature-specific-deps/action.yml:14",
+        ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:14",
+        ".github/workflows/benchmarks.yml:48",
+        ".github/workflows/tests-linux.yml:118"
       ],
       "required": true,
       "default_in": null,

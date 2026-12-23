@@ -6121,6 +6121,73 @@
         "packages/bruno-app/src/components/RequestPane/GraphQLSchemaActions/useGraphqlSchema.js:36",
         "packages/bruno-app/src/components/AiChatSidebar/index.js:202"
       ]
+    },
+    "localStorage/bruno.migrateToYmlPill.dismissed": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "packages/bruno-app/src/components/RequestTabs/CollectionHeader/index.js:136"
+      ],
+      "writes": [
+        "packages/bruno-app/src/components/RequestTabs/CollectionHeader/index.js:136"
+      ],
+      "reads": [
+        "packages/bruno-app/src/components/RequestTabs/CollectionHeader/index.js:63"
+      ]
+    },
+    "localStorage/bruno.anonymousTrackingId": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "packages/bruno-app/src/components/Sidebar/GoldenEdition/index.js:25"
+      ],
+      "writes": [
+        "packages/bruno-app/src/components/Sidebar/GoldenEdition/index.js:25",
+        "packages/bruno-app/src/providers/App/useTelemetry.js:39"
+      ],
+      "reads": [
+        "packages/bruno-app/src/components/Sidebar/GoldenEdition/index.js:21",
+        "packages/bruno-app/src/providers/App/useTelemetry.js:35"
+      ]
+    },
+    "localStorage/bruno.notifications.read": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "packages/bruno-app/src/providers/ReduxStore/slices/notifications.js:20"
+      ],
+      "writes": [
+        "packages/bruno-app/src/providers/ReduxStore/slices/notifications.js:20"
+      ],
+      "reads": [
+        "packages/bruno-app/src/providers/ReduxStore/slices/notifications.js:9"
+      ]
+    },
+    "localStorage/bruno.notifications.cleared": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "packages/bruno-app/src/providers/ReduxStore/slices/notifications.js:37"
+      ],
+      "writes": [
+        "packages/bruno-app/src/providers/ReduxStore/slices/notifications.js:37"
+      ],
+      "reads": [
+        "packages/bruno-app/src/providers/ReduxStore/slices/notifications.js:28"
+      ]
+    },
+    "localStorage/bruno.installedOn": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "packages/bruno-app/src/utils/common/platform.js:62"
+      ],
+      "writes": [
+        "packages/bruno-app/src/utils/common/platform.js:62"
+      ],
+      "reads": [
+        "packages/bruno-app/src/utils/common/platform.js:58"
+      ]
     }
   },
   "config": {
