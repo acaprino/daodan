@@ -51,6 +51,10 @@
     {
       "path": "README.md",
       "language": "Markdown"
+    },
+    {
+      "path": "test/print-random-stuff.sh",
+      "language": "Shell"
     }
   ],
   "excluded": [
@@ -84,6 +88,21 @@
           "main.go"
         ]
       }
+    },
+    {
+      "name": null,
+      "kind": "docker-project",
+      "root": "test",
+      "manifest": "test/Dockerfile",
+      "source_roots": [
+        "test"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "test/print-random-stuff.sh"
+        ]
+      }
     }
   ],
   "workspace": null,
@@ -102,6 +121,36 @@
       "tool": "go",
       "version": "1.24.x",
       "declared_in": ".github/workflows/ci.yml#L30"
+    },
+    {
+      "tool": "go",
+      "version": "1.24.x",
+      "declared_in": ".github/workflows/cd.yml#L19"
+    },
+    {
+      "tool": "go",
+      "version": "1.23",
+      "declared_in": "Dockerfile#L3"
+    },
+    {
+      "tool": "go",
+      "version": "1.17",
+      "declared_in": ".circleci/config.yml#L50"
+    },
+    {
+      "tool": "goreleaser",
+      "version": "v1.17.2",
+      "declared_in": ".github/workflows/cd.yml#L24"
+    },
+    {
+      "tool": "golangci-lint",
+      "version": "v1.50.0",
+      "declared_in": ".devcontainer/Dockerfile#L10"
+    },
+    {
+      "tool": "docker",
+      "version": "v27.0.3",
+      "declared_in": "Dockerfile#L22"
     }
   ],
   "dependencies": [
@@ -326,7 +375,7 @@
       "evidence": "main.go#L48"
     },
     {
-      "name": "Docker Go SDK",
+      "name": "Docker SDK for Go",
       "unit": "github.com/jesseduffield/lazydocker",
       "evidence": "pkg/commands/docker.go#L95"
     },
@@ -341,6 +390,31 @@
       "name": "Docker Engine",
       "kind": "Docker Engine API",
       "evidence": "pkg/commands/docker.go#L378"
+    },
+    {
+      "name": "GitHub",
+      "kind": "release and pull request publication",
+      "evidence": ".github/workflows/cd.yml#L25"
+    },
+    {
+      "name": "Homebrew tap repository",
+      "kind": "formula publication",
+      "evidence": ".goreleaser.yml#L66"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": "docker-compose.yml#L9"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/ci.yml#L21"
+    },
+    {
+      "name": "CircleCI",
+      "kind": "ci",
+      "evidence": ".circleci/config.yml#L1"
     }
   ],
   "needs": {
@@ -349,9 +423,15 @@
   },
   "traps": [
     "The minimum Go language version, toolchain suggestion, GitHub Actions toolchain and Docker builder setting are separate declarations.",
-    "CI selects vendor mode and tests package directories via test.sh with race detection and coverage. Docker Compose fixtures are separate development examples.",
+    "CI selects vendor mode and tests package directories via test.sh with race detection and coverage. The Compose stack of test/ is a sample that no Go test uses.",
     "A configured Docker endpoint takes precedence over Docker context metadata and the operating system socket default.",
     "Compose project scope controls which project and services panels are shown. A daemon can be browsed without a Compose project.",
-    "The config flag prints built-in YAML and exits before Docker initialization. The normal terminal launch reads config.yml from the selected application config directory."
+    "The config flag prints built-in YAML and exits before Docker initialization. The normal terminal launch reads config.yml from the selected application config directory.",
+    "The environment tags of AppConfig (pkg/config/app_config.go:482-487) are read by no library. Only the variables the code asks for by name have an effect.",
+    "The second argument of NewLogger (pkg/log/log.go:14) is never used: no error tracker is contacted.",
+    "The published image holds only the lazydocker and docker binaries on an empty base (Dockerfile:33). It has no Compose plugin, shell, editor or ssh.",
+    "GoReleaser compiles a snap build (.goreleaser.yml:25) that no archive holds, and the snap publication is commented out from line 75. Scoop, Chocolatey, asdf and AUR appear only in README.md.",
+    "The fallback from docker compose to docker-compose is skipped when -f files are given or the command template is changed (pkg/commands/docker.go:177).",
+    "The ssh tunnel receives only the host of an ssh:// address (pkg/commands/ssh/ssh.go:58): a user name written in it is lost, and ssh falls back to its own configuration."
   ]
 }

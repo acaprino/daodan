@@ -3,12 +3,12 @@
   "root": "lazydocker",
   "scope": "sistema",
   "commit": "596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "lazydocker",
       "type": "applicazione",
-      "what": "Terminal app displays Docker containers, Compose services, images, networks and volumes.",
+      "what": "Terminal app that shows and manages Docker containers, Compose services, images, networks and volumes.",
       "proof": [
         {
           "at": "main.go:48",
@@ -22,7 +22,7 @@
     {
       "name": "Terminal user",
       "type": "attore",
-      "what": "Runs the program and inspects resources on an authorized Docker daemon.",
+      "what": "Runs the program, reads the state of an authorized Docker daemon and acts on its resources.",
       "proof": [
         {
           "at": "main.go:49",
@@ -34,7 +34,7 @@
     {
       "name": "Command entry",
       "type": "funzionalità",
-      "what": "Parses args, provides the built-in configuration print action and starts the app.",
+      "what": "Parses the flags (default configuration, debug, compose files, project), builds the app and reports the error that ends it.",
       "proof": [
         {
           "at": "main.go:58",
@@ -62,7 +62,7 @@
     {
       "name": "Settings loader",
       "type": "funzionalità",
-      "what": "Loads default settings and merges the local YAML config for the terminal, logs and statistics.",
+      "what": "Finds or creates the configuration folder, then merges the local YAML file over the built-in defaults.",
       "proof": [
         {
           "at": "pkg/config/app_config.go:559",
@@ -78,7 +78,7 @@
     {
       "name": "Local lazydocker settings",
       "type": "filesystem",
-      "what": "Per-user config.yml with terminal and Compose settings.",
+      "what": "Per-user config.yml with terminal, log, statistics, command template and custom command settings. It is created empty when missing.",
       "proof": [
         {
           "at": "pkg/config/app_config.go:563",
@@ -93,7 +93,7 @@
     {
       "name": "Docker connection",
       "type": "funzionalità",
-      "what": "Selects the endpoint from Docker host, context or platform defaults, then configures the Docker Go client.",
+      "what": "Selects the endpoint from DOCKER_HOST, the Docker context or the platform default, builds the Docker Go client, with the TLS certificates named by the environment when set, and lists and inspects containers.",
       "proof": [
         {
           "at": "pkg/commands/docker.go:95",
@@ -110,7 +110,7 @@
     {
       "name": "Docker Engine",
       "type": "servizio o API",
-      "what": "Daemon supplies authenticated or locally authorized resource inventory, logs, stats and event streams.",
+      "what": "Daemon that supplies containers, images, volumes, networks, logs, statistics and events, and carries out the actions on them.",
       "proof": [
         {
           "at": "pkg/commands/docker.go:378",
@@ -119,13 +119,13 @@
       ],
       "position": "external",
       "family": "piattaforma di integrazione",
-      "role": "Source of Docker resource state and container telemetry",
+      "role": "Source of Docker resource state and target of the actions of the user",
       "mode": "Docker Engine API over configured SDK transport"
     },
     {
       "name": "Compose service discovery",
       "type": "funzionalità",
-      "what": "Determines project scope and reads the service names from the supported Compose CLI.",
+      "what": "Checks for a Compose project, picks the available Compose command and joins the declared services with the ones found in container labels. docker-compose replaces the plugin only when the command template is the default one and no -f file is given.",
       "proof": [
         {
           "at": "pkg/commands/docker.go:439",
@@ -133,9 +133,11 @@
         }
       ],
       "members": [
-        "pkg/commands/docker.go",
-        "pkg/commands/service.go",
-        "pkg/gui/services_panel.go"
+        "pkg/commands/docker.go::GetServices",
+        "pkg/commands/docker.go::GetServicesFromContainers",
+        "pkg/commands/docker.go::mergeServices",
+        "pkg/commands/docker.go::setDockerComposeCommand",
+        "pkg/commands/docker.go::DockerComposeConfigForProject"
       ],
       "inside": "lazydocker"
     },
@@ -154,14 +156,17 @@
         "pkg/gui/project_panel.go",
         "pkg/gui/images_panel.go",
         "pkg/gui/networks_panel.go",
-        "pkg/gui/volumes_panel.go"
+        "pkg/gui/volumes_panel.go",
+        "pkg/gui/services_panel.go",
+        "pkg/gui/panels/side_list_panel.go",
+        "pkg/gui/presentation"
       ],
       "inside": "lazydocker"
     },
     {
       "name": "Event-driven refresh",
       "type": "funzionalità",
-      "what": "Listens to Docker events, throttles refreshes and updates periodic container details.",
+      "what": "Listens to Docker events, reloads the lists at most every 50 ms, subscribes again after an error and updates container details every second.",
       "proof": [
         {
           "at": "pkg/gui/gui.go:262",
@@ -169,14 +174,17 @@
         }
       ],
       "members": [
-        "pkg/gui/gui.go"
+        "pkg/gui/gui.go::listenForEvents",
+        "pkg/gui/gui.go::refresh",
+        "pkg/gui/gui.go::goEvery",
+        "pkg/gui/gui.go::updateContainerDetails"
       ],
       "inside": "lazydocker"
     },
     {
       "name": "Container log view",
       "type": "schermata",
-      "what": "Streams the selected container stdout and stderr logs into the main terminal pane.",
+      "what": "Streams the stdout and stderr of a container into the main pane, or onto the whole terminal until Ctrl+C.",
       "proof": [
         {
           "at": "pkg/gui/container_logs.go:108",
@@ -191,7 +199,7 @@
     {
       "name": "Container statistics view",
       "type": "schermata",
-      "what": "Displays CPU and memory figures and graphs for the selected container.",
+      "what": "Draws the configured graphs (CPU and memory by default), the process count and the network traffic of the selected container.",
       "proof": [
         {
           "at": "pkg/gui/containers_panel.go:237",
@@ -206,7 +214,7 @@
     {
       "name": "Container statistics history",
       "type": "entità",
-      "what": "In-memory timestamped container statistics subject to the configured history duration.",
+      "what": "In-memory timestamped samples of each container, kept for the configured duration (three minutes by default).",
       "proof": [
         {
           "at": "pkg/commands/container_stats.go:162",
@@ -221,7 +229,7 @@
     {
       "name": "Build and packaging",
       "type": "funzionalità",
-      "what": "CI builds amd64 binaries. The Dockerfile and tagged GoReleaser workflow define separate packaging paths.",
+      "what": "GoReleaser archives and Homebrew formula, the product container image and the CI cross-builds for Linux, Windows and macOS.",
       "proof": [
         {
           "at": "Dockerfile:13",
@@ -230,14 +238,17 @@
       ],
       "members": [
         "Dockerfile",
-        ".goreleaser.yml"
+        ".goreleaser.yml",
+        "hooks/build",
+        ".github/workflows/cd.yml",
+        "docker-compose.yml"
       ],
       "inside": "lazydocker"
     },
     {
       "name": "Go test suite",
       "type": "funzionalità",
-      "what": "Runs Go tests of client setup, terminal list logic, configuration, and CPU calculation with package coverage.",
+      "what": "Go tests of client setup, SSH tunnel, OS commands, configuration, list filters, container order, CPU figures and helpers, with race detection and coverage.",
       "proof": [
         {
           "at": "test.sh:15",
@@ -248,14 +259,19 @@
         "test.sh",
         "pkg/commands/docker_test.go",
         "pkg/commands/container_stats_test.go",
-        "pkg/gui/panels/filtered_list_test.go"
+        "pkg/commands/os_test.go",
+        "pkg/commands/ssh/ssh_test.go",
+        "pkg/config/app_config_test.go",
+        "pkg/gui/panels/filtered_list_test.go",
+        "pkg/gui/sort_container_test.go",
+        "pkg/utils/utils_test.go"
       ],
       "inside": "lazydocker"
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
-      "what": "Tests Ubuntu and Windows on Go 1.24.x and cross-builds Linux, macOS and Windows binaries on Ubuntu.",
+      "what": "Tests on Ubuntu and Windows, cross-builds for three systems, checks of cheat sheets, vendor folder and lint, the tagged release and the sponsors list.",
       "proof": [
         {
           "at": ".github/workflows/ci.yml:40",
@@ -265,8 +281,553 @@
       "position": "external",
       "registry": "github.actions",
       "family": "provider",
-      "role": "Automated platform tests and native build checks",
+      "role": "Continuous integration, release and README upkeep",
       "mode": "GitHub Actions workflow"
+    },
+    {
+      "name": "Main loop and key bindings",
+      "type": "funzionalità",
+      "what": "Draws the panes, dispatches keys and mouse clicks to their handlers, reports background errors and quits.",
+      "proof": [
+        {
+          "at": "pkg/gui/keybindings.go:597",
+          "has": "g.SetKeybinding("
+        }
+      ],
+      "members": [
+        "pkg/gui/gui.go",
+        "pkg/gui/keybindings.go",
+        "pkg/gui/layout.go",
+        "pkg/gui/arrangement.go",
+        "pkg/gui/focus.go",
+        "pkg/gui/views.go",
+        "pkg/gui/view_helpers.go",
+        "pkg/gui/main_panel.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Menus and confirmations",
+      "type": "schermata",
+      "what": "Pop-up menu, confirmation, error message and text prompt over the panes.",
+      "proof": [
+        {
+          "at": "pkg/gui/menu_panel.go:59",
+          "has": "func (gui *Gui) Menu("
+        }
+      ],
+      "members": [
+        "pkg/gui/menu_panel.go",
+        "pkg/gui/confirmation_panel.go",
+        "pkg/gui/options_menu_panel.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Container details view",
+      "type": "schermata",
+      "what": "Env, Config and Top tabs of the selected container or service.",
+      "proof": [
+        {
+          "at": "pkg/gui/containers_panel.go:51",
+          "has": "gui.renderContainerEnv"
+        }
+      ],
+      "members": [
+        "pkg/gui/containers_panel.go::renderContainerEnv",
+        "pkg/gui/containers_panel.go::renderContainerConfig",
+        "pkg/gui/containers_panel.go::renderContainerTop",
+        "pkg/gui/services_panel.go::renderServiceTop"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Main pane tasks",
+      "type": "funzionalità",
+      "what": "Runs one task at a time for the main pane and cancels the previous one when the selection or the tab changes.",
+      "proof": [
+        {
+          "at": "pkg/tasks/tasks.go:80",
+          "has": "t.currentTask.Stop()"
+        }
+      ],
+      "members": [
+        "pkg/tasks",
+        "pkg/gui/tasks_adapter.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Statistics monitor",
+      "type": "funzionalità",
+      "what": "Checks every second for containers without an open statistics stream, opens one for each and records the samples.",
+      "proof": [
+        {
+          "at": "pkg/gui/gui.go:488",
+          "has": "CreateClientStatMonitor(container)"
+        }
+      ],
+      "members": [
+        "pkg/gui/gui.go::monitorContainerStats",
+        "pkg/commands/docker.go::CreateClientStatMonitor"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Container actions",
+      "type": "funzionalità",
+      "what": "Starts, stops, restarts, pauses, removes and prunes containers through the Docker API, and prepares attach and shell commands.",
+      "proof": [
+        {
+          "at": "pkg/commands/container.go:69",
+          "has": "c.Client.ContainerStop("
+        }
+      ],
+      "members": [
+        "pkg/commands/container.go",
+        "pkg/gui/containers_panel.go::handleContainerStop",
+        "pkg/gui/containers_panel.go::handleContainersRemoveMenu",
+        "pkg/gui/containers_panel.go::containerExecShell"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Service and project actions",
+      "type": "funzionalità",
+      "what": "Acts on the services and the project of the current folder with Compose commands. For services of other projects only stop, restart, start and pause remain, on the container.",
+      "proof": [
+        {
+          "at": "pkg/commands/service.go:53",
+          "has": "s.OSCommand.RunCommand(command)"
+        }
+      ],
+      "members": [
+        "pkg/commands/service.go",
+        "pkg/gui/services_panel.go::handleServiceRestartMenu",
+        "pkg/gui/services_panel.go::handleProjectUp",
+        "pkg/gui/services_panel.go::handleProjectDown"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Images, volumes and networks",
+      "type": "funzionalità",
+      "what": "Lists, removes and prunes images, volumes and networks, and reads the layers of an image.",
+      "proof": [
+        {
+          "at": "pkg/commands/image.go:95",
+          "has": "c.Client.ImageList("
+        }
+      ],
+      "members": [
+        "pkg/commands/image.go",
+        "pkg/commands/volume.go",
+        "pkg/commands/network.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Custom and bulk commands",
+      "type": "funzionalità",
+      "what": "Builds the menu of the commands configured for a kind of resource and of the bulk actions, and fills their templates.",
+      "proof": [
+        {
+          "at": "pkg/gui/custom_commands.go:14",
+          "has": "utils.ApplyTemplate(command.Command, commandObject)"
+        }
+      ],
+      "members": [
+        "pkg/gui/custom_commands.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Attached subprocess",
+      "type": "funzionalità",
+      "what": "Suspends the terminal interface, gives the terminal to a child process and returns when it ends.",
+      "proof": [
+        {
+          "at": "pkg/gui/subprocess.go:61",
+          "has": "cmd.Run()"
+        }
+      ],
+      "members": [
+        "pkg/gui/subprocess.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Operating system commands",
+      "type": "funzionalità",
+      "what": "Builds and runs the child processes: Compose commands, shell commands, editor, file and link openers.",
+      "proof": [
+        {
+          "at": "pkg/commands/os.go:62",
+          "has": "sanitisedCommandOutput(cmd.Output())"
+        }
+      ],
+      "members": [
+        "pkg/commands/os.go",
+        "pkg/commands/os_default_platform.go",
+        "pkg/commands/os_windows.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "SSH tunnel",
+      "type": "funzionalità",
+      "what": "For an ssh:// Docker host, forwards a local Unix socket to the remote Docker socket and closes the tunnel at exit.",
+      "proof": [
+        {
+          "at": "pkg/commands/ssh/ssh.go:58",
+          "has": "self.createDockerHostTunnel(ctx, u.Host)"
+        }
+      ],
+      "members": [
+        "pkg/commands/ssh"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "List filter",
+      "type": "funzionalità",
+      "what": "Narrows the focused list to the rows that contain the typed text.",
+      "proof": [
+        {
+          "at": "pkg/gui/filtering.go:26",
+          "has": "gui.State.Filter.needle = value"
+        }
+      ],
+      "members": [
+        "pkg/gui/filtering.go",
+        "pkg/gui/panels/filtered_list.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Interface translations",
+      "type": "funzionalità",
+      "what": "Texts in nine languages, chosen from the configuration or the system language, with English for the missing ones.",
+      "proof": [
+        {
+          "at": "pkg/i18n/i18n.go:49",
+          "has": "func GetTranslationSets()"
+        }
+      ],
+      "members": [
+        "pkg/i18n"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Logger",
+      "type": "funzionalità",
+      "what": "Writes JSON log lines in debug mode and discards them otherwise.",
+      "proof": [
+        {
+          "at": "pkg/log/log.go:14",
+          "has": "func NewLogger("
+        }
+      ],
+      "members": [
+        "pkg/log"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Cheat sheet generator",
+      "type": "funzionalità",
+      "what": "Development command that writes the key binding pages from the real bindings, or checks that the committed ones are current.",
+      "proof": [
+        {
+          "at": "scripts/cheatsheet/main.go:20",
+          "has": "cheatsheet.Generate()"
+        }
+      ],
+      "members": [
+        "scripts/cheatsheet",
+        "pkg/cheatsheet"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Key binding pages",
+      "type": "filesystem",
+      "what": "Generated Markdown page of the key bindings for each language.",
+      "proof": [
+        {
+          "at": "pkg/cheatsheet/generate.go:46",
+          "has": "\"/Keybindings_\""
+        }
+      ],
+      "members": [
+        "docs/keybindings"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Missing translations report",
+      "type": "funzionalità",
+      "what": "Development command that prints the texts each language still lacks.",
+      "proof": [
+        {
+          "at": "scripts/translations/get_required_translations.go:11",
+          "has": "getOutstandingTranslations()"
+        }
+      ],
+      "members": [
+        "scripts/translations"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Linux install script",
+      "type": "funzionalità",
+      "what": "Shell script that installs or updates the binary in ~/.local/bin or in the folder of DIR.",
+      "proof": [
+        {
+          "at": "scripts/install_update_linux.sh:23",
+          "has": "install -Dm 755 lazydocker"
+        }
+      ],
+      "members": [
+        "scripts/install_update_linux.sh"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Fork update scripts",
+      "type": "funzionalità",
+      "what": "Development scripts that update the forked libraries gocui and lazycore to the latest commit of a branch.",
+      "proof": [
+        {
+          "at": "scripts/bump_gocui.sh:3",
+          "has": "gocui@awesome"
+        }
+      ],
+      "members": [
+        "scripts/bump_gocui.sh",
+        "scripts/bump_lazycore.sh"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Vendored dependencies",
+      "type": "filesystem",
+      "what": "Committed copy of the Go modules, which the CI and image builds use instead of a download.",
+      "proof": [
+        {
+          "at": "CONTRIBUTING.md:24",
+          "has": "We use a vendor directory"
+        }
+      ],
+      "members": [
+        "vendor"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Demo Compose services",
+      "type": "altro",
+      "what": "Three containers of one Alpine image that print a random number every second, a sample project to look at with the program.",
+      "proof": [
+        {
+          "at": "test/docker-compose.yml:7",
+          "has": "command: /app/print-random-stuff.sh"
+        }
+      ],
+      "members": [
+        "test"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "what": "Pushes commits and version tags, generates the key binding pages, completes the translations and updates the forked libraries.",
+      "proof": [
+        {
+          "at": ".github/workflows/cd.yml:6",
+          "has": "\"v*\""
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "what": "Default browser of the person, opened through the link opener of the operating system.",
+      "proof": [
+        {
+          "at": "pkg/config/config_linux.go:7",
+          "has": "xdg-open {{link}}"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Docker CLI configuration and contexts",
+      "type": "filesystem",
+      "what": "config.json and the context store of the Docker CLI, read to find the current context and its host.",
+      "proof": [
+        {
+          "at": "pkg/commands/docker.go:540",
+          "has": "cliconfig.Load(cliconfig.Dir())"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "development.log",
+      "type": "filesystem",
+      "what": "development.log in the configuration folder, written in debug mode.",
+      "proof": [
+        {
+          "at": "pkg/log/log.go:46",
+          "has": "\"development.log\""
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Docker Compose CLI",
+      "type": "altro",
+      "what": "The Compose plugin of the Docker CLI, or docker-compose when the plugin is missing.",
+      "proof": [
+        {
+          "at": "pkg/commands/docker.go:182",
+          "has": "docker compose version"
+        }
+      ],
+      "position": "external",
+      "registry": "docker-compose",
+      "family": "provider",
+      "role": "service list, resolved configuration, logs and actions on services and projects",
+      "mode": "child process"
+    },
+    {
+      "name": "Docker CLI",
+      "type": "altro",
+      "what": "The docker program of the person: attach and exec from the interface, and the run of the product image.",
+      "proof": [
+        {
+          "at": "pkg/commands/container.go:107",
+          "has": "\"docker\", \"attach\""
+        }
+      ],
+      "position": "external",
+      "registry": "docker",
+      "family": "provider",
+      "role": "interactive attach and shell in a container",
+      "mode": "child process attached to the terminal"
+    },
+    {
+      "name": "SSH remote host",
+      "type": "servizio o API",
+      "what": "Machine of the person with the Docker daemon to manage, reached with the ssh program and the keys of the person.",
+      "proof": [
+        {
+          "at": "pkg/commands/ssh/ssh.go:152",
+          "has": "\"ssh\", \"-L\""
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "forwards its Docker socket",
+      "mode": "ssh child process with a local socket forward"
+    },
+    {
+      "name": "Command shell",
+      "type": "altro",
+      "what": "bash, or cmd on Windows, that runs the typed commands, the custom ones marked shell and the project log command.",
+      "proof": [
+        {
+          "at": "pkg/commands/os_default_platform.go:13",
+          "has": "\"bash\""
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "runs commands written as shell text",
+      "mode": "child process"
+    },
+    {
+      "name": "Text editor",
+      "type": "altro",
+      "what": "Editor of VISUAL or EDITOR, vi when neither is set, or the default program for the file.",
+      "proof": [
+        {
+          "at": "pkg/commands/os.go:183",
+          "has": "c.getenv(\"VISUAL\")"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "edits the settings file",
+      "mode": "child process"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Hosts the source, the releases, the pull requests and the sponsors page.",
+      "proof": [
+        {
+          "at": "scripts/install_update_linux.sh:18",
+          "has": "releases/download"
+        }
+      ],
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "release storage, source of the install script, of the image build and of the forked libraries, and sponsors data",
+      "mode": "HTTPS from CI, scripts and image builds"
+    },
+    {
+      "name": "Homebrew tap repository",
+      "type": "servizio o API",
+      "what": "Repository jesseduffield/homebrew-lazydocker that holds the Homebrew formula.",
+      "proof": [
+        {
+          "at": ".goreleaser.yml:66",
+          "has": "homebrew-lazydocker"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "distributes the formula",
+      "mode": "commit made by GoReleaser"
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "what": "Registry of the image lazyteam/lazydocker.",
+      "proof": [
+        {
+          "at": "docker-compose.yml:9",
+          "has": "image: lazyteam/lazydocker"
+        }
+      ],
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "builds and distributes the product image",
+      "mode": "automated build with a custom hook"
+    },
+    {
+      "name": "CircleCI",
+      "type": "servizio o API",
+      "what": "Older pipeline, still declared: tests, builds for every platform and a tagged release.",
+      "proof": [
+        {
+          "at": ".circleci/config.yml:24",
+          "has": "name: Run tests"
+        }
+      ],
+      "position": "external",
+      "registry": "circleci",
+      "family": "provider",
+      "role": "second declared test and release pipeline",
+      "mode": "CircleCI workflow"
     }
   ],
   "flows": [
@@ -282,7 +843,10 @@
         "Command entry",
         "Settings loader",
         "Local lazydocker settings",
+        "Interface translations",
         "Docker connection",
+        "Docker CLI configuration and contexts",
+        "Main loop and key bindings",
         "Terminal display"
       ],
       "arrows": [
@@ -290,9 +854,9 @@
           "from": "Terminal user",
           "to": "Command entry",
           "kind": "attiva",
-          "data": "Start lazydocker",
-          "cite": "main.go:48",
-          "has": "flaggy.SetName(\"lazydocker\")"
+          "data": "Start lazydocker with its optional flags",
+          "cite": "main.go:58",
+          "has": "flaggy.Parse()"
         },
         {
           "from": "Command entry",
@@ -301,6 +865,14 @@
           "data": "Load per-user settings on normal launch",
           "cite": "main.go:76",
           "has": "config.NewAppConfig(\"lazydocker\""
+        },
+        {
+          "from": "Settings loader",
+          "to": "Local lazydocker settings",
+          "kind": "scrive",
+          "data": "Create an empty config.yml when there is none",
+          "cite": "pkg/config/app_config.go:567",
+          "has": "os.Create(fileName)"
         },
         {
           "from": "Local lazydocker settings",
@@ -312,6 +884,14 @@
         },
         {
           "from": "Command entry",
+          "to": "Interface translations",
+          "kind": "chiama",
+          "data": "Choose the language of the interface",
+          "cite": "pkg/app/app.go:38",
+          "has": "i18n.NewTranslationSetFromConfig("
+        },
+        {
+          "from": "Command entry",
           "to": "Docker connection",
           "kind": "chiama",
           "data": "Create the configured Docker client before constructing the GUI",
@@ -319,7 +899,31 @@
           "has": "commands.NewDockerCommand("
         },
         {
+          "from": "Docker CLI configuration and contexts",
+          "to": "Docker connection",
+          "kind": "legge",
+          "data": "Current context, when DOCKER_HOST and DOCKER_CONTEXT are not set",
+          "cite": "pkg/commands/docker.go:540",
+          "has": "cliconfig.Load(cliconfig.Dir())"
+        },
+        {
+          "from": "Docker CLI configuration and contexts",
+          "to": "Docker connection",
+          "kind": "legge",
+          "data": "Host of the chosen context",
+          "cite": "pkg/commands/docker.go:561",
+          "has": "st.GetMetadata(currentContext)"
+        },
+        {
           "from": "Command entry",
+          "to": "Main loop and key bindings",
+          "kind": "attiva",
+          "data": "Run the terminal interface",
+          "cite": "pkg/app/app.go:59",
+          "has": "app.Gui.Run()"
+        },
+        {
+          "from": "Main loop and key bindings",
           "to": "Terminal display",
           "kind": "attiva",
           "data": "Start the gocui main loop",
@@ -338,6 +942,160 @@
         {
           "node": "Terminal display",
           "what": "Shows Docker inventory and relevant project panels when daemon access succeeds."
+        },
+        {
+          "node": "Docker connection",
+          "what": "The client negotiates the API version with the daemon at its first request."
+        }
+      ]
+    },
+    {
+      "name": "Print the default configuration",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command entry",
+        "Settings loader",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command entry",
+          "kind": "attiva",
+          "data": "Flag -c or --config",
+          "cite": "main.go:52",
+          "has": "flaggy.Bool(&configFlag, \"c\", \"config\""
+        },
+        {
+          "from": "Command entry",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Ask for the built-in defaults",
+          "cite": "main.go:63",
+          "has": "config.GetDefaultConfig()"
+        },
+        {
+          "from": "Command entry",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Print them as YAML and exit",
+          "cite": "main.go:67",
+          "has": "buf.String()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Run lazydocker --config."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The default YAML is on standard output. The settings file is not read and the interface does not open."
+        }
+      ]
+    },
+    {
+      "name": "Connect to a Docker host over SSH",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Docker connection",
+        "SSH tunnel",
+        "SSH remote host",
+        "Docker Engine",
+        "Command entry"
+      ],
+      "arrows": [
+        {
+          "from": "Docker connection",
+          "to": "SSH tunnel",
+          "kind": "chiama",
+          "data": "Handle the ssh:// address",
+          "cite": "pkg/commands/docker.go:116",
+          "has": "HandleSSHDockerHost()"
+        },
+        {
+          "from": "SSH tunnel",
+          "to": "SSH remote host",
+          "kind": "attiva",
+          "data": "Start ssh with a local socket forwarded to the remote one",
+          "cite": "pkg/commands/ssh/ssh.go:152",
+          "has": "\"ssh\", \"-L\", localSocket+\":/var/run/docker.sock\""
+        },
+        {
+          "from": "SSH remote host",
+          "to": "Docker Engine",
+          "kind": "trasferisce",
+          "data": "Traffic of the tunnel to the Docker socket of the remote host",
+          "cite": "pkg/commands/ssh/ssh.go:152",
+          "has": "/var/run/docker.sock"
+        },
+        {
+          "from": "SSH tunnel",
+          "to": "SSH remote host",
+          "kind": "usa",
+          "data": "Dial the local socket every second until it answers, for at most 8 seconds",
+          "cite": "pkg/commands/ssh/ssh.go:133",
+          "has": "self.tryDial(ctx, socketPath)"
+        },
+        {
+          "from": "SSH tunnel",
+          "to": "Docker connection",
+          "kind": "trasferisce",
+          "data": "New DOCKER_HOST value: the local Unix socket",
+          "cite": "pkg/commands/ssh/ssh.go:62",
+          "has": "self.setenv(key, tunnel.socketPath)"
+        },
+        {
+          "from": "Docker connection",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Create the client on the tunnelled socket",
+          "cite": "pkg/commands/docker.go:128",
+          "has": "newDockerClient(dockerHost)"
+        },
+        {
+          "from": "Command entry",
+          "to": "SSH tunnel",
+          "kind": "chiama",
+          "data": "Close the app",
+          "cite": "main.go:85",
+          "has": "app.Close()"
+        },
+        {
+          "from": "SSH tunnel",
+          "to": "SSH remote host",
+          "kind": "attiva",
+          "data": "Kill the ssh process",
+          "cite": "pkg/commands/ssh/ssh.go:85",
+          "has": "t.oSCommand.Kill(t.cmd)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Docker connection",
+          "kind": "avvio di un processo",
+          "what": "The app starts with a Docker host whose address begins with ssh://."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker connection",
+          "what": "Every Docker API request travels in the tunnel. When the socket does not answer in time the program ends with the error."
+        },
+        {
+          "node": "SSH remote host",
+          "what": "The ssh process ends with the program."
         }
       ]
     },
@@ -352,6 +1110,7 @@
         "Event-driven refresh",
         "Docker Engine",
         "Docker connection",
+        "Images, volumes and networks",
         "Resource panels",
         "Terminal display"
       ],
@@ -376,9 +1135,9 @@
           "from": "Event-driven refresh",
           "to": "Docker connection",
           "kind": "chiama",
-          "data": "Reload cached container details",
-          "cite": "pkg/gui/gui.go:295",
-          "has": "gui.DockerCommand.RefreshContainerDetails("
+          "data": "Read containers and services again",
+          "cite": "pkg/gui/containers_panel.go:278",
+          "has": "gui.DockerCommand.RefreshContainersAndServices("
         },
         {
           "from": "Docker connection",
@@ -389,12 +1148,60 @@
           "has": "c.Client.ContainerList("
         },
         {
+          "from": "Docker connection",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Inspect each container in parallel",
+          "cite": "pkg/commands/docker.go:481",
+          "has": "c.Client.ContainerInspect("
+        },
+        {
           "from": "Event-driven refresh",
+          "to": "Images, volumes and networks",
+          "kind": "chiama",
+          "data": "Read images, volumes and networks again",
+          "cite": "pkg/gui/gui.go:320",
+          "has": "gui.reloadImages()"
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "List images",
+          "cite": "pkg/commands/image.go:95",
+          "has": "c.Client.ImageList("
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "List volumes",
+          "cite": "pkg/commands/volume.go:24",
+          "has": "c.Client.VolumeList("
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "List networks",
+          "cite": "pkg/commands/network.go:24",
+          "has": "c.Client.NetworkList("
+        },
+        {
+          "from": "Docker connection",
           "to": "Resource panels",
-          "kind": "attiva",
-          "data": "Refresh resource lists after event updates",
-          "cite": "pkg/gui/gui.go:302",
-          "has": "gui.refreshContainersAndServices()"
+          "kind": "trasferisce",
+          "data": "New container list",
+          "cite": "pkg/gui/containers_panel.go:286",
+          "has": "gui.Panels.Containers.SetItems(containers)"
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Resource panels",
+          "kind": "trasferisce",
+          "data": "New image list",
+          "cite": "pkg/gui/images_panel.go:109",
+          "has": "gui.Panels.Images.SetItems(images)"
         },
         {
           "from": "Resource panels",
@@ -420,6 +1227,145 @@
       ]
     },
     {
+      "name": "Reconnect after the Docker event stream breaks",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Docker Engine",
+        "Event-driven refresh",
+        "Menus and confirmations",
+        "Terminal display",
+        "Resource panels"
+      ],
+      "arrows": [
+        {
+          "from": "Docker Engine",
+          "to": "Event-driven refresh",
+          "kind": "trasferisce",
+          "data": "Error of the event stream",
+          "cite": "pkg/gui/gui.go:372",
+          "has": "case err := <-errChan:"
+        },
+        {
+          "from": "Event-driven refresh",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Error with the number of attempts",
+          "cite": "pkg/gui/gui.go:227",
+          "has": "gui.createErrorPanel(err.Error())"
+        },
+        {
+          "from": "Menus and confirmations",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Draw the message or the menu",
+          "cite": "pkg/gui/confirmation_panel.go:115",
+          "has": "gui.renderString(g, \"confirmation\", prompt)"
+        },
+        {
+          "from": "Event-driven refresh",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Subscribe again two seconds later",
+          "cite": "pkg/gui/gui.go:339",
+          "has": "gui.DockerCommand.Client.Events("
+        },
+        {
+          "from": "Event-driven refresh",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Close the error when the stream is back",
+          "cite": "pkg/gui/gui.go:355",
+          "has": "gui.closeConfirmationPrompt()"
+        },
+        {
+          "from": "Event-driven refresh",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Reload every list after the reconnection",
+          "cite": "pkg/gui/gui.go:356",
+          "has": "refresh()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Docker Engine",
+          "kind": "messaggio",
+          "what": "The event stream returns an error, for example because the daemon stopped."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource panels",
+          "what": "The lists are current again without a restart of the program."
+        }
+      ]
+    },
+    {
+      "name": "Update container details every second",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico",
+        "dati"
+      ],
+      "nodes": [
+        "Event-driven refresh",
+        "Docker connection",
+        "Docker Engine",
+        "Resource panels",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Event-driven refresh",
+          "to": "Docker connection",
+          "kind": "chiama",
+          "data": "Reload cached container details",
+          "cite": "pkg/gui/gui.go:295",
+          "has": "gui.DockerCommand.RefreshContainerDetails("
+        },
+        {
+          "from": "Docker connection",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Inspect every listed container",
+          "cite": "pkg/commands/docker.go:481",
+          "has": "c.Client.ContainerInspect("
+        },
+        {
+          "from": "Event-driven refresh",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Draw containers and services again",
+          "cite": "pkg/gui/gui.go:272",
+          "has": "gui.renderContainersAndServices"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Rows with the latest CPU figure, health and exit code",
+          "cite": "pkg/gui/containers_panel.go:309",
+          "has": "gui.Panels.Containers.RerenderList()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Event-driven refresh",
+          "kind": "orario",
+          "what": "Tickers of one second, held while an attached child process has the terminal."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "CPU figure, health and exit code stay current without a Docker event. The state itself comes from the last list, which only an event or a command reloads."
+        }
+      ]
+    },
+    {
       "name": "Read Compose project services",
       "area": "funzioni principali",
       "types": [
@@ -428,6 +1374,8 @@
       "nodes": [
         "Command entry",
         "Compose service discovery",
+        "Docker Compose CLI",
+        "Docker Engine",
         "Resource panels",
         "Terminal display"
       ],
@@ -436,9 +1384,49 @@
           "from": "Command entry",
           "to": "Compose service discovery",
           "kind": "chiama",
+          "data": "Prepare the Compose command and the project scope",
+          "cite": "pkg/app/app.go:46",
+          "has": "commands.NewDockerCommand("
+        },
+        {
+          "from": "Compose service discovery",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
+          "data": "Check for the plugin, with docker-compose as the fallback",
+          "cite": "pkg/commands/docker.go:182",
+          "has": "docker compose version"
+        },
+        {
+          "from": "Compose service discovery",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
           "data": "Check whether the current launch is in a Compose project",
           "cite": "pkg/commands/docker.go:148",
           "has": "config.UserConfig.CommandTemplates.CheckDockerComposeConfig"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Compose service discovery",
+          "kind": "trasferisce",
+          "data": "Names of the declared services",
+          "cite": "pkg/commands/docker.go:439",
+          "has": "config --services"
+        },
+        {
+          "from": "Docker Engine",
+          "to": "Compose service discovery",
+          "kind": "trasferisce",
+          "data": "Service and project labels of the containers",
+          "cite": "pkg/commands/docker.go:419",
+          "has": "com.docker.compose.service"
+        },
+        {
+          "from": "Compose service discovery",
+          "to": "Compose service discovery",
+          "kind": "trasforma",
+          "data": "Join the declared services with the ones found in the labels",
+          "cite": "pkg/commands/docker.go:274",
+          "has": "c.mergeServices(services, composeServices)"
         },
         {
           "from": "Compose service discovery",
@@ -467,12 +1455,140 @@
       "effects": [
         {
           "node": "Resource panels",
-          "what": "Service lists are scoped to the detected project."
+          "what": "Project and service panels appear only inside a Compose project or with the -p flag."
         }
       ]
     },
     {
-      "name": "Read container logs and statistics",
+      "name": "Switch the displayed Compose project",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Resource panels",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Selected project",
+          "cite": "pkg/gui/project_panel.go:56",
+          "has": "OnSelect: func(project *commands.Project) error {"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Resource panels",
+          "kind": "trasforma",
+          "data": "Keep the services of that project",
+          "cite": "pkg/gui/services_panel.go:87",
+          "has": "service.ProjectName == selectedProject"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Resource panels",
+          "kind": "trasforma",
+          "data": "Keep the containers of that project and the ones with no project",
+          "cite": "pkg/gui/containers_panel.go:112",
+          "has": "container.ProjectName != selectedProject"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Draw both lists again",
+          "cite": "pkg/gui/project_panel.go:59",
+          "has": "gui.renderContainersAndServices()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Select another row of the project panel."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Services and containers of the selected project are listed."
+        }
+      ]
+    },
+    {
+      "name": "Display the resolved Compose configuration",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Resource panels",
+        "Compose service discovery",
+        "Docker Compose CLI",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Configuration tab",
+          "cite": "pkg/gui/project_panel.go:31",
+          "has": "gui.renderDockerComposeConfig"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Compose service discovery",
+          "kind": "chiama",
+          "data": "Ask for the configuration of the project",
+          "cite": "pkg/gui/project_panel.go:205",
+          "has": "gui.DockerCommand.DockerComposeConfigForProject(project)"
+        },
+        {
+          "from": "Compose service discovery",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
+          "data": "Run docker compose config",
+          "cite": "pkg/commands/docker.go:516",
+          "has": "CommandTemplates.DockerComposeConfig"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Compose service discovery",
+          "kind": "trasferisce",
+          "data": "Resolved YAML, or the error text",
+          "cite": "pkg/commands/docker.go:514",
+          "has": "c.OSCommand.RunCommandWithOutput("
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Coloured YAML in the main pane",
+          "cite": "pkg/gui/project_panel.go:205",
+          "has": "utils.ColoredYamlString("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open the configuration tab of the local project."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The merged configuration is displayed. For a project of another folder a message says it is not available."
+        }
+      ]
+    },
+    {
+      "name": "Read container logs",
       "area": "funzioni principali",
       "types": [
         "funzionale",
@@ -481,10 +1597,9 @@
       "nodes": [
         "Terminal user",
         "Container log view",
+        "Main pane tasks",
         "Docker Engine",
-        "Terminal display",
-        "Container statistics view",
-        "Container statistics history"
+        "Terminal display"
       ],
       "arrows": [
         {
@@ -492,8 +1607,24 @@
           "to": "Container log view",
           "kind": "attiva",
           "data": "Select the container log view",
-          "cite": "pkg/gui/container_logs.go:19",
-          "has": "renderContainerLogsToMain("
+          "cite": "pkg/gui/containers_panel.go:41",
+          "has": "gui.renderContainerLogsToMain"
+        },
+        {
+          "from": "Container log view",
+          "to": "Main pane tasks",
+          "kind": "chiama",
+          "data": "Wrap the log reader in a task of the main pane",
+          "cite": "pkg/gui/container_logs.go:20",
+          "has": "gui.NewTickerTask("
+        },
+        {
+          "from": "Main pane tasks",
+          "to": "Container log view",
+          "kind": "attiva",
+          "data": "Stop the previous task, then run this one",
+          "cite": "pkg/tasks/tasks.go:93",
+          "has": "f(ctx)"
         },
         {
           "from": "Container log view",
@@ -504,6 +1635,14 @@
           "has": "gui.DockerCommand.Client.ContainerLogs("
         },
         {
+          "from": "Docker Engine",
+          "to": "Container log view",
+          "kind": "trasferisce",
+          "data": "Output of the last 60 minutes by default, then the new lines",
+          "cite": "pkg/gui/container_logs.go:145",
+          "has": "stdcopy.StdCopy(writer, writer, readCloser)"
+        },
+        {
           "from": "Container log view",
           "to": "Terminal display",
           "kind": "scrive",
@@ -512,20 +1651,296 @@
           "has": "gui.writeContainerLogs(container, ctx, mainView)"
         },
         {
-          "from": "Container statistics view",
+          "from": "Container log view",
           "to": "Docker Engine",
           "kind": "chiama",
-          "data": "Subscribe to the selected container statistics",
+          "data": "After the stream ends, ask until the container runs again",
+          "cite": "pkg/gui/container_logs.go:53",
+          "has": "container.Inspect()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose the log tab of a container or of a service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Displays the selected log stream and resumes it when the container restarts."
+        }
+      ]
+    },
+    {
+      "name": "Follow container logs on the whole terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Container log view",
+        "Docker Engine",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Container log view",
+          "kind": "attiva",
+          "data": "Key m on the containers panel",
+          "cite": "pkg/gui/keybindings.go:234",
+          "has": "gui.handleContainerViewLogs"
+        },
+        {
+          "from": "Container log view",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Read the container output stream",
+          "cite": "pkg/gui/container_logs.go:108",
+          "has": "gui.DockerCommand.Client.ContainerLogs("
+        },
+        {
+          "from": "Container log view",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Suspend the interface and write the stream on standard output",
+          "cite": "pkg/gui/container_logs.go:88",
+          "has": "gui.writeContainerLogs(container, ctx, os.Stdout)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press m on a container."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The log fills the terminal until Ctrl+C, then Enter brings the interface back."
+        }
+      ]
+    },
+    {
+      "name": "Follow the logs of a service or a project with Compose",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Service and project actions",
+        "Attached subprocess",
+        "Resource panels",
+        "Docker Compose CLI",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Key m on the services panel",
+          "cite": "pkg/gui/keybindings.go:318",
+          "has": "gui.handleServiceRenderLogsToMain"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Attached subprocess",
+          "kind": "chiama",
+          "data": "Compose log command of the service",
+          "cite": "pkg/gui/services_panel.go:333",
+          "has": "gui.runSubprocess(c)"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Key m on the project panel",
+          "cite": "pkg/gui/keybindings.go:149",
+          "has": "gui.handleViewAllLogs"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Attached subprocess",
+          "kind": "chiama",
+          "data": "Compose log command of the project",
+          "cite": "pkg/gui/project_panel.go:238",
+          "has": "gui.runSubprocess(c)"
+        },
+        {
+          "from": "Attached subprocess",
+          "to": "Docker Compose CLI",
+          "kind": "attiva",
+          "data": "Run it with the terminal attached",
+          "cite": "pkg/gui/subprocess.go:61",
+          "has": "cmd.Run()"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Log lines on the terminal",
+          "cite": "pkg/gui/subprocess.go:41",
+          "has": "cmd.Stdout = os.Stdout"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press m on a service."
+        },
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press m on the project panel."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The logs without the time limit of the main pane are on the terminal."
+        }
+      ]
+    },
+    {
+      "name": "Read the merged logs of a project",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Resource panels",
+        "Main pane tasks",
+        "Command shell",
+        "Docker Compose CLI",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Log tab of the project",
+          "cite": "pkg/gui/project_panel.go:26",
+          "has": "gui.renderAllLogs"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Main pane tasks",
+          "kind": "chiama",
+          "data": "Queue the log task",
+          "cite": "pkg/gui/panels/side_list_panel.go:147",
+          "has": "self.Gui.QueueTask(task)"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Command shell",
+          "kind": "attiva",
+          "data": "Start the log command in the shell",
+          "cite": "pkg/gui/project_panel.go:168",
+          "has": "gui.OSCommand.RunCustomCommand("
+        },
+        {
+          "from": "Command shell",
+          "to": "Docker Compose CLI",
+          "kind": "attiva",
+          "data": "Last 300 lines of every service, then the new ones",
+          "cite": "pkg/config/app_config.go:400",
+          "has": "logs --tail=300 --follow"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Lines written into the main pane",
+          "cite": "pkg/gui/project_panel.go:175",
+          "has": "cmd.Stdout = gui.Views.Main"
+        },
+        {
+          "from": "Main pane tasks",
+          "to": "Command shell",
+          "kind": "attiva",
+          "data": "Kill the process group when the selection changes",
+          "cite": "pkg/gui/project_panel.go:183",
+          "has": "gui.OSCommand.Kill(cmd)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose the log tab of the project panel."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The logs of all the services of the project run together in the main pane."
+        }
+      ]
+    },
+    {
+      "name": "Graph container statistics",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Statistics monitor",
+        "Docker Engine",
+        "Container statistics history",
+        "Terminal user",
+        "Container statistics view",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Statistics monitor",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Open the statistics stream of the container",
           "cite": "pkg/commands/docker.go:194",
           "has": "c.Client.ContainerStats("
         },
         {
-          "from": "Container statistics view",
+          "from": "Docker Engine",
+          "to": "Statistics monitor",
+          "kind": "trasferisce",
+          "data": "One JSON sample for each line",
+          "cite": "pkg/commands/docker.go:206",
+          "has": "scanner.Scan()"
+        },
+        {
+          "from": "Statistics monitor",
           "to": "Container statistics history",
           "kind": "scrive",
           "data": "Save timestamped samples to bounded history",
           "cite": "pkg/commands/docker.go:220",
           "has": "container.appendStats(recordedStats, c.Config.UserConfig.Stats.MaxDuration)"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Container statistics view",
+          "kind": "attiva",
+          "data": "Select the statistics view",
+          "cite": "pkg/gui/containers_panel.go:46",
+          "has": "gui.renderContainerStats"
+        },
+        {
+          "from": "Container statistics history",
+          "to": "Container statistics view",
+          "kind": "legge",
+          "data": "Samples of the configured measures",
+          "cite": "pkg/gui/presentation/container_stats.go:63",
+          "has": "range container.StatHistory"
         },
         {
           "from": "Container statistics view",
@@ -538,15 +1953,2311 @@
       ],
       "entries": [
         {
+          "node": "Statistics monitor",
+          "kind": "orario",
+          "what": "Every second, for each container without an open stream."
+        },
+        {
           "node": "Terminal user",
           "kind": "controllo dell'interfaccia",
-          "what": "Choose the log or statistics view for a container."
+          "what": "Choose the statistics tab of a container or a service."
         }
       ],
       "effects": [
         {
           "node": "Terminal display",
-          "what": "Displays the selected log stream or the computed usage data."
+          "what": "Displays the graphs and the latest sample, drawn again every second."
+        },
+        {
+          "node": "Container statistics history",
+          "what": "Samples older than the configured duration are dropped."
+        }
+      ]
+    },
+    {
+      "name": "Inspect the environment, configuration and processes of a container",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Container details view",
+        "Docker connection",
+        "Docker Engine",
+        "Docker Compose CLI",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Container details view",
+          "kind": "attiva",
+          "data": "Env, Config or Top tab",
+          "cite": "pkg/gui/containers_panel.go:61",
+          "has": "gui.renderContainerTop"
+        },
+        {
+          "from": "Docker connection",
+          "to": "Container details view",
+          "kind": "trasferisce",
+          "data": "Environment variables of the last inspection",
+          "cite": "pkg/gui/containers_panel.go:158",
+          "has": "container.Details.Config.Env"
+        },
+        {
+          "from": "Docker connection",
+          "to": "Container details view",
+          "kind": "trasferisce",
+          "data": "Image, command, mounts, ports and full details of the last inspection",
+          "cite": "pkg/gui/containers_panel.go:224",
+          "has": "utils.MarshalIntoYaml(&container.Details)"
+        },
+        {
+          "from": "Container details view",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Process list of a container, every second",
+          "cite": "pkg/commands/container.go:123",
+          "has": "c.Client.ContainerTop("
+        },
+        {
+          "from": "Container details view",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
+          "data": "Process list of a service, every second",
+          "cite": "pkg/commands/service.go:83",
+          "has": "s.OSCommand.RunCommandWithOutputContext(ctx, command)"
+        },
+        {
+          "from": "Container details view",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Table or YAML in the main pane",
+          "cite": "pkg/gui/containers_panel.go:259",
+          "has": "gui.reRenderStringMain(contents)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open the Env, Config or Top tab of a container or a service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The chosen details are displayed. Values of environment variables are shown as they are."
+        }
+      ]
+    },
+    {
+      "name": "Display the layers of an image",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Resource panels",
+        "Images, volumes and networks",
+        "Docker Engine",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Selected image",
+          "cite": "pkg/gui/images_panel.go:31",
+          "has": "gui.renderImageConfigTask"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Images, volumes and networks",
+          "kind": "chiama",
+          "data": "Ask for the history of the image",
+          "cite": "pkg/gui/images_panel.go:85",
+          "has": "image.RenderHistory()"
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Read the layers",
+          "cite": "pkg/commands/image.go:78",
+          "has": "i.Client.ImageHistory("
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Resource panels",
+          "kind": "trasferisce",
+          "data": "Table with identifier, tag, size and command of each layer",
+          "cite": "pkg/commands/image.go:90",
+          "has": "utils.RenderTable(table)"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Details and layers in the main pane",
+          "cite": "pkg/gui/images_panel.go:70",
+          "has": "gui.imageConfigStr(image)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Select an image."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The image is described with the instructions that made it."
+        }
+      ]
+    },
+    {
+      "name": "Display the details of a volume or a network",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Resource panels",
+        "Images, volumes and networks",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Selected volume",
+          "cite": "pkg/gui/volumes_panel.go:26",
+          "has": "gui.renderVolumeConfig"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Selected network",
+          "cite": "pkg/gui/networks_panel.go:26",
+          "has": "gui.renderNetworkConfig"
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Resource panels",
+          "kind": "trasferisce",
+          "data": "Volumes of the last list",
+          "cite": "pkg/commands/volume.go:24",
+          "has": "c.Client.VolumeList("
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Resource panels",
+          "kind": "trasferisce",
+          "data": "Networks of the last list",
+          "cite": "pkg/commands/network.go:24",
+          "has": "c.Client.NetworkList("
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Details of the volume in the main pane",
+          "cite": "pkg/gui/volumes_panel.go:57",
+          "has": "gui.volumeConfigStr(volume)"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Details of the network in the main pane",
+          "cite": "pkg/gui/networks_panel.go:51",
+          "has": "gui.networkConfigStr(network)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Select a volume or a network."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The driver, the scope, the labels and the options are displayed without a new request to the daemon."
+        }
+      ]
+    },
+    {
+      "name": "Stop or restart a container",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Container actions",
+        "Menus and confirmations",
+        "Docker Engine",
+        "Event-driven refresh",
+        "Resource panels"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Container actions",
+          "kind": "attiva",
+          "data": "Key s: stop",
+          "cite": "pkg/gui/keybindings.go:213",
+          "has": "gui.handleContainerStop"
+        },
+        {
+          "from": "Container actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Ask for confirmation before a stop",
+          "cite": "pkg/gui/containers_panel.go:393",
+          "has": "gui.createConfirmationPanel(gui.Tr.Confirm, gui.Tr.StopContainer"
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Stop the container",
+          "cite": "pkg/commands/container.go:69",
+          "has": "c.Client.ContainerStop("
+        },
+        {
+          "from": "Terminal user",
+          "to": "Container actions",
+          "kind": "attiva",
+          "data": "Key r: restart, without a confirmation",
+          "cite": "pkg/gui/keybindings.go:220",
+          "has": "gui.handleContainerRestart"
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Restart the container",
+          "cite": "pkg/commands/container.go:87",
+          "has": "c.Client.ContainerRestart("
+        },
+        {
+          "from": "Docker Engine",
+          "to": "Event-driven refresh",
+          "kind": "trasferisce",
+          "data": "Event of the changed resource",
+          "cite": "pkg/gui/gui.go:365",
+          "has": "case message := <-messageChan:"
+        },
+        {
+          "from": "Event-driven refresh",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Reload the lists",
+          "cite": "pkg/gui/gui.go:369",
+          "has": "refresh()"
+        },
+        {
+          "from": "Container actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Error returned by the daemon",
+          "cite": "pkg/gui/containers_panel.go:396",
+          "has": "gui.createErrorPanel(err.Error())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press s or r on a container."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "The container is stopped or restarted."
+        },
+        {
+          "node": "Resource panels",
+          "what": "The new state arrives with the Docker event."
+        }
+      ]
+    },
+    {
+      "name": "Pause or resume a container",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Container actions",
+        "Docker Engine",
+        "Resource panels"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Container actions",
+          "kind": "attiva",
+          "data": "Key p",
+          "cite": "pkg/gui/keybindings.go:206",
+          "has": "gui.handleContainerPause"
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Pause a running container",
+          "cite": "pkg/commands/container.go:75",
+          "has": "c.Client.ContainerPause("
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Resume a paused container",
+          "cite": "pkg/commands/container.go:81",
+          "has": "c.Client.ContainerUnpause("
+        },
+        {
+          "from": "Container actions",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Reload the lists at once",
+          "cite": "pkg/gui/containers_panel.go:374",
+          "has": "gui.refreshContainersAndServices()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press p on a container or on a service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "The processes of the container are suspended or resumed."
+        }
+      ]
+    },
+    {
+      "name": "Remove a container",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Container actions",
+        "Menus and confirmations",
+        "Docker Engine",
+        "Event-driven refresh",
+        "Resource panels"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Container actions",
+          "kind": "attiva",
+          "data": "Key d",
+          "cite": "pkg/gui/keybindings.go:192",
+          "has": "gui.handleContainersRemoveMenu"
+        },
+        {
+          "from": "Container actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Menu: remove, or remove with volumes",
+          "cite": "pkg/gui/containers_panel.go:356",
+          "has": "gui.Menu(CreateMenuOptions{"
+        },
+        {
+          "from": "Menus and confirmations",
+          "to": "Container actions",
+          "kind": "attiva",
+          "data": "Chosen option",
+          "cite": "pkg/gui/containers_panel.go:352",
+          "has": "handleMenuPress(container.RemoveOptions{RemoveVolumes: true})"
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Remove the container",
+          "cite": "pkg/commands/container.go:46",
+          "has": "c.Client.ContainerRemove("
+        },
+        {
+          "from": "Docker Engine",
+          "to": "Container actions",
+          "kind": "trasferisce",
+          "data": "Refusal because the container is running",
+          "cite": "pkg/commands/container.go:47",
+          "has": "Stop the container before attempting removal or force remove"
+        },
+        {
+          "from": "Container actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Ask whether to force the removal",
+          "cite": "pkg/gui/containers_panel.go:332",
+          "has": "gui.Tr.MustForceToRemoveContainer"
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Remove again with force",
+          "cite": "pkg/gui/containers_panel.go:335",
+          "has": "ctr.Remove(configOptions)"
+        },
+        {
+          "from": "Docker Engine",
+          "to": "Event-driven refresh",
+          "kind": "trasferisce",
+          "data": "Event of the changed resource",
+          "cite": "pkg/gui/gui.go:365",
+          "has": "case message := <-messageChan:"
+        },
+        {
+          "from": "Event-driven refresh",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Reload the lists",
+          "cite": "pkg/gui/gui.go:369",
+          "has": "refresh()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press d on a container and choose with or without its volumes."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "The container, and its anonymous volumes when chosen, no longer exist."
+        }
+      ]
+    },
+    {
+      "name": "Stop, remove or prune all containers",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Container actions",
+        "Custom and bulk commands",
+        "Menus and confirmations",
+        "Docker Engine"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Container actions",
+          "kind": "attiva",
+          "data": "Key b",
+          "cite": "pkg/gui/keybindings.go:255",
+          "has": "gui.handleContainersBulkCommand"
+        },
+        {
+          "from": "Container actions",
+          "to": "Custom and bulk commands",
+          "kind": "chiama",
+          "data": "Built-in bulk actions, then the configured ones",
+          "cite": "pkg/gui/containers_panel.go:539",
+          "has": "gui.createBulkCommandMenu(bulkCommands, commandObject)"
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Menu of the bulk actions",
+          "cite": "pkg/gui/custom_commands.go:47",
+          "has": "gui.Menu(CreateMenuOptions{"
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Container actions",
+          "kind": "attiva",
+          "data": "Chosen built-in action",
+          "cite": "pkg/gui/custom_commands.go:18",
+          "has": "command.InternalFunction()"
+        },
+        {
+          "from": "Container actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Ask for confirmation",
+          "cite": "pkg/gui/containers_panel.go:434",
+          "has": "gui.createConfirmationPanel(gui.Tr.Confirm, gui.Tr.ConfirmPruneContainers"
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Stop every container, one after the other",
+          "cite": "pkg/gui/containers_panel.go:496",
+          "has": "ctr.Stop()"
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Remove every container with force",
+          "cite": "pkg/gui/containers_panel.go:510",
+          "has": "ctr.Remove(container.RemoveOptions{Force: true})"
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Prune the stopped containers",
+          "cite": "pkg/commands/container.go:128",
+          "has": "c.Client.ContainersPrune("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press b on the containers panel and choose a bulk action."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "The action covers all the containers of the daemon, also the ones the filters hide."
+        }
+      ]
+    },
+    {
+      "name": "Stop, start or restart a Compose service",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Service and project actions",
+        "Menus and confirmations",
+        "Docker Compose CLI",
+        "Container actions",
+        "Docker Engine"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Key s: stop",
+          "cite": "pkg/gui/keybindings.go:283",
+          "has": "gui.handleServiceStop"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Ask for confirmation before a stop",
+          "cite": "pkg/gui/services_panel.go:226",
+          "has": "gui.createConfirmationPanel(gui.Tr.Confirm, gui.Tr.StopService"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Key S: start",
+          "cite": "pkg/gui/keybindings.go:304",
+          "has": "gui.handleServiceStart"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Key r: restart",
+          "cite": "pkg/gui/keybindings.go:297",
+          "has": "gui.handleServiceRestart"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
+          "data": "Compose command for a service of the local project",
+          "cite": "pkg/commands/service.go:53",
+          "has": "s.OSCommand.RunCommand(command)"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Container actions",
+          "kind": "chiama",
+          "data": "Direct action on the container for a service of another project",
+          "cite": "pkg/gui/services_panel.go:232",
+          "has": "service.Container.Stop()"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Docker Engine",
+          "kind": "attiva",
+          "data": "Act on the containers of the service",
+          "cite": "pkg/config/app_config.go:397",
+          "has": "stop {{ .Service.Name }}"
+        },
+        {
+          "from": "Container actions",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Stop the container",
+          "cite": "pkg/commands/container.go:69",
+          "has": "c.Client.ContainerStop("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press s, S or r on a service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "The containers of the service change state."
+        }
+      ]
+    },
+    {
+      "name": "Bring up, recreate or rebuild a Compose service",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Service and project actions",
+        "Menus and confirmations",
+        "Docker Compose CLI",
+        "Attached subprocess",
+        "Command shell",
+        "Docker Engine"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Key u: up",
+          "cite": "pkg/gui/keybindings.go:269",
+          "has": "gui.handleServiceUp"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Key R: restart menu",
+          "cite": "pkg/gui/keybindings.go:339",
+          "has": "gui.handleServiceRestartMenu"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Menu: restart, recreate or rebuild",
+          "cite": "pkg/gui/services_panel.go:481",
+          "has": "gui.Menu(CreateMenuOptions{"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
+          "data": "Up of the service",
+          "cite": "pkg/gui/services_panel.go:253",
+          "has": "service.Up()"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
+          "data": "Up with forced recreation",
+          "cite": "pkg/gui/services_panel.go:455",
+          "has": "gui.OSCommand.RunCommand(recreateCommand)"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Attached subprocess",
+          "kind": "chiama",
+          "data": "Up with a build, attached to the terminal",
+          "cite": "pkg/gui/services_panel.go:469",
+          "has": "gui.runSubprocess(gui.OSCommand.RunCustomCommand(rebuildCommand))"
+        },
+        {
+          "from": "Attached subprocess",
+          "to": "Command shell",
+          "kind": "attiva",
+          "data": "Run the command in the shell",
+          "cite": "pkg/gui/subprocess.go:61",
+          "has": "cmd.Run()"
+        },
+        {
+          "from": "Command shell",
+          "to": "Docker Compose CLI",
+          "kind": "attiva",
+          "data": "Build and start the service",
+          "cite": "pkg/config/app_config.go:395",
+          "has": "up -d --build {{ .Service.Name }}"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Docker Engine",
+          "kind": "attiva",
+          "data": "Create and start the containers of the service",
+          "cite": "pkg/config/app_config.go:394",
+          "has": "up -d {{ .Service.Name }}"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press u on a service, or R and choose restart, recreate or rebuild."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "The service runs in new or updated containers."
+        },
+        {
+          "node": "Menus and confirmations",
+          "what": "For a service of another project an error says it cannot be managed."
+        }
+      ]
+    },
+    {
+      "name": "Remove the containers of a Compose service",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Service and project actions",
+        "Menus and confirmations",
+        "Docker Compose CLI",
+        "Docker Engine"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Key d",
+          "cite": "pkg/gui/keybindings.go:276",
+          "has": "gui.handleServiceRemoveMenu"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Menu: remove, or remove with volumes",
+          "cite": "pkg/gui/services_panel.go:202",
+          "has": "gui.Menu(CreateMenuOptions{"
+        },
+        {
+          "from": "Menus and confirmations",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Chosen option",
+          "cite": "pkg/gui/services_panel.go:190",
+          "has": "OnPress: func() error {"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
+          "data": "Run rm --stop --force",
+          "cite": "pkg/gui/services_panel.go:192",
+          "has": "gui.OSCommand.RunCommand(option.command)"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Docker Engine",
+          "kind": "attiva",
+          "data": "Stop and remove the containers of the service",
+          "cite": "pkg/gui/services_panel.go:179",
+          "has": "rm --stop --force"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press d on a service and choose with or without its volumes."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "The containers of the service, and their anonymous volumes when chosen, no longer exist."
+        }
+      ]
+    },
+    {
+      "name": "Bring a Compose project up or down",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Service and project actions",
+        "Menus and confirmations",
+        "Docker Compose CLI",
+        "Docker Engine"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Key U: up",
+          "cite": "pkg/gui/keybindings.go:325",
+          "has": "gui.handleProjectUp"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Ask for confirmation before an up",
+          "cite": "pkg/gui/services_panel.go:341",
+          "has": "gui.createConfirmationPanel(gui.Tr.Confirm, gui.Tr.ConfirmUpProject"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
+          "data": "Up of the whole project",
+          "cite": "pkg/gui/services_panel.go:348",
+          "has": "gui.OSCommand.RunCommand(cmdStr)"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Key D: down",
+          "cite": "pkg/gui/keybindings.go:332",
+          "has": "gui.handleProjectDown"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Menu: down, or down with volumes",
+          "cite": "pkg/gui/services_panel.go:405",
+          "has": "gui.Menu(CreateMenuOptions{"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
+          "data": "Down of the project",
+          "cite": "pkg/gui/services_panel.go:377",
+          "has": "gui.OSCommand.RunCommand(downCommand)"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Docker Compose CLI",
+          "kind": "chiama",
+          "data": "Down with the volumes",
+          "cite": "pkg/gui/services_panel.go:389",
+          "has": "gui.OSCommand.RunCommand(downWithVolumesCommand)"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Docker Engine",
+          "kind": "attiva",
+          "data": "Create or remove the containers and networks of the project",
+          "cite": "pkg/config/app_config.go:391",
+          "has": "{{ .DockerCompose }} up -d\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press U or D on the services panel."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "The project runs, or its containers are removed."
+        },
+        {
+          "node": "Menus and confirmations",
+          "what": "For a project of another folder an error says it cannot be managed."
+        }
+      ]
+    },
+    {
+      "name": "Run a Compose command on every service",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Service and project actions",
+        "Custom and bulk commands",
+        "Menus and confirmations",
+        "Operating system commands",
+        "Docker Compose CLI",
+        "Attached subprocess"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Service and project actions",
+          "kind": "attiva",
+          "data": "Key b",
+          "cite": "pkg/gui/keybindings.go:353",
+          "has": "gui.handleServicesBulkCommand"
+        },
+        {
+          "from": "Service and project actions",
+          "to": "Custom and bulk commands",
+          "kind": "chiama",
+          "data": "Commands of the settings, with the defaults of the program",
+          "cite": "pkg/gui/services_panel.go:529",
+          "has": "gui.createBulkCommandMenu(bulkCommands, commandObject)"
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Menu with the resolved commands",
+          "cite": "pkg/gui/custom_commands.go:47",
+          "has": "gui.Menu(CreateMenuOptions{"
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Operating system commands",
+          "kind": "chiama",
+          "data": "Run the chosen command in the background",
+          "cite": "pkg/gui/custom_commands.go:31",
+          "has": "gui.OSCommand.RunCommand(resolvedCommand)"
+        },
+        {
+          "from": "Operating system commands",
+          "to": "Docker Compose CLI",
+          "kind": "attiva",
+          "data": "For example stop",
+          "cite": "pkg/config/app_config.go:425",
+          "has": "{{ .DockerCompose }} stop\""
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Attached subprocess",
+          "kind": "chiama",
+          "data": "Commands marked attach",
+          "cite": "pkg/gui/custom_commands.go:27",
+          "has": "gui.runSubprocess(gui.OSCommand.ExecutableFromString(resolvedCommand))"
+        },
+        {
+          "from": "Attached subprocess",
+          "to": "Docker Compose CLI",
+          "kind": "attiva",
+          "data": "For example pull, on the terminal",
+          "cite": "pkg/config/app_config.go:429",
+          "has": "{{ .DockerCompose }} pull\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press b on the services panel and choose up, stop, pull, build or a form of down."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Compose CLI",
+          "what": "The command acts on all the services of the selected project."
+        }
+      ]
+    },
+    {
+      "name": "Remove an image, a volume or a network",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Resource panels",
+        "Menus and confirmations",
+        "Images, volumes and networks",
+        "Docker Engine"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Key d on the images panel",
+          "cite": "pkg/gui/keybindings.go:381",
+          "has": "gui.handleImagesRemoveMenu"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Key d on the volumes panel",
+          "cite": "pkg/gui/keybindings.go:402",
+          "has": "gui.handleVolumesRemoveMenu"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Key d on the networks panel",
+          "cite": "pkg/gui/keybindings.go:423",
+          "has": "gui.handleNetworksRemoveMenu"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Menu with the forms of removal",
+          "cite": "pkg/gui/images_panel.go:176",
+          "has": "gui.Menu(CreateMenuOptions{"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Images, volumes and networks",
+          "kind": "chiama",
+          "data": "Chosen removal of the image",
+          "cite": "pkg/gui/images_panel.go:167",
+          "has": "img.Remove(option.configOptions)"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Images, volumes and networks",
+          "kind": "chiama",
+          "data": "Chosen removal of the volume",
+          "cite": "pkg/gui/volumes_panel.go:137",
+          "has": "volume.Remove(option.force)"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Images, volumes and networks",
+          "kind": "chiama",
+          "data": "Chosen removal of the network",
+          "cite": "pkg/gui/networks_panel.go:125",
+          "has": "network.Remove()"
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Remove the image",
+          "cite": "pkg/commands/image.go:30",
+          "has": "i.Client.ImageRemove("
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Remove the volume",
+          "cite": "pkg/commands/volume.go:55",
+          "has": "v.Client.VolumeRemove("
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Remove the network",
+          "cite": "pkg/commands/network.go:53",
+          "has": "v.Client.NetworkRemove("
+        },
+        {
+          "from": "Resource panels",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Error returned by the daemon, for example for an image in use",
+          "cite": "pkg/gui/images_panel.go:168",
+          "has": "gui.createErrorPanel(err.Error())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press d on an image, a volume or a network."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "The chosen resource no longer exists."
+        }
+      ]
+    },
+    {
+      "name": "Prune unused images, volumes or networks",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Resource panels",
+        "Custom and bulk commands",
+        "Menus and confirmations",
+        "Images, volumes and networks",
+        "Docker Engine"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Key b on the images panel",
+          "cite": "pkg/gui/keybindings.go:388",
+          "has": "gui.handleImagesBulkCommand"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Key b on the volumes panel",
+          "cite": "pkg/gui/keybindings.go:409",
+          "has": "gui.handleVolumesBulkCommand"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Key b on the networks panel",
+          "cite": "pkg/gui/keybindings.go:430",
+          "has": "gui.handleNetworksBulkCommand"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Custom and bulk commands",
+          "kind": "chiama",
+          "data": "Prune action, then the configured bulk commands",
+          "cite": "pkg/gui/images_panel.go:220",
+          "has": "gui.createBulkCommandMenu(bulkCommands, commandObject)"
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Chosen prune action",
+          "cite": "pkg/gui/custom_commands.go:18",
+          "has": "command.InternalFunction()"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Ask for confirmation",
+          "cite": "pkg/gui/images_panel.go:183",
+          "has": "gui.createConfirmationPanel(gui.Tr.Confirm, gui.Tr.ConfirmPruneImages"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Images, volumes and networks",
+          "kind": "chiama",
+          "data": "Prune the images",
+          "cite": "pkg/gui/images_panel.go:185",
+          "has": "gui.DockerCommand.PruneImages()"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Images, volumes and networks",
+          "kind": "chiama",
+          "data": "Prune the volumes",
+          "cite": "pkg/gui/volumes_panel.go:155",
+          "has": "gui.DockerCommand.PruneVolumes()"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Images, volumes and networks",
+          "kind": "chiama",
+          "data": "Prune the networks",
+          "cite": "pkg/gui/networks_panel.go:143",
+          "has": "gui.DockerCommand.PruneNetworks()"
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Prune images",
+          "cite": "pkg/commands/image.go:141",
+          "has": "c.Client.ImagesPrune("
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Prune volumes",
+          "cite": "pkg/commands/volume.go:49",
+          "has": "c.Client.VolumesPrune("
+        },
+        {
+          "from": "Images, volumes and networks",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Prune networks",
+          "cite": "pkg/commands/network.go:47",
+          "has": "c.Client.NetworksPrune("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press b on the images, volumes or networks panel and choose prune."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "The unused resources of that kind no longer exist."
+        }
+      ]
+    },
+    {
+      "name": "Attach the terminal to a running container",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Container actions",
+        "Menus and confirmations",
+        "Attached subprocess",
+        "Terminal display",
+        "Docker CLI",
+        "Docker Engine"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Container actions",
+          "kind": "attiva",
+          "data": "Key a",
+          "cite": "pkg/gui/keybindings.go:227",
+          "has": "gui.handleContainerAttach"
+        },
+        {
+          "from": "Container actions",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Refusal when standard input is closed or the container is stopped",
+          "cite": "pkg/gui/containers_panel.go:427",
+          "has": "gui.createErrorPanel(err.Error())"
+        },
+        {
+          "from": "Container actions",
+          "to": "Attached subprocess",
+          "kind": "chiama",
+          "data": "Attach command",
+          "cite": "pkg/gui/containers_panel.go:430",
+          "has": "gui.runSubprocessWithMessage(c, gui.Tr.DetachFromContainerShortCut)"
+        },
+        {
+          "from": "Attached subprocess",
+          "to": "Terminal display",
+          "kind": "attiva",
+          "data": "Suspend the interface",
+          "cite": "pkg/gui/subprocess.go:23",
+          "has": "gui.g.Suspend()"
+        },
+        {
+          "from": "Attached subprocess",
+          "to": "Docker CLI",
+          "kind": "attiva",
+          "data": "Run docker attach with the terminal",
+          "cite": "pkg/gui/subprocess.go:61",
+          "has": "cmd.Run()"
+        },
+        {
+          "from": "Docker CLI",
+          "to": "Docker Engine",
+          "kind": "usa",
+          "data": "Attach to the main process of the container",
+          "cite": "pkg/commands/container.go:107",
+          "has": "\"docker\", \"attach\", \"--sig-proxy=false\", c.ID"
+        },
+        {
+          "from": "Attached subprocess",
+          "to": "Terminal display",
+          "kind": "attiva",
+          "data": "Bring the interface back",
+          "cite": "pkg/gui/subprocess.go:31",
+          "has": "gui.g.Resume()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press a on a container or on a service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The person talks to the process of the container until the detach keys."
+        }
+      ]
+    },
+    {
+      "name": "Open a shell in a container",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Container actions",
+        "Attached subprocess",
+        "Docker CLI",
+        "Docker Engine",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Container actions",
+          "kind": "attiva",
+          "data": "Key E",
+          "cite": "pkg/gui/keybindings.go:241",
+          "has": "gui.handleContainersExecShell"
+        },
+        {
+          "from": "Container actions",
+          "to": "Attached subprocess",
+          "kind": "chiama",
+          "data": "Exec command with the login shell of the container user",
+          "cite": "pkg/gui/containers_panel.go:474",
+          "has": "gui.runSubprocess(cmd)"
+        },
+        {
+          "from": "Attached subprocess",
+          "to": "Docker CLI",
+          "kind": "attiva",
+          "data": "Run docker exec with the terminal",
+          "cite": "pkg/gui/subprocess.go:61",
+          "has": "cmd.Run()"
+        },
+        {
+          "from": "Docker CLI",
+          "to": "Docker Engine",
+          "kind": "usa",
+          "data": "Start the shell inside the container",
+          "cite": "pkg/gui/containers_panel.go:471",
+          "has": "docker exec -it {{ .Container.ID }} /bin/sh -c"
+        },
+        {
+          "from": "Attached subprocess",
+          "to": "Terminal display",
+          "kind": "attiva",
+          "data": "Bring the interface back",
+          "cite": "pkg/gui/subprocess.go:31",
+          "has": "gui.g.Resume()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press E on a container or on a service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "An interactive shell of the container has the terminal until it ends."
+        }
+      ]
+    },
+    {
+      "name": "Open the published port of a container in the browser",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Container actions",
+        "Operating system commands",
+        "Browser"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Container actions",
+          "kind": "attiva",
+          "data": "Key w",
+          "cite": "pkg/gui/keybindings.go:262",
+          "has": "gui.handleContainersOpenInBrowserCommand"
+        },
+        {
+          "from": "Container actions",
+          "to": "Operating system commands",
+          "kind": "chiama",
+          "data": "HTTP address of the first published port",
+          "cite": "pkg/gui/containers_panel.go:567",
+          "has": "gui.OSCommand.OpenLink(link)"
+        },
+        {
+          "from": "Operating system commands",
+          "to": "Browser",
+          "kind": "attiva",
+          "data": "Run the link opener of the system",
+          "cite": "pkg/commands/os.go:176",
+          "has": "c.RunCommand(command)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press w on a container or on a service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser",
+          "what": "Opens the address. Nothing happens when the first port is not published."
+        }
+      ]
+    },
+    {
+      "name": "Run a configured custom command",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Custom and bulk commands",
+        "Settings loader",
+        "Menus and confirmations",
+        "Attached subprocess",
+        "Operating system commands",
+        "Command shell"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Custom and bulk commands",
+          "kind": "attiva",
+          "data": "Key c on the containers panel",
+          "cite": "pkg/gui/keybindings.go:248",
+          "has": "gui.handleContainersCustomCommand"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Custom and bulk commands",
+          "kind": "attiva",
+          "data": "Key c on the services panel",
+          "cite": "pkg/gui/keybindings.go:346",
+          "has": "gui.handleServicesCustomCommand"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Custom and bulk commands",
+          "kind": "attiva",
+          "data": "Key c on the images panel",
+          "cite": "pkg/gui/keybindings.go:374",
+          "has": "gui.handleImagesCustomCommand"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Custom and bulk commands",
+          "kind": "attiva",
+          "data": "Key c on the volumes panel",
+          "cite": "pkg/gui/keybindings.go:395",
+          "has": "gui.handleVolumesCustomCommand"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Custom and bulk commands",
+          "kind": "attiva",
+          "data": "Key c on the networks panel",
+          "cite": "pkg/gui/keybindings.go:416",
+          "has": "gui.handleNetworksCustomCommand"
+        },
+        {
+          "from": "Settings loader",
+          "to": "Custom and bulk commands",
+          "kind": "trasferisce",
+          "data": "Commands of the settings for that kind of resource",
+          "cite": "pkg/gui/containers_panel.go:487",
+          "has": "gui.Config.UserConfig.CustomCommands.Containers"
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Custom and bulk commands",
+          "kind": "trasforma",
+          "data": "Fill the template with the selected resource",
+          "cite": "pkg/gui/custom_commands.go:14",
+          "has": "utils.ApplyTemplate(command.Command, commandObject)"
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Menu with the names and the resolved commands",
+          "cite": "pkg/gui/custom_commands.go:47",
+          "has": "gui.Menu(CreateMenuOptions{"
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Attached subprocess",
+          "kind": "chiama",
+          "data": "Command marked attach: give it the terminal",
+          "cite": "pkg/gui/custom_commands.go:27",
+          "has": "gui.runSubprocess("
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Operating system commands",
+          "kind": "chiama",
+          "data": "Other commands: run them in the background",
+          "cite": "pkg/gui/custom_commands.go:31",
+          "has": "gui.OSCommand.RunCommand(resolvedCommand)"
+        },
+        {
+          "from": "Operating system commands",
+          "to": "Command shell",
+          "kind": "attiva",
+          "data": "Command marked shell",
+          "cite": "pkg/gui/custom_commands.go:22",
+          "has": "gui.OSCommand.NewCommandStringWithShell(resolvedCommand)"
+        },
+        {
+          "from": "Custom and bulk commands",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Error text of a failed command",
+          "cite": "pkg/gui/custom_commands.go:32",
+          "has": "gui.createErrorPanel(err.Error())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press c on a container, service, image, volume or network."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Operating system commands",
+          "what": "The command of the person runs with the values of the selected resource."
+        }
+      ]
+    },
+    {
+      "name": "Run a typed shell command",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Main loop and key bindings",
+        "Menus and confirmations",
+        "Attached subprocess",
+        "Command shell",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Main loop and key bindings",
+          "kind": "attiva",
+          "data": "Key X",
+          "cite": "pkg/gui/keybindings.go:129",
+          "has": "gui.handleCustomCommand"
+        },
+        {
+          "from": "Main loop and key bindings",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Prompt for the command",
+          "cite": "pkg/gui/gui.go:446",
+          "has": "gui.createPromptPanel(gui.Tr.CustomCommandTitle"
+        },
+        {
+          "from": "Main loop and key bindings",
+          "to": "Attached subprocess",
+          "kind": "chiama",
+          "data": "Typed text as a shell command",
+          "cite": "pkg/gui/gui.go:448",
+          "has": "gui.runSubprocess(gui.OSCommand.RunCustomCommand(command))"
+        },
+        {
+          "from": "Attached subprocess",
+          "to": "Command shell",
+          "kind": "attiva",
+          "data": "Run it with the terminal attached",
+          "cite": "pkg/gui/subprocess.go:61",
+          "has": "cmd.Run()"
+        },
+        {
+          "from": "Command shell",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Output of the command",
+          "cite": "pkg/gui/subprocess.go:41",
+          "has": "cmd.Stdout = os.Stdout"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press X in any pane."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The output stays on the terminal until Enter, unless returnImmediately is set."
+        }
+      ]
+    },
+    {
+      "name": "Edit the settings file",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Resource panels",
+        "Operating system commands",
+        "Attached subprocess",
+        "Text editor",
+        "Local lazydocker settings"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Key e: edit",
+          "cite": "pkg/gui/keybindings.go:135",
+          "has": "gui.handleEditConfig"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Operating system commands",
+          "kind": "chiama",
+          "data": "Choose the editor: VISUAL, EDITOR, then vi",
+          "cite": "pkg/gui/gui.go:430",
+          "has": "gui.OSCommand.EditFile(filename)"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Attached subprocess",
+          "kind": "chiama",
+          "data": "Editor command",
+          "cite": "pkg/gui/gui.go:435",
+          "has": "gui.runSubprocess(cmd)"
+        },
+        {
+          "from": "Attached subprocess",
+          "to": "Text editor",
+          "kind": "attiva",
+          "data": "Run the editor on the terminal",
+          "cite": "pkg/gui/subprocess.go:61",
+          "has": "cmd.Run()"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Key o: open",
+          "cite": "pkg/gui/keybindings.go:142",
+          "has": "gui.handleOpenConfig"
+        },
+        {
+          "from": "Operating system commands",
+          "to": "Text editor",
+          "kind": "attiva",
+          "data": "Open the file with the default program of the system",
+          "cite": "pkg/commands/os.go:164",
+          "has": "c.RunCommand(command)"
+        },
+        {
+          "from": "Text editor",
+          "to": "Local lazydocker settings",
+          "kind": "scrive",
+          "data": "Changes of the person",
+          "cite": "pkg/gui/project_panel.go:214",
+          "has": "gui.Config.ConfigFilename()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press e or o on the project panel."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local lazydocker settings",
+          "what": "The new settings apply at the next start of the program."
+        }
+      ]
+    },
+    {
+      "name": "Display the settings in use",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Settings loader",
+        "Resource panels",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Credits tab of the project",
+          "cite": "pkg/gui/project_panel.go:36",
+          "has": "gui.renderCredits"
+        },
+        {
+          "from": "Settings loader",
+          "to": "Resource panels",
+          "kind": "trasferisce",
+          "data": "Settings of the file merged over the defaults",
+          "cite": "pkg/gui/project_panel.go:146",
+          "has": "Encode(gui.Config.UserConfig)"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Coloured YAML in the main pane",
+          "cite": "pkg/gui/project_panel.go:157",
+          "has": "utils.ColoredYamlString(configBuf.String())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open the credits tab of the project panel."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The settings of this run are displayed with the links to the documentation."
+        }
+      ]
+    },
+    {
+      "name": "Filter a list",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Terminal user",
+        "List filter",
+        "Resource panels",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "List filter",
+          "kind": "attiva",
+          "data": "Key /",
+          "cite": "pkg/gui/keybindings.go:584",
+          "has": "gui.handleOpenFilter"
+        },
+        {
+          "from": "List filter",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Typed text, at each key",
+          "cite": "pkg/gui/filtering.go:28",
+          "has": "gui.State.Filter.panel.RerenderList()"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Resource panels",
+          "kind": "trasforma",
+          "data": "Keep the rows with a cell that contains the text",
+          "cite": "pkg/gui/panels/side_list_panel.go:221",
+          "has": "strings.Contains(searchString, filterString)"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Draw the remaining rows",
+          "cite": "pkg/gui/panels/side_list_panel.go:245",
+          "has": "fmt.Fprint(self.View, renderedTable)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press / on a list and type."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Only the matching rows remain. Enter keeps the filter and Esc clears it."
+        }
+      ]
+    },
+    {
+      "name": "Hide or show the stopped containers",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Resource panels",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Key e on the container list",
+          "cite": "pkg/gui/keybindings.go:199",
+          "has": "gui.handleHideStoppedContainers"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Resource panels",
+          "kind": "trasforma",
+          "data": "Leave out the containers whose state is exited",
+          "cite": "pkg/gui/containers_panel.go:86",
+          "has": "container.Container.State == \"exited\""
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Draw the remaining rows",
+          "cite": "pkg/gui/containers_panel.go:319",
+          "has": "gui.Panels.Containers.RerenderList()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press e on the container list."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The stopped containers disappear, or come back at the next press. The choice is not saved."
+        }
+      ]
+    },
+    {
+      "name": "Choose an action from the key binding menu",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Main loop and key bindings",
+        "Menus and confirmations",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Main loop and key bindings",
+          "kind": "attiva",
+          "data": "Key x",
+          "cite": "pkg/gui/keybindings.go:117",
+          "has": "gui.handleCreateOptionsMenu"
+        },
+        {
+          "from": "Main loop and key bindings",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Bindings of the focused pane and the global ones",
+          "cite": "pkg/gui/options_menu_panel.go:68",
+          "has": "gui.Menu(CreateMenuOptions{"
+        },
+        {
+          "from": "Menus and confirmations",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Draw the menu",
+          "cite": "pkg/gui/menu_panel.go:95",
+          "has": "gui.Panels.Menu.RerenderList()"
+        },
+        {
+          "from": "Menus and confirmations",
+          "to": "Main loop and key bindings",
+          "kind": "attiva",
+          "data": "Handler of the chosen binding",
+          "cite": "pkg/gui/options_menu_panel.go:63",
+          "has": "binding.Handler(g, v)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press x or ?."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Main loop and key bindings",
+          "what": "The action runs as if its key had been pressed."
+        }
+      ]
+    },
+    {
+      "name": "Open the sponsors page",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Main loop and key bindings",
+        "Operating system commands",
+        "Browser",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Main loop and key bindings",
+          "kind": "attiva",
+          "data": "Click on the information line",
+          "cite": "pkg/gui/keybindings.go:186",
+          "has": "gui.handleDonate"
+        },
+        {
+          "from": "Main loop and key bindings",
+          "to": "Operating system commands",
+          "kind": "chiama",
+          "data": "Address of the sponsors page",
+          "cite": "pkg/gui/gui.go:426",
+          "has": "gui.OSCommand.OpenLink(\"https://github.com/sponsors/jesseduffield\")"
+        },
+        {
+          "from": "Operating system commands",
+          "to": "Browser",
+          "kind": "attiva",
+          "data": "Run the link opener of the system",
+          "cite": "pkg/commands/os.go:176",
+          "has": "c.RunCommand(command)"
+        },
+        {
+          "from": "Browser",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Sponsors page",
+          "cite": "pkg/gui/gui.go:426",
+          "has": "https://github.com/sponsors/jesseduffield"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Click the Donate label."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser",
+          "what": "Opens the GitHub sponsors page of the author."
+        }
+      ]
+    },
+    {
+      "name": "Quit and stop the running processes",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Main loop and key bindings",
+        "Menus and confirmations",
+        "Main pane tasks",
+        "Terminal display",
+        "Command entry"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Main loop and key bindings",
+          "kind": "attiva",
+          "data": "Key q",
+          "cite": "pkg/gui/keybindings.go:69",
+          "has": "gui.quit"
+        },
+        {
+          "from": "Main loop and key bindings",
+          "to": "Menus and confirmations",
+          "kind": "attiva",
+          "data": "Ask for confirmation when confirmOnQuit is set",
+          "cite": "pkg/gui/gui.go:400",
+          "has": "gui.createConfirmationPanel(\"\", gui.Tr.ConfirmQuit"
+        },
+        {
+          "from": "Main loop and key bindings",
+          "to": "Main pane tasks",
+          "kind": "chiama",
+          "data": "Stop the task of the main pane, for at most three seconds",
+          "cite": "pkg/gui/gui.go:186",
+          "has": "gui.taskManager.Close()"
+        },
+        {
+          "from": "Main loop and key bindings",
+          "to": "Terminal display",
+          "kind": "attiva",
+          "data": "Close the interface",
+          "cite": "pkg/gui/gui.go:195",
+          "has": "g.Close()"
+        },
+        {
+          "from": "Main loop and key bindings",
+          "to": "Command entry",
+          "kind": "trasferisce",
+          "data": "End of the main loop",
+          "cite": "pkg/gui/gui.go:277",
+          "has": "return nil"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press q or Ctrl+C."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The terminal is back to the shell of the person and no log process is left."
+        }
+      ]
+    },
+    {
+      "name": "Report a fatal error and exit",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Settings loader",
+        "Docker connection",
+        "Terminal display",
+        "Command entry",
+        "Interface translations",
+        "Main loop and key bindings",
+        "Logger"
+      ],
+      "arrows": [
+        {
+          "from": "Settings loader",
+          "to": "Command entry",
+          "kind": "trasferisce",
+          "data": "Error for a config.yml that cannot be read or is not valid YAML",
+          "cite": "pkg/config/app_config.go:582",
+          "has": "yaml.Unmarshal(content, base)"
+        },
+        {
+          "from": "Command entry",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Error of the settings: the program ends before the interface",
+          "cite": "main.go:78",
+          "has": "log.Fatal(err.Error())"
+        },
+        {
+          "from": "Docker connection",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Invalid Docker host: the program ends at once",
+          "cite": "pkg/commands/docker.go:130",
+          "has": "ogLog.Fatal(err)"
+        },
+        {
+          "from": "Interface translations",
+          "to": "Command entry",
+          "kind": "trasferisce",
+          "data": "Error for a language that does not exist",
+          "cite": "pkg/i18n/i18n.go:31",
+          "has": "Language not found: "
+        },
+        {
+          "from": "Main loop and key bindings",
+          "to": "Command entry",
+          "kind": "trasferisce",
+          "data": "Error of the main loop",
+          "cite": "main.go:83",
+          "has": "err = app.Run()"
+        },
+        {
+          "from": "Command entry",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Plain message for a refused Docker socket, exit code 0",
+          "cite": "main.go:89",
+          "has": "log.Println(errMessage)"
+        },
+        {
+          "from": "Command entry",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Plain message for a failed connection, exit code 0",
+          "cite": "main.go:94",
+          "has": "app.Tr.ConnectionFailed"
+        },
+        {
+          "from": "Command entry",
+          "to": "Logger",
+          "kind": "chiama",
+          "data": "Stack trace of any other error",
+          "cite": "main.go:100",
+          "has": "app.Log.Error(stackTrace)"
+        },
+        {
+          "from": "Command entry",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Stack trace with the address for an issue",
+          "cite": "main.go:102",
+          "has": "app.Tr.ErrorOccurred, stackTrace"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Command entry",
+          "kind": "avvio di un processo",
+          "what": "The settings, the construction of the app or its main loop return an error."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The person reads the cause and the program ends."
+        }
+      ]
+    },
+    {
+      "name": "Record a debug session",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command entry",
+        "Logger",
+        "Operating system commands",
+        "development.log"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command entry",
+          "kind": "attiva",
+          "data": "Flag -d or --debug",
+          "cite": "main.go:53",
+          "has": "flaggy.Bool(&debuggingFlag, \"d\", \"debug\""
+        },
+        {
+          "from": "Command entry",
+          "to": "Logger",
+          "kind": "chiama",
+          "data": "Create the logger",
+          "cite": "pkg/app/app.go:37",
+          "has": "log.NewLogger(config"
+        },
+        {
+          "from": "Operating system commands",
+          "to": "Logger",
+          "kind": "chiama",
+          "data": "Each child command with its duration",
+          "cite": "pkg/commands/os.go:63",
+          "has": "c.Log.Warn("
+        },
+        {
+          "from": "Logger",
+          "to": "development.log",
+          "kind": "scrive",
+          "data": "Append JSON lines at the level of LOG_LEVEL",
+          "cite": "pkg/log/log.go:46",
+          "has": "\"development.log\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Run lazydocker --debug, or with DEBUG=TRUE."
+        }
+      ],
+      "effects": [
+        {
+          "node": "development.log",
+          "what": "The file can be followed with tail while the program runs."
         }
       ]
     },
@@ -583,22 +4294,775 @@
           "from": "Github Actions",
           "to": "Build and packaging",
           "kind": "attiva",
-          "data": "Cross-compile the platform binaries using the checked-in vendor tree",
+          "data": "Cross-compile the Linux binary using the checked-in vendor tree",
           "cite": ".github/workflows/ci.yml:62",
           "has": "GOOS=linux go build"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Build and packaging",
+          "kind": "attiva",
+          "data": "Cross-compile the Windows binary",
+          "cite": ".github/workflows/ci.yml:65",
+          "has": "GOOS=windows go build"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Build and packaging",
+          "kind": "attiva",
+          "data": "Cross-compile the macOS binary",
+          "cite": ".github/workflows/ci.yml:68",
+          "has": "GOOS=darwin go build"
         }
       ],
       "entries": [
         {
           "node": "Github Actions",
           "kind": "evento del repository",
-          "what": "A pull request or push to the configured branch triggers CI."
+          "what": "A pull request or a push to master triggers CI."
         }
       ],
       "effects": [
         {
-          "node": "Build and packaging",
-          "what": "Reports Linux, Windows and macOS build status alongside package test results."
+          "node": "Github Actions",
+          "what": "Reports Linux, Windows and macOS build status alongside package test results. The binaries are not kept."
+        }
+      ]
+    },
+    {
+      "name": "Check the key binding pages",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Cheat sheet generator",
+        "Main loop and key bindings",
+        "Key binding pages"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Cheat sheet generator",
+          "kind": "attiva",
+          "data": "Run the check",
+          "cite": ".github/workflows/ci.yml:92",
+          "has": "go run scripts/cheatsheet/main.go check"
+        },
+        {
+          "from": "Cheat sheet generator",
+          "to": "Main loop and key bindings",
+          "kind": "chiama",
+          "data": "Bindings of a headless interface",
+          "cite": "pkg/cheatsheet/generate.go:81",
+          "has": "mApp.Gui.GetInitialKeybindings()"
+        },
+        {
+          "from": "Key binding pages",
+          "to": "Cheat sheet generator",
+          "kind": "legge",
+          "data": "Committed pages, compared with new ones in a temporary folder",
+          "cite": "pkg/cheatsheet/validate.go:31",
+          "has": "obtainContent(dir)"
+        },
+        {
+          "from": "Cheat sheet generator",
+          "to": "Github Actions",
+          "kind": "trasferisce",
+          "data": "Difference and exit code 1 when a page is out of date",
+          "cite": "pkg/cheatsheet/validate.go:56",
+          "has": "os.Exit(1)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A pull request or a push to master triggers CI."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Actions",
+          "what": "The check fails until the pages are generated again."
+        }
+      ]
+    },
+    {
+      "name": "Check the vendored dependencies",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Vendored dependencies"
+      ],
+      "arrows": [
+        {
+          "from": "Vendored dependencies",
+          "to": "Github Actions",
+          "kind": "legge",
+          "data": "Committed copy, compared with the one that go mod vendor writes again",
+          "cite": ".github/workflows/ci.yml:96",
+          "has": "go mod vendor && git diff --exit-code"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A pull request or a push to master triggers CI."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Actions",
+          "what": "The check fails when vendor does not match go.mod."
+        }
+      ]
+    },
+    {
+      "name": "Generate the key binding pages",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Cheat sheet generator",
+        "Interface translations",
+        "Main loop and key bindings",
+        "Key binding pages"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Cheat sheet generator",
+          "kind": "attiva",
+          "data": "go run scripts/cheatsheet/main.go generate",
+          "cite": "pkg/cheatsheet/generate.go:23",
+          "has": "go run scripts/cheatsheet/main.go generate"
+        },
+        {
+          "from": "Cheat sheet generator",
+          "to": "Interface translations",
+          "kind": "chiama",
+          "data": "One page for each language",
+          "cite": "pkg/cheatsheet/generate.go:41",
+          "has": "i18n.GetTranslationSets()"
+        },
+        {
+          "from": "Cheat sheet generator",
+          "to": "Main loop and key bindings",
+          "kind": "chiama",
+          "data": "Bindings of a headless interface",
+          "cite": "pkg/cheatsheet/generate.go:81",
+          "has": "mApp.Gui.GetInitialKeybindings()"
+        },
+        {
+          "from": "Cheat sheet generator",
+          "to": "Key binding pages",
+          "kind": "scrive",
+          "data": "Page with the translated descriptions",
+          "cite": "pkg/cheatsheet/generate.go:59",
+          "has": "writeString(file, content)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "comando",
+          "what": "Run the cheat sheet command with generate."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Key binding pages",
+          "what": "docs/keybindings holds a current page for each of the nine languages."
+        }
+      ]
+    },
+    {
+      "name": "List the missing translations",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Missing translations report",
+        "Interface translations",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Missing translations report",
+          "kind": "attiva",
+          "data": "Start the script",
+          "cite": "scripts/translations/get_required_translations.go:10",
+          "has": "func main()"
+        },
+        {
+          "from": "Interface translations",
+          "to": "Missing translations report",
+          "kind": "legge",
+          "data": "Texts of every language",
+          "cite": "scripts/translations/get_required_translations.go:17",
+          "has": "i18n.GetTranslationSets()"
+        },
+        {
+          "from": "Missing translations report",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Names of the empty texts by language",
+          "cite": "scripts/translations/get_required_translations.go:11",
+          "has": "fmt.Println(getOutstandingTranslations())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "comando",
+          "what": "Run the translations script."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The maintainer reads what each language lacks."
+        }
+      ]
+    },
+    {
+      "name": "Update a forked library",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Fork update scripts",
+        "GitHub",
+        "Vendored dependencies"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Fork update scripts",
+          "kind": "attiva",
+          "data": "Run the script of gocui or of lazycore",
+          "cite": "scripts/bump_gocui.sh:3",
+          "has": "go get -u"
+        },
+        {
+          "from": "GitHub",
+          "to": "Fork update scripts",
+          "kind": "trasferisce",
+          "data": "Latest commit of the branch awesome of gocui, read without the Go proxy",
+          "cite": "scripts/bump_gocui.sh:3",
+          "has": "GOPROXY=direct go get -u github.com/jesseduffield/gocui@awesome"
+        },
+        {
+          "from": "GitHub",
+          "to": "Fork update scripts",
+          "kind": "trasferisce",
+          "data": "Latest commit of the branch master of lazycore, read without the Go proxy",
+          "cite": "scripts/bump_lazycore.sh:3",
+          "has": "GOPROXY=direct go get -u github.com/jesseduffield/lazycore@master"
+        },
+        {
+          "from": "Fork update scripts",
+          "to": "Vendored dependencies",
+          "kind": "scrive",
+          "data": "Copy of the new versions",
+          "cite": "scripts/bump_gocui.sh:3",
+          "has": "go mod vendor"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "comando",
+          "what": "Run scripts/bump_gocui.sh or scripts/bump_lazycore.sh."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Vendored dependencies",
+          "what": "go.mod, go.sum and vendor hold the new version, ready for a commit."
+        }
+      ]
+    },
+    {
+      "name": "Publish a tagged release",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Build and packaging",
+        "GitHub",
+        "Homebrew tap repository"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Tag v*",
+          "cite": ".github/workflows/cd.yml:6",
+          "has": "\"v*\""
+        },
+        {
+          "from": "Github Actions",
+          "to": "Build and packaging",
+          "kind": "attiva",
+          "data": "Run GoReleaser",
+          "cite": ".github/workflows/cd.yml:21",
+          "has": "goreleaser/goreleaser-action@v1"
+        },
+        {
+          "from": "Build and packaging",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Release with the archives for Windows, macOS and Linux and their checksums",
+          "cite": ".github/workflows/cd.yml:25",
+          "has": "release --clean"
+        },
+        {
+          "from": "Build and packaging",
+          "to": "Homebrew tap repository",
+          "kind": "scrive",
+          "data": "Formula of the new version",
+          "cite": ".goreleaser.yml:66",
+          "has": "homebrew-lazydocker"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "evento del repository",
+          "what": "Push a tag that begins with v."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "The binaries of the version can be downloaded."
+        },
+        {
+          "node": "Homebrew tap repository",
+          "what": "The tap installs the new version."
+        }
+      ]
+    },
+    {
+      "name": "Check commits on CircleCI",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "CircleCI",
+        "Go test suite",
+        "Build and packaging"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "CircleCI",
+          "kind": "attiva",
+          "data": "Commit of any branch: the build workflow has no filter",
+          "cite": ".circleci/config.yml:74",
+          "has": "build:"
+        },
+        {
+          "from": "CircleCI",
+          "to": "Go test suite",
+          "kind": "attiva",
+          "data": "Run every Go test on Go 1.17 and on the latest version",
+          "cite": ".circleci/config.yml:26",
+          "has": "go test -v ./..."
+        },
+        {
+          "from": "CircleCI",
+          "to": "Build and packaging",
+          "kind": "attiva",
+          "data": "Compile for Linux, FreeBSD, macOS and Windows with gox",
+          "cite": ".circleci/config.yml:36",
+          "has": "gox -parallel 10"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "evento del repository",
+          "what": "Push a commit."
+        }
+      ],
+      "effects": [
+        {
+          "node": "CircleCI",
+          "what": "Reports the result of tests and builds."
+        }
+      ]
+    },
+    {
+      "name": "Release a tag from CircleCI",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "CircleCI",
+        "Build and packaging",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "CircleCI",
+          "kind": "attiva",
+          "data": "Version tag",
+          "cite": ".circleci/config.yml:84",
+          "has": "only: /v[0-9]+"
+        },
+        {
+          "from": "CircleCI",
+          "to": "Build and packaging",
+          "kind": "attiva",
+          "data": "Download and run the latest GoReleaser",
+          "cite": ".circleci/config.yml:66",
+          "has": "https://git.io/goreleaser"
+        },
+        {
+          "from": "Build and packaging",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Release with the archives",
+          "cite": ".goreleaser.yml:36",
+          "has": "archives:"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "evento del repository",
+          "what": "Push a version tag."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "A second declared path writes the same release as the GitHub workflow."
+        }
+      ]
+    },
+    {
+      "name": "Build and publish the container image",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Docker Hub",
+        "Build and packaging",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Docker Hub",
+          "to": "Build and packaging",
+          "kind": "attiva",
+          "data": "Run the build hook with the image name",
+          "cite": "hooks/build:3",
+          "has": "docker build --build-arg BUILD_DATE="
+        },
+        {
+          "from": "GitHub",
+          "to": "Build and packaging",
+          "kind": "trasferisce",
+          "data": "Source of the Docker CLI, compiled for the image",
+          "cite": "Dockerfile:25",
+          "has": "https://github.com/docker/cli.git"
+        },
+        {
+          "from": "Build and packaging",
+          "to": "Docker Hub",
+          "kind": "scrive",
+          "data": "Image tagged with IMAGE_NAME",
+          "cite": "hooks/build:6",
+          "has": "-t $IMAGE_NAME ."
+        }
+      ],
+      "entries": [
+        {
+          "node": "Docker Hub",
+          "kind": "avvio di un processo",
+          "what": "The automated build of the registry runs the build hook."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Hub",
+          "what": "lazyteam/lazydocker holds the docker and lazydocker binaries."
+        }
+      ]
+    },
+    {
+      "name": "Run lazydocker in a container",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Docker CLI",
+        "Docker Compose CLI",
+        "GitHub",
+        "Docker Hub",
+        "lazydocker",
+        "Local lazydocker settings",
+        "Docker Engine"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Docker CLI",
+          "kind": "attiva",
+          "data": "docker run with a terminal",
+          "cite": "README.md:189",
+          "has": "docker run --rm -it -v"
+        },
+        {
+          "from": "Docker Hub",
+          "to": "Docker CLI",
+          "kind": "trasferisce",
+          "data": "Image lazyteam/lazydocker",
+          "cite": "README.md:192",
+          "has": "lazyteam/lazydocker"
+        },
+        {
+          "from": "Docker CLI",
+          "to": "lazydocker",
+          "kind": "attiva",
+          "data": "Entry point of the image",
+          "cite": "Dockerfile:47",
+          "has": "ENTRYPOINT [ \"/bin/lazydocker\" ]"
+        },
+        {
+          "from": "Local lazydocker settings",
+          "to": "lazydocker",
+          "kind": "legge",
+          "data": "Settings folder of the host, mounted",
+          "cite": "README.md:191",
+          "has": "/yourpath:/.config/jesseduffield/lazydocker"
+        },
+        {
+          "from": "lazydocker",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "API requests on the mounted socket",
+          "cite": "README.md:190",
+          "has": "/var/run/docker.sock:/var/run/docker.sock"
+        },
+        {
+          "from": "Terminal user",
+          "to": "Docker Compose CLI",
+          "kind": "attiva",
+          "data": "The same run, declared as a Compose service",
+          "cite": "README.md:196",
+          "has": "docker-compose.yml"
+        },
+        {
+          "from": "GitHub",
+          "to": "Docker Compose CLI",
+          "kind": "trasferisce",
+          "data": "Source of the image to build",
+          "cite": "docker-compose.yml:4",
+          "has": "https://github.com/jesseduffield/lazydocker.git"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "lazydocker",
+          "kind": "attiva",
+          "data": "Container with the socket of the host and the folder config as settings folder",
+          "cite": "docker-compose.yml:10",
+          "has": "container_name: lazydocker"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Run the image, or the Compose service of the repository, with the Docker socket and a settings folder mounted."
+        }
+      ],
+      "effects": [
+        {
+          "node": "lazydocker",
+          "what": "The interface manages the Docker daemon of the host."
+        }
+      ]
+    },
+    {
+      "name": "Install or update the Linux binary",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Linux install script",
+        "GitHub",
+        "lazydocker"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Linux install script",
+          "kind": "attiva",
+          "data": "Download and run the script",
+          "cite": "README.md:121",
+          "has": "scripts/install_update_linux.sh | bash"
+        },
+        {
+          "from": "Linux install script",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Ask for the latest version",
+          "cite": "scripts/install_update_linux.sh:16",
+          "has": "releases/latest"
+        },
+        {
+          "from": "GitHub",
+          "to": "Linux install script",
+          "kind": "trasferisce",
+          "data": "Archive for the system and the processor",
+          "cite": "scripts/install_update_linux.sh:21",
+          "has": "curl -L -o lazydocker.tar.gz $GITHUB_URL"
+        },
+        {
+          "from": "Linux install script",
+          "to": "lazydocker",
+          "kind": "scrive",
+          "data": "Binary copied into the destination folder",
+          "cite": "scripts/install_update_linux.sh:23",
+          "has": "install -Dm 755 lazydocker"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Pipe the install script into bash."
+        }
+      ],
+      "effects": [
+        {
+          "node": "lazydocker",
+          "what": "The latest version is in ~/.local/bin, or in the folder of DIR."
+        }
+      ]
+    },
+    {
+      "name": "Update the sponsors list of the README",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "Github Actions"
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "legge",
+          "data": "Sponsors of the author",
+          "cite": ".github/workflows/sponsors.yml:15",
+          "has": "JamesIves/github-sponsors-readme-action"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Pull request with the new README",
+          "cite": ".github/workflows/sponsors.yml:22",
+          "has": "peter-evans/create-pull-request"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A push to master in the original repository."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "A pull request proposes the updated list."
+        }
+      ]
+    },
+    {
+      "name": "Run the demo Compose services",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Docker Compose CLI",
+        "Demo Compose services",
+        "Docker Engine"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Docker Compose CLI",
+          "kind": "attiva",
+          "data": "Compose project with three services",
+          "cite": "test/docker-compose.yml:2",
+          "has": "services:"
+        },
+        {
+          "from": "Docker Compose CLI",
+          "to": "Demo Compose services",
+          "kind": "attiva",
+          "data": "Build the image and start the script in each container",
+          "cite": "test/docker-compose.yml:7",
+          "has": "command: /app/print-random-stuff.sh"
+        },
+        {
+          "from": "Demo Compose services",
+          "to": "Docker Engine",
+          "kind": "scrive",
+          "data": "One log line every second",
+          "cite": "test/print-random-stuff.sh:5",
+          "has": "echo $((1 + $RANDOM % 10))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "comando",
+          "what": "Start the Compose project of the test folder."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Engine",
+          "what": "Runs containers with labels, ports and a steady log to look at in the interface."
         }
       ]
     }
@@ -646,8 +5110,32 @@
   ],
   "gaps": [
     {
-      "what": "Docker daemon setup and user access",
-      "why": "The terminal app targets an existing authorized daemon. The repository includes synthetic Compose services as a development fixture."
+      "what": "Docker daemon setup and user access are not in the map.",
+      "why": "No file of the repository installs a daemon or grants access to it. README.md:66 only states the required version, and main.go:89 and pkg/app/app.go:77 handle a refused socket."
+    },
+    {
+      "what": "What the Docker Compose CLI, the Docker CLI and ssh do after they receive a command is not observed.",
+      "why": "The source shows their arguments (pkg/config/app_config.go:388-404, pkg/commands/container.go:107, pkg/commands/ssh/ssh.go:152). The requests they then send to the daemon are inside those programs, so the arrows from them to Docker Engine rest on the command text."
+    },
+    {
+      "what": "When the image on Docker Hub is built, and who can publish it, is not known.",
+      "why": "hooks/build and the badge of README.md:151 show an automated build of the registry. Its trigger is a setting of the Docker Hub account: no workflow of .github or .circleci logs in to a registry or pushes an image."
+    },
+    {
+      "what": "Whether CircleCI still runs is not known, and its documentation step cannot work.",
+      "why": ".circleci/config.yml:66 publishes on the same tags as .github/workflows/cd.yml:6. Its next step, .circleci/update_docs.sh:7, starts scripts/generate_cheatsheet.go, which is not in the repository, so the map has no flow for it. One of its test images has Go 1.17, older than the go 1.22 of go.mod:3."
+    },
+    {
+      "what": "Which functions work inside the product image needs a run.",
+      "why": "The final stage starts from scratch and copies only two binaries, docker and lazydocker (Dockerfile:33, 48, 49). The Compose plugin, a shell, ssh and an editor are not copied, so Compose, custom and editor commands should fail there. README.md:297 also reports missing logs and CPU figures."
+    },
+    {
+      "what": "Whether the plain messages for a refused socket or a failed connection still appear at exit needs a run.",
+      "why": "main.go:88-96 tests the error of the main loop, but the first requests to the daemon run in the background and their errors are only logged (pkg/gui/gui.go:302-323) or shown in a panel (pkg/gui/gui.go:227)."
+    },
+    {
+      "what": "How the demo services of the test folder are meant to be used is not written.",
+      "why": "No script, workflow or document starts test/docker-compose.yml. The flow rests on the file alone. The ports it publishes (lines 11 and 19) have no listener, since the script only prints numbers (test/print-random-stuff.sh:5)."
     }
   ]
 }
