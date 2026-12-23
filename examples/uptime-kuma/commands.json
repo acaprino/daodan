@@ -145,6 +145,41 @@
         {
           "root": ".",
           "argv": [
+            "uv",
+            "tool",
+            "install",
+            "apprise~=2.0.1",
+            "--with",
+            "paho-mqtt",
+            "--with",
+            "slixmpp>=1.16.0"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:57"
+        },
+        {
+          "root": ".",
+          "declared_in": ".github/workflows/auto-test.yml:93",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ]
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "--yes",
+            "--no-install-recommends",
+            "sipsak"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:93"
+        },
+        {
+          "root": ".",
+          "argv": [
             "npm",
             "clean-install",
             "--no-fund"
@@ -159,32 +194,6 @@
             "build"
           ],
           "declared_in": ".github/workflows/auto-test.yml:105"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "uv",
-            "tool",
-            "install",
-            "apprise~=2.0.1",
-            "--with",
-            "paho-mqtt",
-            "--with",
-            "slixmpp>=1.16.0"
-          ],
-          "declared_in": ".github/workflows/auto-test.yml:57"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "sudo",
-            "apt-get",
-            "install",
-            "--yes",
-            "--no-install-recommends",
-            "sipsak"
-          ],
-          "declared_in": ".github/workflows/auto-test.yml:93"
         }
       ],
       "needs": {
@@ -214,11 +223,24 @@
           {
             "name": "docker",
             "at": "extra/run-backend-tests.mjs:10"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/auto-test.yml:57"
+          },
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/auto-test.yml:93"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/auto-test.yml:104"
           }
         ]
       },
       "what": "Runs the backend and frontend unit/integration Node test suites (including testcontainers tests) in CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Install Apprise first. The apt steps for sipsak apply only to Linux. npm clean-install runs on a node_modules cache miss, then npm run build runs regardless of cache status."
     },
     {
       "kind": "tests",
