@@ -2755,6 +2755,56 @@
       "name": "Expo EAS",
       "kind": "ci",
       "evidence": "apps/mobile/eas.json#L1"
+    },
+    {
+      "name": "Google Cloud Pub/Sub",
+      "kind": "messaging",
+      "evidence": "apps/web/pages/api/v1/webhooks/google-play.ts#L35"
+    },
+    {
+      "name": "Google Favicon service",
+      "kind": "icons",
+      "evidence": "apps/web/pages/api/v1/getFavicon/index.ts#L64"
+    },
+    {
+      "name": "DuckDuckGo Icons",
+      "kind": "icons",
+      "evidence": "apps/web/pages/api/v1/getFavicon/index.ts#L67"
+    },
+    {
+      "name": "GitHub Container Registry",
+      "kind": "registry",
+      "evidence": "docker-compose.yml#L13"
+    },
+    {
+      "name": "GitHub Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/ci.yml#L1"
+    },
+    {
+      "name": "GitHub",
+      "kind": "hosting",
+      "evidence": ".github/workflows/mobile-release.yml#L216"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "ci",
+      "evidence": ".github/dependabot.yml#L1"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": "Dockerfile#L4"
+    },
+    {
+      "name": "OAuth and OIDC identity providers",
+      "kind": "authentication",
+      "evidence": "apps/web/lib/api/authProviders.ts#L140"
+    },
+    {
+      "name": "Linkwarden website",
+      "kind": "content",
+      "evidence": "apps/web/lib/client/getLatestAnnouncement.ts#L9"
     }
   ],
   "needs": {
@@ -2852,7 +2902,10 @@
     "packages/prisma/client/index.d.ts re-exports generated types from `../../../node_modules/.prisma/client/index.d` (created by `prisma generate`), while `apps/extension/version.xcconfig` is rewritten by vite.config.ts from `manifest.config.ts`.",
     "Root postinstall runs `yarn workspace @linkwarden/web run postinstall && patch-package`, which triggers Playwright Chromium installation (`playwright install --with-deps chromium`) unless `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` is set, and applies patches under `patches/`.",
     "All internal cross-workspace links use `\"*\"` rather than `\"workspace:*\"` in package.json; `react` and `react-dom` are pinned across the monorepo via root `resolutions` (`19.2.3`).",
-    "apps/web/lib/api/authProviders.ts registers 58 optional OAuth/OIDC providers via NextAuth, while Apple and Google also have dedicated mobile token-exchange endpoints and native store billing webhooks."
+    "apps/web/lib/api/authProviders.ts registers 58 optional OAuth/OIDC providers via NextAuth, while Apple and Google also have dedicated mobile token-exchange endpoints and native store billing webhooks.",
+    "apps/worker/workers/trialEndEmailWorker.ts is complete and imported by apps/worker/worker.ts:6, but its call is commented out at apps/worker/worker.ts:19: the job never runs and must not be reported as active.",
+    "apps/mobile/app/verify-email.tsx:45 calls /api/v1/auth/verify-email-token, which no route of this commit serves; the screen exists for links sent by older instances (apps/web/e2e/tests/email/verification.spec.ts:85).",
+    "The Xcode project packs files of ../../../dist-safari (project.pbxproj:71-81), which exist only after `yarn build:safari` in apps/extension, so the native targets do not build from a clean checkout alone."
   ],
   "cases": [
     "one-unit-many-parts",
