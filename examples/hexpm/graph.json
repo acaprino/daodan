@@ -172,7 +172,8 @@
         "rel/env.sh.eex:13"
       ],
       "used_by": [
-        "lib/hexpm/application.ex::cluster_topologies"
+        "lib/hexpm/application.ex::cluster_topologies",
+        "config/prod.exs"
       ]
     },
     {
@@ -196,7 +197,15 @@
         "config/runtime.exs:155"
       ],
       "used_by": [
-        "lib/hexpm/emails/mailer.ex::Mailer"
+        "lib/hexpm/emails/mailer.ex::Mailer",
+        "lib/hexpm/emails/outbox_worker.ex",
+        "lib/hexpm/accounts/users.ex",
+        "lib/hexpm/repository/typosquat_worker.ex",
+        "lib/hexpm/accounts/keys.ex",
+        "lib/hexpm/workload_identities.ex",
+        "lib/hexpm/repository/owners.ex",
+        "lib/hexpm/repository/releases.ex",
+        "lib/hexpm/admin_tasks.ex"
       ]
     },
     {
@@ -271,7 +280,8 @@
       ],
       "used_by": [
         "lib/hexpm/accounts/sso/oidc/oidcc.ex::exchange_code",
-        "lib/hexpm/accounts/sso/oidc/oidcc.ex::discover"
+        "lib/hexpm/accounts/sso/oidc/oidcc.ex::discover",
+        "lib/hexpm/accounts/sso/oidc/http_adapter.ex"
       ],
       "note": "the OpenID Connect provider of each organization; its address is a column of the database"
     },
@@ -298,7 +308,8 @@
       "used_by": [
         "lib/hexpm/application.ex::start",
         "lib/hexpm/sentry_client.ex::post",
-        "lib/hexpm/cron_monitor.ex::run"
+        "lib/hexpm/cron_monitor.ex::run",
+        ".github/workflows/main.yml"
       ]
     },
     {
@@ -8447,7 +8458,8 @@
         "Dockerfile:98"
       ],
       "reads": [
-        "config/runtime.exs:140"
+        "config/runtime.exs:140",
+        "Dockerfile:98"
       ]
     },
     {
@@ -8781,6 +8793,161 @@
       ],
       "reads": [
         "lib/hexpm/http.ex:39"
+      ]
+    },
+    {
+      "key": "MIX_OS_DEPS_COMPILE_PARTITION_COUNT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:13",
+        "Dockerfile:40",
+        ".envrc:18"
+      ],
+      "reads": [
+        ".envrc:5"
+      ]
+    },
+    {
+      "key": "POD_A_RECORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "rel/env.sh.eex:11"
+      ],
+      "reads": [
+        "rel/env.sh.eex:13"
+      ]
+    },
+    {
+      "key": "ELIXIR_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:1"
+      ],
+      "reads": [
+        "Dockerfile:5"
+      ]
+    },
+    {
+      "key": "ERLANG_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:2"
+      ],
+      "reads": [
+        "Dockerfile:5"
+      ]
+    },
+    {
+      "key": "DEBIAN_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:3"
+      ],
+      "reads": [
+        "Dockerfile:5",
+        "Dockerfile:69"
+      ]
+    },
+    {
+      "key": "GIT_AUTHOR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:293",
+        "Dockerfile:99"
+      ],
+      "reads": [
+        "Dockerfile:99"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:256"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:290"
+      ]
+    },
+    {
+      "key": "PROJECT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:257"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:274",
+        ".github/workflows/main.yml:290"
+      ]
+    },
+    {
+      "key": "SERVICE_ACCOUNT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:258"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:275",
+        ".github/workflows/main.yml:271",
+        ".github/workflows/main.yml:280",
+        ".github/workflows/main.yml:294",
+        ".github/workflows/main.yml:306"
+      ]
+    },
+    {
+      "key": "WORKLOAD_IDENTITY_PROVIDER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:259"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:276"
+      ]
+    },
+    {
+      "key": "SENTRY_AUTH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:260"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:312",
+        ".github/workflows/main.yml:306",
+        ".github/workflows/main.yml:316"
+      ]
+    },
+    {
+      "key": "COMMIT_SHORT_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:265"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:290",
+        ".github/workflows/main.yml:292",
+        ".github/workflows/main.yml:309",
+        ".github/workflows/main.yml:310"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:265"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:265",
+        ".github/workflows/main.yml:309"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:265"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:265"
       ]
     }
   ],

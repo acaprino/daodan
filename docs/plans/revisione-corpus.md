@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 169 di 238** · in corso 69 · da iniziare 0 · terzo passaggio fatto su 19 · aggiornato il 23/12/2026 alle 11:47, ora italiana
+**Chiusi 169 di 238** · in corso 69 · da iniziare 0 · terzo passaggio fatto su 20 · aggiornato il 23/12/2026 alle 11:47, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 51207 voci aggiunte, 14575 corrette e 3878 rimosse. Una voce sostituita con una più precisa conta
+In tutto 51221 voci aggiunte, 14579 corrette e 3878 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -26,6 +26,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [ratatui-lib](../../examples/ratatui-lib/) | 656 | 132 | 15 | 3 → 34 | 13 → 118 | 1 → 1 | 3 → 22 | 23/12 11:47 |
 | [primer-react](../../examples/primer-react/) | 429 | 82 | 17 | 6 → 37 | 68 → 100 | 8 → 8 | 5 → 31 | 23/12 11:47 |
 | [owncast](../../examples/owncast/) | 287 | 110 | 33 | 123 → 150 | 115 → 149 | 0 → 9 | 55 → 51 | 23/12 11:47 |
+| [hexpm](../../examples/hexpm/) | 552 | 129 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 11:47 |
 | [gh-dash](../../examples/gh-dash/) | 301 | 30 | 9 | 6 → 35 | 37 → 43 | 1 → 2 | 8 → 17 | 23/12 11:47 |
 | [eshop-support](../../examples/eshop-support/) | 133 | 90 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 11:47 |
 | [tinyxml2](../../examples/tinyxml2/) | 55 | 46 | 21 | 12 → 19 | 34 → 40 | 0 → 1 | 19 → 16 | 23/12 11:46 |
@@ -178,7 +179,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [ctfd](../../examples/ctfd/) | 674 | 175 | 29 | 56 → 73 | 44 → 61 | 1 → 2 | 49 → 40 | 23/12 08:47 |
 | [transmission](../../examples/transmission/) | 401 | 122 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 08:46 |
 | [hono](../../examples/hono/) | 393 | 78 | 24 | 21 → 43 | 57 → 87 | 5 → 8 | 32 → 31 | 23/12 08:46 |
-| [hexpm](../../examples/hexpm/) | 538 | 125 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 08:45 |
 | [paperless-ngx](../../examples/paperless-ngx/) | 462 | 192 | 26 | 91 → 129 | 89 → 126 | 2 → 7 | 45 → 35 | 23/12 08:44 |
 | [blueprint](../../examples/blueprint/) | 206 | 103 | 27 | 21 → 48 | 122 → 183 | 4 → 4 | 39 → 50 | 23/12 08:44 |
 | [rich](../../examples/rich/) | 170 | 53 | 16 | 24 → 45 | 25 → 58 | 0 → 1 | 26 → 26 | 23/12 08:43 |
