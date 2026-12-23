@@ -1827,7 +1827,11 @@
         "Community member",
         "Questions feed and detail screens",
         "Frontend API client",
+        "Authentication and authorization middleware",
         "Questions, answers, and comments API",
+        "Cache store",
+        "User",
+        "Site configuration and API key",
         "Question",
         "Tag",
         "Moderation review and report",
@@ -1838,28 +1842,134 @@
         "Plugin extension runtime"
       ],
       "arrows": [
-        {"from": "Community member", "to": "Questions feed and detail screens", "data": "question title, Markdown body, and tags", "kind": "attiva", "cite": "ui/src/pages/Questions/Ask/index.tsx:358", "has": "saveQuestion(params)"},
-        {"from": "Questions feed and detail screens", "to": "Frontend API client", "data": "new question payload", "kind": "chiama", "cite": "ui/src/pages/Questions/Ask/index.tsx:358", "has": "saveQuestion(params)"},
-        {"from": "Frontend API client", "to": "Questions, answers, and comments API", "data": "POST /answer/api/v1/question", "kind": "chiama", "cite": "ui/src/services/common.ts:195", "has": "request.post('/answer/api/v1/question', params)"},
-        {"from": "Questions, answers, and comments API", "to": "Question", "data": "new question row and parsed HTML links", "kind": "scrive", "cite": "internal/service/content/question_service.go:389", "has": "qs.questionRepo.AddQuestion(ctx, question)"},
-        {"from": "Questions, answers, and comments API", "to": "Plugin extension runtime", "data": "question text and author for the optional reviewer plugin", "kind": "chiama", "cite": "internal/service/review/review_service.go:229", "has": "reviewer.Review(reviewContent)"},
-        {"from": "Questions, answers, and comments API", "to": "Moderation review and report", "data": "pending review when the reviewer plugin asks for one", "kind": "scrive", "cite": "internal/service/review/review_service.go:238", "has": "cs.reviewRepo.AddReview(ctx, r)"},
-        {"from": "Questions, answers, and comments API", "to": "Tag", "data": "question-tag relations and tag counts", "kind": "scrive", "cite": "internal/service/content/question_service.go:411", "has": "qs.ChangeTag(ctx, &objectTagData)"},
-        {"from": "Questions, answers, and comments API", "to": "Moderation review and report", "data": "initial revision snapshot", "kind": "scrive", "cite": "internal/service/content/question_service.go:426", "has": "qs.revisionService.AddRevision("},
-        {"from": "Questions, answers, and comments API", "to": "Activity queue", "data": "question-asked timeline activity event", "kind": "scrive", "cite": "internal/service/content/question_service.go:442", "has": "qs.activityQueueService.Send(ctx"},
-        {"from": "Questions, answers, and comments API", "to": "External notification queue and email worker", "data": "new-question follower notification message", "kind": "scrive", "cite": "internal/service/content/question_service.go:457", "has": "qs.externalNotificationQueueService.Send(ctx"},
-        {"from": "Questions, answers, and comments API", "to": "Event queue", "data": "question-created badge evaluation event", "kind": "scrive", "cite": "internal/service/content/question_service.go:461", "has": "qs.eventQueueService.Send(ctx"},
-        {"from": "Questions, answers, and comments API", "to": "Vector sync queue", "data": "question upsert task for semantic index", "kind": "scrive", "cite": "internal/service/content/question_service.go:464", "has": "qs.vectorSyncService.Send(ctx"}
+        {"id": "submit", "from": "Community member", "to": "Questions feed and detail screens", "data": "question title, Markdown body, and tags", "kind": "attiva", "cite": "ui/src/pages/Questions/Ask/index.tsx:448", "has": "onSubmit={handleSubmit}", "next": [
+          {"to": "send-question", "cite": "ui/src/pages/Questions/Ask/index.tsx:358", "has": "saveQuestion(params)"}
+        ]},
+        {"id": "send-question", "from": "Questions feed and detail screens", "to": "Frontend API client", "data": "new question payload", "kind": "chiama", "cite": "ui/src/pages/Questions/Ask/index.tsx:358", "has": "saveQuestion(params)", "next": [
+          {"to": "post-question", "cite": "ui/src/services/common.ts:195", "has": "request.post('/answer/api/v1/question', params)"}
+        ]},
+        {"id": "post-question", "from": "Frontend API client", "to": "Authentication and authorization middleware", "data": "POST /answer/api/v1/question with the session of the member, checked as the flow «Session and role check of an API request» tells", "kind": "chiama", "cite": "ui/src/services/common.ts:195", "has": "request.post('/answer/api/v1/question', params)", "next": [
+          {"to": "refuse-signed-out", "when": "the request has no valid session", "cite": "internal/base/middleware/auth.go:153", "has": "if err != nil || userInfo == nil {"},
+          {"to": "refuse-unverified", "when": "the member is signed in, but the email is not verified", "cite": "internal/base/middleware/auth.go:158", "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {"},
+          {"to": "refuse-suspended", "when": "the email is verified, but the account is suspended", "cite": "internal/base/middleware/auth.go:164", "has": "if userInfo.UserStatus == entity.UserStatusSuspended {"},
+          {"to": "refuse-deleted", "when": "the email is verified, but the account is deleted", "cite": "internal/base/middleware/auth.go:170", "has": "if userInfo.UserStatus == entity.UserStatusDeleted {"},
+          {"to": "accept-member", "else": true, "cite": "internal/base/middleware/auth.go:170", "has": "if userInfo.UserStatus == entity.UserStatusDeleted {"}
+        ]},
+        {"id": "refuse-signed-out", "from": "Authentication and authorization middleware", "to": "Frontend API client", "data": "refusal (401), for which the browser goes to the sign-in page", "kind": "invia", "cite": "internal/base/middleware/auth.go:154", "has": "errors.Unauthorized(reason.UnauthorizedError)", "next": []},
+        {"id": "refuse-unverified", "from": "Authentication and authorization middleware", "to": "Frontend API client", "data": "refusal (403) that says the email is not verified yet", "kind": "invia", "cite": "internal/base/middleware/auth.go:159", "has": "errors.Forbidden(reason.EmailNeedToBeVerified)", "next": []},
+        {"id": "refuse-suspended", "from": "Authentication and authorization middleware", "to": "Frontend API client", "data": "refusal (403) that says the account is suspended", "kind": "invia", "cite": "internal/base/middleware/auth.go:165", "has": "errors.Forbidden(reason.UserSuspended)", "next": []},
+        {"id": "refuse-deleted", "from": "Authentication and authorization middleware", "to": "Frontend API client", "data": "refusal (401) of a deleted account whose session still exists, for which the browser goes to the sign-in page", "kind": "invia", "cite": "internal/base/middleware/auth.go:171", "has": "errors.Unauthorized(reason.UnauthorizedError)", "next": []},
+        {"id": "accept-member", "from": "Authentication and authorization middleware", "to": "Questions, answers, and comments API", "data": "question of a signed-in member with an active account", "kind": "chiama", "cite": "internal/router/answer_api_router.go:269", "has": "r.POST(\"/question\", a.questionController.AddQuestion)", "next": [
+          {"to": "check-duplicate", "cite": "internal/controller/question_controller.go:413", "has": "qc.rateLimitMiddleware.DuplicateRequestRejection(ctx, req)"}
+        ]},
+        {"id": "check-duplicate", "from": "Cache store", "to": "Questions, answers, and comments API", "data": "record of the same question sent in the last five minutes; without one, this question is recorded", "kind": "legge", "cite": "internal/repo/limit/limit.go:47", "has": "lr.data.Cache.GetString(ctx, constant.RateLimitCacheKeyPrefix+key)", "next": [
+          {"to": "refuse-duplicate", "when": "the member already sent the same question in the last five minutes", "cite": "internal/repo/limit/limit.go:51", "has": "if exist {"},
+          {"to": "read-reputation", "else": true, "cite": "internal/repo/limit/limit.go:51", "has": "if exist {"}
+        ]},
+        {"id": "refuse-duplicate", "from": "Questions, answers, and comments API", "to": "Questions feed and detail screens", "data": "refusal of a duplicate request", "kind": "invia", "cite": "internal/base/middleware/rate_limit.go:63", "has": "errors.BadRequest(reason.DuplicateRequestError)", "next": []},
+        {"id": "read-reputation", "from": "User", "to": "Questions, answers, and comments API", "data": "reputation and role of the member, for what they may do", "kind": "legge", "cite": "internal/service/rank/rank_service.go:133", "has": "rs.userCommon.GetUserBasicInfoByID(ctx, userID)", "next": [
+          {"to": "check-captcha", "when": "the member is neither an administrator nor a moderator, or may not post more than 2 links at a time", "cite": "internal/controller/question_controller.go:441", "has": "if !isAdmin || !linkUrlLimitUser {"},
+          {"to": "refuse-ask", "when": "the captcha check is skipped and the member may not ask questions", "cite": "internal/controller/question_controller.go:460", "has": "if !req.CanAdd {"},
+          {"to": "read-tags", "else": true, "cite": "internal/controller/question_controller.go:460", "has": "if !req.CanAdd {"}
+        ]},
+        {"id": "check-captcha", "from": "Cache store", "to": "Questions, answers, and comments API", "data": "recent questions of the member, which decide if a captcha is due when a captcha plugin is enabled", "kind": "legge", "cite": "internal/repo/captcha/captcha.go:68", "has": "cr.data.Cache.GetString(ctx, cacheKey)", "next": [
+          {"to": "ask-captcha", "when": "a captcha is due and the member has not solved it", "cite": "internal/controller/question_controller.go:443", "has": "if !captchaPass {"},
+          {"to": "refuse-ask", "when": "past the captcha, the member may not ask questions", "cite": "internal/controller/question_controller.go:460", "has": "if !req.CanAdd {"},
+          {"to": "read-tags", "else": true, "cite": "internal/controller/question_controller.go:460", "has": "if !req.CanAdd {"}
+        ]},
+        {"id": "ask-captcha", "from": "Questions, answers, and comments API", "to": "Questions feed and detail screens", "data": "error on the captcha field, for which the screen shows a captcha", "kind": "invia", "cite": "internal/controller/question_controller.go:448", "has": "errors.BadRequest(reason.CaptchaVerificationFailed), errFields)", "next": [
+          {"to": "forget-request", "cite": "internal/controller/question_controller.go:420", "has": "qc.rateLimitMiddleware.DuplicateRequestClear(ctx, rejectKey)"}
+        ]},
+        {"id": "refuse-ask", "from": "Questions, answers, and comments API", "to": "Questions feed and detail screens", "data": "refusal to ask a question, for lack of reputation", "kind": "invia", "cite": "internal/controller/question_controller.go:461", "has": "errors.Forbidden(reason.RankFailToMeetTheCondition)", "next": [
+          {"to": "forget-request", "cite": "internal/controller/question_controller.go:420", "has": "qc.rateLimitMiddleware.DuplicateRequestClear(ctx, rejectKey)"}
+        ]},
+        {"id": "read-tags", "from": "Tag", "to": "Questions, answers, and comments API", "data": "which tags of the question already exist, and which are reserved to moderators", "kind": "legge", "cite": "internal/service/tag_common/tag_common.go:264", "has": "ts.tagCommonRepo.GetTagListByNames(ctx, tagNames)", "next": [
+          {"to": "refuse-new-tag", "when": "the question has a new tag and the member may not create tags", "cite": "internal/controller/question_controller.go:471", "has": "if !req.CanAddTag && hasNewTag {"},
+          {"to": "read-rules", "else": true, "cite": "internal/controller/question_controller.go:471", "has": "if !req.CanAddTag && hasNewTag {"}
+        ]},
+        {"id": "refuse-new-tag", "from": "Questions, answers, and comments API", "to": "Questions feed and detail screens", "data": "refusal to create a new tag, with the reputation it takes", "kind": "invia", "cite": "internal/controller/question_controller.go:474", "has": "errors.Forbidden(reason.NoEnoughRankToOperate).WithMsg(msg)", "next": [
+          {"to": "forget-request", "cite": "internal/controller/question_controller.go:420", "has": "qc.rateLimitMiddleware.DuplicateRequestClear(ctx, rejectKey)"}
+        ]},
+        {"id": "read-rules", "from": "Site configuration and API key", "to": "Questions, answers, and comments API", "data": "rules of the site: minimum number of tags, minimum length of the text, required tags", "kind": "legge", "cite": "internal/service/tag_common/tag_common.go:298", "has": "ts.siteInfoService.GetSiteQuestion(ctx)", "next": [
+          {"to": "show-form-errors", "when": "the title, the text or the tags break a rule", "cite": "internal/controller/question_controller.go:486", "has": "if len(errFields) > 0 {"},
+          {"to": "save-question", "else": true, "cite": "internal/controller/question_controller.go:486", "has": "if len(errFields) > 0 {"}
+        ]},
+        {"id": "show-form-errors", "from": "Questions, answers, and comments API", "to": "Questions feed and detail screens", "data": "errors shown on the fields of the form", "kind": "invia", "cite": "internal/controller/question_controller.go:487", "has": "errors.BadRequest(reason.RequestFormatError), errFields)", "next": [
+          {"to": "forget-request", "cite": "internal/controller/question_controller.go:420", "has": "qc.rateLimitMiddleware.DuplicateRequestClear(ctx, rejectKey)"}
+        ]},
+        {"id": "forget-request", "from": "Questions, answers, and comments API", "to": "Cache store", "data": "removal of the record, so that the question can be sent again", "kind": "scrive", "cite": "internal/repo/limit/limit.go:64", "has": "lr.data.Cache.Del(ctx, constant.RateLimitCacheKeyPrefix+key)", "next": []},
+        {"id": "save-question", "from": "Questions, answers, and comments API", "to": "Question", "data": "new question row, with the pending status", "kind": "scrive", "cite": "internal/service/content/question_service.go:389", "has": "qs.questionRepo.AddQuestion(ctx, question)", "next": [
+          {"to": "review-plugin", "when": "a reviewer plugin is enabled", "cite": "plugin/plugin.go:158", "has": "if !super && !StatusManager.IsEnabled(p.Info().SlugName) {"},
+          {"to": "mark-available", "else": true, "cite": "plugin/plugin.go:158", "has": "if !super && !StatusManager.IsEnabled(p.Info().SlugName) {"}
+        ]},
+        {"id": "review-plugin", "from": "Questions, answers, and comments API", "to": "Plugin extension runtime", "data": "question text and author for the optional reviewer plugin", "kind": "chiama", "cite": "internal/service/review/review_service.go:229", "has": "reviewer.Review(reviewContent)", "next": [
+          {"to": "queue-review", "when": "the plugin asks for a review by a person", "cite": "internal/service/review/review_service.go:237", "has": "if reviewStatus == plugin.ReviewStatusNeedReview {"},
+          {"to": "mark-deleted", "when": "the plugin rejects the question outright", "cite": "internal/service/review/review_service.go:132", "has": "case plugin.ReviewStatusDeleteDirectly:"},
+          {"to": "mark-available", "else": true, "cite": "internal/service/review/review_service.go:128", "has": "case plugin.ReviewStatusApproved:"}
+        ]},
+        {"id": "queue-review", "from": "Questions, answers, and comments API", "to": "Moderation review and report", "data": "pending review with the reason given by the plugin", "kind": "scrive", "cite": "internal/service/review/review_service.go:238", "has": "cs.reviewRepo.AddReview(ctx, r)", "next": [
+          {"to": "mark-pending", "cite": "internal/service/content/question_service.go:394", "has": "qs.questionRepo.UpdateQuestionStatus(ctx, question.ID, question.Status)"}
+        ]},
+        {"id": "mark-available", "from": "Questions, answers, and comments API", "to": "Question", "data": "available status: the question is public, and its links to other questions and answers are saved", "kind": "scrive", "cite": "internal/service/review/review_service.go:129", "has": "questionStatus = entity.QuestionStatusAvailable", "next": [
+          {"to": "create-tags", "when": "a tag of the question does not exist yet", "cite": "internal/service/tag_common/tag_common.go:709", "has": "if len(addTagList) > 0 {"},
+          {"to": "link-tags", "else": true, "cite": "internal/service/tag_common/tag_common.go:709", "has": "if len(addTagList) > 0 {"}
+        ]},
+        {"id": "mark-pending", "from": "Questions, answers, and comments API", "to": "Question", "data": "pending status: the question waits for a moderator", "kind": "scrive", "cite": "internal/service/review/review_service.go:131", "has": "questionStatus = entity.QuestionStatusPending", "next": [
+          {"to": "create-tags", "when": "a tag of the question does not exist yet", "cite": "internal/service/tag_common/tag_common.go:709", "has": "if len(addTagList) > 0 {"},
+          {"to": "link-tags", "else": true, "cite": "internal/service/tag_common/tag_common.go:709", "has": "if len(addTagList) > 0 {"}
+        ]},
+        {"id": "mark-deleted", "from": "Questions, answers, and comments API", "to": "Question", "data": "deleted status: the question is saved, but the public does not see it", "kind": "scrive", "cite": "internal/service/review/review_service.go:133", "has": "questionStatus = entity.QuestionStatusDeleted", "next": [
+          {"to": "create-tags", "when": "a tag of the question does not exist yet", "cite": "internal/service/tag_common/tag_common.go:709", "has": "if len(addTagList) > 0 {"},
+          {"to": "link-tags", "else": true, "cite": "internal/service/tag_common/tag_common.go:709", "has": "if len(addTagList) > 0 {"}
+        ]},
+        {"id": "create-tags", "from": "Questions, answers, and comments API", "to": "Tag", "data": "tags that do not exist yet, each with its first revision and its tag-created activity event", "kind": "scrive", "cite": "internal/service/tag_common/tag_common.go:710", "has": "ts.tagCommonRepo.AddTagList(ctx, addTagList)", "next": [
+          {"to": "link-tags", "cite": "internal/service/tag_common/tag_common.go:737", "has": "ts.CreateOrUpdateTagRelList(ctx, objectTagData.ObjectID, thisObjTagIDList)"}
+        ]},
+        {"id": "link-tags", "from": "Questions, answers, and comments API", "to": "Tag", "data": "question-tag relations and tag counts", "kind": "scrive", "cite": "internal/service/tag_common/tag_common.go:737", "has": "ts.CreateOrUpdateTagRelList(ctx, objectTagData.ObjectID, thisObjTagIDList)", "next": [
+          {"to": "index-search", "when": "a search plugin is enabled", "cite": "internal/repo/question/question_repo.go:591", "has": "if s == nil {"},
+          {"to": "save-revision", "else": true, "cite": "internal/repo/question/question_repo.go:591", "has": "if s == nil {"}
+        ]},
+        {"id": "index-search", "from": "Questions, answers, and comments API", "to": "Plugin extension runtime", "data": "question and its tags for the search plugin", "kind": "chiama", "cite": "internal/repo/question/question_repo.go:633", "has": "s.UpdateContent(", "next": [
+          {"to": "save-revision", "cite": "internal/service/content/question_service.go:426", "has": "qs.revisionService.AddRevision(ctx, revisionDTO, true)"}
+        ]},
+        {"id": "save-revision", "from": "Questions, answers, and comments API", "to": "Moderation review and report", "data": "initial revision snapshot", "kind": "scrive", "cite": "internal/service/content/question_service.go:426", "has": "qs.revisionService.AddRevision(", "next": [
+          {"to": "update-question-count", "cite": "internal/service/content/question_service.go:436", "has": "qs.userCommon.UpdateQuestionCount(ctx, question.UserID, userQuestionCount)"}
+        ]},
+        {"id": "update-question-count", "from": "Questions, answers, and comments API", "to": "User", "data": "number of questions of the member", "kind": "scrive", "cite": "internal/service/content/question_service.go:436", "has": "qs.userCommon.UpdateQuestionCount(ctx, question.UserID, userQuestionCount)", "next": [
+          {"to": "queue-activity", "cite": "internal/service/content/question_service.go:442", "has": "qs.activityQueueService.Send(ctx"}
+        ]},
+        {"id": "queue-activity", "from": "Questions, answers, and comments API", "to": "Activity queue", "data": "question-asked timeline activity event", "kind": "scrive", "cite": "internal/service/content/question_service.go:442", "has": "qs.activityQueueService.Send(ctx", "next": [
+          {"to": "notify-followers", "when": "the question is available", "cite": "internal/service/content/question_service.go:450", "has": "if question.Status == entity.QuestionStatusAvailable {"},
+          {"to": "queue-badge-event", "else": true, "cite": "internal/service/content/question_service.go:450", "has": "if question.Status == entity.QuestionStatusAvailable {"}
+        ]},
+        {"id": "notify-followers", "from": "Questions, answers, and comments API", "to": "External notification queue and email worker", "data": "new-question follower notification message", "kind": "scrive", "cite": "internal/service/content/question_service.go:457", "has": "qs.externalNotificationQueueService.Send(ctx", "next": [
+          {"to": "queue-badge-event", "cite": "internal/service/content/question_service.go:461", "has": "qs.eventQueueService.Send(ctx"}
+        ]},
+        {"id": "queue-badge-event", "from": "Questions, answers, and comments API", "to": "Event queue", "data": "question-created badge evaluation event", "kind": "scrive", "cite": "internal/service/content/question_service.go:461", "has": "qs.eventQueueService.Send(ctx", "next": [
+          {"to": "queue-vector-sync", "when": "the question is available", "cite": "internal/service/content/question_service.go:463", "has": "if question.Status == entity.QuestionStatusAvailable {"},
+          {"to": "count-question", "when": "the question is not available, and the member is either not an administrator or moderator or may not post more than 2 links at a time", "cite": "internal/controller/question_controller.go:506", "has": "if !isAdmin || !linkUrlLimitUser {"},
+          {"to": "open-question", "else": true, "cite": "internal/controller/question_controller.go:506", "has": "if !isAdmin || !linkUrlLimitUser {"}
+        ]},
+        {"id": "queue-vector-sync", "from": "Questions, answers, and comments API", "to": "Vector sync queue", "data": "question upsert task for semantic index", "kind": "scrive", "cite": "internal/service/content/question_service.go:464", "has": "qs.vectorSyncService.Send(ctx", "next": [
+          {"to": "count-question", "when": "the member is neither an administrator nor a moderator, or may not post more than 2 links at a time", "cite": "internal/controller/question_controller.go:506", "has": "if !isAdmin || !linkUrlLimitUser {"},
+          {"to": "open-question", "else": true, "cite": "internal/controller/question_controller.go:506", "has": "if !isAdmin || !linkUrlLimitUser {"}
+        ]},
+        {"id": "count-question", "from": "Questions, answers, and comments API", "to": "Cache store", "data": "one more question in the count of the member, which decides if the next one needs a captcha", "kind": "scrive", "cite": "internal/controller/question_controller.go:507", "has": "qc.actionService.ActionRecordAdd(ctx, entity.CaptchaActionQuestion, req.UserID)", "next": [
+          {"to": "open-question", "cite": "internal/controller/question_controller.go:509", "has": "handler.HandleResponse(ctx, err, resp)"}
+        ]},
+        {"id": "open-question", "from": "Questions, answers, and comments API", "to": "Questions feed and detail screens", "data": "saved question, whose page the screen opens for its author whatever its status", "kind": "invia", "cite": "internal/controller/question_controller.go:509", "has": "handler.HandleResponse(ctx, err, resp)", "next": []}
       ],
-      "entries": [{"node": "Questions feed and detail screens", "kind": "controllo dell'interfaccia", "what": "Post question form submission on /questions/ask"}],
+      "entries": [{"node": "Questions feed and detail screens", "kind": "controllo dell'interfaccia", "what": "Post question form submission on /questions/add, where /questions/ask redirects"}],
       "effects": [
-        {"node": "Question", "kind": "state change", "what": "Question persisted with tags and initial revision"},
-        {"node": "Tag", "kind": "state change", "what": "Tag relations and counts updated"},
-        {"node": "Moderation review and report", "kind": "state change", "what": "Revision recorded and review queued if required"},
-        {"node": "Activity queue", "kind": "state change", "what": "Activity message enqueued"},
-        {"node": "External notification queue and email worker", "kind": "state change", "what": "Follower notification enqueued"},
+        {"node": "Cache store", "kind": "state change", "what": "Request recorded for five minutes against duplicates, and forgotten when the question is refused; saved question counted for the captcha, unless the member skips that check"},
+        {"node": "Question", "kind": "state change", "what": "Question persisted as available, pending or deleted, with its links when available"},
+        {"node": "Tag", "kind": "state change", "what": "New tags created, tag relations and counts updated"},
+        {"node": "Moderation review and report", "kind": "state change", "what": "Revision recorded for the question and for each new tag, and review queued if required"},
+        {"node": "User", "kind": "state change", "what": "Question count of the member updated"},
+        {"node": "Activity queue", "kind": "state change", "what": "Activity messages enqueued for the question and for each new tag"},
+        {"node": "External notification queue and email worker", "kind": "state change", "what": "Follower notification enqueued when the question is available"},
         {"node": "Event queue", "kind": "state change", "what": "Badge event enqueued"},
-        {"node": "Vector sync queue", "kind": "state change", "what": "Vector upsert task enqueued"}
+        {"node": "Vector sync queue", "kind": "state change", "what": "Vector upsert task enqueued when the question is available"}
       ]
     },
     {
@@ -3615,6 +3725,10 @@
     {
       "what": "Secondary actions of the same screens have no flow of their own: recovery of deleted posts and tags, pinning and hiding of a question, editing and deletion of comments, tag synonyms and tag deletion, status changes from the admin lists, permanent deletion, badge status, permission levels and the other forms of the site settings",
       "why": "They call the listed API nodes with the same steps as the flows above; their routes and callers are in graph.json."
+    },
+    {
+      "what": "Posting a question together with its own answer (POST /answer/api/v1/question/answer) is not in the flow «Question publication»",
+      "why": "It is a behaviour of its own: the form sends it when the switch to answer your own question is on (ui/src/pages/Questions/Ask/index.tsx:342), and AddQuestionByAnswer (internal/controller/question_controller.go:522) saves the question and then the answer. The flow tells the question posted alone."
     }
   ]
 }

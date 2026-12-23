@@ -73,7 +73,7 @@ Run these from the repository root, with the checkout of the case at its commit,
 python tests/references/reference.py check examples/<case>/system.json <checkout>
 python tests/references/real_references.py <case> <checkout>
 python tests/references/project_files.py <case>
-python tests/references/verify_corpus.py --cases <case> --layers 1,2,3,4
+python tests/references/verify_corpus.py --cases <case> --layers 1,2,3,4,5
 python tests/references/case_pages.py
 ```
 

@@ -1,11 +1,17 @@
-"""Unit tests for the 4-layer corpus verifier (`tests/references/verify_corpus.py`) and upgraded checkers."""
+"""Unit tests for the 5-layer corpus verifier (`tests/references/verify_corpus.py`) and upgraded checkers."""
 from __future__ import annotations
 
+import copy
 import json
 import sys
+from contextlib import closing
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import flow_facts  # noqa: E402
+import project_files  # noqa: E402
 import real_references  # noqa: E402
 import reference  # noqa: E402
 import verify_corpus  # noqa: E402
@@ -354,3 +360,68 @@ def test_github_blob_fetcher_raises_on_truncated_tree_and_graphql_errors():
     }
     with pytest.raises(RuntimeError, match="GraphQL error"):
         fetcher.blobs("https://github.com/org/demo", "a" * 40, ["README.md"])
+
+
+SHEETS = sorted(path.stem for path in flow_facts.SHEETS.glob("*.json"))
+
+
+def _answer(tmp_path: Path, case: str, change=lambda flow: None) -> dict:
+    """What the App answers of the sheet's flow, from the reference after `change`."""
+    from daodan.core import app_view, project_file, project_rows
+
+    source, system, graph = ({**json.loads((real_references.FIXTURES / case / name).read_text(encoding="utf-8"))}
+                             for name in ("source.json", "system.json", "graph.json"))
+    flow = copy.deepcopy(next(one for one in system["flows"] if one["name"] == flow_facts.sheet_of(case)["flow"]))
+    change(flow)
+    rows = project_files.rows_of(source, {**system, "flows": [flow]}, graph, {})
+    path = tmp_path / "case.daodan"
+    path.unlink(missing_ok=True)
+    project_file.create(path, name=case, author="reference", rows=project_rows.assign(rows, {}),
+                        source={"repository_uri": source["repo"], "git_commit": source["commit"]},
+                        analysis={"daodan_version": "reference", "config": {}})
+    with closing(project_file.open_project(path)) as db:
+        return app_view.flow(project_rows.to_envelope(db), f"flow:{flow['name']}")
+
+
+@pytest.mark.parametrize("case", SHEETS)
+def test_l5_the_written_file_tells_the_flow_as_the_source_does(case):
+    assert verify_corpus.check_l5_answer(case) == []
+
+
+@pytest.mark.parametrize("case", SHEETS)
+def test_l5_does_not_depend_on_the_order_the_steps_are_listed_in(tmp_path, case):
+    answer = _answer(tmp_path, case, lambda flow: flow["arrows"].reverse())
+    assert flow_facts.problems(answer, flow_facts.sheet_of(case)) == []
+
+
+def _branches(flow: dict) -> list[dict]:
+    """The steps that lead one way when a condition holds and another when it does not."""
+    return [arrow for arrow in flow["arrows"] if {"when", "else"} <= {key for item in arrow["next"] for key in item}]
+
+
+@pytest.mark.parametrize("case", SHEETS)
+@pytest.mark.parametrize("wrong", ["condition removed", "destinations swapped", "wrong citation", "false link", "succession dropped"])
+def test_l5_fails_on_each_wrong_answer(tmp_path, case, wrong):
+    sheet = flow_facts.sheet_of(case)
+    count = len(_branches(next(one for one in json.loads((real_references.FIXTURES / case / "system.json").read_text(
+        encoding="utf-8"))["flows"] if one["name"] == sheet["flow"])))
+    assert count
+    for index in range(count):
+        def change(flow):
+            arrow = _branches(flow)[index]
+            when = next(item for item in arrow["next"] if "when" in item)
+            other = next(item for item in arrow["next"] if "else" in item)
+            if wrong == "condition removed":
+                for item in arrow["next"]:
+                    item.pop("when", None)
+                    item.pop("else", None)
+            elif wrong == "destinations swapped":
+                when["to"], other["to"] = other["to"], when["to"]
+            elif wrong == "wrong citation":
+                when["cite"] = other["cite"] = f"{when['cite']}0"
+            elif wrong == "false link":
+                next(one for one in flow["arrows"] if not one["next"])["next"] = [
+                    {"to": arrow["id"], "cite": arrow["cite"], "has": arrow["has"]}]
+            else:
+                del arrow["next"]
+        assert flow_facts.problems(_answer(tmp_path, case, change), sheet), (wrong, index)

@@ -2666,9 +2666,12 @@
    ],
    "nodes": [
     "User",
+    "Angular client",
     "Navigation menu (Angular)",
+    "React client",
     "Navigation menu (React)",
-    "Theme preference"
+    "Theme preference",
+    "Browser"
    ],
    "entries": [
     {
@@ -2680,69 +2683,292 @@
      "node": "Navigation menu (React)",
      "kind": "controllo dell'interfaccia",
      "what": "the theme toggle button"
+    },
+    {
+     "node": "Angular client",
+     "kind": "avvio di un processo",
+     "what": "the page loads"
+    },
+    {
+     "node": "React client",
+     "kind": "avvio di un processo",
+     "what": "the page loads"
     }
    ],
    "effects": [
     {
      "node": "Theme preference",
      "kind": "state change",
-     "what": "the theme is kept in the local storage and applied to the page, also at the next load"
+     "what": "the theme is kept in the local storage, for the next load"
+    },
+    {
+     "node": "Browser",
+     "kind": "value shown",
+     "what": "the page in the light or dark colours chosen, or in those of the system when the theme is auto"
     }
    ],
    "arrows": [
     {
+     "id": "angular-click",
      "from": "User",
      "to": "Navigation menu (Angular)",
-     "data": "click on the theme toggle",
+     "data": "click on the theme toggle, which goes from auto to light, from light to dark and from dark to auto",
      "kind": "attiva",
      "cite": "src/Web/ClientApp/src/app/theme-toggle/theme-toggle.component.html:1",
      "has": "(click)=\"cycle()\"",
-     "when": "UseAngular"
+     "when": "UseAngular",
+     "next": [
+      {
+       "to": "angular-keep",
+       "cite": "src/Web/ClientApp/src/app/theme-toggle/theme-toggle.component.ts:31",
+       "has": "this.themeService.setTheme(next[this.themeService.theme()])"
+      }
+     ]
     },
     {
+     "id": "angular-keep",
      "from": "Navigation menu (Angular)",
      "to": "Theme preference",
      "data": "the theme (auto, light or dark) under the local storage key picoColorScheme",
      "kind": "scrive",
      "cite": "src/Web/ClientApp/src/app/theme.service.ts:20",
      "has": "localStorage.setItem(this.STORAGE_KEY, value)",
-     "when": "UseAngular"
+     "when": "UseAngular",
+     "next": [
+      {
+       "to": "angular-follow-system",
+       "when": "the new theme is auto",
+       "cite": "src/Web/ClientApp/src/app/theme.service.ts:25",
+       "has": "if (theme === 'auto')"
+      },
+      {
+       "to": "angular-show-chosen",
+       "else": true,
+       "cite": "src/Web/ClientApp/src/app/theme.service.ts:25",
+       "has": "if (theme === 'auto')"
+      }
+     ]
     },
     {
-     "from": "User",
-     "to": "Navigation menu (React)",
-     "data": "click on the theme toggle",
-     "kind": "attiva",
-     "cite": "src/Web/ClientApp-React/src/components/ThemeToggle.jsx:18",
-     "has": "onClick={() => setTheme(next[theme])}",
-     "when": "UseReact"
+     "id": "angular-early-read",
+     "from": "Theme preference",
+     "to": "Angular client",
+     "data": "the theme kept, read by the script of index.html when the page loads",
+     "kind": "legge",
+     "cite": "src/Web/ClientApp/src/index.html:14",
+     "has": "localStorage.getItem('picoColorScheme')",
+     "when": "UseAngular",
+     "next": [
+      {
+       "to": "angular-early-show",
+       "when": "the theme kept is light or dark",
+       "cite": "src/Web/ClientApp/src/index.html:15",
+       "has": "if (theme && theme !== 'auto')"
+      },
+      {
+       "to": "angular-start-read",
+       "else": true,
+       "cite": "src/Web/ClientApp/src/index.html:15",
+       "has": "if (theme && theme !== 'auto')"
+      }
+     ]
     },
     {
-     "from": "Navigation menu (React)",
-     "to": "Theme preference",
-     "data": "the theme (auto, light or dark) under the local storage key picoColorScheme",
+     "id": "angular-early-show",
+     "from": "Angular client",
+     "to": "Browser",
+     "data": "the kept theme, light or dark, as the attribute data-theme of the page, before the application starts",
      "kind": "scrive",
-     "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:22",
-     "has": "localStorage.setItem(STORAGE_KEY, theme)",
-     "when": "UseReact"
+     "cite": "src/Web/ClientApp/src/index.html:16",
+     "has": "document.documentElement.setAttribute('data-theme', theme)",
+     "when": "UseAngular",
+     "next": [
+      {
+       "to": "angular-start-read",
+       "cite": "src/Web/ClientApp/src/app/nav-menu/nav-menu.component.html:20",
+       "has": "<app-theme-toggle />"
+      }
+     ]
     },
     {
+     "id": "angular-start-read",
      "from": "Theme preference",
      "to": "Navigation menu (Angular)",
-     "data": "the theme kept, at the next load",
+     "data": "the theme kept, or auto when none is, read when the application starts",
      "kind": "legge",
      "cite": "src/Web/ClientApp/src/app/theme.service.ts:12",
      "has": "localStorage.getItem(this.STORAGE_KEY)",
-     "when": "UseAngular"
+     "when": "UseAngular",
+     "next": [
+      {
+       "to": "angular-follow-system",
+       "when": "the theme kept is auto, or none is kept",
+       "cite": "src/Web/ClientApp/src/app/theme.service.ts:25",
+       "has": "if (theme === 'auto')"
+      },
+      {
+       "to": "angular-show-chosen",
+       "else": true,
+       "cite": "src/Web/ClientApp/src/app/theme.service.ts:25",
+       "has": "if (theme === 'auto')"
+      }
+     ]
     },
     {
+     "id": "angular-show-chosen",
+     "from": "Navigation menu (Angular)",
+     "to": "Browser",
+     "data": "the attribute data-theme of the page set to light or dark, so the page takes the colours of that theme",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp/src/app/theme.service.ts:28",
+     "has": "document.documentElement.setAttribute('data-theme', theme)",
+     "when": "UseAngular",
+     "next": []
+    },
+    {
+     "id": "angular-follow-system",
+     "from": "Navigation menu (Angular)",
+     "to": "Browser",
+     "data": "the attribute data-theme of the page removed, so the page follows the light or dark setting of the system",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp/src/app/theme.service.ts:26",
+     "has": "document.documentElement.removeAttribute('data-theme')",
+     "when": "UseAngular",
+     "next": []
+    },
+    {
+     "id": "react-click",
+     "from": "User",
+     "to": "Navigation menu (React)",
+     "data": "click on the theme toggle, which goes from auto to light, from light to dark and from dark to auto",
+     "kind": "attiva",
+     "cite": "src/Web/ClientApp-React/src/components/ThemeToggle.jsx:18",
+     "has": "onClick={() => setTheme(next[theme])}",
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-follow-system",
+       "when": "the new theme is auto",
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+       "has": "if (theme === 'auto')"
+      },
+      {
+       "to": "react-show-chosen",
+       "else": true,
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+       "has": "if (theme === 'auto')"
+      }
+     ]
+    },
+    {
+     "id": "react-early-read",
+     "from": "Theme preference",
+     "to": "React client",
+     "data": "the theme kept, read by the script of index.html when the page loads",
+     "kind": "legge",
+     "cite": "src/Web/ClientApp-React/index.html:16",
+     "has": "localStorage.getItem('picoColorScheme')",
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-early-show",
+       "when": "the theme kept is light or dark",
+       "cite": "src/Web/ClientApp-React/index.html:17",
+       "has": "if (theme && theme !== 'auto')"
+      },
+      {
+       "to": "react-start-read",
+       "else": true,
+       "cite": "src/Web/ClientApp-React/index.html:17",
+       "has": "if (theme && theme !== 'auto')"
+      }
+     ]
+    },
+    {
+     "id": "react-early-show",
+     "from": "React client",
+     "to": "Browser",
+     "data": "the kept theme, light or dark, as the attribute data-theme of the page, before the application starts",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp-React/index.html:18",
+     "has": "document.documentElement.setAttribute('data-theme', theme)",
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-start-read",
+       "cite": "src/Web/ClientApp-React/src/App.jsx:13",
+       "has": "<ThemeProvider>"
+      }
+     ]
+    },
+    {
+     "id": "react-start-read",
      "from": "Theme preference",
      "to": "Navigation menu (React)",
-     "data": "the theme kept, at the next load",
+     "data": "the theme kept, or auto when none is, read when the application starts",
      "kind": "legge",
      "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:13",
      "has": "localStorage.getItem(STORAGE_KEY)",
-     "when": "UseReact"
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-follow-system",
+       "when": "the theme kept is auto, or none is kept",
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+       "has": "if (theme === 'auto')"
+      },
+      {
+       "to": "react-show-chosen",
+       "else": true,
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+       "has": "if (theme === 'auto')"
+      }
+     ]
+    },
+    {
+     "id": "react-show-chosen",
+     "from": "Navigation menu (React)",
+     "to": "Browser",
+     "data": "the attribute data-theme of the page set to light or dark, so the page takes the colours of that theme",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:20",
+     "has": "document.documentElement.setAttribute('data-theme', theme)",
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-keep",
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:22",
+       "has": "localStorage.setItem(STORAGE_KEY, theme)"
+      }
+     ]
+    },
+    {
+     "id": "react-follow-system",
+     "from": "Navigation menu (React)",
+     "to": "Browser",
+     "data": "the attribute data-theme of the page removed, so the page follows the light or dark setting of the system",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:18",
+     "has": "document.documentElement.removeAttribute('data-theme')",
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-keep",
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:22",
+       "has": "localStorage.setItem(STORAGE_KEY, theme)"
+      }
+     ]
+    },
+    {
+     "id": "react-keep",
+     "from": "Navigation menu (React)",
+     "to": "Theme preference",
+     "data": "the theme (auto, light or dark) under the local storage key picoColorScheme, written after a click and at every page load",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:22",
+     "has": "localStorage.setItem(STORAGE_KEY, theme)",
+     "when": "UseReact",
+     "next": []
     }
    ]
   },
