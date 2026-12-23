@@ -5754,7 +5754,7 @@
       ],
       "read_in": "docker/Dockerfile:160",
       "required": false,
-      "default_in": "docker/Dockerfile:158",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -5775,7 +5775,7 @@
       ],
       "read_in": "docker/Dockerfile:42",
       "required": false,
-      "default_in": "docker/Dockerfile:29",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -6748,7 +6748,7 @@
       ],
       "read_in": "docker/Dockerfile:166",
       "required": false,
-      "default_in": "docker/Dockerfile:166",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -7069,10 +7069,10 @@
       },
       "needed_for": [
         "Password sign-in",
-        "First-time setup",
-        "tests of e2e"
+        "First-time setup"
       ],
-      "what": "Password form with the administrator created on an empty database."
+      "what": "Password form with the administrator created on an empty database.",
+      "note": "Command context · tests of e2e."
     },
     {
       "interface": "Web app",
@@ -7124,9 +7124,10 @@
         "at": "tests/fixtures/fixture_users.py:21"
       },
       "needed_for": [
-        "tests of ."
+        "Password sign-in"
       ],
-      "what": "Accounts the API tests register with random names."
+      "what": "Accounts the API tests register with random names.",
+      "note": "Command context · tests of .."
     },
     {
       "interface": "Web app",
@@ -7145,10 +7146,10 @@
       },
       "external": "OpenLDAP",
       "needed_for": [
-        "LDAP sign-in",
-        "tests of e2e"
+        "LDAP sign-in"
       ],
-      "what": "Password form checked by the directory; the test image brings the users bender and professor."
+      "what": "Password form checked by the directory; the test image brings the users bender and professor.",
+      "note": "Command context · tests of e2e."
     },
     {
       "interface": "Web app",
@@ -7169,10 +7170,10 @@
       },
       "external": "OpenID Connect provider",
       "needed_for": [
-        "OpenID Connect sign-in",
-        "tests of e2e"
+        "OpenID Connect sign-in"
       ],
-      "what": "Button of the identity provider; the mock provider of the tests accepts any user and claims."
+      "what": "Button of the identity provider; the mock provider of the tests accepts any user and claims.",
+      "note": "Command context · tests of e2e."
     },
     {
       "interface": null,
@@ -7192,10 +7193,10 @@
       },
       "external": "OpenID Connect provider",
       "needed_for": [
-        "Native client sign-in",
-        "tests of e2e"
+        "Native client sign-in"
       ],
-      "what": "Authorization code that a native app sends to the API."
+      "what": "Authorization code that a native app sends to the API.",
+      "note": "Command context · tests of e2e."
     },
     {
       "interface": "Web app",
