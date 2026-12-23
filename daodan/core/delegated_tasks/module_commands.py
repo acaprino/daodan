@@ -768,14 +768,16 @@ def _placed(based: dict[str, dict], found: dict[str, dict]) -> tuple[dict[str, d
 
 
 def _planned(key: str, one: dict) -> str:
-    """A base item's line in BASE, as FOUND's: `base:<i> type | words | root | place` and a start's marks. The words
+    """A base item's line in BASE, as FOUND's: `base:<i> type | words | root | place` and a start's marks (its build,
+    port and surface: a revision restates what it does not see, so SO FAR shows them all). The words
     are its argv, its names or its quote as a JSON string, its line breaks as written (`commands.TEXT_CHARS` at most),
     and, of a test or a start with none, how it runs (a tool's convention, an image)."""
     said = (" ".join(one["argv"] or one["names"] or ())
             or (one["has"] or "").strip() and json.dumps(one["has"].strip()[:commands.TEXT_CHARS], ensure_ascii=False)
             or f"({one['why'] or one.get('mode')})")
     place = f" | {one['declared_in']}" if one["declared_in"] else ""
-    flags = (" needs_build" if one.get("needs_build") else "") + (f" port {one['port']}" if one["port"] else "")
+    flags = ((" needs_build" if one.get("needs_build") else "") + (f" port {one['port']}" if one["port"] else "")
+             + (f" surface {one['surface']}" if one.get("surface") else ""))
     return f" {key} {one['type']} | {said} | root {one['root']}{place}{flags}"
 
 
@@ -1100,7 +1102,8 @@ def report(entry: dict, gaps, log=lambda voice: None) -> dict | None:
     (`log(voice)`, None or empty where it has none). The run's logs are masked by `container.masker` already; paths,
     details and log pass the secret check too (`secret_mask.masked`), and where it cannot read them none is sent
     (`WITHHELD`). `failed` is the identity of how the module failed (the first voice that did, its gap, its exit code
-    and the masked log): the same twice ends a batch early."""
+    and the masked log, or the gaps' details where it has none, its numbers as `#`: `_steady`): the same twice ends a
+    batch early."""
     from daodan.core import secret_mask
     from daodan.core.container import Gap
 
@@ -1129,7 +1132,13 @@ def report(entry: dict, gaps, log=lambda voice: None) -> dict | None:
             else f"{lines}\nGAPS: {WITHHELD}\nLOG {first['voice']}: {WITHHELD}")
     failed_at = first.get("path") or (site if first["voice"] == "start" else None)
     return {"text": text, "failed": identity([failed_at or first["voice"], first.get("gap"),
-                                              first.get("exit_code"), tail])}
+                                              first.get("exit_code"), _steady(tail or details)])}
+
+
+def _steady(text: str | None) -> str | None:
+    """`text` with what changes from one run of the same failure to the next written as `#`: runs of digits and hex
+    numbers (addresses, durations, times, a temporary file's suffix). A regular expression, as a log has no grammar."""
+    return text if text is None else re.sub(r"0x[0-9a-fA-F]+|\d+", "#", text)
 
 
 def revised(given: dict, record: dict, reports: dict[str, str]) -> dict:
@@ -1402,16 +1411,22 @@ def merged(record: dict, task_record: dict | None, base: dict | None) -> dict:
     return out
 
 
+def _runs(modules: dict) -> dict:
+    """What Kiri runs of each unit's plan: its items' ids, in order (`item`: type, folder and own fields), without the
+    prose the model rewrites at every answer (`why`, `rests_on`, `set_aside`)."""
+    return {name: [one["id"] for one in planned["plan"]] for name, planned in modules.items()}
+
+
 def joined(record: dict, corrected: dict) -> dict:
     """The `ran` `record` with the plans of `corrected`, a correction round's record on `revised` input, laid over
     those of the same units: the next revision, its `revision` the identity of all its plans, the gaps those of both.
-    A round that did not run, that was made on another base or that changes no plan gives `record` itself: there is
-    no revision to run."""
+    A round that did not run, that was made on another base or that changes no item Kiri runs (`_runs`) gives
+    `record` itself: there is no revision to run."""
     before, after = record.get("output") or {}, corrected.get("output") or {}
     if record.get("state") != "ran" or corrected.get("state") != "ran" or after.get("base") != before.get("base"):
         return record
     modules = {**before["modules"], **after["modules"]}
-    if identity(modules) == identity(before["modules"]):
+    if _runs(modules) == _runs(before["modules"]):
         return record
     return {**record, "output": {**before, "modules": modules, "revision": identity(modules)},
             "gaps": [*(record.get("gaps") or ()), *(corrected.get("gaps") or ())]}

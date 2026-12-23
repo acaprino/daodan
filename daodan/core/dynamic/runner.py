@@ -546,7 +546,7 @@ def module_voices(one: dict, number: int, environment: str | None, exec_marks: d
     own = next((gap["kind"] for gap in gaps if gap.get("path") == one["declared_in"]
                 and gap["kind"] not in ("module_environment_failed", "build_failed")), None)
     planned.append({"voice": "start", "state": "passed" if started else "failed",
-                    "gap": None if started else own})
+                    "exit_code": None if started else entry.get("exit"), "gap": None if started else own})
     return module_runtime.voices(planned)
 
 
@@ -645,7 +645,9 @@ def outcome(
             f"exited with code {found.get('exit')}" if found.get("exit") is not None
             else f"was ended by {found.get('signal')}"
         )
-        return {**entry, "state": "not_started"}, gap(
+        # The exit code goes to the start's voice too (`module_voices`), as a build's and a test's do.
+        ended = {"exit": found["exit"]} if found.get("exit") is not None else {}
+        return {**entry, "state": "not_started", **ended}, gap(
             "app_not_started", f"{command} {why} before readiness was confirmed: {log_tail}"
         )
     if state == "not_ready":
