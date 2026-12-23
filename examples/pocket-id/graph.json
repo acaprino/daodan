@@ -3775,6 +3775,32 @@
     "backend/internal/emailverification/service.go:239",
     "backend/internal/usersignup/service.go:143",
     "backend/internal/usersignup/cleanup_job.go:73"
+   ],
+   "reads": [
+    "backend/internal/users/service.go:102",
+    "backend/internal/users/service.go:178",
+    "backend/internal/users/service.go:193",
+    "backend/internal/users/service.go:273",
+    "backend/internal/users/service.go:467",
+    "backend/internal/users/service.go:515",
+    "backend/internal/users/service.go:618",
+    "backend/internal/users/service.go:677",
+    "backend/internal/users/service.go:891",
+    "backend/internal/users/service.go:953",
+    "backend/internal/auditlogs/signin.go:132",
+    "backend/internal/devicelogin/service.go:286",
+    "backend/internal/email/module.go:82",
+    "backend/internal/emailverification/service.go:65",
+    "backend/internal/ldapsync/service.go:768",
+    "backend/internal/oidc/authorization_service.go:252",
+    "backend/internal/oidc/authorization_service.go:655",
+    "backend/internal/oidc/client_service.go:818",
+    "backend/internal/oidc/client_service.go:920",
+    "backend/internal/oidc/client_service.go:1017",
+    "backend/internal/onetimeaccess/service.go:221",
+    "backend/internal/usergroups/service.go:357",
+    "backend/internal/usersignup/cleanup_job.go:90",
+    "backend/internal/scimsync/service.go:703"
    ]
   },
   "database/user_groups": {
@@ -3788,6 +3814,24 @@
     "backend/internal/usergroups/service.go:187",
     "backend/internal/usergroups/service.go:267",
     "backend/internal/usergroups/service.go:392"
+   ],
+   "reads": [
+    "backend/internal/oidc/authorization_service.go:659",
+    "backend/internal/customclaims/service.go:227",
+    "backend/internal/ldapsync/service.go:790",
+    "backend/internal/oidc/client_service.go:764",
+    "backend/internal/usergroups/service.go:71",
+    "backend/internal/usergroups/service.go:89",
+    "backend/internal/usergroups/service.go:206",
+    "backend/internal/usergroups/service.go:298",
+    "backend/internal/usergroups/service.go:412",
+    "backend/internal/users/service.go:346",
+    "backend/internal/users/service.go:426",
+    "backend/internal/users/service.go:800",
+    "backend/internal/users/service.go:863",
+    "backend/internal/usersignup/service.go:363",
+    "backend/internal/usersignup/service.go:439",
+    "backend/internal/scimsync/service.go:681"
    ]
   },
   "database/user_groups_users": {
@@ -3800,6 +3844,12 @@
     "backend/internal/usergroups/service.go:373",
     "backend/internal/users/service.go:436",
     "backend/internal/users/service.go:813"
+   ],
+   "reads": [
+    "backend/internal/ldapsync/service.go:566",
+    "backend/internal/usergroups/service.go:152",
+    "backend/internal/users/service.go:851",
+    "backend/internal/scimsync/service.go:722"
    ]
   },
   "database/custom_claims": {
@@ -3811,6 +3861,12 @@
    "writes": [
     "backend/internal/customclaims/service.go:150",
     "backend/internal/customclaims/service.go:180"
+   ],
+   "reads": [
+    "backend/internal/customclaims/service.go:131",
+    "backend/internal/customclaims/service.go:192",
+    "backend/internal/customclaims/service.go:208",
+    "backend/internal/customclaims/service.go:260"
    ]
   },
   "database/kv": {
@@ -3830,6 +3886,16 @@
     "backend/internal/webauthn/metadata_job.go:257",
     "backend/internal/utils/jwk/key_provider_database.go:109",
     "backend/internal/utils/jwk/key_provider_database.go:139"
+   ],
+   "reads": [
+    "backend/internal/appassets/bootstrap.go:29",
+    "backend/internal/appassets/service.go:31",
+    "backend/internal/appassets/service.go:157",
+    "backend/internal/environment/service.go:70",
+    "backend/internal/utils/jwk/key_provider_database.go:59",
+    "backend/internal/version/version.go:66",
+    "backend/internal/version/version.go:86",
+    "backend/internal/webauthn/metadata_job.go:71"
    ]
   },
   "database/storage": {
@@ -3843,6 +3909,13 @@
     "backend/internal/storage/database.go:199",
     "backend/internal/storage/database.go:215",
     "backend/internal/storage/database.go:229"
+   ],
+   "reads": [
+    "backend/internal/storage/database.go:124",
+    "backend/internal/storage/database.go:147",
+    "backend/internal/storage/database.go:183",
+    "backend/internal/storage/database.go:253",
+    "backend/internal/storage/database.go:292"
    ]
   },
   "database/user_authorized_oidc_clients": {
@@ -3856,6 +3929,12 @@
     "backend/internal/oidc/authorization_service.go:920",
     "backend/internal/oidc/client_service.go:888",
     "backend/internal/oidc/store.go:252"
+   ],
+   "reads": [
+    "backend/internal/oidc/authorization_service.go:909",
+    "backend/internal/oidc/authorization_service.go:932",
+    "backend/internal/oidc/client_service.go:870",
+    "backend/internal/oidc/end_session_service.go:85"
    ]
   },
   "database/apis": {
@@ -3871,6 +3950,12 @@
     "backend/internal/api/service.go:190",
     "backend/internal/api/service.go:295",
     "backend/internal/api/service.go:358"
+   ],
+   "reads": [
+    "backend/internal/api/bootstrap.go:24",
+    "backend/internal/api/module.go:110",
+    "backend/internal/api/service.go:105",
+    "backend/internal/api/service.go:488"
    ]
   },
   "database/api_permissions": {
@@ -3887,6 +3972,13 @@
     "backend/internal/api/service.go:338",
     "backend/internal/api/service.go:348",
     "backend/internal/api/service.go:1156"
+   ],
+   "reads": [
+    "backend/internal/api/bootstrap.go:83",
+    "backend/internal/api/service.go:105",
+    "backend/internal/api/service.go:445",
+    "backend/internal/api/service.go:602",
+    "backend/internal/claimmappingpolicy/custom_scope.go:143"
    ]
   },
   "database/oauth2_jtis": {
@@ -3898,6 +3990,9 @@
    "writes": [
     "backend/internal/oidc/store.go:327",
     "backend/internal/oidc/cleanup.go:27"
+   ],
+   "reads": [
+    "backend/internal/oidc/store.go:315"
    ]
   },
   "database/interaction_sessions": {
@@ -3911,6 +4006,9 @@
     "backend/internal/oidc/interaction_session_service.go:62",
     "backend/internal/oidc/interaction_session_service.go:76",
     "backend/internal/oidc/cleanup.go:35"
+   ],
+   "reads": [
+    "backend/internal/oidc/interaction_session_service.go:40"
    ]
   },
   "database/webauthn_sessions": {
@@ -3926,6 +4024,11 @@
     "backend/internal/webauthn/service.go:373",
     "backend/internal/webauthn/service.go:581",
     "backend/internal/webauthn/cleanup.go:17"
+   ],
+   "reads": [
+    "backend/internal/webauthn/service.go:215",
+    "backend/internal/webauthn/service.go:373",
+    "backend/internal/webauthn/service.go:581"
    ]
   },
   "database/oauth2_sessions": {
@@ -3950,6 +4053,13 @@
     "backend/internal/oidc/store.go:1033",
     "backend/internal/oidc/store.go:1041",
     "backend/internal/oidc/cleanup.go:19"
+   ],
+   "reads": [
+    "backend/internal/oidc/store.go:520",
+    "backend/internal/oidc/store.go:574",
+    "backend/internal/oidc/store.go:644",
+    "backend/internal/oidc/store.go:1003",
+    "backend/internal/oidc/store.go:1018"
    ]
   },
   "database/api_keys": {
@@ -3965,6 +4075,9 @@
     "backend/internal/apikey/service.go:239",
     "backend/internal/apikey/service.go:271",
     "backend/internal/apikey/service.go:318"
+   ],
+   "reads": [
+    "backend/internal/apikey/service.go:108"
    ]
   },
   "database/oidc_clients": {
@@ -3987,6 +4100,18 @@
     "backend/internal/oidc/store.go:307",
     "backend/internal/claimmappingpolicy/service.go:194",
     "backend/internal/claimmappingpolicy/service.go:224"
+   ],
+   "reads": [
+    "backend/internal/api/service.go:885",
+    "backend/internal/feature/service.go:146",
+    "backend/internal/oidc/authorization_service.go:53",
+    "backend/internal/oidc/client_service.go:91",
+    "backend/internal/oidc/client_service.go:121",
+    "backend/internal/oidc/client_service.go:125",
+    "backend/internal/oidc/client_service.go:1160",
+    "backend/internal/oidc/store.go:341",
+    "backend/internal/scimsync/service.go:218",
+    "backend/internal/usergroups/service.go:456"
    ]
   },
   "database/reauthentication_tokens": {
@@ -3999,6 +4124,9 @@
     "backend/internal/webauthn/service.go:713",
     "backend/internal/webauthn/service.go:736",
     "backend/internal/webauthn/cleanup.go:26"
+   ],
+   "reads": [
+    "backend/internal/webauthn/service.go:713"
    ]
   },
   "database/scim_service_providers": {
@@ -4013,6 +4141,12 @@
     "backend/internal/scimsync/service.go:230",
     "backend/internal/scimsync/service.go:324",
     "backend/internal/cmds/encryption_key_rotate.go:226"
+   ],
+   "reads": [
+    "backend/internal/scimsync/service.go:90",
+    "backend/internal/scimsync/service.go:105",
+    "backend/internal/scimsync/service.go:117",
+    "backend/internal/scimsync/service.go:170"
    ]
   },
   "database/webauthn_credentials": {
@@ -4025,6 +4159,9 @@
     "backend/internal/webauthn/service.go:290",
     "backend/internal/webauthn/service.go:465",
     "backend/internal/webauthn/service.go:491"
+   ],
+   "reads": [
+    "backend/internal/webauthn/service.go:442"
    ]
   },
   "database/oidc_claim_mapping_policies": {
@@ -4042,6 +4179,13 @@
     "backend/internal/claimmappingpolicy/service.go:344",
     "backend/internal/claimmappingpolicy/service.go:416",
     "backend/internal/claimmappingpolicy/service.go:423"
+   ],
+   "reads": [
+    "backend/internal/claimmappingpolicy/bootstrap.go:39",
+    "backend/internal/claimmappingpolicy/custom_scope.go:175",
+    "backend/internal/claimmappingpolicy/custom_scope.go:203",
+    "backend/internal/claimmappingpolicy/service.go:113",
+    "backend/internal/claimmappingpolicy/service.go:366"
    ]
   },
   "database/audit_logs": {
@@ -4054,6 +4198,12 @@
     "backend/internal/auditlogs/service.go:64",
     "backend/internal/auditlogs/service.go:86",
     "backend/internal/auditlogs/cleanup_job.go:63"
+   ],
+   "reads": [
+    "backend/internal/auditlogs/service.go:192",
+    "backend/internal/auditlogs/service.go:229",
+    "backend/internal/auditlogs/signin.go:64",
+    "backend/internal/auditlogs/signin.go:81"
    ]
   },
   "database/oidc_custom_scopes": {
@@ -4066,6 +4216,14 @@
     "backend/internal/claimmappingpolicy/custom_scope.go:91",
     "backend/internal/claimmappingpolicy/custom_scope.go:125",
     "backend/internal/claimmappingpolicy/custom_scope.go:169"
+   ],
+   "reads": [
+    "backend/internal/claimmappingpolicy/custom_scope.go:38",
+    "backend/internal/claimmappingpolicy/custom_scope.go:76",
+    "backend/internal/claimmappingpolicy/custom_scope.go:108",
+    "backend/internal/claimmappingpolicy/custom_scope.go:240",
+    "backend/internal/claimmappingpolicy/custom_scope.go:252",
+    "backend/internal/api/service.go:219"
    ]
   },
   "actor-state/francis.db": {
@@ -4145,6 +4303,10 @@
     "backend/internal/oidc/client_service.go:224",
     "backend/internal/oidc/client_service.go:778",
     "backend/internal/usergroups/service.go:470"
+   ],
+   "reads": [
+    "backend/internal/oidc/authorization_service.go:659",
+    "backend/internal/oidc/client_service.go:121"
    ]
   },
   "database/oidc_clients_allowed_apis": {
@@ -4157,6 +4319,11 @@
     "backend/internal/api/service.go:517",
     "backend/internal/api/service.go:839",
     "backend/internal/api/service.go:1179"
+   ],
+   "reads": [
+    "backend/internal/api/module.go:65",
+    "backend/internal/api/service.go:417",
+    "backend/internal/api/service.go:578"
    ]
   },
   "database/oidc_clients_allowed_api_permissions": {
@@ -4168,6 +4335,10 @@
    "writes": [
     "backend/internal/api/service.go:530",
     "backend/internal/api/service.go:847"
+   ],
+   "reads": [
+    "backend/internal/api/service.go:445",
+    "backend/internal/api/service.go:602"
    ]
   }
  },

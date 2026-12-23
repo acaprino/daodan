@@ -6734,11 +6734,10 @@
         "user": "tim"
       },
       "needed_for": [
-        "tests of pocket-id-tests",
         "Passkey sign-in"
       ],
       "what": "Passkey (WebAuthn) sign-in; the e2e build seeds users with stored passkeys through POST /api/test/reset",
-      "note": "method certificate: the method list is closed and a passkey is a public-key credential"
+      "note": "method certificate: the method list is closed and a passkey is a public-key credential Command context · tests of pocket-id-tests."
     },
     {
       "interface": "Web interface",
@@ -6825,10 +6824,10 @@
         "user": "3654a746-35d4-4321-ac61-0bdcff2b4055"
       },
       "needed_for": [
-        "Token issuance and user info",
-        "tests of pocket-id-tests"
+        "Token issuance and user info"
       ],
-      "what": "Confidential OIDC client authenticating to the token endpoint with its client secret (client_secret_basic or client_secret_post); the e2e build seeds client secrets, an administrator creates them otherwise"
+      "what": "Confidential OIDC client authenticating to the token endpoint with its client secret (client_secret_basic or client_secret_post); the e2e build seeds client secrets, an administrator creates them otherwise",
+      "note": "Command context · tests of pocket-id-tests."
     },
     {
       "interface": null,
@@ -6862,10 +6861,10 @@
       },
       "needed_for": [
         "Token issuance and user info",
-        "tests of pocket-id-tests",
         "Client authentication with a federated identity"
       ],
-      "what": "OIDC client authenticating with a JWT client assertion signed by a federated identity provider; the e2e build signs assertions with POST /api/externalidp/sign"
+      "what": "OIDC client authenticating with a JWT client assertion signed by a federated identity provider; the e2e build signs assertions with POST /api/externalidp/sign",
+      "note": "Command context · tests of pocket-id-tests."
     },
     {
       "interface": null,
@@ -6881,10 +6880,10 @@
       },
       "needed_for": [
         "MCP tool access",
-        "tests of pocket-id-tests",
         "Request authentication"
       ],
-      "what": "OAuth bearer access token issued by Pocket ID itself, accepted by the MCP endpoint and the REST API; the e2e build mints one with POST /api/test/accesstoken"
+      "what": "OAuth bearer access token issued by Pocket ID itself, accepted by the MCP endpoint and the REST API; the e2e build mints one with POST /api/test/accesstoken",
+      "note": "Command context · tests of pocket-id-tests."
     },
     {
       "interface": "Web interface",
@@ -6931,9 +6930,10 @@
         "at": "packages/tests/data.ts:133"
       },
       "needed_for": [
-        "tests of pocket-id-tests"
+        "Continuous integration"
       ],
-      "what": "The browser specs start signed in: the setup project puts the session cookie of a seeded session in the browser"
+      "what": "The browser specs start signed in: the setup project puts the session cookie of a seeded session in the browser",
+      "note": "Command context · tests of pocket-id-tests."
     },
     {
       "interface": null,
@@ -6951,10 +6951,10 @@
         "user": "admin"
       },
       "needed_for": [
-        "LDAP user and group import",
-        "tests of pocket-id-tests"
+        "LDAP user and group import"
       ],
-      "what": "Administrator sign-in to the test LLDAP, used by the seed script to create the users and groups"
+      "what": "Administrator sign-in to the test LLDAP, used by the seed script to create the users and groups",
+      "note": "Command context · tests of pocket-id-tests."
     },
     {
       "interface": null,
