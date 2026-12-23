@@ -96,7 +96,8 @@
         "src/network/mod.rs::discover_dynamic_resources",
         "src/network/stream.rs::fetch_previous_logs",
         "src/network/stream.rs::stream_aggregate_logs",
-        "src/app/nodes.rs::get_node_metrics"
+        "src/app/nodes.rs::get_node_metrics",
+        "src/app/ns.rs"
       ]
     },
     {
@@ -1745,9 +1746,7 @@
       ],
       "reads": [
         "src/network/mod.rs::load_local_kubeconfig",
-        "src/network/mod.rs::load_kubeconfig_path",
-        "src/network/mod.rs::get_client",
-        "src/event/events.rs::kubeconfig_watch_paths"
+        "src/network/mod.rs::load_kubeconfig_path"
       ],
       "writes": []
     },
@@ -1783,7 +1782,7 @@
       ],
       "reads": [],
       "writes": [
-        "src/handlers/mod.rs::dump_error_history"
+        "src/handlers/mod.rs::write_error_history_file"
       ]
     },
     "human-panic crash report": {
@@ -2012,6 +2011,318 @@
       ],
       "reads": [
         "scripts/uat/harness.py:82"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:20",
+        ".github/workflows/cd.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:16",
+        ".github/workflows/cd.yml:25",
+        ".github/workflows/cd.yml:27"
+      ]
+    },
+    {
+      "key": "RELEASE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:83",
+        ".github/workflows/cd.yml:212",
+        ".github/workflows/cd.yml:265",
+        ".github/workflows/cd.yml:322",
+        ".github/workflows/cd.yml:411",
+        ".github/workflows/publish-homebrew-manual.yml:34",
+        ".github/workflows/publish-windows-packages-manual.yml:34",
+        ".github/workflows/publish-aur-manual.yml:52",
+        ".github/workflows/publish-aur-manual.yml:134"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:86",
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/cd.yml:234",
+        ".github/workflows/cd.yml:275",
+        ".github/workflows/cd.yml:276",
+        ".github/workflows/cd.yml:294",
+        ".github/workflows/cd.yml:304",
+        ".github/workflows/cd.yml:335",
+        ".github/workflows/publish-homebrew-manual.yml:63",
+        ".github/workflows/publish-homebrew-manual.yml:72",
+        ".github/workflows/publish-windows-packages-manual.yml:58",
+        ".github/workflows/publish-windows-packages-manual.yml:59",
+        ".github/workflows/publish-windows-packages-manual.yml:70",
+        ".github/workflows/publish-windows-packages-manual.yml:75",
+        ".github/workflows/publish-windows-packages-manual.yml:84",
+        ".github/workflows/publish-aur-manual.yml:154",
+        ".github/workflows/publish-aur-manual.yml:175",
+        ".github/workflows/cd.yml:288",
+        ".github/workflows/cd.yml:426",
+        ".github/workflows/publish-aur-manual.yml:75",
+        ".github/workflows/publish-homebrew-manual.yml:48",
+        ".github/workflows/publish-windows-packages-manual.yml:48"
+      ]
+    },
+    {
+      "key": "RELEASE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:132",
+        ".github/workflows/cd.yml:152",
+        ".github/workflows/cicd-test.yml:94",
+        ".github/workflows/cicd-test.yml:114"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:158",
+        ".github/workflows/cd.yml:159",
+        ".github/workflows/cd.yml:165",
+        ".github/workflows/cd.yml:129",
+        ".github/workflows/cd.yml:149",
+        ".github/workflows/cicd-test.yml:91",
+        ".github/workflows/cicd-test.yml:111"
+      ]
+    },
+    {
+      "key": "MACOS_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:206",
+        ".github/workflows/publish-homebrew-manual.yml:57"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:216",
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/publish-homebrew-manual.yml:63"
+      ]
+    },
+    {
+      "key": "MACOS_SHA_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:208",
+        ".github/workflows/publish-homebrew-manual.yml:58"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:217",
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/publish-homebrew-manual.yml:63"
+      ]
+    },
+    {
+      "key": "LINUX_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:210",
+        ".github/workflows/publish-homebrew-manual.yml:59"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:218",
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/publish-homebrew-manual.yml:63"
+      ]
+    },
+    {
+      "key": "WINDOWS_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:263",
+        ".github/workflows/publish-windows-packages-manual.yml:54"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:269",
+        ".github/workflows/cd.yml:275",
+        ".github/workflows/cd.yml:294",
+        ".github/workflows/cd.yml:276",
+        ".github/workflows/publish-windows-packages-manual.yml:58",
+        ".github/workflows/publish-windows-packages-manual.yml:59",
+        ".github/workflows/publish-windows-packages-manual.yml:75"
+      ]
+    },
+    {
+      "key": "SHA_X86",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-aur-manual.yml:168"
+      ],
+      "reads": [
+        ".github/workflows/publish-aur-manual.yml:178"
+      ]
+    },
+    {
+      "key": "SHA_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-aur-manual.yml:169"
+      ],
+      "reads": [
+        ".github/workflows/publish-aur-manual.yml:179"
+      ]
+    },
+    {
+      "key": "RELEASE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:645",
+        ".github/workflows/publish-site-manual.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:657",
+        ".github/workflows/cd.yml:669",
+        ".github/workflows/cd.yml:695",
+        ".github/workflows/publish-site-manual.yml:46",
+        ".github/workflows/publish-site-manual.yml:77"
+      ]
+    },
+    {
+      "key": "SCRIPT_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-site-manual.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/publish-site-manual.yml:58"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:92",
+        ".github/workflows/cd.yml:161",
+        ".github/workflows/cd.yml:380",
+        ".github/workflows/publish-install-scripts-manual.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:92",
+        ".github/workflows/cd.yml:161",
+        ".github/workflows/cd.yml:380",
+        ".github/workflows/publish-aur-manual.yml:150",
+        ".github/workflows/publish-homebrew-manual.yml:44",
+        ".github/workflows/publish-install-scripts-manual.yml:40",
+        ".github/workflows/publish-install-scripts-manual.yml:50",
+        ".github/workflows/publish-windows-packages-manual.yml:44"
+      ]
+    },
+    {
+      "key": "KDASH_RS_GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:229",
+        ".github/workflows/cd.yml:281",
+        ".github/workflows/cd.yml:299",
+        ".github/workflows/cd.yml:661",
+        ".github/workflows/publish-homebrew-manual.yml:67",
+        ".github/workflows/publish-site-manual.yml:50",
+        ".github/workflows/publish-windows-packages-manual.yml:63",
+        ".github/workflows/publish-windows-packages-manual.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:229",
+        ".github/workflows/cd.yml:281",
+        ".github/workflows/cd.yml:299",
+        ".github/workflows/cd.yml:661",
+        ".github/workflows/publish-homebrew-manual.yml:67",
+        ".github/workflows/publish-site-manual.yml:50",
+        ".github/workflows/publish-windows-packages-manual.yml:63",
+        ".github/workflows/publish-windows-packages-manual.yml:79"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:330"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:330"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:331"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:331"
+      ]
+    },
+    {
+      "key": "CARGO_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:354",
+        ".github/workflows/cicd-test.yml:131"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:354",
+        ".github/workflows/cicd-test.yml:131"
+      ]
+    },
+    {
+      "key": "AUR_SSH_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:443",
+        ".github/workflows/cd.yml:602",
+        ".github/workflows/publish-aur-manual.yml:92",
+        ".github/workflows/publish-aur-manual.yml:193",
+        ".github/workflows/publish-aur-manual.yml:255"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:443",
+        ".github/workflows/cd.yml:602",
+        ".github/workflows/publish-aur-manual.yml:92",
+        ".github/workflows/publish-aur-manual.yml:193",
+        ".github/workflows/publish-aur-manual.yml:255"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:20",
+        ".github/workflows/cd.yml:22",
+        ".github/workflows/cd.yml:83",
+        ".github/workflows/cd.yml:132",
+        ".github/workflows/cd.yml:206",
+        ".github/workflows/cd.yml:208",
+        ".github/workflows/cd.yml:210",
+        ".github/workflows/cd.yml:212",
+        ".github/workflows/cd.yml:263",
+        ".github/workflows/cd.yml:265",
+        ".github/workflows/cd.yml:322",
+        ".github/workflows/cicd-test.yml:94",
+        ".github/workflows/publish-homebrew-manual.yml:57",
+        ".github/workflows/publish-homebrew-manual.yml:58",
+        ".github/workflows/publish-homebrew-manual.yml:59",
+        ".github/workflows/publish-windows-packages-manual.yml:54"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:22"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-aur-manual.yml:162"
+      ],
+      "reads": [
+        ".github/workflows/publish-aur-manual.yml:162",
+        ".github/workflows/publish-aur-manual.yml:163"
       ]
     }
   ],

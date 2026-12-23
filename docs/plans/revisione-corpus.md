@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 189 di 238** · in corso 49 · da iniziare 0 · terzo passaggio fatto su 55 · aggiornato il 23/12/2026 alle 11:53, ora italiana
+**Chiusi 189 di 238** · in corso 49 · da iniziare 0 · terzo passaggio fatto su 56 · aggiornato il 23/12/2026 alle 11:53, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 54958 voci aggiunte, 15381 corrette e 4011 rimosse. Una voce sostituita con una più precisa conta
+In tutto 54982 voci aggiunte, 15383 corrette e 4012 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -23,6 +23,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [sveltekit-realworld](../../examples/sveltekit-realworld/) | 3 | 8 | 0 | 22 → 22 | 5 → 5 | 0 → 0 | 26 → 28 | 23/12 11:53 |
 | [saaskit-deno](../../examples/saaskit-deno/) | 7 | 3 | 0 | 25 → 26 | 18 → 18 | 1 → 1 | 24 → 25 | 23/12 11:53 |
 | [kuvasz](../../examples/kuvasz/) | 574 | 185 | 20 | 61 → 70 | 58 → 81 | 4 → 10 | 53 → 53 | 23/12 11:53 |
+| [kdash](../../examples/kdash/) | 319 | 94 | 9 | 27 → 48 | 33 → 93 | 5 → 19 | 11 → 12 | 23/12 11:53 |
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 11:53 |
 | [clsx](../../examples/clsx/) | 3 | 6 | 1 | 6 → 6 | 6 → 6 | 0 → 0 | 6 → 7 | 23/12 11:53 |
 | [auth0-go](../../examples/auth0-go/) | 2 | 5 | 0 | 18 → 18 | 38 → 38 | 0 → 0 | 33 → 35 | 23/12 11:53 |
@@ -182,7 +183,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [memos](../../examples/memos/) | 409 | 86 | 22 | 51 → 126 | 34 → 70 | 3 → 8 | 45 → 47 | 23/12 10:16 |
 | [subtitleedit](../../examples/subtitleedit/) | 831 | 59 | 10 | 7 → 94 | 25 → 97 | 4 → 4 | 4 → 25 | 23/12 10:14 |
 | [jellyfin](../../examples/jellyfin/) | 230 | 163 | 23 | 91 → 138 | 63 → 68 | 2 → 5 | 42 → 53 | 23/12 10:11 |
-| [kdash](../../examples/kdash/) | 295 | 92 | 8 | 27 → 48 | 33 → 92 | 5 → 19 | 11 → 12 | 23/12 09:14 |
 | [symfony-demo](../../examples/symfony-demo/) | 54 | 58 | 14 | 30 → 32 | 20 → 20 | 0 → 0 | 57 → 49 | 23/12 08:59 |
 | [streamlit-uber-pickups](../../examples/streamlit-uber-pickups/) | 8 | 13 | 6 | 3 → 4 | 6 → 4 | 0 → 0 | 16 → 17 | 23/12 08:59 |
 | [solid-hackernews](../../examples/solid-hackernews/) | 22 | 21 | 11 | 8 → 8 | 6 → 7 | 0 → 1 | 23 → 24 | 23/12 08:59 |

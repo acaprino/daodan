@@ -832,12 +832,6 @@
             "name": "/tmp/kdash-uat-venv/bin/python",
             "at": "scripts/uat/README.md:36"
           }
-        ],
-        "services": [
-          {
-            "name": "Kubernetes",
-            "at": "src/network/mod.rs:403"
-          }
         ]
       },
       "what": "Drives the built dashboard in a pseudo-terminal with the example program, which holds two assertions on the screen.",
@@ -1010,9 +1004,7 @@
         "cargo",
         "publish",
         "--token",
-        "${{",
-        "secrets.CARGO_API_KEY",
-        "}}",
+        "${{ secrets.CARGO_API_KEY }}",
         "--allow-dirty",
         "--dry-run"
       ],
@@ -1228,20 +1220,12 @@
       "argv": [
         "python",
         "./deployment/homebrew/packager.py",
-        "${{",
-        "env.RELEASE_VERSION",
-        "}}",
+        "${{ env.RELEASE_VERSION }}",
         "./deployment/homebrew/kdash.rb.template",
         "./kdash.rb",
-        "${{",
-        "env.MACOS_SHA",
-        "}}",
-        "${{",
-        "env.MACOS_SHA_ARM",
-        "}}",
-        "${{",
-        "env.LINUX_SHA",
-        "}}"
+        "${{ env.MACOS_SHA }}",
+        "${{ env.MACOS_SHA_ARM }}",
+        "${{ env.LINUX_SHA }}"
       ],
       "source": "ci",
       "grade": "dichiarato",
@@ -1286,14 +1270,10 @@
       "argv": [
         "python",
         "./deployment/chocolatey/packager.py",
-        "${{",
-        "env.RELEASE_VERSION",
-        "}}",
+        "${{ env.RELEASE_VERSION }}",
         "./deployment/chocolatey/kdash.nuspec.template",
         "./kdash.nuspec",
-        "${{",
-        "env.WINDOWS_SHA",
-        "}}"
+        "${{ env.WINDOWS_SHA }}"
       ],
       "source": "ci",
       "grade": "dichiarato",
@@ -1330,14 +1310,10 @@
       "argv": [
         "python",
         "./deployment/chocolatey/packager.py",
-        "${{",
-        "env.RELEASE_VERSION",
-        "}}",
+        "${{ env.RELEASE_VERSION }}",
         "./deployment/chocolatey/chocolateyinstall.ps1.template",
         "./chocolateyinstall.ps1",
-        "${{",
-        "env.WINDOWS_SHA",
-        "}}"
+        "${{ env.WINDOWS_SHA }}"
       ],
       "source": "ci",
       "grade": "dichiarato",
@@ -1374,14 +1350,10 @@
       "argv": [
         "python",
         "./deployment/scoop/packager.py",
-        "${{",
-        "env.RELEASE_VERSION",
-        "}}",
+        "${{ env.RELEASE_VERSION }}",
         "./deployment/scoop/kdash.json.template",
         "./kdash.json",
-        "${{",
-        "env.WINDOWS_SHA",
-        "}}"
+        "${{ env.WINDOWS_SHA }}"
       ],
       "source": "ci",
       "grade": "dichiarato",
@@ -1439,7 +1411,11 @@
             "download",
             "$RELEASE_VERSION",
             "--dir",
-            "shas"
+            "shas",
+            "--pattern",
+            "kdash-linux.sha256",
+            "--pattern",
+            "kdash-aarch64-gnu.sha256"
           ],
           "declared_in": ".github/workflows/publish-aur-manual.yml:154"
         }
@@ -1541,7 +1517,7 @@
         ]
       },
       "what": "Writes .SRCINFO of the kdash-git package of the AUR in an Arch Linux container, and lints it with namcap.",
-      "note": "publish-aur-manual.yml:184 does the same for kdash-bin. The script of the container is shortened here: it first installs namcap with pacman and changes user.",
+      "note": "publish-aur-manual.yml:184 does the same for kdash-bin. The script of the container is shortened here: it first installs namcap with pacman and changes user. The inline script is abridged. The build runs as user b inside the container.",
       "in_daodan": "not measured"
     },
     {
@@ -2206,7 +2182,8 @@
         ]
       },
       "what": "Installs the published binary from the tap of the project.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": " Upgrade is documented at README.md:74."
     },
     {
       "kind": "prepares",
@@ -2272,7 +2249,7 @@
         ]
       },
       "what": "Installs the published Windows binary with Chocolatey.",
-      "note": "README.md:94 fixes the version.",
+      "note": "README.md:94 fixes the version. Upgrade is documented at README.md:100.",
       "in_daodan": "not measured"
     },
     {
@@ -2948,7 +2925,11 @@
             "python3",
             "./deployment/homebrew/packager.py",
             "${{ env.RELEASE_VERSION }}",
-            "./deployment/homebrew/kdash.rb.template"
+            "./deployment/homebrew/kdash.rb.template",
+            "./kdash.rb",
+            "${{ env.MACOS_SHA }}",
+            "${{ env.MACOS_SHA_ARM }}",
+            "${{ env.LINUX_SHA }}"
           ],
           "declared_in": ".github/workflows/publish-homebrew-manual.yml:63"
         }
@@ -3639,6 +3620,39 @@
       },
       "what": "Creates the tag of the version and pushes it, which starts the release workflow.",
       "note": "Called as make release V=<tag>.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "test_data/load-test.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "test_data/load-test.yaml:6",
+      "has": "kubectl apply -f test_data/load-test.yaml",
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "test_data/load-test.yaml:6"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes",
+            "at": "test_data/load-test.yaml:6"
+          }
+        ]
+      },
+      "what": "Apply the load-test resources to the selected cluster.",
+      "note": "Optional load test. Creates resources in the active Kubernetes cluster.",
       "in_daodan": "not measured"
     }
   ],
@@ -4474,7 +4488,7 @@
           "how": "reference"
         }
       ],
-      "what": "Git ref of the install scripts copied by the manual website workflow."
+      "what": "Tag used for the site version and the source header in the copied install scripts."
     },
     {
       "name": "GH_TOKEN",
@@ -4580,11 +4594,6 @@
         {
           "where": "ci",
           "at": ".github/workflows/cd.yml:380",
-          "how": "secret"
-        },
-        {
-          "where": "ci",
-          "at": ".github/workflows/publish-install-scripts-manual.yml:50",
           "how": "secret"
         }
       ],
@@ -4788,21 +4797,6 @@
       "default_in": null,
       "set_in": [],
       "what": "Make variable with the tag that make release creates and pushes."
-    },
-    {
-      "name": "EDITOR",
-      "secret": false,
-      "required": false,
-      "units": [
-        "kdash"
-      ],
-      "used_for": [
-        "starts"
-      ],
-      "read_in": "src/cmd/edit.rs:60",
-      "default_in": null,
-      "set_in": [],
-      "what": "Editor opened by kubectl edit from the dashboard. kubectl reads it, not kdash."
     },
     {
       "name": "SHELL",
@@ -5056,6 +5050,59 @@
       "default_in": null,
       "set_in": [],
       "what": "Folder of the crate, given by Cargo at compile time. Only tests read it, to find their sample files."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/cd.yml:20",
+        ".github/workflows/cd.yml:22",
+        ".github/workflows/cd.yml:83",
+        ".github/workflows/cd.yml:132",
+        ".github/workflows/cd.yml:206",
+        ".github/workflows/cd.yml:208",
+        ".github/workflows/cd.yml:210",
+        ".github/workflows/cd.yml:212",
+        ".github/workflows/cd.yml:263",
+        ".github/workflows/cd.yml:265",
+        ".github/workflows/cd.yml:322",
+        ".github/workflows/cicd-test.yml:94",
+        ".github/workflows/publish-homebrew-manual.yml:57",
+        ".github/workflows/publish-homebrew-manual.yml:58",
+        ".github/workflows/publish-homebrew-manual.yml:59",
+        ".github/workflows/publish-windows-packages-manual.yml:54"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/cd.yml:22",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/publish-aur-manual.yml:162",
+        ".github/workflows/publish-aur-manual.yml:163"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
@@ -5076,7 +5123,7 @@
       "needed_for": [
         "Cluster connection from the kubeconfig"
       ],
-      "what": "kdash signs in to the cluster with the credentials of the selected kubeconfig context: a token, a client certificate or the command of a provider. It has no sign-in screen. On an authentication error it runs kubectl cluster-info and tries again (src/network/mod.rs:174)."
+      "what": "Use the credentials of the selected kubeconfig context. On an authentication error while refreshing the client, try kubectl cluster-info and retry once (src/network/mod.rs:171)."
     },
     {
       "interface": "Terminal dashboard",
@@ -5099,7 +5146,7 @@
     {
       "class": "external_account_required",
       "unit": "kdash",
-      "what": "Running kdash needs a reachable Kubernetes cluster and a kubeconfig with credentials for it",
+      "what": "Showing cluster data requires a reachable Kubernetes cluster with a configured client or in-cluster access (src/network/mod.rs:351).",
       "why": "Every view lists resources with the credentials of the kubeconfig (src/network/mod.rs:359). Describe, exec, edit and port-forward also need kubectl on PATH (CONTRIBUTING.md:9). The repository has demo manifests under test_data/ and a k3d hint (README.md:375), but no cluster, kubeconfig or test account of its own."
     },
     {
@@ -5117,7 +5164,7 @@
     {
       "class": "not_established",
       "unit": "kdash",
-      "what": "The variables read only by the libraries are not listed: the address of the cluster inside a pod, the certificate folders and the system configuration folder",
+      "what": "The variables read only by the libraries are not listed: the address of the cluster inside a pod, the certificate folders and the system configuration folder EDITOR is mentioned in src/cmd/edit.rs:60 as an input of kubectl edit, not read there by kdash.",
       "why": "The code calls kube-rs (src/network/mod.rs:351), openssl-probe (src/main.rs:91) and dirs (src/config.rs:95), and never names the variables."
     }
   ]
