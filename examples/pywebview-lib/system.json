@@ -252,7 +252,7 @@
       "on": [
         "Desktop host"
       ],
-      "what": "Cross-platform Qt5/Qt6 QtWebEngine and QtWebKit backend using QtPy.",
+      "what": "Cross-platform Qt5/Qt6 QtWebEngine and QtWebKit backend using QtPy. During setup, a configured REMOTE_DEBUGGING_PORT extends QTWEBENGINE_CHROMIUM_FLAGS before QApplication is initialized (webview/platforms/qt.py:1113-1118). This does not declare a separate debug launch command.",
       "members": [
         "webview/platforms/qt.py"
       ],
@@ -1710,6 +1710,56 @@
           "kind": "scrive",
           "cite": ".github/workflows/release.yml:72",
           "has": "pypa/gh-action-pypi-publish@release/v1"
+        }
+      ]
+    },
+    {
+      "name": "Open the Qt element inspector",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application user",
+        "Qt backend"
+      ],
+      "entries": [
+        {
+          "node": "Application user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Inspect Element when inspection is enabled."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Qt backend",
+          "kind": "attiva",
+          "data": "Connect the context-menu action to the inspector.",
+          "cite": "webview/platforms/qt.py:246",
+          "has": "triggered.connect(self.show_inspector)"
+        },
+        {
+          "from": "Qt backend",
+          "to": "Qt backend",
+          "kind": "trasforma",
+          "data": "Create a separate inspector window if it is not already open.",
+          "cite": "webview/platforms/qt.py:284",
+          "has": "Window('web_inspector'"
+        },
+        {
+          "from": "Qt backend",
+          "to": "Qt backend",
+          "kind": "trasforma",
+          "data": "Show the inspector browser view.",
+          "cite": "webview/platforms/qt.py:288",
+          "has": "inspector.show()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Qt backend",
+          "what": "The inspector becomes visible. An existing window is brought to the front."
         }
       ]
     }

@@ -1299,6 +1299,16 @@
       "reads": [
         "webview/platforms/winforms.py:923"
       ]
+    },
+    {
+      "key": "PYTEST_CURRENT_TEST",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/util.py:137"
+      ],
+      "reads": [
+        "tests/util.py:137"
+      ]
     }
   ],
   "gaps": [
