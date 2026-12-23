@@ -2171,7 +2171,7 @@
       "grade": "dichiarato",
       "declared_in": "load-gen/build.sh:11",
       "has": "if [ \"$1\" = \"push\" ]",
-      "what": "Builds the load generator's image and pushes it with its version tag and without a tag.",
+      "what": "When called with push, publish both the versioned and the unqualified rs-load image tags (load-gen/build.sh:14-15).",
       "in_daodan": "not measured",
       "also_in": [
         "load-gen/README.md:6",

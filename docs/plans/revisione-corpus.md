@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 173 di 238** · in corso 65 · da iniziare 0 · terzo passaggio fatto su 28 · aggiornato il 23/12/2026 alle 11:48, ora italiana
+**Chiusi 173 di 238** · in corso 65 · da iniziare 0 · terzo passaggio fatto su 29 · aggiornato il 23/12/2026 alle 11:48, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,13 +15,14 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 53657 voci aggiunte, 14950 corrette e 3970 rimosse. Una voce sostituita con una più precisa conta
+In tutto 53657 voci aggiunte, 14952 corrette e 3970 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [transmission](../../examples/transmission/) | 422 | 124 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 11:48 |
 | [tqdm](../../examples/tqdm/) | 336 | 32 | 11 | 5 → 37 | 20 → 75 | 7 → 14 | 4 → 22 | 23/12 11:48 |
+| [robot-shop](../../examples/robot-shop/) | 125 | 81 | 29 | 27 → 43 | 54 → 72 | 10 → 16 | 67 → 68 | 23/12 11:48 |
 | [peopleinspace](../../examples/peopleinspace/) | 63 | 48 | 3 | 21 → 23 | 44 → 54 | 2 → 2 | 62 → 70 | 23/12 11:48 |
 | [paperless-ngx](../../examples/paperless-ngx/) | 624 | 205 | 26 | 91 → 129 | 89 → 126 | 2 → 7 | 45 → 35 | 23/12 11:48 |
 | [pake](../../examples/pake/) | 320 | 78 | 19 | 22 → 48 | 40 → 74 | 6 → 10 | 21 → 22 | 23/12 11:48 |
@@ -181,7 +182,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [yaak](../../examples/yaak/) | 1044 | 198 | 34 | 24 → 94 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 08:55 |
 | [tududi](../../examples/tududi/) | 958 | 292 | 18 | 40 → 78 | 53 → 77 | 2 → 10 | 29 → 29 | 23/12 08:54 |
 | [karakeep](../../examples/karakeep/) | 1185 | 273 | 29 | 19 → 88 | 115 → 158 | 10 → 16 | 47 → 52 | 23/12 08:51 |
-| [robot-shop](../../examples/robot-shop/) | 125 | 79 | 29 | 27 → 43 | 54 → 72 | 10 → 16 | 67 → 68 | 23/12 08:49 |
 | [flow-launcher](../../examples/flow-launcher/) | 531 | 86 | 38 | 9 → 61 | 41 → 67 | 15 → 19 | 8 → 26 | 23/12 08:49 |
 | [sharex](../../examples/sharex/) | 574 | 98 | 29 | 8 → 71 | 15 → 22 | 2 → 2 | 10 → 18 | 23/12 08:48 |
 | [flameshot](../../examples/flameshot/) | 122 | 48 | 16 | 17 → 24 | 37 → 98 | 2 → 3 | 26 → 30 | 23/12 08:48 |

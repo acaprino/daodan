@@ -806,7 +806,8 @@
     "dispatch/main.go::main",
     "shipping/src/main/java/com/instana/robotshop/shipping/ShippingServiceApplication.java::ShippingServiceApplication.InstanaDatacenterTagInterceptor",
     "ratings/html/src/EventListener/InstanaDataCenterListener.php::InstanaDataCenterListener",
-    "web/default.conf.template:2"
+    "web/default.conf.template:2",
+    "web/Dockerfile"
    ]
   },
   {
@@ -823,7 +824,9 @@
     "web/static/js/controller.js:62",
     "web/static/js/controller.js:138",
     "web/static/js/controller.js:155",
-    "web/static/index.html:4"
+    "web/static/index.html:4",
+    "web/entrypoint.sh",
+    "web/static/eum-tmpl.html"
    ]
   },
   {
