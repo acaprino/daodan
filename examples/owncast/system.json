@@ -4262,8 +4262,8 @@
      "to": "Stream page",
      "data": "visit",
      "kind": "usa",
-     "cite": "web/pages/index.tsx:4",
-     "has": "function Home"
+     "cite": "web/pages/index.tsx:5",
+     "has": "return <Main />"
     },
     {
      "from": "Stream page",
@@ -4411,8 +4411,8 @@
      "to": "Browser",
      "data": "address of the stream",
      "kind": "usa",
-     "cite": "web/pages/index.tsx:4",
-     "has": "function Home"
+     "cite": "web/pages/index.tsx:5",
+     "has": "return <Main />"
     },
     {
      "from": "Browser",
@@ -5889,8 +5889,8 @@
      "to": "Browser",
      "data": "address of the stream",
      "kind": "usa",
-     "cite": "web/pages/index.tsx:4",
-     "has": "function Home"
+     "cite": "web/pages/index.tsx:5",
+     "has": "return <Main />"
     },
     {
      "from": "Browser",

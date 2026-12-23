@@ -156,7 +156,9 @@
    "source_roots": [
     "."
    ],
-   "depends_on": []
+   "depends_on": [
+    "github.com/owncast/owncast/tools"
+   ]
   },
   {
    "name": "github.com/owncast/owncast/tools",
@@ -206,7 +208,9 @@
    "source_roots": [
     "test/automated/activitypub"
    ],
-   "depends_on": []
+   "depends_on": [
+    "owncast-web"
+   ]
   },
   {
    "name": "test/automated/api",
@@ -226,7 +230,9 @@
    "source_roots": [
     "test/automated/auth"
    ],
-   "depends_on": []
+   "depends_on": [
+    "oauth-gate-test"
+   ]
   },
   {
    "name": "oauth-gate-test",
@@ -246,7 +252,9 @@
    "source_roots": [
     "test/automated/browser"
    ],
-   "depends_on": []
+   "depends_on": [
+    "owncast-web"
+   ]
   },
   {
    "name": "test/automated/hls",
@@ -266,7 +274,10 @@
    "source_roots": [
     "test/automated/plugins"
    ],
-   "depends_on": []
+   "depends_on": [
+    "native-wasm-test",
+    "github.com/owncast/owncast"
+   ]
   },
   {
    "name": "native-wasm-test",

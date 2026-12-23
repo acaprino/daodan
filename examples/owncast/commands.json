@@ -4123,6 +4123,37 @@
       "has": "aws s3 cp \"$preview\"",
       "what": "Publishes the preview picture of each video of the browser tests to the object store.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "make",
+        "install-hooks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:36",
+      "has": "install-hooks: $(LEFTHOOK)",
+      "what": "Installs the Git hooks with Lefthook and patches the local bootstrap. This replaces existing hooks.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:36"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:36"
+          },
+          {
+            "name": "git",
+            "at": "Makefile:36"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -5982,6 +6013,67 @@
         }
       ],
       "what": "Number of the pull request."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/auth-tests.yml:130",
+        ".github/workflows/automated-end-to-end-api.yaml:114",
+        ".github/workflows/browser-testing.yml:145",
+        ".github/workflows/browser-testing.yml:156",
+        ".github/workflows/hls-tests.yml:139",
+        ".github/workflows/plugin-tests.yaml:109"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "tests",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/browser-testing.yml:302",
+        ".github/workflows/browser-testing.yml:305",
+        ".github/workflows/browser-testing.yml:307",
+        ".github/workflows/container.yaml:142",
+        ".github/workflows/storybook-screenshots.yml:153",
+        ".github/workflows/storybook-screenshots.yml:181",
+        ".github/workflows/storybook-screenshots.yml:183"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "starts",
+        "release",
+        "builds",
+        "tests"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/container.yaml:142"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "release",
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
     }
   ],
   "logins": [
@@ -6327,7 +6419,7 @@
     {
       "class": "other_kind",
       "unit": "github.com/owncast/owncast",
-      "what": "make lint, make fmt, make install-hooks, make clean, make help, golangci-lint in CI, shellcheck, actionlint, trivy config, CodeQL, redocly lint, redocly build-docs (.github/workflows/generate-api-documentation.yaml:25), the other git hooks of lefthook.yml, and the workflows for pull request checklists, labels, reminders and stale issues",
+      "what": "make lint, make fmt, make clean, make help, golangci-lint in CI, shellcheck, actionlint, trivy config, CodeQL, redocly lint, redocly build-docs (.github/workflows/generate-api-documentation.yaml:25), the other git hooks of lefthook.yml, and the workflows for pull request checklists, labels, reminders and stale issues",
       "why": "lint, format, clean, documentation and care of the repository"
     },
     {
