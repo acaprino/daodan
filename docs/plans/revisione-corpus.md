@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 139 · aggiornato il 23/12/2026 alle 12:01, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 140 · aggiornato il 23/12/2026 alle 12:01, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -25,6 +25,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [notepad-next](../../examples/notepad-next/) | 125 | 51 | 11 | 20 → 51 | 26 → 45 | 6 → 11 | 26 → 33 | 23/12 12:01 |
 | [netnewswire](../../examples/netnewswire/) | 264 | 103 | 43 | 22 → 51 | 34 → 45 | 0 → 5 | 17 → 27 | 23/12 12:01 |
 | [navidrome](../../examples/navidrome/) | 997 | 157 | 21 | 29 → 111 | 87 → 152 | 2 → 6 | 24 → 34 | 23/12 12:01 |
+| [lively](../../examples/lively/) | 339 | 134 | 13 | 8 → 53 | 16 → 49 | 0 → 0 | 19 → 28 | 23/12 12:01 |
 | [fyne-lib](../../examples/fyne-lib/) | 361 | 34 | 6 | 4 → 46 | 15 → 39 | 0 → 0 | 4 → 19 | 23/12 12:01 |
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 90 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 12:01 |
 | [actual](../../examples/actual/) | 316 | 150 | 35 | 99 → 139 | 169 → 214 | 16 → 25 | 68 → 78 | 23/12 12:01 |
@@ -215,7 +216,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [normcap](../../examples/normcap/) | 364 | 37 | 10 | 4 → 31 | 15 → 86 | 5 → 10 | 4 → 17 | 23/12 10:50 |
 | [jhipster-sample](../../examples/jhipster-sample/) | 220 | 48 | 18 | 51 → 67 | 71 → 83 | 0 → 0 | 46 → 43 | 23/12 10:50 |
 | [gotify](../../examples/gotify/) | 194 | 92 | 22 | 23 → 40 | 41 → 48 | 1 → 3 | 23 → 17 | 23/12 10:50 |
-| [lively](../../examples/lively/) | 339 | 134 | 13 | 8 → 53 | 16 → 49 | 0 → 0 | 19 → 28 | 23/12 10:49 |
 | [litestar-fullstack](../../examples/litestar-fullstack/) | 341 | 93 | 30 | 24 → 56 | 75 → 98 | 4 → 8 | 22 → 29 | 23/12 10:49 |
 | [htop](../../examples/htop/) | 185 | 67 | 14 | 14 → 41 | 37 → 74 | 2 → 2 | 14 → 15 | 23/12 10:49 |
 | [auto-dark-mode](../../examples/auto-dark-mode/) | 88 | 73 | 13 | 19 → 50 | 29 → 37 | 0 → 0 | 32 → 34 | 23/12 10:49 |

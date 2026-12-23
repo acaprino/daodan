@@ -735,7 +735,8 @@
       "type": "servizio o API",
       "used_by": [
         "src/Lively/Lively.Gallery.Client/GalleryClient.cs:211",
-        "src/Lively/Lively.Gallery.Client/GalleryClient.cs:302"
+        "src/Lively/Lively.Gallery.Client/GalleryClient.cs:302",
+        "src/Lively/Lively.UI.WinUI/Services/DiskCacheService.cs"
       ],
       "declared_in": [
         "src/Lively/Lively.UI.WinUI/App.xaml.cs:148"
