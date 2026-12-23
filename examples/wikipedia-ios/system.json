@@ -3,7 +3,7 @@
  "root": "wikipedia-ios",
  "scope": "sistema",
  "commit": "13a5863a501f800b07c2d511a3688a55817f7f83",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Wikipedia iOS",
@@ -22,11 +22,11 @@
   {
    "name": "Reader",
    "type": "attore",
-   "what": "Selects an article in the iOS app.",
+   "what": "Reads, searches, saves and edits articles in the app.",
    "proof": [
     {
-     "at": "WikipediaUITests/HomeUITests.swift:89",
-     "has": "openResult(named: searchTerm)"
+     "at": "Wikipedia/Code/HomeCoordinator.swift:175",
+     "has": "viewModel.didTapForYouCard = { [weak self] article in"
     }
    ],
    "position": "external"
@@ -158,8 +158,8 @@
    "what": "The app imports shared UI, data, localization and support modules; extensions reuse shared functionality.",
    "proof": [
     {
-     "at": "Wikipedia/Code/ArticleViewController.swift:4",
-     "has": "import WMFComponents"
+     "at": "Wikipedia/Code/HomeCoordinator.swift:71",
+     "has": "let viewModel = WMFHomeViewModel()"
     }
    ],
    "members": [
@@ -174,7 +174,7 @@
   {
    "name": "Github Actions",
    "type": "servizio o API",
-   "what": "Pinned GitHub Actions run unit tests, fixture-backed UI tests and a live smoke subset.",
+   "what": "Runs the unit and UI tests, the daily checks, the translation import and the release workflows.",
    "proof": [
     {
      "at": ".github/workflows/run_unit_tests.yml:1",
@@ -184,7 +184,7 @@
    "position": "external",
    "registry": "github.actions",
    "family": "provider",
-   "role": "iOS simulator checks",
+   "role": "Checks, builds and repository automation",
    "mode": "GitHub Actions workflows"
   },
   {
@@ -203,6 +203,1144 @@
     "WikipediaUnitTests"
    ],
    "inside": "Wikipedia iOS"
+  },
+  {
+   "name": "Release manager",
+   "type": "attore",
+   "position": "external",
+   "what": "Starts the beta, hotfix, App Store and wrap-up workflows by hand.",
+   "proof": [
+    {
+     "at": ".github/workflows/v2_deploy_beta.yml:4",
+     "has": "workflow_dispatch:"
+    }
+   ]
+  },
+  {
+   "name": "Wikipedia MediaWiki API",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Wiki data, accounts and editing",
+   "mode": "HTTPS GET and POST on api.php",
+   "registry": "wikipedia",
+   "what": "API of the wikis: search, login, edits, talk pages, watchlist, notifications and site information.",
+   "proof": [
+    {
+     "at": "WMF Framework/Configuration.swift:307",
+     "has": "public func mediaWikiAPIURLForURL(_ url: URL?, with queryParameters: [String: An"
+    }
+   ]
+  },
+  {
+   "name": "Wikidata",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Article descriptions and items",
+   "mode": "HTTPS GET and POST",
+   "what": "Holds the short descriptions of the articles outside the English wiki.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/WikidataFetcher.swift:235",
+     "has": "self.session.jsonDecodableTask(with: wikidataURL, method: .post, bodyParameters:"
+    }
+   ]
+  },
+  {
+   "name": "Wikimedia Commons",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Free images and their licences",
+   "mode": "HTTPS GET",
+   "what": "Wiki of the free media files, searched when an image is added to an article.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/InsertMediaSearchViewController.swift:23",
+     "has": "self.siteURL = siteURL ?? Configuration.current.commonsAPIURLComponents(with: ni"
+    }
+   ]
+  },
+  {
+   "name": "Wikimedia metrics API",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Edit statistics",
+   "mode": "HTTPS GET",
+   "what": "Returns edit counts by page and by user.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/PageHistoryFetcher.swift:178",
+     "has": "self.session.jsonDecodableTask(with: url) { (editMetrics: EditMetrics?, response"
+    }
+   ]
+  },
+  {
+   "name": "Wikimedia Maps",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Map images in articles",
+   "mode": "HTTPS GET",
+   "what": "Serves the map images that the article pages contain.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:114",
+     "has": "if newURL.host == \"maps.wikimedia.org\" {"
+    }
+   ]
+  },
+  {
+   "name": "Google Forms",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "User survey",
+   "mode": "Web page",
+   "registry": "google.forms",
+   "what": "Hosts the survey offered after the import of a shared list.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/ReadingListDetailViewController.swift:345",
+     "has": "self.navigate(to: surveyURL, useSafari: true)"
+    }
+   ]
+  },
+  {
+   "name": "Reading lists service",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Reading list synchronization",
+   "mode": "HTTPS REST",
+   "what": "Wiki REST endpoint that keeps the reading lists of a signed-in account.",
+   "proof": [
+    {
+     "at": "WMF Framework/ReadingListsAPIController.swift:135",
+     "has": "private let basePathComponents = [\"data\", \"lists\"]"
+    }
+   ]
+  },
+  {
+   "name": "Wikimedia feed service",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Daily featured content",
+   "mode": "HTTPS GET",
+   "what": "Returns the featured article, top read, news, picture of the day and on this day events of a date, a random article and the remote feature configuration.",
+   "proof": [
+    {
+     "at": "WMF Framework/Configuration.swift:281",
+     "has": "public func feedContentAPIURLForURL(_ url: URL?, appending pathComponents: [Stri"
+    }
+   ]
+  },
+  {
+   "name": "Wikimedia Event Platform",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Analytics and error events",
+   "mode": "HTTPS POST",
+   "what": "Event intake that receives the analytics and client error events of the app.",
+   "proof": [
+    {
+     "at": "WMF Framework/Event Platform/EventPlatformClient.swift:193",
+     "has": "https://intake-analytics.wikimedia.org/v1/events"
+    }
+   ]
+  },
+  {
+   "name": "Wikimedia donation services",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Donations and campaign configuration",
+   "mode": "HTTPS GET and POST",
+   "what": "payments.wikimedia.org takes the payments; donate.wikimedia.org serves the donation page and the campaign configuration.",
+   "proof": [
+    {
+     "at": "WMFData/Sources/WMFData/Extensions/URL+API.swift:56",
+     "has": "components.host = \"payments.wikimedia.org\""
+    }
+   ]
+  },
+  {
+   "name": "hCaptcha",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Bot challenge",
+   "mode": "SDK in a web view",
+   "registry": "hcaptcha",
+   "what": "Challenge shown at login, account creation, edits and talk page posts when the wiki asks for it.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/WMFHCaptchaViewController.swift:78",
+     "has": "hCaptcha?.validate(on: captchaContainer) { [weak self] result in"
+    }
+   ]
+  },
+  {
+   "name": "Apple Push Notification service",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Push delivery",
+   "mode": "Device token registration",
+   "registry": "apple",
+   "what": "Issues the device token and delivers the push that starts the notification extension.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/EchoSubscriptionFetcher.swift:19",
+     "has": "\"provider\": \"apns\","
+    }
+   ]
+  },
+  {
+   "name": "Apple Pay",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Payment authorization",
+   "mode": "PassKit",
+   "registry": "apple",
+   "what": "Shows the payment sheet and returns an encrypted payment.",
+   "proof": [
+    {
+     "at": "WMFComponents/Sources/WMFComponents/Components/Donate Form/WMFDonateViewModel.swift:393",
+     "has": "let paymentController = PKPaymentAuthorizationController(paymentRequest: payment"
+    }
+   ]
+  },
+  {
+   "name": "Apple Maps",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Map tiles and regions",
+   "mode": "MapKit",
+   "registry": "apple.maps",
+   "what": "Draws the map on which the places are shown.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/MapView.swift:3",
+     "has": "class MapView: MKMapView {"
+    }
+   ]
+  },
+  {
+   "name": "iOS device services",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "iOS services of the phone: location, Spotlight index, notification delivery and background launch.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/SavedPageSpotlightManager.swift:83",
+     "has": "CSSearchableIndex.default().indexSearchableItems([item]) { (error) in"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Source, pull requests, tags and releases",
+   "mode": "git and GitHub API",
+   "registry": "github",
+   "what": "Holds the branches, tags, pull requests and releases that the workflows read and write.",
+   "proof": [
+    {
+     "at": ".github/workflows/v2_release_wrapup.yml:128",
+     "has": "gh release create \"releases/$VERSION\" \\"
+    }
+   ]
+  },
+  {
+   "name": "App Store Connect",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "TestFlight builds and App Store submission",
+   "mode": "App Store Connect API",
+   "registry": "app-store",
+   "what": "Receives the builds, distributes them on TestFlight and takes the App Store submission.",
+   "proof": [
+    {
+     "at": "fastlane/xcode_cloud.rb:15",
+     "has": "API_ROOT = \"https://api.appstoreconnect.apple.com\""
+    }
+   ]
+  },
+  {
+   "name": "Phabricator",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Task tracking",
+   "mode": "Conduit API",
+   "what": "Wikimedia tracker: the workflows look up, create and comment tasks.",
+   "proof": [
+    {
+     "at": ".github/workflows/v2_deploy_beta.yml:114",
+     "has": "'https://phabricator.wikimedia.org/api/maniphest.search',"
+    }
+   ]
+  },
+  {
+   "name": "Google Sheets",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Release notes source",
+   "mode": "HTTPS CSV export",
+   "registry": "google.sheets",
+   "what": "Spreadsheet whose tabs give the release notes and the test notes.",
+   "proof": [
+    {
+     "at": ".github/workflows/v2_submit_appstore.yml:131",
+     "has": "url = f\"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid="
+    }
+   ]
+  },
+  {
+   "name": "Xcode Cloud",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Hosted alpha builds",
+   "mode": "App Store Connect API",
+   "what": "Builds the alpha when the workflow selects the Xcode Cloud builder.",
+   "proof": [
+    {
+     "at": "fastlane/xcode_cloud.rb:82",
+     "has": "post(\"/v1/ciBuildRuns\", body)[\"data\"]"
+    }
+   ]
+  },
+  {
+   "name": "translatewiki.net",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Interface translations",
+   "mode": "Pushes to the twn branch",
+   "what": "Translators work there; its translations arrive on the twn branch.",
+   "proof": [
+    {
+     "at": ".github/workflows/localization.yml:8",
+     "has": "name: Import localizations from TranslateWiki"
+    }
+   ]
+  },
+  {
+   "name": "Account manager",
+   "type": "autenticazione",
+   "inside": "Wikipedia iOS",
+   "what": "Logs in, renews the login with saved credentials, logs out and keeps the current user of each wiki.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/WMFAuthenticationManager.swift:334",
+     "has": "accountLoginLogoutFetcher.login(username: username"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/WMFAuthenticationManager.swift",
+    "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift",
+    "Wikipedia/Code/WMFCurrentUserFetcher.swift"
+   ]
+  },
+  {
+   "name": "Login and account screens",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Screens for login, second factor, account creation, forgotten password and captcha.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/WMFLoginViewController.swift:245",
+     "has": "dataStore.authenticationManager.login(username: username"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/WMFLoginViewController.swift",
+    "Wikipedia/Code/WMFAccountCreationViewController.swift",
+    "Wikipedia/Code/WMFTwoFactorPasswordViewController.swift",
+    "Wikipedia/Code/WMFForgotPasswordViewController.swift",
+    "Wikipedia/Code/WMFHCaptchaViewController.swift",
+    "Wikipedia/Code/WMFAccountCreator.swift",
+    "Wikipedia/Code/WMFPasswordResetter.swift"
+   ]
+  },
+  {
+   "name": "Network session",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Shared URL session: cookies, tokens, cache and the reaction to HTTP 401.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/Session.swift:469",
+     "has": "authenticationDelegate?.attemptReauthentication()"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/Session.swift",
+    "WMF Framework/Fetcher.swift",
+    "WMF Framework/MediaWikiFetcher.swift"
+   ]
+  },
+  {
+   "name": "Credential keychain",
+   "type": "filesystem",
+   "inside": "Wikipedia iOS",
+   "what": "Keychain item with the user name and secret used to renew the login.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/WMFKeychainCredentials.swift:132",
+     "has": "let status = SecItemAdd(query as CFDictionary, nil)"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/WMFKeychainCredentials.swift",
+    "Wikipedia/Code/KeychainCredentialsManager.swift",
+    "store:iOS Keychain credentials"
+   ]
+  },
+  {
+   "name": "Article library database",
+   "type": "database",
+   "inside": "Wikipedia iOS",
+   "what": "Core Data file Wikipedia.sqlite with articles, reading lists and explore feed groups.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/MWKDataStore.m:207",
+     "has": "NSString *coreDataDBName = @\"Wikipedia.sqlite\";"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/MWKDataStore.m",
+    "Wikipedia/Code/MWKSavedPageList.m",
+    "Wikipedia/Code/ReadingListsController.swift",
+    "store:Wikipedia.sqlite"
+   ]
+  },
+  {
+   "name": "Offline article cache",
+   "type": "filesystem",
+   "inside": "Wikipedia iOS",
+   "what": "Files and a Core Data index that keep the saved articles and their images readable offline.",
+   "proof": [
+    {
+     "at": "WMF Framework/CacheController.swift:24",
+     "has": "var url = FileManager.default.wmf_containerURL().appendingPathComponent(\"Permane"
+    }
+   ],
+   "members": [
+    "WMF Framework/CacheController.swift",
+    "WMF Framework/CacheFileWriter.swift",
+    "WMF Framework/PermanentlyPersistableURLCache.swift",
+    "WMF Framework/ArticleCacheController.swift",
+    "store:Cache.sqlite",
+    "store:Offline article and image files"
+   ]
+  },
+  {
+   "name": "Activity database",
+   "type": "database",
+   "inside": "Wikipedia iOS",
+   "what": "Core Data file WMFData.sqlite with page views, tabs, games, recommendations and yearly reports.",
+   "proof": [
+    {
+     "at": "WMFData/Sources/WMFData/Store/WMFCoreDataStore.swift:20",
+     "has": "let databaseFileName = \"WMFData.sqlite\""
+    }
+   ],
+   "members": [
+    "WMFData/Sources/WMFData/Store/WMFCoreDataStore.swift",
+    "store:WMFData.sqlite"
+   ]
+  },
+  {
+   "name": "App group shared cache",
+   "type": "filesystem",
+   "inside": "Wikipedia iOS",
+   "what": "JSON files in the app group container shared by the app, the widgets and the extensions.",
+   "proof": [
+    {
+     "at": "WMFData/Sources/WMFData/Store/WMFSharedContainerCache.swift:22",
+     "has": "guard let containerURL = FileManager.default.containerURL(forSecurityApplication"
+    }
+   ],
+   "members": [
+    "WMFData/Sources/WMFData/Store/WMFSharedContainerCache.swift",
+    "store:App group JSON cache"
+   ]
+  },
+  {
+   "name": "Event queue database",
+   "type": "coda",
+   "inside": "Wikipedia iOS",
+   "what": "Core Data queue EventPlatformEvents.sqlite of events that wait to be sent.",
+   "proof": [
+    {
+     "at": "WMF Framework/Event Platform/StorageManager.swift:23",
+     "has": "let storageURL = storageDirectory.appendingPathComponent(\"EventPlatformEvents.sq"
+    }
+   ],
+   "members": [
+    "WMF Framework/Event Platform/StorageManager.swift",
+    "store:EventPlatformEvents.sqlite"
+   ]
+  },
+  {
+   "name": "Notifications database",
+   "type": "database",
+   "inside": "Wikipedia iOS",
+   "what": "Core Data store of the notifications fetched from the wikis.",
+   "proof": [
+    {
+     "at": "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:404",
+     "has": "try moc.save()"
+    }
+   ],
+   "members": [
+    "WMF Framework/Remote Notifications/Model",
+    "store:RemoteNotifications.sqlite"
+   ]
+  },
+  {
+   "name": "App preferences",
+   "type": "filesystem",
+   "inside": "Wikipedia iOS",
+   "what": "User defaults with settings, reminders and flags.",
+   "proof": [
+    {
+     "at": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonationReminderDataController.swift:134",
+     "has": "try? userDefaultsStore?.save(key: WMFUserDefaultsKey.donationReminder.rawValue,"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/NSUserDefaults+WMFExtensions.swift",
+    "WMFData/Sources/WMFData/Store/WMFUserDefaultsStore.swift",
+    "store:User defaults"
+   ]
+  },
+  {
+   "name": "Saved articles downloader",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Downloads saved articles for offline use, removes unsaved ones and updates the Spotlight index.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/SavedArticlesFetcher.swift:267",
+     "has": "articleCacheController.add(url: articleURL, groupKey: articleKey, individualComp"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/SavedArticlesFetcher.swift",
+    "Wikipedia/Code/SavedPageSpotlightManager.swift"
+   ]
+  },
+  {
+   "name": "Reading list sync",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Applies local and remote reading list changes in both directions.",
+   "proof": [
+    {
+     "at": "WMF Framework/ReadingListsSyncOperation.swift:72",
+     "has": "func executeSync(on moc: NSManagedObjectContext) throws {"
+    }
+   ],
+   "members": [
+    "WMF Framework/ReadingListsSyncOperation.swift",
+    "WMF Framework/ReadingListsAPIController.swift"
+   ]
+  },
+  {
+   "name": "Search screen",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Prefix, full text and semantic search of articles.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/SearchResultsViewController.swift:386",
+     "has": "let outcome = try await resultsLoader.fetchResults(for: searchTerm, siteURL: sit"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/SearchViewController.swift",
+    "Wikipedia/Code/SearchResultsViewController.swift",
+    "Wikipedia/Code/SearchResultsLoader.swift",
+    "Wikipedia/Code/WMFSearchFetcher.swift",
+    "WMFComponents/Sources/WMFComponents/Components/Search",
+    "WMFData/Sources/WMFData/Data Controllers/Semantic Search"
+   ]
+  },
+  {
+   "name": "Home feed",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Home with a personal tab and a community tab.",
+   "proof": [
+    {
+     "at": "WMFComponents/Sources/WMFComponents/Components/Home/WMFHomeViewModel.swift:496",
+     "has": "let response = try await self.dataController.fetchForYou(project: project)"
+    }
+   ],
+   "members": [
+    "WMFComponents/Sources/WMFComponents/Components/Home",
+    "WMFData/Sources/WMFData/Data Controllers/Home",
+    "Wikipedia/Code/HomeCoordinator.swift"
+   ]
+  },
+  {
+   "name": "Explore feed",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Explore feed built from content sources and stored as content groups.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/ExploreViewController.swift:404",
+     "has": "let fetchRequest: NSFetchRequest<WMFContentGroup> = WMFContentGroup.fetchRequest"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/ExploreViewController.swift",
+    "Wikipedia/Code/WMFFeedContentSource.m",
+    "WMF Framework/WMFExploreFeedContentController.m"
+   ]
+  },
+  {
+   "name": "Discover reading list generator",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Picks recommended articles from interests, history or saved pages and keeps the list.",
+   "proof": [
+    {
+     "at": "WMFData/Sources/WMFData/Data Controllers/Discover/WMFDiscoverReadingListDataController.swift:384",
+     "has": "relatedPages = try await relatedPagesDataController.fetchRelatedPages(title: see"
+    }
+   ],
+   "members": [
+    "WMFData/Sources/WMFData/Data Controllers/Discover",
+    "Wikipedia/Code/DiscoverReadingListCoordinator.swift"
+   ]
+  },
+  {
+   "name": "Places map screen",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Map and list of articles near a region.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/PlacesViewController.swift:714",
+     "has": "placeSearchService.performSearch(search, defaultSiteURL: siteURL, region: region"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/PlacesViewController.swift",
+    "Wikipedia/Code/PlaceSearchService.swift",
+    "Wikipedia/Code/MapView.swift",
+    "WMF Framework/LocationManager.swift",
+    "WMF Framework/WMFLocationSearchFetcher.swift"
+   ]
+  },
+  {
+   "name": "Watchlist",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Shows the watchlist and adds or removes watched pages.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/WatchlistController.swift:171",
+     "has": "self?.dataController.watch(title: pageTitle, project: wmfProject, expiry: expiry"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/WatchlistController.swift",
+    "WMFComponents/Sources/WMFComponents/Components/Watchlist",
+    "WMFData/Sources/WMFData/Data Controllers/Watchlist"
+   ]
+  },
+  {
+   "name": "Talk page screen",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Reads talk pages, posts topics and replies and subscribes to topics.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/TalkPageDataController.swift:81",
+     "has": "talkPageFetcher.postReply(talkPageTitle: pageTitle"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/TalkPageViewController.swift",
+    "Wikipedia/Code/TalkPageDataController.swift",
+    "Wikipedia/Code/TalkPageFetcher.swift"
+   ]
+  },
+  {
+   "name": "Page history and diff screens",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Revision list, comparison of revisions, thanks, undo and rollback.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/DiffController.swift:272",
+     "has": "diffFetcher.fetchDiff(fromRevisionId: fromRevisionId, toRevisionId: toRevisionId"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/PageHistoryViewController.swift",
+    "Wikipedia/Code/DiffContainerViewController.swift",
+    "Wikipedia/Code/DiffController.swift",
+    "Wikipedia/Code/DiffFetcher.swift",
+    "Wikipedia/Code/DiffThanker.swift",
+    "WMFData/Sources/WMFData/Data Controllers/Page History"
+   ]
+  },
+  {
+   "name": "Article editor",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Loads wikitext, previews it and publishes the edit.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/EditSaveViewController.swift:530",
+     "has": "wikiTextSectionUploader.uploadWikiText(wikitext"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/EditorViewController.swift",
+    "Wikipedia/Code/EditPreviewViewController.swift",
+    "Wikipedia/Code/EditSaveViewController.swift",
+    "Wikipedia/Code/WikiTextSectionUploader.m",
+    "Wikipedia/Code/WikitextFetcher.swift",
+    "WMFComponents/Sources/WMFComponents/Components/Editors"
+   ]
+  },
+  {
+   "name": "Article description editor",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Adds or changes the short description of an article.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/DescriptionEditViewController.swift:425",
+     "has": "articleDescriptionController.publishDescription("
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/DescriptionEditViewController.swift",
+    "Wikipedia/Code/WikidataFetcher.swift"
+   ]
+  },
+  {
+   "name": "Image recommendations",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Proposes images for articles without one and records the answer.",
+   "proof": [
+    {
+     "at": "WMFComponents/Sources/WMFComponents/Components/Suggested Edits/Image Recommendations/WMFImageRecommendationsViewModel.swift:310",
+     "has": "imageRecommendationsDataController.sendFeedback(project: project, pageTitle: cur"
+    }
+   ],
+   "members": [
+    "WMFComponents/Sources/WMFComponents/Components/Suggested Edits",
+    "WMFData/Sources/WMFData/Data Controllers/Growth Tasks",
+    "WMFData/Sources/WMFData/Data Controllers/Image Recommendations"
+   ]
+  },
+  {
+   "name": "Which came first game",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Daily game that asks which of two historical events came first.",
+   "proof": [
+    {
+     "at": "WMFComponents/Sources/WMFComponents/Components/Games/Which Came First/Core/WMFWhichCameFirstViewModel.swift:246",
+     "has": "let (state, sessionID) = try await dataController.fetchOrStartWhichCameFirstDail"
+    }
+   ],
+   "members": [
+    "WMFComponents/Sources/WMFComponents/Components/Games",
+    "WMFData/Sources/WMFData/Data Controllers/Games"
+   ]
+  },
+  {
+   "name": "Activity tab",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Reading time, saved articles, edits and timeline of the user.",
+   "proof": [
+    {
+     "at": "WMFComponents/Sources/WMFComponents/Components/Activity Tab/View Models/ArticlesReadViewModel.swift:37",
+     "has": "async let t = dataController.getTimeReadPast7Days()"
+    }
+   ],
+   "members": [
+    "WMFComponents/Sources/WMFComponents/Components/Activity Tab",
+    "WMFData/Sources/WMFData/Data Controllers/Activity Tab"
+   ]
+  },
+  {
+   "name": "Year in review",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Slides with the reading and editing of the year.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/YearInReviewCoordinator.swift:98",
+     "has": "return try await dataController.populateYearInReviewReportData("
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/YearInReviewCoordinator.swift",
+    "WMFComponents/Sources/WMFComponents/Components/Year in Review",
+    "WMFData/Sources/WMFData/Data Controllers/Year In Review"
+   ]
+  },
+  {
+   "name": "Article tabs",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Keeps the open article tabs and their back and forward history.",
+   "proof": [
+    {
+     "at": "WMFData/Sources/WMFData/Data Controllers/Article Tabs/WMFArticleTabsDataController.swift:264",
+     "has": "try coreDataStore.saveIfNeeded(moc: moc)"
+    }
+   ],
+   "members": [
+    "WMFData/Sources/WMFData/Data Controllers/Article Tabs",
+    "Wikipedia/Code/ArticleCoordinator.swift"
+   ]
+  },
+  {
+   "name": "Notifications center",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Lists the notifications of all the wikis of the user and marks them read.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/NotificationsCenterViewController.swift:1039",
+     "has": "UIApplication.shared.registerForRemoteNotifications()"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/NotificationsCenterViewController.swift",
+    "Wikipedia/Code/NotificationsCenterViewModel.swift",
+    "WMF Framework/Remote Notifications/RemoteNotificationsController.swift",
+    "WMF Framework/Remote Notifications/Operations"
+   ]
+  },
+  {
+   "name": "Push notification registration",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Asks for permission, keeps the device token and subscribes it on the wiki.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/WMFNotificationsController.m:108",
+     "has": "[self.echoSubscriptionFetcher subscribeWithSiteURL:self.languageLinkController.a"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/WMFNotificationsController.m",
+    "Wikipedia/Code/EchoSubscriptionFetcher.swift"
+   ]
+  },
+  {
+   "name": "Notification service extension",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Extension that replaces the text of a push with the unread notifications.",
+   "proof": [
+    {
+     "at": "NotificationServiceExtension/NotificationService.swift:42",
+     "has": "apiController.getUnreadPushNotifications(from: project) { [weak self] fetchedNot"
+    }
+   ],
+   "members": [
+    "NotificationServiceExtension"
+   ]
+  },
+  {
+   "name": "Local notification scheduler",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Schedules the daily top read notification on the phone.",
+   "proof": [
+    {
+     "at": "WMFData/Sources/WMFData/Data Controllers/Local Notifications/WMFDailyTopReadNotificationDataController.swift:37",
+     "has": "await localNotificationDataController.scheduleDaily("
+    }
+   ],
+   "members": [
+    "WMFData/Sources/WMFData/Data Controllers/Local Notifications",
+    "Wikipedia/Code/LocalNotificationCoordinator.swift"
+   ]
+  },
+  {
+   "name": "Event platform client",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Samples, queues and sends analytics events in batches.",
+   "proof": [
+    {
+     "at": "WMF Framework/Event Platform/EventPlatformClient.swift:656",
+     "has": "let events = storageManager.popAll()"
+    }
+   ],
+   "members": [
+    "WMF Framework/Event Platform/EventPlatformClient.swift",
+    "WMF Framework/TestKitchenAdapter.swift",
+    "Wikipedia/Code/ClientErrorFunnel.swift"
+   ]
+  },
+  {
+   "name": "Home screen widgets",
+   "type": "applicazione",
+   "inside": "Wikipedia iOS",
+   "what": "Widgets for featured article, top read, on this day, picture of the day, random article and search.",
+   "proof": [
+    {
+     "at": "Widgets/Widgets/FeaturedArticleWidget.swift:97",
+     "has": "WidgetController.shared.fetchFeaturedArticleContent { result in"
+    }
+   ],
+   "members": [
+    "Widgets",
+    "WMF Framework/Widget"
+   ]
+  },
+  {
+   "name": "Continue reading widget",
+   "type": "applicazione",
+   "inside": "Wikipedia iOS",
+   "what": "Today extension that shows the last article read.",
+   "proof": [
+    {
+     "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:172",
+     "has": "openApp(with: articleURL)"
+    }
+   ],
+   "members": [
+    "ContinueReadingWidget"
+   ]
+  },
+  {
+   "name": "Donation form",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Native Apple Pay form and web page for the other payment methods.",
+   "proof": [
+    {
+     "at": "WMFComponents/Sources/WMFComponents/Components/Donate Form/WMFDonateViewModel.swift:593",
+     "has": "dataController.submitPayment(amount: finalAmount"
+    }
+   ],
+   "members": [
+    "WMFComponents/Sources/WMFComponents/Components/Donate Form",
+    "Wikipedia/Code/DonateCoordinator.swift",
+    "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonateDataController.swift"
+   ]
+  },
+  {
+   "name": "Fundraising prompt",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Shows the campaign message on an article and keeps the answer.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/ArticleViewController+Announcements.swift:68",
+     "has": "guard await fundraisingDataController.shouldShowCampaign(countryCode: countryCod"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/ArticleViewController+Announcements.swift",
+    "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFFundraisingCampaignDataController.swift",
+    "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonationReminderDataController.swift"
+   ]
+  },
+  {
+   "name": "Background task scheduler",
+   "type": "lavoro a orario",
+   "inside": "Wikipedia iOS",
+   "what": "Background refresh and processing tasks registered with the system.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/AppDelegate.swift:164",
+     "has": "BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.backgroundAppRefresh"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/AppDelegate.swift",
+    "WMF Framework/BackgroundFetcher.swift"
+   ]
+  },
+  {
+   "name": "Remote configuration updater",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Fetches limits, feature flags and campaigns at start and keeps the last good copy.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/WMFAppViewController.swift:1725",
+     "has": "dataStore.updateLocalConfigurationFromRemoteConfiguration { error in"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/WMFAppViewController.swift",
+    "WMFData/Sources/WMFData/Data Controllers/Developer Settings"
+   ]
+  },
+  {
+   "name": "Shared reading list links",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Makes a link that holds a reading list and imports the list of such a link.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/ReadingListImporter.swift:68",
+     "has": "try await pageIDsFetcher.fetchPageURLs(siteURL, pageIDs: pageIDs)"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/ReadingListImporter.swift",
+    "Wikipedia/Code/CreateReadingListCoordinator.swift",
+    "Wikipedia/Code/ShareReadingListCoordinator.swift",
+    "WMFData/Sources/WMFData/Data Controllers/Shared/WMFShareReadingListDataController.swift"
+   ]
+  },
+  {
+   "name": "Language list tool",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Command line tool of the developers that rewrites the lists of wikis, namespaces and languages bundled in the app.",
+   "proof": [
+    {
+     "at": "Command Line Tools/Update Languages/main.swift:14",
+     "has": "exit(0)"
+    }
+   ],
+   "members": [
+    "Command Line Tools/Update Languages"
+   ]
+  },
+  {
+   "name": "User data export",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Packs the local databases and log in an archive that the user shares.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/HelpViewController.swift:286",
+     "has": "try fileManager.moveItem(at: url, to: zipURL)"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/HelpViewController.swift"
+   ]
+  },
+  {
+   "name": "Settings screens",
+   "type": "schermata",
+   "inside": "Wikipedia iOS",
+   "what": "Settings for sync, notifications, languages and account, with the export of the data and the deletion of the cache.",
+   "proof": [
+    {
+     "at": "Wikipedia/Code/SettingsCoordinator.swift:830",
+     "has": "dataStore.readingListsController.setSyncEnabled(true, shouldDeleteLocalLists: fa"
+    }
+   ],
+   "members": [
+    "Wikipedia/Code/SettingsCoordinator.swift",
+    "WMFComponents/Sources/WMFComponents/Components/Settings"
+   ]
+  },
+  {
+   "name": "Release workflows",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Workflows that build, tag and publish alpha, beta, hotfix, design review and App Store versions.",
+   "proof": [
+    {
+     "at": ".github/workflows/v2_deploy_beta.yml:569",
+     "has": "bundle exec fastlane beta"
+    }
+   ],
+   "members": [
+    ".github/workflows",
+    ".github/actions"
+   ]
+  },
+  {
+   "name": "Fastlane lanes",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Lanes that sign, build and upload the app and drive Xcode Cloud.",
+   "proof": [
+    {
+     "at": "fastlane/Fastfile:77",
+     "has": "upload_to_testflight("
+    }
+   ],
+   "members": [
+    "fastlane"
+   ]
+  },
+  {
+   "name": "Xcode Cloud build scripts",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Hooks that Xcode Cloud runs to set the version and tag the build.",
+   "proof": [
+    {
+     "at": "ci_scripts/ci_post_xcodebuild.sh:8",
+     "has": "./tag_script_xcodebuild.sh"
+    }
+   ],
+   "members": [
+    "ci_scripts"
+   ]
+  },
+  {
+   "name": "Localization sync tool",
+   "type": "funzionalità",
+   "inside": "Wikipedia iOS",
+   "what": "Command line tool, built on the fly, that rewrites the translations in the formats of the app.",
+   "proof": [
+    {
+     "at": "scripts/sync_localizations.sh:32",
+     "has": "\"$BUILD_DIR/sync_localizations\" \"$@\""
+    }
+   ],
+   "members": [
+    "scripts/sync_localizations.sh",
+    "Command Line Tools/Update Localizations"
+   ]
+  },
+  {
+   "name": "Widget feed contract check",
+   "type": "lavoro a orario",
+   "inside": "Wikipedia iOS",
+   "what": "Daily decoding of the live feed with the widget models.",
+   "proof": [
+    {
+     "at": "scripts/check-widget-feed-contract.sh:87",
+     "has": "HTTP_STATUS=\"$(curl -sS -A \"$USER_AGENT\" -o \"$PAYLOAD\" -w \"%{http_code}\" \"$URL\""
+    }
+   ],
+   "members": [
+    "scripts/check-widget-feed-contract.sh",
+    ".github/workflows/check_widget_feed_contract.yml"
+   ]
   }
  ],
  "flows": [
@@ -225,9 +1363,9 @@
      "from": "Reader",
      "to": "Wikipedia iOS reader",
      "kind": "attiva",
-     "data": "Select a search result as exercised in the app UI test",
-     "cite": "WikipediaUITests/HomeUITests.swift:89",
-     "has": "openResult(named: searchTerm)"
+     "data": "Tap an article card on the home",
+     "cite": "Wikipedia/Code/HomeCoordinator.swift:175",
+     "has": "viewModel.didTapForYouCard = { [weak self] article in"
     },
     {
      "from": "Wikipedia iOS reader",
@@ -301,7 +1439,15 @@
      "from": "Wikipedia Page Content Service",
      "to": "Article URL scheme handler",
      "kind": "trasferisce",
-     "data": "Deliver the content data to the task callback",
+     "data": "Return the bytes of the article to the callback",
+     "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:203",
+     "has": "}, data: { [weak urlSchemeTask] data in"
+    },
+    {
+     "from": "Article URL scheme handler",
+     "to": "Article WebKit view",
+     "kind": "trasferisce",
+     "data": "Pass the bytes to the WebKit task",
      "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:212",
      "has": "urlSchemeTask.didReceive(data)"
     },
@@ -360,10 +1506,10 @@
     {
      "from": "Wikipedia iOS reader",
      "to": "Shared WMF libraries",
-     "kind": "chiama",
-     "data": "Use the shared framework and packages from the native article screen",
-     "cite": "Wikipedia/Code/ArticleViewController.swift:4",
-     "has": "import WMFComponents"
+     "kind": "usa",
+     "data": "Create the home from the shared components",
+     "cite": "Wikipedia/Code/HomeCoordinator.swift:71",
+     "has": "let viewModel = WMFHomeViewModel()"
     }
    ],
    "entries": [
@@ -421,7 +1567,7 @@
     {
      "node": "Github Actions",
      "kind": "evento del repository",
-     "what": "The pinned unit-test workflow runs for configured pull requests, scheduled main builds or manual dispatch."
+     "what": "The unit test workflow runs for configured pull requests, scheduled main builds or manual dispatch."
     }
    ],
    "effects": [
@@ -479,11 +1625,19 @@
     },
     {
      "from": "XCTest plans and fixtures",
-     "to": "Wikipedia Page Content Service",
-     "kind": "chiama",
-     "data": "Exercise live Wikipedia search and article rendering in the selected smoke case",
+     "to": "Wikipedia iOS reader",
+     "kind": "attiva",
+     "data": "Search and open an article in the live smoke case",
      "cite": "WikipediaUITests/HomeUITests.swift:89",
      "has": "openResult(named: searchTerm)"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Wikipedia Page Content Service",
+     "kind": "chiama",
+     "data": "Load the article from the live service, which only the E2E configuration does",
+     "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268",
+     "has": "session.dataTask(with: request, callback: callback)"
     }
    ],
    "entries": [
@@ -499,12 +1653,4582 @@
      "what": "The fixture lane checks app behavior against recorded data. The live smoke lane selects explicit test identifiers."
     }
    ]
+  },
+  {
+   "name": "Open a Wikipedia link in the app",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "iOS device services",
+    "Wikipedia iOS reader",
+    "Article screen"
+   ],
+   "arrows": [
+    {
+     "from": "iOS device services",
+     "to": "Wikipedia iOS reader",
+     "kind": "attiva",
+     "data": "Hand over the link, shortcut or Spotlight result as a user activity",
+     "cite": "Wikipedia/Code/SceneDelegate.swift:166",
+     "has": "_ = appViewController.processUserActivity(userActivity, animated: false) { [weak"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Open the article of the resolved link",
+     "cite": "Wikipedia/Code/LinkCoordinator.swift:48",
+     "has": "let articleCoordinator: ArticleCoordinator = ArticleCoordinator("
+    }
+   ],
+   "entries": [
+    {
+     "node": "iOS device services",
+     "kind": "evento del sistema operativo",
+     "what": "The user taps a Wikipedia link, a widget or a Spotlight result."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article screen",
+     "what": "The article of the link is shown."
+    }
+   ]
+  },
+  {
+   "name": "Open a random article",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Wikipedia iOS reader",
+    "Home screen widgets",
+    "Wikimedia feed service",
+    "Article screen"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Wikipedia iOS reader",
+     "kind": "attiva",
+     "data": "Choose the random article in the menu of the app icon",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:1281",
+     "has": "item.type == WMFIconShortcutTypeRandom"
+    },
+    {
+     "from": "Home screen widgets",
+     "to": "Wikipedia iOS reader",
+     "kind": "attiva",
+     "data": "Open the random link when the widget is tapped",
+     "cite": "Widgets/Widgets/RandomWidget.swift:145",
+     "has": "wikipedia://random"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Wikimedia feed service",
+     "kind": "chiama",
+     "data": "Get the summary of a random article",
+     "cite": "Wikipedia/Code/FirstRandomViewController.swift:34",
+     "has": "fetcher.fetchRandomArticle(withSiteURL: siteURL)"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Show the article with the dice button",
+     "cite": "Wikipedia/Code/RandomArticleCoordinator.swift:40",
+     "has": "RandomArticleViewController(articleURL: articleURL"
+    },
+    {
+     "from": "Reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Tap the dice for another article",
+     "cite": "Wikipedia/Code/RandomArticleViewController.swift:60",
+     "has": "#selector(loadAndShowAnotherRandomArticle)"
+    },
+    {
+     "from": "Article screen",
+     "to": "Wikimedia feed service",
+     "kind": "chiama",
+     "data": "Get another random article",
+     "cite": "Wikipedia/Code/RandomArticleViewController.swift:106",
+     "has": "randomArticleFetcher.fetchRandomArticle(withSiteURL: siteURL)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader chooses the random article from the app icon, the widget or the dice button."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article screen",
+     "what": "An article chosen by the service is open. An error message is shown when the request fails."
+    }
+   ]
+  },
+  {
+   "name": "Read an article in another language",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Article screen",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Tap the languages button of the toolbar",
+     "cite": "Wikipedia/Code/ArticleViewController+ArticleToolbarHandling.swift:86",
+     "has": "showLanguages()"
+    },
+    {
+     "from": "Article screen",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Get the language links of the article",
+     "cite": "Wikipedia/Code/MWKLanguageLinkFetcher.m:28",
+     "has": "performMediaWikiAPIGETForURL:articleURL"
+    },
+    {
+     "from": "Reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Choose a language and open its article",
+     "cite": "Wikipedia/Code/ArticleViewController+ArticleInformation.swift:77",
+     "has": "articleURL: language.articleURL"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the language list of an article."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article screen",
+     "what": "The article of the chosen language is open."
+    }
+   ]
+  },
+  {
+   "name": "Read a saved article without a connection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Article WebKit view",
+    "Article URL scheme handler",
+    "Offline article cache"
+   ],
+   "arrows": [
+    {
+     "from": "Article WebKit view",
+     "to": "Article URL scheme handler",
+     "kind": "chiama",
+     "data": "Ask for the article page or an image",
+     "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:34",
+     "has": "func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {"
+    },
+    {
+     "from": "Offline article cache",
+     "to": "Article URL scheme handler",
+     "kind": "legge",
+     "data": "Use the stored response of the request",
+     "cite": "Wikipedia/Code/Session.swift:334",
+     "has": "let cachedResponse = permanentCache?.urlCache.cachedResponse(for: request) {"
+    },
+    {
+     "from": "Article URL scheme handler",
+     "to": "Article WebKit view",
+     "kind": "trasferisce",
+     "data": "Deliver the stored content",
+     "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:212",
+     "has": "urlSchemeTask.didReceive(data)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Article WebKit view",
+     "kind": "avvio di un processo",
+     "what": "A saved article is opened while the phone is offline."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article WebKit view",
+     "what": "The article is rendered from the files on the phone."
+    }
+   ]
+  },
+  {
+   "name": "Record reading history and reading time",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Article screen",
+    "Article library database",
+    "Activity database"
+   ],
+   "arrows": [
+    {
+     "from": "Article screen",
+     "to": "Article library database",
+     "kind": "scrive",
+     "data": "Set the viewed date of the article",
+     "cite": "Wikipedia/Code/ArticleViewController.swift:1011",
+     "has": "try? article.addToReadHistory()"
+    },
+    {
+     "from": "Article screen",
+     "to": "Activity database",
+     "kind": "scrive",
+     "data": "Add the page view",
+     "cite": "Wikipedia/Code/ArticleViewController+YearInReview.swift:20",
+     "has": "let objectID = try await pageViewsDataController.addPageView(title: title, names"
+    },
+    {
+     "from": "Article screen",
+     "to": "Activity database",
+     "kind": "scrive",
+     "data": "Add the seconds spent on the page",
+     "cite": "Wikipedia/Code/ArticleViewController+YearInReview.swift:92",
+     "has": "try await pageViewsDataController.addPageViewSeconds(pageViewManagedObjectID: pa"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Article screen",
+     "kind": "avvio di un processo",
+     "what": "The article has loaded."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Activity database",
+     "what": "The page view and its duration are stored on the phone."
+    }
+   ]
+  },
+  {
+   "name": "Keep article tabs between sessions",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Article screen",
+    "Article tabs",
+    "Activity database"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Open an article in the current tab or a new one",
+     "cite": "Wikipedia/Code/HomeCoordinator.swift:330",
+     "has": "let coordinator = ArticleCoordinator("
+    },
+    {
+     "from": "Article screen",
+     "to": "Article tabs",
+     "kind": "chiama",
+     "data": "Create a tab for the article, or append it to the current tab",
+     "cite": "Wikipedia/Code/ArticleCoordinator.swift:98",
+     "has": "let identifiers = try await tabsDataController.createArticleTab(initialArticle:"
+    },
+    {
+     "from": "Article tabs",
+     "to": "Activity database",
+     "kind": "scrive",
+     "data": "Save the new tab",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Article Tabs/WMFArticleTabsDataController.swift:264",
+     "has": "try coreDataStore.saveIfNeeded(moc: moc)"
+    },
+    {
+     "from": "Article tabs",
+     "to": "Activity database",
+     "kind": "scrive",
+     "data": "Save the article appended to a tab",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Article Tabs/WMFArticleTabsDataController.swift:374",
+     "has": "try coreDataStore.saveIfNeeded(moc: moc)"
+    },
+    {
+     "from": "Activity database",
+     "to": "Article tabs",
+     "kind": "legge",
+     "data": "Read the open tabs",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Article Tabs/WMFArticleTabsDataController.swift:735",
+     "has": "guard let cdArticleTabs = try coreDataStore.fetch(entityType: CDArticleTab.self,"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens an article or a tab."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Activity database",
+     "what": "The tabs and their article history stay available at the next start."
+    }
+   ]
+  },
+  {
+   "name": "Search articles by text",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Search screen",
+    "Wikipedia MediaWiki API",
+    "Article screen"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Search screen",
+     "kind": "attiva",
+     "data": "Type a search term",
+     "cite": "Wikipedia/Code/SearchResultsViewController.swift:356",
+     "has": "await self?.performSearch(for: searchTerm, siteURL: siteURL)"
+    },
+    {
+     "from": "Search screen",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Prefix search on the chosen wiki",
+     "cite": "Wikipedia/Code/SearchResultsLoader.swift:36",
+     "has": "prefixResults = try await fetcher.fetchArticles(forSearchTerm: searchTerm, siteU"
+    },
+    {
+     "from": "Search screen",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Full text search when the prefix results are few",
+     "cite": "Wikipedia/Code/SearchResultsLoader.swift:51",
+     "has": "let fullTextResults = try await fetcher.fetchArticles(forSearchTerm: searchTerm,"
+    },
+    {
+     "from": "Search screen",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Open the chosen result",
+     "cite": "Wikipedia/Code/SearchViewController.swift:408",
+     "has": "let coordinator = ArticleCoordinator(navigationController: navVC, articleURL: ar"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader types in the search field."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Search screen",
+     "what": "The merged results are listed and one opens the article."
+    }
+   ]
+  },
+  {
+   "name": "Answer a question with semantic search",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Search screen",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Search screen",
+     "kind": "attiva",
+     "data": "Ask for the passages that answer the query",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Search/Semantic Search Results/WMFSemanticSearchResultsViewModel.swift:141",
+     "has": "let response = try await WMFSemanticSearchDataController.shared.fetchResults(que"
+    },
+    {
+     "from": "Search screen",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Search by meaning with highlighted passages",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Semantic Search/WMFSemanticSearchDataController+Results.swift:69",
+     "has": "let serviceResponse: WMFServiceResponse<SearchResponse> = try await performDecod"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the semantic results of a query, where the feature is enabled."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Search screen",
+     "what": "Passages from the articles are shown with their attribution."
+    }
+   ]
+  },
+  {
+   "name": "Build the personal home feed",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Home feed",
+    "Activity database",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Home feed",
+     "kind": "attiva",
+     "data": "Open or refresh the For you tab",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Home/WMFHomeViewModel.swift:419",
+     "has": "let response = try await dataController.fetchForYou(project: project, forceFetch"
+    },
+    {
+     "from": "Activity database",
+     "to": "Home feed",
+     "kind": "legge",
+     "data": "Read the interests of the user",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Home/WMFHomeDataController.swift:537",
+     "has": "let interests = try? await pageInterestDataController.fetchPageInterests(project"
+    },
+    {
+     "from": "Activity database",
+     "to": "Home feed",
+     "kind": "legge",
+     "data": "Read the pages read recently",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Home/WMFHomeDataController.swift:648",
+     "has": "var pages = try await pageViewsDataController.fetchRecentlyReadPages(project: pr"
+    },
+    {
+     "from": "Home feed",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Ask for articles related to the interests and to the last reading",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFRelatedPagesDataController.swift:118",
+     "has": "let task = service.performCancellableDecodableGET(request: request) { (result: R"
+    },
+    {
+     "from": "Home feed",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Ask for articles of the chosen topics",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Home/WMFHomeDataController.swift:743",
+     "has": "let task = service.performCancellableDecodableGET(request: request) { (result: R"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens or refreshes the home."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Home feed",
+     "what": "Cards with related, topic and continue reading articles are shown."
+    }
+   ]
+  },
+  {
+   "name": "Choose the interests of the home",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Settings screens",
+    "Wikipedia MediaWiki API",
+    "App preferences",
+    "Activity database"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Settings screens",
+     "kind": "attiva",
+     "data": "Select topics",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Settings/Home/For You/Whats Driving/Your Interests/WMFHomeFeedInterestsSettingsViewModel.swift:133",
+     "has": "func toggleTopic(_ topic: WMFArticleTopic)"
+    },
+    {
+     "from": "Settings screens",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Search an article to add",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Settings/Home/For You/Whats Driving/Your Interests/WMFHomeFeedInterestsSettingsViewModel.swift:259",
+     "has": "searchDataController.search(term: term, project: .wikipedia(language))"
+    },
+    {
+     "from": "Settings screens",
+     "to": "App preferences",
+     "kind": "scrive",
+     "data": "Save the topics",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Settings/Home/For You/Whats Driving/Your Interests/WMFInterestsStore.swift:67",
+     "has": "homeDataController.setInterestTopics(topics)"
+    },
+    {
+     "from": "Settings screens",
+     "to": "Activity database",
+     "kind": "scrive",
+     "data": "Save the articles",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Settings/Home/For You/Whats Driving/Your Interests/WMFInterestsStore.swift:76",
+     "has": "pageInterestDataController?.addPageInterest(title: title, project: project)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the interests during the onboarding or from the home settings."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Activity database",
+     "what": "The next home feed uses the chosen articles and topics."
+    }
+   ]
+  },
+  {
+   "name": "Show the community feed of the day",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Home feed",
+    "Wikimedia feed service"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Home feed",
+     "kind": "attiva",
+     "data": "Open the Community tab",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Home/WMFHomeViewModel.swift:578",
+     "has": "async let todayResponse = dataController.fetchCommunity(project: project, day: t"
+    },
+    {
+     "from": "Home feed",
+     "to": "Wikimedia feed service",
+     "kind": "chiama",
+     "data": "Get the featured content of the date",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Home/WMFFeedDataController.swift:50",
+     "has": "basicService.performDecodableGET(request: request) { (result: Result<WMFFeedAPIR"
+    },
+    {
+     "from": "Home feed",
+     "to": "Wikimedia feed service",
+     "kind": "chiama",
+     "data": "Get the events of the day",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFOnThisDayDataController.swift:59",
+     "has": "basicService.performDecodableGET(request: request) { (result: Result<WMFOnThisDa"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the Community tab or scrolls to an earlier day."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Home feed",
+     "what": "Featured article, top read, news, picture and events are shown."
+    }
+   ]
+  },
+  {
+   "name": "Refresh the explore feed",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Explore feed",
+    "Wikimedia feed service",
+    "Article library database"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Explore feed",
+     "kind": "attiva",
+     "data": "Pull to refresh",
+     "cite": "Wikipedia/Code/ColumnarCollectionViewController.swift:171",
+     "has": "self.refresh()"
+    },
+    {
+     "from": "Explore feed",
+     "to": "Wikimedia feed service",
+     "kind": "chiama",
+     "data": "Fetch the feed content of the date",
+     "cite": "Wikipedia/Code/WMFFeedContentSource.m:54",
+     "has": "[self.fetcher fetchFeedContentForURL:self.siteURL"
+    },
+    {
+     "from": "Explore feed",
+     "to": "Article library database",
+     "kind": "scrive",
+     "data": "Store the featured article as a content group",
+     "cite": "Wikipedia/Code/WMFFeedContentSource.m:124",
+     "has": "[moc createGroupOfKind:WMFContentGroupKindFeaturedArticle forDate:date withSiteU"
+    },
+    {
+     "from": "Article library database",
+     "to": "Explore feed",
+     "kind": "legge",
+     "data": "Read the visible content groups",
+     "cite": "Wikipedia/Code/ExploreViewController.swift:404",
+     "has": "let fetchRequest: NSFetchRequest<WMFContentGroup> = WMFContentGroup.fetchRequest"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader refreshes the feed."
+    },
+    {
+     "node": "Explore feed",
+     "kind": "avvio di un processo",
+     "what": "The app updates the feed when it becomes active."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article library database",
+     "what": "The content groups of the day are stored and listed."
+    }
+   ]
+  },
+  {
+   "name": "Generate the Discover reading list",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Wikipedia iOS reader",
+    "Discover reading list generator",
+    "Activity database",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Discover reading list generator",
+     "kind": "chiama",
+     "data": "Generate the list when it is due",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:481",
+     "has": "generateDiscoverReadingListIfNeeded()"
+    },
+    {
+     "from": "Activity database",
+     "to": "Discover reading list generator",
+     "kind": "legge",
+     "data": "Read what was already recommended",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Discover/WMFDiscoverReadingListDataController.swift:321",
+     "has": "let previouslyRecommended = try await fetchStoredRecommendations(includeExpired:"
+    },
+    {
+     "from": "Discover reading list generator",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Get pages related to the seed articles",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Discover/WMFDiscoverReadingListDataController.swift:384",
+     "has": "relatedPages = try await relatedPagesDataController.fetchRelatedPages(title: see"
+    },
+    {
+     "from": "Discover reading list generator",
+     "to": "Activity database",
+     "kind": "scrive",
+     "data": "Replace the stored recommendations",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Discover/WMFDiscoverReadingListDataController.swift:346",
+     "has": "try await replaceRecommendations(with: orderedList, now: now)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Wikipedia iOS reader",
+     "kind": "avvio di un processo",
+     "what": "The app becomes active and the interval chosen by the user has passed."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Activity database",
+     "what": "A new list of recommended articles is stored."
+    }
+   ]
+  },
+  {
+   "name": "Find articles on the map",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "iOS device services",
+    "Places map screen",
+    "Reader",
+    "Apple Maps",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "iOS device services",
+     "to": "Places map screen",
+     "kind": "legge",
+     "data": "Follow the position of the phone",
+     "cite": "Wikipedia/Code/PlacesViewController.swift:2515",
+     "has": "locationManager.startMonitoringLocation()"
+    },
+    {
+     "from": "Reader",
+     "to": "Places map screen",
+     "kind": "attiva",
+     "data": "Search in the visible region",
+     "cite": "Wikipedia/Code/PlacesViewController.swift:947",
+     "has": "performSearch(search)"
+    },
+    {
+     "from": "Places map screen",
+     "to": "Apple Maps",
+     "kind": "usa",
+     "data": "Draw the map",
+     "cite": "Wikipedia/Code/PlacesViewController.swift:132",
+     "has": "mapView = MapView(frame: mapViewFrame)"
+    },
+    {
+     "from": "Places map screen",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Search the articles with coordinates in the region",
+     "cite": "Wikipedia/Code/PlaceSearchService.swift:101",
+     "has": "locationSearchFetcher.fetchArticles(withSiteURL: siteURL, in: searchRegion, matc"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens Places, moves the map or picks a filter."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Places map screen",
+     "what": "The articles found are shown as pins and as a list."
+    }
+   ]
+  },
+  {
+   "name": "Play the daily which came first game",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Which came first game",
+    "Wikimedia feed service",
+    "Activity database"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Which came first game",
+     "kind": "attiva",
+     "data": "Start or resume the game of the day",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Games/Which Came First/Core/WMFWhichCameFirstViewModel.swift:246",
+     "has": "let (state, sessionID) = try await dataController.fetchOrStartWhichCameFirstDail"
+    },
+    {
+     "from": "Which came first game",
+     "to": "Wikimedia feed service",
+     "kind": "chiama",
+     "data": "Get the events of the day and make the questions",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Games/WMFGamesDataController.swift:349",
+     "has": "let response = try await onThisDayDataController.fetchOnThisDay(project: project"
+    },
+    {
+     "from": "Which came first game",
+     "to": "Activity database",
+     "kind": "scrive",
+     "data": "Save the answer and the score",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Games/WMFGamesDataController.swift:492",
+     "has": "try coreDataStore.saveIfNeeded(moc: moc)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the game from the feed or the archive."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Activity database",
+     "what": "The session, the answers and the score are stored."
+    }
+   ]
+  },
+  {
+   "name": "Show the activity of the user",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Activity tab",
+    "Activity database",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Activity tab",
+     "kind": "attiva",
+     "data": "Open the Activity tab",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Activity Tab/View Models/ArticlesReadViewModel.swift:37",
+     "has": "async let t = dataController.getTimeReadPast7Days()"
+    },
+    {
+     "from": "Activity database",
+     "to": "Activity tab",
+     "kind": "legge",
+     "data": "Sum the minutes read",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Activity Tab/WMFActivityTabDataController.swift:108",
+     "has": "let minutesRead = try await dataController.fetchPageViewMinutes(startDate: start"
+    },
+    {
+     "from": "Activity database",
+     "to": "Activity tab",
+     "kind": "legge",
+     "data": "Read the timeline of pages",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Activity Tab/WMFActivityTabDataController.swift:372",
+     "has": "let pageRecords = try await dataController.fetchTimelinePages()"
+    },
+    {
+     "from": "Activity tab",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Get the edits of the signed-in user",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Activity Tab/WMFActivityTabDataController.swift:262",
+     "has": "let articleEdits = try await UserContributionsDataController.shared"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the Activity tab."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Activity tab",
+     "what": "Reading time, categories, saved articles and edits are shown."
+    }
+   ]
+  },
+  {
+   "name": "Generate the year in review",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Year in review",
+    "Activity database",
+    "Wikimedia metrics API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Year in review",
+     "kind": "attiva",
+     "data": "Open the review of the year",
+     "cite": "Wikipedia/Code/YearInReviewCoordinator.swift:98",
+     "has": "return try await dataController.populateYearInReviewReportData("
+    },
+    {
+     "from": "Activity database",
+     "to": "Year in review",
+     "kind": "legge",
+     "data": "Count the articles read in the year",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Year In Review/WMFYearInReviewDataController.swift:173",
+     "has": "let readCount = try await YearInReviewReadCountSlideDataController.fetchReadCoun"
+    },
+    {
+     "from": "Year in review",
+     "to": "Wikimedia metrics API",
+     "kind": "chiama",
+     "data": "Get the edit count of the signed-in user",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFGlobalEditorMetricsDataController.swift:49",
+     "has": "service.performDecodableGET(request: request) { (result: Result<Response, Error>"
+    },
+    {
+     "from": "Year in review",
+     "to": "Activity database",
+     "kind": "scrive",
+     "data": "Save the report and its slides",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Year In Review/WMFYearInReviewDataController.swift:807",
+     "has": "try self.coreDataStore.saveIfNeeded(moc: backgroundContext)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the review from the announcement, the profile or the settings."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Activity database",
+     "what": "The slides of the year are stored and shown."
+    }
+   ]
+  },
+  {
+   "name": "Save an article for offline reading",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Article screen",
+    "Article library database",
+    "Saved articles downloader",
+    "Offline article cache",
+    "Wikipedia Page Content Service",
+    "iOS device services"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Tap the save button",
+     "cite": "Wikipedia/Code/ArticleViewController+ArticleToolbarHandling.swift:63",
+     "has": "let isSaved = dataStore.savedPageList.toggleSavedPage(for: articleURL)"
+    },
+    {
+     "from": "Article screen",
+     "to": "Article library database",
+     "kind": "scrive",
+     "data": "Add the article to the default reading list",
+     "cite": "Wikipedia/Code/ReadingListsController.swift:678",
+     "has": "try moc.save()"
+    },
+    {
+     "from": "Article library database",
+     "to": "Saved articles downloader",
+     "kind": "legge",
+     "data": "Find the saved articles not yet downloaded",
+     "cite": "Wikipedia/Code/SavedArticlesFetcher.swift:237",
+     "has": "article = try moc.fetch(request).first"
+    },
+    {
+     "from": "Saved articles downloader",
+     "to": "Offline article cache",
+     "kind": "scrive",
+     "data": "Download the page, its resources and images",
+     "cite": "Wikipedia/Code/SavedArticlesFetcher.swift:267",
+     "has": "articleCacheController.add(url: articleURL, groupKey: articleKey, individualComp"
+    },
+    {
+     "from": "Saved articles downloader",
+     "to": "Wikipedia Page Content Service",
+     "kind": "chiama",
+     "data": "Get the list of offline resources",
+     "cite": "Wikipedia/Code/ArticleFetcher.swift:328",
+     "has": "let url = configuration.pageContentServiceAPIURLForURL(articleURL, appending: [\""
+    },
+    {
+     "from": "Saved articles downloader",
+     "to": "iOS device services",
+     "kind": "scrive",
+     "data": "Index the article in Spotlight",
+     "cite": "Wikipedia/Code/SavedArticlesFetcher.swift:280",
+     "has": "self.spotlightManager.addToIndex(url: articleURL as NSURL)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader saves an article."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Offline article cache",
+     "what": "The article can be read offline."
+    },
+    {
+     "node": "iOS device services",
+     "what": "The article is found by the phone search."
+    }
+   ]
+  },
+  {
+   "name": "Remove an unsaved article from the phone",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Article library database",
+    "Saved articles downloader",
+    "Offline article cache",
+    "iOS device services"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article library database",
+     "kind": "scrive",
+     "data": "Unsave the article",
+     "cite": "Wikipedia/Code/ReadingListsController.swift:697",
+     "has": "try moc.save()"
+    },
+    {
+     "from": "Article library database",
+     "to": "Saved articles downloader",
+     "kind": "legge",
+     "data": "Find downloaded articles that are no longer saved",
+     "cite": "Wikipedia/Code/SavedArticlesFetcher.swift:298",
+     "has": "articleToDelete = try moc.fetch(downloadedRequest).first"
+    },
+    {
+     "from": "Saved articles downloader",
+     "to": "Offline article cache",
+     "kind": "scrive",
+     "data": "Remove the files of the article",
+     "cite": "Wikipedia/Code/SavedArticlesFetcher.swift:319",
+     "has": "articleCacheController.remove(groupKey: articleKey, individualCompletion: { (ite"
+    },
+    {
+     "from": "Saved articles downloader",
+     "to": "iOS device services",
+     "kind": "scrive",
+     "data": "Remove the article from the Spotlight index",
+     "cite": "Wikipedia/Code/SavedArticlesFetcher.swift:331",
+     "has": "self.spotlightManager.removeFromIndex(url: articleURL as NSURL)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader removes the article from the saved pages."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Offline article cache",
+     "what": "The offline copy is deleted."
+    }
+   ]
+  },
+  {
+   "name": "Synchronize reading lists with the account",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Settings screens",
+    "Reading list sync",
+    "Article library database",
+    "Reading lists service"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Settings screens",
+     "kind": "attiva",
+     "data": "Turn on the synchronization",
+     "cite": "Wikipedia/Code/SettingsCoordinator.swift:787",
+     "has": "self?.handleSyncToggle(isOn)"
+    },
+    {
+     "from": "Settings screens",
+     "to": "Reading list sync",
+     "kind": "attiva",
+     "data": "Enable the synchronization and start a full one",
+     "cite": "Wikipedia/Code/SettingsCoordinator.swift:830",
+     "has": "dataStore.readingListsController.setSyncEnabled(true, shouldDeleteLocalLists: fa"
+    },
+    {
+     "from": "Article library database",
+     "to": "Reading list sync",
+     "kind": "legge",
+     "data": "Read the lists changed on the phone",
+     "cite": "WMF Framework/ReadingListsSyncOperation.swift:515",
+     "has": "let listsToUpdate =  try moc.fetch(listsToCreateOrUpdateFetch)"
+    },
+    {
+     "from": "Reading list sync",
+     "to": "Reading lists service",
+     "kind": "invia",
+     "data": "Create the lists that exist only on the phone",
+     "cite": "WMF Framework/ReadingListsSyncOperation.swift:586",
+     "has": "self.apiController.createLists(namesAndDescriptionsSubarray, completion: { (read"
+    },
+    {
+     "from": "Reading list sync",
+     "to": "Reading lists service",
+     "kind": "invia",
+     "data": "Add the entries to the remote lists",
+     "cite": "WMF Framework/ReadingListsSyncOperation.swift:720",
+     "has": "self.apiController.addEntriesToList(withListID: readingListID, entries: entryPro"
+    },
+    {
+     "from": "Reading lists service",
+     "to": "Reading list sync",
+     "kind": "legge",
+     "data": "Read what changed on the account since the last run",
+     "cite": "WMF Framework/ReadingListsSyncOperation.swift:368",
+     "has": "apiController.updatedListsAndEntries(since: since, completion: { (lists, entries"
+    },
+    {
+     "from": "Reading list sync",
+     "to": "Article library database",
+     "kind": "scrive",
+     "data": "Save the remote changes",
+     "cite": "WMF Framework/ReadingListsSyncOperation.swift:395",
+     "has": "try moc.save()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The user enables the synchronization in the settings."
+    },
+    {
+     "node": "Reading list sync",
+     "kind": "orario",
+     "what": "The app repeats the update every 30 seconds while it is active."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article library database",
+     "what": "The lists of the phone match those of the account."
+    },
+    {
+     "node": "Reading lists service",
+     "what": "The account receives the local lists and entries."
+    }
+   ]
+  },
+  {
+   "name": "Share a reading list with a link",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Discover reading list generator",
+    "Shared reading list links",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Discover reading list generator",
+     "kind": "attiva",
+     "data": "Share the recommended list",
+     "cite": "Wikipedia/Code/DiscoverReadingListCoordinator.swift:129",
+     "has": "let sharePages = pages.map { WMFShareReadingListDataController.Page(title: $0.ti"
+    },
+    {
+     "from": "Discover reading list generator",
+     "to": "Shared reading list links",
+     "kind": "chiama",
+     "data": "Pass the articles to share",
+     "cite": "Wikipedia/Code/DiscoverReadingListCoordinator.swift:130",
+     "has": "let shareReadingListCoordinator = ShareReadingListCoordinator("
+    },
+    {
+     "from": "Shared reading list links",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Get the page identifiers of the articles",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFShareReadingListDataController.swift:91",
+     "has": "basicService.performDecodableGET(request: request) { (result: Result<PageIDsResp"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader shares the recommended list."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shared reading list links",
+     "what": "The share sheet offers a link that holds the list."
+    }
+   ]
+  },
+  {
+   "name": "Import a shared reading list from a link",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "iOS device services",
+    "Wikipedia iOS reader",
+    "Shared reading list links",
+    "Wikipedia MediaWiki API",
+    "Wikipedia Page Content Service",
+    "Article library database"
+   ],
+   "arrows": [
+    {
+     "from": "iOS device services",
+     "to": "Wikipedia iOS reader",
+     "kind": "attiva",
+     "data": "Open the link that holds the list",
+     "cite": "Wikipedia/Code/ViewControllerRouter.swift:196",
+     "has": "presentReadingListImport(encodedPageIDs: encodedPayload, with: completion)"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Shared reading list links",
+     "kind": "chiama",
+     "data": "Read the list of the link",
+     "cite": "Wikipedia/Code/CreateReadingListCoordinator.swift:211",
+     "has": "let importedArticles = try await importer.importArticles()"
+    },
+    {
+     "from": "Shared reading list links",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Get the pages of the identifiers",
+     "cite": "Wikipedia/Code/ReadingListImporter.swift:68",
+     "has": "try await pageIDsFetcher.fetchPageURLs(siteURL, pageIDs: pageIDs)"
+    },
+    {
+     "from": "Shared reading list links",
+     "to": "Wikipedia Page Content Service",
+     "kind": "chiama",
+     "data": "Get the summaries of the articles",
+     "cite": "Wikipedia/Code/ReadingListImporter.swift:90",
+     "has": "let summaryResponses = await articleFetcher.fetchArticleSummaryResponsesForArtic"
+    },
+    {
+     "from": "Shared reading list links",
+     "to": "Article library database",
+     "kind": "scrive",
+     "data": "Create the list with the chosen articles",
+     "cite": "Wikipedia/Code/ReadingListsCoordinator.swift:148",
+     "has": "_ = try dataStore.readingListsController.createReadingList(named: name, descript"
+    }
+   ],
+   "entries": [
+    {
+     "node": "iOS device services",
+     "kind": "evento del sistema operativo",
+     "what": "The reader opens a link to a shared reading list."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article library database",
+     "what": "A new reading list with the articles of the link is stored."
+    }
+   ]
+  },
+  {
+   "name": "Answer the survey on shared lists",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Reader",
+    "Shared reading list links",
+    "Google Forms",
+    "App preferences"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Shared reading list links",
+     "kind": "attiva",
+     "data": "Accept the survey",
+     "cite": "Wikipedia/Code/ReadingListDetailViewController.swift:342",
+     "has": "alert.addAction(UIAlertAction(title: CommonStrings.takeSurveyTitle(languageCode:"
+    },
+    {
+     "from": "Shared reading list links",
+     "to": "Google Forms",
+     "kind": "chiama",
+     "data": "Open the survey in the browser",
+     "cite": "Wikipedia/Code/ReadingListDetailViewController.swift:345",
+     "has": "self.navigate(to: surveyURL, useSafari: true)"
+    },
+    {
+     "from": "Shared reading list links",
+     "to": "App preferences",
+     "kind": "scrive",
+     "data": "Remember that the survey was opened",
+     "cite": "Wikipedia/Code/ReadingListDetailViewController.swift:344",
+     "has": "UserDefaults.standard.wmf_tappedToImportSharedReadingListSurvey = true"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader accepts the survey shown after an import."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Google Forms",
+     "what": "The survey page is open."
+    },
+    {
+     "node": "App preferences",
+     "what": "The prompt is not shown again."
+    }
+   ]
+  },
+  {
+   "name": "Export the user data of the app",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "User data export",
+    "App group shared cache",
+    "Article library database"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "User data export",
+     "kind": "attiva",
+     "data": "Ask for the export and confirm it",
+     "cite": "Wikipedia/Code/HelpViewController.swift:115",
+     "has": "@objc func exportUserData() {"
+    },
+    {
+     "from": "User data export",
+     "to": "App group shared cache",
+     "kind": "scrive",
+     "data": "Write the synchronization state to include",
+     "cite": "Wikipedia/Code/HelpViewController.swift:227",
+     "has": "sharedCache.saveCache(userDataExportSyncInfo)"
+    },
+    {
+     "from": "Article library database",
+     "to": "User data export",
+     "kind": "legge",
+     "data": "Copy the app group container with the databases",
+     "cite": "Wikipedia/Code/HelpViewController.swift:377",
+     "has": "try fileManager.copyItem(at: containerURL, to: temporaryAppContainerURL)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader taps Export User Data in the help page."
+    }
+   ],
+   "effects": [
+    {
+     "node": "User data export",
+     "what": "A compressed copy of the app library is offered in the share sheet."
+    }
+   ]
+  },
+  {
+   "name": "Clear the cached data",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Settings screens",
+    "Network session",
+    "Article library database",
+    "App group shared cache"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Settings screens",
+     "kind": "attiva",
+     "data": "Confirm the deletion of the cache",
+     "cite": "Wikipedia/Code/SettingsCoordinator.swift:260",
+     "has": "self?.clearCache()"
+    },
+    {
+     "from": "Settings screens",
+     "to": "Network session",
+     "kind": "chiama",
+     "data": "Drop the cached responses and the web view cache",
+     "cite": "Wikipedia/Code/MWKDataStore.m:874",
+     "has": "[self.session clearTemporaryCache];"
+    },
+    {
+     "from": "Settings screens",
+     "to": "Article library database",
+     "kind": "scrive",
+     "data": "Delete old articles and feed groups",
+     "cite": "Wikipedia/Code/SettingsCoordinator.swift:216",
+     "has": "databaseHousekeeper.performHousekeepingOnManagedObjectContext"
+    },
+    {
+     "from": "Settings screens",
+     "to": "App group shared cache",
+     "kind": "scrive",
+     "data": "Delete the cached talk pages",
+     "cite": "Wikipedia/Code/SettingsCoordinator.swift:225",
+     "has": "SharedContainerCacheCommonNames.talkPageCache"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader chooses to clear the cached data in the settings."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article library database",
+     "what": "Data that is not saved by the reader is deleted. Saved articles stay."
+    }
+   ]
+  },
+  {
+   "name": "Log in to a Wikipedia account",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Login and account screens",
+    "Account manager",
+    "Wikipedia MediaWiki API",
+    "Credential keychain",
+    "hCaptcha"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Login and account screens",
+     "kind": "attiva",
+     "data": "Enter user name and secret",
+     "cite": "Wikipedia/Code/WMFLoginViewController.swift:66",
+     "has": "@IBAction fileprivate func loginButtonTapped(withSender sender: UIButton) {"
+    },
+    {
+     "from": "Login and account screens",
+     "to": "Account manager",
+     "kind": "chiama",
+     "data": "Ask for the login",
+     "cite": "Wikipedia/Code/WMFLoginViewController.swift:245",
+     "has": "dataStore.authenticationManager.login(username: username"
+    },
+    {
+     "from": "Account manager",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Send the clientlogin request",
+     "cite": "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:134",
+     "has": "performTokenizedMediaWikiAPIPOST("
+    },
+    {
+     "from": "Account manager",
+     "to": "Credential keychain",
+     "kind": "scrive",
+     "data": "Keep the credentials for the next login",
+     "cite": "Wikipedia/Code/WMFAuthenticationManager.swift:343",
+     "has": "KeychainCredentialsManager.shared.username = username"
+    },
+    {
+     "from": "Login and account screens",
+     "to": "hCaptcha",
+     "kind": "chiama",
+     "data": "Solve the challenge when the wiki asks for it",
+     "cite": "Wikipedia/Code/WMFHCaptchaViewController.swift:78",
+     "has": "hCaptcha?.validate(on: captchaContainer) { [weak self] result in"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader submits the login form."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Account manager",
+     "what": "The user is signed in and the session cookies are shared with the other wikis."
+    },
+    {
+     "node": "Credential keychain",
+     "what": "The credentials are stored in the keychain."
+    }
+   ]
+  },
+  {
+   "name": "Complete the login with a second factor",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Account manager",
+    "Wikipedia iOS reader",
+    "Login and account screens",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Account manager",
+     "to": "Wikipedia iOS reader",
+     "kind": "attiva",
+     "data": "Report that a one-time code is needed",
+     "cite": "Wikipedia/Code/WMFAuthenticationManager.swift:435",
+     "has": "WMFAuthenticationManager.autoLoginNeeds"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Login and account screens",
+     "kind": "attiva",
+     "data": "Show the code screen",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:630",
+     "has": "currentTabNavigationController?.present(navVC, animated: true, completion: nil)"
+    },
+    {
+     "from": "Login and account screens",
+     "to": "Account manager",
+     "kind": "chiama",
+     "data": "Repeat the login with the code",
+     "cite": "Wikipedia/Code/WMFTwoFactorPasswordViewController.swift:352",
+     "has": "authenticationManager.login(username: userName"
+    },
+    {
+     "from": "Account manager",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Send the login with the code",
+     "cite": "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:134",
+     "has": "performTokenizedMediaWikiAPIPOST("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Account manager",
+     "kind": "avvio di un processo",
+     "what": "The wiki answers a login with a request for an authenticator or email code."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Account manager",
+     "what": "The login ends with the current user in memory."
+    }
+   ]
+  },
+  {
+   "name": "Create a Wikipedia account",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Login and account screens",
+    "hCaptcha",
+    "Wikipedia MediaWiki API",
+    "Account manager"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Login and account screens",
+     "kind": "attiva",
+     "data": "Submit the new account",
+     "cite": "Wikipedia/Code/WMFAccountCreationViewController.swift:460",
+     "has": "createAccount()"
+    },
+    {
+     "from": "Login and account screens",
+     "to": "hCaptcha",
+     "kind": "chiama",
+     "data": "Solve the challenge",
+     "cite": "Wikipedia/Code/WMFHCaptchaViewController.swift:78",
+     "has": "hCaptcha?.validate(on: captchaContainer) { [weak self] result in"
+    },
+    {
+     "from": "Login and account screens",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Send the createaccount request",
+     "cite": "Wikipedia/Code/WMFAccountCreator.swift:185",
+     "has": "performTokenizedMediaWikiAPIPOST("
+    },
+    {
+     "from": "Login and account screens",
+     "to": "Account manager",
+     "kind": "chiama",
+     "data": "Log in with the new account",
+     "cite": "Wikipedia/Code/WMFAccountCreationViewController.swift:374",
+     "has": "dataStore.authenticationManager.login(username: username"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader fills the account form."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "The account exists on the wiki."
+    },
+    {
+     "node": "Account manager",
+     "what": "The user is signed in."
+    }
+   ]
+  },
+  {
+   "name": "Reset a forgotten password",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Login and account screens",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Login and account screens",
+     "kind": "attiva",
+     "data": "Ask for the reset by user name or email",
+     "cite": "Wikipedia/Code/WMFForgotPasswordViewController.swift:102",
+     "has": "passwordResetter.resetP"
+    },
+    {
+     "from": "Login and account screens",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Send the reset request",
+     "cite": "Wikipedia/Code/WMFPasswordResetter.swift:38",
+     "has": "performTokenizedMediaWikiAPIPOST(to: siteURL, with: parameters) { (result, respo"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader submits the forgotten password form."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "The wiki is asked to send the reset email."
+    }
+   ]
+  },
+  {
+   "name": "Renew an expired login",
+   "area": "accesso e identità",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Wikipedia MediaWiki API",
+    "Network session",
+    "Account manager",
+    "Credential keychain"
+   ],
+   "arrows": [
+    {
+     "from": "Wikipedia MediaWiki API",
+     "to": "Network session",
+     "kind": "riceve",
+     "data": "Answer 401 to a request",
+     "cite": "Wikipedia/Code/Session.swift:467",
+     "has": "case 401:"
+    },
+    {
+     "from": "Network session",
+     "to": "Account manager",
+     "kind": "chiama",
+     "data": "Ask for a new login",
+     "cite": "Wikipedia/Code/Session.swift:469",
+     "has": "authenticationDelegate?.attemptReauthentication()"
+    },
+    {
+     "from": "Credential keychain",
+     "to": "Account manager",
+     "kind": "legge",
+     "data": "Read the saved credentials",
+     "cite": "Wikipedia/Code/WMFAuthenticationManager.swift:378",
+     "has": "let userName = KeychainCredentialsManager.shared.username,"
+    },
+    {
+     "from": "Account manager",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Log in again",
+     "cite": "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:134",
+     "has": "performTokenizedMediaWikiAPIPOST("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Network session",
+     "kind": "avvio di un processo",
+     "what": "A request returns HTTP 401."
+    },
+    {
+     "node": "Account manager",
+     "kind": "avvio di un processo",
+     "what": "The app also tries the saved login when it resumes."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Account manager",
+     "what": "The session is renewed, or the user is logged out when the login fails."
+    }
+   ]
+  },
+  {
+   "name": "Log out and clear the session",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Account manager",
+    "Reading list sync",
+    "Push notification registration",
+    "Wikipedia MediaWiki API",
+    "Credential keychain",
+    "Network session"
+   ],
+   "arrows": [
+    {
+     "from": "Account manager",
+     "to": "Reading list sync",
+     "kind": "chiama",
+     "data": "Stop the running synchronization",
+     "cite": "Wikipedia/Code/MWKDataStore.m:1043",
+     "has": "[self.readingListsController stop:^{"
+    },
+    {
+     "from": "Account manager",
+     "to": "Push notification registration",
+     "kind": "chiama",
+     "data": "Remove the push subscription",
+     "cite": "Wikipedia/Code/WMFNotificationsController.m:39",
+     "has": "[self unsubscribeFromEchoNotificationsWithCompletionHandler:^(NSError *error) {"
+    },
+    {
+     "from": "Account manager",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Send the logout request",
+     "cite": "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:291",
+     "has": "performTokenizedMediaWikiAPIPOST("
+    },
+    {
+     "from": "Account manager",
+     "to": "Credential keychain",
+     "kind": "scrive",
+     "data": "Delete the saved credentials",
+     "cite": "Wikipedia/Code/WMFAuthenticationManager.swift:714",
+     "has": "KeychainCredentialsManager.shared.username = nil"
+    },
+    {
+     "from": "Account manager",
+     "to": "Network session",
+     "kind": "chiama",
+     "data": "Remove all the cookies",
+     "cite": "Wikipedia/Code/WMFAuthenticationManager.swift:718",
+     "has": "session.removeAllCookies()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Account manager",
+     "kind": "controllo dell'interfaccia",
+     "what": "The user logs out from the settings or the profile."
+    },
+    {
+     "node": "Account manager",
+     "kind": "avvio di un processo",
+     "what": "The server refuses the saved credentials."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Credential keychain",
+     "what": "No credentials remain on the phone."
+    },
+    {
+     "node": "Network session",
+     "what": "The session has no cookies."
+    }
+   ]
+  },
+  {
+   "name": "Ask to vanish the account",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Settings screens",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Settings screens",
+     "kind": "attiva",
+     "data": "Choose to vanish the account and read the warning",
+     "cite": "Wikipedia/Code/SettingsCoordinator.swift:481",
+     "has": "self?.showVanishAccountWarning()"
+    },
+    {
+     "from": "Settings screens",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Open the request page of Meta-Wiki in a web view",
+     "cite": "Wikipedia/Code/SettingsCoordinator.swift:916",
+     "has": "https://meta.wikimedia.org/wiki/Special:GlobalVanishRequest"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the account settings."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "The request is filled in on the web page. The app itself deletes nothing."
+    }
+   ]
+  },
+  {
+   "name": "Edit an article in wikitext",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Article editor",
+    "Wikipedia MediaWiki API",
+    "Wikipedia Page Content Service",
+    "hCaptcha"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article editor",
+     "kind": "attiva",
+     "data": "Open the editor on a section",
+     "cite": "Wikipedia/Code/ArticleViewController+Editing.swift:78",
+     "has": "let editorViewController = EditorViewController("
+    },
+    {
+     "from": "Wikipedia MediaWiki API",
+     "to": "Article editor",
+     "kind": "legge",
+     "data": "Load the wikitext and the protection of the page",
+     "cite": "Wikipedia/Code/EditorViewController.swift:359",
+     "has": "wikitextFetcher.fetchSection(with: sectionID, articleURL: pageURL) {  [weak self"
+    },
+    {
+     "from": "Article editor",
+     "to": "Wikipedia Page Content Service",
+     "kind": "chiama",
+     "data": "Render the preview",
+     "cite": "Wikipedia/Code/EditPreviewViewController.swift:182",
+     "has": "let request = try self.fetcher.wikitextToMobileHTMLPreviewRequest(articleURL: se"
+    },
+    {
+     "from": "Article editor",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Publish the edit",
+     "cite": "Wikipedia/Code/WikiTextSectionUploader.m:184",
+     "has": "performMediaWikiAPIPOSTWithCSRF"
+    },
+    {
+     "from": "Article editor",
+     "to": "hCaptcha",
+     "kind": "chiama",
+     "data": "Solve the challenge and publish again",
+     "cite": "Wikipedia/Code/EditSaveViewController.swift:618",
+     "has": "HCaptchaEditChallengePresenter.present(on: self"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader taps the edit pencil."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "A new revision of the page is published."
+    }
+   ]
+  },
+  {
+   "name": "Publish an edit with a temporary account",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Article editor",
+    "Wikipedia MediaWiki API",
+    "Account manager"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article editor",
+     "kind": "attiva",
+     "data": "Publish without being logged in",
+     "cite": "Wikipedia/Code/EditSaveViewController.swift:483",
+     "has": "if !dataStore.authenticationManager.authStateIsPermanent {"
+    },
+    {
+     "from": "Article editor",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Ask whether the wiki creates temporary accounts",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Temp Accounts/WMFTempAccountDataController.swift:99",
+     "has": "mediaWikiService.performDecodableGET(request: request)"
+    },
+    {
+     "from": "Article editor",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Publish the edit",
+     "cite": "Wikipedia/Code/WikiTextSectionUploader.m:184",
+     "has": "performMediaWikiAPIPOSTWithCSRFTokenForURL"
+    },
+    {
+     "from": "Account manager",
+     "to": "Article editor",
+     "kind": "legge",
+     "data": "Recognize the temporary account that the wiki has created",
+     "cite": "Wikipedia/Code/EditSaveViewController.swift:552",
+     "has": "if dataStore.authenticationManager.authStateIsTemporary {"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "A reader who is not logged in publishes an edit."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Account manager",
+     "what": "The next edits use the temporary account, whose name starts with a tilde."
+    },
+    {
+     "node": "Article editor",
+     "what": "The app tells the reader that a temporary account was created."
+    }
+   ]
+  },
+  {
+   "name": "Insert a Commons image while editing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Article editor",
+    "Wikimedia Commons"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article editor",
+     "kind": "attiva",
+     "data": "Choose to insert media",
+     "cite": "Wikipedia/Code/EditorViewController.swift:803",
+     "has": "let insertMediaViewController = InsertMediaViewController(articleTitle: pageURL."
+    },
+    {
+     "from": "Article editor",
+     "to": "Wikimedia Commons",
+     "kind": "chiama",
+     "data": "Search the files",
+     "cite": "Wikipedia/Code/InsertMediaSearchViewController.swift:95",
+     "has": "searchFetcher.fetchFiles(forSearchTerm: searchTerm, resultLimit: WMFMaxSearchRes"
+    },
+    {
+     "from": "Article editor",
+     "to": "Wikimedia Commons",
+     "kind": "chiama",
+     "data": "Get licence and description of each file",
+     "cite": "Wikipedia/Code/InsertMediaSearchViewController.swift:84",
+     "has": "self.imageInfoFetcher.fetchGalleryInfo(forImage: searchResult.fileTitle, fromSit"
+    },
+    {
+     "from": "Article editor",
+     "to": "Article editor",
+     "kind": "trasforma",
+     "data": "Add the image to the wikitext",
+     "cite": "Wikipedia/Code/EditorViewController.swift:993",
+     "has": "sourceEditor?.insertImage(wikitext: wikitext)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader taps the image button of the editor."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article editor",
+     "what": "The wikitext contains the image, ready for the preview."
+    }
+   ]
+  },
+  {
+   "name": "Open the images of an article",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Article screen",
+    "Wikipedia Page Content Service"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Tap an image of the article",
+     "cite": "Wikipedia/Code/ArticleViewController+ArticleWebMessageHandling.swift:32",
+     "has": "showImage(src: src, href: href, width: width, height: height)"
+    },
+    {
+     "from": "Article screen",
+     "to": "Wikipedia Page Content Service",
+     "kind": "chiama",
+     "data": "Get the media list of the article",
+     "cite": "Wikipedia/Code/ArticleViewController+Media.swift:19",
+     "has": "fetcher.fetchMediaList(with: request) { [weak self] (result, _) in"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader taps an image."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article screen",
+     "what": "The gallery opens on the chosen image."
+    }
+   ]
+  },
+  {
+   "name": "Load a map image of an article",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Article WebKit view",
+    "Article URL scheme handler",
+    "Wikimedia Maps"
+   ],
+   "arrows": [
+    {
+     "from": "Article WebKit view",
+     "to": "Article URL scheme handler",
+     "kind": "chiama",
+     "data": "Ask for the image",
+     "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:34",
+     "has": "func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {"
+    },
+    {
+     "from": "Article URL scheme handler",
+     "to": "Wikimedia Maps",
+     "kind": "chiama",
+     "data": "Request the image with the referrer that the service requires",
+     "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268",
+     "has": "if let dataTask = session.dataTask(with: request, callback: callback) {"
+    },
+    {
+     "from": "Article URL scheme handler",
+     "to": "Article WebKit view",
+     "kind": "trasferisce",
+     "data": "Pass on the bytes",
+     "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:212",
+     "has": "urlSchemeTask.didReceive(data)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Article WebKit view",
+     "kind": "avvio di un processo",
+     "what": "The article page contains a map image."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article WebKit view",
+     "what": "The map is shown in the article."
+    }
+   ]
+  },
+  {
+   "name": "Edit an article in the browser visual editor",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Article screen",
+    "iOS device services",
+    "Wikipedia iOS reader"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Choose the visual editor",
+     "cite": "Wikipedia/Code/ArticleViewController+Editing.swift:73",
+     "has": "presentVisualEditorInBrowser(sectionID: sectionID)"
+    },
+    {
+     "from": "Article screen",
+     "to": "iOS device services",
+     "kind": "chiama",
+     "data": "Open the editor page in the browser",
+     "cite": "Wikipedia/Code/ArticleViewController+Editing.swift:110",
+     "has": "navigate(to: components?.url, useSafari: true)"
+    },
+    {
+     "from": "iOS device services",
+     "to": "Wikipedia iOS reader",
+     "kind": "attiva",
+     "data": "Come back with the link of the finished edit",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:1853",
+     "has": "return processVisualEditorReturnJourney(returnJourney, navigationController: nav"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Wait for the new revision and refresh the article",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:1882",
+     "has": "articleViewController.waitForNewContentAndRefresh(returnJourney.revisionID)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader chooses the visual editor, where it is enabled."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article screen",
+     "what": "The article shows the published revision."
+    }
+   ]
+  },
+  {
+   "name": "Change the short description of an article",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Article description editor",
+    "Wikidata",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article description editor",
+     "kind": "attiva",
+     "data": "Publish the description",
+     "cite": "Wikipedia/Code/DescriptionEditViewController.swift:425",
+     "has": "articleDescriptionController.publishDescription("
+    },
+    {
+     "from": "Article description editor",
+     "to": "Wikidata",
+     "kind": "invia",
+     "data": "Save the description on Wikidata",
+     "cite": "Wikipedia/Code/WikidataFetcher.swift:235",
+     "has": "self.session.jsonDecodableTask(with: wikidataURL, method: .post, bodyParameters:"
+    },
+    {
+     "from": "Article description editor",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Save it in the article text on the English wiki",
+     "cite": "Wikipedia/Code/Controllers/ShortDescriptionController.swift:200",
+     "has": "sectionUploader.uploadWikiText("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader taps the description of an article."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikidata",
+     "what": "The description is saved on Wikidata."
+    },
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "On the English wiki the description is saved in the article."
+    }
+   ]
+  },
+  {
+   "name": "Add a recommended image to an article",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Image recommendations",
+    "Wikipedia MediaWiki API",
+    "Article editor"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Image recommendations",
+     "kind": "attiva",
+     "data": "Open the suggested images",
+     "cite": "Wikipedia/Code/UIViewController+FeatureComponentFactory.swift:58",
+     "has": "let viewModel = WMFImageRecommendationsViewModel(project: project, semanticConte"
+    },
+    {
+     "from": "Image recommendations",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Get the pages with an image proposal",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Growth Tasks/WMFGrowthTasksDataController.swift:76",
+     "has": "service.performDecodableGET(request: request) { [weak self] (result: Result<WMFI"
+    },
+    {
+     "from": "Image recommendations",
+     "to": "Article editor",
+     "kind": "attiva",
+     "data": "Insert the image in the wikitext and open the preview",
+     "cite": "Wikipedia/Code/ExploreViewController.swift:1636",
+     "has": "let wikitextWithImage = try WMFWikitextUtils.insertImageWikitextIntoArticleWikit"
+    },
+    {
+     "from": "Article editor",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Publish the edit",
+     "cite": "Wikipedia/Code/WikiTextSectionUploader.m:184",
+     "has": "performMediaWikiAPIPOSTWithCSRF"
+    },
+    {
+     "from": "Image recommendations",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Record that the proposal was accepted or rejected",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Image Recommendations/WMFImageRecommendationsDataController.swift:92",
+     "has": "service.perform(request: request, completion: completion)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "A signed-in reader opens the suggested edits card."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "The article has the image and the proposal is answered."
+    }
+   ]
+  },
+  {
+   "name": "Discuss on a talk page",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Talk page screen",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Talk page screen",
+     "kind": "attiva",
+     "data": "Open the talk page",
+     "cite": "Wikipedia/Code/TalkPageViewController.swift:216",
+     "has": "fetchTalkPage()"
+    },
+    {
+     "from": "Wikipedia MediaWiki API",
+     "to": "Talk page screen",
+     "kind": "legge",
+     "data": "Read the topics the user follows",
+     "cite": "Wikipedia/Code/TalkPageFetcher.swift:163",
+     "has": "performMediaWikiAPIGET(for: siteURL, with: params, cancellationKey: nil) { resul"
+    },
+    {
+     "from": "Talk page screen",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Post a reply",
+     "cite": "Wikipedia/Code/TalkPageFetcher.swift:207",
+     "has": "performTokenizedMediaWikiAPIPOST(to: siteURL, with: params, reattemptLoginOn401R"
+    },
+    {
+     "from": "Talk page screen",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Post a new topic",
+     "cite": "Wikipedia/Code/TalkPageFetcher.swift:231",
+     "has": "performTokenizedMediaWikiAPIPOST(to: siteURL, with: params, reattemptLoginOn401R"
+    },
+    {
+     "from": "Talk page screen",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Subscribe to a topic",
+     "cite": "Wikipedia/Code/TalkPageFetcher.swift:127",
+     "has": "performTokenizedMediaWikiAPIPOST(to: siteURL, with: params, reattemptLoginOn401R"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the talk page of an article or a user."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "The reply or topic is published on the talk page."
+    }
+   ]
+  },
+  {
+   "name": "Compare revisions and thank the author",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Page history and diff screens",
+    "Wikipedia MediaWiki API",
+    "Wikimedia metrics API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Page history and diff screens",
+     "kind": "attiva",
+     "data": "Pick two revisions",
+     "cite": "Wikipedia/Code/DiffContainerViewController.swift:425",
+     "has": "fetchDiff()"
+    },
+    {
+     "from": "Wikipedia MediaWiki API",
+     "to": "Page history and diff screens",
+     "kind": "legge",
+     "data": "Read the comparison of the revisions",
+     "cite": "Wikipedia/Code/DiffFetcher.swift:24",
+     "has": "session.jsonDecodableTask(with: url) { (result: DiffResponse?, urlResponse: URLR"
+    },
+    {
+     "from": "Page history and diff screens",
+     "to": "Wikimedia metrics API",
+     "kind": "chiama",
+     "data": "Get the edits per month of the page",
+     "cite": "Wikipedia/Code/PageHistoryFetcher.swift:178",
+     "has": "self.session.jsonDecodableTask(with: url) { (editMetrics: EditMetrics?, response"
+    },
+    {
+     "from": "Page history and diff screens",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Thank the author of the revision",
+     "cite": "Wikipedia/Code/DiffThanker.swift:28",
+     "has": "performTokenizedMediaWikiAPIPOST(to: siteURL, with: parameters) { (result, respo"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the history of a page."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Page history and diff screens",
+     "what": "The differences are shown."
+    },
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "The author is thanked."
+    }
+   ]
+  },
+  {
+   "name": "Undo or roll back a revision",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Page history and diff screens",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Page history and diff screens",
+     "kind": "attiva",
+     "data": "Confirm the undo",
+     "cite": "Wikipedia/Code/DiffContainerViewController.swift:1255",
+     "has": "WMFWatchlistDataController().undo(title: title"
+    },
+    {
+     "from": "Page history and diff screens",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Undo the revision",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift:487",
+     "has": "service.perform(request: request) { result in"
+    },
+    {
+     "from": "Page history and diff screens",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Roll back the edits of the author",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift:433",
+     "has": "service.perform(request: request) { result in"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader chooses undo or rollback on a revision."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "A revision that reverts the change is published."
+    }
+   ]
+  },
+  {
+   "name": "Follow a page in the watchlist",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Article screen",
+    "Watchlist",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Article screen",
+     "kind": "attiva",
+     "data": "Tap watch",
+     "cite": "Wikipedia/Code/ArticleToolbarController.swift:259",
+     "has": "delegate?.watch(from: self)"
+    },
+    {
+     "from": "Article screen",
+     "to": "Watchlist",
+     "kind": "chiama",
+     "data": "Add the page",
+     "cite": "Wikipedia/Code/ArticleViewController+Watchlist.swift:18",
+     "has": "watchlistController.watch(pageTitle: title, siteURL: siteURL, viewController: se"
+    },
+    {
+     "from": "Watchlist",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Watch the page with its expiry",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift:350",
+     "has": "service.perform(request: request) { result in"
+    },
+    {
+     "from": "Wikipedia MediaWiki API",
+     "to": "Watchlist",
+     "kind": "legge",
+     "data": "Read the recent changes of the watched pages",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift:153",
+     "has": "service.performDecodableGET(request: request) { [weak self] (result: Result<Watc"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "A signed-in reader watches a page or opens the watchlist."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "The page is in the watchlist of the account."
+    },
+    {
+     "node": "Watchlist",
+     "what": "The changes of the watched pages are listed."
+    }
+   ]
+  },
+  {
+   "name": "Subscribe the phone to push notifications",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Settings screens",
+    "Apple Push Notification service",
+    "Wikipedia iOS reader",
+    "Push notification registration",
+    "Wikipedia MediaWiki API"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Settings screens",
+     "kind": "attiva",
+     "data": "Turn on the notifications and register the phone",
+     "cite": "Wikipedia/Code/SettingsCoordinator.swift:692",
+     "has": "UIApplication.shared.registerForRemoteNotifications()"
+    },
+    {
+     "from": "Apple Push Notification service",
+     "to": "Wikipedia iOS reader",
+     "kind": "trasferisce",
+     "data": "Return the device token",
+     "cite": "Wikipedia/Code/AppDelegate.swift:110",
+     "has": "didRegisterForRemoteNotificationsWithDevice"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Push notification registration",
+     "kind": "chiama",
+     "data": "Keep the token and the registration state",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:2624",
+     "has": "setRemoteNotificationRegistrationStatus"
+    },
+    {
+     "from": "Settings screens",
+     "to": "Push notification registration",
+     "kind": "chiama",
+     "data": "Ask for the subscription",
+     "cite": "Wikipedia/Code/SettingsCoordinator.swift:712",
+     "has": "dataStore.notificationsController.subscribeToEchoNotifications { error in"
+    },
+    {
+     "from": "Push notification registration",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Register the token on the wiki",
+     "cite": "Wikipedia/Code/EchoSubscriptionFetcher.swift:24",
+     "has": "self.performTokenizedMediaWikiAPIPOST(to: siteURL, with: bodyParameters) { resul"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The signed-in reader turns on the push notifications."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia MediaWiki API",
+     "what": "The wiki can send pushes to the phone."
+    }
+   ]
+  },
+  {
+   "name": "Show the text of a push notification",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Apple Push Notification service",
+    "Notification service extension",
+    "App group shared cache",
+    "Wikipedia MediaWiki API",
+    "iOS device services"
+   ],
+   "arrows": [
+    {
+     "from": "Apple Push Notification service",
+     "to": "Notification service extension",
+     "kind": "attiva",
+     "data": "Deliver the push",
+     "cite": "NotificationServiceExtension/NotificationService.swift:21",
+     "has": "override func didReceive(_ request: UNNotificationRequest, withContentHandler co"
+    },
+    {
+     "from": "App group shared cache",
+     "to": "Notification service extension",
+     "kind": "legge",
+     "data": "Read the notifications already shown",
+     "cite": "NotificationServiceExtension/NotificationService.swift:37",
+     "has": "let cache = sharedCache.loadCache() ?? PushNotificationsCache(settings: .default"
+    },
+    {
+     "from": "Notification service extension",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Get the unread notifications",
+     "cite": "NotificationServiceExtension/NotificationService.swift:42",
+     "has": "apiController.getUnreadPushNotifications(from: project) { [weak self] fetchedNot"
+    },
+    {
+     "from": "Notification service extension",
+     "to": "App group shared cache",
+     "kind": "scrive",
+     "data": "Save the notifications now shown",
+     "cite": "NotificationServiceExtension/NotificationService.swift:58",
+     "has": "self.sharedCache.saveCache(newCache)"
+    },
+    {
+     "from": "Notification service extension",
+     "to": "iOS device services",
+     "kind": "trasferisce",
+     "data": "Hand over the final text and badge",
+     "cite": "NotificationServiceExtension/NotificationService.swift:91",
+     "has": "contentHandler(bestAttemptContent)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Notification service extension",
+     "kind": "evento del sistema operativo",
+     "what": "iOS starts the extension when a push arrives."
+    }
+   ],
+   "effects": [
+    {
+     "node": "iOS device services",
+     "what": "The notification shows the text of the new event, or a generic text on failure."
+    }
+   ]
+  },
+  {
+   "name": "Read notifications of all wikis",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Reader",
+    "Notifications center",
+    "Wikipedia MediaWiki API",
+    "Notifications database"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Notifications center",
+     "kind": "attiva",
+     "data": "Open or refresh the notifications center",
+     "cite": "Wikipedia/Code/NotificationsCenterViewModel.swift:159",
+     "has": "remoteNotificationsController.loadNotifications(force: force) { result in"
+    },
+    {
+     "from": "Notifications center",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Fetch the notifications page by page",
+     "cite": "WMF Framework/Remote Notifications/Operations/RemoteNotificationsPagingOperation.swift:70",
+     "has": "apiController.getAllNotifications(from: project, needsCrossWikiSummary: needsCro"
+    },
+    {
+     "from": "Notifications center",
+     "to": "Notifications database",
+     "kind": "scrive",
+     "data": "Store the new notifications",
+     "cite": "WMF Framework/Remote Notifications/Operations/RemoteNotificationsPagingOperation.swift:110",
+     "has": "self.modelController.createNewNotifications(moc: backgroundContext, notification"
+    },
+    {
+     "from": "Notifications database",
+     "to": "Notifications center",
+     "kind": "legge",
+     "data": "List the stored notifications",
+     "cite": "WMF Framework/Remote Notifications/RemoteNotificationsController.swift:260",
+     "has": "let notifications = try modelController.fetchNotifications(fetchLimit: fetchLimi"
+    },
+    {
+     "from": "Notifications center",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "invia",
+     "data": "Mark them read or unread on the wiki",
+     "cite": "WMF Framework/Remote Notifications/Operations/RemoteNotificationsMarkReadOrUnreadOperation.swift:34",
+     "has": "self.apiController.markAsReadOrUnread(project: self.project, identifierGroups: s"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader opens the notifications center."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Notifications database",
+     "what": "The notifications are stored and their read state is updated."
+    }
+   ]
+  },
+  {
+   "name": "Schedule the daily top read notification",
+   "area": "comunicazioni",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Background task scheduler",
+    "Local notification scheduler",
+    "Wikimedia feed service",
+    "iOS device services"
+   ],
+   "arrows": [
+    {
+     "from": "Background task scheduler",
+     "to": "Local notification scheduler",
+     "kind": "attiva",
+     "data": "Refresh the notification in the background",
+     "cite": "Wikipedia/Code/AppDelegate.swift:143",
+     "has": "async let localNotifications: Void = self.appViewController.performLocalNotifica"
+    },
+    {
+     "from": "Local notification scheduler",
+     "to": "Wikimedia feed service",
+     "kind": "chiama",
+     "data": "Get the most read article of the day",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Local Notifications/WMFDailyTopReadNotificationDataController.swift:44",
+     "has": "let response = try await feedDataController.fetchFeed(project: project, date: no"
+    },
+    {
+     "from": "Local notification scheduler",
+     "to": "iOS device services",
+     "kind": "trasferisce",
+     "data": "Schedule the local notification",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Local Notifications/WMFLocalNotificationScheduling.swift:56",
+     "has": "try await center.add(request)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Background task scheduler",
+     "kind": "orario",
+     "what": "iOS runs the refresh task, or the app becomes active."
+    }
+   ],
+   "effects": [
+    {
+     "node": "iOS device services",
+     "what": "The phone shows the top read article at the set time."
+    }
+   ]
+  },
+  {
+   "name": "Collect and send analytics events",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "Article screen",
+    "Event platform client",
+    "Wikipedia MediaWiki API",
+    "Event queue database",
+    "Wikimedia Event Platform"
+   ],
+   "arrows": [
+    {
+     "from": "Article screen",
+     "to": "Event platform client",
+     "kind": "chiama",
+     "data": "Submit the article view",
+     "cite": "Wikipedia/Code/ArticleLinkInteractionFunnel.swift:32",
+     "has": "EventPlatformClient.shared.submit(stream: .articleLinkInteraction, event: event)"
+    },
+    {
+     "from": "Wikipedia MediaWiki API",
+     "to": "Event platform client",
+     "kind": "legge",
+     "data": "Read the stream configuration from Meta, with retries",
+     "cite": "WMF Framework/Event Platform/EventPlatformClient.swift:338",
+     "has": "self.httpGet(url: streamConfigsURI, completion: { (data, response, error) in"
+    },
+    {
+     "from": "Event platform client",
+     "to": "Event queue database",
+     "kind": "scrive",
+     "data": "Queue the event",
+     "cite": "WMF Framework/Event Platform/EventPlatformClient.swift:1021",
+     "has": "storageManager.push(data: data, stream: stream)"
+    },
+    {
+     "from": "Event queue database",
+     "to": "Event platform client",
+     "kind": "legge",
+     "data": "Take the queued events",
+     "cite": "WMF Framework/Event Platform/EventPlatformClient.swift:656",
+     "has": "let events = storageManager.popAll()"
+    },
+    {
+     "from": "Event platform client",
+     "to": "Wikimedia Event Platform",
+     "kind": "invia",
+     "data": "Post the batch",
+     "cite": "WMF Framework/Event Platform/EventPlatformClient.swift:686",
+     "has": "httpPost(url: uri, body: Self.encodeBatchBody(batch.events.map(\\.data))) { resul"
+    },
+    {
+     "from": "Event platform client",
+     "to": "Event queue database",
+     "kind": "scrive",
+     "data": "Mark the sent events for deletion",
+     "cite": "WMF Framework/Event Platform/EventPlatformClient.swift:695",
+     "has": "storageManager.markPurgeable(event: event)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Article screen",
+     "kind": "avvio di un processo",
+     "what": "The reader uses the app and the events pass the sampling."
+    },
+    {
+     "node": "Event platform client",
+     "kind": "orario",
+     "what": "The queue is sent periodically while the app is active."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikimedia Event Platform",
+     "what": "The events are accepted; those that failed stay in the queue."
+    }
+   ]
+  },
+  {
+   "name": "Report client errors",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Network session",
+    "Event platform client",
+    "Event queue database",
+    "Wikimedia Event Platform"
+   ],
+   "arrows": [
+    {
+     "from": "Network session",
+     "to": "Event platform client",
+     "kind": "chiama",
+     "data": "Pass on an HTTP error",
+     "cite": "Wikipedia/Code/Session.swift:346",
+     "has": "ClientErrorFunnel.shared.logHTTPError(info: info)"
+    },
+    {
+     "from": "Event platform client",
+     "to": "Event queue database",
+     "kind": "scrive",
+     "data": "Queue the error event",
+     "cite": "WMF Framework/Event Platform/EventPlatformClient.swift:1021",
+     "has": "storageManager.push(data: data, stream: stream)"
+    },
+    {
+     "from": "Event queue database",
+     "to": "Event platform client",
+     "kind": "legge",
+     "data": "Take the queued events",
+     "cite": "WMF Framework/Event Platform/EventPlatformClient.swift:656",
+     "has": "let events = storageManager.popAll()"
+    },
+    {
+     "from": "Event platform client",
+     "to": "Wikimedia Event Platform",
+     "kind": "invia",
+     "data": "Post the batch",
+     "cite": "WMF Framework/Event Platform/EventPlatformClient.swift:686",
+     "has": "httpPost(url: uri, body: Self.encodeBatchBody(batch.events.map(\\.data))) { resul"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Network session",
+     "kind": "avvio di un processo",
+     "what": "A request fails with an HTTP error."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikimedia Event Platform",
+     "what": "The error stream receives the event, within the rate limit."
+    }
+   ]
+  },
+  {
+   "name": "Update the remote configuration at start",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Wikipedia iOS reader",
+    "Remote configuration updater",
+    "Wikipedia MediaWiki API",
+    "App group shared cache",
+    "Wikimedia donation services",
+    "Wikimedia feed service",
+    "Article library database"
+   ],
+   "arrows": [
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Remote configuration updater",
+     "kind": "chiama",
+     "data": "Check whether the configuration is old",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:483",
+     "has": "checkRemoteAppConfigIfNecessary()"
+    },
+    {
+     "from": "Remote configuration updater",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Get the reading list limits from the site information",
+     "cite": "Wikipedia/Code/MWKDataStore.m:898",
+     "has": "[self.session getJSONDictionaryFromURL:URL"
+    },
+    {
+     "from": "Remote configuration updater",
+     "to": "Wikimedia feed service",
+     "kind": "chiama",
+     "data": "Get the feature configuration",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Developer Settings/WMFDeveloperSettingsDataController.swift:498",
+     "has": "service.performDecodableGET(request: featureConfigRequest) { [weak self] (result"
+    },
+    {
+     "from": "Remote configuration updater",
+     "to": "App group shared cache",
+     "kind": "scrive",
+     "data": "Keep the feature configuration",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Developer Settings/WMFDeveloperSettingsDataController.swift:505",
+     "has": "try self.sharedCacheStore?.save(key: self.cacheDirectoryName, self.cacheFeatureC"
+    },
+    {
+     "from": "Remote configuration updater",
+     "to": "Wikimedia donation services",
+     "kind": "chiama",
+     "data": "Get the campaign configuration",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFFundraisingCampaignDataController.swift:232",
+     "has": "service.performDecodableGET(request: request) { [weak self] (result: Result<WMFF"
+    },
+    {
+     "from": "Remote configuration updater",
+     "to": "Article library database",
+     "kind": "scrive",
+     "data": "Store the time of the check",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:1727",
+     "has": "self.dataStore.viewContext.wmf_setValue(NSNumber(value: now), forKey: wmfLastRem"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Wikipedia iOS reader",
+     "kind": "avvio di un processo",
+     "what": "The app becomes active."
+    }
+   ],
+   "effects": [
+    {
+     "node": "App group shared cache",
+     "what": "The flags and campaigns are used until the next update."
+    }
+   ]
+  },
+  {
+   "name": "Refresh content in the background",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Background task scheduler",
+    "iOS device services",
+    "Wikipedia iOS reader",
+    "Reading list sync",
+    "Event platform client",
+    "Explore feed"
+   ],
+   "arrows": [
+    {
+     "from": "Background task scheduler",
+     "to": "iOS device services",
+     "kind": "chiama",
+     "data": "Ask for the next refresh",
+     "cite": "Wikipedia/Code/AppDelegate.swift:83",
+     "has": "try BGTaskScheduler.shared.submit(appRefreshTask)"
+    },
+    {
+     "from": "iOS device services",
+     "to": "Background task scheduler",
+     "kind": "attiva",
+     "data": "Run the task",
+     "cite": "Wikipedia/Code/AppDelegate.swift:164",
+     "has": "BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.backgroundAppRefresh"
+    },
+    {
+     "from": "Background task scheduler",
+     "to": "Wikipedia iOS reader",
+     "kind": "chiama",
+     "data": "Start the background fetch",
+     "cite": "Wikipedia/Code/AppDelegate.swift:166",
+     "has": "self?.appViewController.performBackgroundFetch { [weak self] result in"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Reading list sync",
+     "kind": "chiama",
+     "data": "Update the reading lists",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:366",
+     "has": "backgroundFetcherController.add(dataStore.readingListsController)"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Event platform client",
+     "kind": "chiama",
+     "data": "Send the queued events",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:368",
+     "has": "backgroundFetcherController.add(EventPlatformClientWorker.shared)"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Explore feed",
+     "kind": "chiama",
+     "data": "Update the feed",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:367",
+     "has": "backgroundFetcherController.add(dataStore.feedContentController)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "iOS device services",
+     "kind": "evento del sistema operativo",
+     "what": "iOS launches the refresh task, at the earliest three hours after the last one."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Explore feed",
+     "what": "Feed, lists and events are up to date before the app is opened."
+    }
+   ]
+  },
+  {
+   "name": "Clean old local data",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Background task scheduler",
+    "iOS device services",
+    "Wikipedia iOS reader",
+    "Article library database",
+    "App group shared cache",
+    "Activity database"
+   ],
+   "arrows": [
+    {
+     "from": "Background task scheduler",
+     "to": "iOS device services",
+     "kind": "chiama",
+     "data": "Ask for a processing task",
+     "cite": "Wikipedia/Code/AppDelegate.swift:94",
+     "has": "try BGTaskScheduler.shared.submit(databaseHousekeeperTask)"
+    },
+    {
+     "from": "Background task scheduler",
+     "to": "Wikipedia iOS reader",
+     "kind": "chiama",
+     "data": "Run the housekeeping",
+     "cite": "Wikipedia/Code/AppDelegate.swift:187",
+     "has": "self?.appViewController.performDatabaseHousekeeping { error in"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Article library database",
+     "kind": "scrive",
+     "data": "Delete old articles and feed groups",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:709",
+     "has": "try housekeeper.performHousekeepingOnManagedObjectContext(dataStore.viewContext,"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "App group shared cache",
+     "kind": "scrive",
+     "data": "Delete old files of the shared container",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:714",
+     "has": "SharedContainerCacheHousekeeping.deleteStaleCachedItems(in: SharedContainerCache"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Activity database",
+     "kind": "scrive",
+     "data": "Delete old records of the activity database",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:2972",
+     "has": "try await coreDataStore?.performDatabaseHousekeeping()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Background task scheduler",
+     "kind": "orario",
+     "what": "iOS runs the housekeeping task."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article library database",
+     "what": "Data no longer needed is deleted."
+    }
+   ]
+  },
+  {
+   "name": "Migrate the local data after an update",
+   "area": "esercizio",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "Wikipedia iOS reader",
+    "Article library database",
+    "Activity database",
+    "App preferences"
+   ],
+   "arrows": [
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Article library database",
+     "kind": "scrive",
+     "data": "Apply the pending updates to the library",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:870",
+     "has": "store.performLibraryUpdates {"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Activity database",
+     "kind": "scrive",
+     "data": "Open the activity database and migrate its model",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:2786",
+     "has": "WMFDataEnvironment.current.coreDataStore = try await WMFCoreDataStore()"
+    },
+    {
+     "from": "Article library database",
+     "to": "Activity database",
+     "kind": "trasferisce",
+     "data": "Copy the saved state of the articles",
+     "cite": "Wikipedia/Code/WMFAppViewController.swift:2787",
+     "has": "await self.migrateSavedArticleInfoWithBackgroundTask()"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "App preferences",
+     "kind": "scrive",
+     "data": "Keep whether the reader completed the removed 2026 reading challenge",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Reading Challenge/WMFReadingChallengeCompletionDataController.swift:102",
+     "has": "save(key: WMFUserDefaultsKey.completedReadingChallenge2026.rawValue"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Wikipedia iOS reader",
+     "kind": "avvio di un processo",
+     "what": "The app starts after an update."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Activity database",
+     "what": "The databases use the model of the installed version."
+    }
+   ]
+  },
+  {
+   "name": "Update the content of the widgets",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "iOS device services",
+    "Home screen widgets",
+    "App group shared cache",
+    "Wikimedia feed service"
+   ],
+   "arrows": [
+    {
+     "from": "iOS device services",
+     "to": "Home screen widgets",
+     "kind": "attiva",
+     "data": "Ask for a new timeline",
+     "cite": "Widgets/Widgets/FeaturedArticleWidget.swift:96",
+     "has": "func getTimeline(in context: Context, completion: @escaping (Timeline<FeaturedAr"
+    },
+    {
+     "from": "App group shared cache",
+     "to": "Home screen widgets",
+     "kind": "legge",
+     "data": "Use the content already fetched today",
+     "cite": "WMF Framework/Widget/WidgetController.swift:326",
+     "has": "if useCacheIfAvailable, let cachedContent = cachedContentIfAvailable() {"
+    },
+    {
+     "from": "Home screen widgets",
+     "to": "Wikimedia feed service",
+     "kind": "chiama",
+     "data": "Get the featured content of the date",
+     "cite": "WMF Framework/Widget/WidgetContentFetcher.swift:37",
+     "has": "let task = session.dataTask(with: featuredURL) { data, response, error in"
+    },
+    {
+     "from": "Home screen widgets",
+     "to": "App group shared cache",
+     "kind": "scrive",
+     "data": "Store the merged content",
+     "cite": "WMF Framework/Widget/WidgetController.swift:348",
+     "has": "self.sharedCache.saveCache(updatedCache)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "iOS device services",
+     "kind": "evento del sistema operativo",
+     "what": "iOS asks the widget for its timeline."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Home screen widgets",
+     "what": "The widgets show the content of the day, or the previous content when the request fails."
+    }
+   ]
+  },
+  {
+   "name": "Resume the last article from the widget",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Article library database",
+    "Continue reading widget",
+    "Reader",
+    "Wikipedia iOS reader"
+   ],
+   "arrows": [
+    {
+     "from": "Article library database",
+     "to": "Continue reading widget",
+     "kind": "legge",
+     "data": "Read the last article viewed",
+     "cite": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:98",
+     "has": "if let openArticleURL = dataStore.viewContext.openArticleURL, let openArticle ="
+    },
+    {
+     "from": "Reader",
+     "to": "Continue reading widget",
+     "kind": "attiva",
+     "data": "Tap the widget",
+     "cite": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:171",
+     "has": "@IBAction func continueReading(_ sender: AnyObject) {"
+    },
+    {
+     "from": "Continue reading widget",
+     "to": "Wikipedia iOS reader",
+     "kind": "attiva",
+     "data": "Open the app on the article",
+     "cite": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:172",
+     "has": "openApp(with: articleURL)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader taps the widget."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia iOS reader",
+     "what": "The app opens the last article at the place where the reading stopped."
+    }
+   ]
+  },
+  {
+   "name": "Show the fundraising campaign on an article",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Article screen",
+    "Fundraising prompt",
+    "App group shared cache",
+    "Donation form"
+   ],
+   "arrows": [
+    {
+     "from": "Article screen",
+     "to": "Fundraising prompt",
+     "kind": "chiama",
+     "data": "Check whether the campaign can be shown",
+     "cite": "Wikipedia/Code/ArticleViewController+Announcements.swift:68",
+     "has": "guard await fundraisingDataController.shouldShowCampaign(countryCode: countryCod"
+    },
+    {
+     "from": "App group shared cache",
+     "to": "Fundraising prompt",
+     "kind": "legge",
+     "data": "Read the stored campaign",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFFundraisingCampaignDataController.swift:193",
+     "has": "let cachedResult: WMFFundraisingCampaignConfigResponse? = try? sharedCacheStore?"
+    },
+    {
+     "from": "Fundraising prompt",
+     "to": "App group shared cache",
+     "kind": "scrive",
+     "data": "Remember that the message must stay hidden",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFFundraisingCampaignDataController.swift:163",
+     "has": "try? sharedCacheStore?.save(key: cacheDirectoryName, cachePromptStateFileName, v"
+    },
+    {
+     "from": "Fundraising prompt",
+     "to": "Donation form",
+     "kind": "attiva",
+     "data": "Open the donation",
+     "cite": "Wikipedia/Code/ArticleViewController+Announcements.swift:124",
+     "has": "donateCoordinator.start()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Article screen",
+     "kind": "avvio di un processo",
+     "what": "An article is opened in a country and period with a campaign."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Fundraising prompt",
+     "what": "The message is shown once per session, unless hidden, postponed or already answered."
+    }
+   ]
+  },
+  {
+   "name": "Donate with Apple Pay",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Reader",
+    "Donation form",
+    "Wikimedia donation services",
+    "Apple Pay",
+    "App group shared cache"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Donation form",
+     "kind": "attiva",
+     "data": "Choose Apple Pay and the amount",
+     "cite": "Wikipedia/Code/DonateCoordinator.swift:344",
+     "has": "self.navigateToNativeDonateForm(donateViewModel: donateViewModel)"
+    },
+    {
+     "from": "Donation form",
+     "to": "Wikimedia donation services",
+     "kind": "chiama",
+     "data": "Get the payment methods of the country",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonateDataController.swift:135",
+     "has": "service.performDecodableGET(request: paymentMethodsRequest) { (result: Result<WM"
+    },
+    {
+     "from": "Donation form",
+     "to": "Apple Pay",
+     "kind": "chiama",
+     "data": "Show the payment sheet",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Donate Form/WMFDonateViewModel.swift:395",
+     "has": "paymentController.present(completion: { (presented: Bool) in"
+    },
+    {
+     "from": "Apple Pay",
+     "to": "Donation form",
+     "kind": "trasferisce",
+     "data": "Return the authorized payment",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Donate Form/WMFDonateViewModel.swift:546",
+     "has": "didAuthorizePayment payment: PKPayment"
+    },
+    {
+     "from": "Donation form",
+     "to": "Wikimedia donation services",
+     "kind": "invia",
+     "data": "Submit the payment",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonateDataController.swift:265",
+     "has": "service?.performDecodablePOST(request: request, completion: { (result: Result<WM"
+    },
+    {
+     "from": "Donation form",
+     "to": "App group shared cache",
+     "kind": "scrive",
+     "data": "Add the donation to the local history",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonateDataController.swift:302",
+     "has": "try? self.sharedCacheStore?.save(key: self.cacheDirectoryName, self.cacheLocalDo"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader confirms the amount in the donation form."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikimedia donation services",
+     "what": "The payment is submitted once or as a monthly donation."
+    },
+    {
+     "node": "App group shared cache",
+     "what": "The donation is in the local history."
+    }
+   ]
+  },
+  {
+   "name": "Donate on the web page",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Donation form",
+    "Wikimedia donation services"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Donation form",
+     "kind": "attiva",
+     "data": "Choose another payment method",
+     "cite": "Wikipedia/Code/DonateCoordinator.swift:441",
+     "has": "navigateToOtherPaymentMethod()"
+    },
+    {
+     "from": "Donation form",
+     "to": "Wikimedia donation services",
+     "kind": "chiama",
+     "data": "Open the donation page in a web view",
+     "cite": "Wikipedia/Code/DonateCoordinator.swift:603",
+     "has": "let webVC = SinglePageWebViewController(configType: .donate(donateConfig), theme"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader chooses another payment method, or Apple Pay is not available."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikimedia donation services",
+     "what": "The donation page of the country is shown."
+    }
+   ]
+  },
+  {
+   "name": "Set a donation reminder",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Fundraising prompt",
+    "App preferences",
+    "Activity database",
+    "Donation form"
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Fundraising prompt",
+     "kind": "attiva",
+     "data": "Save the amount and the number of articles",
+     "cite": "WMFComponents/Sources/WMFComponents/Components/Donation Reminder/WMFDonationReminderSetupViewModel.swift:284",
+     "has": "WMFDonationReminderDataController.shared.saveReminder(reminder)"
+    },
+    {
+     "from": "Fundraising prompt",
+     "to": "App preferences",
+     "kind": "scrive",
+     "data": "Store the reminder",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonationReminderDataController.swift:134",
+     "has": "try? userDefaultsStore?.save(key: WMFUserDefaultsKey.donationReminder.rawValue,"
+    },
+    {
+     "from": "Activity database",
+     "to": "Fundraising prompt",
+     "kind": "legge",
+     "data": "Count the articles read since the last reminder",
+     "cite": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonationReminderDataController.swift:164",
+     "has": "return try await pageViewsDataController.fetchPageViewsCount(startDate: reminder"
+    },
+    {
+     "from": "Fundraising prompt",
+     "to": "Donation form",
+     "kind": "attiva",
+     "data": "Open the donation",
+     "cite": "Wikipedia/Code/ArticleViewController+DonationReminder.swift:163",
+     "has": "self.isShowingDonateFlowFromDonationReminderCard = donateCoordinator.start()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Reader",
+     "kind": "controllo dell'interfaccia",
+     "what": "The reader sets an amount and a number of articles."
+    }
+   ],
+   "effects": [
+    {
+     "node": "App preferences",
+     "what": "The reminder is kept and shown when the number of articles is reached."
+    }
+   ]
+  },
+  {
+   "name": "Release an alpha build from main",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Release workflows",
+    "Fastlane lanes",
+    "Xcode Cloud",
+    "Xcode Cloud build scripts",
+    "App Store Connect",
+    "Phabricator"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push to main",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:7",
+     "has": "- main"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release workflows",
+     "kind": "attiva",
+     "data": "Choose the builder",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:87",
+     "has": "case \"${ALPHA_BUILDER:-xcode-cloud}\" in"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release workflows",
+     "kind": "legge",
+     "data": "Read the merged pull requests for the notes",
+     "cite": ".github/actions/alpha-release-notes/action.yml:161",
+     "has": "with urllib.request.urlopen(req) as resp:"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Fastlane lanes",
+     "kind": "chiama",
+     "data": "Run the Xcode Cloud lane",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:355",
+     "has": "run: bundle exec fastlane xcode_cloud_alpha"
+    },
+    {
+     "from": "Fastlane lanes",
+     "to": "Xcode Cloud",
+     "kind": "chiama",
+     "data": "Start the build and wait for it",
+     "cite": "fastlane/xcode_cloud.rb:82",
+     "has": "post(\"/v1/ciBuildRuns\", body)[\"data\"]"
+    },
+    {
+     "from": "Xcode Cloud",
+     "to": "Xcode Cloud build scripts",
+     "kind": "attiva",
+     "data": "Set version and build number",
+     "cite": "ci_scripts/ci_pre_xcodebuild.sh:63",
+     "has": "/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion ${CI_BUILD_NUMBER}\" \"${BUILD_PL"
+    },
+    {
+     "from": "Xcode Cloud build scripts",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Push the tag of the build",
+     "cite": "ci_scripts/tag_script_xcodebuild.sh:37",
+     "has": "git push"
+    },
+    {
+     "from": "Fastlane lanes",
+     "to": "App Store Connect",
+     "kind": "invia",
+     "data": "Write the test notes on the TestFlight build",
+     "cite": "fastlane/Fastfile:208",
+     "has": "client.set_what_to_test(build_id, notes)"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Phabricator",
+     "kind": "invia",
+     "data": "Comment the related tasks",
+     "cite": ".github/actions/alpha-phabricator-comments/action.yml:46",
+     "has": "https://phabricator.wikimedia.org/api/maniphest.edit \\"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A commit reaches main, or the workflow is started by hand."
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Store Connect",
+     "what": "The alpha is on TestFlight with its notes."
+    },
+    {
+     "node": "Phabricator",
+     "what": "The tasks carry the build number."
+    }
+   ]
+  },
+  {
+   "name": "Release an alpha build on a GitHub runner",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Release workflows",
+    "Fastlane lanes",
+    "App Store Connect",
+    "Phabricator"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push to main",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:7",
+     "has": "- main"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release workflows",
+     "kind": "attiva",
+     "data": "Choose the GitHub builder",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:88",
+     "has": "github) BUILDER=github ;;"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release workflows",
+     "kind": "legge",
+     "data": "Read the merged pull requests for the notes",
+     "cite": ".github/actions/alpha-release-notes/action.yml:161",
+     "has": "with urllib.request.urlopen(req) as resp:"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Fastlane lanes",
+     "kind": "chiama",
+     "data": "Build and sign the Alpha app",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:258",
+     "has": "bundle exec fastlane alpha"
+    },
+    {
+     "from": "Fastlane lanes",
+     "to": "App Store Connect",
+     "kind": "invia",
+     "data": "Upload the build and its notes to TestFlight",
+     "cite": "fastlane/Fastfile:107",
+     "has": "upload_to_testflight("
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Push the tag of the build",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:279",
+     "has": "git -c http.https://github.com/.extraheader= push"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Phabricator",
+     "kind": "invia",
+     "data": "Comment the related tasks",
+     "cite": ".github/actions/alpha-phabricator-comments/action.yml:46",
+     "has": "https://phabricator.wikimedia.org/api/maniphest.edit \\"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A commit reaches main while ALPHA_BUILDER is github, or the workflow is started by hand with that builder."
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Store Connect",
+     "what": "The alpha is available to the internal testers."
+    },
+    {
+     "node": "Phabricator",
+     "what": "The tasks carry the build number."
+    }
+   ]
+  },
+  {
+   "name": "Release a beta to the testers",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Release manager",
+    "Release workflows",
+    "Phabricator",
+    "Google Sheets",
+    "Fastlane lanes",
+    "App Store Connect",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Release manager",
+     "to": "Release workflows",
+     "kind": "attiva",
+     "data": "Start the workflow",
+     "cite": ".github/workflows/v2_deploy_beta.yml:4",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Phabricator",
+     "to": "Release workflows",
+     "kind": "legge",
+     "data": "Look up the release task",
+     "cite": ".github/workflows/v2_deploy_beta.yml:114",
+     "has": "'https://phabricator.wikimedia.org/api/maniphest.search',"
+    },
+    {
+     "from": "Google Sheets",
+     "to": "Release workflows",
+     "kind": "legge",
+     "data": "Read the notes from the spreadsheet",
+     "cite": ".github/workflows/v2_deploy_beta.yml:487",
+     "has": "url = f\"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid="
+    },
+    {
+     "from": "Release workflows",
+     "to": "Fastlane lanes",
+     "kind": "chiama",
+     "data": "Build and sign the beta",
+     "cite": ".github/workflows/v2_deploy_beta.yml:569",
+     "has": "bundle exec fastlane beta"
+    },
+    {
+     "from": "Fastlane lanes",
+     "to": "App Store Connect",
+     "kind": "invia",
+     "data": "Upload the build to TestFlight",
+     "cite": "fastlane/Fastfile:277",
+     "has": "upload_to_testflight("
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Push the new release candidate branch when a cycle starts",
+     "cite": ".github/workflows/v2_deploy_beta.yml:592",
+     "has": "git -c http.https://github.com/.extraheader= push"
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Push the tag of the build",
+     "cite": ".github/workflows/v2_deploy_beta.yml:614",
+     "has": "git -c http.https://github.com/.extraheader= push"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Phabricator",
+     "kind": "invia",
+     "data": "Comment the tasks of the release",
+     "cite": ".github/workflows/v2_deploy_beta.yml:640",
+     "has": "https://phabricator.wikimedia.org/api/maniphest.edit \\"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release manager",
+     "kind": "comando",
+     "what": "The release manager starts the beta workflow."
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Store Connect",
+     "what": "The build is distributed to the external testers."
+    },
+    {
+     "node": "GitHub",
+     "what": "The release branch and the build tag exist."
+    }
+   ]
+  },
+  {
+   "name": "Release a hotfix build",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Release manager",
+    "Release workflows",
+    "GitHub",
+    "Fastlane lanes",
+    "App Store Connect",
+    "Phabricator"
+   ],
+   "arrows": [
+    {
+     "from": "Release manager",
+     "to": "Release workflows",
+     "kind": "attiva",
+     "data": "Start the hotfix workflows",
+     "cite": ".github/workflows/v2_cut_hotfix.yml:15",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release workflows",
+     "kind": "legge",
+     "data": "Start the branch from the last release tag",
+     "cite": ".github/workflows/v2_cut_hotfix.yml:65",
+     "has": "BASE_TAG=$(git tag --list 'releases/*' --sort=-version:refname | head -1)"
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Push the hotfix branch",
+     "cite": ".github/workflows/v2_cut_hotfix.yml:116",
+     "has": "git -c http.https://github.com/.extraheader= push"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Fastlane lanes",
+     "kind": "chiama",
+     "data": "Build the internal beta",
+     "cite": ".github/workflows/v2_deploy_hotfix.yml:170",
+     "has": "bundle exec fastlane internal_beta"
+    },
+    {
+     "from": "Fastlane lanes",
+     "to": "App Store Connect",
+     "kind": "invia",
+     "data": "Upload the build to TestFlight",
+     "cite": "fastlane/Fastfile:77",
+     "has": "upload_to_testflight("
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Push the tag of the build",
+     "cite": ".github/workflows/v2_deploy_hotfix.yml:182",
+     "has": "git -c http.https://github.com/.extraheader= push"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Phabricator",
+     "kind": "invia",
+     "data": "Update the release task",
+     "cite": ".github/workflows/v2_deploy_hotfix.yml:208",
+     "has": "f'https://phabricator.wikimedia.org/api/{method}',"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release manager",
+     "kind": "comando",
+     "what": "The release manager cuts the hotfix branch and then builds it."
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Store Connect",
+     "what": "The hotfix is available to the internal testers."
+    }
+   ]
+  },
+  {
+   "name": "Submit a version to the App Store",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Release manager",
+    "Release workflows",
+    "Fastlane lanes",
+    "App Store Connect",
+    "Google Sheets",
+    "Phabricator"
+   ],
+   "arrows": [
+    {
+     "from": "Release manager",
+     "to": "Release workflows",
+     "kind": "attiva",
+     "data": "Start the submission",
+     "cite": ".github/workflows/v2_submit_appstore.yml:9",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Fastlane lanes",
+     "kind": "chiama",
+     "data": "Check that the TestFlight build exists",
+     "cite": ".github/workflows/v2_submit_appstore.yml:113",
+     "has": "bundle exec fastlane verify_testflight_build"
+    },
+    {
+     "from": "App Store Connect",
+     "to": "Fastlane lanes",
+     "kind": "legge",
+     "data": "Look up the build",
+     "cite": "fastlane/Fastfile:347",
+     "has": "build = Spaceship::ConnectAPI::Build.all("
+    },
+    {
+     "from": "Google Sheets",
+     "to": "Release workflows",
+     "kind": "legge",
+     "data": "Read the translated release notes",
+     "cite": ".github/workflows/v2_submit_appstore.yml:131",
+     "has": "url = f\"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid="
+    },
+    {
+     "from": "Release workflows",
+     "to": "Fastlane lanes",
+     "kind": "chiama",
+     "data": "Submit the build",
+     "cite": ".github/workflows/v2_submit_appstore.yml:179",
+     "has": "bundle exec fastlane submit_appstore"
+    },
+    {
+     "from": "Fastlane lanes",
+     "to": "App Store Connect",
+     "kind": "invia",
+     "data": "Send notes and build for review",
+     "cite": "fastlane/Fastfile:384",
+     "has": "upload_to_app_store("
+    },
+    {
+     "from": "Release workflows",
+     "to": "Phabricator",
+     "kind": "invia",
+     "data": "Update the release task",
+     "cite": ".github/workflows/v2_submit_appstore.yml:290",
+     "has": "'https://phabricator.wikimedia.org/api/maniphest.edit',"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release manager",
+     "kind": "comando",
+     "what": "The release manager starts the submission of a tested build."
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Store Connect",
+     "what": "The version is submitted for the App Store review."
+    }
+   ]
+  },
+  {
+   "name": "Close a published release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Release manager",
+    "Release workflows",
+    "GitHub",
+    "Phabricator"
+   ],
+   "arrows": [
+    {
+     "from": "Release manager",
+     "to": "Release workflows",
+     "kind": "attiva",
+     "data": "Start the wrap-up",
+     "cite": ".github/workflows/v2_release_wrapup.yml:4",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Push the tag of the released commit",
+     "cite": ".github/workflows/v2_release_wrapup.yml:111",
+     "has": "git -c http.https://github.com/.extraheader= push"
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Create the GitHub release",
+     "cite": ".github/workflows/v2_release_wrapup.yml:128",
+     "has": "gh release create \"releases/$VERSION\" \\"
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Open the pull request that merges the branch back",
+     "cite": ".github/workflows/v2_release_wrapup.yml:338",
+     "has": "gh pr create \\"
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Delete the candidate branch when it has nothing to merge back",
+     "cite": ".github/workflows/v2_release_wrapup.yml:361",
+     "has": "git -c http.https://github.com/.extraheader= push"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Phabricator",
+     "kind": "invia",
+     "data": "Write tag, commit and release date in the release task",
+     "cite": ".github/workflows/v2_release_wrapup.yml:201",
+     "has": "'https://phabricator.wikimedia.org/api/maniphest.edit',"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release manager",
+     "kind": "comando",
+     "what": "The release manager starts the wrap-up after the publication."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Tag, release and merge pull request exist."
+    }
+   ]
+  },
+  {
+   "name": "Publish a design review build",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Release manager",
+    "Release workflows",
+    "Fastlane lanes",
+    "App Store Connect",
+    "GitHub",
+    "Phabricator"
+   ],
+   "arrows": [
+    {
+     "from": "Release manager",
+     "to": "Release workflows",
+     "kind": "attiva",
+     "data": "Start the workflow on a branch",
+     "cite": ".github/workflows/v2_deploy_design_review.yml:4",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Fastlane lanes",
+     "kind": "chiama",
+     "data": "Build the experimental app",
+     "cite": ".github/workflows/v2_deploy_design_review.yml:137",
+     "has": "bundle exec fastlane design_review"
+    },
+    {
+     "from": "Fastlane lanes",
+     "to": "App Store Connect",
+     "kind": "invia",
+     "data": "Upload the build to TestFlight",
+     "cite": "fastlane/Fastfile:421",
+     "has": "upload_to_testflight("
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Push the tag of the build",
+     "cite": ".github/workflows/v2_deploy_design_review.yml:158",
+     "has": "git -c http.https://github.com/.extraheader= push"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Phabricator",
+     "kind": "invia",
+     "data": "Comment the task",
+     "cite": ".github/workflows/v2_deploy_design_review.yml:177",
+     "has": "https://phabricator.wikimedia.org/api/maniphest.edit \\"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release manager",
+     "kind": "comando",
+     "what": "A developer or designer asks for a build of a branch."
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Store Connect",
+     "what": "The build is ready for the design review."
+    }
+   ]
+  },
+  {
+   "name": "Import translations from translatewiki.net",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "translatewiki.net",
+    "GitHub",
+    "Github Actions",
+    "Localization sync tool"
+   ],
+   "arrows": [
+    {
+     "from": "translatewiki.net",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "Update the twn branch",
+     "cite": ".github/workflows/localization.yml:13",
+     "has": "- twn"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push to the branch",
+     "cite": ".github/workflows/localization.yml:11",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Localization sync tool",
+     "kind": "chiama",
+     "data": "Convert the translations",
+     "cite": ".github/workflows/localization.yml:29",
+     "has": "$GITHUB_WORKSPACE/scripts/sync_localizations.sh $GITHUB_WORKSPACE"
+    },
+    {
+     "from": "Localization sync tool",
+     "to": "Localization sync tool",
+     "kind": "trasforma",
+     "data": "Rewrite the strings in the formats of the app",
+     "cite": "scripts/sync_localizations.sh:32",
+     "has": "\"$BUILD_DIR/sync_localizations\" \"$@\""
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Push the converted strings",
+     "cite": ".github/workflows/localization.yml:34",
+     "has": "git push"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "translatewiki.net updates the twn branch."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The branch holds translations that the app can load."
+    }
+   ]
+  },
+  {
+   "name": "Refresh the list of supported languages",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "iOS developer",
+    "Language list tool",
+    "Wikipedia MediaWiki API",
+    "Wikipedia iOS reader"
+   ],
+   "arrows": [
+    {
+     "from": "iOS developer",
+     "to": "Language list tool",
+     "kind": "attiva",
+     "data": "Run the tool with the path of the repository",
+     "cite": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Update Languages.xcscheme:64",
+     "has": "argument = \"$SRCROOT\""
+    },
+    {
+     "from": "Language list tool",
+     "to": "Wikipedia MediaWiki API",
+     "kind": "chiama",
+     "data": "Get the matrix of the wikis from Meta",
+     "cite": "Command Line Tools/Update Languages/WikipediaLanguageCommandLineUtilityAPI.swift:25",
+     "has": ".dataTaskPublisher(for: sitematrixURL)"
+    },
+    {
+     "from": "Language list tool",
+     "to": "Wikipedia iOS reader",
+     "kind": "scrive",
+     "data": "Rewrite the data files bundled in the app",
+     "cite": "Command Line Tools/Update Languages/WikipediaLanguageCommandLineUtility.swift:50",
+     "has": "try data.write(to: outputFileURL)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "iOS developer",
+     "kind": "comando",
+     "what": "A developer runs the Update Languages scheme on the Mac."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wikipedia iOS reader",
+     "what": "The bundled language and namespace files follow the wikis."
+    }
+   ]
+  },
+  {
+   "name": "Check the widget feed every day",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Widget feed contract check",
+    "Wikimedia feed service"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Widget feed contract check",
+     "kind": "attiva",
+     "data": "Run the check",
+     "cite": ".github/workflows/check_widget_feed_contract.yml:28",
+     "has": "scripts/check-widget-feed-contract.sh \"${languages[@]}\""
+    },
+    {
+     "from": "Widget feed contract check",
+     "to": "Wikimedia feed service",
+     "kind": "chiama",
+     "data": "Get the live feed of each language",
+     "cite": "scripts/check-widget-feed-contract.sh:87",
+     "has": "HTTP_STATUS=\"$(curl -sS -A \"$USER_AGENT\" -o \"$PAYLOAD\" -w \"%{http_code}\" \"$URL\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "The workflow runs every day at 06:30 UTC."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Widget feed contract check",
+     "what": "The check fails when a widget section no longer decodes."
+    }
+   ]
+  },
+  {
+   "name": "Link a pull request to its task",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Phabricator"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Open or close a pull request",
+     "cite": ".github/workflows/post_phab.yml:4",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Phabricator",
+     "kind": "invia",
+     "data": "Comment the task named in the pull request",
+     "cite": ".github/workflows/post_phab.yml:36",
+     "has": "https://phabricator.wikimedia.org/api/maniphest.edit \\"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A pull request is opened or closed."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Phabricator",
+     "what": "The task carries the link of the pull request."
+    }
+   ]
   }
  ],
  "areas": [
   {
    "name": "accesso e identità",
-   "present": false
+   "present": true
   },
   {
    "name": "funzioni principali",
@@ -512,11 +6236,11 @@
   },
   {
    "name": "pagamenti e abbonamenti",
-   "present": false
+   "present": true
   },
   {
    "name": "dati dell'utente",
-   "present": false
+   "present": true
   },
   {
    "name": "integrazioni esterne",
@@ -524,7 +6248,7 @@
   },
   {
    "name": "comunicazioni",
-   "present": false
+   "present": true
   },
   {
    "name": "amministrazione",
@@ -595,12 +6319,17 @@
    "path": "WMFTestKitchen",
    "manifest": "WMFTestKitchen/Package.swift",
    "kind": "swift-package"
+  },
+  {
+   "path": "Command Line Tools/Update Localizations",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "kind": "xcode-target"
+  },
+  {
+   "path": "Command Line Tools/Update Languages",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "kind": "xcode-target"
   }
  ],
- "gaps": [
-  {
-   "what": "Three source paths absent in the Windows export",
-   "why": "Windows could not materialize three tracked source paths in the exact blob export: WMFData/Sources/WMFData/Data Controllers/History /WMFHistoryDataController.swift, Wikipedia/Code/Array<UITextField>+WMFAllFieldsFilled.swift, Wikipedia/Code/String?+WMFExtras.swift."
-  }
- ]
+ "gaps": []
 }

@@ -17,7 +17,16 @@
         "xcode",
         "uikit",
         "swiftui",
-        "webkit"
+        "webkit",
+        "mapkit",
+        "combine",
+        "passkit",
+        "tipkit",
+        "backgroundtasks",
+        "corespotlight",
+        "hcaptcha",
+        "rive-ios",
+        "swiftlint"
       ],
       "runnable": true,
       "description": "The official Wikipedia iOS app, a UIKit and SwiftUI application that reads, searches, saves and edits Wikipedia articles.",
@@ -25,11 +34,66 @@
       "kind": "app",
       "surfaces": [
         "ios"
+      ],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:13248"
+        },
+        {
+          "tool": "ios",
+          "version": "17.6",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:13309"
+        },
+        {
+          "tool": "xcode",
+          "version": "27.1 (CI)",
+          "declared_in": ".github/workflows/run_unit_tests.yml:18"
+        }
       ]
     },
     {
       "name": "WMF",
-      "root": ".",
+      "root": "WMF Framework",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "languages": [
+        "swift",
+        "objective-c"
+      ],
+      "technologies": [
+        "swift",
+        "xcode",
+        "uikit",
+        "coredata",
+        "widgetkit",
+        "corelocation",
+        "usernotifications",
+        "cocoalumberjack"
+      ],
+      "runnable": false,
+      "description": "WMF framework with the app logic shared between the main app and its extensions: networking, sign-in, article cache, reading lists, notifications, analytics events, configuration. The target also compiles many files kept in Wikipedia/Code.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:13248"
+        },
+        {
+          "tool": "ios",
+          "version": "17.6",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:13385"
+        }
+      ]
+    },
+    {
+      "name": "WikipediaUnitTests",
+      "root": "WikipediaUnitTests",
       "manifest": "Wikipedia.xcodeproj/project.pbxproj",
       "tool": "xcode",
       "lockfile": null,
@@ -39,33 +103,27 @@
       ],
       "technologies": [
         "swift",
-        "xcode"
-      ],
-      "runnable": false,
-      "description": "WMF framework with the app logic shared between the main app and its extensions: networking, article cache, reading lists, configuration.",
-      "category": "module",
-      "kind": "library",
-      "surfaces": []
-    },
-    {
-      "name": "WikipediaUnitTests",
-      "root": "WikipediaUnitTests",
-      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
-      "tool": "xcode",
-      "lockfile": null,
-      "languages": [
-        "swift"
-      ],
-      "technologies": [
-        "swift",
         "xcode",
-        "xctest"
+        "xctest",
+        "swift-testing"
       ],
       "runnable": false,
-      "description": "XCTest bundle with the unit tests of the app and of the WMF framework.",
+      "description": "XCTest and Swift Testing bundle with the unit tests of the app and of the WMF framework.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:13111"
+        },
+        {
+          "tool": "ios",
+          "version": "17.6",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:13098"
+        }
+      ]
     },
     {
       "name": "WikipediaUITests",
@@ -85,7 +143,19 @@
       "description": "XCUITest bundle that drives the app in the simulator through the UITests test plan.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:12637"
+        },
+        {
+          "tool": "ios",
+          "version": "17.6",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:12630"
+        }
+      ]
     },
     {
       "name": "WidgetsExtension",
@@ -99,13 +169,26 @@
       "technologies": [
         "swift",
         "xcode",
-        "widgetkit"
+        "widgetkit",
+        "swiftui"
       ],
       "runnable": false,
-      "description": "WidgetKit extension with the app's home screen widgets (featured article, top read, on this day, picture of the day).",
+      "description": "WidgetKit extension with the app's home screen widgets (picture of the day, random article, on this day, top read, featured article). Two search widgets are added in debug builds only.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:11673"
+        },
+        {
+          "tool": "ios",
+          "version": "17.6",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:11661"
+        }
+      ]
     },
     {
       "name": "ContinueReadingWidget",
@@ -118,13 +201,27 @@
       ],
       "technologies": [
         "swift",
-        "xcode"
+        "xcode",
+        "uikit",
+        "notificationcenter"
       ],
       "runnable": false,
       "description": "Today extension that shows the article the user was last reading.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:13248"
+        },
+        {
+          "tool": "ios",
+          "version": "17.6",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:11838"
+        }
+      ]
     },
     {
       "name": "NotificationServiceExtension",
@@ -137,32 +234,49 @@
       ],
       "technologies": [
         "swift",
-        "xcode"
+        "xcode",
+        "usernotifications"
       ],
       "runnable": false,
       "description": "Notification service extension that enriches the app's push notifications before display.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:12923"
+        },
+        {
+          "tool": "ios",
+          "version": "17.6",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:12912"
+        }
+      ]
     },
     {
       "name": "Wikipedia Stickers",
-      "root": ".",
+      "root": "Wikipedia Stickers",
       "manifest": "Wikipedia.xcodeproj/project.pbxproj",
       "tool": "xcode",
       "lockfile": null,
-      "languages": [
-        "swift"
-      ],
+      "languages": [],
       "technologies": [
-        "swift",
         "xcode"
       ],
       "runnable": false,
       "description": "iMessage sticker pack of Wikipedia stickers: an asset catalog and an Info.plist, no code.",
-      "category": "support",
-      "kind": "config",
-      "surfaces": []
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "ios",
+          "version": "17.6",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:13520"
+        }
+      ]
     },
     {
       "name": "WMFComponents",
@@ -175,13 +289,34 @@
       ],
       "technologies": [
         "swift",
-        "swiftpm"
+        "swiftpm",
+        "swiftui",
+        "uikit",
+        "combine",
+        "swift-charts",
+        "passkit",
+        "tipkit",
+        "vision",
+        "sdwebimage",
+        "rive-ios"
       ],
       "runnable": false,
       "description": "Swift package of the app's SwiftUI and UIKit components and screens.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "6.2",
+          "declared_in": "WMFComponents/Package.swift:1"
+        },
+        {
+          "tool": "ios",
+          "version": "17",
+          "declared_in": "WMFComponents/Package.swift:8"
+        }
+      ]
     },
     {
       "name": "WMFData",
@@ -194,13 +329,30 @@
       ],
       "technologies": [
         "swift",
-        "swiftpm"
+        "swiftpm",
+        "coredata",
+        "combine",
+        "cryptokit",
+        "passkit",
+        "usernotifications"
       ],
       "runnable": false,
       "description": "Swift package of the data layer: data controllers, network services and stores, with mocks and test support.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "6.0",
+          "declared_in": "WMFData/Package.swift:1"
+        },
+        {
+          "tool": "ios",
+          "version": "17",
+          "declared_in": "WMFData/Package.swift:8"
+        }
+      ]
     },
     {
       "name": "WMFLocalizations",
@@ -219,7 +371,19 @@
       "description": "Swift package that resolves the app's localized strings, native and from translatewiki.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "6.1",
+          "declared_in": "WMFLocalizations/Package.swift:1"
+        },
+        {
+          "tool": "ios",
+          "version": "16",
+          "declared_in": "WMFLocalizations/Package.swift:9"
+        }
+      ]
     },
     {
       "name": "WMFTestKitchen",
@@ -238,7 +402,114 @@
       "description": "Swift package client of Wikimedia's Test Kitchen: instrumentation events, experiments and stream configuration.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "6.0",
+          "declared_in": "WMFTestKitchen/Package.swift:1"
+        },
+        {
+          "tool": "ios",
+          "version": "17",
+          "declared_in": "WMFTestKitchen/Package.swift:8"
+        }
+      ]
+    },
+    {
+      "name": "languages",
+      "root": "Command Line Tools/Update Languages",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "xcode",
+        "combine"
+      ],
+      "runnable": false,
+      "description": "macOS command line tool that downloads the list of Wikipedias with their namespaces and magic words and rewrites the JSON files the WMF framework ships.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:15114"
+        },
+        {
+          "tool": "macos",
+          "version": "11.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:15111"
+        }
+      ]
+    },
+    {
+      "name": "localization",
+      "root": "Command Line Tools/Update Localizations",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "xcode"
+      ],
+      "runnable": false,
+      "description": "macOS command line tool that extracts the strings from the source, exports them for translatewiki.net and imports the translations into the WMFLocalizations package.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:13248"
+        },
+        {
+          "tool": "macos",
+          "version": "11.0",
+          "declared_in": "Wikipedia.xcodeproj/project.pbxproj:14428"
+        }
+      ]
+    },
+    {
+      "name": null,
+      "root": ".",
+      "manifest": "Gemfile",
+      "tool": "bundler",
+      "lockfile": "Gemfile.lock",
+      "languages": [
+        "ruby"
+      ],
+      "technologies": [
+        "ruby",
+        "bundler",
+        "fastlane"
+      ],
+      "runnable": false,
+      "description": "Ruby tooling of the repository: the fastlane lanes that build, upload and submit the app, and the client that starts Xcode Cloud builds.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "ruby",
+          "version": "3.4.12",
+          "declared_in": ".ruby-version:1"
+        },
+        {
+          "tool": "fastlane",
+          "version": "2.241.2",
+          "declared_in": "Gemfile.lock:65"
+        }
+      ]
     }
   ],
   "module_edges": [
@@ -247,7 +518,8 @@
       "to": "WMF",
       "kind": "dependency",
       "at": "Wikipedia/Code/ArticleViewController.swift:1",
-      "via": "imports"
+      "via": "imports",
+      "declared_in": "Wikipedia.xcodeproj/project.pbxproj:11426"
     },
     {
       "from": "Wikipedia",
@@ -302,29 +574,276 @@
       "from": "WikipediaUITests",
       "to": "Wikipedia",
       "kind": "tests",
-      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:75",
-      "via": "tests-host"
+      "at": "Wikipedia.xcodeproj/project.pbxproj:11391",
+      "via": "xcode-target-dependency"
     },
     {
       "from": "WikipediaUnitTests",
       "to": "Wikipedia",
       "kind": "tests",
-      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:18",
-      "via": "tests-host"
+      "at": "Wikipedia.xcodeproj/project.pbxproj:11416",
+      "via": "xcode-target-dependency"
     },
     {
       "from": "ContinueReadingWidget",
       "to": "WMF",
       "kind": "dependency",
       "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:3",
-      "via": "imports"
+      "via": "imports",
+      "declared_in": "Wikipedia.xcodeproj/project.pbxproj:4349"
     },
     {
       "from": "NotificationServiceExtension",
       "to": "WMF",
       "kind": "dependency",
       "at": "NotificationServiceExtension/NotificationService.swift:2",
-      "via": "imports"
+      "via": "imports",
+      "declared_in": "Wikipedia.xcodeproj/project.pbxproj:11411"
+    },
+    {
+      "from": "Wikipedia",
+      "to": "WidgetsExtension",
+      "kind": "embeds",
+      "at": "Wikipedia.xcodeproj/project.pbxproj:2790",
+      "via": "embedded app extension",
+      "declared_in": "Wikipedia.xcodeproj/project.pbxproj:11366"
+    },
+    {
+      "from": "Wikipedia",
+      "to": "NotificationServiceExtension",
+      "kind": "embeds",
+      "at": "Wikipedia.xcodeproj/project.pbxproj:2791",
+      "via": "embedded app extension",
+      "declared_in": "Wikipedia.xcodeproj/project.pbxproj:11396"
+    },
+    {
+      "from": "Wikipedia",
+      "to": "ContinueReadingWidget",
+      "kind": "embeds",
+      "at": "Wikipedia.xcodeproj/project.pbxproj:2792",
+      "via": "embedded app extension",
+      "declared_in": "Wikipedia.xcodeproj/project.pbxproj:11376"
+    },
+    {
+      "from": "Wikipedia",
+      "to": "Wikipedia Stickers",
+      "kind": "embeds",
+      "at": "Wikipedia.xcodeproj/project.pbxproj:2793",
+      "via": "embedded app extension",
+      "declared_in": "Wikipedia.xcodeproj/project.pbxproj:11421"
+    },
+    {
+      "from": "Wikipedia",
+      "to": "WikipediaUnitTests",
+      "kind": "assets",
+      "at": "Wikipedia.xcodeproj/project.pbxproj:9041",
+      "via": "build phase that copies the network fixtures into the app, only in the UITests configuration"
+    },
+    {
+      "from": "WMF",
+      "to": "WMFComponents",
+      "kind": "dependency",
+      "at": "Wikipedia.xcodeproj/project.pbxproj:8237",
+      "via": "package_product"
+    },
+    {
+      "from": "WMF",
+      "to": "WMFData",
+      "kind": "dependency",
+      "at": "WMF Framework/Did You Know/DidYouKnowCache.swift:2",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WMF",
+      "to": "WMFLocalizations",
+      "kind": "dependency",
+      "at": "WMF Framework/CollectionViewCellActionsView.swift:2",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WMF",
+      "to": "WMFTestKitchen",
+      "kind": "dependency",
+      "at": "WMF Framework/Event Platform/EventPlatformClient.swift:42",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WMF",
+      "to": "localization",
+      "kind": "launches",
+      "at": "Wikipedia.xcodeproj/project.pbxproj:9068",
+      "via": "build phase Update Localizations: scripts/sync_localizations.sh compiles the tool and runs it"
+    },
+    {
+      "from": "WMF",
+      "to": "languages",
+      "kind": "codegen",
+      "at": "Command Line Tools/Update Languages/WikipediaLanguageCommandLineUtility.swift:30",
+      "via": "generated JSON files shipped as resources of the framework",
+      "declared_in": "Wikipedia.xcodeproj/project.pbxproj:8964"
+    },
+    {
+      "from": "WMFLocalizations",
+      "to": "localization",
+      "kind": "codegen",
+      "at": "Command Line Tools/Update Localizations/localization.swift:498",
+      "via": "the tool writes the .lproj resources of WMFNativeLocalizations"
+    },
+    {
+      "from": "WidgetsExtension",
+      "to": "WMF",
+      "kind": "dependency",
+      "at": "Widgets/Widgets/RandomWidget.swift:3",
+      "via": "imports",
+      "declared_in": "Wikipedia.xcodeproj/project.pbxproj:11371"
+    },
+    {
+      "from": "WidgetsExtension",
+      "to": "WMFComponents",
+      "kind": "dependency",
+      "at": "Widgets/Widgets/RandomWidget.swift:4",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WidgetsExtension",
+      "to": "WMFData",
+      "kind": "dependency",
+      "at": "Widgets/Widgets/RandomWidget.swift:5",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WidgetsExtension",
+      "to": "WMFLocalizations",
+      "kind": "dependency",
+      "at": "Widgets/Widgets/RandomWidget.swift:6",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WidgetsExtension",
+      "to": "WMFTestKitchen",
+      "kind": "dependency",
+      "at": "Widgets/Widgets/RandomWidget.swift:7",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "NotificationServiceExtension",
+      "to": "WMFLocalizations",
+      "kind": "dependency",
+      "at": "NotificationServiceExtension/NotificationService.swift:3",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "NotificationServiceExtension",
+      "to": "WMFData",
+      "kind": "dependency",
+      "at": "NotificationServiceExtension/NotificationService.swift:4",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "ContinueReadingWidget",
+      "to": "WMFComponents",
+      "kind": "dependency",
+      "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:1",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "ContinueReadingWidget",
+      "to": "WMFLocalizations",
+      "kind": "dependency",
+      "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:4",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "ContinueReadingWidget",
+      "to": "WMFData",
+      "kind": "dependency",
+      "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:5",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WikipediaUnitTests",
+      "to": "WMF",
+      "kind": "tests",
+      "at": "Wikipedia.xcodeproj/project.pbxproj:11451",
+      "via": "xcode-target-dependency"
+    },
+    {
+      "from": "WikipediaUnitTests",
+      "to": "WMFComponents",
+      "kind": "dev-dependency",
+      "at": "WikipediaUnitTests/Code/AnalyticsInspectorWindowTests.swift:2",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WikipediaUnitTests",
+      "to": "WMFData",
+      "kind": "dev-dependency",
+      "at": "WikipediaUnitTests/Code/ArticlePeekPreviewViewControllerTests.swift:2",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WikipediaUnitTests",
+      "to": "WMFTestKitchen",
+      "kind": "dev-dependency",
+      "at": "WikipediaUnitTests/Code/DiscoverInstrumentationTests.swift:3",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WikipediaUnitTests",
+      "to": "WMFLocalizations",
+      "kind": "dev-dependency",
+      "at": "WikipediaUnitTests/Code/HCaptchaEditChallengePresenterTests.swift:4",
+      "via": "import without a declared dependency"
+    },
+    {
+      "from": "WikipediaUITests",
+      "to": "WMFComponents",
+      "kind": "dev-dependency",
+      "at": "Wikipedia.xcodeproj/project.pbxproj:8145",
+      "via": "package_product"
+    },
+    {
+      "from": "WidgetsExtension",
+      "to": "Wikipedia",
+      "kind": "shared-storage",
+      "at": "Widgets/Widgets/SearchWidget.swift:48",
+      "via": "widget cache in the app group container: the app writes the language settings, the widget reads them"
+    },
+    {
+      "from": "NotificationServiceExtension",
+      "to": "Wikipedia",
+      "kind": "shared-storage",
+      "at": "NotificationServiceExtension/NotificationService.swift:37",
+      "via": "push notification cache in the app group container: the app writes the primary language and the unread count, the extension reads them"
+    },
+    {
+      "from": "ContinueReadingWidget",
+      "to": "Wikipedia",
+      "kind": "shared-storage",
+      "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:98",
+      "via": "the app's Wikipedia.sqlite in the app group container"
+    },
+    {
+      "from": ".",
+      "to": "Wikipedia",
+      "kind": "build-dependency",
+      "at": "fastlane/Fastfile:54",
+      "via": "fastlane build of the Wikipedia scheme"
+    },
+    {
+      "from": "ContinueReadingWidget",
+      "to": "Wikipedia",
+      "kind": "launches",
+      "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:172",
+      "via": "wikipedia:// link of the article, opened by the extension context",
+      "declared_in": "WMF Framework/ExtensionViewController.swift:55"
+    },
+    {
+      "from": "WidgetsExtension",
+      "to": "Wikipedia",
+      "kind": "launches",
+      "at": "Widgets/Widgets/RandomWidget.swift:145",
+      "via": "wikipedia:// and article links of the widgets"
     }
   ],
   "externals": [
@@ -344,8 +863,288 @@
       "registry": "wikipedia",
       "used_by": [
         "Wikipedia/Code/ArticleFetcher.swift:294",
-        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268"
+        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFArticleSummaryDataController.swift:54",
+        "Wikipedia/Code/ArticleFetcher.swift:150"
+      ],
+      "declared_in": [
+        "WMF Framework/Configuration.swift:246"
+      ],
+      "note": "REST v1 of each language wiki: article HTML, offline resources, media list, summaries and the conversion of wikitext for the preview."
+    },
+    {
+      "name": "Wikipedia MediaWiki API",
+      "type": "servizio o API",
+      "registry": "wikipedia",
+      "declared_in": [
+        "WMF Framework/Configuration.swift:307",
+        "WMFData/Sources/WMFData/Extensions/URL+API.swift:16"
+      ],
+      "used_by": [
+        "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:134",
+        "Wikipedia/Code/WMFAccountCreator.swift:185",
+        "Wikipedia/Code/WikiTextSectionUploader.m:184",
+        "Wikipedia/Code/TalkPageFetcher.swift:207",
+        "Wikipedia/Code/EchoSubscriptionFetcher.swift:24",
+        "WMF Framework/Remote Notifications/RemoteNotificationsAPIController.swift:364",
+        "WMF Framework/Event Platform/EventPlatformClient.swift:338",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFArticleSearchDataController.swift:268",
+        "Wikipedia/Code/DiffFetcher.swift:24",
+        "Command Line Tools/Update Languages/WikipediaLanguageCommandLineUtilityAPI.swift:91"
+      ],
+      "note": "Action API (/w/api.php) and REST API of each wiki: search, sign-in, account creation, editing, talk pages, notifications and, on meta.wikimedia.org, site information and event stream configurations."
+    },
+    {
+      "name": "Reading lists service",
+      "type": "servizio o API",
+      "declared_in": [
+        "WMF Framework/ReadingListsAPIController.swift:135"
+      ],
+      "used_by": [
+        "WMF Framework/ReadingListsAPIController.swift:144",
+        "WMF Framework/ReadingListsAPIController.swift:169"
+      ],
+      "note": "data/lists of the REST v1 API of en.wikipedia.org: the reading lists of a signed-in account."
+    },
+    {
+      "name": "Wikimedia feed service",
+      "type": "servizio o API",
+      "declared_in": [
+        "WMF Framework/Configuration.swift:281",
+        "WMFData/Sources/WMFData/Extensions/URL+API.swift:129"
+      ],
+      "used_by": [
+        "WMF Framework/Widget/WidgetContentFetcher.swift:37",
+        "WMFData/Sources/WMFData/Data Controllers/Home/WMFFeedDataController.swift:50",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFOnThisDayDataController.swift:59",
+        "WMFData/Sources/WMFData/Data Controllers/Developer Settings/WMFDeveloperSettingsDataController.swift:498",
+        "Wikipedia/Code/RandomArticleFetcher.swift:11",
+        "scripts/check-widget-feed-contract.sh:87"
+      ],
+      "note": "Wikifeeds, under REST v1 of each language wiki: daily featured content, On This Day, random article and, in production, the remote feature configuration."
+    },
+    {
+      "name": "Wikidata",
+      "type": "servizio o API",
+      "declared_in": [
+        "WMF Framework/Configuration.swift:328"
+      ],
+      "used_by": [
+        "Wikipedia/Code/WikidataFetcher.swift:62",
+        "Wikipedia/Code/WikidataFetcher.swift:235"
+      ],
+      "note": "Edit restrictions of an item and publication of the short descriptions of articles."
+    },
+    {
+      "name": "Wikimedia Commons",
+      "type": "servizio o API",
+      "declared_in": [
+        "WMF Framework/Configuration.swift:336",
+        "WMFData/Sources/WMFData/Extensions/URL+API.swift:79"
+      ],
+      "used_by": [
+        "Wikipedia/Code/MWKImageInfoFetcher.m:275",
+        "WMFData/Sources/WMFData/Data Controllers/Year In Review/Slide Data Controllers/YearInReviewTopTopicsSlideDataController.swift:161"
+      ],
+      "note": "Image metadata, media search and image files."
+    },
+    {
+      "name": "Wikimedia Event Platform",
+      "type": "servizio o API",
+      "declared_in": [
+        "WMF Framework/Event Platform/EventPlatformClient.swift:193",
+        "WMF Framework/Event Platform/EventPlatformClient.swift:201"
+      ],
+      "used_by": [
+        "WMF Framework/Event Platform/EventPlatformClient.swift:686",
+        "WMF Framework/Event Platform/EventPlatformClient.swift:726"
+      ],
+      "note": "The intake hosts of the analytics and error events. The stream configurations come from the MediaWiki API of meta.wikimedia.org."
+    },
+    {
+      "name": "Wikimedia metrics API",
+      "type": "servizio o API",
+      "declared_in": [
+        "WMF Framework/Configuration.swift:271",
+        "WMFData/Sources/WMFData/Extensions/URL+API.swift:65"
+      ],
+      "used_by": [
+        "Wikipedia/Code/PageHistoryFetcher.swift:178",
+        "WMFData/Sources/WMFData/Data Controllers/Shared/WMFGlobalEditorMetricsDataController.swift:49"
+      ],
+      "note": "Edit counts of a page and of an editor."
+    },
+    {
+      "name": "Wikimedia donation services",
+      "type": "servizio o API",
+      "declared_in": [
+        "WMFData/Sources/WMFData/Extensions/URL+API.swift:56",
+        "WMFData/Sources/WMFData/Extensions/URL+API.swift:90",
+        "WMFData/Sources/WMFData/Extensions/URL+API.swift:99",
+        "WMFData/Sources/WMFData/Extensions/URL+API.swift:114"
+      ],
+      "used_by": [
+        "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonateDataController.swift:135",
+        "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonateDataController.swift:265",
+        "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFFundraisingCampaignDataController.swift:232"
+      ],
+      "note": "payments.wikimedia.org takes the payment methods and the Apple Pay donation. donate.wikimedia.org serves the form and campaign configuration and the web donation page."
+    },
+    {
+      "name": "Wikimedia Maps",
+      "type": "servizio o API",
+      "declared_in": [
+        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:114"
+      ],
+      "used_by": [
+        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:114"
+      ],
+      "note": "Map images inside the article, loaded through the article URL scheme handler."
+    },
+    {
+      "name": "hCaptcha",
+      "type": "servizio o API",
+      "registry": "hcaptcha",
+      "declared_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:15830"
+      ],
+      "used_by": [
+        "Wikipedia/Code/WMFHCaptchaViewController.swift:119",
+        "Wikipedia/Code/WMFHCaptchaViewController.swift:78"
+      ],
+      "note": "The script, API, assets and image addresses come from the remote feature configuration, so the hosts are not in the source."
+    },
+    {
+      "name": "Apple Push Notification service",
+      "type": "servizio o API",
+      "registry": "apple",
+      "declared_in": [
+        "Wikipedia/Wikipedia.entitlements:5"
+      ],
+      "used_by": [
+        "Wikipedia/Code/AppDelegate.swift:43",
+        "NotificationServiceExtension/NotificationService.swift:21"
+      ],
+      "note": "The app registers the device. The pushes are sent by the Wikimedia servers, outside this repository."
+    },
+    {
+      "name": "Apple Pay",
+      "type": "servizio o API",
+      "registry": "apple",
+      "declared_in": [
+        "Wikipedia/Wikipedia-Info.plist:78"
+      ],
+      "used_by": [
+        "WMFComponents/Sources/WMFComponents/Components/Donate Form/WMFDonateViewModel.swift:395"
       ]
+    },
+    {
+      "name": "Apple Maps",
+      "type": "servizio o API",
+      "registry": "apple.maps",
+      "declared_in": [
+        "Wikipedia/Code/MapView.swift:3"
+      ],
+      "used_by": [
+        "Wikipedia/Code/MapView.swift:3",
+        "Wikipedia/Code/WMFMapsActivity.swift:55"
+      ],
+      "note": "Map of the Places tab through MapKit, and directions opened in the Maps app."
+    },
+    {
+      "name": "App Store Connect",
+      "type": "servizio o API",
+      "registry": "app-store",
+      "declared_in": [
+        "fastlane/Fastfile:10",
+        "fastlane/xcode_cloud.rb:15"
+      ],
+      "used_by": [
+        "fastlane/Fastfile:107",
+        "fastlane/Fastfile:277",
+        "fastlane/Fastfile:384"
+      ],
+      "note": "TestFlight uploads, App Store submission and the API that starts Xcode Cloud builds."
+    },
+    {
+      "name": "Xcode Cloud",
+      "type": "servizio o API",
+      "declared_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:7"
+      ],
+      "used_by": [
+        "fastlane/xcode_cloud.rb:82",
+        ".github/workflows/v2_deploy_alpha.yml:355"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "registry": "github",
+      "declared_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:15830",
+        "WMFComponents/Package.swift:18"
+      ],
+      "used_by": [
+        ".github/workflows/v2_release_wrapup.yml:128",
+        ".github/workflows/v2_release_wrapup.yml:338",
+        ".github/workflows/v2_deploy_beta.yml:395",
+        "ci_scripts/tag_script_xcodebuild.sh:37"
+      ],
+      "note": "Releases, pull requests, build tags, and the Swift packages the build downloads."
+    },
+    {
+      "name": "Phabricator",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/post_phab.yml:36"
+      ],
+      "used_by": [
+        ".github/workflows/post_phab.yml:36",
+        ".github/workflows/v2_deploy_beta.yml:114",
+        ".github/workflows/v2_deploy_beta.yml:715",
+        ".github/workflows/v2_deploy_design_review.yml:177",
+        ".github/workflows/v2_release_wrapup.yml:201",
+        ".github/workflows/v2_submit_appstore.yml:290",
+        ".github/actions/alpha-phabricator-comments/action.yml:46"
+      ],
+      "note": "Wikimedia's task tracker: the workflows comment on the tasks a build or a pull request names."
+    },
+    {
+      "name": "Google Sheets",
+      "type": "servizio o API",
+      "registry": "google.sheets",
+      "declared_in": [
+        ".github/workflows/v2_deploy_beta.yml:487"
+      ],
+      "used_by": [
+        ".github/workflows/v2_deploy_beta.yml:487",
+        ".github/workflows/v2_submit_appstore.yml:131"
+      ],
+      "note": "Release notes exported as CSV by the beta and App Store workflows."
+    },
+    {
+      "name": "Google Forms",
+      "type": "servizio o API",
+      "registry": "google.forms",
+      "declared_in": [
+        "Wikipedia/Code/ReadingListDetailViewController.swift:34"
+      ],
+      "used_by": [
+        "Wikipedia/Code/ReadingListDetailViewController.swift:345"
+      ],
+      "note": "Survey about imported reading lists, opened in Safari."
+    },
+    {
+      "name": "translatewiki.net",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/localization.yml:13"
+      ],
+      "used_by": [
+        ".github/workflows/localization.yml:33"
+      ],
+      "note": "Translators work there. Its strings reach the repository on the twn branch, and the workflow imports them into the app."
     }
   ],
   "entry_points": {
@@ -357,8 +1156,8 @@
       },
       {
         "module": "Wikipedia",
-        "at": "Wikipedia/Code/ArticleCoordinator.swift:220",
-        "name": "Open an article"
+        "at": "Wikipedia/Code/SceneDelegate.swift:47",
+        "name": "Scene connection"
       },
       {
         "module": "WidgetsExtension",
@@ -367,13 +1166,23 @@
       },
       {
         "module": "ContinueReadingWidget",
-        "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift",
+        "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:8",
         "name": "Continue Reading widget"
       },
       {
         "module": "NotificationServiceExtension",
         "at": "NotificationServiceExtension/NotificationService.swift:6",
         "name": "Notification service extension"
+      },
+      {
+        "module": "languages",
+        "at": "Command Line Tools/Update Languages/main.swift:13",
+        "name": "Update Languages tool"
+      },
+      {
+        "module": "localization",
+        "at": "Command Line Tools/Update Localizations/main.swift:13",
+        "name": "Update Localizations tool"
       }
     ],
     "test": [
@@ -392,16 +1201,943 @@
       {
         "module": "WMFData",
         "at": "WMFData/.swiftpm/xcode/xcshareddata/xcschemes/WMFData.xcscheme:33"
+      },
+      {
+        "module": "WMFLocalizations",
+        "at": "WMFLocalizations/Tests/WMFLocalizationsTests/WMFLocalizationsTests.swift:7"
+      },
+      {
+        "module": "WMFTestKitchen",
+        "at": "WMFTestKitchen/Tests/WMFTestKitchenTests/WMFTestKitchenTests.swift:6"
+      }
+    ],
+    "event": [
+      {
+        "module": "Wikipedia",
+        "what": "A wikipedia:// or wikipedia-official:// URL opens the app",
+        "at": "Wikipedia/Code/SceneDelegate.swift:188"
+      },
+      {
+        "module": "Wikipedia",
+        "what": "A universal link, Handoff or Spotlight activity continues in the app",
+        "at": "Wikipedia/Code/SceneDelegate.swift:126"
+      },
+      {
+        "module": "Wikipedia",
+        "what": "A home screen quick action",
+        "at": "Wikipedia/Code/SceneDelegate.swift:114"
+      },
+      {
+        "module": "Wikipedia",
+        "what": "Apple returns the device token for push notifications",
+        "at": "Wikipedia/Code/AppDelegate.swift:110"
+      },
+      {
+        "module": "NotificationServiceExtension",
+        "what": "A push notification arrives and is rewritten before display",
+        "at": "NotificationServiceExtension/NotificationService.swift:21"
+      },
+      {
+        "module": "ContinueReadingWidget",
+        "what": "The system asks the Today widget for an update",
+        "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:63"
+      },
+      {
+        "module": "Wikipedia",
+        "what": "The article page sends a message to the app (link, reference, image, edit and other page actions)",
+        "at": "Wikipedia/Code/ArticleWebMessagingController.swift:387"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "Wikipedia",
+        "what": "Background app refresh (BGTaskScheduler): fetches the feed, or prepares the daily top read notification when that setting is on",
+        "at": "Wikipedia/Code/AppDelegate.swift:164"
+      },
+      {
+        "module": "Wikipedia",
+        "what": "Background database housekeeping (BGTaskScheduler)",
+        "at": "Wikipedia/Code/AppDelegate.swift:186"
+      },
+      {
+        "module": "Wikipedia",
+        "what": "Every 30 seconds while the app runs: reading list sync and delivery of the queued analytics events",
+        "at": "Wikipedia/Code/WMFAppViewController.swift:358"
+      },
+      {
+        "module": "WidgetsExtension",
+        "what": "WidgetKit asks each provider for a new timeline",
+        "at": "Widgets/Widgets/FeaturedArticleWidget.swift:97"
+      },
+      {
+        "module": "WikipediaUnitTests",
+        "what": "Unit tests every day at 04:17 UTC",
+        "at": ".github/workflows/run_unit_tests.yml:14"
+      },
+      {
+        "module": "WikipediaUITests",
+        "what": "UI tests every day at 02:00 UTC",
+        "at": ".github/workflows/run_ui_tests.yml:7"
+      },
+      {
+        "module": "WMF",
+        "what": "Check of the widget feed models against the live feed every day at 06:30 UTC",
+        "at": ".github/workflows/check_widget_feed_contract.yml:7"
       }
     ]
   },
-  "routes": [],
+  "routes": [
+    {
+      "module": "Wikipedia",
+      "method": "URL",
+      "path": "wikipedia://content",
+      "handler": "Wikipedia/Code/WMFAppViewController.swift::WMFAppViewController.processUserActivity",
+      "at": "Wikipedia/Code/NSUserActivity+WMFExtensions.m:119",
+      "kind": "card of the Explore feed, for example content/on-this-day"
+    },
+    {
+      "caller": "Widgets/Widgets/OnThisDayWidget.swift:278",
+      "module": "Wikipedia",
+      "method": "URL",
+      "path": "wikipedia://explore",
+      "handler": "Wikipedia/Code/WMFAppViewController.swift::WMFAppViewController.processUserActivity",
+      "at": "Wikipedia/Code/NSUserActivity+WMFExtensions.m:121",
+      "kind": "the host home is accepted too"
+    },
+    {
+      "caller": "Wikipedia/Code/ArticleViewController+ArticleInformation.swift:55",
+      "module": "Wikipedia",
+      "method": "URL",
+      "path": "wikipedia://places",
+      "handler": "Wikipedia/Code/WMFAppViewController.swift::WMFAppViewController.processUserActivity",
+      "at": "Wikipedia/Code/NSUserActivity+WMFExtensions.m:123",
+      "kind": "optional query WMFArticleURL"
+    },
+    {
+      "module": "Wikipedia",
+      "method": "URL",
+      "path": "wikipedia://saved",
+      "handler": "Wikipedia/Code/WMFAppViewController.swift::WMFAppViewController.processUserActivity",
+      "at": "Wikipedia/Code/NSUserActivity+WMFExtensions.m:125"
+    },
+    {
+      "module": "Wikipedia",
+      "method": "URL",
+      "path": "wikipedia://activity",
+      "handler": "Wikipedia/Code/WMFAppViewController.swift::WMFAppViewController.processUserActivity",
+      "at": "Wikipedia/Code/NSUserActivity+WMFExtensions.m:127",
+      "kind": "optional queries collectPrize, join and appStoreEvent"
+    },
+    {
+      "caller": "Widgets/Widgets/SearchWidget.swift:36",
+      "module": "Wikipedia",
+      "method": "URL",
+      "path": "wikipedia://search",
+      "handler": "Wikipedia/Code/WMFAppViewController.swift::WMFAppViewController.processUserActivity",
+      "at": "Wikipedia/Code/NSUserActivity+WMFExtensions.m:146"
+    },
+    {
+      "caller": "Widgets/Widgets/LockscreenSearchWidget.swift:34",
+      "module": "Wikipedia",
+      "method": "URL",
+      "path": "wikipedia://search",
+      "handler": "Wikipedia/Code/WMFAppViewController.swift::WMFAppViewController.processUserActivity",
+      "at": "Wikipedia/Code/NSUserActivity+WMFExtensions.m:146"
+    },
+    {
+      "caller": "Widgets/Widgets/RandomWidget.swift:145",
+      "module": "Wikipedia",
+      "method": "URL",
+      "path": "wikipedia://random",
+      "handler": "Wikipedia/Code/WMFAppViewController.swift::WMFAppViewController.processUserActivity",
+      "at": "Wikipedia/Code/NSUserActivity+WMFExtensions.m:148"
+    },
+    {
+      "module": "Wikipedia",
+      "method": "URL",
+      "path": "wikipedia://[site]/?search=",
+      "handler": "Wikipedia/Code/WMFAppViewController.swift::WMFAppViewController.processUserActivity",
+      "at": "Wikipedia/Code/NSUserActivity+WMFExtensions.m:150",
+      "kind": "search results of a wiki"
+    },
+    {
+      "caller": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:172",
+      "module": "Wikipedia",
+      "method": "URL",
+      "path": "wikipedia://[site]/wiki/[page]",
+      "handler": "Wikipedia/Code/WMFAppViewController.swift::WMFAppViewController.processUserActivity",
+      "at": "Wikipedia/Code/NSUserActivity+WMFExtensions.m:159",
+      "kind": "article link"
+    }
+  ],
   "external_calls": [
     {
       "caller": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268",
       "to": "Wikipedia Page Content Service",
       "kind": "HTTPS GET",
       "operation": "Load the language wiki's REST mobile HTML for the article title. The data callback forwards bytes to WKWebView."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:134",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Sign in with action=clientlogin."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:291",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Sign out with action=logout."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFAccountCreator.swift:185",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Create an account with action=createaccount."
+    },
+    {
+      "caller": "Wikipedia/Code/WikiTextSectionUploader.m:184",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Save an edited section with action=edit."
+    },
+    {
+      "caller": "Wikipedia/Code/TalkPageFetcher.swift:97",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the threads of a talk page with action=discussiontoolspageinfo."
+    },
+    {
+      "caller": "Wikipedia/Code/TalkPageFetcher.swift:207",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Post a talk page reply with action=discussiontoolsedit."
+    },
+    {
+      "caller": "Wikipedia/Code/EchoSubscriptionFetcher.swift:24",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Register the device token for push notifications with action=echopushsubscriptions."
+    },
+    {
+      "caller": "WMF Framework/Remote Notifications/RemoteNotificationsAPIController.swift:364",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the notifications of the signed-in account."
+    },
+    {
+      "caller": "WMF Framework/Remote Notifications/RemoteNotificationsAPIController.swift:371",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Mark notifications as read or seen."
+    },
+    {
+      "caller": "WMF Framework/ReadingListsAPIController.swift:144",
+      "to": "Reading lists service",
+      "kind": "HTTPS GET",
+      "operation": "Read the synced reading lists."
+    },
+    {
+      "caller": "WMF Framework/ReadingListsAPIController.swift:169",
+      "to": "Reading lists service",
+      "kind": "HTTPS with CSRF token",
+      "operation": "Create, change or delete synced reading lists and entries."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFArticleSearchDataController.swift:268",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Search articles by words, by title prefix or around a place."
+    },
+    {
+      "caller": "Wikipedia/Code/DiffFetcher.swift:24",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Compare two revisions of a page."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Developer Settings/WMFDeveloperSettingsDataController.swift:498",
+      "to": "Wikimedia feed service",
+      "kind": "HTTPS GET",
+      "operation": "Load the remote feature configuration."
+    },
+    {
+      "caller": "WMF Framework/Widget/WidgetContentFetcher.swift:37",
+      "to": "Wikimedia feed service",
+      "kind": "HTTPS GET",
+      "operation": "Load the featured content of the day for the widgets."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Home/WMFFeedDataController.swift:50",
+      "to": "Wikimedia feed service",
+      "kind": "HTTPS GET",
+      "operation": "Load the daily feed of the Home tab."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFArticleSummaryDataController.swift:54",
+      "to": "Wikipedia Page Content Service",
+      "kind": "HTTPS GET",
+      "operation": "Load the summary of an article."
+    },
+    {
+      "caller": "scripts/check-widget-feed-contract.sh:87",
+      "to": "Wikimedia feed service",
+      "kind": "HTTPS GET",
+      "operation": "Download the live feed to check the widget models."
+    },
+    {
+      "caller": "Wikipedia/Code/WikidataFetcher.swift:62",
+      "to": "Wikidata",
+      "kind": "HTTPS GET",
+      "operation": "Read the protection and block state of an item before a description edit."
+    },
+    {
+      "caller": "Wikipedia/Code/WikidataFetcher.swift:235",
+      "to": "Wikidata",
+      "kind": "HTTPS POST",
+      "operation": "Publish an article description."
+    },
+    {
+      "caller": "WMF Framework/Event Platform/EventPlatformClient.swift:338",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Load the stream configurations from meta.wikimedia.org (action=streamconfigs)."
+    },
+    {
+      "caller": "WMF Framework/Event Platform/EventPlatformClient.swift:686",
+      "to": "Wikimedia Event Platform",
+      "kind": "HTTPS POST",
+      "operation": "Send a batch of queued analytics events."
+    },
+    {
+      "caller": "Wikipedia/Code/PageHistoryFetcher.swift:178",
+      "to": "Wikimedia metrics API",
+      "kind": "HTTPS GET",
+      "operation": "Read the edit metrics of a page."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonateDataController.swift:135",
+      "to": "Wikimedia donation services",
+      "kind": "HTTPS GET",
+      "operation": "Read the accepted payment methods."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonateDataController.swift:151",
+      "to": "Wikimedia donation services",
+      "kind": "HTTPS GET",
+      "operation": "Read the donation form configuration."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonateDataController.swift:265",
+      "to": "Wikimedia donation services",
+      "kind": "HTTPS POST",
+      "operation": "Submit the Apple Pay donation."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFFundraisingCampaignDataController.swift:232",
+      "to": "Wikimedia donation services",
+      "kind": "HTTPS GET",
+      "operation": "Read the active fundraising campaigns."
+    },
+    {
+      "caller": "WMFComponents/Sources/WMFComponents/Components/Donate Form/WMFDonateViewModel.swift:395",
+      "to": "Apple Pay",
+      "kind": "PassKit",
+      "operation": "Show the payment sheet for a donation."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFHCaptchaViewController.swift:78",
+      "to": "hCaptcha",
+      "kind": "SDK",
+      "operation": "Ask for a challenge before account creation, sign-in or an edit that needs it."
+    },
+    {
+      "caller": "Wikipedia/Code/AppDelegate.swift:43",
+      "to": "Apple Push Notification service",
+      "kind": "UIKit",
+      "operation": "Register the device for push notifications."
+    },
+    {
+      "caller": "Command Line Tools/Update Languages/WikipediaLanguageCommandLineUtilityAPI.swift:25",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Update Languages tool: read the list of wikis from meta.wikimedia.org."
+    },
+    {
+      "caller": "fastlane/xcode_cloud.rb:82",
+      "to": "Xcode Cloud",
+      "kind": "HTTPS POST",
+      "operation": "Start a build of the alpha workflow through the App Store Connect API."
+    },
+    {
+      "caller": "fastlane/Fastfile:107",
+      "to": "App Store Connect",
+      "kind": "fastlane",
+      "operation": "Upload the alpha build to TestFlight."
+    },
+    {
+      "caller": "fastlane/Fastfile:384",
+      "to": "App Store Connect",
+      "kind": "fastlane",
+      "operation": "Submit the build to the App Store."
+    },
+    {
+      "caller": ".github/workflows/v2_release_wrapup.yml:128",
+      "to": "GitHub",
+      "kind": "gh",
+      "operation": "Create the GitHub release of the version."
+    },
+    {
+      "caller": ".github/workflows/post_phab.yml:36",
+      "to": "Phabricator",
+      "kind": "HTTPS POST",
+      "operation": "Comment on the tasks a pull request names."
+    },
+    {
+      "caller": ".github/workflows/v2_deploy_beta.yml:487",
+      "to": "Google Sheets",
+      "kind": "HTTPS GET",
+      "operation": "Download the release notes as CSV."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:306",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Read the sign-in fields the wiki asks for with meta=authmanagerinfo."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFAuthLoginInfoFetcher.swift:30",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Read whether sign-in needs a captcha with meta=authmanagerinfo."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFAuthAccountCreationInfoFetcher.swift:30",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Read what account creation asks for with meta=authmanagerinfo."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFAccountCreator.swift:148",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Check that a user name is free with list=users."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFCaptchaResetter.swift:26",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Ask for a new captcha image with action=fancycaptchareload."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFPasswordResetter.swift:38",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Ask for a password reset with action=resetpassword."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFCurrentUserFetcher.swift:76",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Read the signed-in user, its groups and blocks."
+    },
+    {
+      "caller": "Wikipedia/Code/GlobalUserInfoFetcher.swift:20",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the global edit count of a user."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/GlobalUserInfo/WMFGlobalUserInfoDataController.swift:38",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the global edit count of the signed-in user for the Activity tab."
+    },
+    {
+      "caller": "Wikipedia/Code/EchoSubscriptionFetcher.swift:67",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Remove the device token of push notifications with action=echopushsubscriptions."
+    },
+    {
+      "caller": "Wikipedia/Code/WikitextFetcher.swift:113",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Load the wikitext and the protection of a section or revision before editing."
+    },
+    {
+      "caller": "Wikipedia/Code/EditNoticesFetcher.swift:39",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Load the edit notices of a page with action=visualeditor."
+    },
+    {
+      "caller": "Wikipedia/Code/ArticleFetcher.swift:276",
+      "to": "Wikipedia Page Content Service",
+      "kind": "HTTPS POST",
+      "operation": "Turn edited wikitext into HTML for the edit preview."
+    },
+    {
+      "caller": "Wikipedia/Code/ArticleFetcher.swift:269",
+      "to": "Wikipedia Page Content Service",
+      "kind": "HTTPS POST",
+      "operation": "Turn the preview HTML into mobile HTML."
+    },
+    {
+      "caller": "Wikipedia/Code/ArticleFetcher.swift:387",
+      "to": "Wikipedia Page Content Service",
+      "kind": "HTTPS HEAD",
+      "operation": "Poll the article after an edit until its ETag changes."
+    },
+    {
+      "caller": "Wikipedia/Code/RandomArticleFetcher.swift:11",
+      "to": "Wikimedia feed service",
+      "kind": "HTTPS GET",
+      "operation": "Load the summary of a random article."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFRandomDataController.swift:33",
+      "to": "Wikipedia Page Content Service",
+      "kind": "HTTPS GET",
+      "operation": "Load the summary of a random article for the WMFData package."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFRandomDataController.swift:79",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Load a batch of random articles with generator=random."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFOnThisDayDataController.swift:59",
+      "to": "Wikimedia feed service",
+      "kind": "HTTPS GET",
+      "operation": "Load the events of a day (On This Day)."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFRelatedPagesDataController.swift:118",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Load the pages related to an article with a morelike search."
+    },
+    {
+      "caller": "WMF Framework/RelatedSearchFetcher.swift:44",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Load the related pages of the Explore feed with a morelike search."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Home/WMFHomeDataController.swift:743",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Load the articles of a topic for the Home tab with an articletopic search."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Semantic Search/WMFSemanticSearchDataController+Results.swift:69",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Run a semantic search (action=query with cirrusSemanticSearch)."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Semantic Search/WMFSemanticSearchDataController+Results.swift:122",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the attribution signals of a result from the MediaWiki REST API (attribution/v0-beta)."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFArticleDataController.swift:149",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the watch state, categories and user rights of an article."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFImageDataController.swift:92",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the address of an image with prop=imageinfo."
+    },
+    {
+      "caller": "Wikipedia/Code/MWKImageInfoFetcher.m:246",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the licence, author and sizes of the images of the gallery."
+    },
+    {
+      "caller": "Wikipedia/Code/MWKImageInfoFetcher.m:275",
+      "to": "Wikimedia Commons",
+      "kind": "HTTPS GET",
+      "operation": "Read the same image data from Wikimedia Commons, for example for the picture of the day."
+    },
+    {
+      "caller": "Wikipedia/Code/MWKLanguageLinkFetcher.m:28",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the other languages of an article with prop=langlinks."
+    },
+    {
+      "caller": "Wikipedia/Code/WikidataFetcher+Places.swift:15",
+      "to": "Wikidata",
+      "kind": "HTTPS GET",
+      "operation": "Read the coordinates of an article with action=wbgetentities."
+    },
+    {
+      "caller": "Wikipedia/Code/WikidataFetcher.swift:206",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the content language of the wiki before a description is published."
+    },
+    {
+      "caller": "Wikipedia/Code/DiffFetcher.swift:55",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Load the wikitext of a revision when there is nothing to compare it with."
+    },
+    {
+      "caller": "Wikipedia/Code/DiffFetcher.swift:162",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the title of the page of a revision."
+    },
+    {
+      "caller": "Wikipedia/Code/DiffThanker.swift:28",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Thank the author of an edit with action=thank."
+    },
+    {
+      "caller": "Wikipedia/Code/PageHistoryFetcher.swift:105",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the edit counts of a page from the history REST endpoint."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Page History/WMFPageHistoryDataController.swift:257",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the revisions of a page."
+    },
+    {
+      "caller": "Wikipedia/Code/TalkPageFetcher.swift:231",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Post a new talk page topic with action=discussiontoolsedit."
+    },
+    {
+      "caller": "Wikipedia/Code/TalkPageFetcher.swift:127",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Subscribe to a talk page topic, or stop."
+    },
+    {
+      "caller": "Wikipedia/Code/TalkPageFetcher.swift:163",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the talk page topics the user follows."
+    },
+    {
+      "caller": "Wikipedia/Code/TalkPageArchivesFetcher.swift:91",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "List the archives of a talk page."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift:153",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the watchlist."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift:350",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Add a page to the watchlist with action=watch."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift:391",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Remove a page from the watchlist."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift:433",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Roll back the edits of a user with action=rollback."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift:487",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Undo a revision with action=edit."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Watchlist/WMFWatchlistDataController.swift:542",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the summary text of an undo."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Growth Tasks/WMFGrowthTasksDataController.swift:76",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Load articles that have a suggested image."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Image Recommendations/WMFImageRecommendationsDataController.swift:92",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS PUT",
+      "operation": "Send the answer to a suggested image."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFUserImpactDataController.swift:148",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the impact of the edits of a user for the Activity tab."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/UserContributionsDataController.swift:46",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the contributions of a user."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFGlobalEditorMetricsDataController.swift:49",
+      "to": "Wikimedia metrics API",
+      "kind": "HTTPS GET",
+      "operation": "Read the edits and page views of an editor."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/MessagesDataController.swift:59",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read interface messages of the wiki, such as the hCaptcha privacy text."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Shared/WMFShareReadingListDataController.swift:91",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Turn article titles into page ids to share a reading list."
+    },
+    {
+      "caller": "WMF Framework/PageIDToURLFetcher.swift:68",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Turn the page ids of a shared reading list into articles."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Temp Accounts/WMFTempAccountDataController.swift:99",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read whether the wiki creates temporary accounts."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonorStatusDataController.swift:74",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the donor status in the preferences of the user."
+    },
+    {
+      "caller": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFFundraisingCampaignDataController.swift:294",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read whether the user accepts fundraising banners."
+    },
+    {
+      "caller": "WMF Framework/Fetcher.swift:38",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS POST",
+      "operation": "Ask for the token that every write needs."
+    },
+    {
+      "caller": "WMF Framework/Fetcher.swift:309",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Turn the reason of a block into HTML with action=parse."
+    },
+    {
+      "caller": "WMF Framework/Fetcher.swift:351",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Load the text shown to a blocked user with action=parse."
+    },
+    {
+      "caller": "Wikipedia/Code/MWKDataStore.m:898",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Read the limits of reading lists in the site info of meta.wikimedia.org."
+    },
+    {
+      "caller": "Command Line Tools/Update Languages/WikipediaLanguageCommandLineUtilityAPI.swift:93",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Update Languages tool: read the namespaces and magic words of each wiki."
+    },
+    {
+      "caller": "fastlane/Fastfile:236",
+      "to": "App Store Connect",
+      "kind": "fastlane",
+      "operation": "Upload a build to the external testers of TestFlight (lane external_beta)."
+    },
+    {
+      "caller": "fastlane/Fastfile:277",
+      "to": "App Store Connect",
+      "kind": "fastlane",
+      "operation": "Upload the beta build to TestFlight."
+    },
+    {
+      "caller": "fastlane/Fastfile:77",
+      "to": "App Store Connect",
+      "kind": "fastlane",
+      "operation": "Upload a build to the internal testers of TestFlight (lane internal_beta)."
+    },
+    {
+      "caller": "fastlane/Fastfile:421",
+      "to": "App Store Connect",
+      "kind": "fastlane",
+      "operation": "Upload the design review build to TestFlight."
+    },
+    {
+      "caller": "fastlane/Fastfile:302",
+      "to": "App Store Connect",
+      "kind": "fastlane",
+      "operation": "Submit a build to the App Store (lane submit_for_review)."
+    },
+    {
+      "caller": "fastlane/Fastfile:347",
+      "to": "App Store Connect",
+      "kind": "HTTPS GET",
+      "operation": "Check that the build to submit is in TestFlight."
+    },
+    {
+      "caller": "fastlane/xcode_cloud.rb:212",
+      "to": "App Store Connect",
+      "kind": "HTTPS POST",
+      "operation": "Write the \"What to Test\" text of the build made by Xcode Cloud."
+    },
+    {
+      "caller": "fastlane/xcode_cloud.rb:86",
+      "to": "Xcode Cloud",
+      "kind": "HTTPS GET",
+      "operation": "Follow the state of a build run."
+    },
+    {
+      "caller": ".github/workflows/v2_release_wrapup.yml:338",
+      "to": "GitHub",
+      "kind": "gh",
+      "operation": "Open the pull request that brings the release branch back to main."
+    },
+    {
+      "caller": ".github/workflows/v2_deploy_beta.yml:395",
+      "to": "GitHub",
+      "kind": "HTTPS GET",
+      "operation": "Read the merged pull requests to find their tasks."
+    },
+    {
+      "caller": ".github/actions/alpha-release-notes/action.yml:156",
+      "to": "GitHub",
+      "kind": "HTTPS GET",
+      "operation": "Read the merged pull requests of an alpha to find their tasks."
+    },
+    {
+      "caller": "ci_scripts/tag_script_xcodebuild.sh:37",
+      "to": "GitHub",
+      "kind": "git",
+      "operation": "Push the tag of a build made by Xcode Cloud."
+    },
+    {
+      "caller": ".github/workflows/v2_submit_appstore.yml:131",
+      "to": "Google Sheets",
+      "kind": "HTTPS GET",
+      "operation": "Download the App Store release notes as CSV."
+    },
+    {
+      "caller": ".github/workflows/v2_deploy_beta.yml:114",
+      "to": "Phabricator",
+      "kind": "HTTPS POST",
+      "operation": "Find the open release task."
+    },
+    {
+      "caller": ".github/workflows/v2_deploy_beta.yml:715",
+      "to": "Phabricator",
+      "kind": "HTTPS POST",
+      "operation": "Create the release task."
+    },
+    {
+      "caller": ".github/workflows/v2_deploy_beta.yml:860",
+      "to": "Phabricator",
+      "kind": "HTTPS POST",
+      "operation": "Write the included tasks in the release task."
+    },
+    {
+      "caller": ".github/workflows/v2_deploy_beta.yml:640",
+      "to": "Phabricator",
+      "kind": "HTTPS POST",
+      "operation": "Comment on the tasks a beta contains."
+    },
+    {
+      "caller": ".github/workflows/v2_deploy_hotfix.yml:208",
+      "to": "Phabricator",
+      "kind": "HTTPS POST",
+      "operation": "Find or write the hotfix task."
+    },
+    {
+      "caller": ".github/workflows/v2_deploy_design_review.yml:177",
+      "to": "Phabricator",
+      "kind": "HTTPS POST",
+      "operation": "Comment on the task of a design review build."
+    },
+    {
+      "caller": ".github/actions/alpha-phabricator-comments/action.yml:46",
+      "to": "Phabricator",
+      "kind": "HTTPS POST",
+      "operation": "Comment on the tasks an alpha contains."
+    },
+    {
+      "caller": ".github/workflows/v2_submit_appstore.yml:290",
+      "to": "Phabricator",
+      "kind": "HTTPS POST",
+      "operation": "Write the submission date in the release task."
+    },
+    {
+      "caller": ".github/workflows/v2_release_wrapup.yml:201",
+      "to": "Phabricator",
+      "kind": "HTTPS POST",
+      "operation": "Write the tag, the commit and the release date in the release task."
+    },
+    {
+      "caller": "Wikipedia/Code/ArticleFetcher.swift:120",
+      "to": "Wikipedia Page Content Service",
+      "kind": "HTTPS GET",
+      "operation": "List the resources an article needs offline."
+    },
+    {
+      "caller": "Wikipedia/Code/ArticleFetcher.swift:150",
+      "to": "Wikipedia Page Content Service",
+      "kind": "HTTPS GET",
+      "operation": "Load the media list of an article."
+    },
+    {
+      "caller": "Wikipedia/Code/ArticleFetcher.swift:541",
+      "to": "Wikipedia Page Content Service",
+      "kind": "HTTPS GET",
+      "operation": "Load the summary of an article for lists, feed cards and previews."
+    },
+    {
+      "caller": "WMF Framework/CacheFetching.swift:41",
+      "to": "Wikipedia Page Content Service",
+      "kind": "HTTPS GET",
+      "operation": "Download the page of a saved article, its offline resources and its images. The host of an image comes from the answers."
+    },
+    {
+      "caller": "Wikipedia/Code/WMFSearchFetcher.swift:36",
+      "to": "Wikimedia Commons",
+      "kind": "HTTPS GET",
+      "operation": "Search the files of Commons for an image to insert in an article."
+    },
+    {
+      "caller": "scripts/GenerateTopicsStrings.swift:200",
+      "to": "Wikipedia MediaWiki API",
+      "kind": "HTTPS GET",
+      "operation": "Download the names of the topics from en.wikipedia.org and the language list from www.mediawiki.org."
     }
   ],
   "stores": {
@@ -412,7 +2148,142 @@
         "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:89"
       ],
       "writes": [
-        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:269"
+        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:296",
+        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:286"
+      ]
+    },
+    "Wikipedia.sqlite": {
+      "node_type": "database",
+      "kind": "Core Data SQLite store in the app group container: articles, history, saved pages, reading lists and feed content. Shared by the app and its extensions",
+      "declared_in": [
+        "Wikipedia/Code/MWKDataStore.m:207",
+        "WMF Framework/Wikipedia.xcdatamodeld/.xccurrentversion:6"
+      ],
+      "reads": [
+        "WMF Framework/NSManagedObjectContext+WMFUtilities.swift:42",
+        "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:98"
+      ],
+      "writes": [
+        "Wikipedia/Code/MWKDataStore.m:967",
+        "WMF Framework/ReadingListsSyncOperation.swift:347"
+      ]
+    },
+    "Cache.sqlite": {
+      "node_type": "database",
+      "kind": "Core Data SQLite index of the articles and images saved for offline reading",
+      "declared_in": [
+        "WMF Framework/CacheController.swift:78",
+        "WMF Framework/Cache.xcdatamodeld/.xccurrentversion:6"
+      ],
+      "reads": [
+        "WMF Framework/CacheDBWriterHelper.swift:84",
+        "WMF Framework/PermanentlyPersistableURLCache.swift:624"
+      ],
+      "writes": [
+        "WMF Framework/CacheDBWriterHelper.swift:107"
+      ]
+    },
+    "Offline article and image files": {
+      "node_type": "filesystem",
+      "kind": "response bodies and headers of the saved articles and images, in the permanent cache folder",
+      "declared_in": [
+        "WMF Framework/CacheFileWriterHelper.swift:8"
+      ],
+      "reads": [
+        "WMF Framework/PermanentlyPersistableURLCache.swift:575"
+      ],
+      "writes": [
+        "WMF Framework/CacheFileWriterHelper.swift:15",
+        "WMF Framework/CacheFileWriterHelper.swift:42",
+        "WMF Framework/CacheFileWriterHelper.swift:105"
+      ]
+    },
+    "RemoteNotifications.sqlite": {
+      "node_type": "database",
+      "kind": "Core Data SQLite store of the account notifications",
+      "declared_in": [
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:80",
+        "WMF Framework/Remote Notifications/Model/RemoteNotifications.xcdatamodeld/.xccurrentversion:6"
+      ],
+      "reads": [
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:195",
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:379"
+      ],
+      "writes": [
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:404",
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:323"
+      ]
+    },
+    "EventPlatformEvents.sqlite": {
+      "node_type": "coda",
+      "kind": "Core Data SQLite queue of the analytics events not yet sent",
+      "declared_in": [
+        "WMF Framework/Event Platform/StorageManager.swift:23"
+      ],
+      "reads": [
+        "WMF Framework/Event Platform/StorageManager.swift:81"
+      ],
+      "writes": [
+        "WMF Framework/Event Platform/StorageManager.swift:67",
+        "WMF Framework/Event Platform/StorageManager.swift:115"
+      ]
+    },
+    "WMFData.sqlite": {
+      "node_type": "database",
+      "kind": "Core Data SQLite store of the WMFData package: page views, saved page data, tabs, interests, games and Year in Review reports",
+      "declared_in": [
+        "WMFData/Sources/WMFData/Store/WMFCoreDataStore.swift:20",
+        "WMFData/Sources/WMFData/Resources/WMFData.xcdatamodeld/.xccurrentversion:6"
+      ],
+      "reads": [
+        "WMFData/Sources/WMFData/Store/WMFCoreDataStore.swift:118"
+      ],
+      "writes": [
+        "WMFData/Sources/WMFData/Store/WMFCoreDataStore.swift:157"
+      ]
+    },
+    "App group JSON cache": {
+      "node_type": "filesystem",
+      "kind": "JSON files in the app group container shared by the app, the widgets and the notification extension: widget content, push notifications, stream configurations, talk pages",
+      "declared_in": [
+        "WMFData/Sources/WMFData/Store/WMFSharedContainerCache.swift:22",
+        "WMF Framework/SharedContainerCacheCommonNames.swift:5"
+      ],
+      "reads": [
+        "WMFData/Sources/WMFData/Store/WMFSharedContainerCache.swift:58"
+      ],
+      "writes": [
+        "WMFData/Sources/WMFData/Store/WMFSharedContainerCache.swift:75"
+      ]
+    },
+    "User defaults": {
+      "node_type": "filesystem",
+      "kind": "standard preferences of the app and the suite of its app group",
+      "declared_in": [
+        "WMFData/Sources/WMFData/Store/WMFUserDefaultsStore.swift:8",
+        "WMFData/Sources/WMFData/Environment/WMFDataEnvironment.swift:109"
+      ],
+      "reads": [
+        "WMFData/Sources/WMFData/Store/WMFUserDefaultsStore.swift:12",
+        "Widgets/Widgets/RandomWidget.swift:83"
+      ],
+      "writes": [
+        "WMFData/Sources/WMFData/Store/WMFUserDefaultsStore.swift:51"
+      ]
+    },
+    "iOS Keychain credentials": {
+      "node_type": "filesystem",
+      "kind": "Keychain items with the user name, password and host of the signed-in account",
+      "declared_in": [
+        "Wikipedia/Code/WMFKeychainCredentials.swift:11"
+      ],
+      "reads": [
+        "Wikipedia/Code/WMFKeychainCredentials.swift:89"
+      ],
+      "writes": [
+        "Wikipedia/Code/WMFKeychainCredentials.swift:132",
+        "Wikipedia/Code/WMFKeychainCredentials.swift:155",
+        "Wikipedia/Code/WMFKeychainCredentials.swift:112"
       ]
     }
   },
@@ -450,14 +2321,66 @@
       "at": ".github/workflows/run_unit_tests.yml:19"
     },
     {
-      "name": "Build the Public Page Content Service URL",
-      "at": "Wikipedia/Code/ArticleFetcher.swift:294"
+      "name": "Hosts and API paths of each environment (production, local, alpha)",
+      "at": "WMF Framework/Configuration.swift:41"
+    },
+    {
+      "name": "Swift concurrency build settings",
+      "at": "Configurations/SwiftConcurrency.xcconfig"
+    },
+    {
+      "name": "Background task identifiers",
+      "at": "Wikipedia/Wikipedia-Info.plist:9"
+    },
+    {
+      "name": "URL schemes",
+      "at": "Wikipedia/Wikipedia-Info.plist:61"
+    },
+    {
+      "name": "Universal link domains",
+      "at": "Wikipedia/Wikipedia.entitlements:9"
+    },
+    {
+      "name": "App groups",
+      "at": "Wikipedia/Wikipedia.entitlements:27"
+    },
+    {
+      "name": "Signing overrides of a contributor (OpenSourceDebug.xcconfig, written by scripts/setup)",
+      "at": "Wikipedia.xcodeproj/project.pbxproj:13118"
+    },
+    {
+      "name": "SwiftLint rules",
+      "at": ".swiftlint.yml"
+    },
+    {
+      "name": "Periphery scan",
+      "at": ".periphery.yml:4"
+    },
+    {
+      "name": "fastlane lanes",
+      "at": "fastlane/Fastfile"
+    },
+    {
+      "name": "fastlane app and team",
+      "at": "fastlane/Appfile"
     }
   ],
   "gaps": [
     {
-      "what": "Three paths unavailable in the Windows export",
-      "why": "Windows could not materialize three tracked source paths in the exact blob export: WMFData/Sources/WMFData/Data Controllers/History /WMFHistoryDataController.swift, Wikipedia/Code/Array<UITextField>+WMFAllFieldsFilled.swift, Wikipedia/Code/String?+WMFExtras.swift."
+      "what": "Hosts the hCaptcha SDK contacts",
+      "why": "WMFHCaptchaViewController.swift:101-128 takes the script, API, report, asset and image addresses from the remote feature configuration. No value is in the source, so whether they are hCaptcha hosts or a Wikimedia proxy needs a run."
+    },
+    {
+      "what": "Hosts of the image downloads",
+      "why": "The address of an image comes from an API answer, not from the source, so external_calls names no image host: WMF Framework/CacheFetching.swift:41 (images of a saved article, beside its page), WidgetContentFetcher.swift:85, WMFImageDataController.swift:46, WMFDailyGameExploreCell.swift:461 and three AsyncImage views in WMFComponents. URL+API.swift:79 names upload.wikimedia.org and PermanentlyPersistableURLCache.swift:202 says that thumbnails moved to thumb.wikimedia.org, so only a run shows which hosts answer."
+    },
+    {
+      "what": "Targets Alpha and Experimental are not modules",
+      "why": "project.pbxproj:8320 and :8292 declare two more applications, compiled from the sources and folder of the Wikipedia target, so the Wikipedia module stands for all three. They differ in Info.plist, icon and bundle identifier, only Wikipedia embeds the stickers (project.pbxproj:2793), and their schemes test nothing (Testables is empty at Alpha.xcscheme:30 and Experimental.xcscheme:30). Their builds and debug profiles are in commands.json under Wikipedia."
+    },
+    {
+      "what": "The link wikipedia://history has no handler",
+      "why": "docs/url_schemes.md:11 lists it as handled, but wmf_activityForWikipediaScheme (NSUserActivity+WMFExtensions.m:114-163) has no branch for the host history and returns nil, so it is not in routes. Nothing in the source says whether the page is out of date or the branch is missing by mistake."
     }
   ]
 }

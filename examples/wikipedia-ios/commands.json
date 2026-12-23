@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "wikipedia-ios",
   "commit": "13a5863a501f800b07c2d511a3688a55817f7f83",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -15,15 +15,10 @@
       "grade": "dichiarato",
       "declared_in": "README.md:15",
       "has": "./scripts/setup",
-      "what": "Run contributor setup at the repository root. Setup installs tools, configures Git hooks and updates local bundle settings.",
+      "what": "Run contributor setup at the repository root. It installs the Homebrew formulas, writes the Git pre-commit hook and the signing configuration, and offers the Xcode command line tools when they are missing.",
       "in_daodan": "not measured",
       "whole_system": true,
       "from_docs": true,
-      "also_in": [
-        "scripts/setup:4",
-        "scripts/setup:5",
-        "scripts/setup:6"
-      ],
       "needs": {
         "tools": [
           {
@@ -35,7 +30,10 @@
             "at": "README.md:19"
           }
         ]
-      }
+      },
+      "also_in": [
+        "WikipediaUITests/WRITING_UI_TESTS.md:45"
+      ]
     },
     {
       "kind": "prepares",
@@ -51,7 +49,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/actions/prepare-simulator/action.yml:43",
       "has": "sudo xcode-select -switch",
-      "what": "Select the Xcode version supplied by the test workflow on its macOS runner.",
+      "what": "Select the Xcode version named by the workflow on its macOS runner. The composite action runs it only when it receives an Xcode version; the UI test and deployment workflows run the same command in a step of their own. The UI test guide gives the same command for a computer, with the path of an older Xcode.",
       "in_daodan": "not measured",
       "whole_system": true,
       "shell": true,
@@ -73,7 +71,17 @@
       },
       "also_in": [
         ".github/workflows/run_unit_tests.yml:68",
-        ".github/workflows/run_ui_tests.yml:42"
+        ".github/workflows/strict_concurrency_check.yml:61",
+        ".github/workflows/run_ui_tests.yml:38",
+        ".github/workflows/run_saved_ui_tests.yml:58",
+        ".github/workflows/run_e2e_ui_tests.yml:41",
+        ".github/workflows/run_full_ui_test_plan.yml:41",
+        ".github/workflows/run_full_ui_test_plan.yml:94",
+        ".github/workflows/v2_deploy_alpha.yml:177",
+        ".github/workflows/v2_deploy_beta.yml:74",
+        ".github/workflows/v2_deploy_hotfix.yml:62",
+        ".github/workflows/v2_deploy_design_review.yml:68",
+        "WikipediaUITests/WRITING_UI_TESTS.md:19"
       ]
     },
     {
@@ -122,7 +130,10 @@
             "at": ".github/workflows/run_unit_tests.yml:20"
           }
         ]
-      }
+      },
+      "also_in": [
+        "WikipediaUITests/WRITING_UI_TESTS.md:32"
+      ]
     },
     {
       "kind": "prepares",
@@ -139,12 +150,13 @@
       "grade": "dichiarato",
       "declared_in": ".github/actions/unit-test-scheme/action.yml:93",
       "has": "xcrun simctl bootstatus",
-      "what": "After compiling the unit schemes, wait for the selected simulator to finish booting.",
+      "what": "Wait for the selected simulator to finish booting: after the unit test build in the unit test action, before the build or the tests in the other workflows, which boot it in the simulator action.",
       "in_daodan": "not measured",
       "whole_system": true,
       "shell": true,
       "also_in": [
-        ".github/actions/unit-test-scheme/action.yml:92"
+        ".github/actions/unit-test-scheme/action.yml:92",
+        ".github/actions/prepare-simulator/action.yml:80"
       ],
       "needs": {
         "tools": [
@@ -249,7 +261,10 @@
         ]
       },
       "surface": "ios",
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "env": {
+        "OS_ACTIVITY_MODE": "disable"
+      }
     },
     {
       "kind": "tests",
@@ -379,8 +394,12 @@
       "targets": [
         "WidgetsExtension",
         "ContinueReadingWidget",
-        "NotificationServiceExtension"
-      ]
+        "NotificationServiceExtension",
+        "Wikipedia Stickers",
+        "WMF",
+        "WikipediaUnitTests"
+      ],
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:46"
     },
     {
       "kind": "tests",
@@ -478,7 +497,8 @@
       "targets": [
         "Wikipedia",
         "WMF"
-      ]
+      ],
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:46"
     },
     {
       "kind": "builds",
@@ -554,7 +574,8 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:103"
       ],
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "configured_in": "WMFComponents/.swiftpm/xcode/xcshareddata/xcschemes/WMFComponents.xcscheme:33"
     },
     {
       "kind": "tests",
@@ -646,7 +667,8 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:140"
       ],
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "configured_in": "WMFComponents/.swiftpm/xcode/xcshareddata/xcschemes/WMFComponents.xcscheme:33"
     },
     {
       "kind": "builds",
@@ -722,7 +744,8 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:112"
       ],
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "configured_in": "WMFData/.swiftpm/xcode/xcshareddata/xcschemes/WMFData.xcscheme:33"
     },
     {
       "kind": "tests",
@@ -821,7 +844,8 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:156"
       ],
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "configured_in": "WMFData/.swiftpm/xcode/xcshareddata/xcschemes/WMFData.xcscheme:33"
     },
     {
       "kind": "tests",
@@ -848,7 +872,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/run_ui_tests.yml:50",
       "has": "xcodebuild test",
-      "what": "Execute the UI scheme. Run the fixture-backed English Light UI configuration.",
+      "what": "Execute the UI scheme with the fixture-backed English Light configuration, every day at 02:00 UTC or when a person starts the workflow.",
       "in_daodan": "not measured",
       "shell": true,
       "before": [
@@ -859,7 +883,7 @@
             "-switch",
             "/Applications/Xcode_${XCODE_VERSION}.app"
           ],
-          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "declared_in": ".github/workflows/run_ui_tests.yml:38",
           "root": ".",
           "shell": true
         },
@@ -873,25 +897,32 @@
           ],
           "declared_in": ".github/actions/prepare-simulator/action.yml:56",
           "root": "."
+        },
+        {
+          "argv": [
+            "scripts/lint-ui-tests.sh"
+          ],
+          "declared_in": ".github/workflows/run_ui_tests.yml:34",
+          "root": "."
         }
       ],
       "needs": {
         "tools": [
           {
             "name": "Xcode 27.1",
-            "at": ".github/workflows/run_unit_tests.yml:18"
+            "at": ".github/workflows/run_ui_tests.yml:14"
           },
           {
             "name": "iOS 27.0 runtime",
-            "at": ".github/workflows/run_unit_tests.yml:19"
+            "at": ".github/workflows/run_ui_tests.yml:15"
           },
           {
             "name": "iPhone 17 simulator",
-            "at": ".github/workflows/run_unit_tests.yml:20"
+            "at": ".github/workflows/run_ui_tests.yml:16"
           },
           {
             "name": "xcpretty",
-            "at": ".github/actions/unit-test-scheme/action.yml:77"
+            "at": ".github/workflows/run_ui_tests.yml:58"
           }
         ]
       },
@@ -905,6 +936,9 @@
       "interface": "Wikipedia iOS reader",
       "targets": [
         "Wikipedia"
+      ],
+      "also_in": [
+        "WikipediaUITests/GITHUB_ACTIONS.md:49"
       ]
     },
     {
@@ -933,7 +967,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/run_saved_ui_tests.yml:70",
       "has": "xcodebuild test",
-      "what": "Execute the UI scheme. Run the fixture-backed Saved tab test class.",
+      "what": "Run only the fixture-backed Saved tab test class, for a pull request with the label Saved UI Tests or when a person starts the workflow.",
       "in_daodan": "not measured",
       "shell": true,
       "before": [
@@ -944,7 +978,7 @@
             "-switch",
             "/Applications/Xcode_${XCODE_VERSION}.app"
           ],
-          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "declared_in": ".github/workflows/run_saved_ui_tests.yml:58",
           "root": ".",
           "shell": true
         },
@@ -958,25 +992,32 @@
           ],
           "declared_in": ".github/actions/prepare-simulator/action.yml:56",
           "root": "."
+        },
+        {
+          "argv": [
+            "scripts/lint-ui-tests.sh"
+          ],
+          "declared_in": ".github/workflows/run_saved_ui_tests.yml:54",
+          "root": "."
         }
       ],
       "needs": {
         "tools": [
           {
             "name": "Xcode 27.1",
-            "at": ".github/workflows/run_unit_tests.yml:18"
+            "at": ".github/workflows/run_saved_ui_tests.yml:24"
           },
           {
             "name": "iOS 27.0 runtime",
-            "at": ".github/workflows/run_unit_tests.yml:19"
+            "at": ".github/workflows/run_saved_ui_tests.yml:25"
           },
           {
             "name": "iPhone 17 simulator",
-            "at": ".github/workflows/run_unit_tests.yml:20"
+            "at": ".github/workflows/run_saved_ui_tests.yml:26"
           },
           {
             "name": "xcpretty",
-            "at": ".github/actions/unit-test-scheme/action.yml:77"
+            "at": ".github/workflows/run_saved_ui_tests.yml:79"
           }
         ]
       },
@@ -1019,7 +1060,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/run_e2e_ui_tests.yml:77",
       "has": "xcodebuild test",
-      "what": "Execute the UI scheme. Run live-network smoke tests selected by WikipediaUITests/E2ESmokeTests.txt.",
+      "what": "Run the live-network smoke tests selected by WikipediaUITests/E2ESmokeTests.txt, for pull requests to main, release-candidate and hotfix branches, or when a person starts the workflow.",
       "in_daodan": "not measured",
       "shell": true,
       "before": [
@@ -1030,7 +1071,7 @@
             "-switch",
             "/Applications/Xcode_${XCODE_VERSION}.app"
           ],
-          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "declared_in": ".github/workflows/run_e2e_ui_tests.yml:41",
           "root": ".",
           "shell": true
         },
@@ -1044,25 +1085,32 @@
           ],
           "declared_in": ".github/actions/prepare-simulator/action.yml:56",
           "root": "."
+        },
+        {
+          "argv": [
+            "scripts/lint-ui-tests.sh"
+          ],
+          "declared_in": ".github/workflows/run_e2e_ui_tests.yml:37",
+          "root": "."
         }
       ],
       "needs": {
         "tools": [
           {
             "name": "Xcode 27.1",
-            "at": ".github/workflows/run_unit_tests.yml:18"
+            "at": ".github/workflows/run_e2e_ui_tests.yml:16"
           },
           {
             "name": "iOS 27.0 runtime",
-            "at": ".github/workflows/run_unit_tests.yml:19"
+            "at": ".github/workflows/run_e2e_ui_tests.yml:17"
           },
           {
             "name": "iPhone 17 simulator",
-            "at": ".github/workflows/run_unit_tests.yml:20"
+            "at": ".github/workflows/run_e2e_ui_tests.yml:18"
           },
           {
             "name": "xcpretty",
-            "at": ".github/actions/unit-test-scheme/action.yml:77"
+            "at": ".github/workflows/run_e2e_ui_tests.yml:86"
           }
         ],
         "services": [
@@ -1118,7 +1166,7 @@
             "-switch",
             "/Applications/Xcode_${XCODE_VERSION}.app"
           ],
-          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "declared_in": ".github/workflows/run_full_ui_test_plan.yml:41",
           "root": ".",
           "shell": true
         },
@@ -1138,24 +1186,27 @@
         "tools": [
           {
             "name": "Xcode 27.1",
-            "at": ".github/workflows/run_unit_tests.yml:18"
+            "at": ".github/workflows/run_full_ui_test_plan.yml:11"
           },
           {
             "name": "iOS 27.0 runtime",
-            "at": ".github/workflows/run_unit_tests.yml:19"
+            "at": ".github/workflows/run_full_ui_test_plan.yml:12"
           },
           {
             "name": "iPhone 17 simulator",
-            "at": ".github/workflows/run_unit_tests.yml:20"
+            "at": ".github/workflows/run_full_ui_test_plan.yml:13"
           },
           {
             "name": "xcpretty",
-            "at": ".github/actions/unit-test-scheme/action.yml:77"
+            "at": ".github/workflows/run_full_ui_test_plan.yml:60"
           }
         ]
       },
       "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42",
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "also_in": [
+        "WikipediaUITests/GITHUB_ACTIONS.md:89"
+      ]
     },
     {
       "kind": "tests",
@@ -1208,7 +1259,7 @@
             "-switch",
             "/Applications/Xcode_${XCODE_VERSION}.app"
           ],
-          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "declared_in": ".github/workflows/run_full_ui_test_plan.yml:94",
           "root": ".",
           "shell": true
         },
@@ -1228,29 +1279,36 @@
         "tools": [
           {
             "name": "Xcode 27.1",
-            "at": ".github/workflows/run_unit_tests.yml:18"
+            "at": ".github/workflows/run_full_ui_test_plan.yml:11"
           },
           {
             "name": "iOS 27.0 runtime",
-            "at": ".github/workflows/run_unit_tests.yml:19"
+            "at": ".github/workflows/run_full_ui_test_plan.yml:12"
           },
           {
             "name": "iPhone 17 simulator",
-            "at": ".github/workflows/run_unit_tests.yml:20"
+            "at": ".github/workflows/run_full_ui_test_plan.yml:13"
           },
           {
             "name": "xcpretty",
-            "at": ".github/actions/unit-test-scheme/action.yml:77"
+            "at": ".github/workflows/run_full_ui_test_plan.yml:120"
           }
         ]
       },
       "runner": "XCTest",
       "scope": "ui",
-      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:30",
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42",
       "surface": "ios",
       "interface": "Wikipedia iOS reader",
       "targets": [
         "Wikipedia"
+      ],
+      "env": {
+        "UI_TEST_CONFIGURATION": "${{ matrix.configuration }}",
+        "RESULT_BUNDLE_PATH": "WikipediaUITests_${{ matrix.id }}_TestResults"
+      },
+      "also_in": [
+        "WikipediaUITests/GITHUB_ACTIONS.md:99"
       ]
     },
     {
@@ -1273,7 +1331,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/strict_concurrency_check.yml:72",
       "has": "xcodebuild build",
-      "what": "Compile the WMFComponents scheme with strict concurrency and collect warnings for the two named packages.",
+      "what": "Compile the WMFComponents scheme, which brings WMFData with it, with complete strict concurrency. The next step counts the warnings of the two packages and fails the check when a gated one has any.",
       "in_daodan": "not measured",
       "shell": true,
       "env": {
@@ -1307,18 +1365,21 @@
         "tools": [
           {
             "name": "Xcode 27.1",
-            "at": ".github/workflows/run_unit_tests.yml:18"
+            "at": ".github/workflows/strict_concurrency_check.yml:32"
           },
           {
             "name": "iOS 27.0 runtime",
-            "at": ".github/workflows/run_unit_tests.yml:19"
+            "at": ".github/workflows/strict_concurrency_check.yml:33"
           },
           {
             "name": "iPhone 17 simulator",
-            "at": ".github/workflows/run_unit_tests.yml:20"
+            "at": ".github/workflows/strict_concurrency_check.yml:34"
           }
         ]
-      }
+      },
+      "targets": [
+        "WMFData"
+      ]
     },
     {
       "kind": "tests",
@@ -1336,7 +1397,8 @@
       "evidence": "WMFLocalizations/Tests/WMFLocalizationsTests/WMFLocalizationsTests.swift:7",
       "what": "Unit tests of the localization package.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "No scheme, workflow or page of the project runs these tests. The package names only iOS as a platform, and its sources import only Foundation and os."
     },
     {
       "kind": "tests",
@@ -1354,7 +1416,8 @@
       "evidence": "WMFTestKitchen/Tests/WMFTestKitchenTests/WMFTestKitchenTests.swift:6",
       "what": "Unit tests of the Test Kitchen client package.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "No scheme, workflow or page of the project runs these tests. The package names only iOS as a platform, and its sources import only Foundation."
     },
     {
       "kind": "debug",
@@ -1365,7 +1428,7 @@
       "grade": "dichiarato",
       "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Local Page Content Service & Announcements.xcscheme:73",
       "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
-      "what": "Launches Wikipedia for iOS under LLDB with the Local Page Content Service & Announcements scheme and LocalDebug configuration.",
+      "what": "Launches the app under LLDB with the LocalDebug configuration, which points page content at a local mobileapps service and announcements at a local wikifeeds service.",
       "in_daodan": "not measured",
       "interface": "Wikipedia iOS reader",
       "surface": "ios",
@@ -1377,6 +1440,21 @@
         "scheme": "Local Page Content Service & Announcements",
         "configuration": "LocalDebug",
         "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      },
+      "also_in": [
+        "README.md:68"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "mobileapps running locally",
+            "at": "README.md:69"
+          },
+          {
+            "name": "wikifeeds running locally",
+            "at": "README.md:70"
+          }
+        ]
       }
     },
     {
@@ -1388,7 +1466,7 @@
       "grade": "dichiarato",
       "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Performance Testing.xcscheme:72",
       "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
-      "what": "Launches Wikipedia for iOS under LLDB with the Performance Testing scheme and Release configuration.",
+      "what": "Launches the app under LLDB with the Release configuration and dynamic loader statistics, for the manual performance check of a release.",
       "in_daodan": "not measured",
       "interface": "Wikipedia iOS reader",
       "surface": "ios",
@@ -1400,6 +1478,12 @@
         "scheme": "Performance Testing",
         "configuration": "Release",
         "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      },
+      "also_in": [
+        "README.md:73"
+      ],
+      "env": {
+        "DYLD_PRINT_STATISTICS": "1"
       }
     },
     {
@@ -1411,7 +1495,7 @@
       "grade": "dichiarato",
       "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/RTL.xcscheme:320",
       "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
-      "what": "Launches Wikipedia for iOS under LLDB with the RTL scheme and Debug configuration.",
+      "what": "Launches the app under LLDB in Hebrew and right to left, through the locale and language arguments of the RTL scheme.",
       "in_daodan": "not measured",
       "interface": "Wikipedia iOS reader",
       "surface": "ios",
@@ -1422,8 +1506,16 @@
         "project": "Wikipedia.xcodeproj",
         "scheme": "RTL",
         "configuration": "Debug",
-        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
-      }
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB",
+        "arguments": [
+          "-AppleLocale he_IL",
+          "-AppleLanguages (he)",
+          "-WMFVisualTestBatchRecordMode NO"
+        ]
+      },
+      "also_in": [
+        "README.md:72"
+      ]
     },
     {
       "kind": "debug",
@@ -1465,8 +1557,97 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/v2_deploy_alpha.yml:258",
       "has": "bundle exec fastlane alpha",
-      "what": "Run the iOS alpha distribution lane.",
-      "in_daodan": "not measured"
+      "what": "Fallback path of the alpha deployment, used when the builder is github: archive the Alpha scheme on a macOS runner with the lane at fastlane/Fastfile:95, sign it automatically and upload org.wikimedia.wikipedia.tfbeta to internal TestFlight. The workflow then pushes the tag alphas/<build> and comments on the Phabricator tasks. It starts at every push to main or by hand. Before the archive the workflow writes the date as version and the build number, one above the last tag, into the Info.plist files.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_ISSUER_ID",
+            "at": ".github/workflows/v2_deploy_alpha.yml:253"
+          },
+          {
+            "name": "APP_STORE_API_KEY_ID",
+            "at": ".github/workflows/v2_deploy_alpha.yml:254"
+          },
+          {
+            "name": "APP_STORE_API_KEY",
+            "at": ".github/workflows/v2_deploy_alpha.yml:255"
+          },
+          {
+            "name": "APP_STORE_KEY_PATH",
+            "at": ".github/workflows/v2_deploy_alpha.yml:249"
+          },
+          {
+            "name": "WHAT_TO_TEST_PATH",
+            "at": ".github/workflows/v2_deploy_alpha.yml:256"
+          },
+          {
+            "name": "ALPHA_BUILDER",
+            "at": ".github/workflows/v2_deploy_alpha.yml:78"
+          },
+          {
+            "name": "APPS_BOT_TOKEN",
+            "at": ".github/workflows/v2_deploy_alpha.yml:266"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/actions/alpha-release-notes/action.yml:136"
+          },
+          {
+            "name": "PHAB_TOKEN",
+            "at": ".github/actions/alpha-phabricator-comments/action.yml:27"
+          }
+        ],
+        "tools": [
+          {
+            "name": "xcode-27 runner",
+            "at": ".github/workflows/v2_deploy_alpha.yml:140"
+          },
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/v2_deploy_alpha.yml:42"
+          },
+          {
+            "name": "Ruby 3.4.12",
+            "at": ".ruby-version:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/Fastfile:10"
+          },
+          {
+            "name": "Phabricator",
+            "at": ".github/actions/alpha-phabricator-comments/action.yml:46"
+          },
+          {
+            "name": "GitHub",
+            "at": ".github/actions/alpha-release-notes/action.yml:151"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_alpha.yml:177",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_alpha.yml:243",
+          "root": "."
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -1484,8 +1665,93 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/v2_deploy_beta.yml:569",
       "has": "bundle exec fastlane beta",
-      "what": "Run the iOS beta distribution lane.",
-      "in_daodan": "not measured"
+      "what": "Archive the Wikipedia scheme from a release-candidate branch with the lane at fastlane/Fastfile:257, upload it to TestFlight and send it to the group External Testers for beta review. The workflow is started by hand with a mode and a version; it pushes the branch and the tag betas/<build> and creates or updates the release task in Phabricator. Before the archive the workflow writes the version and the build number, one above the last tag, into the Info.plist files.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_ISSUER_ID",
+            "at": ".github/workflows/v2_deploy_beta.yml:565"
+          },
+          {
+            "name": "APP_STORE_API_KEY_ID",
+            "at": ".github/workflows/v2_deploy_beta.yml:566"
+          },
+          {
+            "name": "APP_STORE_API_KEY",
+            "at": ".github/workflows/v2_deploy_beta.yml:567"
+          },
+          {
+            "name": "APP_STORE_KEY_PATH",
+            "at": ".github/workflows/v2_deploy_beta.yml:561"
+          },
+          {
+            "name": "APPS_BOT_TOKEN",
+            "at": ".github/workflows/v2_deploy_beta.yml:578"
+          },
+          {
+            "name": "PHAB_TOKEN",
+            "at": ".github/workflows/v2_deploy_beta.yml:101"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/v2_deploy_beta.yml:375"
+          }
+        ],
+        "tools": [
+          {
+            "name": "xcode-27 runner",
+            "at": ".github/workflows/v2_deploy_beta.yml:37"
+          },
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/v2_deploy_beta.yml:24"
+          },
+          {
+            "name": "Ruby 3.4.12",
+            "at": ".ruby-version:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/Fastfile:10"
+          },
+          {
+            "name": "Phabricator",
+            "at": ".github/workflows/v2_deploy_beta.yml:641"
+          },
+          {
+            "name": "Google Sheets",
+            "at": ".github/workflows/v2_deploy_beta.yml:487"
+          },
+          {
+            "name": "GitHub",
+            "at": ".github/workflows/v2_deploy_beta.yml:395"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_beta.yml:74",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_beta.yml:555",
+          "root": "."
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -1503,8 +1769,89 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/v2_deploy_design_review.yml:137",
       "has": "bundle exec fastlane design_review",
-      "what": "Run the design review distribution lane.",
-      "in_daodan": "not measured"
+      "what": "Archive the Experimental scheme with the lane at fastlane/Fastfile:405 and upload org.wikimedia.wikipedia.tfalpha to internal TestFlight for a design review. The workflow is started by hand, pushes the tag exp/<build> and comments on the Phabricator task when one is given. Before the archive the workflow writes the date as version and the build number, one above the last tag, into the Info.plist files.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_ISSUER_ID",
+            "at": ".github/workflows/v2_deploy_design_review.yml:132"
+          },
+          {
+            "name": "APP_STORE_API_KEY_ID",
+            "at": ".github/workflows/v2_deploy_design_review.yml:133"
+          },
+          {
+            "name": "APP_STORE_API_KEY",
+            "at": ".github/workflows/v2_deploy_design_review.yml:134"
+          },
+          {
+            "name": "APP_STORE_KEY_PATH",
+            "at": ".github/workflows/v2_deploy_design_review.yml:128"
+          },
+          {
+            "name": "WHAT_TO_TEST",
+            "at": ".github/workflows/v2_deploy_design_review.yml:135"
+          },
+          {
+            "name": "APPS_BOT_TOKEN",
+            "at": ".github/workflows/v2_deploy_design_review.yml:145"
+          },
+          {
+            "name": "PHAB_TOKEN",
+            "at": ".github/workflows/v2_deploy_design_review.yml:165"
+          },
+          {
+            "name": "PHAB_TASK",
+            "at": ".github/workflows/v2_deploy_design_review.yml:166"
+          }
+        ],
+        "tools": [
+          {
+            "name": "xcode-27 runner",
+            "at": ".github/workflows/v2_deploy_design_review.yml:30"
+          },
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/v2_deploy_design_review.yml:17"
+          },
+          {
+            "name": "Ruby 3.4.12",
+            "at": ".ruby-version:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/Fastfile:10"
+          },
+          {
+            "name": "Phabricator",
+            "at": ".github/workflows/v2_deploy_design_review.yml:177"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_design_review.yml:68",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_design_review.yml:122",
+          "root": "."
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -1522,8 +1869,85 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/v2_deploy_hotfix.yml:170",
       "has": "bundle exec fastlane internal_beta",
-      "what": "Run the internal beta distribution lane for a hotfix.",
-      "in_daodan": "not measured"
+      "what": "Archive the Wikipedia scheme from a hotfix branch with the lane at fastlane/Fastfile:69 and upload it to internal TestFlight testers. The workflow is started by hand with the version of the branch, pushes the tag betas/<build> and creates or updates the hotfix task in Phabricator. Before the archive the workflow writes the version and the build number, one above the last tag, into the Info.plist files.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_ISSUER_ID",
+            "at": ".github/workflows/v2_deploy_hotfix.yml:165"
+          },
+          {
+            "name": "APP_STORE_API_KEY_ID",
+            "at": ".github/workflows/v2_deploy_hotfix.yml:166"
+          },
+          {
+            "name": "APP_STORE_API_KEY",
+            "at": ".github/workflows/v2_deploy_hotfix.yml:167"
+          },
+          {
+            "name": "APP_STORE_KEY_PATH",
+            "at": ".github/workflows/v2_deploy_hotfix.yml:161"
+          },
+          {
+            "name": "WHAT_TO_TEST_PATH",
+            "at": ".github/workflows/v2_deploy_hotfix.yml:168"
+          },
+          {
+            "name": "APPS_BOT_TOKEN",
+            "at": ".github/workflows/v2_deploy_hotfix.yml:175"
+          },
+          {
+            "name": "PHAB_TOKEN",
+            "at": ".github/workflows/v2_deploy_hotfix.yml:186"
+          }
+        ],
+        "tools": [
+          {
+            "name": "xcode-27 runner",
+            "at": ".github/workflows/v2_deploy_hotfix.yml:41"
+          },
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/v2_deploy_hotfix.yml:37"
+          },
+          {
+            "name": "Ruby 3.4.12",
+            "at": ".ruby-version:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/Fastfile:10"
+          },
+          {
+            "name": "Phabricator",
+            "at": ".github/workflows/v2_deploy_hotfix.yml:208"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_hotfix.yml:62",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_hotfix.yml:155",
+          "root": "."
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -1535,14 +1959,45 @@
         "type": "run",
         "command": "gh release create",
         "job": "wrap-up",
-        "step": 5
+        "step": 5,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/v2_release_wrapup.yml:128",
       "has": "gh release create",
-      "what": "Create the GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Create the GitHub Release releases/<version>, with a title and one line of notes and no file attached, on the tag that an earlier step puts on the released betas/ commit and pushes. It is skipped when the release exists. The workflow is started by hand after the App Store release. After it the workflow updates the release task in Phabricator and opens a pull request for the commits left on the release branch or deletes it.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/v2_release_wrapup.yml:119"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/v2_release_wrapup.yml:120"
+          },
+          {
+            "name": "APPS_BOT_TOKEN",
+            "at": ".github/workflows/v2_release_wrapup.yml:90"
+          },
+          {
+            "name": "PHAB_TOKEN",
+            "at": ".github/workflows/v2_release_wrapup.yml:137"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": ".github/workflows/v2_release_wrapup.yml:128"
+          },
+          {
+            "name": "Phabricator",
+            "at": ".github/workflows/v2_release_wrapup.yml:201"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1560,8 +2015,1577 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/v2_submit_appstore.yml:179",
       "has": "bundle exec fastlane submit_appstore",
-      "what": "Submit the selected build to the App Store.",
-      "in_daodan": "not measured"
+      "what": "Attach release notes and metadata to a build that is already in TestFlight, with the lane at fastlane/Fastfile:377, and send it to App Store review when the input submit_for_review is true; otherwise the version is only staged. It uploads no binary, and an approved version is released by a person with a phased release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_ISSUER_ID",
+            "at": ".github/workflows/v2_submit_appstore.yml:172"
+          },
+          {
+            "name": "APP_STORE_API_KEY_ID",
+            "at": ".github/workflows/v2_submit_appstore.yml:173"
+          },
+          {
+            "name": "APP_STORE_API_KEY",
+            "at": ".github/workflows/v2_submit_appstore.yml:174"
+          },
+          {
+            "name": "SUBMIT_FOR_REVIEW",
+            "at": ".github/workflows/v2_submit_appstore.yml:175"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/v2_submit_appstore.yml:176"
+          },
+          {
+            "name": "BUILD_NUMBER",
+            "at": ".github/workflows/v2_submit_appstore.yml:177"
+          },
+          {
+            "name": "PHAB_TOKEN",
+            "at": ".github/workflows/v2_submit_appstore.yml:186"
+          }
+        ],
+        "tools": [
+          {
+            "name": "macos-26 runner",
+            "at": ".github/workflows/v2_submit_appstore.yml:42"
+          },
+          {
+            "name": "Ruby 3.4.12",
+            "at": ".ruby-version:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/Fastfile:10"
+          },
+          {
+            "name": "Google Sheets",
+            "at": ".github/workflows/v2_submit_appstore.yml:131"
+          },
+          {
+            "name": "Phabricator",
+            "at": ".github/workflows/v2_submit_appstore.yml:217"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": ".github/workflows/v2_submit_appstore.yml:92",
+          "root": "."
+        },
+        {
+          "argv": [
+            "bundle",
+            "exec",
+            "fastlane",
+            "verify_testflight_build"
+          ],
+          "declared_in": ".github/workflows/v2_submit_appstore.yml:113",
+          "root": "."
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_deploy_alpha.yml:355",
+      "has": "bundle exec fastlane xcode_cloud_alpha",
+      "what": "Default path of the alpha deployment: from a Linux runner, start the Xcode Cloud workflow Alpha Build through the App Store Connect API with the lane at fastlane/Fastfile:151 and wait for it. Xcode Cloud archives the app, delivers it to TestFlight and pushes the tag alphas/<build>. With lookup_only the lane stops before it starts a build.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane xcode_cloud_alpha",
+        "job": "build-xcode-cloud",
+        "step": 4,
+        "conditional": true
+      },
+      "before": [
+        {
+          "argv": [
+            "gem",
+            "install",
+            "--user-install",
+            "--no-document",
+            "bundler",
+            "-v",
+            "$(tail -1 Gemfile.lock | tr -d ' ')"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_alpha.yml:336",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_alpha.yml:345",
+          "root": "."
+        }
+      ],
+      "also_in": [
+        "fastlane/Fastfile:151",
+        "docs/ci.md:70"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_ISSUER_ID",
+            "at": ".github/workflows/v2_deploy_alpha.yml:350"
+          },
+          {
+            "name": "APP_STORE_API_KEY_ID",
+            "at": ".github/workflows/v2_deploy_alpha.yml:351"
+          },
+          {
+            "name": "APP_STORE_API_KEY",
+            "at": ".github/workflows/v2_deploy_alpha.yml:352"
+          },
+          {
+            "name": "BRANCH",
+            "at": ".github/workflows/v2_deploy_alpha.yml:353"
+          },
+          {
+            "name": "XCODE_CLOUD_LOOKUP_ONLY",
+            "at": ".github/workflows/v2_deploy_alpha.yml:354"
+          },
+          {
+            "name": "XCODE_CLOUD_LOGS_DIR",
+            "at": ".github/workflows/v2_deploy_alpha.yml:316"
+          },
+          {
+            "name": "ALPHA_BUILDER",
+            "at": ".github/workflows/v2_deploy_alpha.yml:78"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Ruby of the ubuntu-latest runner",
+            "at": ".github/workflows/v2_deploy_alpha.yml:335"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/xcode_cloud.rb:15"
+          },
+          {
+            "name": "Xcode Cloud",
+            "at": "fastlane/Fastfile:171"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_deploy_alpha.yml:385",
+      "has": "bundle exec fastlane alpha_what_to_test",
+      "what": "Last part of the default alpha deployment: wait until TestFlight has processed the build of Xcode Cloud, then write its What to Test notes through the App Store Connect API. It uploads no build. The workflow takes the notes from the pull requests and the commits, and after the lane it comments on their Phabricator tasks.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane alpha_what_to_test",
+        "job": "build-xcode-cloud",
+        "step": 7,
+        "conditional": true
+      },
+      "before": [
+        {
+          "argv": [
+            "gem",
+            "install",
+            "--user-install",
+            "--no-document",
+            "bundler",
+            "-v",
+            "$(tail -1 Gemfile.lock | tr -d ' ')"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_alpha.yml:336",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_alpha.yml:345",
+          "root": "."
+        },
+        {
+          "argv": [
+            "bundle",
+            "exec",
+            "fastlane",
+            "xcode_cloud_alpha"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_alpha.yml:355",
+          "root": "."
+        }
+      ],
+      "also_in": [
+        "fastlane/Fastfile:201"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_ISSUER_ID",
+            "at": ".github/workflows/v2_deploy_alpha.yml:380"
+          },
+          {
+            "name": "APP_STORE_API_KEY_ID",
+            "at": ".github/workflows/v2_deploy_alpha.yml:381"
+          },
+          {
+            "name": "APP_STORE_API_KEY",
+            "at": ".github/workflows/v2_deploy_alpha.yml:382"
+          },
+          {
+            "name": "BUILD_ID",
+            "at": ".github/workflows/v2_deploy_alpha.yml:383"
+          },
+          {
+            "name": "WHAT_TO_TEST_PATH",
+            "at": ".github/workflows/v2_deploy_alpha.yml:384"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/actions/alpha-release-notes/action.yml:136"
+          },
+          {
+            "name": "PHAB_TOKEN",
+            "at": ".github/actions/alpha-phabricator-comments/action.yml:27"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Ruby of the ubuntu-latest runner",
+            "at": ".github/workflows/v2_deploy_alpha.yml:335"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/xcode_cloud.rb:15"
+          },
+          {
+            "name": "Phabricator",
+            "at": ".github/actions/alpha-phabricator-comments/action.yml:46"
+          },
+          {
+            "name": "GitHub",
+            "at": ".github/actions/alpha-release-notes/action.yml:151"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "external_beta"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:216",
+      "has": "lane :external_beta do",
+      "what": "Archive the Wikipedia scheme and upload it to the external TestFlight group for beta review. Only the disabled external TestFlight workflow called this lane; the beta lane replaces it.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_alpha.yml:345",
+          "root": "."
+        }
+      ],
+      "note": "The word order of the command is the one the active workflows use for the other lanes.",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_ISSUER_ID",
+            "at": "fastlane/Fastfile:12"
+          },
+          {
+            "name": "APP_STORE_API_KEY_ID",
+            "at": "fastlane/Fastfile:11"
+          },
+          {
+            "name": "APP_STORE_API_KEY",
+            "at": "fastlane/Fastfile:13"
+          },
+          {
+            "name": "APP_STORE_KEY_PATH",
+            "at": "fastlane/Fastfile:61"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Ruby 3.4.12",
+            "at": ".ruby-version:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/Fastfile:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "submit_for_review"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:294",
+      "has": "lane :submit_for_review do",
+      "what": "Archive the Wikipedia scheme, upload it to the App Store and send it to review when SUBMIT_FOR_REVIEW is true. Only the disabled App Store workflow called this lane; submit_appstore replaces it.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": ".github/workflows/v2_deploy_alpha.yml:345",
+          "root": "."
+        }
+      ],
+      "note": "The word order of the command is the one the active workflows use for the other lanes.",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_ISSUER_ID",
+            "at": "fastlane/Fastfile:12"
+          },
+          {
+            "name": "APP_STORE_API_KEY_ID",
+            "at": "fastlane/Fastfile:11"
+          },
+          {
+            "name": "APP_STORE_API_KEY",
+            "at": "fastlane/Fastfile:13"
+          },
+          {
+            "name": "APP_STORE_KEY_PATH",
+            "at": "fastlane/Fastfile:61"
+          },
+          {
+            "name": "VERSION",
+            "at": "fastlane/Fastfile:304"
+          },
+          {
+            "name": "SUBMIT_FOR_REVIEW",
+            "at": "fastlane/Fastfile:300"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Ruby 3.4.12",
+            "at": ".ruby-version:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/Fastfile:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci.md:143",
+      "has": "Beta Build",
+      "what": "Fallback when GitHub Actions is not available: the Xcode Cloud workflows Beta Build, Alpha Build and Experimental Build archive the matching app and deliver it to TestFlight. The scripts of ci_scripts set the version and the build number before the build, then push the tag betas/, alphas/ or exp/ after a signed archive. Alpha Build is also the default alpha path.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "Xcode Cloud",
+        "type": "workflow",
+        "name": "Beta Build, Alpha Build, Experimental Build"
+      },
+      "configured_in": "ci_scripts/ci_post_xcodebuild.sh:7",
+      "also_in": [
+        "ci_scripts/ci_pre_xcodebuild.sh:47",
+        "ci_scripts/tag_script_xcodebuild.sh:37"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CI_WORKFLOW",
+            "at": "ci_scripts/ci_post_xcodebuild.sh:7"
+          },
+          {
+            "name": "CI_BUILD_NUMBER",
+            "at": "ci_scripts/ci_pre_xcodebuild.sh:58"
+          },
+          {
+            "name": "APPS_BOT_TOKEN",
+            "at": "ci_scripts/tag_script_xcodebuild.sh:33"
+          }
+        ],
+        "services": [
+          {
+            "name": "Xcode Cloud",
+            "at": "docs/ci.md:143"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "scripts/brew_install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/setup:4",
+      "has": "scripts/brew_install",
+      "what": "Install Homebrew when it is missing, then the formulas clang-format, swiftlint and periphery.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "inside": "scripts/setup",
+      "also_in": [
+        "scripts/periphery:32"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Homebrew",
+            "at": "scripts/setup_homebrew:4"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "scripts/setup_git_hooks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/setup:5",
+      "has": "scripts/setup_git_hooks",
+      "what": "Replace the Git pre-commit hook. The new hook runs clang-format on the changed C and Objective-C files and stops the commit when it changed something, so that the person reads it and commits again. It also stops the commit when a Swift or Objective-C file still has the template header that must be deleted.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "inside": "scripts/setup"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "scripts/setup_bundle_id",
+        "$@"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/setup:6",
+      "has": "scripts/setup_bundle_id \"$@\"",
+      "what": "Write Configurations/OpenSourceDebug.xcconfig with the development team. When the Wikimedia team is not in the preferences of Xcode, ask whether to use the team of the person, given as the first argument or typed.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "inside": "scripts/setup",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": "ci_scripts",
+      "argv": [
+        "../scripts/setup_bundle_id",
+        "ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ci_scripts/ci_pre_xcodebuild.sh:7",
+      "has": "../scripts/setup_bundle_id ci",
+      "what": "Write the default signing configuration without questions, before every Xcode Cloud build.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "bundle",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_deploy_alpha.yml:243",
+      "has": "bundle install",
+      "what": "Install fastlane and its gems from Gemfile and Gemfile.lock, before every lane of the deployment workflows.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "also_in": [
+        ".github/workflows/v2_deploy_alpha.yml:345",
+        ".github/workflows/v2_deploy_beta.yml:555",
+        ".github/workflows/v2_deploy_hotfix.yml:155",
+        ".github/workflows/v2_deploy_design_review.yml:122",
+        ".github/workflows/v2_submit_appstore.yml:92"
+      ],
+      "configured_in": "Gemfile:3",
+      "needs": {
+        "tools": [
+          {
+            "name": "Ruby 3.4.12",
+            "at": ".ruby-version:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "gem",
+        "install",
+        "--user-install",
+        "--no-document",
+        "bundler",
+        "-v",
+        "$(tail -1 Gemfile.lock | tr -d ' ')"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_deploy_alpha.yml:336",
+      "has": "gem install --user-install",
+      "what": "Install on the Linux runner the Bundler version written at the end of Gemfile.lock, before the Xcode Cloud lanes.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Ruby of the ubuntu-latest runner",
+            "at": ".github/workflows/v2_deploy_alpha.yml:335"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "verify_testflight_build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_submit_appstore.yml:113",
+      "has": "bundle exec fastlane verify_testflight_build",
+      "what": "Gate before the App Store submission: check through the App Store Connect API that the version and the build number exist in TestFlight and are processed. It changes nothing.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "also_in": [
+        "fastlane/Fastfile:328"
+      ],
+      "before": [
+        {
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": ".github/workflows/v2_submit_appstore.yml:92",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_ISSUER_ID",
+            "at": ".github/workflows/v2_submit_appstore.yml:107"
+          },
+          {
+            "name": "APP_STORE_API_KEY_ID",
+            "at": ".github/workflows/v2_submit_appstore.yml:108"
+          },
+          {
+            "name": "APP_STORE_API_KEY",
+            "at": ".github/workflows/v2_submit_appstore.yml:109"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/v2_submit_appstore.yml:110"
+          },
+          {
+            "name": "BUILD_NUMBER",
+            "at": ".github/workflows/v2_submit_appstore.yml:111"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Ruby 3.4.12",
+            "at": ".ruby-version:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/Fastfile:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "xcodebuild",
+        "-license",
+        "accept"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "WikipediaUITests/WRITING_UI_TESTS.md:12",
+      "has": "xcodebuild -license accept",
+      "what": "Accept the licence of a new Xcode installation.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "xcodebuild",
+        "-runFirstLaunch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "WikipediaUITests/WRITING_UI_TESTS.md:13",
+      "has": "xcodebuild -runFirstLaunch",
+      "what": "Install the components a new Xcode needs at its first start.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "localization",
+      "root": ".",
+      "argv": [
+        "$GITHUB_WORKSPACE/scripts/sync_localizations.sh",
+        "$GITHUB_WORKSPACE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/localization.yml:29",
+      "has": "scripts/sync_localizations.sh",
+      "what": "Compile the localization tool and run it on the repository: it extracts the strings of the source code, exports the English and comment files, then imports the translations of translatewiki.net from Wikipedia/Localizations into the resources of WMFLocalizations. On a push to the branch twn the workflow then commits the result and pushes it to the same branch.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "targets": [
+        "WMFLocalizations"
+      ],
+      "also_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9068",
+        "docs/localization.md:144"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode command line tools",
+            "at": "scripts/sync_localizations.sh:25"
+          }
+        ],
+        "env": [
+          {
+            "name": "APPS_BOT_TOKEN",
+            "at": ".github/workflows/localization.yml:27"
+          }
+        ]
+      },
+      "note": "The WMF target runs the same script as its first build phase."
+    },
+    {
+      "kind": "prepares",
+      "unit": "localization",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:76",
+      "has": "Update Localizations",
+      "what": "Run the macOS tool that extracts the strings of the source code, then exports and imports the localization files. The scheme passes four arguments, but the tool reads only the first, the folder of the project.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Update Localizations",
+        "configuration": "Debug",
+        "arguments": [
+          "$SRCROOT",
+          "pcs",
+          "import",
+          "export"
+        ]
+      },
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Update Localizations.xcscheme:33",
+      "targets": [
+        "WMFLocalizations"
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "localization",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Update Localizations.xcscheme:35",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches the localization command line tool under LLDB with the arguments of the Update Localizations scheme.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Update Localizations",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB",
+        "arguments": [
+          "$SRCROOT",
+          "pcs",
+          "import",
+          "export"
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "languages",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:77",
+      "has": "Update Languages",
+      "what": "Run the macOS tool that downloads the list of Wikipedia languages and writes the language files of the app.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Update Languages",
+        "configuration": "Debug",
+        "arguments": [
+          "$SRCROOT"
+        ]
+      },
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Update Languages.xcscheme:42"
+    },
+    {
+      "kind": "debug",
+      "unit": "languages",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Update Languages.xcscheme:44",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches the languages command line tool under LLDB with the arguments of the Update Languages scheme.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Update Languages",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB",
+        "arguments": [
+          "$SRCROOT"
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "WMFLocalizations",
+      "root": ".",
+      "argv": [
+        "scripts/localization_extract"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/localization.md:149",
+      "has": "scripts/localization_extract",
+      "what": "Extract the localized strings of the source files into the English resources of WMFLocalizations with the Xcode string extractor.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "extractLocStrings of Xcode",
+            "at": "scripts/localization_extract:47"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "swift",
+        "scripts/GenerateTopicsStrings.swift"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/GenerateTopicsStrings.swift:22",
+      "has": "swift scripts/GenerateTopicsStrings.swift",
+      "what": "Download the article topic names from the MediaWiki API and write them in the localization files of the languages the app has. Language codes and --stdout are accepted.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "services": [
+          {
+            "name": "MediaWiki API",
+            "at": "scripts/GenerateTopicsStrings.swift:113"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "scripts/update-qqq.php"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/update-qqq.php:1",
+      "has": "#!/usr/bin/php",
+      "what": "Add an empty comment to the translatewiki qqq files for each English string that has none, and drop the ones with no string.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "PHP",
+            "at": "scripts/update-qqq.php:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [
+        "scripts/generate_dice_roll_html.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia/Code/WMFRandomDiceButton.html:2",
+      "has": "scripts/generate_dice_roll_html.rb",
+      "what": "Print the HTML of the random article dice button, which the project keeps as WMFRandomDiceButton.html.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Ruby",
+            "at": "scripts/generate_dice_roll_html.rb:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "scripts/fix-reverse-dollar-signs.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/fix-reverse-dollar-signs.sh:11",
+      "has": "find Wikipedia/Localizations",
+      "what": "Correct, on macOS, the translation placeholders whose number and dollar sign are reversed.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "builds",
+      "unit": "WMFData",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "-scheme",
+        "WMFData",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone 17 Pro,OS=latest",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/copilot-instructions.md:416",
+      "has": "xcodebuild",
+      "what": "Build the WMFData scheme for the simulator on the computer of a developer; the output goes through xcbeautify.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "xcbeautify",
+            "at": ".github/copilot-instructions.md:420"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "WMFComponents",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "-scheme",
+        "WMFComponents",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone 17 Pro,OS=latest",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/copilot-instructions.md:425",
+      "has": "xcodebuild",
+      "what": "Build the WMFComponents scheme for the simulator on the computer of a developer; the output goes through xcbeautify.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "xcbeautify",
+            "at": ".github/copilot-instructions.md:429"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "-scheme",
+        "Wikipedia",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone 17 Pro,OS=latest",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/copilot-instructions.md:435",
+      "has": "xcodebuild",
+      "what": "Build the Wikipedia scheme for the simulator on the computer of a developer; the output goes through xcbeautify.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "xcbeautify",
+            "at": ".github/copilot-instructions.md:439"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test",
+        "-scheme",
+        "<scheme>",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone 17 Pro,OS=latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/copilot-instructions.md:444",
+      "has": "xcodebuild test",
+      "what": "Unit tests of one scheme on the computer of a developer. The page asks for the three schemes WMFData, WMFComponents and Wikipedia.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "runner": "XCTest / Swift Testing",
+      "scope": "unit",
+      "targets": [
+        "WMFData",
+        "WMFComponents",
+        "WikipediaUnitTests"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test",
+        "-scheme",
+        "WikipediaUITests",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-testPlan",
+        "UITests",
+        "-only-test-configuration",
+        "English (Light)",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone 17"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "WikipediaUITests/README.md:38",
+      "has": "xcodebuild test",
+      "what": "Run all the fixture-backed UI tests on the computer of a developer.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "runner": "XCTest",
+      "scope": "ui",
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia"
+      ],
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42"
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test",
+        "-scheme",
+        "WikipediaUITests",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-testPlan",
+        "UITests",
+        "-only-test-configuration",
+        "English (Light, E2E)",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone 17"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "WikipediaUITests/README.md:49",
+      "has": "xcodebuild test",
+      "what": "Run the UI tests against the live services on the computer of a developer.",
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "Wikipedia public content and search",
+            "at": "Wikipedia/Code/ArticleFetcher.swift:294"
+          }
+        ]
+      },
+      "from_docs": true,
+      "runner": "XCTest",
+      "scope": "ui",
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia"
+      ],
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42"
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test",
+        "-scheme",
+        "WikipediaUITests",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-testPlan",
+        "UITests",
+        "-only-test-configuration",
+        "English (Light)",
+        "-only-testing:WikipediaUITests/<ClassName>/<testMethod>",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone 17",
+        "-resultBundlePath",
+        "/tmp/<case-name>/result.xcresult"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "WikipediaUITests/WRITING_UI_TESTS.md:187",
+      "has": "xcodebuild test",
+      "what": "Run one fixture-backed UI test while it is written.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".claude/skills/ui-test-debugger/SKILL.md:92",
+        ".claude/skills/ui-test-writer/SKILL.md:80"
+      ],
+      "from_docs": true,
+      "runner": "XCTest",
+      "scope": "ui",
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia"
+      ],
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42"
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test",
+        "-scheme",
+        "WikipediaUITests",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-testPlan",
+        "UITests",
+        "-only-test-configuration",
+        "English (Light, E2E)",
+        "-only-testing:WikipediaUITests/<ClassName>/<testMethod>",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone 17",
+        "-resultBundlePath",
+        "/tmp/<case-name>/e2e-result.xcresult"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "WikipediaUITests/WRITING_UI_TESTS.md:200",
+      "has": "xcodebuild test",
+      "what": "Run one UI test against the live services while it is written.",
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "Wikipedia public content and search",
+            "at": "Wikipedia/Code/ArticleFetcher.swift:294"
+          }
+        ]
+      },
+      "from_docs": true,
+      "runner": "XCTest",
+      "scope": "ui",
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia"
+      ],
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42"
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test-without-building",
+        "-scheme",
+        "WikipediaUITests",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-testPlan",
+        "UITests",
+        "-only-test-configuration",
+        "English (Light)",
+        "-only-testing:WikipediaUITests/<Class>/<testMethod>",
+        "-destination",
+        "platform=iOS Simulator,id=$UDID",
+        "-derivedDataPath",
+        "/tmp/<case-name>/DerivedData",
+        "-resultBundlePath",
+        "/tmp/<case-name>/results/after-fix.xcresult",
+        "-quiet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/skills/ui-test-debugger/SKILL.md:193",
+      "has": "xcodebuild test-without-building",
+      "what": "Run again one UI test from products that are already built, after a correction.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "from_docs": true,
+      "runner": "XCTest",
+      "scope": "ui",
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia"
+      ],
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42"
+    },
+    {
+      "kind": "tests",
+      "unit": "WMF",
+      "root": ".",
+      "argv": [
+        "scripts/check-widget-feed-contract.sh",
+        "${languages[@]}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check_widget_feed_contract.yml:28",
+      "has": "scripts/check-widget-feed-contract.sh",
+      "what": "Contract test, every day at 06:30 UTC or by hand: compile the widget feed models with swiftc, download the featured feed of the day of each language and fail when a section or an element cannot be decoded. Without arguments it checks en, de, ja, ar and zh.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "runner": "swiftc and a shell script",
+      "scope": "integration",
+      "targets": [
+        "WidgetsExtension"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "LANGUAGES",
+            "at": ".github/workflows/check_widget_feed_contract.yml:25"
+          }
+        ],
+        "tools": [
+          {
+            "name": "swiftc",
+            "at": "scripts/check-widget-feed-contract.sh:76"
+          }
+        ],
+        "services": [
+          {
+            "name": "Wikipedia featured feed",
+            "at": "scripts/check-widget-feed-contract.sh:84"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Alpha.xcscheme:35",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches the Alpha app under LLDB. It points at the staging servers chosen in Configuration and has the development features on.",
+      "in_daodan": "not measured",
+      "interface": "Wikipedia iOS reader",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Alpha",
+        "configuration": "AlphaDebug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      },
+      "also_in": [
+        "README.md:61"
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Experimental.xcscheme:35",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches the Experimental app under LLDB. It is the one-off app of prototypes and design reviews, on the production servers unless Configuration is changed.",
+      "in_daodan": "not measured",
+      "interface": "Wikipedia iOS reader",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Experimental",
+        "configuration": "ExperimentalDebug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      },
+      "also_in": [
+        "README.md:66"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "WidgetsExtension",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:48",
+      "has": "<LaunchAction",
+      "what": "Start the widget extension from Xcode in the home screen of the simulator. The variables of the scheme choose the reading challenge widget and its medium size.",
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "WidgetsExtension",
+        "configuration": "Debug",
+        "asks_for_app": true
+      },
+      "also_in": [
+        "README.md:78"
+      ],
+      "interface": "Home screen widgets",
+      "env": {
+        "_XCWidgetKind": "org.wikimedia.wikipedia.widgets.readingChallenge",
+        "_XCWidgetFamily": "systemMedium"
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "ContinueReadingWidget",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/ContinueReadingWidget.xcscheme:48",
+      "has": "<LaunchAction",
+      "what": "Start the Today widget extension from Xcode in the home screen of the simulator.",
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "ContinueReadingWidget",
+        "configuration": "Debug",
+        "asks_for_app": true
+      },
+      "also_in": [
+        "README.md:78"
+      ],
+      "interface": "Continue reading widget"
+    },
+    {
+      "kind": "starts",
+      "unit": "NotificationServiceExtension",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/NotificationServiceExtension.xcscheme:48",
+      "has": "<LaunchAction",
+      "what": "Start the Wikipedia app from the scheme of the notification extension; the extension itself starts when a push notification arrives.",
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "NotificationServiceExtension",
+        "configuration": "Debug",
+        "asks_for_app": true
+      },
+      "also_in": [
+        "README.md:78"
+      ],
+      "interface": "Notification service extension"
+    },
+    {
+      "kind": "starts",
+      "unit": "Wikipedia Stickers",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia Stickers.xcscheme:48",
+      "has": "<LaunchAction",
+      "what": "Start the sticker pack from Xcode inside Messages.",
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Wikipedia Stickers",
+        "configuration": "Debug",
+        "asks_for_app": true
+      },
+      "also_in": [
+        "README.md:78"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "Wikipedia",
+      "root": "ci_scripts",
+      "argv": [
+        "./ci_pre_xcodebuild.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci.md:147",
+      "has": "ci_pre_xcodebuild.sh",
+      "what": "Hook that Xcode Cloud runs before each build: write the signing configuration, set today as version in ten Info.plist files and the build number of Xcode Cloud in the one of the app. For the workflow Run Tests it copies the source path and stops there.",
+      "in_daodan": "not measured",
+      "targets": [
+        "WMF",
+        "Wikipedia Stickers",
+        "ContinueReadingWidget",
+        "WikipediaUnitTests",
+        "WidgetsExtension",
+        "NotificationServiceExtension"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CI_WORKFLOW",
+            "at": "ci_scripts/ci_pre_xcodebuild.sh:9"
+          },
+          {
+            "name": "CI_BUILD_NUMBER",
+            "at": "ci_scripts/ci_pre_xcodebuild.sh:58"
+          }
+        ],
+        "tools": [
+          {
+            "name": "PlistBuddy",
+            "at": "ci_scripts/ci_pre_xcodebuild.sh:33"
+          }
+        ],
+        "services": [
+          {
+            "name": "Xcode Cloud",
+            "at": "docs/ci.md:143"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "WikipediaUnitTests",
+      "root": "ci_scripts",
+      "argv": [
+        "./copy_sourceroot.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ci_scripts/ci_pre_xcodebuild.sh:10",
+      "has": "./copy_sourceroot.sh",
+      "what": "Only in the Xcode Cloud workflow Run Tests, and only when it builds for testing: write the path of the scripts folder into the Info.plist of the unit tests.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "CI_XCODEBUILD_ACTION",
+            "at": "ci_scripts/copy_sourceroot.sh:7"
+          },
+          {
+            "name": "CI_PRIMARY_REPOSITORY_PATH",
+            "at": "ci_scripts/copy_sourceroot.sh:9"
+          }
+        ],
+        "tools": [
+          {
+            "name": "plutil",
+            "at": "ci_scripts/copy_sourceroot.sh:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "WMF",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WMF.xcscheme:18",
+      "has": "BuildableName = \"WMF.framework\"",
+      "what": "Build the shared framework alone in Xcode, with its shared scheme. The scheme tests nothing and names no program to run.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "BuildAction",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "WMF",
+        "target": "WMF"
+      }
     }
   ],
   "environment": [
@@ -1569,26 +3593,100 @@
       "name": "XCODE_VERSION",
       "units": [
         "Wikipedia",
-        "WikipediaUITests"
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
       ],
       "secret": false,
       "required": false,
       "used_for": [
         "prepares",
         "tests",
-        "builds"
+        "builds",
+        "release"
       ],
       "read_in": [
-        ".github/actions/prepare-simulator/action.yml:43"
+        ".github/actions/prepare-simulator/action.yml:43",
+        ".github/workflows/run_e2e_ui_tests.yml:41",
+        ".github/workflows/run_full_ui_test_plan.yml:41",
+        ".github/workflows/run_saved_ui_tests.yml:58",
+        ".github/workflows/run_ui_tests.yml:38",
+        ".github/workflows/run_unit_tests.yml:70",
+        ".github/workflows/strict_concurrency_check.yml:63",
+        ".github/workflows/v2_deploy_alpha.yml:177",
+        ".github/workflows/v2_deploy_beta.yml:74",
+        ".github/workflows/v2_deploy_design_review.yml:68",
+        ".github/workflows/v2_deploy_hotfix.yml:62"
       ],
       "default_in": ".github/workflows/run_unit_tests.yml:18",
-      "what": "CI selects Xcode 27.1."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/prepare-simulator/action.yml:41",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_e2e_ui_tests.yml:16",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_full_ui_test_plan.yml:11",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_saved_ui_tests.yml:24",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_ui_tests.yml:14",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_unit_tests.yml:18",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/strict_concurrency_check.yml:32",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:42",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:24",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:17",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of Xcode the runner selects. Each workflow fixes 27.1."
     },
     {
       "name": "IOS_VERSION",
       "units": [
         "Wikipedia",
-        "WikipediaUITests"
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
       ],
       "secret": false,
       "required": false,
@@ -1598,16 +3696,62 @@
         "builds"
       ],
       "read_in": [
-        ".github/actions/prepare-simulator/action.yml:66"
+        ".github/actions/prepare-simulator/action.yml:66",
+        ".github/workflows/run_e2e_ui_tests.yml:47",
+        ".github/workflows/run_full_ui_test_plan.yml:47",
+        ".github/workflows/run_saved_ui_tests.yml:64",
+        ".github/workflows/run_ui_tests.yml:44",
+        ".github/workflows/run_unit_tests.yml:71",
+        ".github/workflows/strict_concurrency_check.yml:64"
       ],
       "default_in": ".github/workflows/run_unit_tests.yml:19",
-      "what": "CI uses the iOS 27.0 simulator runtime."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/prepare-simulator/action.yml:62",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_e2e_ui_tests.yml:17",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_full_ui_test_plan.yml:12",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_saved_ui_tests.yml:25",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_ui_tests.yml:15",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_unit_tests.yml:19",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/strict_concurrency_check.yml:33",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of the iOS simulator runtime. Each test workflow fixes 27.0."
     },
     {
       "name": "SIMULATOR_NAME",
       "units": [
         "Wikipedia",
-        "WikipediaUITests"
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
       ],
       "secret": false,
       "required": false,
@@ -1617,15 +3761,58 @@
         "builds"
       ],
       "read_in": [
-        ".github/actions/prepare-simulator/action.yml:68"
+        ".github/actions/prepare-simulator/action.yml:68",
+        ".github/workflows/run_e2e_ui_tests.yml:48",
+        ".github/workflows/run_full_ui_test_plan.yml:48",
+        ".github/workflows/run_saved_ui_tests.yml:65",
+        ".github/workflows/run_ui_tests.yml:45",
+        ".github/workflows/run_unit_tests.yml:72",
+        ".github/workflows/strict_concurrency_check.yml:65"
       ],
       "default_in": ".github/workflows/run_unit_tests.yml:20",
-      "what": "The pinned device name is iPhone 17."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/prepare-simulator/action.yml:63",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_e2e_ui_tests.yml:18",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_full_ui_test_plan.yml:13",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_saved_ui_tests.yml:26",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_ui_tests.yml:16",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_unit_tests.yml:20",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/strict_concurrency_check.yml:34",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the simulated device. Each test workflow fixes iPhone 17."
     },
     {
       "name": "SCHEME",
       "units": [
-        "Wikipedia",
+        "WikipediaUnitTests",
         "WMFData",
         "WMFComponents"
       ],
@@ -1636,11 +3823,34 @@
         "tests"
       ],
       "read_in": [
+        ".github/actions/coverage-summary/action.yml:39",
         ".github/actions/unit-test-scheme/action.yml:72",
-        ".github/actions/unit-test-scheme/action.yml:100"
+        ".github/workflows/run_unit_tests.yml:192"
       ],
       "default_in": null,
-      "what": "The unit wrapper takes the scheme from its input."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/coverage-summary/action.yml:29",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/coverage-summary/action.yml:99",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/unit-test-scheme/action.yml:36",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_unit_tests.yml:189",
+          "how": "reference"
+        }
+      ],
+      "what": "Scheme the unit test action builds and tests, from its input; the coverage summary uses it as a title."
     },
     {
       "name": "DESTINATION",
@@ -1658,7 +3868,14 @@
         ".github/actions/unit-test-scheme/action.yml:103"
       ],
       "default_in": null,
-      "what": "Destination output supplied by the simulator setup action."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/unit-test-scheme/action.yml:37",
+          "how": "reference"
+        }
+      ],
+      "what": "Destination of xcodebuild, from the output of the simulator action."
     },
     {
       "name": "SIMULATOR_UDID",
@@ -1674,10 +3891,17 @@
         "tests"
       ],
       "read_in": [
-        ".github/actions/unit-test-scheme/action.yml:92"
+        ".github/actions/unit-test-scheme/action.yml:89"
       ],
       "default_in": null,
-      "what": "Optional device identifier used to boot after unit compilation."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/unit-test-scheme/action.yml:38",
+          "how": "reference"
+        }
+      ],
+      "what": "Identifier of the simulator to boot after the unit test build. The boot is skipped when it is empty."
     },
     {
       "name": "UI_TEST_CONFIGURATION",
@@ -1690,13 +3914,35 @@
         "tests"
       ],
       "read_in": [
-        ".github/workflows/run_ui_tests.yml:55",
         ".github/workflows/run_e2e_ui_tests.yml:82",
+        ".github/workflows/run_full_ui_test_plan.yml:116",
         ".github/workflows/run_saved_ui_tests.yml:75",
-        ".github/workflows/run_full_ui_test_plan.yml:116"
+        ".github/workflows/run_ui_tests.yml:55"
       ],
       "default_in": ".github/workflows/run_ui_tests.yml:17",
-      "what": "The workflow or matrix supplies the test-plan configuration for the fixture or live lane."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_e2e_ui_tests.yml:19",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_full_ui_test_plan.yml:85",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_saved_ui_tests.yml:27",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_ui_tests.yml:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Configuration of the UI test plan, fixed by the workflow or taken from the matrix."
     },
     {
       "name": "UI_TEST_CLASS",
@@ -1712,12 +3958,23 @@
         ".github/workflows/run_saved_ui_tests.yml:76"
       ],
       "default_in": ".github/workflows/run_saved_ui_tests.yml:28",
-      "what": "The Saved workflow selects the SavedUITests class."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_saved_ui_tests.yml:28",
+          "how": "literal"
+        }
+      ],
+      "what": "Test class of the Saved tab workflow."
     },
     {
       "name": "RESULT_BUNDLE_PATH",
       "units": [
-        "WikipediaUITests"
+        "Wikipedia",
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
       ],
       "secret": false,
       "required": false,
@@ -1725,10 +3982,29 @@
         "tests"
       ],
       "read_in": [
+        ".github/actions/coverage-summary/action.yml:38",
+        ".github/actions/test-result-summary/action.yml:28",
         ".github/workflows/run_full_ui_test_plan.yml:119"
       ],
-      "default_in": ".github/workflows/run_full_ui_test_plan.yml:86",
-      "what": "The full UI matrix suffixes result bundles by configuration ID."
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/coverage-summary/action.yml:28",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/test-result-summary/action.yml:19",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_full_ui_test_plan.yml:86",
+          "how": "reference"
+        }
+      ],
+      "what": "Path of the xcresult bundle, for the full UI matrix and for the actions that summarize results and coverage."
     },
     {
       "name": "BUILD_SCHEME",
@@ -1744,19 +4020,28 @@
         ".github/workflows/strict_concurrency_check.yml:73"
       ],
       "default_in": ".github/workflows/strict_concurrency_check.yml:36",
-      "what": "The strict-concurrency build selects WMFComponents."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/strict_concurrency_check.yml:36",
+          "how": "literal"
+        }
+      ],
+      "what": "Scheme of the strict concurrency build."
     },
     {
       "name": "DYLD_PRINT_STATISTICS",
-      "secret": false,
       "units": [
         "Wikipedia"
       ],
+      "secret": false,
+      "required": false,
       "used_for": [
         "debug"
       ],
-      "read_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Performance Testing.xcscheme:93",
-      "required": false,
+      "read_in": [
+        "Wikipedia.xcodeproj/xcshareddata/xcschemes/Performance Testing.xcscheme:93"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -1765,40 +4050,66 @@
           "how": "literal"
         }
       ],
-      "what": "The Performance Testing scheme requests dynamic loader statistics."
+      "what": "Asks the dynamic loader of the system for start-up statistics. Only the Performance Testing scheme turns it on; the unit test plan and the other schemes list it but keep it off. No code of the project reads it."
     },
     {
       "name": "OS_ACTIVITY_MODE",
-      "secret": false,
       "units": [
-        "Wikipedia"
+        "Wikipedia",
+        "WikipediaUITests"
       ],
-      "used_for": [
-        "debug"
-      ],
-      "read_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:120",
+      "secret": false,
       "required": false,
+      "used_for": [
+        "debug",
+        "tests"
+      ],
+      "read_in": [
+        "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:120"
+      ],
       "default_in": null,
       "set_in": [
         {
           "where": "script",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:120",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "WikipediaUITests/Robots/WikipediaAppRobot.swift:100",
+          "how": "literal"
         }
       ],
-      "what": "Controls unified activity logging in the Wikipedia scheme."
+      "what": "Turns off the system activity log of the process. The Wikipedia scheme and the UI test robot set it to disable; the system reads it."
     },
     {
       "name": "APP_STORE_ISSUER_ID",
+      "units": [
+        "Wikipedia"
+      ],
       "secret": true,
-      "required": false,
-      "units": [],
-      "read_in": ".github/workflows/v2_deploy_alpha.yml:253",
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:12"
+      ],
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/v2_deploy_alpha.yml:253",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:350",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:380",
           "how": "secret"
         },
         {
@@ -1818,65 +4129,45 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:107",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/v2_submit_appstore.yml:172",
           "how": "secret"
         }
       ],
-      "used_for": [
-        "release"
-      ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
-    },
-    {
-      "name": "APP_STORE_KEY_ID",
-      "secret": true,
-      "required": false,
-      "units": [],
-      "read_in": ".github/workflows/v2_deploy_alpha.yml:254",
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "ci",
-          "at": ".github/workflows/v2_deploy_alpha.yml:254",
-          "how": "secret"
-        },
-        {
-          "where": "ci",
-          "at": ".github/workflows/v2_deploy_beta.yml:566",
-          "how": "secret"
-        },
-        {
-          "where": "ci",
-          "at": ".github/workflows/v2_deploy_design_review.yml:133",
-          "how": "secret"
-        },
-        {
-          "where": "ci",
-          "at": ".github/workflows/v2_deploy_hotfix.yml:166",
-          "how": "secret"
-        },
-        {
-          "where": "ci",
-          "at": ".github/workflows/v2_submit_appstore.yml:173",
-          "how": "secret"
-        }
-      ],
-      "used_for": [
-        "release"
-      ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Issuer of the App Store Connect API key."
     },
     {
       "name": "APP_STORE_API_KEY",
+      "units": [
+        "Wikipedia"
+      ],
       "secret": true,
-      "required": false,
-      "units": [],
-      "read_in": ".github/workflows/v2_deploy_alpha.yml:255",
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:13"
+      ],
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/v2_deploy_alpha.yml:255",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:352",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:382",
           "how": "secret"
         },
         {
@@ -1896,53 +4187,2610 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:109",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/v2_submit_appstore.yml:174",
           "how": "secret"
         }
       ],
-      "used_for": [
-        "release"
-      ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Private key of App Store Connect, for the lanes and for the client that starts Xcode Cloud. A step of each macOS workflow also writes it to a file for xcodebuild."
     },
     {
-      "name": "GITHUB_TOKEN",
-      "secret": true,
+      "name": "MODE",
+      "units": [
+        "Wikipedia",
+        "WikipediaUnitTests",
+        "WMFData",
+        "WMFComponents"
+      ],
+      "secret": false,
       "required": false,
-      "units": [],
-      "read_in": ".github/workflows/v2_release_wrapup.yml:119",
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/unit-test-scheme/action.yml:68",
+        ".github/workflows/v2_deploy_beta.yml:171"
+      ],
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/v2_release_wrapup.yml:119",
-          "how": "secret"
+          "at": ".github/actions/unit-test-scheme/action.yml:39",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:154",
+          "how": "reference"
         }
       ],
+      "what": "In the unit test action: build, test or both. In the beta workflow: new or existing release cycle."
+    },
+    {
+      "name": "CACHE_SETTING",
+      "units": [
+        "WikipediaUnitTests",
+        "WMFData",
+        "WMFComponents"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/unit-test-scheme/action.yml:59"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/unit-test-scheme/action.yml:40",
+          "how": "reference"
+        }
+      ],
+      "what": "Build setting that turns the compilation cache on, or empty."
+    },
+    {
+      "name": "BOOT",
+      "units": [
+        "Wikipedia",
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/actions/prepare-simulator/action.yml:72"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/prepare-simulator/action.yml:64",
+          "how": "reference"
+        }
+      ],
+      "what": "Whether the simulator action boots the device before the build."
+    },
+    {
+      "name": "COMPILATION_CACHE_PATH",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/run_unit_tests.yml:82"
+      ],
+      "default_in": ".github/workflows/run_unit_tests.yml:38",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_unit_tests.yml:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the Xcode compilation cache that the workflow restores and saves."
+    },
+    {
+      "name": "E2E_SMOKE_TEST_LIST",
+      "units": [
+        "WikipediaUITests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/run_e2e_ui_tests.yml:52"
+      ],
+      "default_in": ".github/workflows/run_e2e_ui_tests.yml:20",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_e2e_ui_tests.yml:20",
+          "how": "literal"
+        }
+      ],
+      "what": "File that lists the tests of the live-network workflow."
+    },
+    {
+      "name": "COVERAGE_JSON_PATH",
+      "units": [
+        "Wikipedia",
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/coverage-summary/action.yml:37",
+        ".github/workflows/run_full_ui_test_plan.yml:146"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/coverage-summary/action.yml:27",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/coverage-summary/action.yml:98",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_full_ui_test_plan.yml:87",
+          "how": "reference"
+        }
+      ],
+      "what": "Path of the coverage file that the coverage action writes and reads."
+    },
+    {
+      "name": "SUMMARY_TITLE",
+      "units": [
+        "WikipediaUITests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/test-result-summary/action.yml:29"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/test-result-summary/action.yml:20",
+          "how": "reference"
+        }
+      ],
+      "what": "Title of the test result summary."
+    },
+    {
+      "name": "ARTIFACT_NAME",
+      "units": [
+        "Wikipedia",
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/coverage-summary/action.yml:91"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/coverage-summary/action.yml:68",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the coverage artifact to compare with."
+    },
+    {
+      "name": "WORKFLOW_FILE",
+      "units": [
+        "Wikipedia",
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/coverage-summary/action.yml:76"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/coverage-summary/action.yml:70",
+          "how": "reference"
+        }
+      ],
+      "what": "Workflow whose last run on main gives the coverage to compare with."
+    },
+    {
+      "name": "REPORTED_SCHEMES",
+      "units": [
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/strict_concurrency_check.yml:96"
+      ],
+      "default_in": ".github/workflows/strict_concurrency_check.yml:38",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/strict_concurrency_check.yml:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Packages whose concurrency warnings are counted."
+    },
+    {
+      "name": "GATED_SCHEMES",
+      "units": [
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/strict_concurrency_check.yml:98"
+      ],
+      "default_in": ".github/workflows/strict_concurrency_check.yml:43",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/strict_concurrency_check.yml:43",
+          "how": "literal"
+        }
+      ],
+      "what": "Packages whose concurrency warnings fail the check."
+    },
+    {
+      "name": "LANGUAGES",
+      "units": [
+        "WMF",
+        "WidgetsExtension"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/check_widget_feed_contract.yml:27"
+      ],
+      "default_in": "scripts/check-widget-feed-contract.sh:18",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/check_widget_feed_contract.yml:25",
+          "how": "reference"
+        }
+      ],
+      "what": "Languages whose widget feed is checked, from the input of the workflow. The scheduled run leaves it empty and the script uses its own five."
+    },
+    {
+      "name": "TZ",
+      "units": [
+        "WikipediaUnitTests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "Test Plans/Wikipedia.xctestplan:20"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Test Plans/Wikipedia.xctestplan:20",
+          "how": "literal"
+        }
+      ],
+      "what": "Time zone of the unit tests, fixed by the test plan."
+    },
+    {
+      "name": "_XCWidgetKind",
+      "units": [
+        "WidgetsExtension"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:82"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:82",
+          "how": "literal"
+        }
+      ],
+      "what": "Widget that Xcode shows when it starts the extension."
+    },
+    {
+      "name": "_XCWidgetFamily",
+      "units": [
+        "WidgetsExtension"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:92"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:92",
+          "how": "literal"
+        }
+      ],
+      "what": "Size of the widget that Xcode shows."
+    },
+    {
+      "name": "_XCWidgetDefaultView",
+      "units": [
+        "WidgetsExtension"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:87"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:87",
+          "how": "literal"
+        }
+      ],
+      "what": "View of the widget that Xcode shows first; the scheme has it switched off."
+    },
+    {
+      "name": "SRCROOT",
+      "units": [
+        "WMF",
+        "localization",
+        "languages"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9068"
+      ],
+      "default_in": null,
+      "what": "Folder of the Xcode project, given by Xcode to the localization build phase and to the schemes of the two command line tools."
+    },
+    {
+      "name": "CONFIGURATION",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9052"
+      ],
+      "default_in": null,
+      "what": "Build configuration given by Xcode. The network fixtures are copied into the app only when it is UITests."
+    },
+    {
+      "name": "TARGET_BUILD_DIR",
+      "units": [
+        "WMF"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9104"
+      ],
+      "default_in": null,
+      "what": "Output folder given by Xcode, where the phase deletes language folders the system does not know."
+    },
+    {
+      "name": "UNLOCALIZED_RESOURCES_FOLDER_PATH",
+      "units": [
+        "WMF"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9104"
+      ],
+      "default_in": null,
+      "what": "Resource folder of the product given by Xcode to the same phase."
+    },
+    {
+      "name": "SCRIPT_INPUT_FILE_0",
+      "units": [
+        "Wikipedia",
+        "WikipediaUnitTests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9052",
+        "Wikipedia.xcodeproj/project.pbxproj:9090"
+      ],
+      "default_in": null,
+      "what": "Fixture folder to copy, given by Xcode to the copy phases."
+    },
+    {
+      "name": "SCRIPT_OUTPUT_FILE_0",
+      "units": [
+        "Wikipedia",
+        "WikipediaUnitTests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9052",
+        "Wikipedia.xcodeproj/project.pbxproj:9090"
+      ],
+      "default_in": null,
+      "what": "Place of the copied fixtures, given by Xcode to the copy phases."
+    },
+    {
+      "name": "APP_STORE_API_KEY_ID",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": true,
+      "required": true,
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "read_in": [
+        "fastlane/Fastfile:11"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:254",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:351",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:381",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:566",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:133",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:166",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:108",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:173",
+          "how": "secret"
+        }
+      ],
+      "what": "Identifier of the App Store Connect API key. The workflows take it from the GitHub secret named APP_STORE_KEY_ID."
+    },
+    {
+      "name": "APP_STORE_KEY_PATH",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:61"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:249",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:561",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:161",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:128",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:98",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the private key file that xcodebuild uses to sign automatically. A step writes the file and passes the path to the next steps."
+    },
+    {
+      "name": "APPS_BOT_TOKEN",
+      "units": [
+        "Wikipedia",
+        "WMFLocalizations"
+      ],
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "release",
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/localization.yml:34",
+        ".github/workflows/v2_cut_hotfix.yml:41",
+        ".github/workflows/v2_deploy_alpha.yml:169",
+        ".github/workflows/v2_deploy_beta.yml:66",
+        ".github/workflows/v2_deploy_design_review.yml:60",
+        ".github/workflows/v2_deploy_hotfix.yml:48",
+        ".github/workflows/v2_release_wrapup.yml:65",
+        "ci_scripts/tag_script_xcodebuild.sh:33"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/localization.yml:27",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_cut_hotfix.yml:39",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_cut_hotfix.yml:111",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:167",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:266",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:64",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:578",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:601",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:58",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:145",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:46",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:175",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:63",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:90",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:352",
+          "how": "secret"
+        }
+      ],
+      "what": "Access token of the account wmf-apps-ci, which pushes tags, release branches and the imported translations. Xcode Cloud holds its own copy in each workflow."
+    },
+    {
+      "name": "PHAB_TOKEN",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/alpha-phabricator-comments/action.yml:47",
+        ".github/workflows/v2_deploy_beta.yml:110",
+        ".github/workflows/v2_deploy_design_review.yml:178",
+        ".github/workflows/v2_deploy_hotfix.yml:198",
+        ".github/workflows/v2_release_wrapup.yml:150",
+        ".github/workflows/v2_submit_appstore.yml:200"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-phabricator-comments/action.yml:27",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:101",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:621",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:653",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:751",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:165",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:186",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:137",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:186",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the Phabricator API, from the GitHub secret PHAB_BOT_API_KEY, to comment on tasks and to create or update the release task. The pull request workflow puts the same secret in its command with no variable."
+    },
+    {
+      "name": "GH_TOKEN",
+      "units": [
+        "Wikipedia",
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "release",
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/alpha-release-notes/action.yml:151",
+        ".github/workflows/v2_deploy_beta.yml:390",
+        ".github/actions/coverage-summary/action.yml:74",
+        ".github/workflows/v2_release_wrapup.yml:128"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-release-notes/action.yml:136",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/coverage-summary/action.yml:69",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:277",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:375",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:119",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:316",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of GitHub for the command gh and for the API: the token of the job, or the one of wmf-apps-ci when the wrap-up opens a pull request."
+    },
+    {
+      "name": "ALPHA_BUILDER",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_alpha.yml:87"
+      ],
+      "default_in": ".github/workflows/v2_deploy_alpha.yml:87",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:78",
+          "how": "variable"
+        }
+      ],
+      "what": "Repository variable that chooses where the alpha is archived: xcode-cloud, the default, or github."
+    },
+    {
+      "name": "BUILDER_INPUT",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_alpha.yml:83"
+      ],
+      "default_in": ".github/workflows/v2_deploy_alpha.yml:14",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:79",
+          "how": "reference"
+        }
+      ],
+      "what": "Choice of the person who starts the alpha workflow; it replaces ALPHA_BUILDER for that run."
+    },
+    {
+      "name": "LOOKUP_ONLY",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_alpha.yml:96"
+      ],
+      "default_in": ".github/workflows/v2_deploy_alpha.yml:23",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:80",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:116",
+          "how": "reference"
+        }
+      ],
+      "what": "Whether the alpha workflow only checks that the key, the Xcode Cloud workflow and the branch can be found."
+    },
+    {
+      "name": "XCODE_CLOUD_LOOKUP_ONLY",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:162"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:354",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/ci.md:103",
+          "how": "literal"
+        }
+      ],
+      "what": "When true, the Xcode Cloud lane stops before it starts a build."
+    },
+    {
+      "name": "XCODE_CLOUD_WORKFLOW",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:153"
+      ],
+      "default_in": "fastlane/Fastfile:153",
+      "what": "Name of the Xcode Cloud workflow to start; Alpha Build when it is empty."
+    },
+    {
+      "name": "XCODE_CLOUD_LOGS_DIR",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:186"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:316",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder where the lane saves the logs of a failed Xcode Cloud build."
+    },
+    {
+      "name": "BRANCH",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:158",
+        ".github/workflows/v2_deploy_beta.yml:592",
+        ".github/workflows/v2_deploy_hotfix.yml:200",
+        ".github/workflows/v2_release_wrapup.yml:321",
+        ".github/workflows/v2_submit_appstore.yml:202"
+      ],
+      "default_in": "fastlane/Fastfile:158",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:353",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:576",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:655",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:754",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:188",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:318",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:351",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:188",
+          "how": "reference"
+        }
+      ],
+      "what": "Branch that Xcode Cloud builds, main when it is empty; in the other workflows, the release or hotfix branch."
+    },
+    {
+      "name": "BUILD_ID",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:202"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:383",
+          "how": "reference"
+        }
+      ],
+      "what": "Identifier of the TestFlight build that receives the notes; the lane stops when it is empty."
+    },
+    {
+      "name": "WHAT_TO_TEST_PATH",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:75"
+      ],
+      "default_in": "fastlane/Fastfile:75",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:256",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:384",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:168",
+          "how": "literal"
+        }
+      ],
+      "what": "File with the What to Test notes; a fixed sentence is used when it cannot be read."
+    },
+    {
+      "name": "WHAT_TO_TEST",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:426"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:135",
+          "how": "reference"
+        }
+      ],
+      "what": "What to Test notes of the design review build, from the input of the workflow."
+    },
+    {
+      "name": "VERSION",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:304",
+        ".github/actions/alpha-phabricator-comments/action.yml:37",
+        ".github/actions/alpha-release-notes/action.yml:232",
+        ".github/workflows/v2_cut_hotfix.yml:60",
+        ".github/workflows/v2_deploy_alpha.yml:232",
+        ".github/workflows/v2_deploy_beta.yml:483",
+        ".github/workflows/v2_deploy_design_review.yml:111",
+        ".github/workflows/v2_deploy_hotfix.yml:70",
+        ".github/workflows/v2_release_wrapup.yml:95",
+        ".github/workflows/v2_submit_appstore.yml:71"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-phabricator-comments/action.yml:29",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-release-notes/action.yml:225",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_cut_hotfix.yml:58",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_cut_hotfix.yml:108",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:215",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:469",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:527",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:623",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:654",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:753",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:94",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:167",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:68",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:112",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:130",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:187",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:88",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:120",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:138",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:225",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:317",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:67",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:110",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:176",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:187",
+          "how": "reference"
+        }
+      ],
+      "what": "Version to verify, submit, tag or announce. The lane that verifies the build stops when it is empty."
+    },
+    {
+      "name": "BUILD_NUMBER",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:335"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:111",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:177",
+          "how": "reference"
+        }
+      ],
+      "what": "Build number of the TestFlight build to verify and submit."
+    },
+    {
+      "name": "SUBMIT_FOR_REVIEW",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:300",
+        ".github/workflows/v2_submit_appstore.yml:203"
+      ],
+      "default_in": ".github/workflows/v2_submit_appstore.yml:31",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:175",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:189",
+          "how": "reference"
+        }
+      ],
+      "what": "When true, the version is sent to App Store review; otherwise it is only staged."
+    },
+    {
+      "name": "BUNDLE_PATH",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_alpha.yml:314"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:314",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder where Bundler installs the gems on the Linux runner; Bundler reads it."
+    },
+    {
+      "name": "FASTLANE_SKIP_UPDATE_CHECK",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_alpha.yml:318"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:318",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the update check of fastlane; fastlane reads it."
+    },
+    {
+      "name": "FASTLANE_HIDE_CHANGELOG",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_alpha.yml:319"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:319",
+          "how": "literal"
+        }
+      ],
+      "what": "Hides the changelog of fastlane; fastlane reads it."
+    },
+    {
+      "name": "KIND",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_release_wrapup.yml:153",
+        ".github/workflows/v2_submit_appstore.yml:70"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:139",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:226",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:319",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:68",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:190",
+          "how": "reference"
+        }
+      ],
+      "what": "Release or hotfix: chooses the branch prefix and the title of the task."
+    },
+    {
+      "name": "INPUT_VERSION",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_beta.yml:172"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:155",
+          "how": "reference"
+        }
+      ],
+      "what": "Version typed by the person who starts a new beta cycle."
+    },
+    {
+      "name": "BETA_BUILD_NUMBER",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_release_wrapup.yml:79"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:77",
+          "how": "reference"
+        }
+      ],
+      "what": "Number of the betas/ tag that was released."
+    },
+    {
+      "name": "PHAB_TASK",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_design_review.yml:170"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:166",
+          "how": "reference"
+        }
+      ],
+      "what": "Phabricator task that receives the comment of a design review build."
+    },
+    {
+      "name": "PR_BODY",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/post_phab.yml:23"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/post_phab.yml:14",
+          "how": "reference"
+        }
+      ],
+      "what": "Text of the pull request, where the workflow looks for the tasks to comment on."
+    },
+    {
+      "name": "BUILDER",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_alpha.yml:123"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:115",
+          "how": "reference"
+        }
+      ],
+      "what": "Builder chosen by the first alpha step."
+    },
+    {
+      "name": "BUILD",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/alpha-phabricator-comments/action.yml:37",
+        ".github/actions/alpha-release-notes/action.yml:232",
+        ".github/workflows/v2_deploy_alpha.yml:235",
+        ".github/workflows/v2_deploy_beta.yml:484",
+        ".github/workflows/v2_deploy_design_review.yml:114",
+        ".github/workflows/v2_deploy_hotfix.yml:150",
+        ".github/workflows/v2_release_wrapup.yml:130"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-phabricator-comments/action.yml:30",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-release-notes/action.yml:226",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:216",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:265",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:470",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:528",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:600",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:624",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:95",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:144",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:168",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:113",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:131",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:174",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:189",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:121",
+          "how": "reference"
+        }
+      ],
+      "what": "Build number computed by an earlier step."
+    },
+    {
+      "name": "SHA",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/alpha-release-notes/action.yml:60",
+        ".github/workflows/v2_cut_hotfix.yml:118",
+        ".github/workflows/v2_deploy_alpha.yml:365",
+        ".github/workflows/v2_release_wrapup.yml:102"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-release-notes/action.yml:37",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-release-notes/action.yml:88",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_cut_hotfix.yml:109",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:362",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:89",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:140",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit to describe, tag or fetch, from an earlier step."
+    },
+    {
+      "name": "CREATED",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_beta.yml:583"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:577",
+          "how": "reference"
+        }
+      ],
+      "what": "Whether the beta run created its release branch."
+    },
+    {
+      "name": "TASK_COUNT",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_beta.yml:190"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:156",
+          "how": "reference"
+        }
+      ],
+      "what": "Number of open release tasks found in Phabricator."
+    },
+    {
+      "name": "TASK_NAMES",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_beta.yml:191"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:157",
+          "how": "reference"
+        }
+      ],
+      "what": "Names of the open release tasks."
+    },
+    {
+      "name": "TASK_VERSIONS",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_beta.yml:242"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:158",
+          "how": "reference"
+        }
+      ],
+      "what": "Versions of the open release tasks."
+    },
+    {
+      "name": "BASE_TAG",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_cut_hotfix.yml:120",
+        ".github/workflows/v2_deploy_hotfix.yml:123"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_cut_hotfix.yml:110",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:114",
+          "how": "reference"
+        }
+      ],
+      "what": "Release tag from which a hotfix starts."
+    },
+    {
+      "name": "REPO",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/alpha-release-notes/action.yml:150",
+        ".github/workflows/v2_deploy_beta.yml:389"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-release-notes/action.yml:137",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:376",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the GitHub repository, for the API."
+    },
+    {
+      "name": "ALL_PR_NUMBERS",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/alpha-release-notes/action.yml:148",
+        ".github/workflows/v2_deploy_beta.yml:387"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-release-notes/action.yml:138",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:377",
+          "how": "reference"
+        }
+      ],
+      "what": "Pull requests since the last release."
+    },
+    {
+      "name": "NEW_PR_NUMBERS",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/alpha-release-notes/action.yml:149",
+        ".github/workflows/v2_deploy_beta.yml:388"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-release-notes/action.yml:139",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:378",
+          "how": "reference"
+        }
+      ],
+      "what": "Pull requests since the last build."
+    },
+    {
+      "name": "LAST_RELEASE_TAG",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/alpha-release-notes/action.yml:234"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-release-notes/action.yml:227",
+          "how": "reference"
+        }
+      ],
+      "what": "Last release tag, written in the notes."
+    },
+    {
+      "name": "PHAB_TASK_URLS",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/alpha-phabricator-comments/action.yml:32",
+        ".github/workflows/v2_deploy_beta.yml:626"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/alpha-phabricator-comments/action.yml:28",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:622",
+          "how": "reference"
+        }
+      ],
+      "what": "Tasks of the new pull requests, to comment on."
+    },
+    {
+      "name": "ALL_PHAB_TASK_URLS",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_beta.yml:766"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:752",
+          "how": "reference"
+        }
+      ],
+      "what": "Tasks of all the pull requests of the release, for the release task."
+    },
+    {
+      "name": "CI_WORKFLOW",
+      "units": [
+        "Wikipedia",
+        "WikipediaUnitTests"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "release",
+        "tests"
+      ],
+      "read_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:7",
+        "ci_scripts/ci_pre_xcodebuild.sh:9",
+        "ci_scripts/tag_script_xcodebuild.sh:9"
+      ],
+      "default_in": null,
+      "what": "Name of the Xcode Cloud workflow; the scripts compare it with the fixed names. Xcode Cloud sets it."
+    },
+    {
+      "name": "CI_BUILD_NUMBER",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "ci_scripts/ci_pre_xcodebuild.sh:58",
+        "ci_scripts/tag_script_xcodebuild.sh:24"
+      ],
+      "default_in": null,
+      "what": "Build number of Xcode Cloud; the scripts stop when it is empty. Xcode Cloud sets it."
+    },
+    {
+      "name": "CI_XCODEBUILD_ACTION",
+      "units": [
+        "WikipediaUnitTests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "ci_scripts/copy_sourceroot.sh:7"
+      ],
+      "default_in": null,
+      "what": "Action of xcodebuild in Xcode Cloud; the source path is copied into the tests only for build-for-testing. Xcode Cloud sets it."
+    },
+    {
+      "name": "CI_PRIMARY_REPOSITORY_PATH",
+      "units": [
+        "WikipediaUnitTests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "ci_scripts/copy_sourceroot.sh:9"
+      ],
+      "default_in": null,
+      "what": "Folder of the clone in Xcode Cloud, copied into the unit tests by the workflow Run Tests. Xcode Cloud sets it."
+    },
+    {
+      "name": "CI_XCODEBUILD_EXIT_CODE",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "ci_scripts/tag_script_xcodebuild.sh:20"
+      ],
+      "default_in": null,
+      "what": "Result of xcodebuild in Xcode Cloud; only a success is tagged. Xcode Cloud sets it."
+    },
+    {
+      "name": "CI_APP_STORE_SIGNED_APP_PATH",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "ci_scripts/tag_script_xcodebuild.sh:20"
+      ],
+      "default_in": null,
+      "what": "Path of the signed app in Xcode Cloud; without it no tag is pushed. Xcode Cloud sets it."
+    },
+    {
+      "name": "IPA_WORKSPACE",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/.env:1"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "fastlane/.env:1",
+          "how": "literal"
+        }
+      ],
+      "what": "Names a workspace that is not in the repository. fastlane loads the file fastlane/.env, but no lane of the Fastfile uses this value."
+    },
+    {
+      "name": "IPA_DESTINATION",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/.env:2"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "fastlane/.env:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Generic iOS destination. fastlane loads the file fastlane/.env, but no lane of the Fastfile uses this value."
+    },
+    {
+      "name": "FL_BUILD_NUMBER_PROJECT",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "fastlane/.env:3"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "fastlane/.env:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Xcode project for the build number action. fastlane loads the file fastlane/.env, but no lane of the Fastfile uses this value."
+    },
+    {
+      "name": "PERIPHERY_SKIP_BUILD",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "scripts/periphery:42"
+      ],
+      "default_in": "scripts/periphery:42",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/periphery.md:37",
+          "how": "literal"
+        }
+      ],
+      "what": "When 1, the unused code scan uses the index of the last build."
+    },
+    {
+      "name": "PERIPHERY_SIMULATOR_ID",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "scripts/periphery:43"
+      ],
+      "default_in": "scripts/periphery:43",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/periphery.md:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Simulator for the builds of the unused code scan; the first available iPhone when it is empty."
+    },
+    {
+      "name": "TMPDIR",
+      "units": [
+        "localization"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "scripts/sync_localizations.sh:18"
+      ],
+      "default_in": "scripts/sync_localizations.sh:18",
+      "what": "Parent of the folder where the localization tool is compiled."
+    },
+    {
+      "name": "HOME",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        "scripts/setup_bundle_id:30",
+        ".github/workflows/v2_deploy_alpha.yml:249",
+        ".github/workflows/v2_deploy_beta.yml:561",
+        ".github/workflows/v2_deploy_design_review.yml:128",
+        ".github/workflows/v2_deploy_hotfix.yml:161",
+        ".github/workflows/v2_submit_appstore.yml:98"
+      ],
+      "default_in": null,
+      "what": "Folder of the person or of the runner. The setup script reads the preferences of Xcode there, and the release workflows write the App Store Connect key file there."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "units": [
+        "Wikipedia",
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release",
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        "fastlane/Fastfile:145",
+        ".github/actions/prepare-simulator/action.yml:87",
+        ".github/actions/alpha-release-notes/action.yml:53",
+        ".github/workflows/run_full_ui_test_plan.yml:37",
+        ".github/workflows/v2_cut_hotfix.yml:103",
+        ".github/workflows/v2_deploy_alpha.yml:101",
+        ".github/workflows/v2_deploy_beta.yml:143",
+        ".github/workflows/v2_deploy_design_review.yml:78",
+        ".github/workflows/v2_deploy_hotfix.yml:95",
+        ".github/workflows/v2_release_wrapup.yml:80",
+        ".github/workflows/v2_submit_appstore.yml:86"
+      ],
+      "default_in": null,
+      "what": "File of the step outputs, set by the GitHub Actions runner: the simulator, the version, the build number, the notes and the identifier of the Xcode Cloud build. The Xcode Cloud lane skips it when it is empty."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_alpha.yml:249",
+        ".github/workflows/v2_deploy_beta.yml:561",
+        ".github/workflows/v2_deploy_design_review.yml:128",
+        ".github/workflows/v2_deploy_hotfix.yml:161",
+        ".github/workflows/v2_submit_appstore.yml:98"
+      ],
+      "default_in": null,
+      "what": "File of the variables for the next steps, set by the GitHub Actions runner; the release workflows add APP_STORE_KEY_PATH to it."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_alpha.yml:337"
+      ],
+      "default_in": null,
+      "what": "File of the runner to which the Xcode Cloud job adds the folder of the installed Bundler; set by GitHub Actions."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/v2_deploy_alpha.yml:103",
+        ".github/workflows/v2_deploy_alpha.yml:124",
+        ".github/workflows/v2_deploy_alpha.yml:364",
+        ".github/workflows/v2_deploy_beta.yml:202"
+      ],
+      "default_in": null,
+      "what": "Branch of the workflow run, set by GitHub Actions. The alpha workflow compares its last commit with the last tag and fetches it for the notes."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "units": [
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/coverage-summary/action.yml:75",
+        ".github/actions/coverage-summary/action.yml:90"
+      ],
+      "default_in": null,
+      "what": "Repository whose earlier coverage report is downloaded for the comparison; set by GitHub Actions."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "units": [
+        "WikipediaUnitTests",
+        "WikipediaUITests",
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/actions/test-result-summary/action.yml:45",
+        ".github/actions/coverage-summary/action.yml:136",
+        ".github/workflows/strict_concurrency_check.yml:131"
+      ],
+      "default_in": null,
+      "what": "File of the summary page of the run, set by GitHub Actions; it receives the test results, the coverage and the concurrency warnings."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "units": [
+        "localization"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/localization.yml:29"
+      ],
+      "default_in": null,
+      "what": "Folder of the checkout, set by GitHub Actions: the place of the localization script and its argument."
+    },
+    {
+      "name": "OUTCOME",
+      "units": [
+        "WikipediaUnitTests",
+        "WMFComponents",
+        "WMFData"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/run_unit_tests.yml:192",
+        ".github/workflows/run_unit_tests.yml:193"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/run_unit_tests.yml:190",
+          "how": "reference"
+        }
+      ],
+      "what": "Result of the tests of one scheme. The final check of the workflow fails when it is not success."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Login and account screens",
+      "unit": "Wikipedia",
+      "method": "form",
+      "at": "Wikipedia/Code/WMFLoginViewController.swift:245",
+      "has": "authenticationManager.login(",
+      "checked_at": "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:94",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "Wikipedia/Code/WMFAccountCreator.swift:165"
+      },
+      "needed_for": [
+        "Log in to a Wikipedia account",
+        "Complete the login with a second factor",
+        "Synchronize reading lists with the account",
+        "Follow a page in the watchlist",
+        "Read notifications of all wikis",
+        "Undo or roll back a revision"
+      ],
+      "what": "Wikipedia user name and password, checked by the wiki through the MediaWiki login action. The wiki can ask for a code of an authenticator app or of an email, a captcha or a new password. The session continues with the cookies of the wiki. Reading needs no login, and the wiki can give a temporary account to who edits without one."
+    },
+    {
+      "interface": "Credential keychain",
+      "unit": "WMF",
+      "method": "form",
+      "at": "Wikipedia/Code/WMFAuthenticationManager.swift:370",
+      "has": "func loginWithSavedCredentials",
+      "checked_at": "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:94",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "Wikipedia/Code/WMFAccountCreator.swift:165"
+      },
+      "needed_for": [
+        "Renew an expired login"
+      ],
+      "what": "After the first login the app keeps the user name and password in the keychain and repeats the same login alone when the session has expired."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "App Store Connect",
+      "method": "api key",
+      "at": "fastlane/Fastfile:10",
+      "has": "app_store_connect_api_key(",
+      "account": {
+        "from": "external",
+        "env": [
+          "APP_STORE_API_KEY_ID",
+          "APP_STORE_ISSUER_ID",
+          "APP_STORE_API_KEY"
+        ],
+        "at": "fastlane/Fastfile:11"
+      },
+      "needed_for": [
+        "Release an alpha build from main",
+        "Release a beta to the testers",
+        "Release a hotfix build",
+        "Submit a version to the App Store",
+        "Publish a design review build"
+      ],
+      "what": "The lanes and the Xcode Cloud client use an API key of the Apple developer account; the client signs a short web token with it for each call. xcodebuild signs the app with the same key."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/v2_deploy_alpha.yml:279",
+      "has": "git -c http.https://github.com/.extraheader= push",
+      "account": {
+        "from": "external",
+        "env": [
+          "APPS_BOT_TOKEN",
+          "GH_TOKEN"
+        ],
+        "at": ".github/workflows/v2_deploy_alpha.yml:266"
+      },
+      "needed_for": [
+        "Release an alpha build from main",
+        "Release a beta to the testers",
+        "Release a hotfix build",
+        "Close a published release",
+        "Publish a design review build",
+        "Import translations from translatewiki.net"
+      ],
+      "what": "The workflows push tags and branches as the account wmf-apps-ci with its personal access token. The command gh and the calls to the API use the token of the job."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Phabricator",
+      "method": "token",
+      "at": ".github/workflows/v2_deploy_design_review.yml:178",
+      "has": "api.token",
+      "account": {
+        "from": "external",
+        "env": [
+          "PHAB_TOKEN"
+        ],
+        "at": ".github/workflows/v2_deploy_design_review.yml:165"
+      },
+      "needed_for": [
+        "Release an alpha build from main",
+        "Release a beta to the testers",
+        "Release a hotfix build",
+        "Submit a version to the App Store",
+        "Close a published release",
+        "Publish a design review build",
+        "Link a pull request to its task"
+      ],
+      "what": "The workflows send the token of the project bot with each call that searches, creates or edits a Phabricator task."
+    }
+  ],
   "gaps": [
     {
-      "class": "no_login",
+      "class": "no_test_account",
       "unit": "Wikipedia",
-      "what": "Public article reading account",
-      "why": "The mapped mobile HTML route serves public articles. Signed-in editing and other account features are outside this flow."
+      "what": "Wikipedia account for the flows that need a login.",
+      "why": "The repository names no test user: README.md, docs, WikipediaUITests and the test plans were searched. The UI tests only simulate the signed-in state with the launch argument at WikipediaUITests/Config/UITestLaunchArgument.swift:5. A real login needs an account registered on a wiki."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "Wikipedia",
+      "what": "Apple developer team, App Store Connect, wmf-apps-ci on GitHub and the Phabricator bot.",
+      "why": "The lanes sign with automatic provisioning and an App Store Connect key (fastlane/Fastfile:61), and the tags and the tasks need two bot tokens (docs/ci.md:183, .github/workflows/v2_deploy_design_review.yml:178). A physical device needs the team of the person (scripts/setup_bundle_id:85). The simulator needs none of them."
     },
     {
       "class": "outside_repository",
       "unit": "Wikipedia",
-      "what": "macOS toolchain and simulator",
-      "why": "Xcode and the simulated iOS runtime are required. The Windows export was used for static evidence."
+      "what": "Settings of the Xcode Cloud workflows.",
+      "why": "docs/ci.md:143 and ci_scripts name Beta Build, Alpha Build and Experimental Build, and ci_scripts/ci_pre_xcodebuild.sh:9 also names Run Tests. Their actions, start conditions, build counter and variables are kept in App Store Connect. docs/ci.md:23 says that the tests moved to GitHub Actions, so Run Tests has no command here."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "Wikipedia",
+      "what": "Value of the repository variable ALPHA_BUILDER.",
+      "why": "It chooses between the two alpha paths (.github/workflows/v2_deploy_alpha.yml:87) and is a setting of the GitHub repository. Both paths have their commands, and Xcode Cloud is the default of the workflow."
     },
     {
       "class": "other_kind",
-      "what": "Static unused-code and fixture checks.",
-      "why": "README.md:27 invokes Periphery and .github/workflows/run_unit_tests.yml:149 checks fixture conventions. The Xcode test invocations are recorded separately."
+      "what": "Lint, format and unused code checks.",
+      "why": "scripts/lint-ui-tests.sh, scripts/lint-wmfdata-test-fixtures.sh, scripts/lint-localizations.sh, scripts/clang_format_all, scripts/clang_format_git_diff, scripts/watch_and_clang_format, scripts/strip_header, scripts/periphery with the variants of docs/periphery.md:33-38, and the SwiftLint phases of the three apps (Wikipedia.xcodeproj/project.pbxproj:8993, 9012, 9031)."
+    },
+    {
+      "class": "other_kind",
+      "what": "Repository and task housekeeping of the workflows.",
+      "why": "The hotfix branch is cut and pushed at .github/workflows/v2_cut_hotfix.yml:116; the wrap-up opens a pull request or deletes the release branch at .github/workflows/v2_release_wrapup.yml:338 and 361; .github/workflows/post_phab.yml:35 comments on tasks. None installs, builds, tests or publishes the product."
+    },
+    {
+      "class": "other_kind",
+      "what": "Five older deployment workflows that are switched off.",
+      "why": "Every line of deploy_appstore.yml, deploy_design_review.yml, deploy_testflight_external.yml, deploy_testflight_internal.yml and release_wrap_up.yml in .github/workflows is a comment, and docs/ci.md says that the V2 workflows replace them. They declare no command."
+    },
+    {
+      "class": "not_established",
+      "what": "Whether the script scripts/icons and the file .xctool-args are still used.",
+      "why": "scripts/icons:6 writes to an AppIcon.appiconset folder that the repository does not have, and .xctool-args:2 names Wikipedia.xcworkspace, which is absent too. No page, workflow or target mentions either, so they have no command here."
+    },
+    {
+      "class": "other_kind",
+      "what": "Simulator aids of the debugging guides.",
+      "why": ".claude/skills/crash-forensics/SKILL.md:56 opens a link in the app on the booted simulator, and .claude/skills/ui-test-debugger/SKILL.md:85 records the screen during a test. They act on an app that already runs and start no debugger."
     }
   ]
 }
