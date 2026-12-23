@@ -163,7 +163,12 @@
    "source_roots": [
     "."
    ],
-   "depends_on": []
+   "depends_on": [
+    "@mattermost/calls-native",
+    "@mattermost/rnshare",
+    "@mattermost/rnutils",
+    "@mattermost/secure-pdf-viewer"
+   ]
   },
   {
    "name": "mattermost-mobile-e2e",

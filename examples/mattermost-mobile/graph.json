@@ -910,7 +910,45 @@
         "android/app/src/main/java/com/mattermost/rnbeta/ReceiptDelivery.java",
         "android/app/src/main/java/com/mattermost/rnbeta/NotificationReplyBroadcastReceiver.java",
         "libraries/@mattermost/rnshare/android/src/main/java/com/mattermost/rnshare/ShareWorker.kt",
-        "ios/Gekidou/Sources/Gekidou/Networking"
+        "ios/Gekidou/Sources/Gekidou/Networking",
+        "app/client/rest/access_control.ts",
+        "app/client/rest/apps.ts",
+        "app/client/rest/categories.ts",
+        "app/client/rest/channel_bookmark.ts",
+        "app/client/rest/channels.ts",
+        "app/client/rest/custom_profile_attributes.ts",
+        "app/client/rest/emojis.ts",
+        "app/client/rest/ephemeral_mode.ts",
+        "app/client/rest/files.ts",
+        "app/actions/remote/file.ts",
+        "app/client/rest/general.ts",
+        "app/client/rest/groups.ts",
+        "app/client/rest/integrations.ts",
+        "app/client/rest/nps.ts",
+        "app/client/rest/plugins.ts",
+        "app/client/rest/posts.ts",
+        "app/client/rest/preferences.ts",
+        "app/client/rest/properties.ts",
+        "app/client/rest/scheduled_post.ts",
+        "app/client/rest/teams.ts",
+        "app/client/rest/threads.ts",
+        "app/client/rest/tos.ts",
+        "app/client/rest/users.ts",
+        "app/actions/remote/user.ts",
+        "app/products/calls/connection/websocket_client.ts",
+        "android/app/src/main/java/com/mattermost/helpers/CustomPushNotificationHelper.java",
+        "android/app/src/main/java/com/mattermost/helpers/push_notification/Category.kt",
+        "android/app/src/main/java/com/mattermost/helpers/push_notification/Channel.kt",
+        "android/app/src/main/java/com/mattermost/helpers/push_notification/Team.kt",
+        "android/app/src/main/java/com/mattermost/helpers/push_notification/Thread.kt",
+        "ios/Gekidou/Sources/Gekidou/Networking/Network+Category.swift",
+        "ios/Gekidou/Sources/Gekidou/Networking/Network+Channel.swift",
+        "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+        "ios/Gekidou/Sources/Gekidou/Networking/Network+Team.swift",
+        "ios/Gekidou/Sources/Gekidou/Networking/Network+Thread.swift",
+        "ios/Gekidou/Sources/Gekidou/Networking/Network+Users.swift",
+        "ios/Gekidou/Sources/Gekidou/Networking/ShareExtension+Post.swift",
+        "ios/Mattermost/Extensions/RNNotificationEventHandler+HandleReplyAction.m"
       ]
     },
     {
@@ -934,7 +972,8 @@
         "android/app/build.gradle:282"
       ],
       "used_by": [
-        "android/app/src/main/java/com/mattermost/rnbeta/CustomPushNotification.kt::CustomPushNotification"
+        "android/app/src/main/java/com/mattermost/rnbeta/CustomPushNotification.kt::CustomPushNotification",
+        "app/init/push_notifications.ts"
       ]
     },
     {
@@ -962,7 +1001,8 @@
         "app/utils/sentry.ts::initializeSentry",
         "ios/ErrorReporting/Sentry.swift::initSentryAppExt",
         "android/app/src/main/java/com/mattermost/rnbeta/MainApplication.kt",
-        "ios/uploadDebugSymbols.sh"
+        "ios/uploadDebugSymbols.sh",
+        "ios/Mattermost/AppDelegate.swift"
       ]
     },
     {
@@ -1173,7 +1213,20 @@
         "detox/maestro/fixtures",
         "detox/maestro/scripts",
         "detox/webhook_server.js",
-        "detox/utils/post_message_as.js"
+        "detox/utils/post_message_as.js",
+        "detox/provision/license.ts",
+        "detox/provision/plugins.ts",
+        "detox/maestro/fixtures/seed.ts",
+        "detox/maestro/fixtures/calls_seed.ts",
+        "detox/maestro/fixtures/poll_for_channel.ts",
+        "detox/maestro/fixtures/seed_file_preview.ts",
+        "detox/maestro/fixtures/set_allow_download_logs.js",
+        "detox/maestro/scripts/apply_client_config_value.sh",
+        "detox/maestro/scripts/run_calls_two_device.sh",
+        "detox/provision/http-client.ts",
+        "detox/provision/provision.ts",
+        "detox/provision/server-config.ts",
+        "detox/e2e/support/abac_test_helper.ts"
       ]
     },
     {
@@ -1199,7 +1252,8 @@
       ],
       "used_by": [
         "detox/save_report.js",
-        "detox/utils/cmt-channel-notify.js"
+        "detox/utils/cmt-channel-notify.js",
+        "detox/utils/report.js"
       ]
     },
     {
@@ -8688,6 +8742,2939 @@
       ],
       "reads": [
         "app/init/managed_app.ts:66"
+      ]
+    },
+    {
+      "key": "NODE_OPTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "package.json:209",
+        "fastlane/.env.default:4",
+        "ios/bundleReactNative.sh:5",
+        "fastlane/env_vars_example:22"
+      ],
+      "reads": [
+        "detox/scripts/run_detox.sh:12"
+      ]
+    },
+    {
+      "key": "TZ",
+      "kind": "environment variable",
+      "declared_in": [
+        "jest.config.js:5"
+      ],
+      "reads": [
+        "jest.config.js:5"
+      ]
+    },
+    {
+      "key": "EXPO_OS",
+      "kind": "environment variable",
+      "declared_in": [
+        "index.tsx:21"
+      ],
+      "reads": [
+        "index.tsx:21"
+      ]
+    },
+    {
+      "key": "INTUNE_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.ios.beta:32",
+        "fastlane/.env.ios.pr:31",
+        "fastlane/.env.ios.release:32",
+        "fastlane/env_vars_example:83"
+      ],
+      "reads": [
+        "fastlane/Fastfile:613"
+      ]
+    },
+    {
+      "key": "OSTYPE",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/postinstall.sh:4"
+      ],
+      "reads": [
+        "scripts/postinstall.sh:4"
+      ]
+    },
+    {
+      "key": "SKIP_SETUP",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build.sh:48"
+      ],
+      "reads": [
+        "scripts/build.sh:48"
+      ]
+    },
+    {
+      "key": "SENTRY_ORG",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:13",
+        "fastlane/.env.android.release:13",
+        "fastlane/.env.ios.beta:26",
+        "fastlane/.env.ios.release:25",
+        "fastlane/env_vars_example:67"
+      ],
+      "reads": [
+        "fastlane/Fastfile:167"
+      ]
+    },
+    {
+      "key": "SENTRY_PROJECT_ANDROID",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:14",
+        "fastlane/.env.android.release:14",
+        "fastlane/env_vars_example:70"
+      ],
+      "reads": [
+        "fastlane/Fastfile:169"
+      ]
+    },
+    {
+      "key": "SENTRY_PROJECT_IOS",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.ios.beta:27",
+        "fastlane/.env.ios.release:26",
+        "fastlane/env_vars_example:68"
+      ],
+      "reads": [
+        "fastlane/Fastfile:168"
+      ]
+    },
+    {
+      "key": "SENTRY_DSN_ANDROID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-release.yml:52",
+        ".github/workflows/build-android-beta.yml:53",
+        "fastlane/env_vars_example:71"
+      ],
+      "reads": [
+        "fastlane/Fastfile:171"
+      ]
+    },
+    {
+      "key": "SENTRY_DSN_IOS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ios-release.yml:64",
+        ".github/workflows/build-ios-beta.yml:112",
+        "fastlane/env_vars_example:69"
+      ],
+      "reads": [
+        "fastlane/Fastfile:170"
+      ]
+    },
+    {
+      "key": "SENTRY_AUTH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-release.yml:51",
+        ".github/workflows/build-ios-release.yml:63",
+        ".github/workflows/build-android-beta.yml:52",
+        ".github/workflows/build-ios-beta.yml:111",
+        "fastlane/env_vars_example:72"
+      ],
+      "reads": [
+        "fastlane/Fastfile:221"
+      ]
+    },
+    {
+      "key": "SENTRY_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/env_vars_example:66"
+      ],
+      "reads": [
+        "fastlane/Fastfile:214"
+      ]
+    },
+    {
+      "key": "RUDDER_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:160"
+      ],
+      "reads": [
+        "fastlane/Fastfile:160"
+      ]
+    },
+    {
+      "key": "SHOW_REVIEW",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.release:17",
+        "fastlane/.env.ios.release:28"
+      ],
+      "reads": [
+        "fastlane/Fastfile:175"
+      ]
+    },
+    {
+      "key": "SHOW_ONBOARDING",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:16",
+        "fastlane/.env.android.pr:14",
+        "fastlane/.env.android.release:16",
+        "fastlane/.env.ios.beta:28",
+        "fastlane/.env.ios.pr:27",
+        "fastlane/.env.ios.release:27"
+      ],
+      "reads": [
+        "fastlane/Fastfile:180"
+      ]
+    },
+    {
+      "key": "COLLECT_NETWORK_METRICS",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:9",
+        "fastlane/.env.android.pr:11",
+        "fastlane/.env.android.release:9",
+        "fastlane/.env.ios.beta:9",
+        "fastlane/.env.ios.pr:11",
+        "fastlane/.env.ios.release:8"
+      ],
+      "reads": [
+        "fastlane/Fastfile:185"
+      ]
+    },
+    {
+      "key": "APP_AUTH_SCHEME",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:190"
+      ],
+      "reads": [
+        "fastlane/Fastfile:190"
+      ]
+    },
+    {
+      "key": "APP_AUTH_SCHEME_BETA",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:191"
+      ],
+      "reads": [
+        "fastlane/Fastfile:191"
+      ]
+    },
+    {
+      "key": "APP_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:2",
+        "fastlane/.env.android.pr:2",
+        "fastlane/.env.android.release:2",
+        "fastlane/.env.ios.beta:2",
+        "fastlane/.env.ios.pr:2",
+        "fastlane/.env.ios.release:2",
+        "fastlane/env_vars_example:7",
+        "fastlane/Fastfile:439",
+        "fastlane/Fastfile:798",
+        "fastlane/Fastfile:836"
+      ],
+      "reads": [
+        "fastlane/Fastfile:504"
+      ]
+    },
+    {
+      "key": "APP_SCHEME",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:3",
+        "fastlane/.env.android.pr:3",
+        "fastlane/.env.android.release:3",
+        "fastlane/.env.ios.beta:3",
+        "fastlane/.env.ios.pr:3",
+        "fastlane/.env.ios.release:3",
+        "fastlane/env_vars_example:8",
+        "fastlane/Fastfile:442",
+        "fastlane/Fastfile:801",
+        "fastlane/Fastfile:839"
+      ],
+      "reads": [
+        "fastlane/Fastfile:508"
+      ]
+    },
+    {
+      "key": "MAIN_APP_IDENTIFIER",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:10",
+        "fastlane/.env.android.pr:12",
+        "fastlane/.env.android.release:10",
+        "fastlane/.env.ios.beta:16",
+        "fastlane/.env.ios.pr:18",
+        "fastlane/.env.ios.release:15",
+        "fastlane/env_vars_example:53"
+      ],
+      "reads": [
+        "fastlane/Fastfile:505"
+      ]
+    },
+    {
+      "key": "EXTENSION_APP_IDENTIFIER",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.ios.beta:10",
+        "fastlane/.env.ios.pr:12",
+        "fastlane/.env.ios.release:9",
+        "fastlane/env_vars_example:54"
+      ],
+      "reads": [
+        "fastlane/Fastfile:549"
+      ]
+    },
+    {
+      "key": "NOTIFICATION_SERVICE_IDENTIFIER",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.ios.beta:22",
+        "fastlane/.env.ios.pr:24",
+        "fastlane/.env.ios.release:21",
+        "fastlane/env_vars_example:55"
+      ],
+      "reads": [
+        "fastlane/Fastfile:573"
+      ]
+    },
+    {
+      "key": "IOS_APP_GROUP",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.ios.beta:13",
+        "fastlane/.env.ios.pr:15",
+        "fastlane/.env.ios.release:12",
+        "fastlane/env_vars_example:56"
+      ],
+      "reads": [
+        "fastlane/Fastfile:506"
+      ]
+    },
+    {
+      "key": "IOS_ICLOUD_CONTAINER",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.ios.beta:15",
+        "fastlane/.env.ios.pr:17",
+        "fastlane/.env.ios.release:14",
+        "fastlane/env_vars_example:57"
+      ],
+      "reads": [
+        "fastlane/Fastfile:507"
+      ]
+    },
+    {
+      "key": "IOS_KEYCHAIN_GROUP",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:510"
+      ],
+      "reads": [
+        "fastlane/Fastfile:510"
+      ]
+    },
+    {
+      "key": "IOS_BUILD_EXPORT_METHOD",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.ios.beta:14",
+        "fastlane/.env.ios.pr:16",
+        "fastlane/.env.ios.release:13",
+        "fastlane/env_vars_example:58"
+      ],
+      "reads": [
+        "fastlane/Fastfile:770"
+      ]
+    },
+    {
+      "key": "IOS_IN_HOUSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:1125"
+      ],
+      "reads": [
+        "fastlane/Fastfile:1125"
+      ]
+    },
+    {
+      "key": "IOS_API_ISSUER_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ios-release.yml:58",
+        ".github/workflows/build-ios-beta.yml:106",
+        ".github/workflows/build-pr.yml:53"
+      ],
+      "reads": [
+        "fastlane/Fastfile:1109"
+      ]
+    },
+    {
+      "key": "IOS_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ios-release.yml:59",
+        ".github/workflows/build-ios-beta.yml:107",
+        ".github/workflows/build-pr.yml:54"
+      ],
+      "reads": [
+        "fastlane/Fastfile:1110"
+      ]
+    },
+    {
+      "key": "IOS_API_KEY_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ios-release.yml:60",
+        ".github/workflows/build-ios-beta.yml:108",
+        ".github/workflows/build-pr.yml:55"
+      ],
+      "reads": [
+        "fastlane/Fastfile:415"
+      ]
+    },
+    {
+      "key": "FASTLANE_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ios-release.yml:57",
+        ".github/workflows/build-pr.yml:52",
+        "fastlane/env_vars_example:34",
+        ".github/workflows/build-ios-beta.yml:105"
+      ],
+      "reads": [
+        "fastlane/Fastfile:601"
+      ]
+    },
+    {
+      "key": "MATCH_TYPE",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.ios.beta:21",
+        "fastlane/.env.ios.pr:23",
+        "fastlane/.env.ios.release:20",
+        "fastlane/env_vars_example:31"
+      ],
+      "reads": [
+        "fastlane/Fastfile:419"
+      ]
+    },
+    {
+      "key": "MATCH_APP_IDENTIFIER",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.ios.beta:17",
+        "fastlane/.env.ios.pr:19",
+        "fastlane/.env.ios.release:16",
+        "fastlane/env_vars_example:30"
+      ],
+      "reads": [
+        "fastlane/Fastfile:745"
+      ]
+    },
+    {
+      "key": "MATCH_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ios-release.yml:62",
+        ".github/workflows/build-ios-beta.yml:110",
+        "fastlane/env_vars_example:27",
+        ".github/workflows/build-pr.yml:57"
+      ],
+      "reads": [
+        "fastlane/Fastfile:664"
+      ]
+    },
+    {
+      "key": "SYNC_PROVISIONING_PROFILES",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.ios.beta:29",
+        "fastlane/.env.ios.pr:28",
+        "fastlane/.env.ios.release:29",
+        "fastlane/env_vars_example:35"
+      ],
+      "reads": [
+        "fastlane/Fastfile:663"
+      ]
+    },
+    {
+      "key": "SPACESHIP_SKIP_2FA_UPGRADE",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:14"
+      ],
+      "reads": [
+        "fastlane/Fastfile:14"
+      ]
+    },
+    {
+      "key": "SUPPLY_JSON_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-release.yml:53",
+        ".github/workflows/build-android-beta.yml:54",
+        "fastlane/env_vars_example:44"
+      ],
+      "reads": [
+        "fastlane/Fastfile:1188"
+      ]
+    },
+    {
+      "key": "SUPPLY_PACKAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:18",
+        "fastlane/.env.android.release:18",
+        "fastlane/env_vars_example:43"
+      ],
+      "reads": [
+        "fastlane/Fastfile:1190"
+      ]
+    },
+    {
+      "key": "SUPPLY_TRACK",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:17",
+        "fastlane/.env.android.release:19",
+        "fastlane/env_vars_example:42"
+      ],
+      "reads": [
+        "fastlane/Fastfile:1191"
+      ]
+    },
+    {
+      "key": "ANDROID_BUILD_TASK",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:989"
+      ],
+      "reads": [
+        "fastlane/Fastfile:989"
+      ]
+    },
+    {
+      "key": "SEPARATE_APKS",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:15",
+        "fastlane/.env.android.release:15"
+      ],
+      "reads": [
+        "fastlane/Fastfile:998"
+      ]
+    },
+    {
+      "key": "UNIVERSAL_APK",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:999"
+      ],
+      "reads": [
+        "fastlane/Fastfile:999"
+      ]
+    },
+    {
+      "key": "BUILD_FOR_RELEASE",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:8",
+        "fastlane/.env.android.pr:9",
+        "fastlane/.env.android.release:8",
+        "fastlane/.env.ios.beta:8",
+        "fastlane/.env.ios.pr:9",
+        "fastlane/.env.ios.release:7",
+        "fastlane/Fastfile:441",
+        "fastlane/env_vars_example:49",
+        "fastlane/Fastfile:800",
+        "fastlane/Fastfile:838"
+      ],
+      "reads": [
+        "fastlane/Fastfile:754"
+      ]
+    },
+    {
+      "key": "BETA_BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:7",
+        "fastlane/.env.android.pr:8",
+        "fastlane/.env.android.release:7",
+        "fastlane/.env.ios.beta:7",
+        "fastlane/.env.ios.pr:8",
+        "fastlane/env_vars_example:48"
+      ],
+      "reads": [
+        "fastlane/Fastfile:1060"
+      ]
+    },
+    {
+      "key": "BUILD_PR",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.pr:10",
+        "fastlane/.env.ios.pr:10"
+      ],
+      "reads": [
+        "fastlane/Fastfile:16"
+      ]
+    },
+    {
+      "key": "REPLACE_ASSETS",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:11",
+        "fastlane/.env.android.pr:13",
+        "fastlane/.env.android.release:11",
+        "fastlane/.env.ios.beta:24",
+        "fastlane/.env.ios.pr:26",
+        "fastlane/.env.ios.release:23",
+        "fastlane/env_vars_example:50",
+        "fastlane/Fastfile:440",
+        "fastlane/Fastfile:799",
+        "fastlane/Fastfile:837"
+      ],
+      "reads": [
+        "fastlane/Fastfile:678"
+      ]
+    },
+    {
+      "key": "BRANCH_TO_BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-pr.yml:49",
+        "fastlane/env_vars_example:4",
+        ".github/workflows/build-pr.yml:64",
+        ".github/workflows/build-pr.yml:102",
+        ".github/workflows/build-pr.yml:111",
+        "fastlane/Fastfile:18"
+      ],
+      "reads": [
+        "fastlane/Fastfile:28"
+      ]
+    },
+    {
+      "key": "GIT_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:28"
+      ],
+      "reads": [
+        "fastlane/Fastfile:28"
+      ]
+    },
+    {
+      "key": "GIT_LOCAL_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/env_vars_example:5"
+      ],
+      "reads": [
+        "fastlane/Fastfile:41"
+      ]
+    },
+    {
+      "key": "COMMIT_CHANGES_TO_GIT",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/bump.sh:59",
+        "fastlane/env_vars_example:17"
+      ],
+      "reads": [
+        "fastlane/Fastfile:23"
+      ]
+    },
+    {
+      "key": "RESET_GIT_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/env_vars_example:18"
+      ],
+      "reads": [
+        "fastlane/Fastfile:50"
+      ]
+    },
+    {
+      "key": "INCREMENT_BUILD_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/bump.sh:61",
+        "fastlane/env_vars_example:10"
+      ],
+      "reads": [
+        "fastlane/Fastfile:122"
+      ]
+    },
+    {
+      "key": "INCREMENT_BUILD_NUMBER_MESSAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:135"
+      ],
+      "reads": [
+        "fastlane/Fastfile:135"
+      ]
+    },
+    {
+      "key": "INCREMENT_VERSION_NUMBER_MESSAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:104"
+      ],
+      "reads": [
+        "fastlane/Fastfile:104"
+      ]
+    },
+    {
+      "key": "BUILD_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/bump.sh:62",
+        "fastlane/env_vars_example:14"
+      ],
+      "reads": [
+        "fastlane/Fastfile:123"
+      ]
+    },
+    {
+      "key": "VERSION_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/bump.sh:66",
+        "fastlane/env_vars_example:12"
+      ],
+      "reads": [
+        "fastlane/Fastfile:83"
+      ]
+    },
+    {
+      "key": "BUMP_BUILD_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/bump.sh:10"
+      ],
+      "reads": [
+        "scripts/bump.sh:10"
+      ]
+    },
+    {
+      "key": "BUMP_VERSION_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/bump.sh:12"
+      ],
+      "reads": [
+        "scripts/bump.sh:12"
+      ]
+    },
+    {
+      "key": "CREATE_PR",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/bump.sh:13"
+      ],
+      "reads": [
+        "scripts/bump.sh:13"
+      ]
+    },
+    {
+      "key": "PR_REVIEWERS",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/bump.sh:9"
+      ],
+      "reads": [
+        "scripts/bump.sh:9"
+      ]
+    },
+    {
+      "key": "PR_EXTRA_MESSAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/bump.sh:14"
+      ],
+      "reads": [
+        "scripts/bump.sh:14"
+      ]
+    },
+    {
+      "key": "AWS_REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:6",
+        "fastlane/.env.android.pr:7",
+        "fastlane/.env.android.release:6",
+        "fastlane/.env.ios.beta:6",
+        "fastlane/.env.ios.pr:7",
+        "fastlane/.env.ios.release:6",
+        "fastlane/.env.ios.simulator:4",
+        ".github/workflows/e2e-android-template.yml:172",
+        ".github/workflows/e2e-ios-template.yml:159",
+        ".github/workflows/e2e-maestro-template.yml:120",
+        "fastlane/env_vars_example:79"
+      ],
+      "reads": [
+        "fastlane/Fastfile:284"
+      ]
+    },
+    {
+      "key": "AWS_BUCKET_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-release.yml:65",
+        "fastlane/.env.android.pr:4",
+        "fastlane/.env.ios.pr:4",
+        ".github/workflows/build-android-beta.yml:66",
+        ".github/workflows/build-ios-beta.yml:60",
+        ".github/workflows/build-ios-beta.yml:124",
+        ".github/workflows/build-ios-release.yml:76",
+        ".github/workflows/build-ios-release.yml:125",
+        "fastlane/env_vars_example:77"
+      ],
+      "reads": [
+        "fastlane/Fastfile:285"
+      ]
+    },
+    {
+      "key": "AWS_BUCKET_DNS_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:4",
+        "fastlane/.env.android.pr:5",
+        "fastlane/.env.android.release:4",
+        "fastlane/.env.ios.beta:4",
+        "fastlane/.env.ios.pr:5",
+        "fastlane/.env.ios.release:4",
+        "fastlane/.env.ios.simulator:2"
+      ],
+      "reads": [
+        "fastlane/Fastfile:286"
+      ]
+    },
+    {
+      "key": "AWS_FOLDER_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/.env.android.beta:5",
+        "fastlane/.env.android.pr:6",
+        "fastlane/.env.android.release:5",
+        "fastlane/.env.ios.beta:5",
+        "fastlane/.env.ios.pr:6",
+        "fastlane/.env.ios.release:5",
+        "fastlane/.env.ios.simulator:3",
+        "fastlane/env_vars_example:78"
+      ],
+      "reads": [
+        "fastlane/Fastfile:291"
+      ]
+    },
+    {
+      "key": "AWS_ACCESS_KEY_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-pr.yml:50",
+        ".github/workflows/build-pr.yml:66",
+        ".github/workflows/build-pr.yml:103",
+        ".github/workflows/build-pr.yml:113",
+        "fastlane/env_vars_example:75"
+      ],
+      "reads": [
+        "fastlane/Fastfile:302"
+      ]
+    },
+    {
+      "key": "AWS_SECRET_ACCESS_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-pr.yml:51",
+        ".github/workflows/build-pr.yml:67",
+        ".github/workflows/build-pr.yml:104",
+        ".github/workflows/build-pr.yml:114",
+        "fastlane/env_vars_example:76"
+      ],
+      "reads": [
+        "fastlane/Fastfile:303"
+      ]
+    },
+    {
+      "key": "MATTERMOST_WEBHOOK_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-release.yml:50",
+        ".github/workflows/build-ios-release.yml:56",
+        ".github/workflows/build-android-beta.yml:51",
+        ".github/workflows/build-android-beta.yml:67",
+        ".github/workflows/build-android-release.yml:66",
+        ".github/workflows/build-ios-beta.yml:52",
+        ".github/workflows/build-ios-beta.yml:61",
+        ".github/workflows/build-ios-beta.yml:104",
+        ".github/workflows/build-ios-beta.yml:125",
+        ".github/workflows/build-ios-release.yml:77",
+        ".github/workflows/build-ios-release.yml:117",
+        ".github/workflows/build-ios-release.yml:126",
+        ".github/workflows/build-pr.yml:58",
+        ".github/workflows/build-pr.yml:68",
+        ".github/workflows/build-pr.yml:105",
+        ".github/workflows/build-pr.yml:115",
+        "fastlane/env_vars_example:2"
+      ],
+      "reads": [
+        "fastlane/Fastfile:1080"
+      ]
+    },
+    {
+      "key": "TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/github-release.yml:50",
+        ".github/workflows/build-ios-beta.yml:51",
+        ".github/workflows/build-ios-beta.yml:59",
+        ".github/workflows/build-ios-release.yml:116",
+        ".github/workflows/build-ios-release.yml:124",
+        ".github/workflows/compatibility-matrix-testing.yml:292",
+        ".github/workflows/e2e-detox-pr.yml:538",
+        ".github/workflows/github-release.yml:93"
+      ],
+      "reads": [
+        "fastlane/Fastfile:379"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "fastlane/Fastfile:18"
+      ],
+      "reads": [
+        "fastlane/Fastfile:18"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/github-release.yml:226",
+        ".github/workflows/build-ios-beta.yml:53",
+        ".github/workflows/build-ios-beta.yml:62",
+        ".github/workflows/build-ios-release.yml:118",
+        ".github/workflows/compatibility-matrix-testing.yml:133",
+        ".github/workflows/compatibility-matrix-testing.yml:293",
+        ".github/workflows/compatibility-matrix-testing.yml:640",
+        ".github/workflows/e2e-android-template.yml:809",
+        ".github/workflows/e2e-detox-pr.yml:401",
+        ".github/workflows/e2e-detox-pr.yml:539",
+        ".github/workflows/e2e-detox-pr.yml:1285",
+        ".github/workflows/e2e-detox-pr.yml:1425",
+        ".github/workflows/e2e-ios-template.yml:1222",
+        ".github/workflows/e2e-maestro-template.yml:696",
+        ".github/workflows/e2e-maestro-template.yml:1445",
+        ".github/workflows/github-release.yml:51",
+        ".github/workflows/github-release.yml:94",
+        ".github/workflows/github-release.yml:232"
+      ],
+      "reads": [
+        "fastlane/Fastfile:396"
+      ]
+    },
+    {
+      "key": "SNYK_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/github-release.yml:66",
+        ".github/workflows/github-release.yml:109",
+        ".github/workflows/github-release.yml:165"
+      ],
+      "reads": [
+        ".github/workflows/github-release.yml:66"
+      ]
+    },
+    {
+      "key": "STORE_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-release.yml:37",
+        ".github/workflows/build-android-beta.yml:37",
+        ".github/workflows/build-pr.yml:95",
+        ".github/workflows/compatibility-matrix-testing.yml:325",
+        ".github/workflows/compatibility-matrix-testing.yml:368",
+        ".github/workflows/e2e-detox-pr.yml:617",
+        ".github/workflows/e2e-detox-pr.yml:714"
+      ],
+      "reads": [
+        ".github/actions/prepare-android-build/action.yaml:41"
+      ]
+    },
+    {
+      "key": "STORE_ALIAS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-release.yml:38",
+        ".github/workflows/build-android-beta.yml:38",
+        ".github/workflows/build-pr.yml:96",
+        ".github/workflows/compatibility-matrix-testing.yml:326",
+        ".github/workflows/compatibility-matrix-testing.yml:369",
+        ".github/workflows/e2e-detox-pr.yml:618",
+        ".github/workflows/e2e-detox-pr.yml:715"
+      ],
+      "reads": [
+        ".github/actions/prepare-android-build/action.yaml:44"
+      ]
+    },
+    {
+      "key": "STORE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-release.yml:39",
+        ".github/workflows/build-android-beta.yml:39",
+        ".github/workflows/build-pr.yml:97",
+        ".github/workflows/compatibility-matrix-testing.yml:327",
+        ".github/workflows/compatibility-matrix-testing.yml:370",
+        ".github/workflows/e2e-detox-pr.yml:619",
+        ".github/workflows/e2e-detox-pr.yml:716"
+      ],
+      "reads": [
+        ".github/actions/prepare-android-build/action.yaml:45"
+      ]
+    },
+    {
+      "key": "MATTERMOST_BUILD_GH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-release.yml:40",
+        ".github/workflows/build-android-beta.yml:40",
+        ".github/workflows/build-pr.yml:98",
+        ".github/workflows/compatibility-matrix-testing.yml:328",
+        ".github/workflows/compatibility-matrix-testing.yml:371",
+        ".github/workflows/e2e-detox-pr.yml:620",
+        ".github/workflows/e2e-detox-pr.yml:717"
+      ],
+      "reads": [
+        ".github/actions/prepare-android-build/action.yaml:33"
+      ]
+    },
+    {
+      "key": "USE_CCACHE",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/Podfile:19"
+      ],
+      "reads": [
+        "ios/Podfile:19"
+      ]
+    },
+    {
+      "key": "EX_DEV_CLIENT_NETWORK_INSPECTOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/Podfile:25"
+      ],
+      "reads": [
+        "ios/Podfile:25"
+      ]
+    },
+    {
+      "key": "RCT_USE_RN_DEP",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/Podfile:26"
+      ],
+      "reads": [
+        "ios/Podfile:26"
+      ]
+    },
+    {
+      "key": "RCT_USE_PREBUILT_RNCORE",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/Podfile:27"
+      ],
+      "reads": [
+        "ios/Podfile:27"
+      ]
+    },
+    {
+      "key": "EXPO_USE_PRECOMPILED_MODULES",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/Podfile:28"
+      ],
+      "reads": [
+        "ios/Podfile:28"
+      ]
+    },
+    {
+      "key": "RCT_HERMES_V1_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/Podfile:29"
+      ],
+      "reads": [
+        "ios/Podfile:29"
+      ]
+    },
+    {
+      "key": "DWARF_DSYM_FOLDER_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/uploadDebugSymbols.sh:7"
+      ],
+      "reads": [
+        "ios/uploadDebugSymbols.sh:7"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/bundleReactNative.sh:3"
+      ],
+      "reads": [
+        "ios/bundleReactNative.sh:3"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/bump.sh:75"
+      ],
+      "reads": [
+        "fastlane/Fastfile:17"
+      ]
+    },
+    {
+      "key": "IOS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/package.json:54",
+        ".github/workflows/e2e-android-template.yml:196",
+        ".github/workflows/e2e-ios-template.yml:183",
+        ".github/workflows/e2e-ios-template.yml:275",
+        ".github/workflows/e2e-maestro-template.yml:737",
+        ".github/workflows/e2e-maestro-template.yml:1486"
+      ],
+      "reads": [
+        "detox/e2e/config.js:4"
+      ]
+    },
+    {
+      "key": "CI_NODE_INDEX",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/config.js:5"
+      ],
+      "reads": [
+        "detox/e2e/config.js:5"
+      ]
+    },
+    {
+      "key": "DETOX_MAX_WORKERS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/run_detox.sh:9"
+      ],
+      "reads": [
+        "detox/e2e/config.js:6"
+      ]
+    },
+    {
+      "key": "LOW_BANDWIDTH_MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-ios-template.yml:907"
+      ],
+      "reads": [
+        "detox/e2e/config.js:13"
+      ]
+    },
+    {
+      "key": "DETOX_SETUP_DONE",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/test/setup.ts:380"
+      ],
+      "reads": [
+        "detox/e2e/test/setup.ts:279"
+      ]
+    },
+    {
+      "key": "DETOX_TEST_RETRIES",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/test/setup.ts:252"
+      ],
+      "reads": [
+        "detox/e2e/test/setup.ts:252"
+      ]
+    },
+    {
+      "key": "SITE_2_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:185",
+        ".github/workflows/e2e-android-template.yml:536",
+        ".github/workflows/e2e-ios-template.yml:172",
+        ".github/workflows/e2e-ios-template.yml:909"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:15"
+      ]
+    },
+    {
+      "key": "SITE_3_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:186",
+        ".github/workflows/e2e-android-template.yml:537",
+        ".github/workflows/e2e-detox-pr.yml:436",
+        ".github/workflows/e2e-detox-pr.yml:462",
+        ".github/workflows/e2e-detox-pr.yml:769",
+        ".github/workflows/e2e-ios-template.yml:173",
+        ".github/workflows/e2e-ios-template.yml:910"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:16"
+      ]
+    },
+    {
+      "key": "IOS_SITE_1_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-detox-pr.yml:434",
+        ".github/workflows/e2e-detox-pr.yml:460",
+        ".github/workflows/e2e-detox-pr.yml:767"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:9"
+      ]
+    },
+    {
+      "key": "IOS_SITE_2_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-detox-pr.yml:435",
+        ".github/workflows/e2e-detox-pr.yml:461",
+        ".github/workflows/e2e-detox-pr.yml:768"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:10"
+      ]
+    },
+    {
+      "key": "ANDROID_SITE_1_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-detox-pr.yml:432",
+        ".github/workflows/e2e-detox-pr.yml:458",
+        ".github/workflows/e2e-detox-pr.yml:765"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:9"
+      ]
+    },
+    {
+      "key": "ANDROID_SITE_2_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-detox-pr.yml:433",
+        ".github/workflows/e2e-detox-pr.yml:459",
+        ".github/workflows/e2e-detox-pr.yml:766"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:10"
+      ]
+    },
+    {
+      "key": "ADMIN_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:174",
+        "detox/README.md:25",
+        ".github/workflows/compatibility-matrix-testing.yml:243",
+        ".github/workflows/e2e-detox-pr.yml:791",
+        ".github/workflows/e2e-ios-template.yml:161",
+        ".github/workflows/e2e-maestro-template.yml:115",
+        ".github/workflows/e2e-maestro-template.yml:273",
+        ".github/workflows/e2e-maestro-template.yml:891"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:31"
+      ]
+    },
+    {
+      "key": "ADMIN_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:175",
+        ".github/workflows/compatibility-matrix-testing.yml:244",
+        ".github/workflows/e2e-detox-pr.yml:792",
+        ".github/workflows/e2e-ios-template.yml:162",
+        ".github/workflows/e2e-maestro-template.yml:116",
+        ".github/workflows/e2e-maestro-template.yml:274",
+        ".github/workflows/e2e-maestro-template.yml:892"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:32"
+      ]
+    },
+    {
+      "key": "ADMIN_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:173",
+        ".github/workflows/e2e-ios-template.yml:160",
+        ".github/workflows/e2e-maestro-template.yml:114",
+        ".github/workflows/e2e-maestro-template.yml:272",
+        ".github/workflows/e2e-maestro-template.yml:890"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:30"
+      ]
+    },
+    {
+      "key": "ADMIN_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/fixtures/seed.ts:309"
+      ],
+      "reads": [
+        "detox/maestro/fixtures/poll_for_channel.ts:12"
+      ]
+    },
+    {
+      "key": "SMTP_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/support/test_config.ts:29"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:29"
+      ]
+    },
+    {
+      "key": "LDAP_SERVER",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/support/test_config.ts:33"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:33"
+      ]
+    },
+    {
+      "key": "LDAP_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/support/test_config.ts:34"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:34"
+      ]
+    },
+    {
+      "key": "WEBHOOK_PUBLIC_BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:528",
+        ".github/workflows/e2e-ios-template.yml:689"
+      ],
+      "reads": [
+        "detox/scripts/start_webhook_sidecar.sh:140"
+      ]
+    },
+    {
+      "key": "WEBHOOK_SIDECAR_READY",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/start_webhook_sidecar.sh:56",
+        "detox/scripts/start_webhook_sidecar.sh:71"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:38"
+      ]
+    },
+    {
+      "key": "WEBHOOK_CALLBACKS_REACHABLE",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/start_webhook_sidecar.sh:57",
+        "detox/scripts/start_webhook_sidecar.sh:61",
+        "detox/scripts/start_webhook_sidecar.sh:72"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:62"
+      ]
+    },
+    {
+      "key": "CLOUDFLARED_TUNNEL_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:529",
+        ".github/workflows/e2e-ios-template.yml:690"
+      ],
+      "reads": [
+        "detox/scripts/start_webhook_sidecar.sh:184"
+      ]
+    },
+    {
+      "key": "WEBHOOK_CURL_CONNECT_TIMEOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/start_webhook_sidecar.sh:30"
+      ],
+      "reads": [
+        "detox/scripts/start_webhook_sidecar.sh:30"
+      ]
+    },
+    {
+      "key": "WEBHOOK_CURL_MAX_TIME",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/start_webhook_sidecar.sh:31"
+      ],
+      "reads": [
+        "detox/scripts/start_webhook_sidecar.sh:31"
+      ]
+    },
+    {
+      "key": "WEBHOOK_TUNNEL_ATTEMPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/start_webhook_sidecar.sh:32"
+      ],
+      "reads": [
+        "detox/scripts/start_webhook_sidecar.sh:32"
+      ]
+    },
+    {
+      "key": "WEBHOOK_TUNNEL_WAIT_SECS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/start_webhook_sidecar.sh:33"
+      ],
+      "reads": [
+        "detox/scripts/start_webhook_sidecar.sh:33"
+      ]
+    },
+    {
+      "key": "WEBHOOK_TUNNEL_TOTAL_BUDGET_SECS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/start_webhook_sidecar.sh:36"
+      ],
+      "reads": [
+        "detox/scripts/start_webhook_sidecar.sh:36"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/start_webhook_sidecar.sh:24"
+      ],
+      "reads": [
+        "detox/scripts/start_webhook_sidecar.sh:24",
+        ".github/workflows/e2e-android-template.yml:553",
+        ".github/workflows/e2e-android-template.yml:568",
+        ".github/workflows/e2e-ios-template.yml:797",
+        ".github/workflows/e2e-ios-template.yml:818",
+        ".github/workflows/e2e-ios-template.yml:859",
+        ".github/workflows/e2e-ios-template.yml:884",
+        ".github/workflows/e2e-ios-template.yml:920",
+        ".github/workflows/e2e-maestro-template.yml:412",
+        ".github/workflows/e2e-maestro-template.yml:428",
+        ".github/workflows/e2e-maestro-template.yml:481",
+        ".github/workflows/e2e-maestro-template.yml:499",
+        ".github/workflows/e2e-maestro-template.yml:1101",
+        ".github/workflows/e2e-maestro-template.yml:1117",
+        ".github/workflows/e2e-maestro-template.yml:1185",
+        ".github/workflows/e2e-maestro-template.yml:1203",
+        ".github/workflows/e2e-maestro-template.yml:1248",
+        ".github/workflows/e2e-maestro-template.yml:1266"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/preboot_ios_simulator.sh:248"
+      ],
+      "reads": [
+        "detox/scripts/preboot_ios_simulator.sh:248",
+        ".github/actions/test-coverage/action.yml:40",
+        ".github/actions/test-coverage/action.yml:41",
+        ".github/actions/test-coverage/action.yml:61",
+        ".github/actions/test-coverage/action.yml:86",
+        ".github/actions/test-coverage/action.yml:91",
+        ".github/actions/test-coverage/action.yml:92",
+        ".github/actions/test-coverage/action.yml:93",
+        ".github/actions/test-coverage/action.yml:95",
+        ".github/actions/test-coverage/action.yml:131",
+        ".github/workflows/e2e-android-template.yml:342",
+        ".github/workflows/e2e-android-template.yml:428",
+        ".github/workflows/e2e-android-template.yml:429",
+        ".github/workflows/e2e-android-template.yml:435",
+        ".github/workflows/e2e-detox-pr.yml:522",
+        ".github/workflows/e2e-detox-pr.yml:611",
+        ".github/workflows/e2e-detox-pr.yml:708",
+        ".github/workflows/e2e-ios-template.yml:334",
+        ".github/workflows/e2e-ios-template.yml:632",
+        ".github/workflows/e2e-ios-template.yml:710",
+        ".github/workflows/e2e-maestro-template.yml:905",
+        ".github/workflows/e2e-maestro-template.yml:906",
+        ".github/workflows/e2e-maestro-template.yml:907",
+        ".github/workflows/e2e-maestro-template.yml:912"
+      ]
+    },
+    {
+      "key": "MM_FEATUREFLAGS_CUSTOMPROFILEATTRIBUTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/support/test_config.ts:67"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:67"
+      ]
+    },
+    {
+      "key": "MM_SERVER_HAS_CHANNEL_ATTRIBUTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/global_setup.js:267"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:73"
+      ]
+    },
+    {
+      "key": "MM_SERVER_HAS_SHARED_CHANNELS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/global_setup.js:311"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:76"
+      ]
+    },
+    {
+      "key": "MM_SERVER_MAX_FILE_SIZE_PINNED",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/global_setup.js:327"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:77"
+      ]
+    },
+    {
+      "key": "MM_SERVER_POLICY_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/global_setup.js:290"
+      ],
+      "reads": [
+        "detox/e2e/support/test_config.ts:85"
+      ]
+    },
+    {
+      "key": "MM_E2E_IOS_BUNDLE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/e2e/support/utils/managed_config.ts:37"
+      ],
+      "reads": [
+        "detox/e2e/support/utils/managed_config.ts:37"
+      ]
+    },
+    {
+      "key": "E2E_SERVER_ROLE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:340",
+        ".github/workflows/e2e-ios-template.yml:332"
+      ],
+      "reads": [
+        "detox/e2e/support/server_role.ts:5"
+      ]
+    },
+    {
+      "key": "E2E_POOL_GUARD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:341",
+        ".github/workflows/e2e-ios-template.yml:333"
+      ],
+      "reads": [
+        "detox/e2e/support/server_api/pool_guard.ts:15"
+      ]
+    },
+    {
+      "key": "AGENTS_PLUGIN_DOWNLOAD_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/provision/env.ts:11"
+      ],
+      "reads": [
+        "detox/provision/env.ts:11"
+      ]
+    },
+    {
+      "key": "DEVICE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:178",
+        ".github/actions/generate-specs/action.yml:60",
+        ".github/workflows/e2e-ios-template.yml:165",
+        ".github/workflows/e2e-maestro-template.yml:224"
+      ],
+      "reads": [
+        "detox/utils/generate_detox_config_ci.js:7"
+      ]
+    },
+    {
+      "key": "DEVICE_OS_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:179",
+        ".github/actions/generate-specs/action.yml:61",
+        ".github/workflows/e2e-ios-template.yml:166",
+        ".github/workflows/e2e-maestro-template.yml:225"
+      ],
+      "reads": [
+        "detox/utils/generate_detox_config_ci.js:8"
+      ]
+    },
+    {
+      "key": "AVD_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:198",
+        ".github/workflows/e2e-maestro-template.yml:998"
+      ],
+      "reads": [
+        "detox/utils/generate_detox_config_ci.js:9"
+      ]
+    },
+    {
+      "key": "SDK_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:199"
+      ],
+      "reads": [
+        ".github/workflows/e2e-android-template.yml:555"
+      ]
+    },
+    {
+      "key": "SIMULATOR_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-ios-template.yml:632"
+      ],
+      "reads": [
+        "detox/utils/generate_detox_config_ci.js:10"
+      ]
+    },
+    {
+      "key": "IOS_SIMULATOR_DEVICE",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/disable_ios_autofill.js:304"
+      ],
+      "reads": [
+        "detox/utils/disable_ios_autofill.js:304"
+      ]
+    },
+    {
+      "key": "IOS_SIMULATOR_OS_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/disable_ios_autofill.js:305"
+      ],
+      "reads": [
+        "detox/utils/disable_ios_autofill.js:305"
+      ]
+    },
+    {
+      "key": "PREBOOT_PREWARM_SECS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/preboot_ios_simulator.sh:25"
+      ],
+      "reads": [
+        "detox/scripts/preboot_ios_simulator.sh:25"
+      ]
+    },
+    {
+      "key": "PREBOOT_SKIP_PREWARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:226"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_ci_batches.sh:201"
+      ]
+    },
+    {
+      "key": "ANDROID_AVD_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/create_android_emulator.sh:19"
+      ],
+      "reads": [
+        "detox/create_android_emulator.sh:20"
+      ]
+    },
+    {
+      "key": "MM_ANDROID_EMULATOR_RAM_MB",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/create_android_emulator.sh:14"
+      ],
+      "reads": [
+        "detox/create_android_emulator.sh:14"
+      ]
+    },
+    {
+      "key": "BOOTSTRAP_ONLY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:994"
+      ],
+      "reads": [
+        "detox/create_android_emulator.sh:236"
+      ]
+    },
+    {
+      "key": "MAESTRO_ANDROID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:995"
+      ],
+      "reads": [
+        "detox/create_android_emulator.sh:218"
+      ]
+    },
+    {
+      "key": "TESTS_ONLY",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/run_android_ci_shard.sh:92"
+      ],
+      "reads": [
+        "detox/create_android_emulator.sh:481"
+      ]
+    },
+    {
+      "key": "MAX_ATTEMPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:538",
+        ".github/workflows/e2e-maestro-template.yml:999"
+      ],
+      "reads": [
+        "detox/scripts/run_android_ci_shard.sh:20"
+      ]
+    },
+    {
+      "key": "ATTEMPT_TIMEOUT_MIN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:539",
+        ".github/workflows/e2e-maestro-template.yml:1000"
+      ],
+      "reads": [
+        "detox/scripts/run_android_ci_shard.sh:21"
+      ]
+    },
+    {
+      "key": "MM_E2E_NODE_MAX_OLD_SPACE_SIZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/run_detox.sh:13"
+      ],
+      "reads": [
+        "detox/scripts/run_detox.sh:13"
+      ]
+    },
+    {
+      "key": "MM_GRADLE_WORKERS_MAX",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/run_android_gradle_build.sh:27"
+      ],
+      "reads": [
+        "detox/scripts/run_android_gradle_build.sh:27"
+      ]
+    },
+    {
+      "key": "MM_GRADLE_XMX_MB",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/run_android_gradle_build.sh:28"
+      ],
+      "reads": [
+        "detox/scripts/run_android_gradle_build.sh:28"
+      ]
+    },
+    {
+      "key": "TEST_USER_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/scripts/run_channel_sync_two_device.sh:58"
+      ],
+      "reads": [
+        "detox/maestro/subflows/auth/login.yml:241"
+      ]
+    },
+    {
+      "key": "TEST_USER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/scripts/run_channel_sync_two_device.sh:59"
+      ],
+      "reads": [
+        "detox/maestro/lib/env.ts:60"
+      ]
+    },
+    {
+      "key": "TEST_CHANNEL_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/fixtures/seed.ts:312",
+        "detox/maestro/fixtures/calls_seed.ts:115"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_calls_two_device.sh:53"
+      ]
+    },
+    {
+      "key": "TEST_CHANNEL_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/fixtures/seed.ts:313",
+        "detox/maestro/fixtures/calls_seed.ts:116"
+      ],
+      "reads": [
+        "detox/maestro/fixtures/poll_for_message.ts:11"
+      ]
+    },
+    {
+      "key": "TEST_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/fixtures/seed.ts:311",
+        "detox/maestro/fixtures/calls_seed.ts:114"
+      ],
+      "reads": [
+        "detox/maestro/fixtures/poll_for_channel.ts:11"
+      ]
+    },
+    {
+      "key": "TEST_TEAM_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/fixtures/seed.ts:310",
+        "detox/maestro/fixtures/calls_seed.ts:113"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_ci_batches.sh:93"
+      ]
+    },
+    {
+      "key": "SYNC_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/scripts/run_calls_two_device.sh:25",
+        "detox/maestro/scripts/run_channel_sync_two_device.sh:21",
+        "detox/maestro/scripts/run_two_device.sh:10"
+      ],
+      "reads": [
+        "detox/maestro/fixtures/poll_for_message.ts:10"
+      ]
+    },
+    {
+      "key": "USER_A_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/fixtures/seed.ts:328",
+        "detox/maestro/fixtures/calls_seed.ts:130"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_calls_two_device.sh:49"
+      ]
+    },
+    {
+      "key": "USER_A_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/fixtures/seed.ts:329",
+        "detox/maestro/fixtures/calls_seed.ts:131"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_calls_two_device.sh:50"
+      ]
+    },
+    {
+      "key": "USER_B_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/fixtures/seed.ts:331",
+        "detox/maestro/fixtures/calls_seed.ts:133"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_calls_two_device.sh:92"
+      ]
+    },
+    {
+      "key": "USER_B_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/fixtures/seed.ts:332",
+        "detox/maestro/fixtures/calls_seed.ts:134"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_calls_two_device.sh:93"
+      ]
+    },
+    {
+      "key": "DEVICE_A_UDID",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/README.md:312"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_calls_two_device.sh:17"
+      ]
+    },
+    {
+      "key": "DEVICE_B_UDID",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/README.md:312"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_calls_two_device.sh:18"
+      ]
+    },
+    {
+      "key": "MAESTRO_APP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:453",
+        ".github/workflows/e2e-maestro-template.yml:524",
+        ".github/workflows/e2e-maestro-template.yml:1134",
+        ".github/workflows/e2e-maestro-template.yml:1220",
+        ".github/workflows/e2e-maestro-template.yml:1283"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_calls_two_device.sh:22"
+      ]
+    },
+    {
+      "key": "MAESTRO_BIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/scripts/run_ci_batches.sh:43"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_ci_batches.sh:43"
+      ]
+    },
+    {
+      "key": "MAESTRO_DRIVER_STARTUP_TIMEOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:312",
+        ".github/workflows/e2e-maestro-template.yml:340",
+        ".github/workflows/e2e-maestro-template.yml:1048"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_ci_batches.sh:45"
+      ]
+    },
+    {
+      "key": "OUTPUT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/generate_unified_report.js:120"
+      ],
+      "reads": [
+        "detox/generate_unified_report.js:120"
+      ]
+    },
+    {
+      "key": "PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/generate-specs/action.yml:63",
+        "detox/maestro/scripts/run_ci_batches.sh:78",
+        ".github/actions/compute-e2e-build-fingerprint/action.yml:30",
+        ".github/actions/s3-build-cache/action.yml:69",
+        ".github/workflows/e2e-detox-pr.yml:345",
+        ".github/workflows/e2e-flake-verify.yml:197"
+      ],
+      "reads": [
+        ".github/actions/generate-specs/split-tests.js:382"
+      ]
+    },
+    {
+      "key": "FLOW_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:337",
+        ".github/workflows/e2e-maestro-template.yml:1047"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_ci_batches.sh:155"
+      ]
+    },
+    {
+      "key": "SIMULATOR_TIMEZONE",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/scripts/run_timezone_test.sh:93"
+      ],
+      "reads": [
+        "detox/maestro/scripts/set_timezone.js:8"
+      ]
+    },
+    {
+      "key": "EXPECTED_TIMEZONE_REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/scripts/run_timezone_test.sh:94"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_ci_batches.sh:72"
+      ]
+    },
+    {
+      "key": "E2E_IOS_DEVICE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:126",
+        ".github/workflows/e2e-maestro-template.yml:338"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_ci_batches.sh:202"
+      ]
+    },
+    {
+      "key": "E2E_IOS_DEVICE_OS_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:127",
+        ".github/workflows/e2e-maestro-template.yml:339"
+      ],
+      "reads": [
+        "detox/maestro/scripts/run_ci_batches.sh:203"
+      ]
+    },
+    {
+      "key": "LAUNCH_READY_TIMEOUT_SECS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/scripts/reset_ios_app.sh:21"
+      ],
+      "reads": [
+        "detox/maestro/scripts/reset_ios_app.sh:21"
+      ]
+    },
+    {
+      "key": "CONFIG_CONNECT_TIMEOUT_SECS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/scripts/apply_client_config_value.sh:49"
+      ],
+      "reads": [
+        "detox/maestro/scripts/apply_client_config_value.sh:49"
+      ]
+    },
+    {
+      "key": "CONFIG_MAX_TIME_SECS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/scripts/apply_client_config_value.sh:50"
+      ],
+      "reads": [
+        "detox/maestro/scripts/apply_client_config_value.sh:50"
+      ]
+    },
+    {
+      "key": "CONFIG_DIAGNOSIS_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:412"
+      ],
+      "reads": [
+        "detox/maestro/scripts/apply_client_config_value.sh:51"
+      ]
+    },
+    {
+      "key": "CONFIG_TIMED_OUT_WRITE_SETTLE_SECS",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/maestro/scripts/apply_client_config_value.sh:57"
+      ],
+      "reads": [
+        "detox/maestro/scripts/apply_client_config_value.sh:57"
+      ]
+    },
+    {
+      "key": "PARALLELISM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/generate-specs/action.yml:57"
+      ],
+      "reads": [
+        ".github/actions/generate-specs/split-tests.js:374"
+      ]
+    },
+    {
+      "key": "SEARCH_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/generate-specs/action.yml:58"
+      ],
+      "reads": [
+        ".github/actions/generate-specs/split-tests.js:373"
+      ]
+    },
+    {
+      "key": "SPEC_FILES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/generate-specs/action.yml:59"
+      ],
+      "reads": [
+        ".github/actions/generate-specs/split-tests.js:386"
+      ]
+    },
+    {
+      "key": "DURATIONS_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/generate-specs/action.yml:62"
+      ],
+      "reads": [
+        ".github/actions/generate-specs/split-tests.js:378"
+      ]
+    },
+    {
+      "key": "MUTATION_TARGETS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/generate-specs/action.yml:64"
+      ],
+      "reads": [
+        ".github/actions/generate-specs/split-tests.js:381"
+      ]
+    },
+    {
+      "key": "MUTATION_MANIFEST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/generate-specs/split-tests.js:380"
+      ],
+      "reads": [
+        ".github/actions/generate-specs/split-tests.js:380"
+      ]
+    },
+    {
+      "key": "PLATFORM_DATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/generate_unified_report.js:119"
+      ],
+      "reads": [
+        "detox/generate_unified_report.js:119"
+      ]
+    },
+    {
+      "key": "ZEPHYR_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:189",
+        ".github/workflows/e2e-ios-template.yml:176",
+        ".github/workflows/e2e-maestro-template.yml:133"
+      ],
+      "reads": [
+        "detox/utils/test_cases.js:74"
+      ]
+    },
+    {
+      "key": "MATTERMOST_CMT_WEBHOOK_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/compatibility-matrix-testing.yml:1023",
+        ".github/workflows/e2e-android-template.yml:820",
+        ".github/workflows/e2e-detox-pr.yml:1288",
+        ".github/workflows/e2e-ios-template.yml:1233",
+        ".github/workflows/e2e-maestro-template.yml:704",
+        ".github/workflows/e2e-maestro-template.yml:1453"
+      ],
+      "reads": [
+        "detox/utils/cmt-channel-notify.js:96"
+      ]
+    },
+    {
+      "key": "MATTERMOST_MASTER_HEALTH_WEBHOOK_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:819",
+        ".github/workflows/e2e-detox-pr.yml:1287",
+        ".github/workflows/e2e-ios-template.yml:1232",
+        ".github/workflows/e2e-maestro-template.yml:703",
+        ".github/workflows/e2e-maestro-template.yml:1452"
+      ],
+      "reads": [
+        "detox/utils/cmt-channel-notify.js:99"
+      ]
+    },
+    {
+      "key": "TSIO_CONFIG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:659",
+        ".github/workflows/e2e-android-template.yml:774",
+        ".github/workflows/e2e-android-template.yml:810",
+        ".github/workflows/e2e-ios-template.yml:1187",
+        ".github/workflows/e2e-ios-template.yml:1223",
+        ".github/workflows/e2e-maestro-template.yml:697",
+        ".github/workflows/e2e-maestro-template.yml:1408",
+        ".github/workflows/e2e-maestro-template.yml:1446"
+      ],
+      "reads": [
+        "detox/utils/resolve-tsio-job-config.sh:19"
+      ]
+    },
+    {
+      "key": "TSIO_SHARD_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:660",
+        ".github/workflows/e2e-android-template.yml:762",
+        ".github/workflows/e2e-android-template.yml:775",
+        ".github/workflows/e2e-ios-template.yml:1175",
+        ".github/workflows/e2e-ios-template.yml:1188",
+        ".github/workflows/e2e-maestro-template.yml:647",
+        ".github/workflows/e2e-maestro-template.yml:1396",
+        ".github/workflows/e2e-maestro-template.yml:1409"
+      ],
+      "reads": [
+        "detox/utils/resolve-tsio-job-config.sh:20"
+      ]
+    },
+    {
+      "key": "ACTIONS_ID_TOKEN_REQUEST_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/tsio-report-status.js:137"
+      ],
+      "reads": [
+        "detox/utils/tsio-report-status.js:137"
+      ]
+    },
+    {
+      "key": "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/tsio-report-status.js:138"
+      ],
+      "reads": [
+        "detox/utils/tsio-report-status.js:138"
+      ]
+    },
+    {
+      "key": "GITHUB_SERVER_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/tsio-report-status.js:53"
+      ],
+      "reads": [
+        "detox/utils/tsio-report-status.js:53"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/compatibility-matrix-testing.yml:65",
+        ".github/workflows/e2e-detox-pr.yml:346"
+      ],
+      "reads": [
+        "detox/utils/tsio-report-status.js:54",
+        ".github/workflows/compatibility-matrix-testing.yml:73",
+        ".github/workflows/e2e-detox-pr.yml:360",
+        ".github/workflows/e2e-detox-pr.yml:365",
+        ".github/workflows/e2e-detox-pr.yml:1431"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/tsio-report-status.js:47"
+      ],
+      "reads": [
+        "detox/utils/tsio-report-status.js:47",
+        ".github/workflows/compatibility-matrix-testing.yml:73",
+        ".github/workflows/e2e-detox-pr.yml:360",
+        ".github/workflows/e2e-detox-pr.yml:365",
+        ".github/workflows/e2e-detox-pr.yml:1433"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ATTEMPT",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/tsio-report-status.js:48"
+      ],
+      "reads": [
+        "detox/utils/tsio-report-status.js:48",
+        ".github/workflows/compatibility-matrix-testing.yml:74",
+        ".github/workflows/e2e-detox-pr.yml:361",
+        ".github/workflows/e2e-detox-pr.yml:366"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:590"
+      ],
+      "reads": [
+        ".github/workflows/e2e-maestro-template.yml:590"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTION_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/compute-e2e-build-fingerprint/action.yml:45"
+      ],
+      "reads": [
+        ".github/actions/compute-e2e-build-fingerprint/action.yml:45",
+        ".github/actions/compute-e2e-build-fingerprint/action.yml:46"
+      ]
+    },
+    {
+      "key": "ACTIONS_RESULTS_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/await-results-service/action.yml:20"
+      ],
+      "reads": [
+        ".github/actions/await-results-service/action.yml:20"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/flake-verify.js:342"
+      ],
+      "reads": [
+        "detox/utils/flake-verify.js:342",
+        ".github/actions/compute-e2e-build-fingerprint/action.yml:78",
+        ".github/actions/generate-specs/action.yml:75",
+        ".github/actions/generate-specs/action.yml:76",
+        ".github/actions/prepare-ios-build/action.yaml:134",
+        ".github/actions/prepare-ios-build/action.yaml:136",
+        ".github/actions/prepare-low-bandwidth/action.yml:42",
+        ".github/actions/prepare-low-bandwidth/action.yml:90",
+        ".github/actions/s3-build-cache/action.yml:98",
+        ".github/actions/s3-build-cache/action.yml:133",
+        ".github/actions/s3-build-cache/action.yml:137",
+        ".github/actions/s3-build-cache/action.yml:144",
+        ".github/actions/s3-build-cache/action.yml:160",
+        ".github/actions/s3-spec-durations/action.yml:75",
+        ".github/actions/s3-spec-durations/action.yml:106",
+        ".github/actions/s3-spec-durations/action.yml:109",
+        ".github/actions/s3-spec-durations/action.yml:113",
+        ".github/actions/s3-spec-durations/action.yml:118",
+        ".github/actions/s3-spec-durations/action.yml:123",
+        ".github/actions/s3-spec-durations/action.yml:128",
+        ".github/workflows/compatibility-matrix-testing.yml:38",
+        ".github/workflows/compatibility-matrix-testing.yml:79",
+        ".github/workflows/compatibility-matrix-testing.yml:89",
+        ".github/workflows/compatibility-matrix-testing.yml:94",
+        ".github/workflows/compatibility-matrix-testing.yml:128",
+        ".github/workflows/compatibility-matrix-testing.yml:157",
+        ".github/workflows/compatibility-matrix-testing.yml:238",
+        ".github/workflows/compatibility-matrix-testing.yml:635",
+        ".github/workflows/compatibility-matrix-testing.yml:1095",
+        ".github/workflows/e2e-android-template.yml:225",
+        ".github/workflows/e2e-android-template.yml:227",
+        ".github/workflows/e2e-android-template.yml:228",
+        ".github/workflows/e2e-android-template.yml:229",
+        ".github/workflows/e2e-android-template.yml:260",
+        ".github/workflows/e2e-android-template.yml:679",
+        ".github/workflows/e2e-android-template.yml:743",
+        ".github/workflows/e2e-android-template.yml:747",
+        ".github/workflows/e2e-android-template.yml:782",
+        ".github/workflows/e2e-android-template.yml:876",
+        ".github/workflows/e2e-android-template.yml:877",
+        ".github/workflows/e2e-android-template.yml:878",
+        ".github/workflows/e2e-android-template.yml:879",
+        ".github/workflows/e2e-android-template.yml:880",
+        ".github/workflows/e2e-android-template.yml:881",
+        ".github/workflows/e2e-android-template.yml:884",
+        ".github/workflows/e2e-android-template.yml:885",
+        ".github/workflows/e2e-android-template.yml:886",
+        ".github/workflows/e2e-android-template.yml:887",
+        ".github/workflows/e2e-android-template.yml:888",
+        ".github/workflows/e2e-android-template.yml:889",
+        ".github/workflows/e2e-android-template.yml:899",
+        ".github/workflows/e2e-android-template.yml:911",
+        ".github/workflows/e2e-android-template.yml:913",
+        ".github/workflows/e2e-detox-pr.yml:153",
+        ".github/workflows/e2e-detox-pr.yml:376",
+        ".github/workflows/e2e-detox-pr.yml:377",
+        ".github/workflows/e2e-detox-pr.yml:378",
+        ".github/workflows/e2e-detox-pr.yml:451",
+        ".github/workflows/e2e-detox-pr.yml:786",
+        ".github/workflows/e2e-flake-verify.yml:191",
+        ".github/workflows/e2e-flake-verify.yml:213",
+        ".github/workflows/e2e-ios-template.yml:210",
+        ".github/workflows/e2e-ios-template.yml:212",
+        ".github/workflows/e2e-ios-template.yml:213",
+        ".github/workflows/e2e-ios-template.yml:214",
+        ".github/workflows/e2e-ios-template.yml:249",
+        ".github/workflows/e2e-ios-template.yml:405",
+        ".github/workflows/e2e-ios-template.yml:1084",
+        ".github/workflows/e2e-ios-template.yml:1156",
+        ".github/workflows/e2e-ios-template.yml:1160",
+        ".github/workflows/e2e-ios-template.yml:1195",
+        ".github/workflows/e2e-ios-template.yml:1289",
+        ".github/workflows/e2e-ios-template.yml:1290",
+        ".github/workflows/e2e-ios-template.yml:1291",
+        ".github/workflows/e2e-ios-template.yml:1292",
+        ".github/workflows/e2e-ios-template.yml:1293",
+        ".github/workflows/e2e-ios-template.yml:1294",
+        ".github/workflows/e2e-ios-template.yml:1297",
+        ".github/workflows/e2e-ios-template.yml:1298",
+        ".github/workflows/e2e-ios-template.yml:1299",
+        ".github/workflows/e2e-ios-template.yml:1300",
+        ".github/workflows/e2e-ios-template.yml:1301",
+        ".github/workflows/e2e-ios-template.yml:1302",
+        ".github/workflows/e2e-ios-template.yml:1312",
+        ".github/workflows/e2e-ios-template.yml:1324",
+        ".github/workflows/e2e-ios-template.yml:1326",
+        ".github/workflows/e2e-maestro-template.yml:667",
+        ".github/workflows/e2e-maestro-template.yml:768",
+        ".github/workflows/e2e-maestro-template.yml:775",
+        ".github/workflows/e2e-maestro-template.yml:777",
+        ".github/workflows/e2e-maestro-template.yml:791",
+        ".github/workflows/e2e-maestro-template.yml:793",
+        ".github/workflows/e2e-maestro-template.yml:795",
+        ".github/workflows/e2e-maestro-template.yml:1416",
+        ".github/workflows/e2e-maestro-template.yml:1515",
+        ".github/workflows/e2e-maestro-template.yml:1522",
+        ".github/workflows/e2e-maestro-template.yml:1524",
+        ".github/workflows/e2e-maestro-template.yml:1538",
+        ".github/workflows/e2e-maestro-template.yml:1540",
+        ".github/workflows/e2e-maestro-template.yml:1542",
+        ".github/workflows/e2e-tests-autofix-on-merge.yml:87"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/tsio-report-status.js:489"
+      ],
+      "reads": [
+        "detox/utils/tsio-report-status.js:489",
+        ".github/actions/test-coverage/action.yml:97",
+        ".github/actions/test-coverage/action.yml:98",
+        ".github/workflows/e2e-android-template.yml:927",
+        ".github/workflows/e2e-android-template.yml:928",
+        ".github/workflows/e2e-android-template.yml:929",
+        ".github/workflows/e2e-android-template.yml:930",
+        ".github/workflows/e2e-android-template.yml:931",
+        ".github/workflows/e2e-android-template.yml:932",
+        ".github/workflows/e2e-ios-template.yml:1340",
+        ".github/workflows/e2e-ios-template.yml:1341",
+        ".github/workflows/e2e-ios-template.yml:1342",
+        ".github/workflows/e2e-ios-template.yml:1343",
+        ".github/workflows/e2e-ios-template.yml:1344",
+        ".github/workflows/e2e-ios-template.yml:1345",
+        ".github/workflows/e2e-maestro-template.yml:801",
+        ".github/workflows/e2e-maestro-template.yml:802",
+        ".github/workflows/e2e-maestro-template.yml:803",
+        ".github/workflows/e2e-maestro-template.yml:804",
+        ".github/workflows/e2e-maestro-template.yml:1548",
+        ".github/workflows/e2e-maestro-template.yml:1549",
+        ".github/workflows/e2e-maestro-template.yml:1550",
+        ".github/workflows/e2e-maestro-template.yml:1551"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/merge-jest-results-for-tsio.js:30"
+      ],
+      "reads": [
+        "detox/utils/merge-jest-results-for-tsio.js:30",
+        ".github/workflows/e2e-android-template.yml:711",
+        ".github/workflows/e2e-android-template.yml:740",
+        ".github/workflows/e2e-ios-template.yml:1117",
+        ".github/workflows/e2e-ios-template.yml:1153"
+      ]
+    },
+    {
+      "key": "CHANNEL_NOTIFY",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/tsio-report-status.js:514"
+      ],
+      "reads": [
+        "detox/utils/tsio-report-status.js:514"
+      ]
+    },
+    {
+      "key": "JOB_CONFIGS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/compatibility-matrix-testing.yml:1019",
+        ".github/workflows/compatibility-matrix-testing.yml:1093",
+        ".github/workflows/e2e-detox-pr.yml:402",
+        ".github/workflows/e2e-detox-pr.yml:1282",
+        ".github/workflows/e2e-detox-pr.yml:1426"
+      ],
+      "reads": [
+        "detox/utils/tsio-channel-notify-rollup.js:265"
+      ]
+    },
+    {
+      "key": "USE_STAGING",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/utils/tsio-channel-notify-rollup.js:280"
+      ],
+      "reads": [
+        "detox/utils/tsio-channel-notify-rollup.js:280"
+      ]
+    },
+    {
+      "key": "UPSTREAM_SUCCEEDED",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/compatibility-matrix-testing.yml:1024"
+      ],
+      "reads": [
+        "detox/utils/tsio-channel-notify-rollup.js:283"
+      ]
+    },
+    {
+      "key": "TRIAGE_FINDINGS_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/compatibility-matrix-testing.yml:1020",
+        ".github/workflows/e2e-detox-pr.yml:1283"
+      ],
+      "reads": [
+        "detox/utils/tsio-channel-notify-rollup.js:321"
+      ]
+    },
+    {
+      "key": "RERUN_STALE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/compatibility-matrix-testing.yml:1022"
+      ],
+      "reads": [
+        "detox/utils/tsio-channel-notify-rollup.js:330"
+      ]
+    },
+    {
+      "key": "RERUN_RESULTS_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/compatibility-matrix-testing.yml:1021",
+        ".github/workflows/e2e-detox-pr.yml:1284"
+      ],
+      "reads": [
+        "detox/utils/tsio-channel-notify-rollup.js:331"
+      ]
+    },
+    {
+      "key": "COMPASS_ICONS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/prepare-node-deps/action.yaml:41",
+        "scripts/postinstall.sh:14"
+      ],
+      "reads": [
+        ".github/actions/prepare-node-deps/action.yaml:44"
+      ]
+    },
+    {
+      "key": "CLOUD_AGENT_SKIP_NPM_DEPS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".cursor/cursor.md:65"
+      ],
+      "reads": [
+        ".cursor/scripts/cloud-agent-install.sh:39"
+      ]
+    },
+    {
+      "key": "CLOUD_AGENT_SKIP_HUSKY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".cursor/cursor.md:67"
+      ],
+      "reads": [
+        ".cursor/scripts/cloud-agent-install.sh:62"
+      ]
+    },
+    {
+      "key": "CLOUD_AGENT_SKIP_DETOX_DEPS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".cursor/cursor.md:66"
+      ],
+      "reads": [
+        ".cursor/scripts/cloud-agent-install.sh:70"
+      ]
+    },
+    {
+      "key": "NVM_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".cursor/Dockerfile:12"
+      ],
+      "reads": [
+        ".cursor/scripts/cloud-agent-install.sh:19"
+      ]
+    },
+    {
+      "key": "NVM_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".cursor/Dockerfile:10"
+      ],
+      "reads": [
+        ".cursor/Dockerfile:46"
+      ]
+    },
+    {
+      "key": "CLOUDFLARED_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "detox/scripts/start_webhook_sidecar.sh:114"
+      ],
+      "reads": [
+        "detox/scripts/start_webhook_sidecar.sh:114"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:486",
+        ".github/workflows/e2e-maestro-template.yml:958",
+        ".github/workflows/e2e-maestro-template.yml:996"
+      ],
+      "reads": [
+        "android/gradlew:121"
+      ]
+    },
+    {
+      "key": "JAVA_HOME_17_X64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:486"
+      ],
+      "reads": [
+        ".github/workflows/e2e-android-template.yml:486"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "android/gradlew:245"
+      ],
+      "reads": [
+        "android/gradlew:245"
+      ]
+    },
+    {
+      "key": "GRADLE_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "android/gradlew:245"
+      ],
+      "reads": [
+        "android/gradlew:245"
+      ]
+    },
+    {
+      "key": "NODE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-beta.yml:11",
+        ".github/workflows/build-android-release.yml:11",
+        ".github/workflows/build-ios-beta.yml:12",
+        ".github/workflows/build-ios-release.yml:12",
+        ".github/workflows/build-pr.yml:9",
+        ".github/workflows/ci.yml:13"
+      ],
+      "reads": [
+        ".cursor/Dockerfile:50"
+      ]
+    },
+    {
+      "key": "SNYK_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/github-release.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/github-release.yml:62"
+      ]
+    },
+    {
+      "key": "CYCLONEDX_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/github-release.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/github-release.yml:144"
+      ]
+    },
+    {
+      "key": "RELEASE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/github-release.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/github-release.yml:234"
+      ]
+    },
+    {
+      "key": "SBOM_FILENAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/github-release.yml:166"
+      ],
+      "reads": [
+        ".github/workflows/github-release.yml:188"
+      ]
+    },
+    {
+      "key": "E2E_ANDROID_API_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:129"
+      ],
+      "reads": [
+        ".github/workflows/e2e-maestro-template.yml:937"
+      ]
+    },
+    {
+      "key": "E2E_ANDROID_AVD_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-maestro-template.yml:128"
+      ],
+      "reads": [
+        ".github/workflows/e2e-maestro-template.yml:998"
+      ]
+    },
+    {
+      "key": "API_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:463",
+        ".github/workflows/e2e-android-template.yml:485",
+        ".github/workflows/e2e-maestro-template.yml:997"
+      ],
+      "reads": [
+        ".github/workflows/e2e-maestro-template.yml:1010"
+      ]
+    },
+    {
+      "key": "DETOX_CONFIG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-ios-template.yml:899"
+      ],
+      "reads": [
+        ".github/workflows/e2e-ios-template.yml:776"
+      ]
+    },
+    {
+      "key": "MATRIX_SPECS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:534",
+        ".github/workflows/e2e-ios-template.yml:900"
+      ],
+      "reads": [
+        ".github/workflows/e2e-ios-template.yml:768"
+      ]
+    },
+    {
+      "key": "MAX_RETRY_SPECS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-ios-template.yml:901"
+      ],
+      "reads": [
+        ".github/workflows/e2e-ios-template.yml:855"
+      ]
+    },
+    {
+      "key": "ANNOUNCE_TRIAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:814",
+        ".github/workflows/e2e-ios-template.yml:1227",
+        ".github/workflows/e2e-maestro-template.yml:701",
+        ".github/workflows/e2e-maestro-template.yml:1450"
+      ],
+      "reads": [
+        ".github/workflows/e2e-ios-template.yml:1257"
+      ]
+    },
+    {
+      "key": "MATTERMOST_E2E_WEBHOOK_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-android-template.yml:818",
+        ".github/workflows/e2e-detox-pr.yml:1286",
+        ".github/workflows/e2e-ios-template.yml:1231",
+        ".github/workflows/e2e-maestro-template.yml:702",
+        ".github/workflows/e2e-maestro-template.yml:1451"
+      ],
+      "reads": [
+        "detox/utils/cmt-channel-notify.js:102"
+      ]
+    },
+    {
+      "key": "WEBHOOK_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-tests-autofix-on-merge.yml:83"
+      ],
+      "reads": [
+        ".github/workflows/e2e-tests-autofix-on-merge.yml:99"
+      ]
+    },
+    {
+      "key": "TRUNK",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-tests-autofix-on-merge.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/e2e-tests-autofix-on-merge.yml:57"
+      ]
+    },
+    {
+      "key": "OVERRIDE_LABEL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e-fork-policy.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/e2e-fork-policy.yml:61"
+      ]
+    },
+    {
+      "key": "HAS_ANTHROPIC_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docs-impact-review.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/docs-impact-review.yml:48"
+      ]
+    },
+    {
+      "key": "ANTHROPIC_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docs-impact-review.yml:51",
+        ".github/workflows/pr-test-analysis.yml:47",
+        ".github/workflows/e2e-detox-pr.yml:1378",
+        ".github/workflows/compatibility-matrix-testing.yml:1105"
+      ],
+      "reads": [
+        ".github/workflows/docs-impact-review.yml:51"
+      ]
+    },
+    {
+      "key": "WEBHOOK_URL_TEST_PR_ANALYSIS_HUB",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pr-test-analysis.yml:48",
+        ".github/workflows/pr-test-analysis-override.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/pr-test-analysis.yml:48"
+      ]
+    },
+    {
+      "key": "MM_MOBILE_PRIVATE_DEPLOY_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ios-beta.yml:88",
+        ".github/workflows/build-ios-release.yml:40",
+        ".github/workflows/build-pr.yml:39",
+        ".github/workflows/github-release.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/build-ios-release.yml:40"
+      ]
+    },
+    {
+      "key": "MM_MOBILE_INTUNE_DEPLOY_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ios-beta.yml:41",
+        ".github/workflows/build-ios-beta.yml:94",
+        ".github/workflows/build-ios-release.yml:46",
+        ".github/workflows/build-ios-release.yml:106",
+        ".github/workflows/build-pr.yml:45",
+        ".github/workflows/e2e-detox-pr.yml:529",
+        ".github/workflows/github-release.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/build-ios-release.yml:46"
+      ]
+    },
+    {
+      "key": "MM_MOBILE_RELEASE_AWS_ROLE_TO_ASSUME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-android-beta.yml:47",
+        ".github/workflows/build-android-release.yml:46",
+        ".github/workflows/build-ios-beta.yml:47",
+        ".github/workflows/build-ios-beta.yml:100",
+        ".github/workflows/build-ios-release.yml:52",
+        ".github/workflows/build-ios-release.yml:112"
+      ],
+      "reads": [
+        ".github/workflows/build-ios-release.yml:52"
       ]
     }
   ],
