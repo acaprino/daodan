@@ -2254,7 +2254,8 @@
       ],
       "reads": [
         "app/models.py:184",
-        "app/models.py:189"
+        "app/models.py:189",
+        "config.py:9"
       ],
       "note": "also read by Flask for the session and by Flask-WTF for the CSRF token"
     },
@@ -2263,7 +2264,9 @@
       "declared_in": [
         "config.py:10"
       ],
-      "reads": [],
+      "reads": [
+        "config.py:10"
+      ],
       "note": "read by Flask itself"
     },
     {
@@ -2272,7 +2275,8 @@
         "config.py:11"
       ],
       "reads": [
-        "migrations/env.py:22"
+        "migrations/env.py:22",
+        "config.py:11"
       ],
       "note": "becomes SQLALCHEMY_DATABASE_URI, also read by Flask-SQLAlchemy; default the file app.db"
     },
@@ -2282,7 +2286,8 @@
         "config.py:14"
       ],
       "reads": [
-        "app/__init__.py:78"
+        "app/__init__.py:78",
+        "config.py:14"
       ]
     },
     {
@@ -2293,7 +2298,8 @@
       "reads": [
         "app/__init__.py:62",
         "app/__init__.py:71",
-        "app/__init__.py:72"
+        "app/__init__.py:72",
+        "config.py:15"
       ],
       "note": "also read by Flask-Mail, as the other MAIL_ keys"
     },
@@ -2303,7 +2309,8 @@
         "config.py:16"
       ],
       "reads": [
-        "app/__init__.py:71"
+        "app/__init__.py:71",
+        "config.py:16"
       ],
       "value": 25
     },
@@ -2313,7 +2320,8 @@
         "config.py:17"
       ],
       "reads": [
-        "app/__init__.py:68"
+        "app/__init__.py:68",
+        "config.py:17"
       ]
     },
     {
@@ -2323,7 +2331,8 @@
       ],
       "reads": [
         "app/__init__.py:64",
-        "app/__init__.py:65"
+        "app/__init__.py:65",
+        "config.py:18"
       ]
     },
     {
@@ -2333,7 +2342,8 @@
       ],
       "reads": [
         "app/__init__.py:64",
-        "app/__init__.py:66"
+        "app/__init__.py:66",
+        "config.py:19"
       ]
     },
     {
@@ -2344,7 +2354,8 @@
       "reads": [
         "app/translate.py:7",
         "app/translate.py:8",
-        "app/translate.py:11"
+        "app/translate.py:11",
+        "config.py:22"
       ]
     },
     {
@@ -2354,7 +2365,8 @@
       ],
       "reads": [
         "app/__init__.py:41",
-        "app/__init__.py:42"
+        "app/__init__.py:42",
+        "config.py:23"
       ]
     },
     {
@@ -2363,7 +2375,8 @@
         "config.py:24"
       ],
       "reads": [
-        "app/__init__.py:43"
+        "app/__init__.py:43",
+        "config.py:24"
       ],
       "value": "redis://"
     },
