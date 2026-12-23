@@ -60,7 +60,7 @@
   "Streamlit discovers multipage screens implicitly from the pages/ folder (pages/1_File_Q&A.py through pages/5_Chat_with_user_feedback.py) with no router or explicit imports from Chatbot.py.",
   "Chatbot.py, pages/2_Chat_with_search.py and pages/5_Chat_with_user_feedback.py all read and write the same st.session_state['messages'] key across page navigation.",
   "README.md documents setting OPENAI_API_KEY in Streamlit Secrets, but none of the Python files read OPENAI_API_KEY from environment or st.secrets; API keys are entered via sidebar st.text_input widgets, and only pages/5_Chat_with_user_feedback.py reads st.secrets (TRUBRICS_EMAIL and TRUBRICS_PASSWORD).",
-  "CI (.github/workflows/app-testing.yml) delegates linting, smoke-testing and pytest execution to the external GitHub Action streamlit/streamlit-app-action@v0.0.3 rather than running shell commands directly.",
+  "CI (.github/workflows/app-testing.yml) gives the app path, the Ruff check and the pytest arguments to the external GitHub Action streamlit/streamlit-app-action@v0.0.3 rather than running shell commands directly.",
   "langchain-community is pinned in requirements.txt alongside langchain==0.0.350, though project source code imports only from langchain.* namespaces."
  ]
 }

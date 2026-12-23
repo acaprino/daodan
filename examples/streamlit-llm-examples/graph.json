@@ -19,7 +19,7 @@
         },
         {
           "tool": "python",
-          "version": "3.11-bullseye",
+          "version": "3.11",
           "declared_in": ".devcontainer/devcontainer.json:4"
         }
       ],
@@ -138,21 +138,21 @@
       "type": "servizio o API",
       "url": "https://github.com",
       "declared_in": [
+        ".github/workflows/app-testing.yml:16",
+        ".pre-commit-config.yaml:2",
+        ".pre-commit-config.yaml:8",
         "Chatbot.py:8",
         "pages/1_File_Q&A.py:7",
         "pages/2_Chat_with_search.py:14",
-        "pages/5_Chat_with_user_feedback.py:10",
-        ".pre-commit-config.yaml:2",
-        ".pre-commit-config.yaml:8"
+        "pages/5_Chat_with_user_feedback.py:10"
       ],
       "used_by": [
-        "Chatbot.py:7",
+        ".github/workflows/app-testing.yml:16",
+        ".pre-commit-config.yaml:2",
+        ".pre-commit-config.yaml:8",
         "Chatbot.py:8",
-        "pages/1_File_Q&A.py:6",
         "pages/1_File_Q&A.py:7",
-        "pages/2_Chat_with_search.py:13",
         "pages/2_Chat_with_search.py:14",
-        "pages/5_Chat_with_user_feedback.py:9",
         "pages/5_Chat_with_user_feedback.py:10"
       ]
     },
@@ -168,7 +168,7 @@
       ]
     },
     {
-      "name": "PyPI",
+      "registry": "pypi",
       "type": "servizio o API",
       "declared_in": [
         ".devcontainer/devcontainer.json:26",
@@ -374,19 +374,19 @@
       "what": "client.completions.create(model='claude-v1', max_tokens_to_sample=100) with uploaded article and question"
     },
     {
-      "caller": "pages/2_Chat_with_search.py:39",
+      "caller": "pages/2_Chat_with_search.py:46",
       "to": "openai",
-      "what": "ChatOpenAI(model_name='gpt-3.5-turbo', streaming=True) invoked by search_agent.run at line 46",
+      "what": "search_agent.run sends the reasoning steps to ChatOpenAI(model_name='gpt-3.5-turbo', streaming=True), built at line 39",
       "used_by": [
-        "pages/2_Chat_with_search.py:46"
+        "pages/2_Chat_with_search.py:31"
       ]
     },
     {
-      "caller": "pages/2_Chat_with_search.py:40",
+      "caller": "pages/2_Chat_with_search.py:46",
       "to": "DuckDuckGo",
-      "what": "DuckDuckGoSearchRun web search tool invoked by search_agent.run at line 46",
+      "what": "search_agent.run lets the agent call the DuckDuckGoSearchRun tool, built at line 40",
       "used_by": [
-        "pages/2_Chat_with_search.py:46"
+        "pages/2_Chat_with_search.py:31"
       ]
     },
     {
@@ -447,7 +447,7 @@
     },
     {
       "caller": ".devcontainer/devcontainer.json:26",
-      "to": "PyPI",
+      "to": "pypi",
       "what": "installs requirements.txt packages via pip3 install --user"
     },
     {
@@ -459,6 +459,11 @@
       "caller": ".pre-commit-config.yaml:8",
       "to": "github",
       "what": "fetches astral-sh/ruff-pre-commit v0.1.14"
+    },
+    {
+      "caller": ".github/workflows/app-testing.yml:16",
+      "to": "github",
+      "what": "actions/checkout@v4 downloads the repository for the test job"
     }
   ],
   "stores": {
@@ -601,6 +606,24 @@
       "reads": [
         "pages/4_Langchain_PromptTemplate.py:18"
       ]
+    },
+    {
+      "key": "server.enableCORS",
+      "kind": "Streamlit option on the command line of the devcontainer",
+      "value": false,
+      "declared_in": [
+        ".devcontainer/devcontainer.json:30"
+      ],
+      "reads": []
+    },
+    {
+      "key": "server.enableXsrfProtection",
+      "kind": "Streamlit option on the command line of the devcontainer",
+      "value": false,
+      "declared_in": [
+        ".devcontainer/devcontainer.json:30"
+      ],
+      "reads": []
     }
   ],
   "gaps": [
@@ -609,28 +632,28 @@
       "class": "framework_convention"
     },
     {
-      "what": "Chatbot.py:13, pages/2_Chat_with_search.py:24, and pages/5_Chat_with_user_feedback.py:20 all read and write st.session_state['messages'], sharing chat history across page switches",
-      "class": "shared_state"
-    },
-    {
-      "what": "README.md:34-40 documents setting OPENAI_API_KEY in Streamlit Community Cloud Secrets, but none of the Python files read OPENAI_API_KEY from os.environ or st.secrets",
-      "class": "docs_code_mismatch"
-    },
-    {
       "what": "pages/5_Chat_with_user_feedback.py:53 checks only 'TRUBRICS_EMAIL' in st.secrets before reading st.secrets.TRUBRICS_PASSWORD at line 56",
       "class": "implicit_config_dependency"
     },
     {
-      "what": "CI (.github/workflows/app-testing.yml:20) delegates dependency installation, Chatbot.py smoke testing, Ruff linting, and pytest invocation to streamlit/streamlit-app-action@v0.0.3 outside the repository",
+      "what": "CI (.github/workflows/app-testing.yml:20) gives app-path, ruff and pytest-args to streamlit/streamlit-app-action@v0.0.3; no step of the workflow installs requirements.txt, so the installation, what is checked in Chatbot.py and the Ruff and pytest command lines are inside the action, outside the repository",
       "class": "outside_repository"
     },
     {
-      "what": "requirements.txt:8 declares langchain-community==0.0.3 without direct imports in project code (runtime dependency used by langchain==0.0.350)",
+      "what": "requirements.txt:8 declares langchain-community==0.0.3 but no file imports it: the pages import only langchain.* (pages/2_Chat_with_search.py:3-6, pages/3_Langchain_Quickstart.py:2, pages/4_Langchain_PromptTemplate.py:2-3), and nothing in the repository says why it is pinned",
       "class": "implicit_runtime_dependency"
     },
     {
       "what": "app_test.py tests only Chatbot.py and pages/3_Langchain_Quickstart.py with mocked OpenAI calls; live execution of all pages requires real OpenAI, Anthropic, and optional Trubrics accounts plus internet access for DuckDuckGo",
       "class": "needs_live_service"
+    },
+    {
+      "what": "requirements-dev.txt:1-2 pins black==23.3.0 and mypy==1.4.1, but no configuration, hook, CI step or document calls them: Ruff formats and lints (.pre-commit-config.yaml:11-12)",
+      "class": "declared_not_used"
+    },
+    {
+      "what": "no lockfile: requirements.txt:1-7 leaves streamlit, openai, duckduckgo-search, anthropic, trubrics and streamlit-feedback without an exact version, so the installed versions, and whether they still have the functions and models the pages call, are known only after an installation",
+      "class": "no_lockfile"
     }
   ]
 }
