@@ -129,7 +129,8 @@
   "Bleve is an embedded index inside the Go binary, not a service; Meilisearch is the external alternative chosen by the index key and by the Helm chart's dependency",
   "SQLite is the default (db-uri: opengist.db); PostgreSQL and MySQL are named only in comments of config.yml, by the GORM drivers and, for PostgreSQL, by the Helm chart",
   "the identity providers GitHub, GitLab, Gitea, OpenID Connect and LDAP are configuration keys, used through goth and go-ldap",
-  "only frameworks and services are measured; the other facets are in unknown"
+  "only frameworks and services are measured; the other facets are in unknown",
+  "helm/opengist/Chart.yaml declares the name opengist, the same as the npm package of the root; the chart is a deployment unit of its own folder"
  ],
  "cases": [
   "framework-per-unit",
@@ -166,6 +167,16 @@
    "manifest": "docs/package.json",
    "source_roots": [
     "docs"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "opengist",
+   "kind": "helm-chart",
+   "root": "helm/opengist",
+   "manifest": "helm/opengist/Chart.yaml",
+   "source_roots": [
+    "helm/opengist/templates"
    ],
    "depends_on": []
   }

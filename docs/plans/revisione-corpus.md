@@ -7,15 +7,16 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 50 di 238** · in corso 35 · da iniziare 153 · aggiornato il 23/12/2026 alle 09:01, ora italiana
+**Chiusi 51 di 238** · in corso 34 · da iniziare 153 · aggiornato il 23/12/2026 alle 09:02, ora italiana
 
 ## Chiusi
 
-In tutto 16667 voci aggiunte, 4560 corrette e 1400 rimosse. Una voce sostituita con una più precisa conta
+In tutto 16817 voci aggiunte, 4633 corrette e 1413 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [opengist](../../examples/opengist/) | 150 | 73 | 13 | 89 → 96 | 60 → 74 | 3 → 5 | 46 → 45 | 23/12 09:02 |
 | [kotaemon](../../examples/kotaemon/) | 574 | 42 | 11 | 4 → 46 | 18 → 81 | 2 → 5 | 6 → 24 | 23/12 09:01 |
 | [gui-for-singbox](../../examples/gui-for-singbox/) | 308 | 35 | 13 | 6 → 55 | 15 → 23 | 2 → 3 | 8 → 20 | 23/12 09:01 |
 | [seal-android](../../examples/seal-android/) | 88 | 45 | 13 | 22 → 40 | 11 → 11 | 1 → 0 | 13 → 18 | 23/12 09:00 |
@@ -69,7 +70,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[antennapod](../../examples/antennapod/), [bandwhich](../../examples/bandwhich/), [chalk](../../examples/chalk/), [czkawka](../../examples/czkawka/), [dialect](../../examples/dialect/), [dokploy](../../examples/dokploy/), [express](../../examples/express/), [fiber-go-template](../../examples/fiber-go-template/), [glances](../../examples/glances/), [glow](../../examples/glow/), [graphiql](../../examples/graphiql/), [harlequin](../../examples/harlequin/), [ice-macos](../../examples/ice-macos/), [icecubesapp](../../examples/icecubesapp/), [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/), [jellyfin](../../examples/jellyfin/), [kdash](../../examples/kdash/), [koa](../../examples/koa/), [ladle](../../examples/ladle/), [microblog](../../examples/microblog/), [monitorcontrol](../../examples/monitorcontrol/), [nestjs-boilerplate](../../examples/nestjs-boilerplate/), [opengist](../../examples/opengist/), [opengym](../../examples/opengym/), [otel-demo](../../examples/otel-demo/), [peopleinspace](../../examples/peopleinspace/), [pocket-id](../../examples/pocket-id/), [postal](../../examples/postal/), [postgrest](../../examples/postgrest/), [qwik-city-movies](../../examples/qwik-city-movies/), [responsively-app](../../examples/responsively-app/), [subtitleedit](../../examples/subtitleedit/), [teslamate](../../examples/teslamate/), [tinyxml2](../../examples/tinyxml2/), [wikipedia-ios](../../examples/wikipedia-ios/)
+[antennapod](../../examples/antennapod/), [bandwhich](../../examples/bandwhich/), [chalk](../../examples/chalk/), [czkawka](../../examples/czkawka/), [dialect](../../examples/dialect/), [dokploy](../../examples/dokploy/), [express](../../examples/express/), [fiber-go-template](../../examples/fiber-go-template/), [glances](../../examples/glances/), [glow](../../examples/glow/), [graphiql](../../examples/graphiql/), [harlequin](../../examples/harlequin/), [ice-macos](../../examples/ice-macos/), [icecubesapp](../../examples/icecubesapp/), [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/), [jellyfin](../../examples/jellyfin/), [kdash](../../examples/kdash/), [koa](../../examples/koa/), [ladle](../../examples/ladle/), [microblog](../../examples/microblog/), [monitorcontrol](../../examples/monitorcontrol/), [nestjs-boilerplate](../../examples/nestjs-boilerplate/), [opengym](../../examples/opengym/), [otel-demo](../../examples/otel-demo/), [peopleinspace](../../examples/peopleinspace/), [pocket-id](../../examples/pocket-id/), [postal](../../examples/postal/), [postgrest](../../examples/postgrest/), [qwik-city-movies](../../examples/qwik-city-movies/), [responsively-app](../../examples/responsively-app/), [subtitleedit](../../examples/subtitleedit/), [teslamate](../../examples/teslamate/), [tinyxml2](../../examples/tinyxml2/), [wikipedia-ios](../../examples/wikipedia-ios/)
 
 ## Da iniziare
 
