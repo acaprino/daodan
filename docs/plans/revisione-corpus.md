@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63383 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63384 voci aggiunte, 16808 corrette e 4230 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [mealie](../../examples/mealie/) | 379 | 107 | 14 | 126 → 152 | 71 → 108 | 5 → 10 | 39 → 46 | 23/12 12:21 |
 | [linkding](../../examples/linkding/) | 81 | 32 | 1 | 26 → 28 | 81 → 81 | 12 → 12 | 23 → 25 | 23/12 12:21 |
 | [koel](../../examples/koel/) | 478 | 75 | 9 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:21 |
 | [halloy](../../examples/halloy/) | 27 | 2 | 0 | 23 → 23 | 38 → 38 | 6 → 6 | 16 → 17 | 23/12 12:21 |
@@ -58,7 +59,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [navidrome](../../examples/navidrome/) | 997 | 157 | 21 | 29 → 111 | 87 → 152 | 2 → 6 | 24 → 34 | 23/12 12:13 |
 | [microbin](../../examples/microbin/) | 62 | 87 | 6 | 26 → 31 | 13 → 18 | 2 → 2 | 22 → 33 | 23/12 12:13 |
 | [memos](../../examples/memos/) | 445 | 87 | 22 | 51 → 126 | 34 → 70 | 3 → 8 | 45 → 47 | 23/12 12:13 |
-| [mealie](../../examples/mealie/) | 378 | 107 | 14 | 126 → 152 | 71 → 108 | 5 → 10 | 39 → 45 | 23/12 12:13 |
 | [mattermost-mobile](../../examples/mattermost-mobile/) | 675 | 270 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 12:13 |
 | [mantine](../../examples/mantine/) | 321 | 134 | 69 | 10 → 35 | 61 → 79 | 15 → 22 | 4 → 22 | 23/12 12:13 |
 | [locust](../../examples/locust/) | 359 | 57 | 22 | 21 → 43 | 61 → 139 | 3 → 11 | 14 → 18 | 23/12 12:13 |
