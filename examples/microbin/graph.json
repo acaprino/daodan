@@ -212,7 +212,8 @@
         "Dockerfile",
         ".github/workflows/rust.yml",
         ".github/workflows/rust-clippy.yml",
-        ".github/workflows/release.yml"
+        ".github/workflows/release.yml",
+        "README.md:24"
       ]
     }
   ],
