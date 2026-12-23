@@ -6288,7 +6288,8 @@
    ],
    "reads": [
     "config/environments/production.rb:60",
-    "lib/docuseal.rb:46"
+    "lib/docuseal.rb:46",
+    "config/environments/production.rb:63"
    ]
   },
   {
@@ -6459,6 +6460,360 @@
     "lib/action_mailer_configs_interceptor.rb:31",
     "lib/load_active_storage_configs.rb:24",
     "lib/docuseal.rb:112"
+   ]
+  },
+  {
+   "key": "RAILS_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:49",
+    "Dockerfile:22",
+    ".github/workflows/ci.yml:161",
+    "spec/rails_helper.rb:4",
+    "bin/shakapacker:3"
+   ],
+   "reads": [
+    "config/puma.rb:26"
+   ]
+  },
+  {
+   "key": "DATABASE_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:94"
+   ],
+   "reads": [
+    "config/database.yml:15"
+   ]
+  },
+  {
+   "key": "DATABASE_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:95"
+   ],
+   "reads": [
+    "config/database.yml:18"
+   ]
+  },
+  {
+   "key": "DATABASE_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:96"
+   ],
+   "reads": [
+    "config/database.yml:19"
+   ]
+  },
+  {
+   "key": "DATABASE_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:97"
+   ],
+   "reads": [
+    "config/database.yml:20"
+   ]
+  },
+  {
+   "key": "DATABASE_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:98"
+   ],
+   "reads": [
+    "config/database.yml:21"
+   ]
+  },
+  {
+   "key": "DATABASE_SEARCH_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/database.yml:22"
+   ],
+   "reads": [
+    "config/database.yml:22"
+   ]
+  },
+  {
+   "key": "ENCRYPTION_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:131"
+   ],
+   "reads": [
+    "config/environments/production.rb:131"
+   ]
+  },
+  {
+   "key": "RUBY_YJIT_ENABLE",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:31"
+   ],
+   "reads": [
+    "config/dotenv.rb:31"
+   ]
+  },
+  {
+   "key": "WEB_CONCURRENCY_AUTO",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/puma.rb:37"
+   ],
+   "reads": [
+    "config/puma.rb:37"
+   ]
+  },
+  {
+   "key": "PDF_FORMAT",
+   "kind": "environment variable",
+   "declared_in": [
+    "lib/docuseal.rb:98"
+   ],
+   "reads": [
+    "lib/docuseal.rb:98"
+   ]
+  },
+  {
+   "key": "AWS_ACCESS_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:8"
+   ],
+   "reads": [
+    "config/storage.yml:8"
+   ]
+  },
+  {
+   "key": "AWS_SECRET_ACCESS_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:9"
+   ],
+   "reads": [
+    "config/storage.yml:9"
+   ]
+  },
+  {
+   "key": "AWS_REGION",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:10"
+   ],
+   "reads": [
+    "config/storage.yml:10"
+   ]
+  },
+  {
+   "key": "S3_ENDPOINT",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:12"
+   ],
+   "reads": [
+    "config/storage.yml:12"
+   ]
+  },
+  {
+   "key": "GCS_CREDENTIALS",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:22"
+   ],
+   "reads": [
+    "config/storage.yml:22"
+   ]
+  },
+  {
+   "key": "GCS_PROJECT",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:23"
+   ],
+   "reads": [
+    "config/storage.yml:23"
+   ]
+  },
+  {
+   "key": "AZURE_STORAGE_ACCOUNT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:30"
+   ],
+   "reads": [
+    "config/storage.yml:30"
+   ]
+  },
+  {
+   "key": "AZURE_STORAGE_ACCESS_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:31"
+   ],
+   "reads": [
+    "config/storage.yml:31"
+   ]
+  },
+  {
+   "key": "SMTP_SSL_VERIFY",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:88"
+   ],
+   "reads": [
+    "config/environments/production.rb:88"
+   ]
+  },
+  {
+   "key": "SMTP_ENABLE_STARTTLS",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:90"
+   ],
+   "reads": [
+    "config/environments/production.rb:90"
+   ]
+  },
+  {
+   "key": "SMTP_ENABLE_SSL",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:91"
+   ],
+   "reads": [
+    "config/environments/production.rb:91"
+   ]
+  },
+  {
+   "key": "SMTP_ENABLE_TLS",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:92"
+   ],
+   "reads": [
+    "config/environments/production.rb:92"
+   ]
+  },
+  {
+   "key": "LOG_FORMATTER",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:121"
+   ],
+   "reads": [
+    "config/environments/production.rb:121"
+   ]
+  },
+  {
+   "key": "BUNDLE_GEMFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/boot.rb:3"
+   ],
+   "reads": [
+    "config/boot.rb:3"
+   ]
+  },
+  {
+   "key": "BUNDLER_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "bin/bundle:21"
+   ],
+   "reads": [
+    "bin/bundle:21"
+   ]
+  },
+  {
+   "key": "PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "bin/yarn:5"
+   ],
+   "reads": [
+    "bin/yarn:5"
+   ]
+  },
+  {
+   "key": "BUNDLE_ANALYZE",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/webpack/webpack.config.js:37"
+   ],
+   "reads": [
+    "config/webpack/webpack.config.js:37"
+   ]
+  },
+  {
+   "key": "ANNOTATERB_SKIP_ON_DB_TASKS",
+   "kind": "environment variable",
+   "declared_in": [
+    "lib/tasks/annotate_rb.rake:6"
+   ],
+   "reads": [
+    "lib/tasks/annotate_rb.rake:6"
+   ]
+  },
+  {
+   "key": "TZ",
+   "kind": "environment variable",
+   "declared_in": [
+    "spec/rails_helper.rb:5"
+   ],
+   "reads": [
+    "spec/rails_helper.rb:5"
+   ]
+  },
+  {
+   "key": "COVERAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:163"
+   ],
+   "reads": [
+    "spec/rails_helper.rb:18"
+   ]
+  },
+  {
+   "key": "HEADLESS",
+   "kind": "environment variable",
+   "declared_in": [
+    "spec/rails_helper.rb:61"
+   ],
+   "reads": [
+    "spec/rails_helper.rb:61"
+   ]
+  },
+  {
+   "key": "REF_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:34"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:35"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:40"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:40"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:41"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:41"
    ]
   }
  ],
