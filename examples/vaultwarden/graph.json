@@ -3961,7 +3961,13 @@
     "src/auth.rs:1570",
     "src/api/identity.rs:820",
     "src/api/core/webauthn_login.rs:207",
-    "src/api/core/accounts.rs:2195"
+    "src/api/core/accounts.rs:2195",
+    "src/db/models/organization.rs:752",
+    "src/db/models/organization.rs:769",
+    "src/db/models/user.rs:578",
+    "src/db/models/user.rs:582",
+    "src/db/models/user.rs:604",
+    "src/db/models/user.rs:742"
    ]
   },
   "database/user_signature_key_pairs": {
@@ -3972,6 +3978,9 @@
    ],
    "writes": [
     "src/db/models/user_signature_key_pair.rs:90"
+   ],
+   "reads": [
+    "src/db/models/user_signature_key_pair.rs:113"
    ]
   },
   "database/devices": {
@@ -3990,7 +3999,14 @@
     "src/api/push.rs:131"
    ],
    "reads": [
-    "src/auth.rs:1563"
+    "src/auth.rs:1563",
+    "src/db/models/device.rs:185",
+    "src/db/models/device.rs:206",
+    "src/db/models/device.rs:226",
+    "src/db/models/device.rs:232",
+    "src/db/models/device.rs:243",
+    "src/db/models/device.rs:254",
+    "src/db/models/device.rs:265"
    ]
   },
   "database/ciphers": {
@@ -4009,7 +4025,24 @@
    "reads": [
     "src/api/core/ciphers.rs:132",
     "src/api/core/emergency_access.rs:597",
-    "src/api/core/organizations.rs:3830"
+    "src/api/core/organizations.rs:3830",
+    "src/db/models/attachment.rs:173",
+    "src/db/models/attachment.rs:191",
+    "src/db/models/attachment.rs:204",
+    "src/db/models/attachment.rs:231",
+    "src/db/models/attachment.rs:249",
+    "src/db/models/attachment.rs:268",
+    "src/db/models/cipher.rs:811",
+    "src/db/models/cipher.rs:838",
+    "src/db/models/cipher.rs:933",
+    "src/db/models/cipher.rs:942",
+    "src/db/models/cipher.rs:1078",
+    "src/db/models/cipher.rs:1088",
+    "src/db/models/cipher.rs:1095",
+    "src/db/models/cipher.rs:1107",
+    "src/db/models/cipher.rs:1117",
+    "src/db/models/cipher.rs:1125",
+    "src/db/models/cipher.rs:1137"
    ]
   },
   "database/ciphers_collections": {
@@ -4022,6 +4055,18 @@
     "src/db/models/collection.rs:919",
     "src/api/core/organizations.rs:2161",
     "src/api/core/ciphers.rs:1601"
+   ],
+   "reads": [
+    "src/db/models/cipher.rs:813",
+    "src/db/models/cipher.rs:840",
+    "src/db/models/cipher.rs:1145",
+    "src/db/models/cipher.rs:1190",
+    "src/db/models/cipher.rs:1227",
+    "src/db/models/cipher.rs:1275",
+    "src/db/models/cipher.rs:1314",
+    "src/db/models/cipher.rs:1357",
+    "src/db/models/organization.rs:1492",
+    "src/db/models/organization.rs:1527"
    ]
   },
   "database/favorites": {
@@ -4032,6 +4077,9 @@
    ],
    "writes": [
     "src/db/models/favorite.rs:45"
+   ],
+   "reads": [
+    "src/db/models/favorite.rs:94"
    ]
   },
   "database/folders_ciphers": {
@@ -4042,6 +4090,13 @@
    ],
    "writes": [
     "src/db/models/folder.rs:140"
+   ],
+   "reads": [
+    "src/db/models/cipher.rs:921",
+    "src/db/models/cipher.rs:1124",
+    "src/db/models/folder.rs:198",
+    "src/db/models/folder.rs:209",
+    "src/db/models/folder.rs:221"
    ]
   },
   "database/archives": {
@@ -4054,6 +4109,10 @@
     "src/db/models/archive.rs:45",
     "src/api/core/ciphers.rs:2699",
     "src/api/core/ciphers.rs:2731"
+   ],
+   "reads": [
+    "src/db/models/archive.rs:25",
+    "src/db/models/archive.rs:90"
    ]
   },
   "database/attachments": {
@@ -4065,6 +4124,16 @@
    "writes": [
     "src/api/core/ciphers.rs:1778",
     "src/db/models/cipher.rs:592"
+   ],
+   "reads": [
+    "src/db/models/attachment.rs:156",
+    "src/db/models/attachment.rs:162",
+    "src/db/models/attachment.rs:172",
+    "src/db/models/attachment.rs:190",
+    "src/db/models/attachment.rs:203",
+    "src/db/models/attachment.rs:230",
+    "src/db/models/attachment.rs:248",
+    "src/db/models/attachment.rs:267"
    ]
   },
   "database/folders": {
@@ -4080,7 +4149,10 @@
     "src/api/core/ciphers.rs:944"
    ],
    "reads": [
-    "src/api/core/ciphers.rs:160"
+    "src/api/core/ciphers.rs:160",
+    "src/db/models/cipher.rs:922",
+    "src/db/models/folder.rs:122",
+    "src/db/models/folder.rs:222"
    ]
   },
   "database/collections": {
@@ -4097,7 +4169,32 @@
    "reads": [
     "src/api/core/ciphers.rs:153",
     "src/api/core/ciphers.rs:1566",
-    "src/api/core/organizations.rs:3829"
+    "src/api/core/organizations.rs:3829",
+    "src/db/models/cipher.rs:1147",
+    "src/db/models/cipher.rs:1192",
+    "src/db/models/cipher.rs:1229",
+    "src/db/models/cipher.rs:1277",
+    "src/db/models/cipher.rs:1315",
+    "src/db/models/cipher.rs:1358",
+    "src/db/models/collection.rs:225",
+    "src/db/models/collection.rs:231",
+    "src/db/models/collection.rs:281",
+    "src/db/models/collection.rs:320",
+    "src/db/models/collection.rs:330",
+    "src/db/models/collection.rs:337",
+    "src/db/models/collection.rs:350",
+    "src/db/models/collection.rs:403",
+    "src/db/models/collection.rs:435",
+    "src/db/models/collection.rs:482",
+    "src/db/models/collection.rs:516",
+    "src/db/models/collection.rs:576",
+    "src/db/models/collection.rs:661",
+    "src/db/models/collection.rs:706",
+    "src/db/models/collection.rs:722",
+    "src/db/models/collection.rs:855",
+    "src/db/models/group.rs:356",
+    "src/db/models/group.rs:382",
+    "src/db/models/group.rs:533"
    ]
   },
   "database/users_collections": {
@@ -4109,6 +4206,31 @@
    "writes": [
     "src/db/models/collection.rs:762",
     "src/api/core/organizations.rs:575"
+   ],
+   "reads": [
+    "src/db/models/cipher.rs:821",
+    "src/db/models/cipher.rs:1154",
+    "src/db/models/cipher.rs:1199",
+    "src/db/models/cipher.rs:1236",
+    "src/db/models/cipher.rs:1284",
+    "src/db/models/cipher.rs:1322",
+    "src/db/models/collection.rs:233",
+    "src/db/models/collection.rs:283",
+    "src/db/models/collection.rs:352",
+    "src/db/models/collection.rs:405",
+    "src/db/models/collection.rs:444",
+    "src/db/models/collection.rs:491",
+    "src/db/models/collection.rs:518",
+    "src/db/models/collection.rs:578",
+    "src/db/models/collection.rs:663",
+    "src/db/models/collection.rs:704",
+    "src/db/models/collection.rs:721",
+    "src/db/models/collection.rs:799",
+    "src/db/models/collection.rs:815",
+    "src/db/models/collection.rs:841",
+    "src/db/models/collection.rs:854",
+    "src/db/models/organization.rs:1490",
+    "src/db/models/organization.rs:1551"
    ]
   },
   "database/collections_groups": {
@@ -4122,6 +4244,22 @@
     "src/api/core/organizations.rs:561",
     "src/api/core/organizations.rs:3122",
     "src/api/core/organizations.rs:3151"
+   ],
+   "reads": [
+    "src/db/models/cipher.rs:842",
+    "src/db/models/cipher.rs:1167",
+    "src/db/models/cipher.rs:1249",
+    "src/db/models/cipher.rs:1333",
+    "src/db/models/collection.rs:251",
+    "src/db/models/collection.rs:370",
+    "src/db/models/collection.rs:457",
+    "src/db/models/collection.rs:534",
+    "src/db/models/collection.rs:594",
+    "src/db/models/collection.rs:674",
+    "src/db/models/group.rs:353",
+    "src/db/models/group.rs:371",
+    "src/db/models/group.rs:530",
+    "src/db/models/organization.rs:1520"
    ]
   },
   "database/organizations": {
@@ -4136,7 +4274,12 @@
     "src/api/admin.rs:670"
    ],
    "reads": [
-    "src/api/admin.rs:649"
+    "src/api/admin.rs:649",
+    "src/db/models/organization.rs:735",
+    "src/db/models/organization.rs:739",
+    "src/db/models/organization.rs:743",
+    "src/db/models/organization.rs:750",
+    "src/db/models/organization.rs:767"
    ]
   },
   "database/organization_api_key": {
@@ -4149,7 +4292,8 @@
     "src/db/models/organization.rs:1587"
    ],
    "reads": [
-    "src/api/identity.rs:926"
+    "src/api/identity.rs:926",
+    "src/db/models/organization.rs:1612"
    ]
   },
   "database/users_organizations": {
@@ -4169,6 +4313,58 @@
     "src/api/core/organizations.rs:2650",
     "src/api/core/organizations.rs:2789",
     "src/api/core/organizations.rs:1937"
+   ],
+   "reads": [
+    "src/db/models/cipher.rs:815",
+    "src/db/models/cipher.rs:847",
+    "src/db/models/cipher.rs:1149",
+    "src/db/models/cipher.rs:1194",
+    "src/db/models/cipher.rs:1231",
+    "src/db/models/cipher.rs:1279",
+    "src/db/models/cipher.rs:1317",
+    "src/db/models/collection.rs:238",
+    "src/db/models/collection.rs:288",
+    "src/db/models/collection.rs:357",
+    "src/db/models/collection.rs:410",
+    "src/db/models/collection.rs:438",
+    "src/db/models/collection.rs:485",
+    "src/db/models/collection.rs:523",
+    "src/db/models/collection.rs:583",
+    "src/db/models/collection.rs:668",
+    "src/db/models/collection.rs:725",
+    "src/db/models/collection.rs:819",
+    "src/db/models/collection.rs:857",
+    "src/db/models/event.rs:331",
+    "src/db/models/group.rs:240",
+    "src/db/models/group.rs:374",
+    "src/db/models/group.rs:500",
+    "src/db/models/org_policy.rs:197",
+    "src/db/models/org_policy.rs:213",
+    "src/db/models/org_policy.rs:261",
+    "src/db/models/org_policy/send_controls.rs:263",
+    "src/db/models/organization.rs:751",
+    "src/db/models/organization.rs:768",
+    "src/db/models/organization.rs:1149",
+    "src/db/models/organization.rs:1156",
+    "src/db/models/organization.rs:1167",
+    "src/db/models/organization.rs:1178",
+    "src/db/models/organization.rs:1193",
+    "src/db/models/organization.rs:1218",
+    "src/db/models/organization.rs:1232",
+    "src/db/models/organization.rs:1261",
+    "src/db/models/organization.rs:1274",
+    "src/db/models/organization.rs:1287",
+    "src/db/models/organization.rs:1303",
+    "src/db/models/organization.rs:1315",
+    "src/db/models/organization.rs:1414",
+    "src/db/models/organization.rs:1427",
+    "src/db/models/organization.rs:1442",
+    "src/db/models/organization.rs:1454",
+    "src/db/models/organization.rs:1465",
+    "src/db/models/organization.rs:1487",
+    "src/db/models/organization.rs:1514",
+    "src/db/models/organization.rs:1549",
+    "src/db/models/organization.rs:1565"
    ]
   },
   "database/groups": {
@@ -4183,7 +4379,27 @@
     "src/api/core/organizations.rs:3147"
    ],
    "reads": [
-    "src/api/core/public.rs:141"
+    "src/api/core/public.rs:141",
+    "src/db/models/cipher.rs:850",
+    "src/db/models/cipher.rs:1162",
+    "src/db/models/cipher.rs:1244",
+    "src/db/models/cipher.rs:1328",
+    "src/db/models/collection.rs:246",
+    "src/db/models/collection.rs:365",
+    "src/db/models/collection.rs:452",
+    "src/db/models/collection.rs:529",
+    "src/db/models/collection.rs:589",
+    "src/db/models/group.rs:195",
+    "src/db/models/group.rs:205",
+    "src/db/models/group.rs:212",
+    "src/db/models/group.rs:227",
+    "src/db/models/group.rs:243",
+    "src/db/models/group.rs:354",
+    "src/db/models/group.rs:377",
+    "src/db/models/group.rs:498",
+    "src/db/models/group.rs:531",
+    "src/db/models/group.rs:554",
+    "src/db/models/organization.rs:1522"
    ]
   },
   "database/groups_users": {
@@ -4195,6 +4411,25 @@
    "writes": [
     "src/db/models/group.rs:467",
     "src/api/core/organizations.rs:3156"
+   ],
+   "reads": [
+    "src/db/models/cipher.rs:845",
+    "src/db/models/cipher.rs:1159",
+    "src/db/models/cipher.rs:1241",
+    "src/db/models/cipher.rs:1326",
+    "src/db/models/collection.rs:243",
+    "src/db/models/collection.rs:362",
+    "src/db/models/collection.rs:449",
+    "src/db/models/collection.rs:527",
+    "src/db/models/collection.rs:587",
+    "src/db/models/collection.rs:672",
+    "src/db/models/group.rs:238",
+    "src/db/models/group.rs:372",
+    "src/db/models/group.rs:497",
+    "src/db/models/group.rs:515",
+    "src/db/models/group.rs:529",
+    "src/db/models/group.rs:553",
+    "src/db/models/organization.rs:1518"
    ]
   },
   "database/org_policies": {
@@ -4208,7 +4443,14 @@
     "src/api/core/organizations.rs:2598"
    ],
    "reads": [
-    "src/api/core/ciphers.rs:166"
+    "src/api/core/ciphers.rs:166",
+    "src/db/models/org_policy.rs:185",
+    "src/db/models/org_policy.rs:195",
+    "src/db/models/org_policy.rs:211",
+    "src/db/models/org_policy.rs:235",
+    "src/db/models/org_policy.rs:259",
+    "src/db/models/org_policy/send_controls.rs:262",
+    "src/db/models/organization.rs:1467"
    ]
   },
   "database/invitations": {
@@ -4243,7 +4485,11 @@
     "src/api/core/ciphers.rs:163",
     "src/api/core/sends.rs:63",
     "src/api/core/sends.rs:396",
-    "src/auth/send.rs:82"
+    "src/auth/send.rs:82",
+    "src/db/models/send.rs:311",
+    "src/db/models/send.rs:316",
+    "src/db/models/send.rs:323",
+    "src/db/models/send.rs:351"
    ]
   },
   "database/twofactor": {
@@ -4266,7 +4512,11 @@
    ],
    "reads": [
     "src/api/identity.rs:973",
-    "src/api/core/two_factor/protected_actions.rs:127"
+    "src/api/core/two_factor/protected_actions.rs:127",
+    "src/db/models/two_factor.rs:131",
+    "src/db/models/two_factor.rs:142",
+    "src/db/models/two_factor.rs:167",
+    "src/db/models/two_factor.rs:241"
    ]
   },
   "database/twofactor_incomplete": {
@@ -4280,7 +4530,9 @@
     "src/api/identity.rs:1096"
    ],
    "reads": [
-    "src/api/core/two_factor/mod.rs:236"
+    "src/api/core/two_factor/mod.rs:236",
+    "src/db/models/two_factor_incomplete.rs:78",
+    "src/db/models/user.rs:588"
    ]
   },
   "database/twofactor_duo_ctx": {
@@ -4293,6 +4545,9 @@
     "src/db/models/two_factor_duo_context.rs:38",
     "src/api/core/two_factor/duo_oidc.rs:404",
     "src/api/core/two_factor/duo_oidc.rs:344"
+   ],
+   "reads": [
+    "src/db/models/two_factor_duo_context.rs:23"
    ]
   },
   "database/emergency_access": {
@@ -4314,7 +4569,17 @@
    ],
    "reads": [
     "src/api/core/emergency_access.rs:819",
-    "src/api/core/emergency_access.rs:893"
+    "src/api/core/emergency_access.rs:893",
+    "src/db/models/emergency_access.rs:281",
+    "src/db/models/emergency_access.rs:292",
+    "src/db/models/emergency_access.rs:307",
+    "src/db/models/emergency_access.rs:322",
+    "src/db/models/emergency_access.rs:337",
+    "src/db/models/emergency_access.rs:348",
+    "src/db/models/emergency_access.rs:358",
+    "src/db/models/emergency_access.rs:369",
+    "src/db/models/emergency_access.rs:380",
+    "src/db/models/emergency_access.rs:390"
    ]
   },
   "database/event": {
@@ -4330,7 +4595,12 @@
     "src/api/core/events.rs:331"
    ],
    "reads": [
-    "src/api/core/events.rs:61"
+    "src/api/core/events.rs:61",
+    "src/db/models/event.rs:303",
+    "src/db/models/event.rs:316",
+    "src/db/models/event.rs:329",
+    "src/db/models/event.rs:364",
+    "src/db/models/event.rs:385"
    ]
   },
   "database/auth_requests": {
@@ -4347,7 +4617,11 @@
     "src/api/identity.rs:500"
    ],
    "reads": [
-    "src/api/identity.rs:425"
+    "src/api/identity.rs:425",
+    "src/db/models/auth_request.rs:128",
+    "src/db/models/auth_request.rs:133",
+    "src/db/models/auth_request.rs:144",
+    "src/db/models/auth_request.rs:158"
    ]
   },
   "database/sso_auth": {
@@ -4365,7 +4639,8 @@
    ],
    "reads": [
     "src/sso.rs:255",
-    "src/api/identity.rs:1438"
+    "src/api/identity.rs:1438",
+    "src/db/models/sso_auth.rs:113"
    ]
   },
   "database/sso_users": {
@@ -4378,7 +4653,9 @@
     "src/sso.rs:342"
    ],
    "reads": [
-    "src/api/identity.rs:226"
+    "src/api/identity.rs:226",
+    "src/db/models/user.rs:605",
+    "src/db/models/user.rs:743"
    ]
   },
   "database/webauthn_credentials": {
@@ -4396,7 +4673,9 @@
     "src/api/core/accounts.rs:1753"
    ],
    "reads": [
-    "src/api/core/webauthn_login.rs:211"
+    "src/api/core/webauthn_login.rs:211",
+    "src/db/models/webauthn_credential.rs:147",
+    "src/db/models/webauthn_credential.rs:162"
    ]
   },
   "files/attachments": {
