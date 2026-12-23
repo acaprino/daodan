@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "fiber-go-template",
   "commit": "286d0d84d3373668634fcc30a3cec60740a8f4dc",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -168,7 +168,7 @@
         ]
       },
       "what": "Runs the two route tests of the module, inside the process, with a coverage profile in cover.out.",
-      "note": "The tests load .env.test, which keeps a variable already set. Two of the five cases expect a 404 that comes only after the database connection opened (app/controllers/book_controller.go:74 and 411); any error of the query gives the same 404, so the tables need not exist. Redis and the server are not needed.",
+      "note": "The tests load .env.test, which keeps a variable already set and names a PostgreSQL at host.docker.internal:5432 (.env.test:18 to 20): the port make docker.postgres publishes. Two of the five cases expect a 404 that comes only after the database connection opened (app/controllers/book_controller.go:74 and 411); any error of the query gives the same 404, so the tables need not exist. Redis and the server are not needed.",
       "in_daodan": "not measured"
     },
     {
@@ -213,6 +213,14 @@
           {
             "name": "PWD",
             "at": "Makefile:5"
+          },
+          {
+            "name": "MIGRATIONS_FOLDER",
+            "at": "Makefile:5"
+          },
+          {
+            "name": "DATABASE_URL",
+            "at": "Makefile:6"
           }
         ],
         "files": [
@@ -322,6 +330,14 @@
           {
             "name": "PWD",
             "at": "Makefile:4"
+          },
+          {
+            "name": "BUILD_DIR",
+            "at": "Makefile:4"
+          },
+          {
+            "name": "APP_NAME",
+            "at": "Makefile:3"
           }
         ],
         "commands": [
@@ -426,6 +442,38 @@
           {
             "name": "PWD",
             "at": "Makefile:4"
+          },
+          {
+            "name": "BUILD_DIR",
+            "at": "Makefile:4"
+          },
+          {
+            "name": "APP_NAME",
+            "at": "Makefile:3"
+          },
+          {
+            "name": "SERVER_HOST",
+            "at": "pkg/utils/connection_url_builder.go:47"
+          },
+          {
+            "name": "SERVER_PORT",
+            "at": "pkg/utils/connection_url_builder.go:48"
+          },
+          {
+            "name": "JWT_SECRET_KEY",
+            "at": "pkg/middleware/jwt_middleware.go:16"
+          },
+          {
+            "name": "JWT_REFRESH_KEY",
+            "at": "pkg/utils/jwt_generator.go:83"
+          },
+          {
+            "name": "REDIS_HOST",
+            "at": "pkg/utils/connection_url_builder.go:40"
+          },
+          {
+            "name": "REDIS_PORT",
+            "at": "pkg/utils/connection_url_builder.go:41"
           }
         ],
         "commands": [
@@ -650,6 +698,30 @@
           {
             "name": "JWT_SECRET_KEY_EXPIRE_MINUTES_COUNT",
             "at": "pkg/utils/jwt_generator.go:48"
+          },
+          {
+            "name": "SERVER_HOST",
+            "at": "pkg/utils/connection_url_builder.go:47"
+          },
+          {
+            "name": "SERVER_PORT",
+            "at": "pkg/utils/connection_url_builder.go:48"
+          },
+          {
+            "name": "JWT_SECRET_KEY",
+            "at": "pkg/middleware/jwt_middleware.go:16"
+          },
+          {
+            "name": "JWT_REFRESH_KEY",
+            "at": "pkg/utils/jwt_generator.go:83"
+          },
+          {
+            "name": "REDIS_HOST",
+            "at": "pkg/utils/connection_url_builder.go:40"
+          },
+          {
+            "name": "REDIS_PORT",
+            "at": "pkg/utils/connection_url_builder.go:41"
           }
         ],
         "files": [
@@ -718,6 +790,14 @@
           {
             "name": "PWD",
             "at": "Makefile:4"
+          },
+          {
+            "name": "BUILD_DIR",
+            "at": "Makefile:4"
+          },
+          {
+            "name": "APP_NAME",
+            "at": "Makefile:3"
           }
         ],
         "files": [
@@ -775,6 +855,14 @@
           {
             "name": "PWD",
             "at": "Makefile:4"
+          },
+          {
+            "name": "BUILD_DIR",
+            "at": "Makefile:4"
+          },
+          {
+            "name": "APP_NAME",
+            "at": "Makefile:3"
           }
         ],
         "tools": [
@@ -1217,6 +1305,10 @@
           {
             "name": "PWD",
             "at": "Makefile:5"
+          },
+          {
+            "name": "MIGRATIONS_FOLDER",
+            "at": "Makefile:5"
           }
         ],
         "tools": [
@@ -1262,6 +1354,10 @@
           {
             "name": "PWD",
             "at": "Makefile:5"
+          },
+          {
+            "name": "MIGRATIONS_FOLDER",
+            "at": "Makefile:5"
           }
         ],
         "files": [
@@ -1279,6 +1375,213 @@
       },
       "what": "Applies the migrations of platform/migrations at the address of DATABASE_URL.",
       "note": "MIGRATIONS_FOLDER and DATABASE_URL are make variables (Makefile:5 and 6); the address names the container cgapp-postgres, and make takes another one on its command line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "make",
+        "migrate.down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:33",
+      "has": "migrate.down:",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "Makefile:6"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "Makefile:6"
+          },
+          {
+            "name": "PWD",
+            "at": "Makefile:5"
+          },
+          {
+            "name": "MIGRATIONS_FOLDER",
+            "at": "Makefile:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "migrate",
+            "at": "README.md:23"
+          }
+        ]
+      },
+      "what": "Undoes every migration: drops the tables books and users of PostgreSQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "migrate",
+        "-path",
+        "$(MIGRATIONS_FOLDER)",
+        "-database",
+        "\"$(DATABASE_URL)\"",
+        "down"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:34",
+      "has": "migrate -path $(MIGRATIONS_FOLDER) -database \"$(DATABASE_URL)\" down",
+      "inside": "Makefile:33",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "Makefile:6"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "Makefile:6"
+          },
+          {
+            "name": "PWD",
+            "at": "Makefile:5"
+          },
+          {
+            "name": "MIGRATIONS_FOLDER",
+            "at": "Makefile:5"
+          }
+        ],
+        "files": [
+          {
+            "name": "platform/migrations",
+            "at": "Makefile:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "migrate",
+            "at": "README.md:23"
+          }
+        ]
+      },
+      "what": "Runs the down migration of platform/migrations at the address of DATABASE_URL: the tables books and users, with their rows, are dropped.",
+      "note": "It deletes data. No number follows down, so every migration is undone (platform/migrations/000001_create_init_tables.down.sql:2 and 3).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "make",
+        "migrate.force"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:36",
+      "has": "migrate.force:",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "Makefile:6"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "Makefile:6"
+          },
+          {
+            "name": "PWD",
+            "at": "Makefile:5"
+          },
+          {
+            "name": "version",
+            "at": "Makefile:37"
+          },
+          {
+            "name": "MIGRATIONS_FOLDER",
+            "at": "Makefile:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "migrate",
+            "at": "README.md:23"
+          }
+        ]
+      },
+      "what": "Records a migration version in PostgreSQL without running a migration, to go on after one that failed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "migrate",
+        "-path",
+        "$(MIGRATIONS_FOLDER)",
+        "-database",
+        "\"$(DATABASE_URL)\"",
+        "force",
+        "$(version)"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:37",
+      "has": "migrate -path $(MIGRATIONS_FOLDER) -database \"$(DATABASE_URL)\" force $(version)",
+      "inside": "Makefile:36",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "Makefile:6"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "Makefile:6"
+          },
+          {
+            "name": "PWD",
+            "at": "Makefile:5"
+          },
+          {
+            "name": "version",
+            "at": "Makefile:37"
+          },
+          {
+            "name": "MIGRATIONS_FOLDER",
+            "at": "Makefile:5"
+          }
+        ],
+        "files": [
+          {
+            "name": "platform/migrations",
+            "at": "Makefile:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "migrate",
+            "at": "README.md:23"
+          }
+        ]
+      },
+      "what": "Sets the recorded migration version to $(version) at the address of DATABASE_URL, without running a migration.",
+      "note": "version is a make variable no file sets: the target is called as make migrate.force version=N.",
       "in_daodan": "not measured"
     },
     {
@@ -1300,7 +1603,7 @@
         "Makefile:25",
         "Makefile:28"
       ],
-      "why": "The module is one Go program whose main is at the root and Delve is the debugger of Go: it builds and starts the same program as the target run.",
+      "why": "The module is one Go program whose main is at the root and Delve is the debugger of Go: it builds and starts the same program as the target run. No debug configuration is tracked: no .vscode, .idea or .run folder, no Delve or inspector flag in the Makefile, the Dockerfile or the README.",
       "port": 5000,
       "port_in": ".env.example:8",
       "needs": {
@@ -1342,6 +1645,30 @@
           {
             "name": "JWT_SECRET_KEY_EXPIRE_MINUTES_COUNT",
             "at": "pkg/utils/jwt_generator.go:48"
+          },
+          {
+            "name": "SERVER_HOST",
+            "at": "pkg/utils/connection_url_builder.go:47"
+          },
+          {
+            "name": "SERVER_PORT",
+            "at": "pkg/utils/connection_url_builder.go:48"
+          },
+          {
+            "name": "JWT_SECRET_KEY",
+            "at": "pkg/middleware/jwt_middleware.go:16"
+          },
+          {
+            "name": "JWT_REFRESH_KEY",
+            "at": "pkg/utils/jwt_generator.go:83"
+          },
+          {
+            "name": "REDIS_HOST",
+            "at": "pkg/utils/connection_url_builder.go:40"
+          },
+          {
+            "name": "REDIS_PORT",
+            "at": "pkg/utils/connection_url_builder.go:41"
           }
         ],
         "files": [
@@ -1389,7 +1716,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:4",
           "how": "literal"
         }
       ],
@@ -1421,7 +1748,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:7",
           "how": "literal"
         }
       ],
@@ -1453,7 +1780,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:8",
           "how": "literal"
         }
       ],
@@ -1485,7 +1812,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:9",
           "how": "literal"
         }
       ],
@@ -1522,7 +1849,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:12",
           "how": "literal"
         }
       ],
@@ -1555,7 +1882,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:13",
           "how": "literal"
         }
       ],
@@ -1588,7 +1915,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:14",
           "how": "literal"
         }
       ],
@@ -1622,7 +1949,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:15",
           "how": "literal"
         }
       ],
@@ -1655,7 +1982,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:18",
           "how": "literal"
         }
       ],
@@ -1691,11 +2018,11 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:19",
           "how": "literal"
         }
       ],
-      "what": "Host of the database; the template names the container, which only the Docker network resolves. The server starts without it, the tests and every request that uses the database do not."
+      "what": "Host of the database; the template names the container, which only the Docker network resolves, and .env.test names host.docker.internal. The server starts without it, the tests and every request that uses the database do not."
     },
     {
       "name": "DB_PORT",
@@ -1727,7 +2054,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:20",
           "how": "literal"
         }
       ],
@@ -1763,7 +2090,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:21",
           "how": "literal"
         }
       ],
@@ -1799,7 +2126,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:22",
           "how": "literal"
         }
       ],
@@ -1835,7 +2162,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:23",
           "how": "literal"
         }
       ],
@@ -1868,7 +2195,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:24",
           "how": "literal"
         }
       ],
@@ -1904,7 +2231,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:25",
           "how": "literal"
         }
       ],
@@ -1940,7 +2267,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:26",
           "how": "literal"
         }
       ],
@@ -1976,7 +2303,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:27",
           "how": "literal"
         }
       ],
@@ -2009,11 +2336,11 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:30",
           "how": "literal"
         }
       ],
-      "what": "Host of Redis; the template names the container, which only the Docker network resolves."
+      "what": "Host of Redis; the template names the container, which only the Docker network resolves, and .env.test names host.docker.internal, which no test reaches."
     },
     {
       "name": "REDIS_PORT",
@@ -2042,7 +2369,7 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:31",
           "how": "literal"
         }
       ],
@@ -2074,8 +2401,8 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
-          "how": "literal"
+          "at": ".env.test:32",
+          "how": "empty"
         }
       ],
       "what": "Password of Redis; the Redis of the Makefile has none."
@@ -2106,11 +2433,86 @@
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:33",
           "how": "literal"
         }
       ],
       "what": "Number of the Redis database; a missing value counts as zero."
+    },
+    {
+      "name": "APP_NAME",
+      "secret": false,
+      "units": [
+        "github.com/create-go-app/fiber-go-template"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "Makefile:25",
+        "Makefile:28"
+      ],
+      "required": false,
+      "default_in": "Makefile:3",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the binary make build writes, a make variable: one on make's command line replaces it."
+    },
+    {
+      "name": "BUILD_DIR",
+      "secret": false,
+      "units": [
+        "github.com/create-go-app/fiber-go-template"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "Makefile:25",
+        "Makefile:28"
+      ],
+      "required": false,
+      "default_in": "Makefile:4",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:4",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the binary, build under PWD, a make variable: one on make's command line replaces it, but make clean always removes ./build (Makefile:9)."
+    },
+    {
+      "name": "MIGRATIONS_FOLDER",
+      "secret": false,
+      "units": [
+        "github.com/create-go-app/fiber-go-template"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "Makefile:31",
+        "Makefile:34",
+        "Makefile:37"
+      ],
+      "required": false,
+      "default_in": "Makefile:5",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the migrations, platform/migrations under PWD, a make variable: one on make's command line replaces it."
     },
     {
       "name": "DATABASE_URL",
@@ -2136,6 +2538,21 @@
         }
       ],
       "what": "Address, with the password in it, of the PostgreSQL that the migrations change; a make variable, so a value of the environment does not replace it and one on make's command line does."
+    },
+    {
+      "name": "version",
+      "secret": false,
+      "units": [
+        "github.com/create-go-app/fiber-go-template"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "Makefile:37",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Number of the migration that make migrate.force records; no file gives it, so it is written on make's command line (version=N)."
     },
     {
       "name": "POSTGRES_USER",
@@ -2377,14 +2794,14 @@
     {
       "class": "other_kind",
       "unit": "github.com/create-go-app/fiber-go-template",
-      "what": "make clean (rm -rf ./build, Makefile:8), make critic (gocritic check -enableAll ./..., Makefile:11), make security (gosec ./..., Makefile:14), make lint (golangci-lint run ./..., Makefile:17), go tool cover -func=cover.out (Makefile:22), make migrate.down (Makefile:33), make migrate.force (Makefile:36, with the make variable version), make docker.stop and its three targets (Makefile:73 to 82), cgapp create (README.md:12).",
-      "why": "They clean, check, report coverage, undo or force a migration, stop containers or create another project from this template: none tests, starts, builds, prepares or debugs the module."
+      "what": "make clean (rm -rf ./build, Makefile:8), make critic (gocritic check -enableAll ./..., Makefile:11), make security (gosec ./..., Makefile:14), make lint (golangci-lint run ./..., Makefile:17), go tool cover -func=cover.out (Makefile:22), make docker.stop and its three targets (Makefile:73 to 82), cgapp create (README.md:12).",
+      "why": "They clean, check, report coverage, stop containers or create another project from this template: none tests, starts, builds, prepares or debugs the module."
     },
     {
-      "class": "environment_file",
+      "class": "not_established",
       "unit": "github.com/create-go-app/fiber-go-template",
-      "what": ".env.test is a tracked file of values, loaded by the two tests: its 22 names were read, its values were not.",
-      "why": "It is not a template. Which host, port and database the tests expect, and so whether they start without the Docker network, is therefore unknown."
+      "what": "Whether the tests, and so make test, make build and make run, reach their database on every machine.",
+      "why": ".env.test names host.docker.internal (.env.test:19), a name that no file of the repository defines for the host where go test runs: whether it resolves depends on the machine and its Docker installation. A DB_HOST already set in the environment wins over the file."
     },
     {
       "class": "secret_in_source",

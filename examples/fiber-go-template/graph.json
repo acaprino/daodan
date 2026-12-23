@@ -116,7 +116,28 @@
         ".dockerignore",
         "Makefile:39"
       ],
-      "used_by": []
+      "used_by": [
+        "Makefile:42",
+        "Makefile:46",
+        "Makefile:49",
+        "Makefile:56",
+        "Makefile:67",
+        "Makefile:76"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "Dockerfile:1",
+        "Makefile:64",
+        "Makefile:71"
+      ],
+      "used_by": [
+        "Makefile:46",
+        "Makefile:56",
+        "Makefile:67"
+      ]
     },
     {
       "registry": "dependabot",
@@ -124,7 +145,9 @@
       "declared_in": [
         ".github/dependabot.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/dependabot.yml:3"
+      ]
     }
   ],
   "entry_points": {
@@ -633,6 +656,21 @@
       "caller": "Makefile:76",
       "to": "docker",
       "what": "docker stop cgapp-fiber; lines 79 and 82 stop cgapp-postgres and cgapp-redis"
+    },
+    {
+      "caller": "Dockerfile:1",
+      "to": "docker-hub",
+      "what": "the base image golang:1.23-alpine of the builder stage; a name without a registry is Docker Hub's"
+    },
+    {
+      "caller": "Makefile:64",
+      "to": "docker-hub",
+      "what": "the image postgres, no tag, of make docker.postgres"
+    },
+    {
+      "caller": "Makefile:71",
+      "to": "docker-hub",
+      "what": "the image redis, no tag, of make docker.redis"
     }
   ],
   "stores": {
@@ -740,7 +778,8 @@
     {
       "key": "STAGE_STATUS",
       "declared_in": [
-        ".env.example:4"
+        ".env.example:4",
+        ".env.test:4"
       ],
       "reads": [
         "main.go:47"
@@ -749,7 +788,8 @@
     {
       "key": "SERVER_HOST",
       "declared_in": [
-        ".env.example:7"
+        ".env.example:7",
+        ".env.test:7"
       ],
       "reads": [
         "pkg/utils/connection_url_builder.go:47"
@@ -758,7 +798,8 @@
     {
       "key": "SERVER_PORT",
       "declared_in": [
-        ".env.example:8"
+        ".env.example:8",
+        ".env.test:8"
       ],
       "reads": [
         "pkg/utils/connection_url_builder.go:48"
@@ -767,7 +808,8 @@
     {
       "key": "SERVER_READ_TIMEOUT",
       "declared_in": [
-        ".env.example:9"
+        ".env.example:9",
+        ".env.test:9"
       ],
       "reads": [
         "pkg/configs/fiber_config.go:15"
@@ -776,7 +818,8 @@
     {
       "key": "JWT_SECRET_KEY",
       "declared_in": [
-        ".env.example:12"
+        ".env.example:12",
+        ".env.test:12"
       ],
       "reads": [
         "pkg/middleware/jwt_middleware.go:16",
@@ -787,7 +830,8 @@
     {
       "key": "JWT_SECRET_KEY_EXPIRE_MINUTES_COUNT",
       "declared_in": [
-        ".env.example:13"
+        ".env.example:13",
+        ".env.test:13"
       ],
       "reads": [
         "pkg/utils/jwt_generator.go:48"
@@ -796,7 +840,8 @@
     {
       "key": "JWT_REFRESH_KEY",
       "declared_in": [
-        ".env.example:14"
+        ".env.example:14",
+        ".env.test:14"
       ],
       "reads": [
         "pkg/utils/jwt_generator.go:83"
@@ -805,7 +850,8 @@
     {
       "key": "JWT_REFRESH_KEY_EXPIRE_HOURS_COUNT",
       "declared_in": [
-        ".env.example:15"
+        ".env.example:15",
+        ".env.test:15"
       ],
       "reads": [
         "pkg/utils/jwt_generator.go:93"
@@ -814,7 +860,8 @@
     {
       "key": "DB_TYPE",
       "declared_in": [
-        ".env.example:18"
+        ".env.example:18",
+        ".env.test:18"
       ],
       "reads": [
         "platform/database/open_db_connection.go:25"
@@ -823,7 +870,8 @@
     {
       "key": "DB_HOST",
       "declared_in": [
-        ".env.example:19"
+        ".env.example:19",
+        ".env.test:19"
       ],
       "reads": [
         "pkg/utils/connection_url_builder.go:19",
@@ -833,7 +881,8 @@
     {
       "key": "DB_PORT",
       "declared_in": [
-        ".env.example:20"
+        ".env.example:20",
+        ".env.test:20"
       ],
       "reads": [
         "pkg/utils/connection_url_builder.go:20",
@@ -843,7 +892,8 @@
     {
       "key": "DB_USER",
       "declared_in": [
-        ".env.example:21"
+        ".env.example:21",
+        ".env.test:21"
       ],
       "reads": [
         "pkg/utils/connection_url_builder.go:21",
@@ -853,7 +903,8 @@
     {
       "key": "DB_PASSWORD",
       "declared_in": [
-        ".env.example:22"
+        ".env.example:22",
+        ".env.test:22"
       ],
       "reads": [
         "pkg/utils/connection_url_builder.go:22",
@@ -863,7 +914,8 @@
     {
       "key": "DB_NAME",
       "declared_in": [
-        ".env.example:23"
+        ".env.example:23",
+        ".env.test:23"
       ],
       "reads": [
         "pkg/utils/connection_url_builder.go:23",
@@ -873,7 +925,8 @@
     {
       "key": "DB_SSL_MODE",
       "declared_in": [
-        ".env.example:24"
+        ".env.example:24",
+        ".env.test:24"
       ],
       "reads": [
         "pkg/utils/connection_url_builder.go:24"
@@ -882,7 +935,8 @@
     {
       "key": "DB_MAX_CONNECTIONS",
       "declared_in": [
-        ".env.example:25"
+        ".env.example:25",
+        ".env.test:25"
       ],
       "reads": [
         "platform/database/postgres.go:19",
@@ -892,7 +946,8 @@
     {
       "key": "DB_MAX_IDLE_CONNECTIONS",
       "declared_in": [
-        ".env.example:26"
+        ".env.example:26",
+        ".env.test:26"
       ],
       "reads": [
         "platform/database/postgres.go:20",
@@ -902,7 +957,8 @@
     {
       "key": "DB_MAX_LIFETIME_CONNECTIONS",
       "declared_in": [
-        ".env.example:27"
+        ".env.example:27",
+        ".env.test:27"
       ],
       "reads": [
         "platform/database/postgres.go:21",
@@ -912,7 +968,8 @@
     {
       "key": "REDIS_HOST",
       "declared_in": [
-        ".env.example:30"
+        ".env.example:30",
+        ".env.test:30"
       ],
       "reads": [
         "pkg/utils/connection_url_builder.go:40"
@@ -921,7 +978,8 @@
     {
       "key": "REDIS_PORT",
       "declared_in": [
-        ".env.example:31"
+        ".env.example:31",
+        ".env.test:31"
       ],
       "reads": [
         "pkg/utils/connection_url_builder.go:41"
@@ -930,7 +988,8 @@
     {
       "key": "REDIS_PASSWORD",
       "declared_in": [
-        ".env.example:32"
+        ".env.example:32",
+        ".env.test:32"
       ],
       "reads": [
         "platform/cache/redis.go:26"
@@ -939,10 +998,45 @@
     {
       "key": "REDIS_DB_NUMBER",
       "declared_in": [
-        ".env.example:33"
+        ".env.example:33",
+        ".env.test:33"
       ],
       "reads": [
         "platform/cache/redis.go:15"
+      ]
+    },
+    {
+      "key": "APP_NAME",
+      "kind": "make variable",
+      "declared_in": [
+        "Makefile:3"
+      ],
+      "reads": [
+        "Makefile:25",
+        "Makefile:28"
+      ]
+    },
+    {
+      "key": "BUILD_DIR",
+      "kind": "make variable",
+      "declared_in": [
+        "Makefile:4"
+      ],
+      "reads": [
+        "Makefile:25",
+        "Makefile:28"
+      ]
+    },
+    {
+      "key": "MIGRATIONS_FOLDER",
+      "kind": "make variable",
+      "declared_in": [
+        "Makefile:5"
+      ],
+      "reads": [
+        "Makefile:31",
+        "Makefile:34",
+        "Makefile:37"
       ]
     },
     {
@@ -1082,7 +1176,7 @@
       "class": "generated_client"
     },
     {
-      "what": "docs/ is generated by swag init from the annotations of the controllers: docs/docs.go is what the server serves, docs/swagger.json and docs/swagger.yaml are copies that nothing reads. The comment of pkg/routes/swagger_route.go:15 (get one user by ID) does not describe its route",
+      "what": "docs/ is generated by swag init from the annotations of the controllers: docs/docs.go is what the server serves, docs/swagger.json and docs/swagger.yaml are copies that nothing reads. The comment of pkg/routes/swagger_route.go:15 (get one user by ID) does not describe its route. Nor does the document give the real answer of the book update: it says 202 (app/controllers/book_controller.go:222, docs/docs.go:108), the handler answers 201 (app/controllers/book_controller.go:325)",
       "class": "generated_code"
     },
     {
@@ -1114,7 +1208,7 @@
       "class": "toolchain_mismatch"
     },
     {
-      "what": "the two route tests run in the process but one case of each expects a 404 that comes only after OpenDBConnection succeeded (app/controllers/book_controller.go:74 and 411): they reach the database that .env.test names, a file of values whose values were not read. Any error of the query answers 404 too, so the tables need not exist; Redis is not reached",
+      "what": "the two route tests run in the process but one case of each expects a 404 that comes only after OpenDBConnection succeeded (app/controllers/book_controller.go:74 and 411): they reach the PostgreSQL that .env.test names (.env.test:18 to 20: pgx, host.docker.internal, 5432), a host name whose resolution depends on the machine. Any error of the query answers 404 too, so the tables need not exist; Redis is not reached",
       "class": "tests_need_services"
     },
     {
@@ -1124,6 +1218,26 @@
     {
       "what": "there is no CI workflow: .github holds only the configuration of Dependabot, of the stale bot and of the welcome comments, and the issue templates",
       "class": "no_ci"
+    },
+    {
+      "what": "user_status is written 1 at sign-up (app/controllers/auth_controller.go:80) and its comment says 0 is blocked, but no line compares it: the sign-in and the renewal give tokens to an account of any status",
+      "class": "store_without_reader"
+    },
+    {
+      "what": "the project's validation rule uuid answers true when the text does not parse as a UUID and false when it does (pkg/utils/validator.go:16 to 19), and it is given the reflect text of a uuid.UUID, which is an array and not a string: whether it ever refuses a value was not established without a run",
+      "class": "framework_behaviour"
+    },
+    {
+      "what": "ParseRefreshToken takes the second piece of the refresh token split at the dot without looking whether there is one (pkg/utils/jwt_generator.go:106): a body of POST /api/v1/token/renew whose token has no dot makes the index go out of range, and no recover middleware is registered (pkg/middleware/fiber_middleware.go:12 to 17). What such a request does to the process was not established without a run",
+      "class": "unhandled_case"
+    },
+    {
+      "what": "the 400 for a request without a token rests on the error text of the library gofiber/contrib/jwt v1.1.2 being equal, capitals included, to a literal of the project (pkg/middleware/jwt_middleware.go:26); any other text answers 401. The test expects the 400 (pkg/routes/private_routes_test.go:60), but the library's text is outside the checkout",
+      "class": "framework_behaviour"
+    },
+    {
+      "what": "two validation rules have an effect that rests on the validator library: book_status is required,len=1 on an integer (app/models/book_model.go:20), so an update may be unable to write the 0 that a comment calls draft (app/controllers/book_controller.go:182); DeleteBook validates only a field named id (app/controllers/book_controller.go:402) while the field of the struct is ID (app/models/book_model.go:14), so the check may cover nothing. Neither was established without a run",
+      "class": "framework_behaviour"
     }
   ]
 }
