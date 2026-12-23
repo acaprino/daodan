@@ -808,7 +808,7 @@ def test_one_arrow_in_two_flows_keeps_the_condition_of_each():
         {"from": "Shop", "to": "Orders", "data": "order", "kind": "chiama", "cite": "app.py:3", "has": "buy", **extra}]}
     rows = {r["key"]: r for r in project_files.rows_of(
         {}, {**SYSTEM, "flows": [flow("Always"), flow("Open", when="SHOP_OPEN")]}, GRAPH, COMMANDS)}
-    condition = lambda name: rows[rows[f"flow:{name}#step:0"]["edges"][0]]["attributes"].get("condition")
+    condition = lambda name: rows[rows[f"flow:{name}#step:0"]["edges"][0]]["fields"]["attributes"].get("condition")
     assert (condition("Always"), condition("Open")) == (None, "SHOP_OPEN")
 
 
