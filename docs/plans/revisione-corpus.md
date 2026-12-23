@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:30, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:31, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63433 voci aggiunte, 16833 corrette e 4236 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63433 voci aggiunte, 16834 corrette e 4236 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [python-semver](../../examples/python-semver/) | 10 | 8 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:31 |
 | [koel](../../examples/koel/) | 479 | 76 | 9 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 57 | 23/12 12:30 |
 | [hexpm](../../examples/hexpm/) | 552 | 137 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 12:30 |
 | [heroui](../../examples/heroui/) | 125 | 80 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 12:30 |
@@ -90,7 +91,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 72 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 12:13 |
 | [iced-lib](../../examples/iced-lib/) | 328 | 192 | 11 | 4 → 46 | 27 → 67 | 1 → 1 | 5 → 20 | 23/12 12:13 |
 | [voting-app](../../examples/voting-app/) | 16 | 2 | 3 | 16 → 16 | 27 → 30 | 0 → 5 | 51 → 51 | 23/12 12:12 |
-| [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:12 |
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 12:12 |
 | [graphiql](../../examples/graphiql/) | 273 | 185 | 20 | 21 → 67 | 148 → 158 | 5 → 7 | 54 → 69 | 23/12 12:12 |
 | [gotify](../../examples/gotify/) | 212 | 92 | 22 | 23 → 40 | 41 → 48 | 1 → 3 | 23 → 17 | 23/12 12:12 |

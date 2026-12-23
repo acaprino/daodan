@@ -1271,10 +1271,10 @@
     {
      "from": "Test suite",
      "to": "Semver library",
-     "data": "unit, optional native backend, deprecation, and docstring checks",
+     "data": "The tests invoke the library, for example to check incrementing a numeric string.",
      "kind": "chiama",
-     "cite": "tests/test_semver.py:3",
-     "has": "from semver import Version"
+     "cite": "tests/test_semver.py:12",
+     "has": "Version._increment_string(string)"
     },
     {
      "from": "Test suite",
