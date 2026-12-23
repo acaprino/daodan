@@ -1144,7 +1144,9 @@
       ],
       "reads": [
         ".github/actions/eas-build/action.yml:58",
-        ".github/actions/eas-build/action.yml:68"
+        ".github/actions/eas-build/action.yml:68",
+        ".github/workflows/eas-build-preview.yml:28",
+        ".github/workflows/eas-build-prod.yml:26"
       ]
     },
     {
@@ -1162,7 +1164,8 @@
         ".github/workflows/new-app-version.yml:45"
       ],
       "reads": [
-        ".github/workflows/new-app-version.yml:53"
+        ".github/workflows/new-app-version.yml:53",
+        ".github/workflows/new-app-version.yml:45"
       ]
     },
     {
@@ -1194,6 +1197,52 @@
         ".github/actions/setup-jdk-generate-apk/action.yml:48"
       ],
       "reads": []
+    },
+    {
+      "key": "EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".maestro/utils/login.yaml:4",
+        ".maestro/auth/login-with-validation.yaml:4",
+        ".maestro/app/tabs.yaml:4"
+      ],
+      "reads": [
+        ".maestro/utils/login.yaml:14",
+        ".maestro/auth/login-with-validation.yaml:27"
+      ]
+    },
+    {
+      "key": "PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".maestro/utils/login.yaml:5",
+        ".maestro/auth/login-with-validation.yaml:5",
+        ".maestro/app/tabs.yaml:5"
+      ],
+      "reads": [
+        ".maestro/utils/login.yaml:18",
+        ".maestro/auth/login-with-validation.yaml:31"
+      ]
+    },
+    {
+      "key": "CONTENT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".maestro/app/create-post.yaml:4"
+      ],
+      "reads": [
+        ".maestro/app/create-post.yaml:25"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/new-app-version.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/new-app-version.yml:48"
+      ]
     }
   ],
   "gaps": [
