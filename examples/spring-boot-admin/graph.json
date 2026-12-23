@@ -3038,7 +3038,9 @@
         ".github/workflows/release-to-maven-central.yml:55"
       ],
       "reads": [
-        ".settings.xml:16"
+        ".settings.xml:16",
+        ".github/workflows/release-to-maven-central.yml:55",
+        ".github/workflows/release-to-maven-central.yml:77"
       ]
     },
     {
