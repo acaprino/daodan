@@ -1176,6 +1176,129 @@
         "webview/__init__.py:340"
       ],
       "value": 42001
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/ci.yml:84"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:84"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/ci.yml:478"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:478"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/update-webview2.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/update-webview2.yml:36",
+        ".github/workflows/update-webview2.yml:49",
+        ".github/workflows/update-webview2.yml:74",
+        ".github/workflows/update-webview2.yml:77"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "kind": "environment",
+      "declared_in": [
+        "webview/platforms/winui3.py:1556"
+      ],
+      "reads": [
+        "webview/platforms/winui3.py:1556"
+      ]
+    },
+    {
+      "key": "APPVEYOR",
+      "kind": "environment",
+      "declared_in": [
+        "tests/test_user_agent.py:16"
+      ],
+      "reads": [
+        "tests/test_user_agent.py:16"
+      ]
+    },
+    {
+      "key": "EGL_LOG_LEVEL",
+      "kind": "environment",
+      "declared_in": [
+        "webview/platforms/gtk.py:27"
+      ],
+      "reads": [
+        "webview/platforms/gtk.py:27"
+      ]
+    },
+    {
+      "key": "HOMEDRIVE",
+      "kind": "environment",
+      "declared_in": [
+        "webview/platforms/winforms.py:924"
+      ],
+      "reads": [
+        "webview/platforms/winforms.py:924"
+      ]
+    },
+    {
+      "key": "HOMEPATH",
+      "kind": "environment",
+      "declared_in": [
+        "webview/platforms/winforms.py:924"
+      ],
+      "reads": [
+        "webview/platforms/winforms.py:924"
+      ]
+    },
+    {
+      "key": "PYWEBVIEW_APP",
+      "kind": "environment",
+      "declared_in": [
+        "tests/test_single_instance.py:22"
+      ],
+      "reads": [
+        "tests/test_single_instance.py:22"
+      ]
+    },
+    {
+      "key": "QTWEBENGINE_REMOTE_DEBUGGING",
+      "kind": "environment",
+      "declared_in": [
+        "webview/platforms/qt.py:527"
+      ],
+      "reads": [
+        "webview/platforms/qt.py:527"
+      ]
+    },
+    {
+      "key": "QT_STYLE_OVERRIDE",
+      "kind": "environment",
+      "declared_in": [
+        "webview/platforms/qt.py:97"
+      ],
+      "reads": [
+        "webview/platforms/qt.py:97"
+      ]
+    },
+    {
+      "key": "USERPROFILE",
+      "kind": "environment",
+      "declared_in": [
+        "webview/platforms/winforms.py:923"
+      ],
+      "reads": [
+        "webview/platforms/winforms.py:923"
+      ]
     }
   ],
   "gaps": [
