@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 104 · aggiornato il 23/12/2026 alle 11:57, ora italiana
+**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 105 · aggiornato il 23/12/2026 alle 11:57, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -29,6 +29,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [linkwarden](../../examples/linkwarden/) | 782 | 107 | 17 | 19 → 43 | 95 → 108 | 5 → 7 | 40 → 41 | 23/12 11:57 |
 | [k9s](../../examples/k9s/) | 597 | 45 | 7 | 5 → 72 | 12 → 48 | 1 → 3 | 6 → 22 | 23/12 11:57 |
 | [gorm](../../examples/gorm/) | 305 | 52 | 17 | 6 → 43 | 15 → 23 | 0 → 1 | 9 → 17 | 23/12 11:57 |
+| [frogmouth](../../examples/frogmouth/) | 78 | 42 | 9 | 19 → 28 | 12 → 20 | 0 → 0 | 17 → 17 | 23/12 11:57 |
 | [flutter-wonderous](../../examples/flutter-wonderous/) | 113 | 33 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 11:57 |
 | [fastapi-forge](../../examples/fastapi-forge/) | 65 | 37 | 22 | 12 → 15 | 24 → 27 | 1 → 1 | 26 → 24 | 23/12 11:57 |
 | [docuseal](../../examples/docuseal/) | 285 | 69 | 14 | 72 → 94 | 36 → 40 | 1 → 1 | 48 → 56 | 23/12 11:57 |
@@ -204,7 +205,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [mattermost-mobile](../../examples/mattermost-mobile/) | 438 | 251 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 10:43 |
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 88 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 10:43 |
 | [leptos-start-axum](../../examples/leptos-start-axum/) | 21 | 20 | 8 | 10 → 12 | 13 → 13 | 0 → 0 | 18 → 21 | 23/12 10:42 |
-| [frogmouth](../../examples/frogmouth/) | 78 | 42 | 9 | 19 → 28 | 12 → 20 | 0 → 0 | 17 → 17 | 23/12 10:41 |
 | [astro-paper](../../examples/astro-paper/) | 58 | 33 | 8 | 24 → 31 | 14 → 16 | 0 → 0 | 40 → 42 | 23/12 10:41 |
 | [plausible](../../examples/plausible/) | 294 | 145 | 27 | 131 → 147 | 101 → 135 | 4 → 6 | 49 → 46 | 23/12 10:38 |
 | [anything-llm](../../examples/anything-llm/) | 539 | 281 | 36 | 18 → 120 | 55 → 92 | 3 → 13 | 30 → 38 | 23/12 10:37 |
