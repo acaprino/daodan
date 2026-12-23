@@ -213,7 +213,9 @@
    "source_roots": [
     "app"
    ],
-   "depends_on": []
+   "depends_on": [
+    "localsend_isolates"
+   ]
   },
   {
    "name": "localsend_isolates",
@@ -223,7 +225,10 @@
    "source_roots": [
     "packages/localsend_isolates"
    ],
-   "depends_on": []
+   "depends_on": [
+    "packages/localsend_isolates/rust_builder",
+    "typed_isolates"
+   ]
   },
   {
    "name": "typed_isolates",
@@ -319,7 +324,9 @@
    "source_roots": [
     "app/android/app"
    ],
-   "depends_on": []
+   "depends_on": [
+    "localsend_app"
+   ]
   },
   {
    "name": "packages/localsend_isolates/rust_builder/android",
@@ -329,7 +336,9 @@
    "source_roots": [
     "packages/localsend_isolates/rust_builder/android"
    ],
-   "depends_on": []
+   "depends_on": [
+    "packages/localsend_isolates/rust"
+   ]
   },
   {
    "name": "app/ios",
