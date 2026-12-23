@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "eshop",
   "commit": "913acea66708a59595351174cee9b29f37179d29",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
@@ -1308,8 +1308,7 @@
         "tool": "launchSettings.json",
         "type": "Project",
         "profiles": [
-          "http",
-          "https"
+          "http"
         ],
         "launchBrowser": true
       },
@@ -1320,7 +1319,7 @@
       "port": 5045,
       "port_in": "src/WebApp/Properties/launchSettings.json:8",
       "surface": "web",
-      "what": "The two launch profiles of the online store.",
+      "what": "Launch WebApp with the HTTP profile.",
       "in_daodan": "not measured"
     },
     {
@@ -1359,8 +1358,7 @@
         "tool": "launchSettings.json",
         "type": "Project",
         "profiles": [
-          "http",
-          "https"
+          "http"
         ],
         "launchBrowser": true
       },
@@ -1371,7 +1369,7 @@
       "port": 5223,
       "port_in": "src/Identity.API/Properties/launchSettings.json:6",
       "surface": "web",
-      "what": "The two launch profiles of the identity service.",
+      "what": "Launch Identity.API with the HTTP profile.",
       "in_daodan": "not measured"
     },
     {
@@ -2150,6 +2148,54 @@
       "what": "Deploy with Azure settings supplied in the environment.",
       "in_daodan": "not measured",
       "from_docs": true
+    },
+    {
+      "kind": "debug",
+      "unit": "WebApp",
+      "interface": "Online store",
+      "root": "src/WebApp",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "profiles": [
+          "https"
+        ],
+        "launchBrowser": true
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/WebApp/Properties/launchSettings.json:13",
+      "has": "\"https\"",
+      "port": 7298,
+      "port_in": "src/WebApp/Properties/launchSettings.json:17",
+      "surface": "web",
+      "what": "Launch WebApp on HTTPS and the additional HTTP endpoint on port 5045.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Identity.API",
+      "interface": "Login",
+      "root": "src/Identity.API",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "profiles": [
+          "https"
+        ],
+        "launchBrowser": true
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Identity.API/Properties/launchSettings.json:11",
+      "has": "\"https\"",
+      "port": 5243,
+      "port_in": "src/Identity.API/Properties/launchSettings.json:14",
+      "surface": "web",
+      "what": "Launch Identity.API on HTTPS and the additional HTTP endpoint on port 5223.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2982,6 +3028,23 @@
       "default_in": null,
       "set_in": [],
       "what": "Base URL used instead of NavigationManager.BaseUri when building the /check and /webhook-received URLs during webhook registration."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/skills/aspire-deployment/references/cicd.md:281",
+        ".github/skills/aspire-deployment/references/cicd.md:63",
+        ".github/skills/aspire-deployment/references/github-actions-azure-csharp.yml:37",
+        ".github/skills/aspire-deployment/references/github-actions-azure-typescript.yml:37"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "GitHub Actions supplies the file used to extend PATH for later steps to the cited steps."
     }
   ],
   "logins": [
