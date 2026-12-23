@@ -24,6 +24,11 @@
         },
         {
           "tool": "ghc",
+          "version": "9.12.3",
+          "declared_in": "postgrest.cabal"
+        },
+        {
+          "tool": "ghc",
           "version": "9.10.3",
           "declared_in": "stack.yaml"
         },
@@ -52,6 +57,7 @@
         "warp",
         "wai",
         "wai-cors",
+        "wai-extra",
         "hasql",
         "postgresql-libpq",
         "jose-jwt-botan",
@@ -61,6 +67,10 @@
         "http-client",
         "configurator-pg",
         "optparse-applicative",
+        "aeson",
+        "aeson-jsonpath",
+        "cassava",
+        "parsec",
         "hspec",
         "hspec-wai",
         "doctest-parallel",
@@ -109,7 +119,13 @@
         "haskell",
         "nix"
       ],
-      "toolchains": [],
+      "toolchains": [
+        {
+          "tool": "ghc",
+          "version": "ghc9123",
+          "declared_in": "default.nix"
+        }
+      ],
       "technologies": [
         "haskell",
         "ghc",
@@ -157,6 +173,8 @@
         "sphinx-copybutton",
         "sphinxext-opengraph",
         "sphinx-intl",
+        "livereload",
+        "aspell",
         "plantuml",
         "read-the-docs"
       ],
@@ -167,7 +185,7 @@
       "start": {
         "command": "postgrest-docs-serve",
         "declared_in": "nix/tools/docs.nix:110",
-        "port": null
+        "port": 5500
       },
       "test": null,
       "runnable": false,
@@ -179,25 +197,28 @@
   ],
   "module_edges": [
     {
-      "from": "hsie",
-      "to": "postgrest",
-      "kind": "build-dependency",
-      "at": ".github/workflows/check.yaml:36",
-      "via": "hsie parses the Haskell sources of the postgrest package to check import aliases and draw module graphs",
+      "from": "postgrest",
+      "to": "hsie",
+      "kind": "dev-dependency",
+      "at": "default.nix:161",
+      "via": "the Nix package set of postgrest builds hsie, and its checks and developer shell run it on src/library and src/executable",
       "declared_in": [
-        ".github/workflows/check.yaml:36",
-        "nix/tools/devTools.nix:133"
+        "default.nix:161",
+        "shell.nix:38",
+        "nix/tools/devTools.nix:81",
+        "nix/tools/devTools.nix:133",
+        ".github/workflows/check.yaml:36"
       ]
     },
     {
       "from": "postgrest-docs",
       "to": "postgrest",
       "kind": "docs",
-      "at": "nix/tools/docs.nix:35",
-      "via": "the Sphinx site documents the configuration and API of the postgrest package",
+      "at": "docs/explanations/architecture.rst:34",
+      "via": "the Sphinx site documents the configuration, the API and the source modules of the postgrest package, and links its Haskell files",
       "declared_in": [
-        "nix/tools/docs.nix:35",
-        ".readthedocs.yaml:3"
+        "docs/explanations/architecture.rst:34",
+        "nix/tools/release.nix:53"
       ]
     }
   ],
@@ -221,7 +242,8 @@
       "type": "servizio o API",
       "declared_in": [
         "postgrest.cabal:249",
-        "src/library/PostgREST/Admin.hs:67"
+        "src/library/PostgREST/Admin.hs:67",
+        "docs/references/observability.rst:132"
       ],
       "used_by": [
         "src/library/PostgREST/Metrics.hs::metricsToText",
@@ -240,24 +262,40 @@
         ".github/workflows/test.yaml",
         ".github/workflows/build.yaml",
         ".github/workflows/release.yaml",
-        ".github/workflows/docs.yaml"
+        ".github/workflows/docs.yaml",
+        ".github/workflows/check.yaml",
+        ".github/workflows/bump-version.yaml",
+        ".github/workflows/linkcheck.yaml",
+        ".github/workflows/backport.yaml"
       ]
     },
     {
       "registry": "github",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/release.yaml:112"
+        ".github/workflows/release.yaml:112",
+        ".github/workflows/ci.yaml:67",
+        ".github/workflows/linkcheck.yaml:40",
+        ".github/workflows/backport.yaml:53",
+        "nix/tools/release.nix:98",
+        "default.nix:26"
       ],
       "used_by": [
-        ".github/workflows/release.yaml"
+        ".github/workflows/release.yaml",
+        ".github/workflows/ci.yaml",
+        ".github/workflows/linkcheck.yaml",
+        ".github/workflows/backport.yaml",
+        ".github/actions/configure-bot/action.yaml",
+        "nix/tools/release.nix",
+        "default.nix"
       ]
     },
     {
       "registry": "docker-hub",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/release.yaml:150"
+        ".github/workflows/release.yaml:150",
+        ".github/workflows/release.yaml:172"
       ],
       "used_by": [
         ".github/workflows/release.yaml"
@@ -320,6 +358,27 @@
         "nix/tools/cabalTools.nix",
         ".github/workflows/build.yaml"
       ]
+    },
+    {
+      "name": "Stackage",
+      "type": "servizio o API",
+      "url": "https://www.stackage.org",
+      "declared_in": [
+        "stack.yaml:2"
+      ],
+      "used_by": [
+        ".github/workflows/build.yaml"
+      ]
+    },
+    {
+      "registry": "renovate",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/renovate.json:2"
+      ],
+      "used_by": [
+        ".github/renovate.json"
+      ]
     }
   ],
   "entry_points": {
@@ -344,11 +403,22 @@
       },
       {
         "module": "postgrest",
+        "method": "POST",
+        "path": "/",
+        "literal": "(_, Just qi)",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:182",
+        "auth": "JWT or db-anon-role",
+        "note": "only when db-root-spec names a function, which the POST then calls; without it the method is refused"
+      },
+      {
+        "module": "postgrest",
         "method": "OPTIONS",
         "path": "/",
         "literal": "[] ->",
         "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
-        "at": "src/library/PostgREST/ApiRequest.hs:179"
+        "at": "src/library/PostgREST/ApiRequest.hs:179",
+        "auth": "JWT or db-anon-role"
       },
       {
         "module": "postgrest",
@@ -410,7 +480,8 @@
         "path": "/{relation}",
         "literal": "[table]",
         "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
-        "at": "src/library/PostgREST/ApiRequest.hs:184"
+        "at": "src/library/PostgREST/ApiRequest.hs:184",
+        "auth": "JWT or db-anon-role"
       },
       {
         "module": "postgrest",
@@ -445,7 +516,8 @@
         "path": "/rpc/{function}",
         "literal": "\"rpc\"",
         "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
-        "at": "src/library/PostgREST/ApiRequest.hs:185"
+        "at": "src/library/PostgREST/ApiRequest.hs:185",
+        "auth": "JWT or db-anon-role"
       },
       {
         "module": "postgrest",
@@ -534,6 +606,36 @@
         "name": "--ready",
         "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp",
         "at": "src/library/PostgREST/CLI.hs:149"
+      },
+      {
+        "module": "hsie",
+        "name": "dump-imports",
+        "symbol": "nix/hsie/Main.hs::main",
+        "at": "nix/hsie/Main.hs:133"
+      },
+      {
+        "module": "hsie",
+        "name": "graph-modules",
+        "symbol": "nix/hsie/Main.hs::main",
+        "at": "nix/hsie/Main.hs:137"
+      },
+      {
+        "module": "hsie",
+        "name": "graph-symbols",
+        "symbol": "nix/hsie/Main.hs::main",
+        "at": "nix/hsie/Main.hs:141"
+      },
+      {
+        "module": "hsie",
+        "name": "check-aliases",
+        "symbol": "nix/hsie/Main.hs::main",
+        "at": "nix/hsie/Main.hs:145"
+      },
+      {
+        "module": "hsie",
+        "name": "check-wildcards",
+        "symbol": "nix/hsie/Main.hs::main",
+        "at": "nix/hsie/Main.hs:149"
       }
     ],
     "event": [
@@ -592,7 +694,7 @@
         "module": "postgrest",
         "at": "test/hasql/statements/Main.hs",
         "runner": "hspec",
-        "scope": "unit"
+        "scope": "integration"
       },
       {
         "module": "postgrest",
@@ -604,14 +706,106 @@
         "module": "postgrest",
         "at": "test/io/test_sanity.py",
         "runner": "pytest",
-        "scope": "integration",
-        "note": "one of the pytest IO tests under test/io that start the postgrest binary"
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_admin.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_big_schema.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_cli.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_config.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_connection.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_graceful_shutdown.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_log.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_misc.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_pg_internal.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_reloading.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_replica.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_settings.py",
+        "runner": "pytest",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_zero_downtime.py",
+        "runner": "pytest",
+        "scope": "integration"
       },
       {
         "module": "postgrest",
         "at": "test/memory/memory-tests.sh",
         "runner": "bash",
         "scope": "integration"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "postgrest-docs",
+        "what": "weekly check of the external links of the documentation, with a comment on GitHub issue 4106 when it fails",
+        "schedule": "1 2 * * 3",
+        "at": ".github/workflows/linkcheck.yaml:5"
+      },
+      {
+        "module": "postgrest",
+        "what": "thread of the hasql pool that closes connections past their maximum lifetime or idle time",
+        "schedule": "every second",
+        "symbol": "src/hasql/Hasql/Pool.hs::acquire",
+        "at": "src/hasql/Hasql/Pool.hs:86"
       }
     ]
   },
@@ -649,10 +843,137 @@
       "kind": "healthcheck"
     },
     {
-      "caller": "nix/tools/devTools.nix:153",
+      "caller": "nix/tools/devTools.nix:159",
       "module": "postgrest",
       "method": "GET",
       "path": "/",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/io/postgrest.py:165",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/live",
+      "handler": "src/library/PostgREST/Admin.hs::admin",
+      "kind": "healthcheck"
+    },
+    {
+      "caller": "test/io/test_admin.py:24",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/schema_cache",
+      "handler": "src/library/PostgREST/Admin.hs::admin"
+    },
+    {
+      "caller": "test/io/test_admin.py:112",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/metrics",
+      "handler": "src/library/PostgREST/Admin.hs::admin"
+    },
+    {
+      "caller": "test/load/targets.http:1",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/load/targets.http:4",
+      "module": "postgrest",
+      "method": "HEAD",
+      "path": "/{relation}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/load/targets.http:7",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/{relation}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/load/targets.http:10",
+      "module": "postgrest",
+      "method": "POST",
+      "path": "/{relation}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/load/targets.http:19",
+      "module": "postgrest",
+      "method": "PUT",
+      "path": "/{relation}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/load/targets.http:23",
+      "module": "postgrest",
+      "method": "PATCH",
+      "path": "/{relation}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/load/targets.http:27",
+      "module": "postgrest",
+      "method": "DELETE",
+      "path": "/{relation}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/load/targets.http:30",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/rpc/{function}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/load/targets.http:32",
+      "module": "postgrest",
+      "method": "POST",
+      "path": "/rpc/{function}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/load/targets.http:35",
+      "module": "postgrest",
+      "method": "OPTIONS",
+      "path": "/{relation}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/io/postgrest.py:285",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/rpc/{function}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/io/postgrest.py:304",
+      "module": "postgrest",
+      "method": "POST",
+      "path": "/rpc/{function}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/memory/memory-tests.sh:105",
+      "module": "postgrest",
+      "method": "POST",
+      "path": "/rpc/{function}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/memory/memory-tests.sh:106",
+      "module": "postgrest",
+      "method": "POST",
+      "path": "/{relation}",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    },
+    {
+      "caller": "test/memory/memory-tests.sh:107",
+      "module": "postgrest",
+      "method": "PATCH",
+      "path": "/{relation}",
       "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
     }
   ],
@@ -700,7 +1021,7 @@
     {
       "caller": ".github/actions/setup-nix/action.yaml:19",
       "to": "Cachix",
-      "what": "reads (and on main writes) the postgrest binary cache"
+      "what": "reads the postgrest binary cache, and writes it when the workflow has the cache token"
     },
     {
       "caller": "nix/tools/devTools.nix:63",
@@ -721,6 +1042,46 @@
       "caller": ".readthedocs.yaml:3",
       "to": "readthedocs",
       "what": "Read the Docs builds docs/conf.py"
+    },
+    {
+      "caller": ".github/workflows/release.yaml:105",
+      "to": "github",
+      "what": "replaces the assets and notes of the devel prerelease"
+    },
+    {
+      "caller": ".github/workflows/ci.yaml:67",
+      "to": "github",
+      "what": "pushes the v tag of a new version, or moves the devel tag (line 71)"
+    },
+    {
+      "caller": "nix/tools/release.nix:98",
+      "to": "github",
+      "what": "pushes the version bump commit, and the new release branch when it runs on main"
+    },
+    {
+      "caller": ".github/workflows/linkcheck.yaml:40",
+      "to": "github",
+      "what": "comments on issue 4106 when the link check fails"
+    },
+    {
+      "caller": ".github/workflows/backport.yaml:53",
+      "to": "github",
+      "what": "opens the backport pull request"
+    },
+    {
+      "caller": "default.nix:26",
+      "to": "github",
+      "what": "downloads the pinned Nixpkgs tarball"
+    },
+    {
+      "caller": ".github/workflows/release.yaml:172",
+      "to": "docker-hub",
+      "what": "updates the repository description on a devel release"
+    },
+    {
+      "caller": ".github/workflows/build.yaml:172",
+      "to": "Stackage",
+      "what": "stack build resolves the lts-24.48 snapshot named in stack.yaml"
     }
   ],
   "stores": {
@@ -814,6 +1175,41 @@
       "reads": [
         "src/library/PostgREST/Auth/JwtCache.hs::lookupJwtCache"
       ]
+    },
+    "postgres/db-channel": {
+      "node_type": "coda",
+      "kind": "Postgres NOTIFY channel named in db-channel, pgrst by default",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:290"
+      ],
+      "writes": [],
+      "reads": [
+        "src/library/PostgREST/AppState/Reload.hs::retryingListen"
+      ]
+    },
+    "file/configuration": {
+      "node_type": "filesystem",
+      "kind": "optional configurator-pg configuration file given on the command line",
+      "declared_in": [
+        "src/library/PostgREST/CLI.hs:133"
+      ],
+      "writes": [],
+      "reads": [
+        "src/library/PostgREST/Config.hs::readAppConfig"
+      ]
+    },
+    "file/jwt-secret-and-db-uri": {
+      "node_type": "filesystem",
+      "kind": "files named with @ in jwt-secret or db-uri",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:554",
+        "src/library/PostgREST/Config.hs:603"
+      ],
+      "writes": [],
+      "reads": [
+        "src/library/PostgREST/Config.hs::readSecretFile",
+        "src/library/PostgREST/Config.hs::readDbUriFile"
+      ]
     }
   },
   "config": [
@@ -884,7 +1280,8 @@
       ],
       "reads": [
         "src/library/PostgREST/Config.hs:507"
-      ]
+      ],
+      "value": "statement_timeout,plan_filter.statement_cost_limit,default_transaction_isolation"
     },
     {
       "key": "PGRST_DB_MAX_ROWS",
@@ -1032,7 +1429,8 @@
       ],
       "reads": [
         "src/library/PostgREST/Config.hs:507"
-      ]
+      ],
+      "value": "commit"
     },
     {
       "key": "PGRST_DB_URI",
@@ -1062,12 +1460,14 @@
       ],
       "reads": [
         "src/library/PostgREST/Config.hs:507"
-      ]
+      ],
+      "value": "$.role"
     },
     {
       "key": "PGRST_JWT_SECRET",
       "declared_in": [
-        "src/library/PostgREST/Config.hs:329"
+        "src/library/PostgREST/Config.hs:329",
+        "nix/tools/cabalTools.nix:57"
       ],
       "reads": [
         "src/library/PostgREST/Config.hs:507",
@@ -1266,7 +1666,8 @@
       ],
       "reads": [
         "src/library/PostgREST/Config.hs:507"
-      ]
+      ],
+      "value": "660"
     },
     {
       "key": "PGRST_INTERNAL_SCHEMA_CACHE_QUERY_SLEEP_BEFORE_QUERIES",
@@ -1285,6 +1686,16 @@
       "reads": [
         "src/library/PostgREST/Config.hs:507"
       ]
+    },
+    {
+      "key": "READTHEDOCS_CANONICAL_URL",
+      "declared_in": [
+        "docs/conf.py:330"
+      ],
+      "reads": [
+        "docs/conf.py:330"
+      ],
+      "value": "/"
     }
   ],
   "gaps": [
@@ -1305,8 +1716,12 @@
       "class": "note"
     },
     {
-      "what": "Only one IO test file is listed under entry_points.test: test/io holds the pytest suite with many test_*.py files, fixtures and snapshot files",
+      "what": "The hspec suites are listed by their Main.hs only: test/spec holds 53 *Spec.hs modules, which exercise the API routes in process through hspec-wai and are not listed as callers under routes",
       "class": "not_enumerated"
+    },
+    {
+      "what": "The app settings read by the test suites and the PG* variables that libpq reads by itself are not under config: the variables read by scripts and tests belong to the environment of commands.json",
+      "class": "note"
     }
   ]
 }
