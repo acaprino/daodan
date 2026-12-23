@@ -234,7 +234,8 @@
       "used_by": [
         "src/library/PostgREST/AppState/Pool.hs::initPool",
         "src/library/PostgREST/AppState/Reload.hs::retryingListen",
-        "nix/tools/withTools.nix:100"
+        "nix/tools/withTools.nix:100",
+        "src/library/PostgREST/CLI.hs"
       ]
     },
     {
@@ -343,7 +344,8 @@
         ".readthedocs.yaml:3"
       ],
       "used_by": [
-        "docs/conf.py"
+        "docs/conf.py",
+        ".readthedocs.yaml"
       ]
     },
     {
@@ -1696,6 +1698,308 @@
         "docs/conf.py:330"
       ],
       "value": "/"
+    },
+    {
+      "key": "PGDATABASE",
+      "kind": "environment variable",
+      "declared_in": [
+        "nix/tools/withTools.nix:41",
+        "docs/references/configuration.rst:670"
+      ],
+      "reads": [
+        "test/io/conftest.py:10"
+      ]
+    },
+    {
+      "key": "PGREPLICAHOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "nix/tools/withTools.nix:132"
+      ],
+      "reads": [
+        "test/io/conftest.py:53"
+      ]
+    },
+    {
+      "key": "PGREPLICASLOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "nix/tools/withTools.nix:133",
+        "test/io/conftest.py:54"
+      ],
+      "reads": [
+        "test/io/conftest.py:54"
+      ]
+    },
+    {
+      "key": "PGRST_CMD",
+      "kind": "environment variable",
+      "declared_in": [
+        "nix/tools/loadtest.nix:233"
+      ],
+      "reads": [
+        "nix/tools/withTools.nix:264"
+      ]
+    },
+    {
+      "key": "TARGET_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yaml:164"
+      ],
+      "reads": [
+        ".github/workflows/test.yaml:166"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yaml:218"
+      ],
+      "reads": [
+        ".github/workflows/test.yaml:218",
+        ".github/workflows/test.yaml:179",
+        ".github/workflows/test.yaml:185",
+        ".github/workflows/test.yaml:190",
+        ".github/workflows/test.yaml:195",
+        ".github/workflows/test.yaml:200"
+      ]
+    },
+    {
+      "key": "GITHUB_BASE_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/check.yaml:54"
+      ],
+      "reads": [
+        ".github/workflows/check.yaml:57",
+        ".github/workflows/check.yaml:60"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:39"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:39",
+        ".github/workflows/release.yaml:40",
+        ".github/workflows/release.yaml:45",
+        ".github/workflows/release.yaml:67",
+        ".github/workflows/release.yaml:70",
+        ".github/workflows/release.yaml:73",
+        ".github/workflows/release.yaml:76",
+        ".github/workflows/release.yaml:79",
+        ".github/workflows/release.yaml:82",
+        ".github/workflows/release.yaml:96",
+        ".github/workflows/release.yaml:98",
+        ".github/workflows/release.yaml:112",
+        ".github/workflows/release.yaml:113",
+        ".github/workflows/release.yaml:149",
+        ".github/workflows/release.yaml:150",
+        ".github/workflows/release.yaml:153",
+        ".github/workflows/release.yaml:154",
+        ".github/workflows/release.yaml:156",
+        ".github/workflows/release.yaml:157",
+        ".github/workflows/release.yaml:158",
+        ".github/workflows/release.yaml:159",
+        ".github/workflows/release.yaml:162",
+        ".github/workflows/release.yaml:163",
+        ".github/workflows/release.yaml:165",
+        ".github/workflows/release.yaml:166",
+        ".github/workflows/release.yaml:211",
+        ".github/workflows/release.yaml:212",
+        ".github/workflows/release.yaml:215",
+        ".github/workflows/release.yaml:216",
+        ".github/workflows/release.yaml:218",
+        ".github/workflows/release.yaml:219",
+        ".github/workflows/release.yaml:220",
+        ".github/workflows/release.yaml:221",
+        ".github/workflows/release.yaml:224",
+        ".github/workflows/release.yaml:225",
+        ".github/workflows/release.yaml:227",
+        ".github/workflows/release.yaml:228"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:211"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:211",
+        ".github/workflows/release.yaml:212",
+        ".github/workflows/release.yaml:215",
+        ".github/workflows/release.yaml:216",
+        ".github/workflows/release.yaml:218",
+        ".github/workflows/release.yaml:219",
+        ".github/workflows/release.yaml:220",
+        ".github/workflows/release.yaml:221",
+        ".github/workflows/release.yaml:226",
+        ".github/workflows/release.yaml:227",
+        ".github/workflows/release.yaml:228",
+        ".github/workflows/release.yaml:229"
+      ]
+    },
+    {
+      "key": "TOOLS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/setup-nix/action.yaml:26"
+      ],
+      "reads": [
+        ".github/actions/setup-nix/action.yaml:27"
+      ]
+    },
+    {
+      "key": "CI_BOT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/configure-bot/action.yaml:39"
+      ],
+      "reads": [
+        ".github/actions/configure-bot/action.yaml:41"
+      ]
+    },
+    {
+      "key": "CI_BOT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/configure-bot/action.yaml:41"
+      ],
+      "reads": [
+        ".github/actions/configure-bot/action.yaml:44"
+      ]
+    },
+    {
+      "key": "CACHIX_AUTH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yaml:55",
+        ".github/workflows/build.yaml:55",
+        ".github/workflows/ci.yaml:16"
+      ],
+      "reads": [
+        ".github/workflows/test.yaml:55",
+        ".github/workflows/build.yaml:55",
+        ".github/workflows/docs.yaml:39",
+        ".github/workflows/check.yaml:31",
+        ".github/workflows/release.yaml:21",
+        ".github/workflows/bump-version.yaml:27",
+        ".github/workflows/linkcheck.yaml:21"
+      ]
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:31"
+      ],
+      "reads": [
+        ".github/workflows/test.yaml:66"
+      ]
+    },
+    {
+      "key": "POSTGREST_SSH_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:57"
+      ],
+      "reads": [
+        ".github/workflows/ci.yaml:57"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:94",
+        ".github/workflows/release.yaml:207"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:94",
+        ".github/workflows/release.yaml:207"
+      ]
+    },
+    {
+      "key": "DOCKER_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:128"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:150"
+      ]
+    },
+    {
+      "key": "DOCKER_PASS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:145",
+        ".github/workflows/release.yaml:177"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:145",
+        ".github/workflows/release.yaml:177"
+      ]
+    },
+    {
+      "key": "POSTGREST_CI_PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/backport.yaml:37",
+        ".github/workflows/bump-version.yaml:22",
+        ".github/workflows/linkcheck.yaml:35"
+      ],
+      "reads": [
+        ".github/workflows/backport.yaml:37",
+        ".github/workflows/bump-version.yaml:22",
+        ".github/workflows/linkcheck.yaml:35"
+      ]
+    },
+    {
+      "key": "GHCRTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/explanations/ghc.rst:15",
+        "docs/explanations/install.rst:198"
+      ],
+      "reads": [
+        "docs/explanations/ghc.rst:6"
+      ]
+    },
+    {
+      "key": "PGPROXYHOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/io/postgrest.py:203"
+      ],
+      "reads": [
+        "test/io/nginx/nginx.conf:9"
+      ]
+    },
+    {
+      "key": "PGPROXY_TIMEOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/io/postgrest.py:204"
+      ],
+      "reads": [
+        "test/io/nginx/nginx.conf:10"
+      ]
+    },
+    {
+      "key": "FAKETIME",
+      "kind": "environment variable",
+      "declared_in": [
+        "nix/tools/withTools.nix:277"
+      ],
+      "reads": [
+        "nix/tools/withTools.nix:277"
+      ]
     }
   ],
   "gaps": [
