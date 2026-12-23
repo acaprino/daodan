@@ -1288,7 +1288,10 @@
         "src/bsp.zig:106",
         "src/bsp.zig:846"
       ],
-      "reads": [],
+      "reads": [
+        "src/bsp.zig:106",
+        "src/bsp.zig:846"
+      ],
       "note": "set to 1 on spawned zig build --listen=- child processes"
     },
     {
@@ -1298,7 +1301,10 @@
         "src/bsp.zig:107",
         "src/bsp.zig:847"
       ],
-      "reads": [],
+      "reads": [
+        "src/bsp.zig:107",
+        "src/bsp.zig:847"
+      ],
       "note": "set to resolved zig_lib_dir on spawned zig build --listen=- child processes"
     },
     {
@@ -1995,6 +2001,121 @@
         "build.zig:606"
       ],
       "note": "written from MINISIGN_SECRET_FILE before zig build release and removed after it"
+    },
+    {
+      "key": "R2_ACCESS_KEY_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:78"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:78"
+      ]
+    },
+    {
+      "key": "R2_SECRET_ACCESS_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:79"
+      ]
+    },
+    {
+      "key": "TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        "flake.nix:68"
+      ],
+      "reads": [
+        "flake.nix:68"
+      ]
+    },
+    {
+      "key": "PACKAGE_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "flake.nix:69"
+      ],
+      "reads": [
+        "flake.nix:72",
+        "flake.nix:75"
+      ]
+    },
+    {
+      "key": "MINISIGN_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:58"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:59"
+      ]
+    },
+    {
+      "key": "WASMTIME_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:39"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:35"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:35",
+        ".github/workflows/artifacts.yml:39"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:36",
+        ".github/workflows/artifacts.yml:40"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:42",
+        ".github/workflows/artifacts.yml:62"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:61"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:61",
+        ".github/workflows/artifacts.yml:62"
+      ]
+    },
+    {
+      "key": "PWD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/main.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/main.yml:42"
+      ]
     }
   ],
   "gaps": [

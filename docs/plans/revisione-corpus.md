@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 117 · aggiornato il 23/12/2026 alle 11:59, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 118 · aggiornato il 23/12/2026 alle 11:59, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 57674 voci aggiunte, 15767 corrette e 4068 rimosse. Una voce sostituita con una più precisa conta
+In tutto 57685 voci aggiunte, 15769 corrette e 4068 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [zls](../../examples/zls/) | 132 | 33 | 22 | 15 → 29 | 17 → 28 | 1 → 2 | 19 → 15 | 23/12 11:59 |
 | [vaultwarden](../../examples/vaultwarden/) | 289 | 325 | 16 | 26 → 63 | 30 → 75 | 1 → 4 | 26 → 24 | 23/12 11:59 |
 | [uptime-kuma](../../examples/uptime-kuma/) | 690 | 168 | 17 | 23 → 52 | 58 → 96 | 11 → 17 | 13 → 18 | 23/12 11:59 |
 | [plausible](../../examples/plausible/) | 377 | 147 | 27 | 131 → 147 | 101 → 135 | 4 → 6 | 49 → 46 | 23/12 11:59 |
@@ -191,7 +192,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [javapoet](../../examples/javapoet/) | 19 | 19 | 8 | 7 → 16 | 6 → 4 | 2 → 2 | 17 → 17 | 23/12 10:54 |
 | [indicatif](../../examples/indicatif/) | 138 | 24 | 1 | 3 → 26 | 5 → 28 | 0 → 0 | 4 → 15 | 23/12 10:54 |
 | [betterdiscord-installer](../../examples/betterdiscord-installer/) | 57 | 45 | 13 | 13 → 18 | 33 → 40 | 1 → 1 | 20 → 19 | 23/12 10:54 |
-| [zls](../../examples/zls/) | 121 | 31 | 22 | 15 → 29 | 17 → 28 | 1 → 2 | 19 → 15 | 23/12 10:53 |
 | [wallabag](../../examples/wallabag/) | 278 | 72 | 21 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 10:53 |
 | [echo](../../examples/echo/) | 126 | 31 | 6 | 11 → 38 | 17 → 23 | 0 → 0 | 18 → 20 | 23/12 10:53 |
 | [btop](../../examples/btop/) | 141 | 59 | 12 | 11 → 31 | 22 → 76 | 0 → 0 | 18 → 23 | 23/12 10:53 |
