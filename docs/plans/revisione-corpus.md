@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [lldap](../../examples/lldap/) | 166 | 36 | 0 | 63 → 63 | 77 → 77 | 4 → 4 | 48 → 48 | 23/12 12:13 |
 | [lively](../../examples/lively/) | 339 | 134 | 13 | 8 → 53 | 16 → 49 | 0 → 0 | 19 → 28 | 23/12 12:13 |
 | [litestar-fullstack](../../examples/litestar-fullstack/) | 405 | 132 | 30 | 24 → 56 | 75 → 98 | 4 → 8 | 22 → 29 | 23/12 12:13 |
 | [linkwarden](../../examples/linkwarden/) | 782 | 110 | 17 | 19 → 43 | 95 → 108 | 5 → 7 | 40 → 41 | 23/12 12:13 |
@@ -105,7 +106,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [radicale](../../examples/radicale/) | 51 | 10 | 0 | 23 → 24 | 38 → 38 | 2 → 2 | 11 → 12 | 23/12 12:07 |
 | [pywebview-lib](../../examples/pywebview-lib/) | 44 | 3 | 0 | 13 → 14 | 25 → 25 | 2 → 2 | 17 → 17 | 23/12 12:07 |
 | [neovide](../../examples/neovide/) | 94 | 1 | 2 | 3 → 7 | 21 → 27 | 10 → 12 | 4 → 3 | 23/12 12:07 |
-| [lldap](../../examples/lldap/) | 166 | 36 | 0 | 63 → 63 | 77 → 77 | 4 → 4 | 48 → 48 | 23/12 12:07 |
 | [listmonk](../../examples/listmonk/) | 69 | 8 | 1 | 28 → 28 | 44 → 52 | 12 → 12 | 30 → 30 | 23/12 12:07 |
 | [koel](../../examples/koel/) | 476 | 75 | 7 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:07 |
 | [huginn](../../examples/huginn/) | 487 | 24 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:07 |
