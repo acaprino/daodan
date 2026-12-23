@@ -171,7 +171,7 @@ function App() {
       : `${slug(c)} · ${c.branch} · ${short(c.commit)} · run ${c.run_id}`}</Text>}
   </>;
   return <FrameContext value={frame}>
-    <AppWindow views={VIEWS} view={view} onView={go} placesIn="sidebar" search={field && (() => find(field))}
+    <AppWindow views={VIEWS} view={view} onView={go} placesIn="sidebar" sidebarStartsCollapsed search={field && (() => find(field))}
       tools={<ToolbarButton label={['Richieste', requests.length > 0 && waiting.slice(0, -1), unread > 0 && `${plural(unread, 'notifica', 'notifiche')} da leggere`].filter(Boolean).join('. ')} variant="quiet" keepWord={requests.length > 0} pressed={asking} onClick={toggleRequests}
         icon={<Icon name={requests.length ? 'alert' : 'notifications'} />}>{requests.length ? plural(requests.length, 'richiesta', 'richieste') : unread ? plural(unread, 'notifica', 'notifiche') : 'Richieste'}</ToolbarButton>}
       status={whole ? undefined : status} actions={!whole && s.server && actions?.(s, narrow)}

@@ -85,8 +85,9 @@ carries an access token. The server (`daodan/core/app.py`) serves two pages, bot
 
 - **The App** (`/app/`): choose a repository and branch, follow the nine steps, read the graph, the code, the entry
   points and the calls, answer network requests, state or confirm commands, configure the engine and ask it
-  questions, and open, save or review the project file. The sidebar lists the places in groups, with the number of
-  open problems beside **Problemi**; in a narrow window a button opens it.
+  questions, and open, save or review the project file. The sidebar starts as a column of
+  icons, with a dot on **Problemi** when there are open problems. Widened, it shows names, groups and the number of
+  problems, and it stays so at the next start. In a narrow window a button opens it.
 - **The map** (`/`): the explorer of one run's graph, with its flows and node details. In the window the two pages
   replace each other; in a browser the map opens in another tab.
 

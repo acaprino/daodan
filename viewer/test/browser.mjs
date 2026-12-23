@@ -60,6 +60,7 @@ try {
     const serve = patch => page.evaluate(state => window.setServerState(state), patch);
     await stage('Repository').waitFor();
     assert.equal(await page.title(), 'Daodan · Analisi');
+    await page.getByRole('button', { name: 'Espandi la barra laterale' }).waitFor();  // the places start as icons
     // Light, dark and the system's theme are commands, and the choice is kept.
     await page.keyboard.press('Control+k');
     await palette.getByRole('option', { name: 'Tema scuro' }).waitFor();
@@ -494,7 +495,6 @@ try {
 
   // ticket 21: the run and the synthesis
   {
-    await page.setViewportSize({ width: 1496, height: 850 });  // the sidebar beside a content as wide as the map’s own page
     const tab = name => page.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
     const screen = name => page.getByRole('main', { name, exact: true }).waitFor();
     const run = stepPanel('Chiamate'), synthesis = stepPanel('Grafo finale');
@@ -872,7 +872,7 @@ try {
     await back.click();
     await run.waitFor();
     assert.ok(await fits());
-    await page.setViewportSize({ width: 1496, height: 850 });
+    await page.setViewportSize({ width: 1280, height: 850 });
     await page.evaluate(() => localStorage.removeItem('daodan-app-v3'));
     await page.reload();
     await stage('Repository').waitFor();
@@ -950,7 +950,7 @@ try {
     await page.getByRole('button', { name: /^Richieste. 1 richiesta aspetta/ }).click();
     await page.getByRole('dialog', { name: 'Richieste' }).getByText('nexus.local:443', { exact: true }).waitFor();
     assert.ok(await fits());
-    await page.setViewportSize({ width: 1496, height: 850 });
+    await page.setViewportSize({ width: 1280, height: 850 });
     await serve({});
     await page.evaluate(() => localStorage.removeItem('daodan-app-v3'));
     await page.reload();
@@ -1458,7 +1458,7 @@ try {
     await page.setViewportSize({ width: 390, height: 820 });
     await thing('Client').waitFor();
     assert.deepEqual([(await canvas.boundingBox()).height >= 200, await fits()], [true, true]);
-    await page.setViewportSize({ width: 1496, height: 850 });
+    await page.setViewportSize({ width: 1280, height: 850 });
     // Without a repository there is no graph. Then what was kept of where the person looked goes: what follows starts as a first opening.
     await serve({ context: null, job: { state: 'idle' } });
     await says(panel, 'Nessun grafo');
@@ -1611,7 +1611,7 @@ try {
     await said('Motore salvato.').waitFor();
     await page.setViewportSize({ width: 390, height: 820 });
     assert.deepEqual([await ask.isVisible(), await fits()], [true, true]);
-    await page.setViewportSize({ width: 1496, height: 850 });
+    await page.setViewportSize({ width: 1280, height: 850 });
   }
 
   // The Codebase Map (served via /api/view and /api/flow, never /data/visual.json).
