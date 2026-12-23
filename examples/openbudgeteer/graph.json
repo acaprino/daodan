@@ -4126,6 +4126,128 @@
       "reads": [
         "OpenBudgeteer.Blazor/Program.cs:59"
       ]
+    },
+    {
+      "key": "TARGETARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:9",
+        "API.Dockerfile:9"
+      ],
+      "reads": [
+        "Dockerfile:13",
+        "Dockerfile:15",
+        "API.Dockerfile:13",
+        "API.Dockerfile:15"
+      ]
+    },
+    {
+      "key": "BUILDPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:8"
+      ],
+      "reads": [
+        "Dockerfile:8",
+        "API.Dockerfile:8"
+      ]
+    },
+    {
+      "key": "APP_UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:2"
+      ],
+      "reads": [
+        "Dockerfile:2"
+      ]
+    },
+    {
+      "key": "DOTNET_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:46"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-pre-release.yml:33",
+        ".github/workflows/docker-image-pre-release.yml:62",
+        ".github/workflows/docker-image-release.yml:70",
+        ".github/workflows/docker-image-release.yml:101"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-pre-release.yml:33",
+        ".github/workflows/docker-image-pre-release.yml:62",
+        ".github/workflows/docker-image-release.yml:70",
+        ".github/workflows/docker-image-release.yml:101"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-pre-release.yml:34",
+        ".github/workflows/docker-image-pre-release.yml:63",
+        ".github/workflows/docker-image-release.yml:71",
+        ".github/workflows/docker-image-release.yml:102"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-pre-release.yml:34",
+        ".github/workflows/docker-image-pre-release.yml:63",
+        ".github/workflows/docker-image-release.yml:71",
+        ".github/workflows/docker-image-release.yml:102"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-release.yml:133"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-release.yml:136",
+        ".github/workflows/docker-image-release.yml:137",
+        ".github/workflows/docker-image-release.yml:141",
+        ".github/workflows/docker-image-release.yml:143",
+        ".github/workflows/docker-image-release.yml:145"
+      ]
+    },
+    {
+      "key": "IS_LATEST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-release.yml:134"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-release.yml:147"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-release.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-release.yml:33"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-release.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-release.yml:50",
+        ".github/workflows/docker-image-release.yml:51"
+      ]
     }
   ],
   "gaps": [

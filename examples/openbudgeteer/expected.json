@@ -131,7 +131,11 @@
    "source_roots": [
     "OpenBudgeteer.Blazor"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core",
+    "OpenBudgeteer.Core.Data.MySql.Migrations",
+    "OpenBudgeteer.Core.Data.Postgres.Migrations"
+   ]
   },
   {
    "name": "OpenBudgeteer.API",
@@ -141,7 +145,10 @@
    "source_roots": [
     "OpenBudgeteer.API"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core.Data.Services",
+    "OpenBudgeteer.Core.Data"
+   ]
   },
   {
    "name": "OpenBudgeteer.Core",
@@ -151,7 +158,10 @@
    "source_roots": [
     "OpenBudgeteer.Core"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core.Data.Services",
+    "OpenBudgeteer.Core.Data"
+   ]
   },
   {
    "name": "OpenBudgeteer.Core.Data",
@@ -161,7 +171,11 @@
    "source_roots": [
     "OpenBudgeteer.Core.Data"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core.Data.Entities",
+    "OpenBudgeteer.Core.Data.MySql.Migrations",
+    "OpenBudgeteer.Core.Data.Postgres.Migrations"
+   ]
   },
   {
    "name": "OpenBudgeteer.Core.Data.Contracts",
@@ -171,7 +185,9 @@
    "source_roots": [
     "OpenBudgeteer.Core.Data.Contracts"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core.Data.Entities"
+   ]
   },
   {
    "name": "OpenBudgeteer.Core.Data.Entities",
@@ -191,7 +207,9 @@
    "source_roots": [
     "OpenBudgeteer.Core.Data.Repository"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core.Data.Contracts"
+   ]
   },
   {
    "name": "OpenBudgeteer.Core.Data.Services",
@@ -201,7 +219,11 @@
    "source_roots": [
     "OpenBudgeteer.Core.Data.Services"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core.Data.Contracts",
+    "OpenBudgeteer.Core.Data.Entities",
+    "OpenBudgeteer.Core.Data.Repository"
+   ]
   },
   {
    "name": "OpenBudgeteer.Core.Data.MySql.Migrations",
@@ -211,7 +233,9 @@
    "source_roots": [
     "OpenBudgeteer.Core.Data.MySql.Migrations"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core.Data.Entities"
+   ]
   },
   {
    "name": "OpenBudgeteer.Core.Data.Postgres.Migrations",
@@ -221,7 +245,9 @@
    "source_roots": [
     "OpenBudgeteer.Core.Data.Postgres.Migrations"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core.Data.Entities"
+   ]
   },
   {
    "name": "OpenBudgeteer.Core.Data.Sqlite.Migrations",
@@ -231,7 +257,9 @@
    "source_roots": [
     "OpenBudgeteer.Core.Data.Sqlite.Migrations"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core.Data.Entities"
+   ]
   },
   {
    "name": "OpenBudgeteer.Core.Test",
@@ -241,7 +269,11 @@
    "source_roots": [
     "OpenBudgeteer.Core.Test"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Core",
+    "OpenBudgeteer.Core.Data.MySql.Migrations",
+    "OpenBudgeteer.Core.Data"
+   ]
   },
   {
    "name": "OpenBudgeteer.Blazor.Test",
@@ -251,7 +283,9 @@
    "source_roots": [
     "OpenBudgeteer.Blazor.Test"
    ],
-   "depends_on": []
+   "depends_on": [
+    "OpenBudgeteer.Blazor"
+   ]
   }
  ]
 }
