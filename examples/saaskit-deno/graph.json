@@ -2060,7 +2060,9 @@
         "docker-compose.yml:9",
         "README.md:243"
       ],
-      "reads": [],
+      "reads": [
+        "docker-compose.yml:9"
+      ],
       "note": "read by Fresh internally for asset caching in Docker deployments"
     },
     {
