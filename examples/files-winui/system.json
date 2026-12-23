@@ -3,7 +3,7 @@
  "root": "files-winui",
  "scope": "sistema",
  "commit": "0876258a61b1fbb96bf29543b4327e50195352e6",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Files",
@@ -25,22 +25,22 @@
    "members": [
     "src/Files.App/Program.cs",
     "src/Files.App/App.xaml.cs",
+    "src/Files.App/App.Server.cs",
+    "src/Files.App/MainWindow.xaml.cs",
     "src/Files.App/Package.appxmanifest",
-    "src/Files.App/Utils/Git/GitHelpers.cs"
+    "src/Files.App/Helpers/Application",
+    "src/Files.App/Utils/Logger/SentryLogger.cs",
+    "src/Files.App/Strings"
    ],
-   "what": "WinUI application entry and Windows activation.",
+   "what": "Process of the packaged WinUI app: single-instance activation, windows, server session, crash handling and telemetry.",
    "proof": [
     {
      "at": "src/Files.App/Program.cs:153",
      "has": "Application.Start"
     },
     {
-     "at": "src/Files.App/Utils/Git/GitHelpers.cs:142",
-     "has": "RequireGitAuthenticationAsync"
-    },
-    {
-     "at": "src/Files.App/Utils/Git/GitHelpers.cs:486",
-     "has": "CredentialsHelpers.SavePassword"
+     "at": "src/Files.App/App.Server.cs:45",
+     "has": "new Server.AppService(Environment.ProcessId)"
     }
    ],
    "inside": "Files"
@@ -51,9 +51,22 @@
    "members": [
     "src/Files.App/Views",
     "src/Files.App/ViewModels",
-    "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs"
+    "src/Files.App/Dialogs",
+    "src/Files.App/UserControls",
+    "src/Files.App.Controls",
+    "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs",
+    "src/Files.App/Helpers/Layout",
+    "src/Files.App/Helpers/Navigation",
+    "src/Files.App/Helpers/TransferHelpers.cs",
+    "src/Files.App/Services/Storage/StorageDevicesService.cs",
+    "src/Files.App/Services/Storage/StorageNetworkService.cs",
+    "src/Files.App/Services/Windows",
+    "src/Files.App/Utils/Library",
+    "src/Files.App/Utils/Cloud",
+    "src/Files.App/Utils/Global",
+    "src/Files.App/Utils/Signatures"
    ],
-   "what": "File navigation and setting preferences from the WinUI interface.",
+   "what": "Tabs, panes, sidebar, home page, properties and settings pages of the WinUI interface.",
    "proof": [
     {
      "at": "src/Files.App/App.xaml.cs:168",
@@ -63,33 +76,192 @@
    "inside": "Files"
   },
   {
-   "name": "Files COM server",
-   "type": "applicazione",
+   "name": "Command actions",
+   "type": "funzionalità",
    "members": [
-    "src/Files.App.Server/Program.cs",
-    "src/Files.App.Server/Services",
-    "src/Files.App.Server/Settings",
-    "src/Files.App.Server/Catalogs/UpdateCatalog.cs"
+    "src/Files.App/Actions",
+    "src/Files.App/Data/Commands"
    ],
-   "what": "Out-of-process WinRT service activates managed components and persists per-package settings.",
+   "what": "Commands of the menus, toolbars and keyboard shortcuts, all run through one wrapper.",
    "proof": [
     {
-     "at": "src/Files.App.Server/Program.cs:73",
-     "has": "RoRegisterActivationFactories"
+     "at": "src/Files.App/Data/Commands/ActionCommand.cs:169",
+     "has": "Action.ExecuteAsync(parameter)"
     }
    ],
    "inside": "Files"
   },
   {
-   "name": "Storage and shell integration",
+   "name": "File operations",
    "type": "funzionalità",
    "members": [
-    "src/Files.Storage",
-    "src/Files.App.OpenDialog",
-    "src/Files.App.SaveDialog",
+    "src/Files.App/Utils/Storage/Operations",
+    "src/Files.App/Utils/Storage/History",
+    "src/Files.App/Helpers/UI/UIFilesystemHelpers.cs",
+    "src/Files.App/Services/Storage/StorageTrashBinService.cs",
+    "src/Files.App/Services/Storage/StorageSecurityService.cs"
+   ],
+   "what": "Create, copy, move, rename, delete and restore items, with history for undo and redo.",
+   "proof": [
+    {
+     "at": "src/Files.App/Utils/Storage/Operations/FilesystemHelpers.cs:330",
+     "has": "filesystemOperations.CopyItemsAsync("
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "Archive service",
+   "type": "funzionalità",
+   "members": [
+    "src/Files.App/Services/Storage/StorageArchiveService.cs",
+    "src/Files.App/Data/Models/CompressArchiveModel.cs",
+    "src/Files.App/Utils/Storage/StorageItems/ZipStorageFolder.cs",
+    "src/Files.App/Utils/Storage/StorageItems/ZipStorageFile.cs"
+   ],
+   "what": "Creates, browses and extracts archives with 7-Zip and SharpZipLib.",
+   "proof": [
+    {
+     "at": "src/Files.App/Services/Storage/StorageArchiveService.cs:55",
+     "has": "public async Task<bool> CompressAsync("
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "FTP client",
+   "type": "funzionalità",
+   "members": [
+    "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs",
+    "src/Files.App/Utils/Storage/StorageItems/FtpStorageFile.cs",
+    "src/Files.App/Utils/Storage/Helpers/FtpHelpers.cs",
+    "src/Files.App/Utils/Storage/Helpers/FtpManager.cs"
+   ],
+   "what": "Presents FTP servers as folders and files of the browser.",
+   "proof": [
+    {
+     "at": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:372",
+     "has": "private AsyncFtpClient GetFtpClient()"
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "File search",
+   "type": "funzionalità",
+   "members": [
+    "src/Files.App/Utils/Storage/Search"
+   ],
+   "what": "Searches folders, libraries and tags, and turns natural language into Windows search syntax.",
+   "proof": [
+    {
+     "at": "src/Files.App/Utils/Storage/Search/FolderSearch.cs:91",
+     "has": "public async Task SearchAsync("
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "Git integration",
+   "type": "funzionalità",
+   "members": [
+    "src/Files.App/Utils/Git",
+    "src/Files.App/Services/Git",
+    "src/Files.App/Helpers/CredentialsHelpers.cs"
+   ],
+   "what": "Reads repository status and runs clone, fetch, pull, push and branch operations with LibGit2Sharp.",
+   "proof": [
+    {
+     "at": "src/Files.App/Utils/Git/GitHelpers.cs:240",
+     "has": "LibGit2Sharp.Commands.Pull("
+    },
+    {
+     "at": "src/Files.App/Utils/Git/GitHelpers.cs:142",
+     "has": "await RequireGitAuthenticationAsync()"
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "File tags",
+   "type": "funzionalità",
+   "members": [
+    "src/Files.App/Utils/FileTags",
+    "src/Files.App/Services/App/FileTagsService.cs"
+   ],
+   "what": "Writes tags on files and keeps the index used by the sidebar and by the search.",
+   "proof": [
+    {
+     "at": "src/Files.App/Utils/FileTags/FileTagsHelper.cs:27",
+     "has": "public static async Task<bool> WriteFileTagAsync("
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "File previews",
+   "type": "funzionalità",
+   "members": [
+    "src/Files.App/ViewModels/UserControls/Previews",
+    "src/Files.App/UserControls/FilePreviews",
+    "src/Files.App/Services/PreviewPopupProviders",
+    "src/Files.App/Helpers/LocationHelpers.cs"
+   ],
+   "what": "Built-in previews of the info pane and hand-over to external preview apps.",
+   "proof": [
+    {
+     "at": "src/Files.App/ViewModels/UserControls/InfoPaneViewModel.cs:224",
+     "has": "GetBuiltInPreviewControlAsync(item, downloadItem)"
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "App update service",
+   "type": "funzionalità",
+   "members": [
+    "src/Files.App/Services/App/AppUpdateSideloadService.cs",
+    "src/Files.App/Services/App/AppUpdateStoreService.cs"
+   ],
+   "what": "Offers and installs updates from the Store or from the sideload channel.",
+   "proof": [
+    {
+     "at": "src/Files.App/Services/App/AppUpdateSideloadService.cs:67",
+     "has": "public SideloadUpdateService()"
+    },
+    {
+     "at": "src/Files.App/Services/App/AppUpdateStoreService.cs:155",
+     "has": "RequestDownloadAndInstallStorePackageUpdatesAsync"
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "Package update background task",
+   "type": "lavoro a orario",
+   "members": [
+    "src/Files.App.BackgroundTasks"
+   ],
+   "what": "Task that Windows runs after a package update.",
+   "proof": [
+    {
+     "at": "src/Files.App.BackgroundTasks/UpdateTask.cs:16",
+     "has": "public async void Run("
+    },
+    {
+     "at": "src/Files.App/Package.appxmanifest:148",
+     "has": "windows.updateTask"
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "Files launcher",
+   "type": "applicazione",
+   "members": [
     "src/Files.App.Launcher"
    ],
-   "what": "Storage abstractions and native Windows shell components, including the launcher and Open/Save dialogs.",
+   "what": "Native program registered as the default file manager, which forwards folders to Files.",
    "proof": [
     {
      "at": "src/Files.App.Launcher/FilesLauncher.cpp:39",
@@ -99,18 +271,116 @@
    "inside": "Files"
   },
   {
+   "name": "Open and Save dialogs",
+   "type": "funzionalità",
+   "members": [
+    "src/Files.App.OpenDialog",
+    "src/Files.App.SaveDialog"
+   ],
+   "what": "COM libraries, 64-bit and 32-bit, that replace the Windows file dialogs with a Files window.",
+   "proof": [
+    {
+     "at": "src/Files.App.OpenDialog/FilesOpenDialog.cpp:171",
+     "has": "ShellExecuteEx(&ShExecInfo)"
+    },
+    {
+     "at": "src/Files.App.SaveDialog/FilesSaveDialog.cpp:450",
+     "has": "ShellExecuteEx(&ShExecInfo)"
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "Files COM server",
+   "type": "applicazione",
+   "members": [
+    "src/Files.App.Server"
+   ],
+   "what": "Out-of-process WinRT server that owns the settings files, caches the Windows Shell catalogs, checks for updates and shows the tray icon.",
+   "proof": [
+    {
+     "at": "src/Files.App.Server/Program.cs:73",
+     "has": "RoRegisterActivationFactories"
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "Windows storage library",
+   "type": "funzionalità",
+   "members": [
+    "src/Files.Storage"
+   ],
+   "what": "Shell items, bulk operations and the registry store of the tags, shared by the app and the server.",
+   "proof": [
+    {
+     "at": "src/Files.Storage/Windows/Tags/FileTagRegistryStore.cs:50",
+     "has": "SaveValues(filePathKey, newTag)"
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "Source generators",
+   "type": "altro",
+   "members": [
+    "src/Files.SourceGenerators"
+   ],
+   "what": "Roslyn generators that write the command manager, string properties and registry serializers at compile time.",
+   "proof": [
+    {
+     "at": "src/Files.SourceGenerators/Generators/CommandManagerGenerator.cs:65",
+     "has": "context.AddSource($\"CommandManager.g.cs\""
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "CI and release workflows",
+   "type": "altro",
+   "members": [
+    ".github/workflows",
+    ".github/scripts"
+   ],
+   "what": "GitHub Actions workflows and scripts that validate, package, sign and publish the app.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:10",
+     "has": "name: Files CI"
+    },
+    {
+     "at": ".github/scripts/Create-MsixBundle.ps1:199",
+     "has": "# --- Generate .appinstaller for sideload deployments ---"
+    }
+   ],
+   "inside": "Files"
+  },
+  {
    "name": "Interaction test automation",
    "type": "altro",
    "members": [
-    "tests/Files.InteractionTests",
-    "tests/Files.App.UITests",
-    ".github/workflows"
+    "tests/Files.InteractionTests"
    ],
-   "what": "Solution validation packages the Windows app and runs Appium interaction tests.",
+   "what": "MSTest project that drives the installed package through Appium and scans it for accessibility errors.",
    "proof": [
     {
-     "at": ".github/workflows/ci.yml:351",
-     "has": "dotnet test"
+     "at": "tests/Files.InteractionTests/SessionManager.cs:48",
+     "has": "new WindowsDriver("
+    }
+   ],
+   "inside": "Files"
+  },
+  {
+   "name": "Control gallery",
+   "type": "applicazione",
+   "members": [
+    "tests/Files.App.UITests"
+   ],
+   "what": "Separate WinUI app that shows the custom controls for manual checks.",
+   "proof": [
+    {
+     "at": "tests/Files.App.UITests/MainWindow.xaml.cs:24",
+     "has": "MainFrame.Navigate(typeof(MainPage))"
     }
    ],
    "inside": "Files"
@@ -131,7 +401,7 @@
    "name": "Windows desktop",
    "type": "dispositivo",
    "position": "external",
-   "what": "Provides WinUI windows, packaged activation and the COM runtime.",
+   "what": "Windows itself: packaged activation, the COM runtime, the Shell, the clipboard, notifications and system tools.",
    "proof": [
     {
      "at": "src/Files.App.Server/Program.cs:42",
@@ -209,6 +479,378 @@
      "has": "files.community"
     }
    ]
+  },
+  {
+   "name": "Another Windows application",
+   "type": "attore",
+   "position": "external",
+   "what": "Program that opens a folder in Files or asks for a file dialog.",
+   "proof": [
+    {
+     "at": "src/Files.App.Launcher/FilesLauncher.cpp:110",
+     "has": "IsLaunchedByExplorer()"
+    }
+   ]
+  },
+  {
+   "name": "Repository maintainer",
+   "type": "attore",
+   "position": "external",
+   "what": "Starts the delivery workflows and comments on pull requests.",
+   "proof": [
+    {
+     "at": ".github/workflows/cd-sideload-stable.yml:17",
+     "has": "workflow_dispatch:"
+    }
+   ]
+  },
+  {
+   "name": "Windows registry",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Holds the tag index, the layout of each folder and the default file manager registration.",
+   "proof": [
+    {
+     "at": "src/Files.Storage/Windows/Tags/FileTagRegistryStore.cs:42",
+     "has": "Registry.CurrentUser.CreateSubKey(CombineKeys(FileTagsKey, filePath))"
+    }
+   ]
+  },
+  {
+   "name": "Windows Credential Manager",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Keeps the GitHub token and the passwords of network shares.",
+   "proof": [
+    {
+     "at": "src/Files.App/Helpers/CredentialsHelpers.cs:12",
+     "has": "vault.Add(credential)"
+    }
+   ],
+   "family": "provider",
+   "role": "credential store",
+   "mode": "PasswordVault and CredWrite"
+  },
+  {
+   "name": "Files package CDN",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Serves the appinstaller file and the sideload packages.",
+   "proof": [
+    {
+     "at": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:98",
+     "has": "files/stable/Files.Package.appinstaller"
+    }
+   ],
+   "family": "provider",
+   "role": "sideload update source",
+   "mode": "HTTPS download"
+  },
+  {
+   "name": "Microsoft Store",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Lists and installs the package updates of the Store edition.",
+   "proof": [
+    {
+     "at": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:81",
+     "has": "context.GetAppAndOptionalStorePackageUpdatesAsync()"
+    }
+   ],
+   "family": "provider",
+   "role": "app updates and ratings",
+   "mode": "Windows.Services.Store API"
+  },
+  {
+   "name": "Sentry",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Collects crash reports, command counters and debug symbols.",
+   "proof": [
+    {
+     "at": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:187",
+     "has": "SentrySdk.Init(options"
+    }
+   ],
+   "family": "provider",
+   "role": "error reporting and telemetry",
+   "mode": "Sentry .NET SDK and sentry-cli",
+   "registry": "sentry"
+  },
+  {
+   "name": "Bing Maps",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Turns the coordinates of a photo into an address.",
+   "proof": [
+    {
+     "at": "src/Files.App/Helpers/LocationHelpers.cs:35",
+     "has": "MapLocationFinder.FindLocationsAtAsync"
+    }
+   ],
+   "family": "provider",
+   "role": "reverse geocoding",
+   "mode": "Windows.Services.Maps API",
+   "registry": "azure.maps"
+  },
+  {
+   "name": "Git remote repositories",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Remote repositories on GitHub, GitLab or any host configured in the repository.",
+   "proof": [
+    {
+     "at": "src/Files.App/Utils/Git/GitHelpers.cs:341",
+     "has": "repository.Network.Push(branch, options)"
+    }
+   ],
+   "family": "provider",
+   "role": "source code hosting",
+   "mode": "Git over HTTPS with LibGit2Sharp"
+  },
+  {
+   "name": "FTP servers",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Servers whose address the user types in the navigation bar.",
+   "proof": [
+    {
+     "at": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:132",
+     "has": "ftpClient.EnsureConnectedAsync()"
+    }
+   ],
+   "family": "provider",
+   "role": "remote file storage",
+   "mode": "FTP or FTPS with FluentFTP"
+  },
+  {
+   "name": "Windows on-device language model",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Local model that rewrites a sentence as a search query.",
+   "proof": [
+    {
+     "at": "src/Files.App/Utils/Storage/Search/NaturalLanguageSearch.cs:194",
+     "has": "LanguageModel.CreateAsync()"
+    }
+   ],
+   "family": "provider",
+   "role": "natural language search",
+   "mode": "Windows AI LanguageModel API"
+  },
+  {
+   "name": "Cloud drive sync clients",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Local files and registry keys where Google Drive, Dropbox, Box, OneDrive and other clients declare their folder.",
+   "proof": [
+    {
+     "at": "src/Files.App.Server/Catalogs/InitializationCache.cs:116",
+     "has": "new GoogleDriveCloudDetector(), new DropBoxCloudDetector()"
+    }
+   ]
+  },
+  {
+   "name": "QuickLook",
+   "type": "applicazione",
+   "position": "external",
+   "what": "Installed preview app controlled through a named pipe.",
+   "proof": [
+    {
+     "at": "src/Files.App/Services/PreviewPopupProviders/QuickLookProvider.cs:50",
+     "has": "writer.WriteLineAsync($\"{message}|{path}\")"
+    }
+   ],
+   "family": "provider",
+   "role": "file preview popup",
+   "mode": "named pipe"
+  },
+  {
+   "name": "Seer Pro",
+   "type": "applicazione",
+   "position": "external",
+   "what": "Installed preview app controlled through window messages.",
+   "proof": [
+    {
+     "at": "src/Files.App/Services/PreviewPopupProviders/SeerProProvider.cs:48",
+     "has": "PInvoke.SendMessage(hWnd"
+    }
+   ],
+   "family": "provider",
+   "role": "file preview popup",
+   "mode": "WM_COPYDATA window message"
+  },
+  {
+   "name": "PowerToys Peek",
+   "type": "applicazione",
+   "position": "external",
+   "what": "Installed preview app started with the path of the file.",
+   "proof": [
+    {
+     "at": "src/Files.App/Services/PreviewPopupProviders/PowerToysPeekProvider.cs:40",
+     "has": "Process.Start(psi)"
+    }
+   ],
+   "family": "provider",
+   "role": "file preview popup",
+   "mode": "process start"
+  },
+  {
+   "name": "Azure Artifact Signing",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Signs the launcher and the packages with the publisher certificate.",
+   "proof": [
+    {
+     "at": ".github/workflows/cd-sideload-stable.yml:177",
+     "has": "uses: Azure/artifact-signing-action"
+    }
+   ],
+   "family": "provider",
+   "role": "code signing",
+   "mode": "GitHub Action",
+   "registry": "azure"
+  },
+  {
+   "name": "Cloudflare R2",
+   "type": "database",
+   "position": "external",
+   "what": "Bucket that receives the packages and the appinstaller file.",
+   "proof": [
+    {
+     "at": ".github/workflows/cd-sideload-stable.yml:199",
+     "has": "ryand56/r2-upload-action"
+    }
+   ],
+   "family": "provider",
+   "role": "package hosting",
+   "mode": "upload from a GitHub Action",
+   "registry": "cloudflare.r2"
+  },
+  {
+   "name": "NuGet",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Public feed of the .NET and native packages.",
+   "proof": [
+    {
+     "at": "nuget.config:5",
+     "has": "api.nuget.org"
+    }
+   ],
+   "family": "provider",
+   "role": "package registry",
+   "mode": "restore through MSBuild",
+   "registry": "nuget"
+  },
+  {
+   "name": "CommunityToolkit Labs package feed",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Feed of the preview packages of the Windows Community Toolkit.",
+   "proof": [
+    {
+     "at": "nuget.config:7",
+     "has": "CommunityToolkit-Labs"
+    }
+   ],
+   "family": "provider",
+   "role": "package registry",
+   "mode": "restore through MSBuild"
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Supplies the Appium and Sentry command line tools to the workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:336",
+     "has": "npm install --global appium"
+    }
+   ],
+   "family": "provider",
+   "role": "package registry",
+   "mode": "npm install",
+   "registry": "npm"
+  },
+  {
+   "name": "Appium server",
+   "type": "applicazione",
+   "position": "external",
+   "what": "Local WebDriver server that controls the Windows app.",
+   "proof": [
+    {
+     "at": "tests/Files.InteractionTests/SessionManager.cs:18",
+     "has": "private const string AppiumServerUrl"
+    }
+   ],
+   "family": "provider",
+   "role": "UI automation",
+   "mode": "WebDriver over HTTP"
+  },
+  {
+   "name": "Crowdin",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Translates the English resource files.",
+   "proof": [
+    {
+     "at": "crowdin.yml:5",
+     "has": "source: /src/Files.App/Strings"
+    }
+   ],
+   "family": "provider",
+   "role": "translation platform",
+   "mode": "repository integration",
+   "registry": "crowdin"
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Opens pull requests with new NuGet versions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: nuget"
+    }
+   ],
+   "family": "provider",
+   "role": "dependency updates",
+   "mode": "scheduled repository scan",
+   "registry": "dependabot"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Holds the pull requests: the format workflow reads their branch, comments on them and pushes to them.",
+   "proof": [
+    {
+     "at": ".github/workflows/format-xaml.yml:113",
+     "has": "gh api graphql"
+    }
+   ],
+   "family": "provider",
+   "role": "pull request hosting",
+   "mode": "gh command line and Git over HTTPS",
+   "registry": "github"
+  },
+  {
+   "name": "Microsoft download links",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "The aka.ms addresses of the Windows App Runtime installer and of the VCLibs packages.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:315",
+     "has": "https://aka.ms/windowsappsdk/"
+    }
+   ],
+   "family": "provider",
+   "role": "runtime downloads",
+   "mode": "HTTPS download"
   }
  ],
  "flows": [
@@ -222,6 +864,7 @@
     "Windows user",
     "Windows desktop",
     "Files desktop app",
+    "Files COM server",
     "File browser and settings"
    ],
    "arrows": [
@@ -230,8 +873,8 @@
      "to": "Windows desktop",
      "kind": "attiva",
      "data": "Launch the file manager",
-     "cite": "src/Files.App/Program.cs:49",
-     "has": "Main("
+     "cite": "src/Files.App/Package.appxmanifest:137",
+     "has": "Alias=\"files-dev.exe\""
     },
     {
      "from": "Windows desktop",
@@ -240,6 +883,14 @@
      "data": "Start the WinUI application",
      "cite": "src/Files.App/Program.cs:153",
      "has": "Application.Start"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Activate the server and open a client session",
+     "cite": "src/Files.App/App.Server.cs:45",
+     "has": "new Server.AppService(Environment.ProcessId)"
     },
     {
      "from": "Files desktop app",
@@ -261,6 +912,110 @@
     {
      "node": "File browser and settings",
      "what": "Main browser page displayed"
+    }
+   ]
+  },
+  {
+   "name": "Redirect a second start to the running instance",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows desktop",
+    "Files desktop app",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows desktop",
+     "to": "Files desktop app",
+     "kind": "attiva",
+     "data": "Activation arguments of the second process",
+     "cite": "src/Files.App/Program.cs:104",
+     "has": "TryRedirectActivationToExistingInstance(activatedArgs)"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Files desktop app",
+     "kind": "trasforma",
+     "data": "Hand the activation to the first process and exit",
+     "cite": "src/Files.App/Program.cs:211",
+     "has": "instance.RedirectActivationToAsync(args)"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "File browser and settings",
+     "kind": "chiama",
+     "data": "Open the requested folder in a tab",
+     "cite": "src/Files.App/MainWindow.xaml.cs:379",
+     "has": "NavigationHelpers.AddNewTabByParamAsync(typeof(ShellPanesPage), paneNavigationArgs)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows desktop",
+     "kind": "avvio di un processo",
+     "what": "Files is started again while it is open"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "A new tab opens in the running window"
+    }
+   ]
+  },
+  {
+   "name": "Restore the tabs of the last session",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Files desktop app",
+    "Files COM server",
+    "Package-local settings files",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Files desktop app",
+     "to": "Files COM server",
+     "kind": "invia",
+     "data": "List of the open tabs, saved as a setting",
+     "cite": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:387",
+     "has": "userSettingsService.GeneralSettingsService.LastSessionTabList ="
+    },
+    {
+     "from": "Files COM server",
+     "to": "Package-local settings files",
+     "kind": "scrive",
+     "data": "Settings file with the tab list",
+     "cite": "src/Files.App.Server/Settings/SettingsStore.cs:308",
+     "has": "File.Move(temporary, path, true)"
+    },
+    {
+     "from": "Files COM server",
+     "to": "File browser and settings",
+     "kind": "trasferisce",
+     "data": "Saved tab list at the next start",
+     "cite": "src/Files.App/ViewModels/MainPageViewModel.cs:298",
+     "has": "RestoreSessionTabsAsync(UserSettingsService.GeneralSettingsService.LastSessionTabList)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files desktop app",
+     "kind": "evento del sistema operativo",
+     "what": "The window is closed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The saved tabs are open again at the next start"
     }
    ]
   },
@@ -308,6 +1063,2152 @@
    ]
   },
   {
+   "name": "Refresh a folder after a change on disk",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Windows filesystem",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows filesystem",
+     "to": "File browser and settings",
+     "kind": "trasferisce",
+     "data": "Change notifications of the watched folder",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:2992",
+     "has": "PInvoke.ReadDirectoryChanges("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "File browser and settings",
+     "kind": "trasforma",
+     "data": "Queue the change for the list",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:3035",
+     "has": "operationQueue.Enqueue((action, FileName))"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "File browser and settings",
+     "kind": "legge",
+     "data": "Attributes of the added item",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:3250",
+     "has": "await AddFileOrFolderAsync(operation.FileName)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows filesystem",
+     "kind": "cambio di un dato",
+     "what": "A file in the open folder changes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The list shows the change without a manual refresh"
+    }
+   ]
+  },
+  {
+   "name": "Remember the layout of a folder",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows registry"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Choose a layout or a sort order",
+     "cite": "src/Files.App/Helpers/Layout/LayoutPreferencesManager.cs:687",
+     "has": "dbInstance.SetPreferences(path, frn, preferencesItem)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows registry",
+     "kind": "scrive",
+     "data": "Layout preferences keyed by path",
+     "cite": "src/Files.App/Helpers/Layout/LayoutPreferencesDatabase.cs:62",
+     "has": "SaveValues(filePathKey, preferences)"
+    },
+    {
+     "from": "Windows registry",
+     "to": "File browser and settings",
+     "kind": "legge",
+     "data": "Preferences read when the folder opens",
+     "cite": "src/Files.App/Helpers/Layout/LayoutPreferencesDatabase.cs:146",
+     "has": "BindValues(filePathKey, preference)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Change view, sorting or columns in a folder"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows registry",
+     "what": "Layout stored for that folder"
+    }
+   ]
+  },
+  {
+   "name": "Open a file with its default program",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Open the selected items",
+     "cite": "src/Files.App/Helpers/Navigation/NavigationHelpers.cs:460",
+     "has": "public static async Task OpenSelectedItemsAsync("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Launch the file with the registered program",
+     "cite": "src/Files.App/Helpers/Navigation/NavigationHelpers.cs:856",
+     "has": "await Launcher.LaunchFileAsync(storageItem, options)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open a selected file"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The associated program starts with the file"
+    }
+   ]
+  },
+  {
+   "name": "Create a file or folder",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "File operations",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Open the dialog and choose the item type",
+     "cite": "src/Files.App/Actions/FileSystem/AddItemAction.cs:46",
+     "has": "await dialogService.ShowDialogAsync(viewModel)"
+    },
+    {
+     "from": "Command actions",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Create the chosen item",
+     "cite": "src/Files.App/Actions/FileSystem/AddItemAction.cs:54",
+     "has": "UIFilesystemHelpers.CreateFileFromDialogResultTypeAsync("
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "New file or folder through the Shell",
+     "cite": "src/Files.App/Utils/Storage/Operations/ShellFilesystemOperations.cs:246",
+     "has": "FileOperationsHelpers.CreateItemAsync(source.Path, \"CreateFile\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose what to create in the dialog"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The new item exists in the current folder"
+    }
+   ]
+  },
+  {
+   "name": "Copy items to the clipboard",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "File browser and settings",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Copy or cut command",
+     "cite": "src/Files.App/Actions/FileSystem/Transfer/BaseTransferItemAction.cs:23",
+     "has": "TransferHelpers.ExecuteTransferAsync(ContentPageContext"
+    },
+    {
+     "from": "Command actions",
+     "to": "File browser and settings",
+     "kind": "chiama",
+     "data": "Collect the selected items",
+     "cite": "src/Files.App/Helpers/TransferHelpers.cs:13",
+     "has": "ExecuteTransferAsync("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows desktop",
+     "kind": "invia",
+     "data": "Storage items and requested operation",
+     "cite": "src/Files.App/Helpers/TransferHelpers.cs:62",
+     "has": "Clipboard.SetContent(dataPackage)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Copy or cut the selected items"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The clipboard holds the items"
+    }
+   ]
+  },
+  {
+   "name": "Paste copied or moved items",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "File operations",
+    "Windows desktop",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Paste command",
+     "cite": "src/Files.App/Actions/FileSystem/PasteItemAction.cs:43",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Paste into the destination path",
+     "cite": "src/Files.App/Actions/FileSystem/PasteItemAction.cs:50",
+     "has": "UIFilesystemHelpers.PasteItemAsync(path, shellPage)"
+    },
+    {
+     "from": "Windows desktop",
+     "to": "File operations",
+     "kind": "legge",
+     "data": "Items on the clipboard",
+     "cite": "src/Files.App/Helpers/UI/UIFilesystemHelpers.cs:20",
+     "has": "Clipboard.GetContent()"
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Copied files through the Shell file operation",
+     "cite": "src/Files.App/Utils/Storage/Operations/ShellFilesystemOperations.cs:81",
+     "has": "FileOperationsHelpers.CopyItemAsync(sourceRename"
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Moved files through the Shell file operation",
+     "cite": "src/Files.App/Utils/Storage/Operations/ShellFilesystemOperations.cs:532",
+     "has": "FileOperationsHelpers.MoveItemAsync(sourceRename"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Paste in the current folder"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The items are in the destination folder"
+    }
+   ]
+  },
+  {
+   "name": "Rename an item",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "File operations",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Commit the new name",
+     "cite": "src/Files.App/Views/Layouts/BaseGroupableLayoutPage.cs:365",
+     "has": "UIFilesystemHelpers.RenameFileItemAsync(renamingItem"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Rename, with a warning when the extension changes",
+     "cite": "src/Files.App/Helpers/UI/UIFilesystemHelpers.cs:80",
+     "has": "await associatedInstance.FilesystemHelpers.RenameAsync("
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "New name through the Shell file operation",
+     "cite": "src/Files.App/Utils/Storage/Operations/ShellFilesystemOperations.cs:672",
+     "has": "FileOperationsHelpers.RenameItemAsync(source.Path"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Type a new name in the list"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The item has the new name"
+    }
+   ]
+  },
+  {
+   "name": "Delete items to the Recycle Bin",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "File operations",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Delete command",
+     "cite": "src/Files.App/Actions/FileSystem/DeleteItemAction.cs:33",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Delete with the chosen confirmation policy",
+     "cite": "src/Files.App/Actions/FileSystem/BaseDeleteAction.cs:42",
+     "has": "FilesystemHelpers.DeleteItemsAsync(items"
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Deletion through the Shell file operation",
+     "cite": "src/Files.App/Utils/Storage/Operations/ShellFilesystemOperations.cs:386",
+     "has": "FileOperationsHelpers.DeleteItemAsync(deleteFilePaths"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete the selected items"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The items are in the Recycle Bin or deleted"
+    }
+   ]
+  },
+  {
+   "name": "Retry a file deletion as administrator",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Windows filesystem",
+    "File operations",
+    "Windows user"
+   ],
+   "arrows": [
+    {
+     "from": "Windows filesystem",
+     "to": "File operations",
+     "kind": "trasferisce",
+     "data": "Access denied result of the deletion",
+     "cite": "src/Files.App/Utils/Storage/Operations/ShellFilesystemOperations.cs:386",
+     "has": "FileOperationsHelpers.DeleteItemAsync(deleteFilePaths"
+    },
+    {
+     "from": "File operations",
+     "to": "Windows user",
+     "kind": "trasferisce",
+     "data": "Dialog that asks for elevation",
+     "cite": "src/Files.App/Utils/Storage/Operations/ShellFilesystemOperations.cs:876",
+     "has": "dialogService.ShowDialogAsync(new ElevateConfirmDialogViewModel())"
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Second deletion as administrator",
+     "cite": "src/Files.App/Utils/Storage/Operations/ShellFilesystemOperations.cs:424",
+     "has": "return await DeleteItemsAsync(source, progress, permanently, cancellationToken"
+    }
+   ],
+   "entries": [
+    {
+     "node": "File operations",
+     "kind": "messaggio",
+     "what": "The Shell refuses the deletion for missing rights"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The items are deleted with elevated rights"
+    }
+   ]
+  },
+  {
+   "name": "Undo and redo a file operation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "File operations",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Undo command",
+     "cite": "src/Files.App/Actions/Global/UndoAction.cs:34",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Undo the last recorded operation",
+     "cite": "src/Files.App/Actions/Global/UndoAction.cs:36",
+     "has": "StorageHistoryHelpers.TryUndo()"
+    },
+    {
+     "from": "Command actions",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Redo the next recorded operation",
+     "cite": "src/Files.App/Actions/Global/RedoAction.cs:36",
+     "has": "StorageHistoryHelpers.TryRedo()"
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Opposite operation, such as the original name",
+     "cite": "src/Files.App/Utils/Storage/History/StorageHistoryOperations.cs:58",
+     "has": "await operations.RenameAsync(renamedItems[i], name"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Undo or redo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The previous state of the items is restored, or applied again"
+    }
+   ]
+  },
+  {
+   "name": "Empty the Recycle Bin",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "File operations",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Confirm in the dialog",
+     "cite": "src/Files.App/Actions/FileSystem/EmptyRecycleBinAction.cs:58",
+     "has": "await confirmationDialog.TryShowAsync() is ContentDialogResult.Primary"
+    },
+    {
+     "from": "Command actions",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Empty the bin",
+     "cite": "src/Files.App/Actions/FileSystem/EmptyRecycleBinAction.cs:62",
+     "has": "StorageTrashBinService.EmptyTrashBin"
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Removal of the deleted items of every drive",
+     "cite": "src/Files.App/Services/Storage/StorageTrashBinService.cs:108",
+     "has": "PInvoke.SHEmptyRecycleBin("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Confirm the empty command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The Recycle Bin is empty"
+    }
+   ]
+  },
+  {
+   "name": "Restore items from the Recycle Bin",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "File operations",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Restore command",
+     "cite": "src/Files.App/Actions/FileSystem/RestoreRecycleBinAction.cs:39",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Restore to the original paths",
+     "cite": "src/Files.App/Actions/FileSystem/RestoreRecycleBinAction.cs:66",
+     "has": "FilesystemHelpers.RestoreItemsFromTrashAsync("
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Move back through the Shell file operation",
+     "cite": "src/Files.App/Utils/Storage/Operations/ShellFilesystemOperations.cs:786",
+     "has": "FileOperationsHelpers.MoveItemAsync(source.Select(s => s.Path).ToArray(), [.. destination]"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Restore the selected deleted items"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The items are back in their original folder"
+    }
+   ]
+  },
+  {
+   "name": "Update the Recycle Bin view",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Windows filesystem",
+    "Files COM server",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows filesystem",
+     "to": "Files COM server",
+     "kind": "trasferisce",
+     "data": "Change notification of the bin folders",
+     "cite": "src/Files.App.Server/Catalogs/CatalogWatchers.cs:107",
+     "has": "private static void OnRecycleBinChanged(FileSystemEventArgs e)"
+    },
+    {
+     "from": "Files COM server",
+     "to": "File browser and settings",
+     "kind": "invia",
+     "data": "Recycle Bin event",
+     "cite": "src/Files.App.Server/Catalogs/RecycleBinCatalog.cs:98",
+     "has": "ServerEvents.Notify(ServerChangeNames.RecycleBin)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Ask for the recorded changes",
+     "cite": "src/Files.App/Services/Storage/ServerTrashWatcher.cs:40",
+     "has": "server.RecycleBin.GetChanges()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows filesystem",
+     "kind": "cambio di un dato",
+     "what": "An item enters or leaves the Recycle Bin"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The Recycle Bin page and icon follow the change"
+    }
+   ]
+  },
+  {
+   "name": "Compress items into an archive",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Archive service",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Compress command",
+     "cite": "src/Files.App/Actions/Content/Archives/Compress/CompressIntoZipAction.cs:22",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "Archive service",
+     "kind": "chiama",
+     "data": "Archive name, format and sources",
+     "cite": "src/Files.App/Actions/Content/Archives/Compress/CompressIntoZipAction.cs:36",
+     "has": "StorageArchiveService.CompressAsync(compressionModel)"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "Archive service",
+     "kind": "legge",
+     "data": "Files to add",
+     "cite": "src/Files.App/Data/Models/CompressArchiveModel.cs:264",
+     "has": "archivableItems]);"
+    },
+    {
+     "from": "Archive service",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Archive file",
+     "cite": "src/Files.App/Data/Models/CompressArchiveModel.cs:315",
+     "has": "await compressor.CompressFilesAsync(ArchivePath, [.. archivableFiles])"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Compress the selected items"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The archive is in the chosen folder"
+    }
+   ]
+  },
+  {
+   "name": "Extract an archive",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Archive service",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Password and destination of the dialog",
+     "cite": "src/Files.App/Actions/Content/Archives/Decompress/BaseDecompressArchiveAction.cs:83",
+     "has": "await decompressArchiveDialog.TryShowAsync()"
+    },
+    {
+     "from": "Command actions",
+     "to": "Archive service",
+     "kind": "chiama",
+     "data": "Extract to the destination",
+     "cite": "src/Files.App/Actions/Content/Archives/Decompress/BaseDecompressArchiveAction.cs:154",
+     "has": "StorageArchiveService.DecompressAsync(selectedItem.ItemPath!"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "Archive service",
+     "kind": "legge",
+     "data": "Archive content",
+     "cite": "src/Files.App/Services/Storage/StorageArchiveService.cs:133",
+     "has": "await GetSevenZipExtractorAsync(archiveFilePath, password)"
+    },
+    {
+     "from": "Archive service",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Extracted files",
+     "cite": "src/Files.App/Services/Storage/StorageArchiveService.cs:204",
+     "has": "await zipFile.ExtractArchiveAsync(destinationFolderPath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Extract, with a password when the archive is encrypted"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The files are in the destination folder"
+    }
+   ]
+  },
+  {
+   "name": "Browse an FTP server",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "FTP client",
+    "FTP servers"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "FTP address in the navigation toolbar",
+     "cite": "src/Files.App/ViewModels/UserControls/NavigationToolbarViewModel.cs:714",
+     "has": "shellPage.NavigateToPath(normalizedInput)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows user",
+     "kind": "trasferisce",
+     "data": "Credential dialog when the server refuses the login",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:2689",
+     "has": "await UIFilesystemHelpers.RequestPassword(item)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "FTP client",
+     "kind": "chiama",
+     "data": "Credentials kept in memory for the host",
+     "cite": "src/Files.App/Helpers/UI/UIFilesystemHelpers.cs:311",
+     "has": "FtpManager.Credentials[host]"
+    },
+    {
+     "from": "FTP client",
+     "to": "FTP servers",
+     "kind": "chiama",
+     "data": "Open the connection",
+     "cite": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:132",
+     "has": "ftpClient.EnsureConnectedAsync()"
+    },
+    {
+     "from": "FTP servers",
+     "to": "FTP client",
+     "kind": "trasferisce",
+     "data": "Listing of the remote folder",
+     "cite": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:138",
+     "has": "ftpClient.GetListing(FtpPath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Type an FTP address"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The remote folder is listed as a local one"
+    }
+   ]
+  },
+  {
+   "name": "Transfer files with an FTP server",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "File operations",
+    "FTP client",
+    "FTP servers"
+   ],
+   "arrows": [
+    {
+     "from": "File operations",
+     "to": "FTP client",
+     "kind": "chiama",
+     "data": "Fallback copy for paths the Shell cannot handle",
+     "cite": "src/Files.App/Utils/Storage/Operations/ShellFilesystemOperations.cs:52",
+     "has": "await _filesystemOperations.CopyItemsAsync(source, destination, collisions"
+    },
+    {
+     "from": "FTP client",
+     "to": "FTP servers",
+     "kind": "trasferisce",
+     "data": "Uploaded file",
+     "cite": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:227",
+     "has": "ftpClient.UploadStream("
+    },
+    {
+     "from": "FTP servers",
+     "to": "FTP client",
+     "kind": "trasferisce",
+     "data": "Downloaded file",
+     "cite": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFile.cs:183",
+     "has": "ftpClient.DownloadStream(stream"
+    }
+   ],
+   "entries": [
+    {
+     "node": "File operations",
+     "kind": "messaggio",
+     "what": "A copy has an FTP folder as source or destination"
+    }
+   ],
+   "effects": [
+    {
+     "node": "FTP servers",
+     "what": "The remote folder holds the uploaded files"
+    }
+   ]
+  },
+  {
+   "name": "Search files in a folder",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "File search",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Search text",
+     "cite": "src/Files.App/Views/Shells/BaseShellPage.cs:545",
+     "has": "public void SubmitSearch(string query)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "File search",
+     "kind": "chiama",
+     "data": "Search below the current folder",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:3776",
+     "has": "await search.SearchAsync(results, token)"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "File search",
+     "kind": "legge",
+     "data": "Names and attributes of the items",
+     "cite": "src/Files.App/Utils/Storage/Search/FolderSearch.cs:644",
+     "has": "PInvoke.FindFirstFileEx(Path.Join(folder, \"*\")"
+    },
+    {
+     "from": "File search",
+     "to": "File browser and settings",
+     "kind": "trasferisce",
+     "data": "Results in batches",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:3786",
+     "has": "await ApplyFilesAndFoldersChangesAsync()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Submit a search in the toolbar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "Matching items replace the folder list"
+    }
+   ]
+  },
+  {
+   "name": "Translate a sentence into a search query",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "File browser and settings",
+    "File search",
+    "Windows on-device language model"
+   ],
+   "arrows": [
+    {
+     "from": "File browser and settings",
+     "to": "File search",
+     "kind": "chiama",
+     "data": "Sentence typed by the user",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:3765",
+     "has": "NaturalLanguageSearch.TryTranslateToAqsAsync(query"
+    },
+    {
+     "from": "File search",
+     "to": "Windows on-device language model",
+     "kind": "chiama",
+     "data": "Prompt with the request",
+     "cite": "src/Files.App/Utils/Storage/Search/NaturalLanguageSearch.cs:118",
+     "has": "await GenerateAsync(model, context, query"
+    },
+    {
+     "from": "Windows on-device language model",
+     "to": "File search",
+     "kind": "trasferisce",
+     "data": "Model answer, turned into query syntax",
+     "cite": "src/Files.App/Utils/Storage/Search/NaturalLanguageSearch.cs:118",
+     "has": "var aqs = BuildAqs("
+    }
+   ],
+   "entries": [
+    {
+     "node": "File browser and settings",
+     "kind": "controllo dell'interfaccia",
+     "what": "Search with natural language enabled"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File search",
+     "what": "The search runs with Windows query syntax"
+    }
+   ]
+  },
+  {
+   "name": "Tag files",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Windows user",
+    "File tags",
+    "Windows filesystem",
+    "Windows storage library",
+    "Windows registry"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File tags",
+     "kind": "attiva",
+     "data": "Tags chosen for the item",
+     "cite": "src/Files.App/Data/Items/ListedItem.cs:123",
+     "has": "FileTagsHelper.WriteFileTagAsync(path, value)"
+    },
+    {
+     "from": "File tags",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Tag identifiers in an alternate stream of the file",
+     "cite": "src/Files.App/Utils/FileTags/FileTagsHelper.cs:47",
+     "has": "WriteStringToFile($\"{filePath}:files\""
+    },
+    {
+     "from": "File tags",
+     "to": "Windows storage library",
+     "kind": "chiama",
+     "data": "Update the index entry",
+     "cite": "src/Files.App/Utils/FileTags/FileTagsDatabase.cs:12",
+     "has": "registry.SetTags(filePath, frn, tags)"
+    },
+    {
+     "from": "Windows storage library",
+     "to": "Windows registry",
+     "kind": "scrive",
+     "data": "Tags by path and file reference",
+     "cite": "src/Files.Storage/Windows/Tags/FileTagRegistryStore.cs:50",
+     "has": "SaveValues(filePathKey, newTag)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Assign tags to a file"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows registry",
+     "what": "The index lists the file under its tags"
+    }
+   ]
+  },
+  {
+   "name": "List tagged files",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "File browser and settings",
+    "File search",
+    "File tags",
+    "Files COM server",
+    "Windows storage library",
+    "Windows registry"
+   ],
+   "arrows": [
+    {
+     "from": "File browser and settings",
+     "to": "File search",
+     "kind": "chiama",
+     "data": "Open the tag as a search",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:3776",
+     "has": "await search.SearchAsync(results, token)"
+    },
+    {
+     "from": "File search",
+     "to": "File tags",
+     "kind": "chiama",
+     "data": "Files with the searched tag",
+     "cite": "src/Files.App/Utils/Storage/Search/FolderSearch.cs:420",
+     "has": "dbInstance.GetAll"
+    },
+    {
+     "from": "File tags",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Request the cached index",
+     "cite": "src/Files.App/Utils/FileTags/FileTagsDatabase.cs:22",
+     "has": "Server.FileTagsService.GetTaggedFilesAsync()"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Windows storage library",
+     "kind": "chiama",
+     "data": "Load the index",
+     "cite": "src/Files.App.Server/Tags/TagCatalog.cs:14",
+     "has": "database.GetAll(ignoreAccessErrors: true)"
+    },
+    {
+     "from": "Windows registry",
+     "to": "Windows storage library",
+     "kind": "legge",
+     "data": "Stored tags",
+     "cite": "src/Files.Storage/Windows/Tags/FileTagRegistryStore.cs:228",
+     "has": "using var key = Registry.CurrentUser.OpenSubKey(path)"
+    },
+    {
+     "from": "File search",
+     "to": "File browser and settings",
+     "kind": "trasferisce",
+     "data": "Tagged files as search results",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:3786",
+     "has": "await ApplyFilesAndFoldersChangesAsync()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "File browser and settings",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open a tag in the sidebar or on the home page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "Files with the tag are listed"
+    }
+   ]
+  },
+  {
+   "name": "Reconcile the tag index with the files",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Files desktop app",
+    "Files COM server",
+    "Windows storage library",
+    "Windows filesystem",
+    "Windows registry"
+   ],
+   "arrows": [
+    {
+     "from": "Files desktop app",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Initialize the caches",
+     "cite": "src/Files.App/App.xaml.cs:135",
+     "has": "await Server.AppService.InitializeAsync()"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Windows storage library",
+     "kind": "chiama",
+     "data": "Entries of the index",
+     "cite": "src/Files.App.Server/Tags/TagCatalog.cs:45",
+     "has": "foreach (var file in database.GetAll(ignoreAccessErrors: true))"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "Files COM server",
+     "kind": "legge",
+     "data": "Tags in the alternate stream of each file",
+     "cite": "src/Files.App.Server/Tags/TagCatalog.cs:28",
+     "has": "new FileStream($\"{path}:files\""
+    },
+    {
+     "from": "Files COM server",
+     "to": "Windows storage library",
+     "kind": "chiama",
+     "data": "Corrected entry",
+     "cite": "src/Files.App.Server/Tags/TagCatalog.cs:65",
+     "has": "database.SetTags(path, id, tags)"
+    },
+    {
+     "from": "Windows storage library",
+     "to": "Windows registry",
+     "kind": "scrive",
+     "data": "Tags by path and file reference",
+     "cite": "src/Files.Storage/Windows/Tags/FileTagRegistryStore.cs:50",
+     "has": "SaveValues(filePathKey, newTag)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files desktop app",
+     "kind": "avvio di un processo",
+     "what": "The app starts and the server initializes its caches"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows registry",
+     "what": "Entries follow files that were moved, and lose files that are gone"
+    }
+   ]
+  },
+  {
+   "name": "Preview a file in the info pane",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "File previews",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Selected item",
+     "cite": "src/Files.App/ViewModels/UserControls/InfoPaneViewModel.cs:224",
+     "has": "await GetBuiltInPreviewControlAsync(item, downloadItem)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "File previews",
+     "kind": "chiama",
+     "data": "Preview chosen by the file type",
+     "cite": "src/Files.App/ViewModels/UserControls/InfoPaneViewModel.cs:353",
+     "has": "new TextPreviewViewModel(item)"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "File previews",
+     "kind": "legge",
+     "data": "Content of the file",
+     "cite": "src/Files.App/ViewModels/UserControls/Previews/TextPreviewViewModel.cs:29",
+     "has": "ReadFileAsTextAsync("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Select a file with the info pane open"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The pane shows the content of the file"
+    }
+   ]
+  },
+  {
+   "name": "Show the place where a photo was taken",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "File previews",
+    "Bing Maps"
+   ],
+   "arrows": [
+    {
+     "from": "File previews",
+     "to": "Bing Maps",
+     "kind": "chiama",
+     "data": "Coordinates of the photo",
+     "cite": "src/Files.App/Helpers/LocationHelpers.cs:35",
+     "has": "MapLocationFinder.FindLocationsAtAsync"
+    },
+    {
+     "from": "Bing Maps",
+     "to": "File previews",
+     "kind": "trasferisce",
+     "data": "Address of the point",
+     "cite": "src/Files.App/ViewModels/UserControls/Previews/BasePreviewModel.cs:129",
+     "has": "address.Value = await LocationHelpers.GetAddressFromCoordinatesAsync("
+    }
+   ],
+   "entries": [
+    {
+     "node": "File previews",
+     "kind": "messaggio",
+     "what": "The details of a photo have GPS coordinates"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File previews",
+     "what": "The address appears among the details"
+    }
+   ]
+  },
+  {
+   "name": "Preview a file in an external viewer",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "File previews",
+    "QuickLook",
+    "Seer Pro",
+    "PowerToys Peek"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Preview command",
+     "cite": "src/Files.App/Actions/Content/PreviewPopup/LaunchPreviewPopupAction.cs:44",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "File previews",
+     "kind": "chiama",
+     "data": "Use the first viewer that is installed",
+     "cite": "src/Files.App/Actions/Content/PreviewPopup/LaunchPreviewPopupAction.cs:54",
+     "has": "provider.TogglePreviewPopupAsync(itemPath)"
+    },
+    {
+     "from": "File previews",
+     "to": "QuickLook",
+     "kind": "invia",
+     "data": "Path and toggle message",
+     "cite": "src/Files.App/Services/PreviewPopupProviders/QuickLookProvider.cs:50",
+     "has": "writer.WriteLineAsync($\"{message}|{path}\")"
+    },
+    {
+     "from": "File previews",
+     "to": "Seer Pro",
+     "kind": "invia",
+     "data": "Path in a window message",
+     "cite": "src/Files.App/Services/PreviewPopupProviders/SeerProProvider.cs:48",
+     "has": "PInvoke.SendMessage(hWnd"
+    },
+    {
+     "from": "File previews",
+     "to": "PowerToys Peek",
+     "kind": "attiva",
+     "data": "Path as argument",
+     "cite": "src/Files.App/Services/PreviewPopupProviders/PowerToysPeekProvider.cs:40",
+     "has": "Process.Start(psi)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press the preview shortcut"
+    }
+   ],
+   "effects": [
+    {
+     "node": "QuickLook",
+     "what": "The installed viewer shows the file"
+    }
+   ]
+  },
+  {
+   "name": "Run a Windows Shell menu command",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Files COM server",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Open the menu of the selected items",
+     "cite": "src/Files.App/Data/Factories/ShellContextFlyoutHelper.cs:114",
+     "has": "ContextMenu.GetContextMenuForFiles("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Build the Shell menu in the server",
+     "cite": "src/Files.App/Utils/Shell/ContextMenu.cs:74",
+     "has": "Server.ShellService.GetContextMenuAsync(validPaths"
+    },
+    {
+     "from": "Files COM server",
+     "to": "File browser and settings",
+     "kind": "trasferisce",
+     "data": "Menu entries with icons",
+     "cite": "src/Files.App/Utils/Shell/ContextMenu.cs:79",
+     "has": "session.GetItems()"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Chosen entry",
+     "cite": "src/Files.App/Utils/Shell/ContextMenu.cs:102",
+     "has": "session.InvokeItemAsync(itemId"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Invoke the Shell extension",
+     "cite": "src/Files.App.Server/Shell/ContextMenuSession.cs:92",
+     "has": "InvokeItem("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open the context menu of an item"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The Shell extension runs its command"
+    }
+   ]
+  },
+  {
+   "name": "Compute the checksums of a file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Open the hashes page",
+     "cite": "src/Files.App/Views/Properties/HashesPage.xaml.cs:29",
+     "has": "HashesViewModel = new(listedItem"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "File browser and settings",
+     "kind": "legge",
+     "data": "Content of the file",
+     "cite": "src/Files.App/ViewModels/Properties/HashesViewModel.cs:127",
+     "has": "File.OpenRead(itemPath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open the hashes page of the properties"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The checksums are shown and can be compared"
+    }
+   ]
+  },
+  {
+   "name": "Change the permissions of an item",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows filesystem",
+    "File operations"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "New owner or access entry",
+     "cite": "src/Files.App/ViewModels/Properties/SecurityAdvancedViewModel.cs:270",
+     "has": "StorageSecurityService.SetOwner(_path, sid)"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "File operations",
+     "kind": "legge",
+     "data": "Current descriptor",
+     "cite": "src/Files.App/Services/Storage/StorageSecurityService.cs:22",
+     "has": "PInvoke.GetNamedSecurityInfo("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Add the access entry",
+     "cite": "src/Files.App/ViewModels/Properties/SecurityAdvancedViewModel.cs:304",
+     "has": "StorageSecurityService.AddAce("
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Updated access list",
+     "cite": "src/Files.App/Services/Storage/StorageSecurityService.cs:390",
+     "has": "return PInvoke.SetNamedSecurityInfo("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Edit owner or access entries in the properties"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The new security descriptor is stored"
+    }
+   ]
+  },
+  {
+   "name": "Verify the digital signature of a file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Open the signatures page",
+     "cite": "src/Files.App/ViewModels/Properties/SignaturesViewModel.cs:24",
+     "has": "DigitalSignaturesUtil.LoadItemSignatures("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Ask Windows to verify the trust chain",
+     "cite": "src/Files.App/Utils/Signatures/DigitalSignaturesUtil.cs:363",
+     "has": "PInvoke.WinVerifyTrust("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open the signatures page of the properties"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "Signers and validity are listed"
+    }
+   ]
+  },
+  {
+   "name": "Show a drive when it is connected",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Windows desktop",
+    "Files COM server",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows desktop",
+     "to": "Files COM server",
+     "kind": "trasferisce",
+     "data": "Device arrival or removal",
+     "cite": "src/Files.App.Server/Catalogs/DriveCatalog.cs:43",
+     "has": "WindowsDriveManager.Default.DeviceAdded += OnDriveChanged"
+    },
+    {
+     "from": "Files COM server",
+     "to": "File browser and settings",
+     "kind": "invia",
+     "data": "Drives event",
+     "cite": "src/Files.App.Server/Catalogs/DriveCatalog.cs:63",
+     "has": "ServerEvents.Notify(ServerChangeNames.Drives)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Details of each drive",
+     "cite": "src/Files.App/Services/Storage/StorageDevicesService.cs:37",
+     "has": "Server.DriveService.GetDriveAsync(id)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows desktop",
+     "kind": "evento hardware",
+     "what": "A drive or phone is connected or removed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The sidebar and the home page list the drive"
+    }
+   ]
+  },
+  {
+   "name": "Eject a removable drive",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Files COM server",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Eject command of the drive",
+     "cite": "src/Files.App/ViewModels/UserControls/SidebarViewModel.cs:1059",
+     "has": "DriveHelpers.EjectDeviceAsync(path)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Shell verb for the drive",
+     "cite": "src/Files.App/Utils/Shell/ContextMenu.cs:99",
+     "has": "session.InvokeVerbAsync(verb)"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Run the eject verb",
+     "cite": "src/Files.App.Server/Shell/ContextMenuSession.cs:106",
+     "has": "InvokeVerb("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Eject from the sidebar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "Windows ejects the device"
+    }
+   ]
+  },
+  {
+   "name": "List the installed cloud drives",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Files desktop app",
+    "File browser and settings",
+    "Files COM server",
+    "Cloud drive sync clients"
+   ],
+   "arrows": [
+    {
+     "from": "Files desktop app",
+     "to": "File browser and settings",
+     "kind": "chiama",
+     "data": "Load the cloud drives section",
+     "cite": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:115",
+     "has": "CloudDrivesManager.UpdateDrivesAsync()"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Detected providers",
+     "cite": "src/Files.App/Utils/Cloud/Detector/CloudDetector.cs:30",
+     "has": "Server.DriveService.GetCloudProvidersAsync"
+    },
+    {
+     "from": "Cloud drive sync clients",
+     "to": "Files COM server",
+     "kind": "legge",
+     "data": "Sync folder of each client",
+     "cite": "src/Files.App.Server/Catalogs/InitializationCache.cs:121",
+     "has": "detector.DetectCloudProvidersAsync()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files desktop app",
+     "kind": "avvio di un processo",
+     "what": "Components initialize after the window opens"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The cloud folders appear in the sidebar"
+    }
+   ]
+  },
+  {
+   "name": "Pin a folder to the sidebar",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "File browser and settings",
+    "Files COM server",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Pin command",
+     "cite": "src/Files.App/Actions/Sidebar/PinFolderToSidebarAction.cs:38",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "File browser and settings",
+     "kind": "chiama",
+     "data": "Folders to pin",
+     "cite": "src/Files.App/Actions/Sidebar/PinFolderToSidebarAction.cs:44",
+     "has": "service.PinToSidebarAsync(items)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Shell verb on the folder",
+     "cite": "src/Files.App/Utils/Shell/ContextMenu.cs:99",
+     "has": "session.InvokeVerbAsync(verb)"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Run the pin verb",
+     "cite": "src/Files.App.Server/Shell/ContextMenuSession.cs:106",
+     "has": "InvokeVerb("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Discard the cached pinned folders",
+     "cite": "src/Files.App/Services/Windows/WindowsQuickAccessService.cs:49",
+     "has": "Server.PinnedFoldersService.InvalidatePinnedFolders()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Pin the selected folder"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The folder is pinned in Windows Quick access"
+    },
+    {
+     "node": "File browser and settings",
+     "what": "The sidebar shows the folder"
+    }
+   ]
+  },
+  {
+   "name": "Create a Windows library",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Name of the library",
+     "cite": "src/Files.App/Utils/Library/LibraryManager.cs:310",
+     "has": "public static async Task ShowCreateNewLibraryDialogAsync()"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows desktop",
+     "kind": "scrive",
+     "data": "Library definition through the Shell",
+     "cite": "src/Files.App/Utils/Library/LibraryManager.cs:141",
+     "has": "library.Commit()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create a library from the sidebar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The library exists in Windows"
+    }
+   ]
+  },
+  {
+   "name": "Update the taskbar jump list",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "File browser and settings",
+    "Files COM server",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Path of the opened folder",
+     "cite": "src/Files.App/Services/Windows/WindowsJumpListService.cs:16",
+     "has": "Server.JumpListService.AddJumpListFolderAsync("
+    },
+    {
+     "from": "Windows desktop",
+     "to": "Files COM server",
+     "kind": "legge",
+     "data": "Current jump list",
+     "cite": "src/Files.App.Server/Catalogs/JumpListCatalog.cs:124",
+     "has": "JumpList.LoadCurrentAsync()"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Windows desktop",
+     "kind": "scrive",
+     "data": "Updated jump list",
+     "cite": "src/Files.App.Server/Catalogs/JumpListCatalog.cs:128",
+     "has": "list.SaveAsync()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "File browser and settings",
+     "kind": "messaggio",
+     "what": "A folder is opened"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The taskbar menu lists the folder"
+    }
+   ]
+  },
+  {
+   "name": "Connect to a protected network share",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows desktop",
+    "Windows Credential Manager"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Open the network path",
+     "cite": "src/Files.App/Services/Storage/StorageNetworkService.cs:174",
+     "has": "public async Task<bool> AuthenticateNetworkShare("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Connection with the saved credentials",
+     "cite": "src/Files.App/Services/Storage/StorageNetworkService.cs:217",
+     "has": "PInvoke.WNetAddConnection3W(new(nint.Zero), netRes, null"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows user",
+     "kind": "trasferisce",
+     "data": "Credential dialog after a refused login",
+     "cite": "src/Files.App/Services/Storage/StorageNetworkService.cs:229",
+     "has": "DynamicDialogFactory.GetFor_CredentialEntryDialog(path)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows Credential Manager",
+     "kind": "scrive",
+     "data": "Credentials the user chose to save",
+     "cite": "src/Files.App/Services/Storage/StorageNetworkService.cs:276",
+     "has": "PInvoke.CredWrite("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open a network path"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "Windows is connected to the share"
+    },
+    {
+     "node": "Windows Credential Manager",
+     "what": "The password is stored when the user asks for it"
+    }
+   ]
+  },
+  {
+   "name": "Open a terminal in the current folder",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Terminal command",
+     "cite": "src/Files.App/Actions/Open/OpenTerminalAction.cs:53",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "Windows desktop",
+     "kind": "attiva",
+     "data": "Start Windows Terminal or the command prompt",
+     "cite": "src/Files.App/Actions/Open/OpenTerminalAction.cs:67",
+     "has": "Process.Start(terminalStartInfo)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Run the terminal command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "A terminal opens in the folder"
+    }
+   ]
+  },
+  {
+   "name": "Share items through Windows",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Share command",
+     "cite": "src/Files.App/Actions/Content/Share/ShareItemAction.cs:44",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Show the share window with the items",
+     "cite": "src/Files.App/Helpers/ShareItemHelpers.cs:39",
+     "has": "interop.ShowShareUIForWindow("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Share the selected items"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The Windows share window offers the target apps"
+    }
+   ]
+  },
+  {
+   "name": "Set a picture as desktop background",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Background command",
+     "cite": "src/Files.App/Actions/Content/Background/SetAsWallpaperBackgroundAction.cs:28",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Path of the picture for each monitor",
+     "cite": "src/Files.App/Services/Windows/WindowsWallpaperService.cs:37",
+     "has": "pDesktopWallpaper.SetWallpaper("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose the background command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The desktop shows the picture"
+    }
+   ]
+  },
+  {
    "name": "Read and update preferences",
    "area": "dati dell'utente",
    "types": [
@@ -332,8 +3233,8 @@
      "to": "Files COM server",
      "kind": "legge",
      "data": "Read values from the package-local settings file",
-     "cite": "src/Files.App.Server/Services/SettingsService.cs:12",
-     "has": "ReadValues()"
+     "cite": "src/Files.App.Server/Settings/SettingsStore.cs:86",
+     "has": "using var stream = new FileStream(path, FileMode.Open"
     },
     {
      "from": "File browser and settings",
@@ -347,9 +3248,9 @@
      "from": "Files COM server",
      "to": "Package-local settings files",
      "kind": "scrive",
-     "data": "Flush changes for the selected settings file",
-     "cite": "src/Files.App.Server/Services/SettingsService.cs:20",
-     "has": "SettingsStore.Get(fileName).Flush()"
+     "data": "Replace the settings file with the pending changes",
+     "cite": "src/Files.App.Server/Settings/SettingsStore.cs:308",
+     "has": "File.Move(temporary, path, true)"
     }
    ],
    "entries": [
@@ -362,7 +3263,1681 @@
    "effects": [
     {
      "node": "Package-local settings files",
-     "what": "Updated preferences can be persisted by the server"
+     "what": "The preference is stored in the settings file"
+    }
+   ]
+  },
+  {
+   "name": "Apply a settings file edited outside the app",
+   "area": "dati dell'utente",
+   "types": [
+    "dati",
+    "tecnico"
+   ],
+   "nodes": [
+    "Package-local settings files",
+    "Files COM server",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Package-local settings files",
+     "to": "Files COM server",
+     "kind": "trasferisce",
+     "data": "File change notification",
+     "cite": "src/Files.App.Server/Settings/SettingsStore.cs:38",
+     "has": "watcher = new FileSystemWatcher(directory, fileName)"
+    },
+    {
+     "from": "Files COM server",
+     "to": "File browser and settings",
+     "kind": "invia",
+     "data": "Settings event",
+     "cite": "src/Files.App.Server/Settings/SettingsStore.cs:64",
+     "has": "ServerEvents.Notify(ServerChangeNames.Settings(fileName))"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Read the values again",
+     "cite": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:32",
+     "has": "Server.SettingsService.GetSettings"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Package-local settings files",
+     "kind": "cambio di un dato",
+     "what": "A program writes the settings file"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The interface uses the new values"
+    }
+   ]
+  },
+  {
+   "name": "Export the settings to a file",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Archive service",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Destination of the export",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:221",
+     "has": "CommonDialogService.Open_FileSaveDialog("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Archive service",
+     "kind": "chiama",
+     "data": "Create the archive",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:245",
+     "has": "ZipStorageFolder.InitArchive(file, OutArchiveFormat.Zip)"
+    },
+    {
+     "from": "Archive service",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Settings, tag list and layout entries",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:254",
+     "has": "zipFolder.CreateFileAsync(new MemoryStream(exportSettings)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Export from the advanced settings"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The archive holds settings, tags and folder layouts"
+    }
+   ]
+  },
+  {
+   "name": "Import the settings from a file",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows filesystem",
+    "Archive service",
+    "Files COM server",
+    "Package-local settings files",
+    "Windows registry"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Settings file to import",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:174",
+     "has": "CommonDialogService.Open_FileOpenDialog("
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "Archive service",
+     "kind": "legge",
+     "data": "Content of the exported archive",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:184",
+     "has": "ZipStorageFolder.FromStorageFileAsync(file)"
+    },
+    {
+     "from": "Archive service",
+     "to": "File browser and settings",
+     "kind": "trasferisce",
+     "data": "Settings, tags and layouts",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:193",
+     "has": "UserSettingsService.ImportSettings(importSettings)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Imported settings",
+     "cite": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:108",
+     "has": "Server.SettingsService.ImportSettings("
+    },
+    {
+     "from": "Files COM server",
+     "to": "Package-local settings files",
+     "kind": "scrive",
+     "data": "Settings file",
+     "cite": "src/Files.App.Server/Settings/SettingsStore.cs:308",
+     "has": "File.Move(temporary, path, true)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows registry",
+     "kind": "scrive",
+     "data": "Folder layouts",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:208",
+     "has": "layoutDbInstance.Import(importPrefsDB)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Import from the advanced settings"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Package-local settings files",
+     "what": "The imported settings replace the current ones"
+    },
+    {
+     "node": "Windows registry",
+     "what": "Tags and folder layouts are imported"
+    }
+   ]
+  },
+  {
+   "name": "Start Files at Windows sign-in",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows desktop",
+    "Files desktop app",
+    "Files COM server"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Turn the option on",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:450",
+     "has": "if (OpenOnWindowsStartup)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Enable the startup task of the package",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:451",
+     "has": "startupTask.RequestEnableAsync()"
+    },
+    {
+     "from": "Windows desktop",
+     "to": "Files desktop app",
+     "kind": "attiva",
+     "data": "Start at sign-in",
+     "cite": "src/Files.App/Package.appxmanifest:141",
+     "has": "windows.startupTask"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Prepare the caches, then exit without a window when Files may stay in the background",
+     "cite": "src/Files.App/App.xaml.cs:135",
+     "has": "await Server.AppService.InitializeAsync()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Enable the option in the advanced settings"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Files COM server",
+     "what": "The server is ready before the first window"
+    }
+   ]
+  },
+  {
+   "name": "Set Files as the default file manager",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows filesystem",
+    "Files launcher",
+    "Windows registry"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Turn the option on",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:65",
+     "has": "private async Task SetAsDefaultExplorerAsync()"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Launcher and registry scripts in the local folder of the package",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:78",
+     "has": "File.Copy(file, Path.Combine(destFolder"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files launcher",
+     "kind": "trasferisce",
+     "data": "Launcher copied to the Files folder of the local application data",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:92",
+     "has": "await Win32Helper.RunPowershellCommandAsync(command"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows registry",
+     "kind": "scrive",
+     "data": "Folder association imported with the registry editor",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:106",
+     "has": "Process.Start(new ProcessStartInfo(\"regedit.exe\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Enable the option in the advanced settings"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows registry",
+     "what": "Windows opens folders with the launcher"
+    }
+   ]
+  },
+  {
+   "name": "Open a folder from another program",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Another Windows application",
+    "Files launcher",
+    "Files desktop app",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Another Windows application",
+     "to": "Files launcher",
+     "kind": "attiva",
+     "data": "Path of the folder",
+     "cite": "src/Files.App.Launcher/FilesLauncher.cpp:39",
+     "has": "WINAPI WinMain"
+    },
+    {
+     "from": "Files launcher",
+     "to": "Files desktop app",
+     "kind": "attiva",
+     "data": "Protocol link with the encoded command",
+     "cite": "src/Files.App.Launcher/FilesLauncher.cpp:171",
+     "has": "files-dev:?cmd="
+    },
+    {
+     "from": "Files desktop app",
+     "to": "File browser and settings",
+     "kind": "chiama",
+     "data": "Open the folder in a tab",
+     "cite": "src/Files.App/MainWindow.xaml.cs:379",
+     "has": "NavigationHelpers.AddNewTabByParamAsync(typeof(ShellPanesPage), paneNavigationArgs)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Another Windows application",
+     "kind": "avvio di un processo",
+     "what": "A program opens a folder"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "Files opens the folder in a tab"
+    }
+   ]
+  },
+  {
+   "name": "Restore File Explorer after Files is uninstalled",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Another Windows application",
+    "Files launcher",
+    "Windows filesystem",
+    "Windows registry",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Another Windows application",
+     "to": "Files launcher",
+     "kind": "attiva",
+     "data": "Path of the folder",
+     "cite": "src/Files.App.Launcher/FilesLauncher.cpp:39",
+     "has": "WINAPI WinMain"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "Files launcher",
+     "kind": "legge",
+     "data": "Presence of the Files executable alias",
+     "cite": "src/Files.App.Launcher/FilesLauncher.cpp:75",
+     "has": "if (_waccess(szBuf, 0) == -1)"
+    },
+    {
+     "from": "Files launcher",
+     "to": "Windows registry",
+     "kind": "scrive",
+     "data": "Registry script that removes the association",
+     "cite": "src/Files.App.Launcher/FilesLauncher.cpp:89",
+     "has": "ShellExecute(0, L\"runas\", L\"cmd.exe\""
+    },
+    {
+     "from": "Files launcher",
+     "to": "Windows desktop",
+     "kind": "attiva",
+     "data": "Open File Explorer",
+     "cite": "src/Files.App.Launcher/FilesLauncher.cpp:100",
+     "has": "RunFileExplorer(withArgs ? openDirectory : NULL)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Another Windows application",
+     "kind": "avvio di un processo",
+     "what": "A program opens a folder after Files was removed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows registry",
+     "what": "Folders open again with File Explorer"
+    },
+    {
+     "node": "Windows desktop",
+     "what": "File Explorer opens the folder"
+    }
+   ]
+  },
+  {
+   "name": "Replace the Windows file dialogs",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows registry"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Turn the option on",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:130",
+     "has": "private async Task SetAsOpenFileDialogAsync()"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows registry",
+     "kind": "scrive",
+     "data": "COM registration of the dialog libraries for the user",
+     "cite": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:150",
+     "has": "Process.Start(\"regsvr32.exe\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Enable the option in the advanced settings"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows registry",
+     "what": "Programs load the dialogs of Files"
+    }
+   ]
+  },
+  {
+   "name": "Choose a file for another program",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Another Windows application",
+    "Open and Save dialogs",
+    "Files desktop app",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Another Windows application",
+     "to": "Open and Save dialogs",
+     "kind": "chiama",
+     "data": "Show the dialog",
+     "cite": "src/Files.App.OpenDialog/FilesOpenDialog.cpp:137",
+     "has": "CFilesOpenDialog::Show("
+    },
+    {
+     "from": "Open and Save dialogs",
+     "to": "Files desktop app",
+     "kind": "attiva",
+     "data": "Protocol link with the output file",
+     "cite": "src/Files.App.OpenDialog/FilesOpenDialog.cpp:171",
+     "has": "ShellExecuteEx(&ShExecInfo)"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Chosen paths in the output file",
+     "cite": "src/Files.App/App.xaml.cs:275",
+     "has": "WriteAllLines(OutputPath"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Open and Save dialogs",
+     "kind": "invia",
+     "data": "Event that the choice is complete",
+     "cite": "src/Files.App/App.xaml.cs:277",
+     "has": "PInvoke.SetEvent(eventHandle)"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "Open and Save dialogs",
+     "kind": "legge",
+     "data": "Chosen paths",
+     "cite": "src/Files.App.OpenDialog/FilesOpenDialog.cpp:205",
+     "has": "std::ifstream file(_outputPath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Another Windows application",
+     "kind": "messaggio",
+     "what": "A program shows an open or save dialog"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Another Windows application",
+     "what": "The program receives the chosen path"
+    }
+   ]
+  },
+  {
+   "name": "Authorize Git access with a GitHub device code",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Git integration",
+    "GitHub OAuth device authorization",
+    "Windows user",
+    "Windows Credential Manager"
+   ],
+   "arrows": [
+    {
+     "from": "Git integration",
+     "to": "GitHub OAuth device authorization",
+     "kind": "chiama",
+     "data": "Request a device code for Git authentication",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:410",
+     "has": "github.com/login/device/code"
+    },
+    {
+     "from": "GitHub OAuth device authorization",
+     "to": "Git integration",
+     "kind": "trasferisce",
+     "data": "User code to show in the login dialog",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:433",
+     "has": "userCode ="
+    },
+    {
+     "from": "Git integration",
+     "to": "Windows user",
+     "kind": "trasferisce",
+     "data": "Display the code and authorization instructions",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:439",
+     "has": "GitHubLoginDialogViewModel(userCode"
+    },
+    {
+     "from": "Windows user",
+     "to": "GitHub OAuth device authorization",
+     "kind": "chiama",
+     "data": "Enter the code on the GitHub page",
+     "cite": "src/Files.App/ViewModels/Dialogs/GitHubLoginDialogViewModel.cs:10",
+     "has": "https://github.com/login/device"
+    },
+    {
+     "from": "Git integration",
+     "to": "GitHub OAuth device authorization",
+     "kind": "chiama",
+     "data": "Poll for approval until cancellation or expiration",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:449",
+     "has": "github.com/login/oauth/access_token"
+    },
+    {
+     "from": "GitHub OAuth device authorization",
+     "to": "Git integration",
+     "kind": "trasferisce",
+     "data": "Access token on successful authorization",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:480",
+     "has": "token = loginJsonContent"
+    },
+    {
+     "from": "Git integration",
+     "to": "Windows Credential Manager",
+     "kind": "scrive",
+     "data": "Token for the later operations",
+     "cite": "src/Files.App/Helpers/CredentialsHelpers.cs:12",
+     "has": "vault.Add(credential)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Git integration",
+     "kind": "messaggio",
+     "what": "A Git operation reports an authorization error."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Credential Manager",
+     "what": "The credential helper saves the approved token for later Git operations."
+    }
+   ]
+  },
+  {
+   "name": "Sign out of GitHub",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Git integration",
+    "Windows Credential Manager"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Log out",
+     "cite": "src/Files.App/ViewModels/Settings/DevToolsViewModel.cs:151",
+     "has": "GitHelpers.RemoveSavedCredentials()"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Git integration",
+     "kind": "chiama",
+     "data": "Remove the saved credential",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:588",
+     "has": "CredentialsHelpers.DeleteSavedPassword("
+    },
+    {
+     "from": "Git integration",
+     "to": "Windows Credential Manager",
+     "kind": "scrive",
+     "data": "Removal of the token",
+     "cite": "src/Files.App/Helpers/CredentialsHelpers.cs:21",
+     "has": "vault.Remove(credential)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Log out in the developer tools settings"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Credential Manager",
+     "what": "The saved token is removed"
+    }
+   ]
+  },
+  {
+   "name": "Show the Git status of a folder",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "File browser and settings",
+    "Git integration",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "File browser and settings",
+     "to": "Git integration",
+     "kind": "chiama",
+     "data": "Status and commit of each item",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:2047",
+     "has": "GitHelpers.GetGitInformationForItem(repository"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "Git integration",
+     "kind": "legge",
+     "data": "Repository of the folder",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:266",
+     "has": "GitHelpers.GetGitRepositoryPath(value"
+    }
+   ],
+   "entries": [
+    {
+     "node": "File browser and settings",
+     "kind": "messaggio",
+     "what": "The open folder is inside a repository"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "Status and last commit appear in the columns"
+    }
+   ]
+  },
+  {
+   "name": "Fetch the remote branches",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "File browser and settings",
+    "Git integration",
+    "Git remote repositories",
+    "Windows Credential Manager"
+   ],
+   "arrows": [
+    {
+     "from": "File browser and settings",
+     "to": "Git integration",
+     "kind": "chiama",
+     "data": "Fetch in the background",
+     "cite": "src/Files.App/Views/Shells/BaseShellPage.cs:320",
+     "has": "GitHelpers.FetchOriginAsync(InstanceViewModel.GitRepositoryPath"
+    },
+    {
+     "from": "Git integration",
+     "to": "Git remote repositories",
+     "kind": "chiama",
+     "data": "Fetch of each remote",
+     "cite": "src/Files.App/Services/Git/LibGit2Service.cs:451",
+     "has": "LibGit2Sharp.Commands.Fetch("
+    },
+    {
+     "from": "Windows Credential Manager",
+     "to": "Git integration",
+     "kind": "legge",
+     "data": "Saved token",
+     "cite": "src/Files.App/Helpers/CredentialsHelpers.cs:31",
+     "has": "credential.RetrievePassword()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "File browser and settings",
+     "kind": "messaggio",
+     "what": "A repository is opened"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The status bar shows the commits ahead and behind"
+    }
+   ]
+  },
+  {
+   "name": "Pull and push a Git branch",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Git integration",
+    "Git remote repositories",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Sync command",
+     "cite": "src/Files.App/Actions/Git/GitSyncAction.cs:30",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "Git integration",
+     "kind": "chiama",
+     "data": "Pull of the current branch",
+     "cite": "src/Files.App/Actions/Git/GitPullAction.cs:35",
+     "has": "GitHelpers.PullOriginAsync("
+    },
+    {
+     "from": "Command actions",
+     "to": "Git integration",
+     "kind": "chiama",
+     "data": "Push of the current branch",
+     "cite": "src/Files.App/Actions/Git/GitPushAction.cs:32",
+     "has": "GitHelpers.PushToOriginAsync("
+    },
+    {
+     "from": "Git remote repositories",
+     "to": "Git integration",
+     "kind": "trasferisce",
+     "data": "Commits of the tracked branch",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:240",
+     "has": "LibGit2Sharp.Commands.Pull("
+    },
+    {
+     "from": "Git integration",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Merged files in the working folder",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:240",
+     "has": "LibGit2Sharp.Commands.Pull("
+    },
+    {
+     "from": "Git integration",
+     "to": "Git remote repositories",
+     "kind": "trasferisce",
+     "data": "Local commits",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:341",
+     "has": "repository.Network.Push(branch, options)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Pull, push or sync"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Git remote repositories",
+     "what": "The remote branch has the local commits"
+    },
+    {
+     "node": "Windows filesystem",
+     "what": "The working folder has the remote commits"
+    }
+   ]
+  },
+  {
+   "name": "Clone a Git repository",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Git integration",
+    "Git remote repositories",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Git integration",
+     "kind": "attiva",
+     "data": "Repository address and folder",
+     "cite": "src/Files.App/ViewModels/Dialogs/CloneRepoDialogViewModel.cs:78",
+     "has": "GitHelpers.CloneRepoAsync(RepoUrl"
+    },
+    {
+     "from": "Git remote repositories",
+     "to": "Git integration",
+     "kind": "trasferisce",
+     "data": "Repository content",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:796",
+     "has": "Repository.Clone(repoUrl"
+    },
+    {
+     "from": "Git integration",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Working copy",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:796",
+     "has": "Repository.Clone(repoUrl"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Type a repository address in the dialog"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The repository is in the current folder"
+    }
+   ]
+  },
+  {
+   "name": "Switch Git branch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Git integration",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Chosen branch",
+     "cite": "src/Files.App/Views/Shells/BaseShellPage.cs:382",
+     "has": "if (!await GitHelpers.Checkout("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Git integration",
+     "kind": "chiama",
+     "data": "Check out, with a choice for local changes",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:38",
+     "has": "_implementation.Checkout(repositoryPath, branch)"
+    },
+    {
+     "from": "Git integration",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Files of the branch",
+     "cite": "src/Files.App/Services/Git/LibGit2Service.cs:282",
+     "has": "LibGit2Sharp.Commands.Checkout(repository, checkoutBranch"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose a branch in the status bar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The files of the branch are in the working folder"
+    }
+   ]
+  },
+  {
+   "name": "Check for release notes for the installed version",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Files COM server",
+    "Files release notes",
+    "App update service"
+   ],
+   "arrows": [
+    {
+     "from": "Files COM server",
+     "to": "Files release notes",
+     "kind": "chiama",
+     "data": "Request the page for the installed package version",
+     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:89",
+     "has": "files.community/blog/posts"
+    },
+    {
+     "from": "Files release notes",
+     "to": "Files COM server",
+     "kind": "trasferisce",
+     "data": "HTTP success status indicating whether a page is available",
+     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:90",
+     "has": "response.IsSuccessStatusCode"
+    },
+    {
+     "from": "App update service",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Ask for the cached status",
+     "cite": "src/Files.App/Services/App/AppUpdateSideloadService.cs:101",
+     "has": "Server.UpdateService.CheckReleaseNotesAsync()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files COM server",
+     "kind": "orario",
+     "what": "The update catalog refreshes the cached release notes status."
+    },
+    {
+     "node": "App update service",
+     "kind": "messaggio",
+     "what": "The app has started and looks for the notes of its version"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App update service",
+     "what": "Records whether the release notes page is available."
+    }
+   ]
+  },
+  {
+   "name": "Show the release notes after an update",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Files desktop app",
+    "App update service",
+    "Command actions",
+    "File browser and settings",
+    "Files release notes"
+   ],
+   "arrows": [
+    {
+     "from": "Files desktop app",
+     "to": "App update service",
+     "kind": "chiama",
+     "data": "Availability of the notes",
+     "cite": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:149",
+     "has": "updateService.CheckForReleaseNotesAsync()"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Command actions",
+     "kind": "chiama",
+     "data": "Open the release notes tab",
+     "cite": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:166",
+     "has": "OpenReleaseNotes.ExecuteAsync()"
+    },
+    {
+     "from": "Command actions",
+     "to": "File browser and settings",
+     "kind": "chiama",
+     "data": "New tab",
+     "cite": "src/Files.App/Actions/Open/OpenReleaseNotesAction.cs:34",
+     "has": "NavigationHelpers.OpenPathInNewTab(\"ReleaseNotes\""
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files release notes",
+     "kind": "chiama",
+     "data": "Page in the embedded browser",
+     "cite": "src/Files.App/Views/ReleaseNotesPage.xaml.cs:101",
+     "has": "BlogPostWebView.Source = new Uri("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files desktop app",
+     "kind": "avvio di un processo",
+     "what": "First start of a new version"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "A tab shows the release notes"
+    }
+   ]
+  },
+  {
+   "name": "Install a sideload update",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Files COM server",
+    "Files package CDN",
+    "App update service",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Files COM server",
+     "to": "Files package CDN",
+     "kind": "chiama",
+     "data": "Read the published version",
+     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:104",
+     "has": "client.GetStreamAsync(url)"
+    },
+    {
+     "from": "Files COM server",
+     "to": "App update service",
+     "kind": "invia",
+     "data": "Updates event",
+     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:62",
+     "has": "ServerEvents.Notify(ServerChangeNames.Updates)"
+    },
+    {
+     "from": "App update service",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Cached result of the check",
+     "cite": "src/Files.App/Services/App/AppUpdateSideloadService.cs:89",
+     "has": "Server.UpdateService.CheckSideloadUpdatesAsync()"
+    },
+    {
+     "from": "App update service",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Flush the settings and hold the server during the update",
+     "cite": "src/Files.App/Services/App/AppUpdateSideloadService.cs:117",
+     "has": "Server.SettingsService.FlushAllSettings()"
+    },
+    {
+     "from": "App update service",
+     "to": "Files package CDN",
+     "kind": "chiama",
+     "data": "Install from the appinstaller file",
+     "cite": "src/Files.App/Services/App/AppUpdateSideloadService.cs:129",
+     "has": "packageManager.AddPackageByAppInstallerFileAsync("
+    },
+    {
+     "from": "App update service",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Register the restart of the app",
+     "cite": "src/Files.App/Services/App/AppUpdateSideloadService.cs:120",
+     "has": "PInvoke.RegisterApplicationRestart("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files COM server",
+     "kind": "orario",
+     "what": "Periodic check, every 2 hours in preview and every 5 hours in stable"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "Windows installs the new version and restarts the app"
+    }
+   ]
+  },
+  {
+   "name": "Install a Microsoft Store update",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Files COM server",
+    "Microsoft Store",
+    "App update service",
+    "Windows user"
+   ],
+   "arrows": [
+    {
+     "from": "Files COM server",
+     "to": "Microsoft Store",
+     "kind": "chiama",
+     "data": "List the pending package updates",
+     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:81",
+     "has": "context.GetAppAndOptionalStorePackageUpdatesAsync()"
+    },
+    {
+     "from": "App update service",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Cached list of updates",
+     "cite": "src/Files.App/Services/App/AppUpdateStoreService.cs:185",
+     "has": "Server.UpdateService.GetStoreUpdatesAsync()"
+    },
+    {
+     "from": "App update service",
+     "to": "Windows user",
+     "kind": "trasferisce",
+     "data": "Dialog that asks for consent",
+     "cite": "src/Files.App/Services/App/AppUpdateStoreService.cs:71",
+     "has": "var dialog = await ShowDialogAsync()"
+    },
+    {
+     "from": "App update service",
+     "to": "Microsoft Store",
+     "kind": "chiama",
+     "data": "Download and install",
+     "cite": "src/Files.App/Services/App/AppUpdateStoreService.cs:155",
+     "has": "RequestDownloadAndInstallStorePackageUpdatesAsync"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files COM server",
+     "kind": "orario",
+     "what": "Periodic check of the server"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Microsoft Store",
+     "what": "The Store installs the pending packages"
+    }
+   ]
+  },
+  {
+   "name": "Update the installed launcher",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Files desktop app",
+    "App update service",
+    "Files COM server",
+    "Windows filesystem",
+    "Files launcher"
+   ],
+   "arrows": [
+    {
+     "from": "Files desktop app",
+     "to": "App update service",
+     "kind": "chiama",
+     "data": "Check the launcher",
+     "cite": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:175",
+     "has": "updateService.CheckAndUpdateFilesLauncherAsync()"
+    },
+    {
+     "from": "App update service",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Ask for the copy, made at most once a day",
+     "cite": "src/Files.App/Services/App/AppUpdateSideloadService.cs:96",
+     "has": "Server.UpdateService.UpdateLauncherAsync()"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "Files COM server",
+     "kind": "legge",
+     "data": "Branch of the installed launcher",
+     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:131",
+     "has": "File.ReadAllTextAsync(branchFilePath"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Files launcher",
+     "kind": "trasferisce",
+     "data": "Packaged launcher copied over the installed one",
+     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:154",
+     "has": "srcExeFile.CopyAsync(destFolder"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files desktop app",
+     "kind": "avvio di un processo",
+     "what": "First start of a new version"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Files launcher",
+     "what": "The launcher outside the package matches the app version"
+    }
+   ]
+  },
+  {
+   "name": "Clean up after a package update",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Windows desktop",
+    "Package update background task",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows desktop",
+     "to": "Package update background task",
+     "kind": "attiva",
+     "data": "Update task of the package",
+     "cite": "src/Files.App.BackgroundTasks/UpdateTask.cs:16",
+     "has": "public async void Run("
+    },
+    {
+     "from": "Package update background task",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Deletion of the old logs",
+     "cite": "src/Files.App.BackgroundTasks/UpdateTask.cs:33",
+     "has": "File.Delete(Path.Combine(ApplicationData.Current.LocalFolder.Path, \"debug.log\"))"
+    },
+    {
+     "from": "Package update background task",
+     "to": "Windows desktop",
+     "kind": "scrive",
+     "data": "Rebuilt jump list",
+     "cite": "src/Files.App.BackgroundTasks/UpdateTask.cs:60",
+     "has": "instance.SaveAsync()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows desktop",
+     "kind": "evento del sistema operativo",
+     "what": "Windows finishes a package update"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The jump list has valid icons"
+    },
+    {
+     "node": "Windows filesystem",
+     "what": "Old log files are deleted"
+    }
+   ]
+  },
+  {
+   "name": "Ask for a Store review",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Microsoft Store"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Accept the prompt",
+     "cite": "src/Files.App/ViewModels/MainPageViewModel.cs:395",
+     "has": "RequestRateAndReviewAppAsync()"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Microsoft Store",
+     "kind": "chiama",
+     "data": "Open the rating window",
+     "cite": "src/Files.App/ViewModels/MainPageViewModel.cs:395",
+     "has": "RequestRateAndReviewAppAsync()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "File browser and settings",
+     "kind": "controllo dell'interfaccia",
+     "what": "The user accepts the review prompt"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Microsoft Store",
+     "what": "The Store shows the rating window"
+    }
+   ]
+  },
+  {
+   "name": "Reopen Files from the tray icon",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Windows user",
+    "Files COM server",
+    "Files desktop app"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Files COM server",
+     "kind": "attiva",
+     "data": "Click on the icon",
+     "cite": "src/Files.App.Server/Tray/SystemTrayIcon.cs:271",
+     "has": "private void OnLeftClicked()"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Files desktop app",
+     "kind": "attiva",
+     "data": "Protocol link when no window is open",
+     "cite": "src/Files.App.Server/Tray/SystemTrayIcon.cs:278",
+     "has": "new Uri(\"files-dev:\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Click the tray icon"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Files desktop app",
+     "what": "The Files window is in front, or a new one starts"
+    }
+   ]
+  },
+  {
+   "name": "Quit Files from the tray icon",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Files COM server",
+    "Files desktop app"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Files COM server",
+     "kind": "attiva",
+     "data": "Quit entry of the menu",
+     "cite": "src/Files.App.Server/Tray/SystemTrayIcon.cs:286",
+     "has": "private void OnQuitClicked()"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Files desktop app",
+     "kind": "invia",
+     "data": "Close message to the open windows",
+     "cite": "src/Files.App.Server/ServerHost.cs:204",
+     "has": "PInvoke.PostMessage(window.Handle, PInvoke.WM_CLOSE"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "End of the client session",
+     "cite": "src/Files.App/App.xaml.cs:308",
+     "has": "StopServerSession();"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Files COM server",
+     "kind": "trasforma",
+     "data": "Exit check after the last client",
+     "cite": "src/Files.App.Server/ServerHost.cs:137",
+     "has": "private static void ExitIfIdle()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose Quit in the tray menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Files COM server",
+     "what": "The server stops when no client is left"
+    }
+   ]
+  },
+  {
+   "name": "Reconnect to the server after it stops",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Files COM server",
+    "Files desktop app",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Files COM server",
+     "to": "Files desktop app",
+     "kind": "trasferisce",
+     "data": "Exit of the server process",
+     "cite": "src/Files.App/App.Server.cs:97",
+     "has": "private static void ServerProcessExited("
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "New session, retried for up to 30 seconds",
+     "cite": "src/Files.App/App.Server.cs:45",
+     "has": "new Server.AppService(Environment.ProcessId)"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "File browser and settings",
+     "kind": "invia",
+     "data": "Every change event again",
+     "cite": "src/Files.App/App.Server.cs:116",
+     "has": "ServerChangeNames.Settings(\"user_settings.json\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files COM server",
+     "kind": "avvio di un processo",
+     "what": "The server process exits unexpectedly"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "Settings and catalogs are read again"
+    }
+   ]
+  },
+  {
+   "name": "Report a crash and restart the app",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Files desktop app",
+    "Sentry",
+    "Files COM server",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Files desktop app",
+     "to": "Sentry",
+     "kind": "invia",
+     "data": "Exception with its context",
+     "cite": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:494",
+     "has": "SentrySdk.CaptureException(ex, scope"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Files COM server",
+     "kind": "invia",
+     "data": "Open tabs, saved for the restart",
+     "cite": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:551",
+     "has": "SafetyExtensions.IgnoreExceptions(SaveSessionTabs)"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Windows desktop",
+     "kind": "invia",
+     "data": "Notification of the error",
+     "cite": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:557",
+     "has": "AppToastNotificationHelper.ShowUnhandledExceptionToast"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Start the app again",
+     "cite": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:582",
+     "has": "Launcher.LaunchUriAsync(new Uri(\"files-dev:\"))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files desktop app",
+     "kind": "messaggio",
+     "what": "An exception is not handled"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sentry",
+     "what": "The crash report is recorded"
+    },
+    {
+     "node": "Windows desktop",
+     "what": "A notification appears and the app starts again"
+    }
+   ]
+  },
+  {
+   "name": "Measure the use of the app",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Command actions",
+    "Sentry",
+    "Files desktop app"
+   ],
+   "arrows": [
+    {
+     "from": "Command actions",
+     "to": "Sentry",
+     "kind": "invia",
+     "data": "Name of the executed command",
+     "cite": "src/Files.App/Data/Commands/ActionCommand.cs:168",
+     "has": "SentrySdk.Metrics.EmitCounter"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Sentry",
+     "kind": "invia",
+     "data": "Active time of the previous runs",
+     "cite": "src/Files.App/Helpers/Application/ActiveSessionTracker.cs:64",
+     "has": "SentrySdk.StartTransaction"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Command actions",
+     "kind": "controllo dell'interfaccia",
+     "what": "A command runs"
+    },
+    {
+     "node": "Files desktop app",
+     "kind": "avvio di un processo",
+     "what": "The app starts and reports the time of the runs before"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sentry",
+     "what": "Command counters and active time are recorded"
+    }
+   ]
+  },
+  {
+   "name": "Check the XAML format of a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI and release workflows",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI and release workflows",
+     "kind": "attiva",
+     "data": "Start the CI workflow",
+     "cite": ".github/workflows/ci.yml:21",
+     "has": "pull_request:"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "CI and release workflows",
+     "kind": "legge",
+     "data": "XAML files that changed",
+     "cite": ".github/workflows/ci.yml:69",
+     "has": "xstyler -p -l None -f $file"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push or a pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CI and release workflows",
+     "what": "The job fails when a file is not formatted"
     }
    ]
   },
@@ -374,20 +4949,51 @@
    ],
    "nodes": [
     "Github Actions",
+    "CI and release workflows",
+    "NuGet",
+    "CommunityToolkit Labs package feed",
+    "Files desktop app",
+    "npm registry",
+    "Appium server",
     "Interaction test automation",
-    "Files desktop app"
+    "Microsoft download links",
+    "Windows desktop"
    ],
    "arrows": [
     {
      "from": "Github Actions",
-     "to": "Interaction test automation",
+     "to": "CI and release workflows",
      "kind": "attiva",
      "data": "Run Windows CI for a push or pull request",
      "cite": ".github/workflows/ci.yml:13",
      "has": "push:"
     },
     {
-     "from": "Interaction test automation",
+     "from": "CI and release workflows",
+     "to": "NuGet",
+     "kind": "chiama",
+     "data": "Restore of the solution",
+     "cite": ".github/workflows/ci.yml:111",
+     "has": "msbuild $env:SOLUTION_PATH"
+    },
+    {
+     "from": "NuGet",
+     "to": "CI and release workflows",
+     "kind": "trasferisce",
+     "data": "Packages of the solution",
+     "cite": "nuget.config:5",
+     "has": "api.nuget.org"
+    },
+    {
+     "from": "CommunityToolkit Labs package feed",
+     "to": "CI and release workflows",
+     "kind": "trasferisce",
+     "data": "Preview packages of the toolkit",
+     "cite": "nuget.config:7",
+     "has": "CommunityToolkit-Labs"
+    },
+    {
+     "from": "CI and release workflows",
      "to": "Files desktop app",
      "kind": "chiama",
      "data": "Build and stage a Windows package",
@@ -395,12 +5001,60 @@
      "has": "GenerateAppxPackageOnBuild=true"
     },
     {
-     "from": "Interaction test automation",
-     "to": "Files desktop app",
+     "from": "Microsoft download links",
+     "to": "CI and release workflows",
+     "kind": "trasferisce",
+     "data": "Installer of the Windows App Runtime",
+     "cite": ".github/workflows/ci.yml:315",
+     "has": "https://aka.ms/windowsappsdk/"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Windows desktop",
      "kind": "chiama",
-     "data": "Run packaged app interaction tests via Appium",
+     "data": "Install the signed package on the runner",
+     "cite": ".github/workflows/ci.yml:324",
+     "has": "Add-AppxPackage -Path $pkg.FullName -DependencyPath $deps"
+    },
+    {
+     "from": "npm registry",
+     "to": "CI and release workflows",
+     "kind": "trasferisce",
+     "data": "Appium and its Windows driver",
+     "cite": ".github/workflows/ci.yml:336",
+     "has": "npm install --global appium"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Appium server",
+     "kind": "attiva",
+     "data": "Start the automation server",
+     "cite": ".github/workflows/ci.yml:341",
+     "has": "Start-Process -FilePath \"appium.cmd\""
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Interaction test automation",
+     "kind": "attiva",
+     "data": "Run the tests, at most three times",
      "cite": ".github/workflows/ci.yml:351",
      "has": "dotnet test"
+    },
+    {
+     "from": "Interaction test automation",
+     "to": "Appium server",
+     "kind": "chiama",
+     "data": "Session on the installed package",
+     "cite": "tests/Files.InteractionTests/SessionManager.cs:48",
+     "has": "new WindowsDriver("
+    },
+    {
+     "from": "Appium server",
+     "to": "Files desktop app",
+     "kind": "chiama",
+     "data": "Interface commands on the app",
+     "cite": "tests/Files.InteractionTests/SessionManager.cs:44",
+     "has": "appiumOptions.App = FilesAppIDs[appIdIndex]"
     }
    ],
    "entries": [
@@ -418,111 +5072,1111 @@
    ]
   },
   {
-   "name": "Authorize Git access with a GitHub device code",
-   "area": "accesso e identità",
+   "name": "Publish the sideload packages",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "Github Actions",
+    "CI and release workflows",
+    "Files desktop app",
+    "Azure Artifact Signing",
+    "Sentry",
+    "Cloudflare R2"
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Manual start",
+     "cite": ".github/workflows/cd-sideload-stable.yml:17",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI and release workflows",
+     "kind": "attiva",
+     "data": "Run the delivery job",
+     "cite": ".github/workflows/cd-sideload-stable.yml:21",
+     "has": "runs-on: windows-2025-vs2026"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Files desktop app",
+     "kind": "chiama",
+     "data": "Set the channel, identity and keys in the sources",
+     "cite": ".github/workflows/cd-sideload-stable.yml:57",
+     "has": "Configure-AppxManifest.ps1"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Files desktop app",
+     "kind": "chiama",
+     "data": "Build and package the app",
+     "cite": ".github/workflows/cd-sideload-stable.yml:136",
+     "has": "msbuild \"$env:APP_PROJECT_PATH\""
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Azure Artifact Signing",
+     "kind": "chiama",
+     "data": "Launcher and bundle to sign",
+     "cite": ".github/workflows/cd-sideload-stable.yml:177",
+     "has": "uses: Azure/artifact-signing-action"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Sentry",
+     "kind": "invia",
+     "data": "Debug symbols",
+     "cite": ".github/workflows/cd-sideload-stable.yml:154",
+     "has": "sentry-cli debug-files upload"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Cloudflare R2",
+     "kind": "scrive",
+     "data": "Bundle and appinstaller file",
+     "cite": ".github/workflows/cd-sideload-stable.yml:199",
+     "has": "ryand56/r2-upload-action"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "evento del repository",
+     "what": "Start the preview or the stable sideload workflow by hand"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cloudflare R2",
+     "what": "The bucket holds the packages and the appinstaller file"
+    }
+   ]
+  },
+  {
+   "name": "Build the Microsoft Store packages",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "Github Actions",
+    "CI and release workflows",
+    "Files desktop app",
+    "Azure Artifact Signing",
+    "Sentry"
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Manual start",
+     "cite": ".github/workflows/cd-store-stable.yml:16",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI and release workflows",
+     "kind": "attiva",
+     "data": "Run the packaging job",
+     "cite": ".github/workflows/cd-store-stable.yml:20",
+     "has": "runs-on: windows-2025-vs2026"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Files desktop app",
+     "kind": "chiama",
+     "data": "Build and package the app",
+     "cite": ".github/workflows/cd-store-stable.yml:133",
+     "has": "msbuild \"$env:APP_PROJECT_PATH\""
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Azure Artifact Signing",
+     "kind": "chiama",
+     "data": "Launcher to sign",
+     "cite": ".github/workflows/cd-store-stable.yml:101",
+     "has": "uses: Azure/artifact-signing-action"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Sentry",
+     "kind": "invia",
+     "data": "Debug symbols",
+     "cite": ".github/workflows/cd-store-stable.yml:151",
+     "has": "sentry-cli debug-files upload"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Package for the Partner Center",
+     "cite": ".github/workflows/cd-store-stable.yml:168",
+     "has": "uses: actions/upload-artifact"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "evento del repository",
+     "what": "Start the preview or the stable Store workflow by hand"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "The upload package is kept as a workflow artifact"
+    }
+   ]
+  },
+  {
+   "name": "Format XAML files on request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "Github Actions",
+    "CI and release workflows",
+    "File browser and settings",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Comment on the pull request",
+     "cite": ".github/workflows/format-xaml.yml:8",
+     "has": "github.event.comment.body == '/format'"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI and release workflows",
+     "kind": "attiva",
+     "data": "Run the formatting job",
+     "cite": ".github/workflows/format-xaml.yml:3",
+     "has": "issue_comment:"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Whether maintainers can change the pull request",
+     "cite": ".github/workflows/format-xaml.yml:35",
+     "has": "--json maintainerCanModify"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "File browser and settings",
+     "kind": "scrive",
+     "data": "Formatted XAML files",
+     "cite": ".github/workflows/format-xaml.yml:84",
+     "has": "xstyler -l None -r -d src/Files.App"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "Commit on the branch of the pull request",
+     "cite": ".github/workflows/format-xaml.yml:129",
+     "has": "git push"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "evento del repository",
+     "what": "Comment /format on a pull request. The workflow checks the text, not who wrote it"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The formatted files are committed to the pull request"
+    }
+   ]
+  },
+  {
+   "name": "Update the NuGet packages",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "NuGet",
+    "Dependabot",
+    "CI and release workflows"
+   ],
+   "arrows": [
+    {
+     "from": "NuGet",
+     "to": "Dependabot",
+     "kind": "legge",
+     "data": "Published versions",
+     "cite": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: nuget"
+    },
+    {
+     "from": "Dependabot",
+     "to": "CI and release workflows",
+     "kind": "attiva",
+     "data": "Pull request that starts the validation",
+     "cite": ".github/workflows/ci.yml:21",
+     "has": "pull_request:"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Daily check"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CI and release workflows",
+     "what": "The pull request with the update is validated"
+    }
+   ]
+  },
+  {
+   "name": "Translate the interface texts",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Files desktop app",
+    "Crowdin"
+   ],
+   "arrows": [
+    {
+     "from": "Files desktop app",
+     "to": "Crowdin",
+     "kind": "trasferisce",
+     "data": "English resource files",
+     "cite": "crowdin.yml:5",
+     "has": "source: /src/Files.App/Strings"
+    },
+    {
+     "from": "Crowdin",
+     "to": "Files desktop app",
+     "kind": "trasferisce",
+     "data": "Translated resource files",
+     "cite": "crowdin.yml:6",
+     "has": "translation: /src/Files.App/Strings"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Crowdin",
+     "kind": "evento del repository",
+     "what": "The English resources change"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Files desktop app",
+     "what": "The translated resource files are proposed to the repository"
+    }
+   ]
+  },
+  {
+   "name": "Generate the command manager at build time",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Command actions",
+    "Source generators"
+   ],
+   "arrows": [
+    {
+     "from": "Command actions",
+     "to": "Source generators",
+     "kind": "legge",
+     "data": "Action classes of the app",
+     "cite": "src/Files.SourceGenerators/Generators/CommandManagerGenerator.cs:20",
+     "has": "typeSymbol.Name[..^\"Action\".Length]"
+    },
+    {
+     "from": "Source generators",
+     "to": "Command actions",
+     "kind": "trasferisce",
+     "data": "Generated enumeration and manager",
+     "cite": "src/Files.SourceGenerators/Generators/CommandManagerGenerator.cs:65",
+     "has": "context.AddSource($\"CommandManager.g.cs\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Source generators",
+     "kind": "avvio di un processo",
+     "what": "The app project is compiled"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command actions",
+     "what": "Every action class is available as a command"
+    }
+   ]
+  },
+  {
+   "name": "Check the custom controls in the gallery",
+   "area": "esercizio",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Windows user",
+    "Control gallery",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Control gallery",
+     "kind": "attiva",
+     "data": "Choose a control in the menu",
+     "cite": "tests/Files.App.UITests/MainWindow.xaml.cs:43",
+     "has": "NavigationView_SelectionChanged("
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Control gallery",
+     "kind": "legge",
+     "data": "Controls of the shared library",
+     "cite": "tests/Files.App.UITests/Files.App.UITests.csproj:26",
+     "has": "Files.App.Controls.csproj"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "avvio di un processo",
+     "what": "Start the gallery"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Control gallery",
+     "what": "The page of the chosen control is shown"
+    }
+   ]
+  },
+  {
+   "name": "Flatten a folder",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Confirm in the dialog",
+     "cite": "src/Files.App/Actions/FileSystem/FlattenFolderAction.cs:64",
+     "has": "optionsDialog.TryShowAsync()"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "Command actions",
+     "kind": "legge",
+     "data": "Files at every level of the folder",
+     "cite": "src/Files.App/Actions/FileSystem/FlattenFolderAction.cs:91",
+     "has": "Directory.GetFiles(currentPath)"
+    },
+    {
+     "from": "Command actions",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Files moved to the chosen folder",
+     "cite": "src/Files.App/Actions/FileSystem/FlattenFolderAction.cs:129",
+     "has": "File.Move(containedFile, destinationPath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose the flatten command on a folder"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The files are all in the chosen folder, except those whose name is already there, and the empty subfolders are deleted"
+    }
+   ]
+  },
+  {
+   "name": "Rotate a picture",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Windows filesystem",
+    "File previews"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Rotate command",
+     "cite": "src/Files.App/Actions/Content/ImageManipulation/BaseRotateAction.cs:44",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "Command actions",
+     "kind": "legge",
+     "data": "Picture to rotate",
+     "cite": "src/Files.App/Helpers/BitmapHelper.cs:73",
+     "has": "BitmapDecoder.CreateAsync(fileStream)"
+    },
+    {
+     "from": "Command actions",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Rotated picture in the same file",
+     "cite": "src/Files.App/Helpers/BitmapHelper.cs:91",
+     "has": "RandomAccessStream.CopyAsync(memStream, fileStream)"
+    },
+    {
+     "from": "Command actions",
+     "to": "File previews",
+     "kind": "chiama",
+     "data": "Load the preview again",
+     "cite": "src/Files.App/Actions/Content/ImageManipulation/BaseRotateAction.cs:50",
+     "has": "UpdateSelectedItemPreviewAsync()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Rotate the selected pictures"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The file holds the rotated picture"
+    }
+   ]
+  },
+  {
+   "name": "Create an alternate data stream",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Name of the stream",
+     "cite": "src/Files.App/Actions/FileSystem/CreateAlternateDataStreamAction.cs:44",
+     "has": "nameDialog.TryShowAsync()"
+    },
+    {
+     "from": "Command actions",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Empty stream on each selected item",
+     "cite": "src/Files.App/Actions/FileSystem/CreateAlternateDataStreamAction.cs:60",
+     "has": "Win32Helper.WriteStringToFile("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose the data stream command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "The items have a new empty stream and keep their date"
+    }
+   ]
+  },
+  {
+   "name": "Create a shortcut",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "File operations",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Shortcut command",
+     "cite": "src/Files.App/Actions/FileSystem/CreateShortcutAction.cs:38",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Selected items",
+     "cite": "src/Files.App/Actions/FileSystem/CreateShortcutAction.cs:40",
+     "has": "UIFilesystemHelpers.CreateShortcutAsync("
+    },
+    {
+     "from": "File operations",
+     "to": "Windows filesystem",
+     "kind": "scrive",
+     "data": "Link file in the folder, or on the desktop when the folder refuses it",
+     "cite": "src/Files.App/Helpers/UI/UIFilesystemHelpers.cs:214",
+     "has": "FileOperationsHelpers.CreateOrUpdateLinkAsync(filePath"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create a shortcut of the selected items"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows filesystem",
+     "what": "A link to each item is saved"
+    }
+   ]
+  },
+  {
+   "name": "Install a font, a certificate or a driver",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Windows desktop",
+    "Files COM server"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Install command, shown for the type of the file",
+     "cite": "src/Files.App/Actions/Content/Install/InstallFontAction.cs:39",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Fonts, copied and registered by PowerShell with administrator rights",
+     "cite": "src/Files.App/Helpers/Win32/Win32Helper.Storage.cs:528",
+     "has": "RunPowershellCommandAsync(psCommand"
+    },
+    {
+     "from": "Command actions",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Driver, given to the Windows installer of .inf files",
+     "cite": "src/Files.App/Helpers/Win32/Win32Helper.Storage.cs:484",
+     "has": "InfDefaultInstall.exe"
+    },
+    {
+     "from": "Command actions",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Shell verb that adds the certificate",
+     "cite": "src/Files.App/Actions/Content/Install/InstallCertificateAction.cs:40",
+     "has": "ContextMenu.InvokeVerb(\"add\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Install the selected files"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "Windows has the font, the certificate or the driver"
+    }
+   ]
+  },
+  {
+   "name": "Format a drive",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Format command",
+     "cite": "src/Files.App/Actions/FileSystem/FormatDriveAction.cs:38",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Drive, through PowerShell with administrator rights",
+     "cite": "src/Files.App/Helpers/Win32/Win32Helper.Storage.cs:282",
+     "has": "SHFormatDrive"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose format on a drive that is not the system one"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "Windows opens its format window for the drive"
+    }
+   ]
+  },
+  {
+   "name": "Rename a drive",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows desktop",
+    "Files COM server"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "New name in the properties",
+     "cite": "src/Files.App/Views/Properties/GeneralPage.xaml.cs:119",
+     "has": "GetNewName(out var newName)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "New volume label, set with administrator rights",
+     "cite": "src/Files.App/Helpers/Win32/Win32Helper.Storage.cs:288",
+     "has": "SetVolumeLabel"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Discard the cached data of the drive",
+     "cite": "src/Files.App/Helpers/Win32/Win32Helper.Storage.cs:314",
+     "has": "Server.DriveService.InvalidateDrive(path)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save the general page of the drive properties"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The drive has the new label"
+    }
+   ]
+  },
+  {
+   "name": "Mount a virtual disk",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Mount entry of the context menu",
+     "cite": "src/Files.App/Data/Factories/ShellContextFlyoutHelper.cs:267",
+     "has": "Win32Helper.MountVhdDisk(vhdPath)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows desktop",
+     "kind": "chiama",
+     "data": "Path of the image, mounted by PowerShell with administrator rights",
+     "cite": "src/Files.App/Helpers/Win32/Win32Helper.Storage.cs:357",
+     "has": "Mount-DiskImage"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose mount in the menu of a virtual disk file"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "Windows shows the image as a drive"
+    }
+   ]
+  },
+  {
+   "name": "Open the folder in the code editor",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Command actions",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Command actions",
+     "kind": "attiva",
+     "data": "Editor command",
+     "cite": "src/Files.App/Actions/Open/OpenInIDEAction.cs:38",
+     "has": "ExecuteAsync(object? parameter = null)"
+    },
+    {
+     "from": "Command actions",
+     "to": "Windows desktop",
+     "kind": "attiva",
+     "data": "Start the editor chosen in the settings with the folder",
+     "cite": "src/Files.App/Actions/Open/OpenInIDEAction.cs:42",
+     "has": "Win32Helper.RunPowershellCommandAsync("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open the folder or its repository in the editor"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The editor opens the folder"
+    }
+   ]
+  },
+  {
+   "name": "Change the compatibility settings of a program",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows registry",
+    "File browser and settings",
+    "Windows user"
+   ],
+   "arrows": [
+    {
+     "from": "Windows registry",
+     "to": "File browser and settings",
+     "kind": "legge",
+     "data": "Current options of the program",
+     "cite": "src/Files.App/Services/Windows/WindowsCompatibilityService.cs:24",
+     "has": "compatKey.GetValue(filePath"
+    },
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Save the compatibility page",
+     "cite": "src/Files.App/Views/Properties/CompatibilityPage.xaml.cs:30",
+     "has": "CompatibilityViewModel.SetCompatibilityOptions()"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Windows registry",
+     "kind": "scrive",
+     "data": "New options, written with administrator rights",
+     "cite": "src/Files.App/Services/Windows/WindowsCompatibilityService.cs:51",
+     "has": "New-ItemProperty"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open the compatibility page of the properties"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows registry",
+     "what": "Windows starts the program with the chosen options"
+    }
+   ]
+  },
+  {
+   "name": "List the Linux distributions",
+   "area": "integrazioni esterne",
    "types": [
     "funzionale"
    ],
    "nodes": [
     "Files desktop app",
-    "GitHub OAuth device authorization",
-    "Windows user"
-   ],
-   "entries": [
-    {
-     "node": "Files desktop app",
-     "kind": "messaggio",
-     "what": "A Git operation reports an authorization error."
-    }
-   ],
-   "effects": [
-    {
-     "node": "Files desktop app",
-     "what": "The credential helper saves the approved token for later Git operations."
-    }
+    "File browser and settings",
+    "Files COM server",
+    "Windows registry"
    ],
    "arrows": [
     {
      "from": "Files desktop app",
-     "to": "GitHub OAuth device authorization",
+     "to": "File browser and settings",
      "kind": "chiama",
-     "data": "Request a device code for Git authentication",
-     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:410",
-     "has": "github.com/login/device/code"
+     "data": "Load the WSL section",
+     "cite": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:117",
+     "has": "WSLDistroManager.UpdateDrivesAsync()"
     },
     {
-     "from": "GitHub OAuth device authorization",
-     "to": "Files desktop app",
-     "kind": "trasferisce",
-     "data": "User code to show in the login dialog",
-     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:433",
-     "has": "userCode ="
-    },
-    {
-     "from": "Files desktop app",
-     "to": "Windows user",
-     "kind": "trasferisce",
-     "data": "Display the code and authorization instructions",
-     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:439",
-     "has": "GitHubLoginDialogViewModel(userCode"
-    },
-    {
-     "from": "Files desktop app",
-     "to": "GitHub OAuth device authorization",
+     "from": "File browser and settings",
+     "to": "Files COM server",
      "kind": "chiama",
-     "data": "Poll for approval until cancellation or expiration",
-     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:449",
-     "has": "github.com/login/oauth/access_token"
+     "data": "Names of the distributions",
+     "cite": "src/Files.App/Utils/Global/WSLDistroManager.cs:30",
+     "has": "Server.DriveService.GetWslDistributionsAsync()"
     },
     {
-     "from": "GitHub OAuth device authorization",
-     "to": "Files desktop app",
-     "kind": "trasferisce",
-     "data": "Access token on successful authorization",
-     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:480",
-     "has": "token = loginJsonContent"
+     "from": "Windows registry",
+     "to": "Files COM server",
+     "kind": "legge",
+     "data": "Distributions registered by WSL",
+     "cite": "src/Files.App.Server/Catalogs/InitializationCache.cs:26",
+     "has": "CurrentVersion\\Lxss"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Files desktop app",
+     "kind": "avvio di un processo",
+     "what": "Components initialize after the window opens"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The sidebar lists each distribution as a folder"
     }
    ]
   },
   {
-   "name": "Check for release notes for the installed version",
-   "area": "integrazioni esterne",
+   "name": "Show the recent files and folders",
+   "area": "funzioni principali",
    "types": [
-    "operativo"
+    "funzionale"
    ],
    "nodes": [
+    "Windows filesystem",
     "Files COM server",
-    "Files release notes"
+    "File browser and settings",
+    "Windows desktop"
+   ],
+   "arrows": [
+    {
+     "from": "Windows filesystem",
+     "to": "Files COM server",
+     "kind": "trasferisce",
+     "data": "New link in the recent items folder",
+     "cite": "src/Files.App.Server/Catalogs/CatalogWatchers.cs:25",
+     "has": "LocationCatalog.InvalidateRecentItems"
+    },
+    {
+     "from": "Files COM server",
+     "to": "File browser and settings",
+     "kind": "invia",
+     "data": "Recent items event",
+     "cite": "src/Files.App.Server/Catalogs/LocationCatalog.cs:22",
+     "has": "ServerEvents.Notify(ServerChangeNames.RecentItems)"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Recent files or folders",
+     "cite": "src/Files.App/Services/Windows/WindowsRecentItemsService.cs:167",
+     "has": "Server.LocationService.GetRecentItemsAsync(folders"
+    },
+    {
+     "from": "Windows desktop",
+     "to": "Files COM server",
+     "kind": "legge",
+     "data": "Items of the recent places of the Shell",
+     "cite": "src/Files.App.Server/Catalogs/LocationCatalog.cs:33",
+     "has": "foreach (var item in folder)"
+    }
    ],
    "entries": [
     {
-     "node": "Files COM server",
-     "kind": "comando",
-     "what": "The update catalog refreshes the cached release notes status."
+     "node": "Windows filesystem",
+     "kind": "cambio di un dato",
+     "what": "Windows records a file or folder just opened"
     }
    ],
    "effects": [
     {
-     "node": "Files COM server",
-     "what": "Records whether the release notes page is available."
+     "node": "File browser and settings",
+     "what": "The home page lists the recent items"
     }
+   ]
+  },
+  {
+   "name": "List the network computers and shortcuts",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "File browser and settings",
+    "Files COM server",
+    "Windows desktop"
    ],
    "arrows": [
     {
-     "from": "Files COM server",
-     "to": "Files release notes",
+     "from": "File browser and settings",
+     "to": "Files COM server",
      "kind": "chiama",
-     "data": "Request the page for the installed package version",
-     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:89",
-     "has": "files.community"
+     "data": "Computers or shortcuts of the network",
+     "cite": "src/Files.App/Services/Storage/StorageNetworkService.cs:81",
+     "has": "Server.LocationService.GetNetworkLocationsAsync(shortcuts"
     },
     {
-     "from": "Files release notes",
+     "from": "Windows desktop",
      "to": "Files COM server",
+     "kind": "legge",
+     "data": "Items of the network places of the Shell",
+     "cite": "src/Files.App.Server/Catalogs/LocationCatalog.cs:33",
+     "has": "foreach (var item in folder)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "File browser and settings",
+     "kind": "messaggio",
+     "what": "The network folder or the network section of the home page loads"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "The computers and shortcuts are listed as drives"
+    }
+   ]
+  },
+  {
+   "name": "Report the package size in CI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI and release workflows",
+    "Files desktop app"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI and release workflows",
+     "kind": "attiva",
+     "data": "Run the size job after the builds",
+     "cite": ".github/workflows/ci.yml:230",
+     "has": "needs: [build]"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "CI and release workflows",
+     "kind": "legge",
+     "data": "Size of the package of each architecture",
+     "cite": ".github/workflows/ci.yml:186",
+     "has": "$totalBytes += $package.Length"
+    },
+    {
+     "from": "CI and release workflows",
+     "to": "Github Actions",
      "kind": "trasferisce",
-     "data": "HTTP success status indicating whether a page is available",
-     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:90",
-     "has": "response.IsSuccessStatusCode"
+     "data": "Table of the sizes and their total",
+     "cite": ".github/workflows/ci.yml:260",
+     "has": "$env:GITHUB_STEP_SUMMARY"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "The Release builds of a push or a pull request end"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "The summary of the run shows the size of each architecture and the total"
     }
    ]
   }
@@ -635,12 +6289,16 @@
  ],
  "gaps": [
   {
-   "what": "Other Windows and cloud integrations",
-   "why": "The service flows cover GitHub device authorization and release notes. Other optional providers are outside this map."
+   "what": "Link between the R2 bucket and the package CDN",
+   "why": "The delivery workflow uploads to a bucket and the app reads cdn.files.community. No file of the repository says that the bucket serves that address."
   },
   {
-   "what": "Test UI controls gallery",
-   "why": "Files.App.UITests is a separate WinUI visual exercise app. The CI interaction test runner is the distinct Files.InteractionTests project."
+   "what": "Submission of the Store packages",
+   "why": "The Store workflows keep the upload package as an artifact and end there. No file of the repository submits it to the Partner Center."
+  },
+  {
+   "what": "Commands without a flow of their own",
+   "why": "Run as administrator or as another user, run with PowerShell, edit in Notepad, pin to Start, Storage Sense, the classic properties window, compact overlay and the shelf are in src/Files.App/Actions. Each hands the selection to one function of Windows, or only changes the window, so none has a flow."
   }
  ]
 }

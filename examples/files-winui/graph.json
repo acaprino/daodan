@@ -13,13 +13,15 @@
         "xml"
       ],
       "technologies": [
-        ".NET",
-        "msbuild"
+        "dotnet",
+        "msbuild",
+        "Microsoft.CodeAnalysis.CSharp",
+        "PolySharp"
       ],
       "runnable": false,
-      "description": "Roslyn source generators and analyzers that the compiler loads to generate code for the Files projects.",
-      "category": "module",
-      "kind": "plugin",
+      "description": "Roslyn source generators (commands, localized strings, registry serialization, server factory cache) that only the projects of this repository load at compile time.",
+      "category": "support",
+      "kind": "tooling",
       "surfaces": []
     },
     {
@@ -33,11 +35,15 @@
         "xml"
       ],
       "technologies": [
-        ".NET",
-        "msbuild"
+        "dotnet",
+        "msbuild",
+        "Microsoft.Windows.CsWin32",
+        "OwlCore.Storage",
+        "DiscUtils.Udf",
+        "System.Drawing.Common"
       ],
       "runnable": false,
-      "description": "Storage abstractions and implementations (local, FTP, archives) used by the Files app.",
+      "description": "Windows storage library: Shell items, bulk file operations, Shell links and libraries, the registry store of the file tags and the Win32 interop used by the app and its server.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -53,11 +59,13 @@
         "xml"
       ],
       "technologies": [
-        ".NET",
-        "msbuild"
+        "dotnet",
+        "msbuild",
+        "Microsoft.Extensions.Logging",
+        "System.IO.Hashing"
       ],
       "runnable": false,
-      "description": "Shared helpers, extensions and services used across the Files projects.",
+      "description": "Shared helpers, extensions, attributes and the file logger used by the app, its server and the storage library.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -73,11 +81,12 @@
         "xml"
       ],
       "technologies": [
-        ".NET",
-        "msbuild"
+        "dotnet",
+        "msbuild",
+        "Microsoft.Windows.CsWinRT"
       ],
       "runnable": false,
-      "description": "Windows Runtime component with the background tasks Windows runs for the Files app.",
+      "description": "Windows Runtime component whose UpdateTask Windows runs in the background after a package update: it refreshes the jump list and deletes old log files.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -93,8 +102,12 @@
         "xml"
       ],
       "technologies": [
-        ".NET",
-        "msbuild"
+        "dotnet",
+        "msbuild",
+        "winui",
+        "Microsoft.WindowsAppSDK",
+        "CommunityToolkit.WinUI",
+        "Microsoft.Windows.CsWinRT"
       ],
       "runnable": false,
       "description": "WinUI controls of the Files app: breadcrumb bar, omnibar, sidebar, toolbar, themed icons and storage controls.",
@@ -114,10 +127,12 @@
       ],
       "technologies": [
         "msbuild",
-        "C++"
+        "cplusplus",
+        "Microsoft.Windows.CppWinRT",
+        "Microsoft.Windows.ImplementationLibrary"
       ],
       "runnable": true,
-      "description": "Native launcher that Windows runs to open folders in Files instead of File Explorer.",
+      "description": "Native launcher registered as the default file manager: it forwards folders and selections to Files by protocol activation and restores File Explorer when Files is gone.",
       "category": "module",
       "kind": "cli",
       "surfaces": []
@@ -134,7 +149,7 @@
       ],
       "technologies": [
         "msbuild",
-        "C++"
+        "cplusplus"
       ],
       "runnable": false,
       "description": "Native COM library that replaces the Windows open-file dialog with Files in other applications (64-bit).",
@@ -154,7 +169,7 @@
       ],
       "technologies": [
         "msbuild",
-        "C++"
+        "cplusplus"
       ],
       "runnable": false,
       "description": "Native COM library that replaces the Windows open-file dialog with Files in other applications (32-bit).",
@@ -174,7 +189,7 @@
       ],
       "technologies": [
         "msbuild",
-        "C++"
+        "cplusplus"
       ],
       "runnable": false,
       "description": "Native COM library that replaces the Windows save-file dialog with Files in other applications (64-bit).",
@@ -194,7 +209,7 @@
       ],
       "technologies": [
         "msbuild",
-        "C++"
+        "cplusplus"
       ],
       "runnable": false,
       "description": "Native COM library that replaces the Windows save-file dialog with Files in other applications (32-bit).",
@@ -213,11 +228,16 @@
         "xml"
       ],
       "technologies": [
-        ".NET",
-        "msbuild"
+        "dotnet",
+        "msbuild",
+        "Microsoft.Windows.CsWinRT",
+        "Microsoft.Data.Sqlite.Core",
+        "sqlite",
+        "System.Drawing.Common",
+        "PublishWithSatoriGC"
       ],
       "runnable": true,
-      "description": "Out-of-process Windows Runtime COM server that Windows activates for the Files app.",
+      "description": "Out-of-process Windows Runtime COM server activated by the Files app: settings files, Shell catalogs, cloud drive detection, update checks, jump list and tray icon.",
       "category": "module",
       "kind": "service",
       "surfaces": []
@@ -233,8 +253,24 @@
         "xml"
       ],
       "technologies": [
-        ".NET",
-        "msbuild"
+        "dotnet",
+        "msbuild",
+        "winui",
+        "Microsoft.WindowsAppSDK",
+        "Microsoft.Windows.CsWinRT",
+        "CommunityToolkit.Mvvm",
+        "CommunityToolkit.WinUI",
+        "Microsoft.Extensions.DependencyInjection",
+        "Microsoft.Extensions.Logging",
+        "LibGit2Sharp",
+        "FluentFTP",
+        "SevenZipSharp",
+        "SharpZipLib",
+        "sentry",
+        "Microsoft.Graphics.Win2D",
+        "TagLibSharp",
+        "ColorCode.WinUI",
+        "PublishWithSatoriGC"
       ],
       "runnable": true,
       "description": "The Files file manager, a WinUI 3 desktop app for Windows.",
@@ -255,8 +291,10 @@
         "xml"
       ],
       "technologies": [
-        ".NET",
-        "msbuild"
+        "dotnet",
+        "msbuild",
+        "winui",
+        "Microsoft.WindowsAppSDK"
       ],
       "runnable": false,
       "description": "WinUI showcase app that displays the Files.App.Controls controls page by page.",
@@ -275,9 +313,12 @@
         "xml"
       ],
       "technologies": [
-        ".NET",
+        "dotnet",
         "msbuild",
-        "mstest"
+        "mstest",
+        "Appium.WebDriver",
+        "Axe.Windows",
+        "Microsoft.Windows.CsWin32"
       ],
       "runnable": false,
       "description": "MSTest interaction tests that drive the packaged Files app through Appium and WinAppDriver.",
@@ -289,111 +330,275 @@
   "module_edges": [
     {
       "kind": "project-reference",
-      "at": "src/Files.Storage/Files.Storage.csproj",
+      "at": "src/Files.Storage/Files.Storage.csproj:27",
       "from": "Files.Storage",
-      "to": "Files.SourceGenerators"
+      "to": "Files.SourceGenerators",
+      "via": "compile-time analyzer"
     },
     {
       "kind": "project-reference",
-      "at": "src/Files.Storage/Files.Storage.csproj",
+      "at": "src/Files.Storage/Files.Storage.csproj:28",
       "from": "Files.Storage",
       "to": "Files.Shared"
     },
     {
       "kind": "project-reference",
-      "at": "src/Files.App.Controls/Files.App.Controls.csproj",
+      "at": "src/Files.App.Controls/Files.App.Controls.csproj:33",
       "from": "Files.App.Controls",
-      "to": "Files.SourceGenerators"
+      "to": "Files.SourceGenerators",
+      "via": "compile-time analyzer"
     },
     {
       "kind": "project-reference",
-      "at": "src/Files.App.Server/Files.App.Server.csproj",
+      "at": "src/Files.App.Server/Files.App.Server.csproj:60",
       "from": "Files.App.Server",
       "to": "Files.Storage"
     },
     {
       "kind": "project-reference",
-      "at": "src/Files.App.Server/Files.App.Server.csproj",
+      "at": "src/Files.App.Server/Files.App.Server.csproj:61",
       "from": "Files.App.Server",
       "to": "Files.Shared"
     },
     {
       "kind": "project-reference",
-      "at": "src/Files.App/Files.App.csproj",
+      "at": "src/Files.App/Files.App.csproj:172",
       "from": "Files.App",
       "to": "Files.App.BackgroundTasks"
     },
     {
       "kind": "project-reference",
-      "at": "src/Files.App/Files.App.csproj",
+      "at": "src/Files.App/Files.App.csproj:173",
       "from": "Files.App",
       "to": "Files.App.Controls"
     },
     {
       "kind": "project-reference",
-      "at": "src/Files.App/Files.App.csproj",
+      "at": "src/Files.App/Files.App.csproj:174",
       "from": "Files.App",
       "to": "Files.Storage"
     },
     {
       "kind": "project-reference",
-      "at": "src/Files.App/Files.App.csproj",
+      "at": "src/Files.App/Files.App.csproj:175",
       "from": "Files.App",
       "to": "Files.Shared"
     },
     {
       "kind": "project-reference",
-      "at": "src/Files.App/Files.App.csproj",
+      "at": "src/Files.App/Files.App.csproj:176",
       "from": "Files.App",
-      "to": "Files.SourceGenerators"
+      "to": "Files.SourceGenerators",
+      "via": "compile-time analyzer"
     },
     {
       "kind": "build-dependency",
-      "at": "Files.slnx",
+      "at": "Files.slnx:52",
       "from": "Files.App",
       "to": "Files.App.Launcher",
       "via": "solution-build-dependency"
     },
     {
       "kind": "build-dependency",
-      "at": "Files.slnx",
+      "at": "Files.slnx:53",
       "from": "Files.App",
       "to": "Files.App.OpenDialog",
       "via": "solution-build-dependency"
     },
     {
       "kind": "build-dependency",
-      "at": "Files.slnx",
+      "at": "Files.slnx:54",
       "from": "Files.App",
       "to": "Files.App.OpenDialog.Win32",
       "via": "solution-build-dependency"
     },
     {
       "kind": "build-dependency",
-      "at": "Files.slnx",
+      "at": "Files.slnx:55",
       "from": "Files.App",
       "to": "Files.App.SaveDialog",
       "via": "solution-build-dependency"
     },
     {
       "kind": "build-dependency",
-      "at": "Files.slnx",
+      "at": "Files.slnx:56",
       "from": "Files.App",
       "to": "Files.App.SaveDialog.Win32",
       "via": "solution-build-dependency"
     },
     {
       "kind": "build-dependency",
-      "at": "Files.slnx",
+      "at": "Files.slnx:57",
       "from": "Files.App",
       "to": "Files.App.Server",
       "via": "solution-build-dependency"
     },
     {
       "kind": "project-reference",
-      "at": "tests/Files.App.UITests/Files.App.UITests.csproj",
+      "at": "tests/Files.App.UITests/Files.App.UITests.csproj:26",
       "from": "Files.App.UITests",
       "to": "Files.App.Controls"
+    },
+    {
+      "kind": "rpc",
+      "at": "src/Files.App/App.Server.cs:45",
+      "from": "Files.App",
+      "to": "Files.App.Server",
+      "via": "out-of-process WinRT/COM activation"
+    },
+    {
+      "kind": "embeds",
+      "at": "src/Files.App/Files.App.csproj:61",
+      "from": "Files.App",
+      "to": "Files.App.Server",
+      "via": "linked source file of the settings codec"
+    },
+    {
+      "kind": "ipc",
+      "at": "src/Files.App.Server/ServerEvents.cs:123",
+      "from": "Files.App.Server",
+      "to": "Files.App",
+      "via": "WinRT Changed event of the client session"
+    },
+    {
+      "kind": "launches",
+      "at": "src/Files.App.Server/Tray/SystemTrayIcon.cs:278",
+      "from": "Files.App.Server",
+      "to": "Files.App",
+      "via": "files-dev protocol activation from the tray icon"
+    },
+    {
+      "kind": "assets",
+      "at": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:151",
+      "from": "Files.App.Server",
+      "to": "Files.App.Launcher",
+      "via": "packaged launcher copied over the installed one"
+    },
+    {
+      "kind": "launches",
+      "at": "src/Files.App.Launcher/FilesLauncher.cpp:182",
+      "from": "Files.App.Launcher",
+      "to": "Files.App",
+      "via": "files-dev protocol activation with a command line"
+    },
+    {
+      "kind": "launches",
+      "at": "src/Files.App.OpenDialog/FilesOpenDialog.cpp:171",
+      "from": "Files.App.OpenDialog",
+      "to": "Files.App",
+      "via": "files-dev protocol activation with an output file"
+    },
+    {
+      "kind": "launches",
+      "at": "src/Files.App.SaveDialog/FilesSaveDialog.cpp:450",
+      "from": "Files.App.SaveDialog",
+      "to": "Files.App",
+      "via": "files-dev protocol activation with an output file"
+    },
+    {
+      "kind": "launches",
+      "at": "src/Files.App.OpenDialog/FilesOpenDialog.cpp:171",
+      "from": "Files.App.OpenDialog.Win32",
+      "to": "Files.App",
+      "via": "files-dev protocol activation with an output file"
+    },
+    {
+      "kind": "launches",
+      "at": "src/Files.App.SaveDialog/FilesSaveDialog.cpp:450",
+      "from": "Files.App.SaveDialog.Win32",
+      "to": "Files.App",
+      "via": "files-dev protocol activation with an output file"
+    },
+    {
+      "kind": "ipc",
+      "at": "src/Files.App/App.xaml.cs:277",
+      "from": "Files.App",
+      "to": "Files.App.OpenDialog",
+      "via": "FILEDIALOG event after the selection is written to the output file"
+    },
+    {
+      "kind": "ipc",
+      "at": "src/Files.App/App.xaml.cs:277",
+      "from": "Files.App",
+      "to": "Files.App.OpenDialog.Win32",
+      "via": "FILEDIALOG event after the selection is written to the output file"
+    },
+    {
+      "kind": "ipc",
+      "at": "src/Files.App/App.xaml.cs:277",
+      "from": "Files.App",
+      "to": "Files.App.SaveDialog",
+      "via": "FILEDIALOG event after the selection is written to the output file"
+    },
+    {
+      "kind": "ipc",
+      "at": "src/Files.App/App.xaml.cs:277",
+      "from": "Files.App",
+      "to": "Files.App.SaveDialog.Win32",
+      "via": "FILEDIALOG event after the selection is written to the output file"
+    },
+    {
+      "kind": "codegen",
+      "at": "src/Files.App/Files.App.csproj:180",
+      "from": "Files.App",
+      "to": "Files.SourceGenerators",
+      "via": "localized string properties generated from the English resources"
+    },
+    {
+      "kind": "tests",
+      "at": "tests/Files.InteractionTests/SessionManager.cs:44",
+      "from": "Files.InteractionTests",
+      "to": "Files.App",
+      "via": "Appium session on the installed package"
+    },
+    {
+      "kind": "assets",
+      "at": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:92",
+      "from": "Files.App",
+      "to": "Files.App.Launcher",
+      "via": "packaged launcher copied to the local data folder when Files becomes the default file manager"
+    },
+    {
+      "kind": "assets",
+      "at": "src/Files.App/Files.App.csproj:199",
+      "from": "Files.App",
+      "to": "Files.App.Server",
+      "via": "published server added to the files of the app package"
+    },
+    {
+      "kind": "shared-storage",
+      "at": "src/Files.App.Server/Tags/TagCatalog.cs:28",
+      "from": "Files.App",
+      "to": "Files.App.Server",
+      "via": "tag streams and tag index that the app writes and the server reads"
+    },
+    {
+      "kind": "assets",
+      "at": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:150",
+      "from": "Files.App",
+      "to": "Files.App.OpenDialog.Win32",
+      "via": "packaged dialog library copied and registered with regsvr32"
+    },
+    {
+      "kind": "assets",
+      "at": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:152",
+      "from": "Files.App",
+      "to": "Files.App.OpenDialog",
+      "via": "packaged dialog library copied and registered with regsvr32"
+    },
+    {
+      "kind": "assets",
+      "at": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:156",
+      "from": "Files.App",
+      "to": "Files.App.SaveDialog.Win32",
+      "via": "packaged dialog library copied and registered with regsvr32"
+    },
+    {
+      "kind": "assets",
+      "at": "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:158",
+      "from": "Files.App",
+      "to": "Files.App.SaveDialog",
+      "via": "packaged dialog library copied and registered with regsvr32"
     }
   ],
   "externals": [
@@ -402,7 +607,12 @@
       "registry": "github.actions",
       "type": "servizio o API",
       "used_by": [
-        ".github/workflows/ci.yml:10"
+        ".github/workflows/ci.yml:10",
+        ".github/workflows/cd-sideload-preview.yml:17",
+        ".github/workflows/cd-sideload-stable.yml:17",
+        ".github/workflows/cd-store-preview.yml:16",
+        ".github/workflows/cd-store-stable.yml:16",
+        ".github/workflows/format-xaml.yml:3"
       ]
     },
     {
@@ -412,7 +622,8 @@
         "src/Files.App.Server/Catalogs/UpdateCatalog.cs:89"
       ],
       "used_by": [
-        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:89"
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:89",
+        "src/Files.App/Views/ReleaseNotesPage.xaml.cs:101"
       ]
     },
     {
@@ -425,6 +636,247 @@
       "used_by": [
         "src/Files.App/Utils/Git/GitHelpers.cs:410",
         "src/Files.App/Utils/Git/GitHelpers.cs:449"
+      ]
+    },
+    {
+      "name": "Files package CDN",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:98",
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:99"
+      ],
+      "used_by": [
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:104",
+        "src/Files.App/Services/App/AppUpdateSideloadService.cs:129"
+      ]
+    },
+    {
+      "name": "Microsoft Store",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:79"
+      ],
+      "used_by": [
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:81",
+        "src/Files.App/Services/App/AppUpdateStoreService.cs:155",
+        "src/Files.App/ViewModels/MainPageViewModel.cs:395"
+      ]
+    },
+    {
+      "name": "Sentry",
+      "registry": "sentry",
+      "type": "servizio o API",
+      "declared_in": [
+        "Directory.Packages.props:32"
+      ],
+      "used_by": [
+        "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:187",
+        "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:494",
+        "src/Files.App/Data/Commands/ActionCommand.cs:168",
+        "src/Files.App/Helpers/Application/ActiveSessionTracker.cs:64",
+        ".github/workflows/cd-sideload-stable.yml:154"
+      ]
+    },
+    {
+      "name": "Bing Maps",
+      "registry": "azure.maps",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Files.App/Helpers/LocationHelpers.cs:20"
+      ],
+      "used_by": [
+        "src/Files.App/Helpers/LocationHelpers.cs:35"
+      ]
+    },
+    {
+      "name": "Git remote repositories",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Files.App/Utils/Git/GitHelpers.cs:739"
+      ],
+      "used_by": [
+        "src/Files.App/Utils/Git/GitHelpers.cs:240",
+        "src/Files.App/Utils/Git/GitHelpers.cs:341",
+        "src/Files.App/Utils/Git/GitHelpers.cs:796",
+        "src/Files.App/Services/Git/LibGit2Service.cs:451"
+      ]
+    },
+    {
+      "name": "FTP servers",
+      "type": "servizio o API",
+      "declared_in": [
+        "Directory.Packages.props:22"
+      ],
+      "used_by": [
+        "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:138",
+        "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:227",
+        "src/Files.App/Utils/Storage/StorageItems/FtpStorageFile.cs:183"
+      ]
+    },
+    {
+      "name": "Windows on-device language model",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Files.App/Utils/Storage/Search/NaturalLanguageSearch.cs:80"
+      ],
+      "used_by": [
+        "src/Files.App/Utils/Storage/Search/NaturalLanguageSearch.cs:194"
+      ]
+    },
+    {
+      "name": "Cloud drive sync clients",
+      "type": "filesystem",
+      "declared_in": [
+        "src/Files.App.Server/Catalogs/InitializationCache.cs:116"
+      ],
+      "used_by": [
+        "src/Files.App.Server/Catalogs/InitializationCache.cs:121"
+      ]
+    },
+    {
+      "name": "QuickLook",
+      "type": "applicazione",
+      "declared_in": [
+        "src/Files.App/Services/PreviewPopupProviders/QuickLookProvider.cs:44"
+      ],
+      "used_by": [
+        "src/Files.App/Services/PreviewPopupProviders/QuickLookProvider.cs:50"
+      ]
+    },
+    {
+      "name": "Seer Pro",
+      "type": "applicazione",
+      "declared_in": [
+        "src/Files.App/Services/PreviewPopupProviders/SeerProProvider.cs:91"
+      ],
+      "used_by": [
+        "src/Files.App/Services/PreviewPopupProviders/SeerProProvider.cs:48"
+      ]
+    },
+    {
+      "name": "PowerToys Peek",
+      "type": "applicazione",
+      "declared_in": [
+        "src/Files.App/Services/PreviewPopupProviders/PowerToysPeekProvider.cs:51"
+      ],
+      "used_by": [
+        "src/Files.App/Services/PreviewPopupProviders/PowerToysPeekProvider.cs:40"
+      ]
+    },
+    {
+      "name": "Azure Artifact Signing",
+      "registry": "azure",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cd-sideload-stable.yml:109"
+      ],
+      "used_by": [
+        ".github/workflows/cd-sideload-preview.yml:177",
+        ".github/workflows/cd-sideload-stable.yml:177",
+        ".github/workflows/cd-store-preview.yml:101",
+        ".github/workflows/cd-store-stable.yml:101"
+      ]
+    },
+    {
+      "name": "Cloudflare R2",
+      "registry": "cloudflare.r2",
+      "type": "database",
+      "declared_in": [
+        ".github/workflows/cd-sideload-stable.yml:199"
+      ],
+      "used_by": [
+        ".github/workflows/cd-sideload-preview.yml:199",
+        ".github/workflows/cd-sideload-stable.yml:199"
+      ]
+    },
+    {
+      "name": "NuGet",
+      "registry": "nuget",
+      "type": "servizio o API",
+      "declared_in": [
+        "nuget.config:5"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:111"
+      ]
+    },
+    {
+      "name": "CommunityToolkit Labs package feed",
+      "type": "servizio o API",
+      "declared_in": [
+        "nuget.config:7"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:111"
+      ]
+    },
+    {
+      "name": "npm registry",
+      "registry": "npm",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:336"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:336",
+        ".github/workflows/cd-sideload-stable.yml:153"
+      ]
+    },
+    {
+      "name": "Appium server",
+      "type": "applicazione",
+      "declared_in": [
+        "tests/Files.InteractionTests/SessionManager.cs:18"
+      ],
+      "used_by": [
+        "tests/Files.InteractionTests/SessionManager.cs:48",
+        ".github/workflows/ci.yml:341"
+      ]
+    },
+    {
+      "name": "Crowdin",
+      "registry": "crowdin",
+      "type": "servizio o API",
+      "declared_in": [
+        "crowdin.yml:5"
+      ],
+      "used_by": [
+        "crowdin.yml:6"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:3"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:6"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/format-xaml.yml:17"
+      ],
+      "used_by": [
+        ".github/workflows/format-xaml.yml:35",
+        ".github/workflows/format-xaml.yml:113",
+        ".github/workflows/format-xaml.yml:129"
+      ]
+    },
+    {
+      "name": "Microsoft download links",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:315"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:315",
+        ".github/scripts/Create-MsixBundle.ps1:155"
       ]
     }
   ],
@@ -444,6 +896,11 @@
         "module": "Files.App.Launcher",
         "symbol": "src/Files.App.Launcher/FilesLauncher.cpp::WinMain",
         "at": "src/Files.App.Launcher/FilesLauncher.cpp:39"
+      },
+      {
+        "module": "Files.App.UITests",
+        "name": "Controls gallery",
+        "at": "tests/Files.App.UITests/Package.appxmanifest:32"
       }
     ],
     "page": [
@@ -456,12 +913,389 @@
         "module": "Files.App.UITests",
         "name": "Test UI gallery",
         "at": "tests/Files.App.UITests/App.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "HomePage",
+        "at": "src/Files.App/Views/HomePage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "ColumnLayoutPage",
+        "at": "src/Files.App/Views/Layouts/ColumnLayoutPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "ColumnsLayoutPage",
+        "at": "src/Files.App/Views/Layouts/ColumnsLayoutPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "DetailsLayoutPage",
+        "at": "src/Files.App/Views/Layouts/DetailsLayoutPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "GridLayoutPage",
+        "at": "src/Files.App/Views/Layouts/GridLayoutPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "CompatibilityPage",
+        "at": "src/Files.App/Views/Properties/CompatibilityPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "CustomizationPage",
+        "at": "src/Files.App/Views/Properties/CustomizationPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "DetailsPage",
+        "at": "src/Files.App/Views/Properties/DetailsPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "GeneralPage",
+        "at": "src/Files.App/Views/Properties/GeneralPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "HashesPage",
+        "at": "src/Files.App/Views/Properties/HashesPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "LibraryPage",
+        "at": "src/Files.App/Views/Properties/LibraryPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "MainPropertiesPage",
+        "at": "src/Files.App/Views/Properties/MainPropertiesPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "SecurityAdvancedPage",
+        "at": "src/Files.App/Views/Properties/SecurityAdvancedPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "SecurityPage",
+        "at": "src/Files.App/Views/Properties/SecurityPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "ShortcutPage",
+        "at": "src/Files.App/Views/Properties/ShortcutPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "SignaturesPage",
+        "at": "src/Files.App/Views/Properties/SignaturesPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "ReleaseNotesPage",
+        "at": "src/Files.App/Views/ReleaseNotesPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "AboutPage",
+        "at": "src/Files.App/Views/Settings/AboutPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "ActionsPage",
+        "at": "src/Files.App/Views/Settings/ActionsPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "AdvancedPage",
+        "at": "src/Files.App/Views/Settings/AdvancedPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "AppearancePage",
+        "at": "src/Files.App/Views/Settings/AppearancePage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "ColumnCustomizationPage",
+        "at": "src/Files.App/Views/Settings/ColumnCustomizationPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "DevToolsPage",
+        "at": "src/Files.App/Views/Settings/DevToolsPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "FoldersPage",
+        "at": "src/Files.App/Views/Settings/FoldersPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "GeneralPage",
+        "at": "src/Files.App/Views/Settings/GeneralPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "LayoutPage",
+        "at": "src/Files.App/Views/Settings/LayoutPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "LayoutPropertyPickerPage",
+        "at": "src/Files.App/Views/Settings/LayoutPropertyPickerPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "SettingsPage",
+        "at": "src/Files.App/Views/Settings/SettingsPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "TagsPage",
+        "at": "src/Files.App/Views/Settings/TagsPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "ToolbarCustomizationPage",
+        "at": "src/Files.App/Views/Settings/ToolbarCustomizationPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "ShellPanesPage",
+        "at": "src/Files.App/Views/ShellPanesPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "ColumnShellPage",
+        "at": "src/Files.App/Views/Shells/ColumnShellPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "ModernShellPage",
+        "at": "src/Files.App/Views/Shells/ModernShellPage.xaml:3"
+      },
+      {
+        "module": "Files.App",
+        "name": "SplashScreenPage",
+        "at": "src/Files.App/Views/SplashScreenPage.xaml:3"
+      },
+      {
+        "module": "Files.App.UITests",
+        "name": "BreadcrumbBarPage",
+        "at": "tests/Files.App.UITests/Views/BreadcrumbBarPage.xaml:3"
+      },
+      {
+        "module": "Files.App.UITests",
+        "name": "MainPage",
+        "at": "tests/Files.App.UITests/Views/MainPage.xaml:3"
+      },
+      {
+        "module": "Files.App.UITests",
+        "name": "OmnibarPage",
+        "at": "tests/Files.App.UITests/Views/OmnibarPage.xaml:3"
+      },
+      {
+        "module": "Files.App.UITests",
+        "name": "SidebarViewPage",
+        "at": "tests/Files.App.UITests/Views/SidebarViewPage.xaml:2"
+      },
+      {
+        "module": "Files.App.UITests",
+        "name": "StorageControlsPage",
+        "at": "tests/Files.App.UITests/Views/StorageControlsPage.xaml:3"
+      },
+      {
+        "module": "Files.App.UITests",
+        "name": "ThemedIconGalleryPage",
+        "at": "tests/Files.App.UITests/Views/ThemedIconGalleryPage.xaml:3"
+      },
+      {
+        "module": "Files.App.UITests",
+        "name": "ThemedIconPage",
+        "at": "tests/Files.App.UITests/Views/ThemedIconPage.xaml:3"
+      },
+      {
+        "module": "Files.App.UITests",
+        "name": "ToolbarPage",
+        "at": "tests/Files.App.UITests/Views/ToolbarPage.xaml:3"
       }
     ],
     "test": [
       {
         "module": "Files.InteractionTests",
         "at": "tests/Files.InteractionTests/Files.InteractionTests.csproj:18"
+      },
+      {
+        "module": "Files.InteractionTests",
+        "at": "tests/Files.InteractionTests/Tests/ArchiveTests.cs:11",
+        "name": "ArchiveTests"
+      },
+      {
+        "module": "Files.InteractionTests",
+        "at": "tests/Files.InteractionTests/Tests/ContextMenuTests.cs:16",
+        "name": "ContextMenuTests"
+      },
+      {
+        "module": "Files.InteractionTests",
+        "at": "tests/Files.InteractionTests/Tests/FolderTests.cs:10",
+        "name": "FolderTests"
+      },
+      {
+        "module": "Files.InteractionTests",
+        "at": "tests/Files.InteractionTests/Tests/GeneralAppTests.cs:6",
+        "name": "GeneralAppTests"
+      },
+      {
+        "module": "Files.InteractionTests",
+        "at": "tests/Files.InteractionTests/Tests/SettingsTests.cs:6",
+        "name": "SettingsTests"
+      },
+      {
+        "module": "Files.InteractionTests",
+        "at": "tests/Files.InteractionTests/Tests/ShareTests.cs:13",
+        "name": "ShareTests"
+      }
+    ],
+    "activation": [
+      {
+        "module": "Files.App",
+        "name": "files-dev protocol",
+        "at": "src/Files.App/Package.appxmanifest:131",
+        "symbol": "src/Files.App/MainWindow.xaml.cs::InitializeApplicationAsync"
+      },
+      {
+        "module": "Files.App",
+        "name": "files-dev.exe execution alias",
+        "at": "src/Files.App/Package.appxmanifest:137",
+        "symbol": "src/Files.App/Program.cs::GetCommandLineArgs"
+      },
+      {
+        "module": "Files.App",
+        "name": "startup task at sign-in",
+        "at": "src/Files.App/Package.appxmanifest:141",
+        "symbol": "src/Files.App/App.xaml.cs::OnLaunched"
+      },
+      {
+        "module": "Files.App",
+        "name": "file type association",
+        "at": "src/Files.App/Package.appxmanifest:150",
+        "symbol": "src/Files.App/MainWindow.xaml.cs::InitializeApplicationAsync"
+      },
+      {
+        "module": "Files.App",
+        "name": "second instance redirected to the running one",
+        "at": "src/Files.App/Program.cs:211",
+        "symbol": "src/Files.App/Program.cs::OnActivated"
+      }
+    ],
+    "background_task": [
+      {
+        "module": "Files.App.BackgroundTasks",
+        "name": "package update task",
+        "declared_in": "src/Files.App/Package.appxmanifest:148",
+        "at": "src/Files.App.BackgroundTasks/UpdateTask.cs:16",
+        "symbol": "src/Files.App.BackgroundTasks/UpdateTask.cs::Run"
+      }
+    ],
+    "com_library": [
+      {
+        "module": "Files.App.OpenDialog",
+        "name": "DllGetClassObject",
+        "at": "src/Files.App.OpenDialog/CustomOpenDialog.cpp:24"
+      },
+      {
+        "module": "Files.App.OpenDialog.Win32",
+        "name": "DllGetClassObject",
+        "at": "src/Files.App.OpenDialog/CustomOpenDialog.cpp:24"
+      },
+      {
+        "module": "Files.App.SaveDialog",
+        "name": "DllGetClassObject",
+        "at": "src/Files.App.SaveDialog/CustomSaveDialog.cpp:22"
+      },
+      {
+        "module": "Files.App.SaveDialog.Win32",
+        "name": "DllGetClassObject",
+        "at": "src/Files.App.SaveDialog/CustomSaveDialog.cpp:22"
+      }
+    ],
+    "tray": [
+      {
+        "module": "Files.App.Server",
+        "name": "Activate or start Files",
+        "at": "src/Files.App.Server/Tray/SystemTrayIcon.cs:271"
+      },
+      {
+        "module": "Files.App.Server",
+        "name": "Documentation",
+        "at": "src/Files.App.Server/Tray/SystemTrayIcon.cs:281"
+      },
+      {
+        "module": "Files.App.Server",
+        "name": "Quit",
+        "at": "src/Files.App.Server/Tray/SystemTrayIcon.cs:286"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "Files.App.Server",
+        "name": "Update check every 2 hours (preview) or 5 hours",
+        "at": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:42",
+        "symbol": "src/Files.App.Server/Catalogs/UpdateCatalog.cs::RunAsync"
+      }
+    ],
+    "event": [
+      {
+        "module": "Files.App.Server",
+        "name": "settings file changed on disk",
+        "at": "src/Files.App.Server/Settings/SettingsStore.cs:42"
+      },
+      {
+        "module": "Files.App.Server",
+        "name": "recent items, pinned folders, libraries and network shortcuts changed",
+        "at": "src/Files.App.Server/Catalogs/CatalogWatchers.cs:25"
+      },
+      {
+        "module": "Files.App.Server",
+        "name": "Recycle Bin changed",
+        "at": "src/Files.App.Server/Catalogs/CatalogWatchers.cs:70"
+      },
+      {
+        "module": "Files.App",
+        "name": "folder content changed",
+        "at": "src/Files.App/ViewModels/ShellViewModel.cs:2950"
+      },
+      {
+        "module": "Files.App",
+        "name": "server change notification",
+        "at": "src/Files.App/App.Server.cs:57"
+      }
+    ],
+    "source_generator": [
+      {
+        "module": "Files.SourceGenerators",
+        "name": "CommandManagerGenerator",
+        "at": "src/Files.SourceGenerators/Generators/CommandManagerGenerator.cs:7"
+      },
+      {
+        "module": "Files.SourceGenerators",
+        "name": "RegistrySerializationGenerator",
+        "at": "src/Files.SourceGenerators/Generators/RegistrySerializationGenerator.cs:10"
+      },
+      {
+        "module": "Files.SourceGenerators",
+        "name": "ServerFactoryCacheGenerator",
+        "at": "src/Files.SourceGenerators/Generators/ServerFactoryCacheGenerator.cs:7"
+      },
+      {
+        "module": "Files.SourceGenerators",
+        "name": "StringsPropertyGenerator",
+        "at": "src/Files.SourceGenerators/Generators/StringsPropertyGenerator.cs:14"
       }
     ]
   },
@@ -480,6 +1314,382 @@
       "caller": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:75",
       "handler": "src/Files.App.Server/Services/SettingsService.cs:14",
       "at": "src/Files.App.Server/Services/SettingsService.cs:14",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "AddDefaultSettings",
+      "caller": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:69",
+      "handler": "src/Files.App.Server/Services/SettingsService.cs:16",
+      "at": "src/Files.App.Server/Services/SettingsService.cs:16",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "RemoveSetting",
+      "caller": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:89",
+      "handler": "src/Files.App.Server/Services/SettingsService.cs:18",
+      "at": "src/Files.App.Server/Services/SettingsService.cs:18",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "FlushSettings",
+      "caller": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:121",
+      "handler": "src/Files.App.Server/Services/SettingsService.cs:20",
+      "at": "src/Files.App.Server/Services/SettingsService.cs:20",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "ImportSettings",
+      "caller": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:108",
+      "handler": "src/Files.App.Server/Services/SettingsService.cs:24",
+      "at": "src/Files.App.Server/Services/SettingsService.cs:24",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "FlushAllSettings",
+      "caller": "src/Files.App/Services/App/AppUpdateSideloadService.cs:117",
+      "handler": "src/Files.App.Server/Services/SettingsService.cs:22",
+      "at": "src/Files.App.Server/Services/SettingsService.cs:22",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "CheckReleaseNotesAsync",
+      "caller": "src/Files.App/Services/App/AppUpdateSideloadService.cs:101",
+      "handler": "src/Files.App.Server/Services/UpdateService.cs:13",
+      "at": "src/Files.App.Server/Services/UpdateService.cs:13",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "CheckSideloadUpdatesAsync",
+      "caller": "src/Files.App/Services/App/AppUpdateSideloadService.cs:89",
+      "handler": "src/Files.App.Server/Services/UpdateService.cs:15",
+      "at": "src/Files.App.Server/Services/UpdateService.cs:15",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetStoreUpdatesAsync",
+      "caller": "src/Files.App/Services/App/AppUpdateStoreService.cs:185",
+      "handler": "src/Files.App.Server/Services/UpdateService.cs:17",
+      "at": "src/Files.App.Server/Services/UpdateService.cs:17",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "UpdateLauncherAsync",
+      "caller": "src/Files.App/Services/App/AppUpdateSideloadService.cs:96",
+      "handler": "src/Files.App.Server/Services/UpdateService.cs:19",
+      "at": "src/Files.App.Server/Services/UpdateService.cs:19",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "BeginUpdate",
+      "caller": "src/Files.App/Services/App/AppUpdateSideloadService.cs:121",
+      "handler": "src/Files.App.Server/Services/UpdateService.cs:23",
+      "at": "src/Files.App.Server/Services/UpdateService.cs:23",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "EndUpdate",
+      "caller": "src/Files.App/Services/App/AppUpdateSideloadService.cs:155",
+      "handler": "src/Files.App.Server/Services/UpdateService.cs:25",
+      "at": "src/Files.App.Server/Services/UpdateService.cs:25",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetDriveIdsAsync",
+      "caller": "src/Files.App/Services/Storage/StorageDevicesService.cs:21",
+      "handler": "src/Files.App.Server/Services/DriveService.cs:14",
+      "at": "src/Files.App.Server/Services/DriveService.cs:14",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetDriveAsync",
+      "caller": "src/Files.App/Services/Storage/StorageDevicesService.cs:37",
+      "handler": "src/Files.App.Server/Services/DriveService.cs:16",
+      "at": "src/Files.App.Server/Services/DriveService.cs:16",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "InvalidateDrive",
+      "caller": "src/Files.App/Helpers/Win32/Win32Helper.Storage.cs:314",
+      "handler": "src/Files.App.Server/Services/DriveService.cs:18",
+      "at": "src/Files.App.Server/Services/DriveService.cs:18",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetDrivePropertiesAsync",
+      "caller": "src/Files.App/Data/Items/DriveItem.cs:338",
+      "handler": "src/Files.App.Server/Services/DriveService.cs:20",
+      "at": "src/Files.App.Server/Services/DriveService.cs:20",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetWslDistributionsAsync",
+      "caller": "src/Files.App/Utils/Global/WSLDistroManager.cs:30",
+      "handler": "src/Files.App.Server/Services/DriveService.cs:22",
+      "at": "src/Files.App.Server/Services/DriveService.cs:22",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetCloudProvidersAsync",
+      "caller": "src/Files.App/Utils/Cloud/Detector/CloudDetector.cs:30",
+      "handler": "src/Files.App.Server/Services/DriveService.cs:24",
+      "at": "src/Files.App.Server/Services/DriveService.cs:24",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "CloudProviderGroupCount",
+      "caller": "src/Files.App/Utils/Cloud/Detector/CloudDetector.cs:26",
+      "handler": "src/Files.App.Server/Services/DriveService.cs:12",
+      "at": "src/Files.App.Server/Services/DriveService.cs:12",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetTaggedFilesAsync",
+      "caller": "src/Files.App/Utils/FileTags/FileTagsDatabase.cs:22",
+      "handler": "src/Files.App.Server/Services/FileTagsService.cs:12",
+      "at": "src/Files.App.Server/Services/FileTagsService.cs:12",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetGenericIconAsync",
+      "caller": "src/Files.App/Services/Storage/IconCacheService.cs:31",
+      "handler": "src/Files.App.Server/Services/IconService.cs:13",
+      "at": "src/Files.App.Server/Services/IconService.cs:13",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetIconAsync",
+      "caller": "src/Files.App/Utils/Storage/Helpers/FileThumbnailHelper.cs:71",
+      "handler": "src/Files.App.Server/Services/IconService.cs:15",
+      "at": "src/Files.App.Server/Services/IconService.cs:15",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "RefreshJumpListAsync",
+      "caller": "src/Files.App/Services/Windows/WindowsJumpListService.cs:25",
+      "handler": "src/Files.App.Server/Services/JumpListService.cs:12",
+      "at": "src/Files.App.Server/Services/JumpListService.cs:12",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "AddJumpListFolderAsync",
+      "caller": "src/Files.App/Services/Windows/WindowsJumpListService.cs:16",
+      "handler": "src/Files.App.Server/Services/JumpListService.cs:14",
+      "at": "src/Files.App.Server/Services/JumpListService.cs:14",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "RemoveJumpListFolderAsync",
+      "caller": "src/Files.App/Services/Windows/WindowsJumpListService.cs:19",
+      "handler": "src/Files.App.Server/Services/JumpListService.cs:16",
+      "at": "src/Files.App.Server/Services/JumpListService.cs:16",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetJumpListFoldersAsync",
+      "caller": "src/Files.App/Services/Windows/WindowsJumpListService.cs:22",
+      "handler": "src/Files.App.Server/Services/JumpListService.cs:18",
+      "at": "src/Files.App.Server/Services/JumpListService.cs:18",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetLibrariesAsync",
+      "caller": "src/Files.App/Utils/Library/LibraryManager.cs:60",
+      "handler": "src/Files.App.Server/Services/LocationService.cs:12",
+      "at": "src/Files.App.Server/Services/LocationService.cs:12",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetRecentItemsAsync",
+      "caller": "src/Files.App/Services/Windows/WindowsRecentItemsService.cs:167",
+      "handler": "src/Files.App.Server/Services/LocationService.cs:14",
+      "at": "src/Files.App.Server/Services/LocationService.cs:14",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetNetworkLocationsAsync",
+      "caller": "src/Files.App/Services/Storage/StorageNetworkService.cs:81",
+      "handler": "src/Files.App.Server/Services/LocationService.cs:22",
+      "at": "src/Files.App.Server/Services/LocationService.cs:22",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetPinnedFoldersAsync",
+      "caller": "src/Files.App/Services/Windows/WindowsQuickAccessService.cs:21",
+      "handler": "src/Files.App.Server/Services/PinnedFoldersService.cs:22",
+      "at": "src/Files.App.Server/Services/PinnedFoldersService.cs:22",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "InvalidatePinnedFolders",
+      "caller": "src/Files.App/Services/Windows/WindowsQuickAccessService.cs:49",
+      "handler": "src/Files.App.Server/Services/PinnedFoldersService.cs:24",
+      "at": "src/Files.App.Server/Services/PinnedFoldersService.cs:24",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "PinnedFolders.BeginUpdate",
+      "caller": "src/Files.App/Services/Windows/WindowsQuickAccessService.cs:246",
+      "handler": "src/Files.App.Server/Services/PinnedFoldersService.cs:14",
+      "at": "src/Files.App.Server/Services/PinnedFoldersService.cs:14",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "PinnedFolders.EndUpdate",
+      "caller": "src/Files.App/Services/Windows/WindowsQuickAccessService.cs:277",
+      "handler": "src/Files.App.Server/Services/PinnedFoldersService.cs:20",
+      "at": "src/Files.App.Server/Services/PinnedFoldersService.cs:20",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "HasRecycleBinItemsAsync",
+      "caller": "src/Files.App/Services/Storage/StorageTrashBinService.cs:39",
+      "handler": "src/Files.App.Server/Services/RecycleBinService.cs:16",
+      "at": "src/Files.App.Server/Services/RecycleBinService.cs:16",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "QueryRecycleBinAsync",
+      "caller": "src/Files.App/Services/Storage/StorageTrashBinService.cs:58",
+      "handler": "src/Files.App.Server/Services/RecycleBinService.cs:18",
+      "at": "src/Files.App.Server/Services/RecycleBinService.cs:18",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetChanges",
+      "caller": "src/Files.App/Services/Storage/ServerTrashWatcher.cs:40",
+      "handler": "src/Files.App.Server/Services/RecycleBinService.cs:14",
+      "at": "src/Files.App.Server/Services/RecycleBinService.cs:14",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetShellNewEntriesAsync",
+      "caller": "src/Files.App/Utils/Shell/ShellNewMenuHelper.cs:10",
+      "handler": "src/Files.App.Server/Services/ShellService.cs:13",
+      "at": "src/Files.App.Server/Services/ShellService.cs:13",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetShellNewEntryAsync",
+      "caller": "src/Files.App/Utils/Shell/ShellNewMenuHelper.cs:18",
+      "handler": "src/Files.App.Server/Services/ShellService.cs:15",
+      "at": "src/Files.App.Server/Services/ShellService.cs:15",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "GetContextMenuAsync",
+      "caller": "src/Files.App/Utils/Shell/ContextMenu.cs:74",
+      "handler": "src/Files.App.Server/Services/ShellService.cs:21",
+      "at": "src/Files.App.Server/Services/ShellService.cs:21",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "AppService",
+      "caller": "src/Files.App/App.Server.cs:45",
+      "handler": "src/Files.App.Server/AppService.cs:20",
+      "at": "src/Files.App.Server/AppService.cs:20",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "InitializeAsync",
+      "caller": "src/Files.App/App.xaml.cs:135",
+      "handler": "src/Files.App.Server/AppService.cs:37",
+      "at": "src/Files.App.Server/AppService.cs:37",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "SetWindowHandle",
+      "caller": "src/Files.App/App.Server.cs:137",
+      "handler": "src/Files.App.Server/AppService.cs:35",
+      "at": "src/Files.App.Server/AppService.cs:35",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "ContextMenuSession.GetItems",
+      "caller": "src/Files.App/Utils/Shell/ContextMenu.cs:79",
+      "handler": "src/Files.App.Server/Shell/ContextMenuSession.cs:29",
+      "at": "src/Files.App.Server/Shell/ContextMenuSession.cs:29",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "ContextMenuSession.LoadIconsAsync",
+      "caller": "src/Files.App/Utils/Shell/ContextMenu.cs:118",
+      "handler": "src/Files.App.Server/Shell/ContextMenuSession.cs:31",
+      "at": "src/Files.App.Server/Shell/ContextMenuSession.cs:31",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "ContextMenuSession.LoadSubmenuAsync",
+      "caller": "src/Files.App/Utils/Shell/ContextMenu.cs:124",
+      "handler": "src/Files.App.Server/Shell/ContextMenuSession.cs:55",
+      "at": "src/Files.App.Server/Shell/ContextMenuSession.cs:55",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "ContextMenuSession.InvokeItemAsync",
+      "caller": "src/Files.App/Utils/Shell/ContextMenu.cs:102",
+      "handler": "src/Files.App.Server/Shell/ContextMenuSession.cs:85",
+      "at": "src/Files.App.Server/Shell/ContextMenuSession.cs:85",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "ContextMenuSession.InvokeVerbAsync",
+      "caller": "src/Files.App/Utils/Shell/ContextMenu.cs:99",
+      "handler": "src/Files.App.Server/Shell/ContextMenuSession.cs:100",
+      "at": "src/Files.App.Server/Shell/ContextMenuSession.cs:100",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "ContextMenuSession.LoadClassicItemsAsync",
+      "caller": "src/Files.App/Utils/Shell/ContextMenu.cs:114",
+      "handler": "src/Files.App.Server/Shell/ContextMenuSession.cs:114",
+      "at": "src/Files.App.Server/Shell/ContextMenuSession.cs:114",
       "transport": "out-of-process WinRT/COM"
     }
   ],
@@ -501,6 +1711,252 @@
       "to": "GitHub OAuth device authorization",
       "kind": "http",
       "what": "Exchange the authorized device code for an access token"
+    },
+    {
+      "caller": "src/Files.App/Views/ReleaseNotesPage.xaml.cs:101",
+      "to": "Files release notes",
+      "kind": "http",
+      "what": "Open the release notes page in the embedded WebView2"
+    },
+    {
+      "caller": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:104",
+      "to": "Files package CDN",
+      "kind": "http",
+      "what": "Read the appinstaller file to compare its version with the installed one"
+    },
+    {
+      "caller": "src/Files.App/Services/App/AppUpdateSideloadService.cs:129",
+      "to": "Files package CDN",
+      "kind": "http",
+      "what": "Ask the Windows package manager to install the published sideload version"
+    },
+    {
+      "caller": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:81",
+      "to": "Microsoft Store",
+      "kind": "Windows API",
+      "what": "List the pending Store package updates"
+    },
+    {
+      "caller": "src/Files.App/Services/App/AppUpdateStoreService.cs:155",
+      "to": "Microsoft Store",
+      "kind": "Windows API",
+      "what": "Download and install the Store updates"
+    },
+    {
+      "caller": "src/Files.App/ViewModels/MainPageViewModel.cs:395",
+      "to": "Microsoft Store",
+      "kind": "Windows API",
+      "what": "Ask the user to rate and review the app"
+    },
+    {
+      "caller": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:494",
+      "to": "Sentry",
+      "kind": "sdk",
+      "what": "Send an unhandled exception"
+    },
+    {
+      "caller": "src/Files.App/Data/Commands/ActionCommand.cs:168",
+      "to": "Sentry",
+      "kind": "sdk",
+      "what": "Count the executed command"
+    },
+    {
+      "caller": "src/Files.App/Helpers/Application/ActiveSessionTracker.cs:64",
+      "to": "Sentry",
+      "kind": "sdk",
+      "what": "Report the active time of the previous runs"
+    },
+    {
+      "caller": "src/Files.App/Utils/Logger/SentryLogger.cs:43",
+      "to": "Sentry",
+      "kind": "sdk",
+      "what": "Send the exceptions that the logger records"
+    },
+    {
+      "caller": "src/Files.App/Helpers/LocationHelpers.cs:35",
+      "to": "Bing Maps",
+      "kind": "Windows API",
+      "what": "Reverse geocode the coordinates of a photo"
+    },
+    {
+      "caller": "src/Files.App/Utils/Git/GitHelpers.cs:240",
+      "to": "Git remote repositories",
+      "kind": "git",
+      "what": "Pull the tracked branch"
+    },
+    {
+      "caller": "src/Files.App/Utils/Git/GitHelpers.cs:341",
+      "to": "Git remote repositories",
+      "kind": "git",
+      "what": "Push the current branch"
+    },
+    {
+      "caller": "src/Files.App/Utils/Git/GitHelpers.cs:796",
+      "to": "Git remote repositories",
+      "kind": "git",
+      "what": "Clone a GitHub or GitLab repository"
+    },
+    {
+      "caller": "src/Files.App/Services/Git/LibGit2Service.cs:451",
+      "to": "Git remote repositories",
+      "kind": "git",
+      "what": "Fetch the remotes of the open repository"
+    },
+    {
+      "caller": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:138",
+      "to": "FTP servers",
+      "kind": "ftp",
+      "what": "List a remote folder"
+    },
+    {
+      "caller": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:227",
+      "to": "FTP servers",
+      "kind": "ftp",
+      "what": "Upload a file"
+    },
+    {
+      "caller": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:273",
+      "to": "FTP servers",
+      "kind": "ftp",
+      "what": "Create a remote folder"
+    },
+    {
+      "caller": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFile.cs:183",
+      "to": "FTP servers",
+      "kind": "ftp",
+      "what": "Download a file"
+    },
+    {
+      "caller": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFile.cs:249",
+      "to": "FTP servers",
+      "kind": "ftp",
+      "what": "Delete a remote file"
+    },
+    {
+      "caller": "src/Files.App/Utils/Storage/Search/NaturalLanguageSearch.cs:194",
+      "to": "Windows on-device language model",
+      "kind": "Windows API",
+      "what": "Load the model that turns a sentence into a search query"
+    },
+    {
+      "caller": "src/Files.App/Services/PreviewPopupProviders/QuickLookProvider.cs:50",
+      "to": "QuickLook",
+      "kind": "named pipe",
+      "what": "Toggle or switch the preview of a file"
+    },
+    {
+      "caller": "src/Files.App/Services/PreviewPopupProviders/SeerProProvider.cs:48",
+      "to": "Seer Pro",
+      "kind": "window message",
+      "what": "Toggle the preview of a file"
+    },
+    {
+      "caller": "src/Files.App/Services/PreviewPopupProviders/PowerToysPeekProvider.cs:40",
+      "to": "PowerToys Peek",
+      "kind": "process",
+      "what": "Open the preview of a file"
+    },
+    {
+      "caller": "tests/Files.InteractionTests/SessionManager.cs:48",
+      "to": "Appium server",
+      "kind": "http",
+      "what": "Open a WebDriver session on the packaged app"
+    },
+    {
+      "caller": ".github/workflows/cd-sideload-preview.yml:199",
+      "to": "Cloudflare R2",
+      "kind": "http",
+      "what": "Upload the preview sideload packages"
+    },
+    {
+      "caller": ".github/workflows/cd-sideload-preview.yml:154",
+      "to": "Sentry",
+      "kind": "command",
+      "what": "Upload the debug symbols of the preview sideload build"
+    },
+    {
+      "caller": ".github/workflows/cd-sideload-preview.yml:177",
+      "to": "Azure Artifact Signing",
+      "kind": "http",
+      "what": "Sign the preview sideload packages"
+    },
+    {
+      "caller": ".github/workflows/cd-sideload-stable.yml:199",
+      "to": "Cloudflare R2",
+      "kind": "http",
+      "what": "Upload the stable sideload packages"
+    },
+    {
+      "caller": ".github/workflows/cd-sideload-stable.yml:154",
+      "to": "Sentry",
+      "kind": "command",
+      "what": "Upload the debug symbols of the stable sideload build"
+    },
+    {
+      "caller": ".github/workflows/cd-sideload-stable.yml:177",
+      "to": "Azure Artifact Signing",
+      "kind": "http",
+      "what": "Sign the stable sideload packages"
+    },
+    {
+      "caller": ".github/workflows/cd-store-preview.yml:151",
+      "to": "Sentry",
+      "kind": "command",
+      "what": "Upload the debug symbols of the preview Store build"
+    },
+    {
+      "caller": ".github/workflows/cd-store-preview.yml:101",
+      "to": "Azure Artifact Signing",
+      "kind": "http",
+      "what": "Sign the launcher of the preview Store build"
+    },
+    {
+      "caller": ".github/workflows/cd-store-stable.yml:151",
+      "to": "Sentry",
+      "kind": "command",
+      "what": "Upload the debug symbols of the stable Store build"
+    },
+    {
+      "caller": ".github/workflows/cd-store-stable.yml:101",
+      "to": "Azure Artifact Signing",
+      "kind": "http",
+      "what": "Sign the launcher of the stable Store build"
+    },
+    {
+      "caller": ".github/workflows/cd-sideload-preview.yml:104",
+      "to": "Azure Artifact Signing",
+      "kind": "http",
+      "what": "Sign the launcher of the preview sideload build"
+    },
+    {
+      "caller": ".github/workflows/cd-sideload-stable.yml:104",
+      "to": "Azure Artifact Signing",
+      "kind": "http",
+      "what": "Sign the launcher of the stable sideload build"
+    },
+    {
+      "caller": ".github/workflows/format-xaml.yml:113",
+      "to": "GitHub",
+      "kind": "command",
+      "what": "Ask the GraphQL API for the branch and the repository of the pull request"
+    },
+    {
+      "caller": ".github/workflows/format-xaml.yml:129",
+      "to": "GitHub",
+      "kind": "command",
+      "what": "Push the formatted files to the branch of the pull request"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:315",
+      "to": "Microsoft download links",
+      "kind": "http",
+      "what": "Download the installer of the Windows App Runtime for the test job"
+    },
+    {
+      "caller": ".github/scripts/Create-MsixBundle.ps1:155",
+      "to": "Microsoft download links",
+      "kind": "http",
+      "what": "Download the VCLibs packages that the Windows SDK does not hold"
     }
   ],
   "stores": {
@@ -508,17 +1964,150 @@
       "kind": "package-local filesystem",
       "declared_in": "src/Files.App.Server/Settings/SettingsStore.cs:35",
       "reads": [
-        "src/Files.App.Server/Services/SettingsService.cs:12"
+        "src/Files.App.Server/Settings/SettingsStore.cs:86"
       ],
       "writes": [
-        "src/Files.App.Server/Services/SettingsService.cs:20"
-      ]
+        "src/Files.App.Server/Settings/SettingsStore.cs:308"
+      ],
+      "holds": "user_settings.json and filetags.json, written only by the server"
+    },
+    "file tag index": {
+      "kind": "Windows registry",
+      "declared_in": "src/Files.Storage/Windows/Tags/FileTagRegistryStore.cs:17",
+      "reads": [
+        "src/Files.Storage/Windows/Tags/FileTagRegistryStore.cs:228"
+      ],
+      "writes": [
+        "src/Files.Storage/Windows/Tags/FileTagRegistryStore.cs:50"
+      ],
+      "holds": "Tags of each file by path and by file reference number"
+    },
+    "file tag streams": {
+      "kind": "NTFS alternate data stream",
+      "declared_in": "src/Files.App/Utils/FileTags/FileTagsHelper.cs:23",
+      "reads": [
+        "src/Files.App/Utils/FileTags/FileTagsHelper.cs:23",
+        "src/Files.App.Server/Tags/TagCatalog.cs:28"
+      ],
+      "writes": [
+        "src/Files.App/Utils/FileTags/FileTagsHelper.cs:47"
+      ],
+      "holds": "Tag identifiers on the tagged file itself"
+    },
+    "layout preferences": {
+      "kind": "Windows registry",
+      "declared_in": "src/Files.App/Helpers/Layout/LayoutPreferencesDatabase.cs:61",
+      "reads": [
+        "src/Files.App/Helpers/Layout/LayoutPreferencesDatabase.cs:146"
+      ],
+      "writes": [
+        "src/Files.App/Helpers/Layout/LayoutPreferencesDatabase.cs:62"
+      ],
+      "holds": "Layout, sorting and columns of each folder"
+    },
+    "Git credentials": {
+      "kind": "Windows Credential Manager",
+      "declared_in": "src/Files.App/Helpers/CredentialsHelpers.cs:9",
+      "reads": [
+        "src/Files.App/Helpers/CredentialsHelpers.cs:31"
+      ],
+      "writes": [
+        "src/Files.App/Helpers/CredentialsHelpers.cs:12",
+        "src/Files.App/Helpers/CredentialsHelpers.cs:21"
+      ],
+      "holds": "GitHub access token"
+    },
+    "package local settings": {
+      "kind": "Windows ApplicationData settings",
+      "declared_in": "src/Files.App/Program.cs:54",
+      "reads": [
+        "src/Files.App/Program.cs:56",
+        "src/Files.App/Helpers/Application/ActiveSessionTracker.cs:60",
+        "src/Files.App/Data/Items/WindowEx.cs:178"
+      ],
+      "writes": [
+        "src/Files.App/Program.cs:54",
+        "src/Files.App/Helpers/Application/ActiveSessionTracker.cs:47",
+        "src/Files.App/Data/Items/WindowEx.cs:167"
+      ],
+      "holds": "Launch folder, single-instance choice, active time to report and position of the main window"
+    },
+    "installed launcher": {
+      "kind": "filesystem",
+      "declared_in": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:118",
+      "reads": [
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:131"
+      ],
+      "writes": [
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:154",
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:144",
+        "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:92"
+      ],
+      "holds": "Launcher, registry scripts and branch name under the local application data folder"
+    },
+    "jump list": {
+      "kind": "Windows Shell jump list",
+      "declared_in": "src/Files.App.Server/Catalogs/JumpListCatalog.cs:124",
+      "reads": [
+        "src/Files.App.Server/Catalogs/JumpListCatalog.cs:124"
+      ],
+      "writes": [
+        "src/Files.App.Server/Catalogs/JumpListCatalog.cs:128",
+        "src/Files.App.BackgroundTasks/UpdateTask.cs:60"
+      ],
+      "holds": "Recent and pinned folders of the taskbar menu"
+    },
+    "dialog output file": {
+      "kind": "temporary file",
+      "declared_in": "src/Files.App.OpenDialog/FilesOpenDialog.cpp:108",
+      "reads": [
+        "src/Files.App.OpenDialog/FilesOpenDialog.cpp:205",
+        "src/Files.App.SaveDialog/FilesSaveDialog.cpp:484"
+      ],
+      "writes": [
+        "src/Files.App/App.xaml.cs:275"
+      ],
+      "holds": "Paths chosen in Files for the application that opened the dialog"
+    },
+    "log files": {
+      "kind": "package-local filesystem",
+      "declared_in": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:279",
+      "reads": [
+        "src/Files.App/Actions/Open/OpenLogFileAction.cs:33"
+      ],
+      "writes": [
+        "src/Files.Shared/Utils/Logger/FileLogger.cs:76",
+        "src/Files.App.BackgroundTasks/UpdateTask.cs:35"
+      ],
+      "holds": "debug_*.log of the app and debug_server_*.log of the server (Program.cs:18); a package update deletes the log of the app"
+    },
+    "app launch record": {
+      "kind": "Windows registry",
+      "declared_in": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:29",
+      "reads": [
+        "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:54",
+        "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:55"
+      ],
+      "writes": [
+        "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:67",
+        "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:68"
+      ],
+      "holds": "Version of the last start and number of starts, used to know a first run or an update"
+    },
+    "network share credentials": {
+      "kind": "Windows Credential Manager",
+      "declared_in": "src/Files.App/Services/Storage/StorageNetworkService.cs:254",
+      "reads": [],
+      "writes": [
+        "src/Files.App/Services/Storage/StorageNetworkService.cs:276"
+      ],
+      "holds": "User name and password of a network share when the person asks to save them; Windows reads them when it connects"
     }
   },
   "config": [
     {
       "name": "Central NuGet versions",
-      "at": "Directory.Packages.props"
+      "at": "Directory.Packages.props:4"
     },
     {
       "name": "Windows target and minimum",
@@ -531,12 +2120,52 @@
     {
       "name": "Debug/Release x64/ARM64 matrix",
       "at": ".github/workflows/ci.yml:89"
+    },
+    {
+      "name": ".NET SDK version",
+      "at": "global.json:3"
+    },
+    {
+      "name": "NuGet sources and package mapping",
+      "at": "nuget.config:9"
+    },
+    {
+      "name": "Release channel and service keys injected into the sources by the delivery workflows",
+      "at": ".github/scripts/Configure-AppxManifest.ps1:164"
+    },
+    {
+      "name": "Translated resource files mapping",
+      "at": "crowdin.yml:5"
+    },
+    {
+      "name": "Interaction test configuration and architecture",
+      "at": ".github/workflows/ci.yml:35"
+    },
+    {
+      "name": "App environment placeholder read at startup",
+      "at": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:75"
+    },
+    {
+      "name": "GitHub deployment environment of the preview deliveries",
+      "at": ".github/workflows/cd-sideload-preview.yml:22"
+    },
+    {
+      "name": "GitHub deployment environment of the Store packaging",
+      "at": ".github/workflows/cd-store-preview.yml:21"
     }
   ],
   "gaps": [
     {
-      "what": "Representative WinRT calls",
-      "why": "The settings calls represent the out-of-process component boundary. Shell and storage interop are not enumerated as network routes."
+      "what": "Commands of the app",
+      "why": "src/Files.App/Actions declares about two hundred action classes, which the generated command manager runs through ActionCommand. They are not listed as entry points: the pages, activations and flows represent them."
+    },
+    {
+      "what": "Windows Shell and Win32 interop calls",
+      "why": "CsWin32 generates hundreds of Win32 and COM calls from the NativeMethods lists. Only the calls to separate programs and online services are listed as external calls."
+    },
+    {
+      "what": "Server member without a caller in the app",
+      "why": "UpdateService.InvalidateUpdates (src/Files.App.Server/Services/UpdateService.cs:21) has no caller under src/Files.App, so it is not listed as a route."
     }
   ]
 }
