@@ -513,6 +513,21 @@
       "tool": "go",
       "version": "^1",
       "declared_in": ".github/workflows/examples.yml#jobs.tidy.steps.setup-go"
+    },
+    {
+      "tool": "golangci-lint",
+      "version": "v2.9",
+      "declared_in": ".github/workflows/lint.yml#jobs.lint.with.golangci_version"
+    },
+    {
+      "tool": "task",
+      "version": "3",
+      "declared_in": "Taskfile.yaml#version"
+    },
+    {
+      "tool": "goreleaser",
+      "version": "2",
+      "declared_in": ".goreleaser.yml#version"
     }
   ],
   "dependencies": [
@@ -545,7 +560,7 @@
       "name": "github.com/charmbracelet/x/exp/golden",
       "declared": "v0.0.0-20241212170349-ad4b7ae0f25f",
       "resolved": "v0.0.0-20241212170349-ad4b7ae0f25f",
-      "scope": "runtime",
+      "scope": "test",
       "declared_in": "go.mod"
     },
     {
@@ -696,7 +711,63 @@
       "evidence": "tutorials/go.mod#L7"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "examples/autocomplete/main.go#L32"
+    },
+    {
+      "name": "Charm website",
+      "kind": "http",
+      "evidence": "examples/http/main.go#L14"
+    },
+    {
+      "name": "User-supplied HTTP host",
+      "kind": "http",
+      "evidence": "examples/progress-download/main.go#L43"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/build.yml#L2"
+    },
+    {
+      "name": "Charm shared workflows",
+      "kind": "ci",
+      "evidence": ".github/workflows/build.yml#L6"
+    },
+    {
+      "name": "Codecov",
+      "kind": "coverage",
+      "evidence": ".github/workflows/coverage.yml#L26"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": ".github/workflows/release.yml#L16"
+    },
+    {
+      "name": "X",
+      "kind": "social",
+      "evidence": ".github/workflows/release.yml#L20"
+    },
+    {
+      "name": "Mastodon",
+      "kind": "social",
+      "evidence": ".github/workflows/release.yml#L24"
+    },
+    {
+      "name": "Discord",
+      "kind": "chat",
+      "evidence": ".github/workflows/release.yml#L27"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "dependency updates",
+      "evidence": ".github/dependabot.yml#L4"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "Pure Go library and TUI examples with no CGo, code generation, or runtime services; standard Go toolchain builds and tests the repository (optional wasmtime is only needed for the wasip1/wasm CI job)."
@@ -709,7 +780,9 @@
     "examples/simple/main_test.go has its entire test body commented out with a block comment, leaving the examples module with zero active tests.",
     "OS and WebAssembly build tags (darwin, linux, windows, bsd, js, wasip1, wasip2, solaris, aix, zos) select distinct TTY, termios, and signal implementations.",
     "GitHub Actions build.yml, lint.yml, release.yml, dependabot-sync.yml, and lint-sync.yml delegate to reusable workflows in charmbracelet/meta outside this repository, and .goreleaser.yml includes a remote config from charmbracelet/meta.",
-    "examples/pager/artichoke.md is runtime sample data read by examples/pager/main.go rather than project documentation."
+    "examples/pager/artichoke.md is runtime sample data read by examples/pager/main.go rather than project documentation.",
+    ".github/dependabot.yml:36 asks for Docker updates in the root folder, but the repository has no Dockerfile or image.",
+    "go.mod:11 requires github.com/charmbracelet/x/exp/golden beside the runtime modules, but only screen_test.go:9 imports it."
   ],
   "cases": [
     "nested-module",

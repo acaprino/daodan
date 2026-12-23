@@ -16,6 +16,26 @@
           "tool": "go",
           "version": "1.26.0",
           "declared_in": "go.mod:5"
+        },
+        {
+          "tool": "go",
+          "version": "^1",
+          "declared_in": ".github/workflows/coverage.yml:8"
+        },
+        {
+          "tool": "golangci-lint",
+          "version": "v2.9",
+          "declared_in": ".github/workflows/lint.yml:11"
+        },
+        {
+          "tool": "task",
+          "version": "3",
+          "declared_in": "Taskfile.yaml:3"
+        },
+        {
+          "tool": "goreleaser",
+          "version": "2",
+          "declared_in": ".goreleaser.yml:2"
         }
       ],
       "technologies": [
@@ -25,7 +45,15 @@
         "colorprofile",
         "go",
         "go-colorful",
-        "ultraviolet"
+        "ultraviolet",
+        "x/term",
+        "golang.org/x/sys",
+        "x/exp/golden",
+        "task",
+        "golangcilint",
+        "goreleaser",
+        "github.actions",
+        "wasmtime"
       ],
       "runnable": false,
       "description": "Bubble Tea, a Go framework for terminal user interfaces based on The Elm Architecture.",
@@ -47,6 +75,11 @@
           "tool": "go",
           "version": "1.26.7",
           "declared_in": "examples/go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "^1",
+          "declared_in": ".github/workflows/examples.yml:26"
         }
       ],
       "technologies": [
@@ -59,7 +92,10 @@
         "go-colorful",
         "harmonica",
         "ksuid",
-        "lipgloss"
+        "lipgloss",
+        "x/term",
+        "charmtone",
+        "ease"
       ],
       "runnable": false,
       "description": "Go module of example terminal apps built with Bubble Tea.",
@@ -86,6 +122,11 @@
           "tool": "go",
           "version": "go1.24.10",
           "declared_in": "tutorials/go.mod:5"
+        },
+        {
+          "tool": "go",
+          "version": "^1",
+          "declared_in": ".github/workflows/examples.yml:26"
         }
       ],
       "technologies": [
@@ -104,7 +145,7 @@
       "from": "examples",
       "to": "charm.land/bubbletea/v2",
       "kind": "dependency",
-      "declared_in": "examples/go.mod:5",
+      "declared_in": "examples/go.mod:9",
       "at": "examples/go.mod:5",
       "via": "replace"
     },
@@ -112,7 +153,7 @@
       "from": "tutorial",
       "to": "charm.land/bubbletea/v2",
       "kind": "dependency",
-      "declared_in": "tutorials/go.mod:29",
+      "declared_in": "tutorials/go.mod:7",
       "at": "tutorials/go.mod:29",
       "via": "replace"
     }
@@ -122,24 +163,143 @@
       "name": "GitHub API",
       "registry": "github",
       "declared_in": "examples/autocomplete/main.go:32",
-      "type": "servizio o API"
+      "type": "servizio o API",
+      "used_by": [
+        "examples/autocomplete/main.go:43"
+      ]
     },
     {
       "name": "Charm website",
       "declared_in": "examples/http/main.go:14",
-      "type": "servizio o API"
+      "type": "servizio o API",
+      "used_by": [
+        "examples/http/main.go:75",
+        "tutorials/commands/main.go:21"
+      ]
     },
     {
       "name": "Codecov",
       "registry": "codecov",
       "declared_in": ".github/workflows/coverage.yml:26",
-      "type": "servizio o API"
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/coverage.yml:26"
+      ]
     },
     {
-      "name": "User-supplied HTTP URL",
+      "name": "User-supplied HTTP host",
       "type": "servizio o API",
       "declared_in": "examples/progress-download/main.go:43",
-      "what": "The progress-download example fetches the URL selected by the user."
+      "what": "The progress-download example fetches the URL selected by the user.",
+      "used_by": [
+        "examples/progress-download/main.go:43"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "declared_in": ".github/workflows/build.yml:2",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/build.yml",
+        ".github/workflows/coverage.yml",
+        ".github/workflows/dependabot-sync.yml",
+        ".github/workflows/examples.yml",
+        ".github/workflows/lint-sync.yml",
+        ".github/workflows/lint.yml",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "name": "GitHub repository",
+      "registry": "github",
+      "declared_in": "Taskfile.yaml:34",
+      "type": "servizio o API",
+      "used_by": [
+        "Taskfile.yaml:27",
+        "Taskfile.yaml:34",
+        "Taskfile.yaml:38",
+        ".github/workflows/examples.yml:32"
+      ],
+      "what": "The release task reads the build runs and pushes the tag. The tidy workflow commits to main."
+    },
+    {
+      "name": "Charm shared workflows",
+      "declared_in": ".github/workflows/build.yml:6",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/build.yml:6",
+        ".github/workflows/build.yml:9",
+        ".github/workflows/build.yml:16",
+        ".github/workflows/lint.yml:8",
+        ".github/workflows/release.yml:14",
+        ".github/workflows/dependabot-sync.yml:13",
+        ".github/workflows/lint-sync.yml:14",
+        ".goreleaser.yml:5"
+      ],
+      "what": "Repository charmbracelet/meta: reusable workflows and the included GoReleaser configuration."
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "declared_in": ".github/workflows/release.yml:16",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/release.yml:14"
+      ],
+      "what": "Known only from the credentials the release passes to the shared workflow."
+    },
+    {
+      "name": "X",
+      "registry": "twitter",
+      "declared_in": ".github/workflows/release.yml:20",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/release.yml:14"
+      ],
+      "what": "Known only from the credentials the release passes to the shared workflow."
+    },
+    {
+      "name": "Mastodon",
+      "declared_in": ".github/workflows/release.yml:24",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/release.yml:14"
+      ],
+      "what": "Known only from the credentials the release passes to the shared workflow."
+    },
+    {
+      "name": "Discord",
+      "registry": "discord",
+      "declared_in": ".github/workflows/release.yml:27",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/release.yml:14"
+      ],
+      "what": "Known only from the credentials the release passes to the shared workflow."
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "declared_in": ".github/dependabot.yml:4",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/dependabot.yml:4",
+        ".github/dependabot.yml:22",
+        ".github/dependabot.yml:36",
+        ".github/dependabot.yml:50",
+        ".github/dependabot.yml:64"
+      ]
+    },
+    {
+      "name": "Interactive child process",
+      "declared_in": "exec.go:54",
+      "type": "applicazione",
+      "used_by": [
+        "exec.go:137",
+        "examples/exec/main.go:17"
+      ],
+      "what": "Program the application chooses, such as the editor of EDITOR in examples/exec."
     }
   ],
   "entry_points": {
@@ -566,6 +726,253 @@
         "name": "TestFallbackDimensions",
         "at": "tty_test.go:31"
       }
+    ],
+    "library_api": [
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Model",
+        "at": "tea.go:66",
+        "what": "Interface the host application implements: Init, Update and View."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::NewProgram",
+        "at": "tea.go:662",
+        "what": "Creates a Program from a Model and its options."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Program.Run",
+        "at": "tea.go:1088",
+        "what": "Runs the program until it quits and returns the final model."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Program.Send",
+        "at": "tea.go:1343",
+        "what": "Sends a message to the running program from outside."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Program.Quit",
+        "at": "tea.go:1357",
+        "what": "Asks the running program to quit from outside."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Program.Kill",
+        "at": "tea.go:1371",
+        "what": "Stops the program at once, without the final render."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Program.ReleaseTerminal",
+        "at": "tea.go:1540",
+        "what": "Gives the terminal back for another program."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Program.RestoreTerminal",
+        "at": "tea.go:1576",
+        "what": "Takes the terminal again after ReleaseTerminal."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Quit",
+        "at": "tea.go:622",
+        "what": "Command that ends the program."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Suspend",
+        "at": "tea.go:631",
+        "what": "Command that suspends the program."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Interrupt",
+        "at": "tea.go:657",
+        "what": "Command that ends the program with ErrInterrupted."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::NewView",
+        "at": "tea.go:89",
+        "what": "Builds the View that a Model returns."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "commands.go::Batch",
+        "at": "commands.go:15",
+        "what": "Runs commands concurrently."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "commands.go::Sequence",
+        "at": "commands.go:25",
+        "what": "Runs commands one at a time, in order."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "commands.go::Every",
+        "at": "commands.go:102",
+        "what": "Sends a message in step with the system clock."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "commands.go::Tick",
+        "at": "commands.go:154",
+        "what": "Sends a message after an interval."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "exec.go::ExecProcess",
+        "at": "exec.go:54",
+        "what": "Runs a program that takes the terminal and reports its end."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "logging.go::LogToFile",
+        "at": "logging.go:24",
+        "what": "Sends the standard logger to a file."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "renderer.go::Println",
+        "at": "renderer.go:83",
+        "what": "Prints lines above the view."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "clipboard.go::SetClipboard",
+        "at": "clipboard.go:30",
+        "what": "Copies text to the system clipboard through the terminal."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "clipboard.go::ReadClipboard",
+        "at": "clipboard.go:43",
+        "what": "Asks the terminal for the system clipboard."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "raw.go::Raw",
+        "at": "raw.go:33",
+        "what": "Writes a sequence to the terminal as it is."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tty.go::OpenTTY",
+        "at": "tty.go:295",
+        "what": "Opens the controlling terminal."
+      }
+    ],
+    "signal": [
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tea.go::Program.handleSignals",
+        "at": "tea.go:727",
+        "what": "SIGINT ends the program with ErrInterrupted, SIGTERM quits it."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "signals_unix.go::Program.listenForResize",
+        "at": "signals_unix.go:16",
+        "what": "SIGWINCH makes the program read the terminal size again."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "symbol": "tty_unix.go::suspendProcess",
+        "at": "tty_unix.go:44",
+        "what": "SIGCONT ends the wait of a suspended program."
+      }
+    ],
+    "workflow": [
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "build",
+        "at": ".github/workflows/build.yml:2",
+        "triggers": [
+          "push",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "coverage",
+        "at": ".github/workflows/coverage.yml:2",
+        "triggers": [
+          "push",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "lint",
+        "at": ".github/workflows/lint.yml:2",
+        "triggers": [
+          "push",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "goreleaser",
+        "at": ".github/workflows/release.yml:4",
+        "triggers": [
+          "push of a tag v*.*.*"
+        ]
+      },
+      {
+        "module": "examples",
+        "name": "examples",
+        "at": ".github/workflows/examples.yml:3",
+        "triggers": [
+          "push to main that changes a go.mod, a go.sum or this workflow",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "dependabot-sync",
+        "at": ".github/workflows/dependabot-sync.yml:2",
+        "triggers": [
+          "schedule",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "lint-sync",
+        "at": ".github/workflows/lint-sync.yml:2",
+        "triggers": [
+          "schedule",
+          "workflow_dispatch"
+        ]
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "dependabot-sync",
+        "schedule": "0 0 * * 0",
+        "at": ".github/workflows/dependabot-sync.yml:4",
+        "what": "Weekly run of the shared Dependabot settings workflow."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "lint-sync",
+        "schedule": "0 0 * * 0",
+        "at": ".github/workflows/lint-sync.yml:5",
+        "what": "Weekly run of the shared lint settings workflow."
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "dependabot",
+        "schedule": "monthly",
+        "at": ".github/dependabot.yml:7",
+        "what": "Monthly update proposals for the three Go modules, the workflow actions and Docker."
+      }
     ]
   },
   "routes": [],
@@ -576,7 +983,7 @@
       "target": "https://api.github.com/orgs/charmbracelet/repos",
       "at": "examples/autocomplete/main.go:43",
       "to": "GitHub API",
-      "caller": "examples/autocomplete/main.go:43"
+      "caller": "examples/autocomplete/main.go::getRepos"
     },
     {
       "module": "examples",
@@ -584,7 +991,7 @@
       "target": "https://charm.sh/",
       "at": "examples/http/main.go:75",
       "to": "Charm website",
-      "caller": "examples/http/main.go:75"
+      "caller": "examples/http/main.go::checkServer"
     },
     {
       "module": "tutorial",
@@ -592,15 +999,15 @@
       "target": "https://charm.sh/",
       "at": "tutorials/commands/main.go:21",
       "to": "Charm website",
-      "caller": "tutorials/commands/main.go:21"
+      "caller": "tutorials/commands/main.go::checkServer"
     },
     {
       "module": "examples",
       "method": "GET",
       "target": "dynamic --url flag",
       "at": "examples/progress-download/main.go:43",
-      "to": "User-supplied HTTP URL",
-      "caller": "examples/progress-download/main.go:43"
+      "to": "User-supplied HTTP host",
+      "caller": "examples/progress-download/main.go::getResponse"
     }
   ],
   "stores": {
@@ -610,8 +1017,7 @@
         "logging.go:37",
         "tea.go:1109",
         "tea.go:1496",
-        "tea.go:1528",
-        "examples/progress-download/main.go:77"
+        "tea.go:1528"
       ],
       "reads": []
     },
@@ -621,6 +1027,14 @@
       "reads": [
         "examples/pager/main.go:120"
       ]
+    },
+    "downloaded_file": {
+      "kind": "filesystem",
+      "writes": [
+        "examples/progress-download/main.go:77",
+        "examples/progress-download/main.go:28"
+      ],
+      "reads": []
     }
   },
   "config": [
@@ -667,6 +1081,18 @@
     {
       "at": ".github/workflows/release.yml",
       "what": "CI workflow delegating tag releases to charmbracelet/meta goreleaser workflow"
+    },
+    {
+      "at": ".github/dependabot.yml",
+      "what": "Monthly Dependabot updates for the root, examples and tutorials Go modules, the workflow actions and Docker"
+    },
+    {
+      "at": ".github/workflows/dependabot-sync.yml",
+      "what": "Weekly workflow delegating the Dependabot settings sync to charmbracelet/meta"
+    },
+    {
+      "at": ".github/workflows/lint-sync.yml",
+      "what": "Weekly workflow delegating the lint settings sync to charmbracelet/meta"
     }
   ],
   "gaps": [
@@ -675,12 +1101,24 @@
       "why": "examples/simple/main_test.go is completely wrapped in a /* ... */ block comment, and tutorials/ contains no *_test.go files."
     },
     {
-      "what": "No HTTP routes or databases",
-      "why": "Bubble Tea is a Go terminal UI framework library and collection of standalone TUI examples; it exposes no HTTP server routes or database schemas."
+      "what": "routes is empty, and the stores are only files",
+      "why": "No tracked Go file calls http.ListenAndServe, http.Handle or a database driver: the only network code is the four client requests in external_calls."
     },
     {
-      "what": "External reusable CI workflows and GoReleaser template",
-      "why": ".github/workflows/build.yml, lint.yml, release.yml, dependabot-sync.yml, lint-sync.yml, and .goreleaser.yml delegate to charmbracelet/meta outside this repository."
+      "what": "The steps of the shared workflows and the included GoReleaser configuration",
+      "why": "build.yml:6, :9 and :16, lint.yml:8, release.yml:14, dependabot-sync.yml:13 and lint-sync.yml:14 call charmbracelet/meta at the branch main, and .goreleaser.yml:5 includes its goreleaser-lib.yaml. None of those files is in the checkout."
+    },
+    {
+      "what": "What the release publishes on Docker Hub, X, Mastodon and Discord",
+      "why": ".github/workflows/release.yml:16-28 only passes their credentials to the shared workflow. The steps that use them, and whether a library release uses all of them, are in charmbracelet/meta."
+    },
+    {
+      "what": "entry_points lists the first test of each root test file: 17 of 91 test functions",
+      "why": "The other 74 are in the same 17 files. exec_helpers_test.go holds only helpers, and tea_test.go:848 also has one benchmark."
+    },
+    {
+      "what": "library_api lists 23 main exported functions and types, not every exported symbol",
+      "why": "The package also exports its options (options.go), message, key and mouse types, and one request command for each terminal query."
     }
   ]
 }
