@@ -7867,7 +7867,13 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:218",
+      "read_in": [
+        ".github/workflows/release.yml:218",
+        ".github/workflows/release.yml:220",
+        ".github/workflows/release.yml:222",
+        ".github/workflows/sdk-live-tests.yml:148",
+        ".github/workflows/sdk-live-tests.yml:150"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
