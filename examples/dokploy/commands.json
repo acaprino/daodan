@@ -759,7 +759,7 @@
           }
         ]
       },
-      "what": "Creates Traefik configs, initializes Docker Swarm and dokploy-network, and starts standalone Traefik and Postgres containers.",
+      "what": "Creates Traefik configuration and initializes Docker Swarm. Starts a standalone Traefik container and a PostgreSQL Swarm service.",
       "in_daodan": "not measured"
     },
     {
@@ -992,7 +992,7 @@
           }
         ]
       },
-      "what": "Drops and recreates the public and drizzle PostgreSQL schemas to reset local state.",
+      "what": "Drops and recreates the public schema and drops the drizzle schema.",
       "in_daodan": "not measured"
     },
     {
@@ -1091,7 +1091,7 @@
       "grade": "dichiarato",
       "declared_in": "packages/server/package.json:29",
       "has": "\"dbml:generate\": \"npx tsx src/db/schema/dbml.ts\"",
-      "what": "Regenerates packages/server/src/db/schema/schema.dbml from the Drizzle schema.",
+      "what": "Writes packages/server/schema.dbml. The copy in version control is under packages/server/src/db/schema.",
       "in_daodan": "not measured"
     },
     {
@@ -3251,7 +3251,29 @@
       ],
       "why": "No debug configuration is committed; Node.js --inspect on dist/index.js is the standard runtime convention.",
       "what": "Starts @dokploy/api under the Node.js inspector on port 9230.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "packages/server/src/db/index.ts:20"
+          },
+          {
+            "name": "Inngest",
+            "at": "apps/api/src/index.ts:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "API_KEY",
+            "at": "apps/api/src/index.ts:86"
+          },
+          {
+            "name": "DATABASE_URL",
+            "at": "packages/server/src/db/constants.ts:4"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -4528,7 +4550,7 @@
       "required": false,
       "default_in": "packages/server/src/lib/auth-secret.ts:3",
       "set_in": [],
-      "what": "Signing and encryption key for Better Auth sessions and 2FA secrets (falls back to deprecated hardcoded legacy secret)."
+      "what": "Signing and encryption key for Better Auth sessions and 2FA secrets (falls back to deprecated hardcoded legacy secret). It also supplies the fallback input for at-rest encryption when the dedicated setting is absent."
     },
     {
       "name": "BETTER_AUTH_SECRET_FILE",
@@ -4785,6 +4807,11 @@
           "where": "deployment",
           "at": "packages/server/src/setup/monitoring-setup.ts:81",
           "how": "variable"
+        },
+        {
+          "where": "deployment",
+          "how": "variable",
+          "at": "packages/server/src/setup/monitoring-setup.ts:149"
         }
       ],
       "what": "JSON configuration required by apps/monitoring containing bearer auth token, callback URL, port, refresh rates, and thresholds."
@@ -5024,7 +5051,8 @@
       "read_in": [
         "apps/dokploy/pages/api/stripe/webhook.ts:54",
         "apps/dokploy/server/api/routers/stripe.ts:48",
-        "apps/dokploy/scripts/reset-onboarding.ts:15"
+        "apps/dokploy/scripts/reset-onboarding.ts:15",
+        "apps/dokploy/server/utils/billing.ts:20"
       ],
       "required": false,
       "feature": "Dokploy Cloud Stripe billing",
@@ -6215,6 +6243,197 @@
         }
       ],
       "what": "Address of the development server of a git worktree; the script that starts the server prints it for the coding agent that works there."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/create-pr.yml:22",
+        ".github/workflows/create-pr.yml:27",
+        ".github/workflows/create-pr.yml:36",
+        ".github/workflows/create-pr.yml:44"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/deploy.yml:25",
+        ".github/workflows/deploy.yml:27",
+        ".github/workflows/deploy.yml:29",
+        ".github/workflows/deploy.yml:65",
+        ".github/workflows/deploy.yml:67",
+        ".github/workflows/deploy.yml:99",
+        ".github/workflows/deploy.yml:101",
+        ".github/workflows/dokploy.yml:43",
+        ".github/workflows/dokploy.yml:86",
+        ".github/workflows/dokploy.yml:166",
+        ".github/workflows/dokploy.yml:167",
+        ".github/workflows/monitoring.yml:41",
+        ".github/workflows/monitoring.yml:78",
+        ".github/workflows/upgrade-integration-test.yml:102",
+        ".github/workflows/upgrade-integration-test.yml:174",
+        ".github/workflows/upgrade-integration-test.yml:231",
+        ".github/workflows/upgrade-integration-test.yml:232",
+        ".github/workflows/upgrade-integration-test.yml:246",
+        ".github/workflows/upgrade-integration-test.yml:257",
+        ".github/workflows/upgrade-integration-test.yml:276",
+        ".github/workflows/upgrade-integration-test.yml:280",
+        ".github/workflows/upgrade-integration-test.yml:284"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/deploy.yml:26",
+        ".github/workflows/deploy.yml:64",
+        ".github/workflows/deploy.yml:98",
+        ".github/workflows/dokploy.yml:35",
+        ".github/workflows/dokploy.yml:38",
+        ".github/workflows/dokploy.yml:78",
+        ".github/workflows/dokploy.yml:81",
+        ".github/workflows/dokploy.yml:121",
+        ".github/workflows/dokploy.yml:133",
+        ".github/workflows/monitoring.yml:34",
+        ".github/workflows/monitoring.yml:36",
+        ".github/workflows/monitoring.yml:71",
+        ".github/workflows/monitoring.yml:73",
+        ".github/workflows/monitoring.yml:109",
+        ".github/workflows/monitoring.yml:116"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/dokploy.yml:228",
+        ".github/workflows/dokploy.yml:260",
+        ".github/workflows/dokploy.yml:282"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the workflow working directory on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/dokploy.yml:240",
+        ".github/workflows/dokploy.yml:247",
+        ".github/workflows/dokploy.yml:268",
+        ".github/workflows/dokploy.yml:290"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REPOSITORY provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/dokploy.yml:240",
+        ".github/workflows/dokploy.yml:247",
+        ".github/workflows/dokploy.yml:268",
+        ".github/workflows/dokploy.yml:290"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_SHA provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/pull-request.yml:42",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to extend the executable search path on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/upgrade-integration-test.yml:171",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the temporary directory of the runner on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/upgrade-integration-test.yml:432",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to write the job summary on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": "packages/server/src/constants/index.ts:79",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home directory used by the server path selection."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": "apps/dokploy/__test__/traefik/certificate-reload.real.test.ts:137",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Marks the CI context in the real certificate reload test."
     }
   ],
   "logins": [
@@ -6798,12 +7017,6 @@
       "unit": "@dokploy/api",
       "what": "The event key apps/api needs to send events to a production Inngest server",
       "why": "The Inngest SDK reads it by itself from its own variables; no file of the repository names it."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "HOSTNAME, set in Dockerfile.server:38 and Dockerfile.schedule:38",
-      "why": "Neither service reads it: both pass only the port to the HTTP server."
     },
     {
       "class": "not_started",

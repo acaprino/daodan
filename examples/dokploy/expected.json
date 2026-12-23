@@ -235,7 +235,13 @@
         "apps/dokploy/__test__",
         "apps/dokploy/templates",
         "apps/dokploy/types",
-        "apps/dokploy/styles"
+        "apps/dokploy/styles",
+        "apps/dokploy/migration.ts",
+        "apps/dokploy/wait-for-postgres.ts",
+        "apps/dokploy/reset-password.ts",
+        "apps/dokploy/reset-2fa.ts",
+        "apps/dokploy/transfer-ownership.ts",
+        "apps/dokploy/scripts/migrate-auth-secret.ts"
       ],
       "depends_on": [
         "@dokploy/server"

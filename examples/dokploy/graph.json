@@ -36,9 +36,6 @@
       "technologies": [
         "pnpm",
         "nodejs",
-        "esbuild",
-        "tsx",
-        "dotenv",
         "lint-staged",
         "docker",
         "github.actions",
@@ -487,7 +484,8 @@
         "packages/server/src/constants/index.ts::docker",
         "packages/server/src/utils/builders/index.ts::mechanizeDockerContainer",
         "apps/monitoring/containers/monitor.go",
-        "packages/server/src/setup/setup.ts"
+        "packages/server/src/setup/setup.ts",
+        "packages/server/src/setup/monitoring-setup.ts"
       ]
     },
     {
@@ -534,7 +532,8 @@
         "apps/dokploy/server/api/routers/stripe.ts",
         "apps/dokploy/pages/api/stripe/webhook.ts",
         "apps/dokploy/server/utils/billing.ts",
-        "apps/dokploy/server/utils/cloud-server-billing.ts"
+        "apps/dokploy/server/utils/cloud-server-billing.ts",
+        "apps/dokploy/scripts/reset-onboarding.ts"
       ]
     },
     {
@@ -559,7 +558,8 @@
         "apps/dokploy/pages/api/deploy/github.ts",
         "apps/dokploy/pages/api/providers/github/setup.ts",
         "packages/server/src/utils/providers/github.ts",
-        ".github/workflows/dokploy.yml"
+        ".github/workflows/dokploy.yml",
+        "packages/server/src/services/github.ts"
       ]
     },
     {
@@ -580,7 +580,8 @@
         "packages/server/src/utils/providers/bitbucket.ts:142"
       ],
       "used_by": [
-        "packages/server/src/utils/providers/bitbucket.ts"
+        "packages/server/src/utils/providers/bitbucket.ts",
+        "apps/dokploy/pages/api/deploy/[refreshToken].ts"
       ]
     },
     {
@@ -805,7 +806,8 @@
         "packages/server/src/utils/ai/select-ai-provider.ts:85"
       ],
       "used_by": [
-        "packages/server/src/utils/ai/select-ai-provider.ts"
+        "packages/server/src/utils/ai/select-ai-provider.ts",
+        "apps/dokploy/server/api/routers/ai.ts"
       ]
     },
     {
@@ -1080,7 +1082,8 @@
         "apps/dokploy/components/shared/analytics.tsx:59"
       ],
       "used_by": [
-        "packages/server/src/utils/tracking/hubspot.ts::submitToHubSpot"
+        "packages/server/src/utils/tracking/hubspot.ts::submitToHubSpot",
+        "apps/dokploy/components/shared/analytics.tsx"
       ]
     },
     {
@@ -2896,11 +2899,6 @@
       "what": "Creates Stripe Checkout session for subscription"
     },
     {
-      "caller": "apps/dokploy/pages/api/stripe/webhook.ts:65",
-      "to": "stripe",
-      "what": "Verifies incoming Stripe webhook signature"
-    },
-    {
       "caller": "packages/server/src/utils/digitalocean.ts:65",
       "to": "digitalocean",
       "what": "DigitalOcean v2 REST API client for cloud droplets"
@@ -3560,7 +3558,8 @@
       "writes": [
         "packages/server/src/services/application.ts",
         "packages/server/src/utils/startup/cancel-deployments.ts:62",
-        "apps/dokploy/server/api/routers/application.ts:387"
+        "apps/dokploy/server/api/routers/application.ts:387",
+        "packages/server/src/services/project-export-import/import.ts:431"
       ],
       "reads": [
         "packages/server/src/services/application.ts",
@@ -3651,7 +3650,8 @@
       "writes": [
         "packages/server/src/services/compose.ts",
         "packages/server/src/utils/startup/cancel-deployments.ts:69",
-        "apps/dokploy/server/api/routers/compose.ts:269"
+        "apps/dokploy/server/api/routers/compose.ts:269",
+        "packages/server/src/services/project-export-import/import.ts:431"
       ],
       "reads": [
         "packages/server/src/services/compose.ts",
@@ -3832,7 +3832,8 @@
       ],
       "writes": [
         "packages/server/src/services/libsql.ts",
-        "apps/dokploy/server/api/routers/libsql.ts:448"
+        "apps/dokploy/server/api/routers/libsql.ts:448",
+        "packages/server/src/services/project-export-import/import.ts:431"
       ],
       "reads": [
         "packages/server/src/services/libsql.ts",
@@ -3848,7 +3849,8 @@
       ],
       "writes": [
         "packages/server/src/services/mariadb.ts",
-        "apps/dokploy/server/api/routers/mariadb.ts:449"
+        "apps/dokploy/server/api/routers/mariadb.ts:449",
+        "packages/server/src/services/project-export-import/import.ts:431"
       ],
       "reads": [
         "packages/server/src/services/mariadb.ts",
@@ -3866,7 +3868,8 @@
       ],
       "writes": [
         "packages/server/src/services/mongo.ts",
-        "apps/dokploy/server/api/routers/mongo.ts:467"
+        "apps/dokploy/server/api/routers/mongo.ts:467",
+        "packages/server/src/services/project-export-import/import.ts:431"
       ],
       "reads": [
         "packages/server/src/services/mongo.ts",
@@ -3899,7 +3902,8 @@
       ],
       "writes": [
         "packages/server/src/services/mysql.ts",
-        "apps/dokploy/server/api/routers/mysql.ts:467"
+        "apps/dokploy/server/api/routers/mysql.ts:467",
+        "packages/server/src/services/project-export-import/import.ts:431"
       ],
       "reads": [
         "packages/server/src/services/mysql.ts",
@@ -3958,7 +3962,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:41",
+        "packages/server/src/utils/notifications/database-backup.ts:52",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:38",
+        "packages/server/src/utils/notifications/server-threshold.ts:48",
+        "packages/server/src/utils/notifications/volume-backup.ts:62",
+        "packages/server/src/utils/notifications/build-error.ts:52",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:32",
+        "packages/server/src/utils/notifications/build-success.ts:54"
       ]
     },
     "postgresql/telegram": {
@@ -3972,7 +3984,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:40",
+        "packages/server/src/utils/notifications/database-backup.ts:51",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:37",
+        "packages/server/src/utils/notifications/server-threshold.ts:47",
+        "packages/server/src/utils/notifications/volume-backup.ts:61",
+        "packages/server/src/utils/notifications/build-error.ts:51",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:31",
+        "packages/server/src/utils/notifications/build-success.ts:53"
       ]
     },
     "postgresql/discord": {
@@ -3986,7 +4006,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:39",
+        "packages/server/src/utils/notifications/database-backup.ts:50",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:36",
+        "packages/server/src/utils/notifications/server-threshold.ts:46",
+        "packages/server/src/utils/notifications/volume-backup.ts:60",
+        "packages/server/src/utils/notifications/build-error.ts:50",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:30",
+        "packages/server/src/utils/notifications/build-success.ts:52"
       ]
     },
     "postgresql/email": {
@@ -4000,7 +4028,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:38",
+        "packages/server/src/utils/notifications/database-backup.ts:49",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:35",
+        "packages/server/src/utils/notifications/server-threshold.ts:45",
+        "packages/server/src/utils/notifications/volume-backup.ts:59",
+        "packages/server/src/utils/notifications/build-error.ts:49",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:29",
+        "packages/server/src/utils/notifications/build-success.ts:51"
       ]
     },
     "postgresql/resend": {
@@ -4014,7 +4050,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:42",
+        "packages/server/src/utils/notifications/database-backup.ts:53",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:39",
+        "packages/server/src/utils/notifications/server-threshold.ts:49",
+        "packages/server/src/utils/notifications/volume-backup.ts:63",
+        "packages/server/src/utils/notifications/build-error.ts:53",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:33",
+        "packages/server/src/utils/notifications/build-success.ts:55"
       ]
     },
     "postgresql/gotify": {
@@ -4028,7 +4072,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:43",
+        "packages/server/src/utils/notifications/database-backup.ts:54",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:40",
+        "packages/server/src/utils/notifications/server-threshold.ts:50",
+        "packages/server/src/utils/notifications/volume-backup.ts:64",
+        "packages/server/src/utils/notifications/build-error.ts:54",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:34",
+        "packages/server/src/utils/notifications/build-success.ts:56"
       ]
     },
     "postgresql/ntfy": {
@@ -4042,7 +4094,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:44",
+        "packages/server/src/utils/notifications/database-backup.ts:55",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:41",
+        "packages/server/src/utils/notifications/server-threshold.ts:51",
+        "packages/server/src/utils/notifications/volume-backup.ts:65",
+        "packages/server/src/utils/notifications/build-error.ts:55",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:35",
+        "packages/server/src/utils/notifications/build-success.ts:57"
       ]
     },
     "postgresql/mattermost": {
@@ -4056,7 +4116,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:45",
+        "packages/server/src/utils/notifications/database-backup.ts:56",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:42",
+        "packages/server/src/utils/notifications/server-threshold.ts:52",
+        "packages/server/src/utils/notifications/volume-backup.ts:66",
+        "packages/server/src/utils/notifications/build-error.ts:56",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:36",
+        "packages/server/src/utils/notifications/build-success.ts:58"
       ]
     },
     "postgresql/custom": {
@@ -4070,7 +4138,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:46",
+        "packages/server/src/utils/notifications/database-backup.ts:57",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:43",
+        "packages/server/src/utils/notifications/server-threshold.ts:53",
+        "packages/server/src/utils/notifications/volume-backup.ts:67",
+        "packages/server/src/utils/notifications/build-error.ts:57",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:37",
+        "packages/server/src/utils/notifications/build-success.ts:59"
       ]
     },
     "postgresql/lark": {
@@ -4098,7 +4174,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:48",
+        "packages/server/src/utils/notifications/database-backup.ts:59",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:45",
+        "packages/server/src/utils/notifications/server-threshold.ts:55",
+        "packages/server/src/utils/notifications/volume-backup.ts:69",
+        "packages/server/src/utils/notifications/build-error.ts:59",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:39",
+        "packages/server/src/utils/notifications/build-success.ts:61"
       ]
     },
     "postgresql/teams": {
@@ -4112,7 +4196,15 @@
       ],
       "reads": [
         "packages/server/src/services/notification.ts",
-        "packages/server/src/utils/notifications/server-threshold.ts"
+        "packages/server/src/utils/notifications/server-threshold.ts",
+        "packages/server/src/utils/notifications/dokploy-backup.ts:49",
+        "packages/server/src/utils/notifications/database-backup.ts:60",
+        "packages/server/src/utils/notifications/docker-cleanup.ts:46",
+        "packages/server/src/utils/notifications/server-threshold.ts:56",
+        "packages/server/src/utils/notifications/volume-backup.ts:70",
+        "packages/server/src/utils/notifications/build-error.ts:60",
+        "packages/server/src/utils/notifications/dokploy-restart.ts:40",
+        "packages/server/src/utils/notifications/build-success.ts:62"
       ]
     },
     "postgresql/port": {
@@ -4137,7 +4229,8 @@
       ],
       "writes": [
         "packages/server/src/services/postgres.ts",
-        "apps/dokploy/server/api/routers/postgres.ts:471"
+        "apps/dokploy/server/api/routers/postgres.ts:471",
+        "packages/server/src/services/project-export-import/import.ts:431"
       ],
       "reads": [
         "packages/server/src/services/postgres.ts",
@@ -4217,7 +4310,8 @@
       ],
       "writes": [
         "packages/server/src/services/redis.ts",
-        "apps/dokploy/server/api/routers/redis.ts:452"
+        "apps/dokploy/server/api/routers/redis.ts:452",
+        "packages/server/src/services/project-export-import/import.ts:431"
       ],
       "reads": [
         "packages/server/src/services/redis.ts",
@@ -4682,14 +4776,15 @@
     },
     "files/dokploy-runtime-dir": {
       "node_type": "filesystem",
-      "kind": "Runtime state tree (/etc/dokploy in production, .docker in dev): Traefik YAML, acme.json, SSH keys, deployment logs, repos, Vector configs",
+      "kind": "Runtime state tree (/etc/dokploy in production, .docker in dev): Traefik YAML, acme.json, SSH keys, deployment logs, repos, Vector configs including container statistics JSON files",
       "declared_in": [
         "packages/server/src/constants/index.ts:127"
       ],
       "writes": [
         "packages/server/src/setup/traefik-setup.ts::createDefaultTraefikConfig",
         "packages/server/src/setup/vector-setup.ts::reconcileVectorAgent",
-        "packages/server/src/services/domain.ts"
+        "packages/server/src/services/domain.ts",
+        "packages/server/src/monitoring/utils.ts:216"
       ],
       "reads": [
         "apps/dokploy/server/wss/listen-deployment.ts::setupDeploymentLogsWebSocketServer"
@@ -4732,6 +4827,87 @@
         "apps/dokploy/components/layouts/update-server.tsx:34",
         "apps/dokploy/components/dashboard/project/add-template.tsx:92"
       ]
+    },
+    "localStorage/domains-view-mode": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "apps/dokploy/components/dashboard/application/domains/show-domains.tsx:276"
+      ],
+      "writes": [
+        "apps/dokploy/components/dashboard/application/domains/show-domains.tsx:276"
+      ],
+      "reads": [
+        "apps/dokploy/components/dashboard/application/domains/show-domains.tsx:116"
+      ]
+    },
+    "localStorage/projectsSort": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "apps/dokploy/components/dashboard/projects/show.tsx:93"
+      ],
+      "writes": [
+        "apps/dokploy/components/dashboard/projects/show.tsx:93"
+      ],
+      "reads": [
+        "apps/dokploy/components/dashboard/projects/show.tsx:79"
+      ]
+    },
+    "localStorage/projectsTagFilter": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "apps/dokploy/components/dashboard/projects/show.tsx:97"
+      ],
+      "writes": [
+        "apps/dokploy/components/dashboard/projects/show.tsx:97"
+      ],
+      "reads": [
+        "apps/dokploy/components/dashboard/projects/show.tsx:86"
+      ]
+    },
+    "localStorage/localServerData": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "apps/dokploy/components/dashboard/settings/web-server/local-server-config.tsx:60"
+      ],
+      "writes": [
+        "apps/dokploy/components/dashboard/settings/web-server/local-server-config.tsx:60"
+      ],
+      "reads": [
+        "apps/dokploy/components/dashboard/settings/web-server/local-server-config.tsx:38"
+      ]
+    },
+    "localStorage/enableAutoCheckUpdates": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "apps/dokploy/components/dashboard/settings/web-server/toggle-auto-check-updates.tsx:12"
+      ],
+      "writes": [
+        "apps/dokploy/components/dashboard/settings/web-server/toggle-auto-check-updates.tsx:12",
+        "apps/dokploy/components/layouts/update-server.tsx:36"
+      ],
+      "reads": [
+        "apps/dokploy/components/dashboard/settings/web-server/toggle-auto-check-updates.tsx:7",
+        "apps/dokploy/components/layouts/update-server.tsx:34",
+        "apps/dokploy/components/layouts/update-server.tsx:47"
+      ]
+    },
+    "localStorage/servicesSort": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId].tsx:322"
+      ],
+      "writes": [
+        "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId].tsx:322"
+      ],
+      "reads": [
+        "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId].tsx:316"
+      ]
     }
   },
   "config": [
@@ -4760,7 +4936,8 @@
         "packages/server/src/lib/auth-secret.ts:5"
       ],
       "reads": [
-        "packages/server/src/lib/auth-secret.ts:8"
+        "packages/server/src/lib/auth-secret.ts:8",
+        "packages/server/src/lib/auth-secret.ts:5"
       ]
     },
     {
@@ -4778,7 +4955,8 @@
         "packages/server/src/lib/encryption-secret.ts:3"
       ],
       "reads": [
-        "packages/server/src/lib/encryption-secret.ts:6"
+        "packages/server/src/lib/encryption-secret.ts:6",
+        "packages/server/src/lib/encryption-secret.ts:3"
       ]
     },
     {
@@ -4803,7 +4981,8 @@
         "apps/dokploy/utils/api.ts:23",
         "packages/server/src/services/admin.ts:185",
         "packages/server/src/setup/traefik-setup.ts:438",
-        "packages/server/src/utils/traefik/web-server.ts:46"
+        "packages/server/src/utils/traefik/web-server.ts:46",
+        "scripts/find-free-port.mjs:22"
       ]
     },
     {
@@ -4839,7 +5018,9 @@
         "apps/dokploy/server/utils/deploy.ts:15",
         "apps/dokploy/server/utils/backup.ts:34",
         "apps/dokploy/server/utils/deploy.ts:37",
-        "apps/dokploy/server/utils/deploy.ts:74"
+        "apps/dokploy/server/utils/deploy.ts:74",
+        "apps/api/src/index.ts:86",
+        "apps/schedules/src/index.ts:19"
       ]
     },
     {
@@ -5532,6 +5713,340 @@
       "reads": [
         "apps/dokploy/__test__/vitest.config.ts:7"
       ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dokploy.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/dokploy.yml:29",
+        ".github/workflows/deploy.yml:35",
+        ".github/workflows/monitoring.yml:28"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dokploy.yml:30"
+      ],
+      "reads": [
+        ".github/workflows/dokploy.yml:30",
+        ".github/workflows/deploy.yml:36",
+        ".github/workflows/monitoring.yml:29"
+      ]
+    },
+    {
+      "key": "DOCS_SYNC_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sync-openapi-docs.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/dokploy.yml:220",
+        ".github/workflows/sync-openapi-docs.yml:50"
+      ]
+    },
+    {
+      "key": "HOTFIX_PUSH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/hotfix-cherry-pick.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/hotfix-cherry-pick.yml:23",
+        ".github/workflows/hotfix-release.yml:22"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dokploy.yml:190"
+      ],
+      "reads": [
+        ".github/workflows/dokploy.yml:190"
+      ]
+    },
+    {
+      "key": "GH_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-pr.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/create-pr.yml:46"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_UMAMI_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/deploy.yml:47"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_UMAMI_WEBSITE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/deploy.yml:48"
+      ]
+    },
+    {
+      "key": "NIXPACKS_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:54",
+        ".github/workflows/pull-request.yml:29",
+        "packages/server/src/setup/server-setup.ts:834"
+      ],
+      "reads": [
+        ".github/workflows/pull-request.yml:31",
+        "packages/server/src/setup/server-setup.ts:836"
+      ]
+    },
+    {
+      "key": "RAILPACK_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:61",
+        ".github/workflows/pull-request.yml:36",
+        "packages/server/src/setup/server-setup.ts:844",
+        "packages/server/src/utils/builders/railpack.ts:89"
+      ],
+      "reads": [
+        ".github/workflows/pull-request.yml:38",
+        "packages/server/src/setup/server-setup.ts:846"
+      ]
+    },
+    {
+      "key": "DOKPLOY_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/upgrade-integration-test.yml:140"
+      ],
+      "reads": [
+        ".github/workflows/dokploy.yml:176"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dokploy.yml:9",
+        ".github/workflows/monitoring.yml:8"
+      ],
+      "reads": [
+        ".github/workflows/dokploy.yml:43",
+        ".github/workflows/monitoring.yml:41"
+      ]
+    },
+    {
+      "key": "NPM_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dokploy.yml:197"
+      ],
+      "reads": [
+        ".github/workflows/dokploy.yml:225",
+        ".github/workflows/dokploy.yml:257"
+      ]
+    },
+    {
+      "key": "DOKPLOY_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/upgrade-integration-test.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/upgrade-integration-test.yml:338"
+      ]
+    },
+    {
+      "key": "DOKPLOY_SERVICE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/upgrade-integration-test.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/upgrade-integration-test.yml:340"
+      ]
+    },
+    {
+      "key": "DOKPLOY_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/upgrade-integration-test.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/upgrade-integration-test.yml:161"
+      ]
+    },
+    {
+      "key": "CLAUDE_PROJECT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/assign-worktree-port.sh:16"
+      ],
+      "reads": [
+        "scripts/assign-worktree-port.sh:16",
+        ".claude/settings.json:12",
+        ".claude/settings.json:16"
+      ]
+    },
+    {
+      "key": "DOKPLOY_BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/spawn-agent-worktree.sh:54"
+      ],
+      "reads": [
+        ".claude/skills/fix-issue/SKILL.md:20"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-pr.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/create-pr.yml:22",
+        ".github/workflows/create-pr.yml:27",
+        ".github/workflows/create-pr.yml:36",
+        ".github/workflows/create-pr.yml:44"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/deploy.yml:25",
+        ".github/workflows/deploy.yml:27",
+        ".github/workflows/deploy.yml:29",
+        ".github/workflows/deploy.yml:65",
+        ".github/workflows/deploy.yml:67",
+        ".github/workflows/deploy.yml:99",
+        ".github/workflows/deploy.yml:101",
+        ".github/workflows/dokploy.yml:43",
+        ".github/workflows/dokploy.yml:86",
+        ".github/workflows/dokploy.yml:166",
+        ".github/workflows/dokploy.yml:167",
+        ".github/workflows/monitoring.yml:41",
+        ".github/workflows/monitoring.yml:78",
+        ".github/workflows/upgrade-integration-test.yml:102",
+        ".github/workflows/upgrade-integration-test.yml:174",
+        ".github/workflows/upgrade-integration-test.yml:231",
+        ".github/workflows/upgrade-integration-test.yml:232",
+        ".github/workflows/upgrade-integration-test.yml:246",
+        ".github/workflows/upgrade-integration-test.yml:257",
+        ".github/workflows/upgrade-integration-test.yml:276",
+        ".github/workflows/upgrade-integration-test.yml:280",
+        ".github/workflows/upgrade-integration-test.yml:284"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/deploy.yml:26",
+        ".github/workflows/deploy.yml:64",
+        ".github/workflows/deploy.yml:98",
+        ".github/workflows/dokploy.yml:35",
+        ".github/workflows/dokploy.yml:38",
+        ".github/workflows/dokploy.yml:78",
+        ".github/workflows/dokploy.yml:81",
+        ".github/workflows/dokploy.yml:121",
+        ".github/workflows/dokploy.yml:133",
+        ".github/workflows/monitoring.yml:34",
+        ".github/workflows/monitoring.yml:36",
+        ".github/workflows/monitoring.yml:71",
+        ".github/workflows/monitoring.yml:73",
+        ".github/workflows/monitoring.yml:109",
+        ".github/workflows/monitoring.yml:116"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dokploy.yml:228"
+      ],
+      "reads": [
+        ".github/workflows/dokploy.yml:228",
+        ".github/workflows/dokploy.yml:260",
+        ".github/workflows/dokploy.yml:282"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dokploy.yml:240"
+      ],
+      "reads": [
+        ".github/workflows/dokploy.yml:240",
+        ".github/workflows/dokploy.yml:247",
+        ".github/workflows/dokploy.yml:268",
+        ".github/workflows/dokploy.yml:290"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dokploy.yml:240"
+      ],
+      "reads": [
+        ".github/workflows/dokploy.yml:240",
+        ".github/workflows/dokploy.yml:247",
+        ".github/workflows/dokploy.yml:268",
+        ".github/workflows/dokploy.yml:290"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pull-request.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/pull-request.yml:42"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/upgrade-integration-test.yml:171"
+      ],
+      "reads": [
+        ".github/workflows/upgrade-integration-test.yml:171"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/upgrade-integration-test.yml:432"
+      ],
+      "reads": [
+        ".github/workflows/upgrade-integration-test.yml:432"
+      ]
     }
   ],
   "gaps": [
@@ -5564,7 +6079,7 @@
       "class": "secret_in_source"
     },
     {
-      "what": "The addresses behind SERVER_URL (@dokploy/api), JOBS_URL (@dokploy/schedules), REDIS_URL, INNGEST_BASE_URL and the monitoring agent's url and urlCallback are set at deployment and no file of the repository holds the production values; the calls are joined to their module by path (apps/dokploy/server/utils/deploy.ts:11, apps/dokploy/server/utils/backup.ts:30, apps/monitoring/monitoring/monitor.go:250).",
+      "what": "The addresses behind SERVER_URL (@dokploy/api), JOBS_URL (@dokploy/schedules), REDIS_URL and the monitoring agent's url and urlCallback are set at deployment and no file of the repository holds the production values; the calls are joined to their module by path (apps/dokploy/server/utils/deploy.ts:11, apps/dokploy/server/utils/backup.ts:30, apps/monitoring/monitoring/monitor.go:250). The API template comments on the production address of INNGEST_BASE_URL at apps/api/.env.example:6.",
       "class": "address_from_environment"
     },
     {
@@ -5574,6 +6089,10 @@
     {
       "what": "Components that nothing uses: apps/dokploy/components/shared/ChatwootWidget.tsx is imported by no file, the Umami build arguments of .github/workflows/deploy.yml:47-48 reach only commented lines of Dockerfile.cloud:19-23, and the LEMON_SQUEEZY_* keys of apps/api/.env.example:1-2 are read nowhere. None is listed as an external or as configuration. The email templates notion-magic-link, plaid-verify-identity, stripe-welcome and vercel-invite-user under packages/server/src/emails/emails are samples of React Email that no code sends.",
       "class": "dead_code"
+    },
+    {
+      "class": "dead_code",
+      "what": "HOSTNAME set in Dockerfile.server:38 and Dockerfile.schedule:38 is not read by the application code of those two entry points."
     }
   ]
 }

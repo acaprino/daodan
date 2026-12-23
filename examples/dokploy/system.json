@@ -1726,7 +1726,7 @@
         "packages/server/src/utils/tracking/hubspot.ts:102",
         "apps/dokploy/components/shared/analytics.tsx:59"
       ],
-      "what": "CRM platform receiving cloud user sign-up submissions and lifecycle updates.",
+      "what": "CRM receiving cloud sign-up submissions and contact deletion requests.",
       "proof": [
         {
           "at": "packages/server/src/utils/tracking/hubspot.ts:102",
@@ -6213,11 +6213,19 @@
         },
         {
           "from": "tRPC and OpenAPI endpoints",
-          "to": "Project and service records",
+          "to": "Build and deployment engine",
           "data": "patch of the file",
-          "kind": "scrive",
+          "kind": "chiama",
           "cite": "apps/dokploy/server/api/routers/patch.ts:260",
           "has": "const result = await createPatch"
+        },
+        {
+          "from": "Build and deployment engine",
+          "to": "Project and service records",
+          "kind": "scrive",
+          "data": "patch of the file",
+          "cite": "packages/server/src/services/patch.ts:24",
+          "has": ".insert(patch)"
         },
         {
           "from": "Project and service records",
@@ -7473,11 +7481,19 @@
         },
         {
           "from": "tRPC and OpenAPI endpoints",
-          "to": "Server, backup and integration records",
+          "to": "Scheduled command runner",
           "data": "schedule record",
-          "kind": "scrive",
+          "kind": "chiama",
           "cite": "apps/dokploy/server/api/routers/schedule.ts:66",
           "has": "const newSchedule = await createSchedule"
+        },
+        {
+          "from": "Scheduled command runner",
+          "to": "Server, backup and integration records",
+          "kind": "scrive",
+          "data": "schedule record",
+          "cite": "packages/server/src/services/schedule.ts:95",
+          "has": ".insert(schedules)"
         },
         {
           "from": "tRPC and OpenAPI endpoints",
@@ -11751,6 +11767,137 @@
           "what": "Cloud server set to error"
         }
       ]
+    },
+    {
+      "name": "Import existing Docker networks",
+      "area": "esercizio",
+      "nodes": [
+        "Operator",
+        "Infrastructure and monitoring screens",
+        "tRPC and OpenAPI endpoints",
+        "Build and deployment engine",
+        "Docker",
+        "Project and service records"
+      ],
+      "types": [
+        "funzionale"
+      ],
+      "entries": [
+        {
+          "node": "Operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose existing networks to import."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Infrastructure and monitoring screens",
+          "kind": "attiva",
+          "data": "Confirm import.",
+          "cite": "apps/dokploy/components/dashboard/networks/sync-networks.tsx:295",
+          "has": "onClick={onImport}"
+        },
+        {
+          "from": "Infrastructure and monitoring screens",
+          "to": "tRPC and OpenAPI endpoints",
+          "kind": "chiama",
+          "data": "Selected network names and server.",
+          "cite": "apps/dokploy/components/dashboard/networks/sync-networks.tsx:53",
+          "has": "importMutation.mutateAsync"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Build and deployment engine",
+          "kind": "chiama",
+          "data": "Import selected networks.",
+          "cite": "apps/dokploy/server/api/routers/network.ts:92",
+          "has": "importDockerNetworks("
+        },
+        {
+          "from": "Build and deployment engine",
+          "to": "Docker",
+          "kind": "chiama",
+          "data": "Inspect the existing Docker network.",
+          "cite": "packages/server/src/services/network.ts:191",
+          "has": ".inspect()"
+        },
+        {
+          "from": "Build and deployment engine",
+          "to": "Project and service records",
+          "kind": "scrive",
+          "data": "Add an importable network row. Reserved and unsupported networks return errors.",
+          "cite": "packages/server/src/services/network.ts:197",
+          "has": ".insert(network)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Project and service records",
+          "what": "Supported networks are recorded in the project database. Individual failures are reported."
+        }
+      ]
+    },
+    {
+      "name": "Configure intrusion protection on a managed server",
+      "area": "esercizio",
+      "nodes": [
+        "Administrator",
+        "Settings and administration screens",
+        "tRPC and OpenAPI endpoints",
+        "Server setup service",
+        "Managed host"
+      ],
+      "types": [
+        "funzionale"
+      ],
+      "entries": [
+        {
+          "node": "Administrator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Submit the Fail2ban settings."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Settings and administration screens",
+          "kind": "attiva",
+          "data": "Confirm the configuration form.",
+          "cite": "apps/dokploy/components/dashboard/settings/servers/security/fail2ban-tab.tsx:174",
+          "has": "handleSubmit(onSubmit)"
+        },
+        {
+          "from": "Settings and administration screens",
+          "to": "tRPC and OpenAPI endpoints",
+          "kind": "chiama",
+          "data": "Send server ID and jail configuration.",
+          "cite": "apps/dokploy/components/dashboard/settings/servers/security/fail2ban-tab.tsx:98",
+          "has": "configure.mutateAsync"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Server setup service",
+          "kind": "chiama",
+          "data": "Apply the requested settings.",
+          "cite": "apps/dokploy/server/api/routers/server-security.ts:88",
+          "has": "configureFail2ban("
+        },
+        {
+          "from": "Server setup service",
+          "to": "Managed host",
+          "kind": "chiama",
+          "data": "Run the remote configuration including the panel IP exclusion.",
+          "cite": "packages/server/src/services/server-security.ts:254",
+          "has": "await runRemote("
+        }
+      ],
+      "effects": [
+        {
+          "node": "Managed host",
+          "what": "The managed host receives the jail configuration or the API reports a remote error."
+        }
+      ]
     }
   ],
   "areas": [
@@ -11834,12 +11981,12 @@
       "why": "The CI writes to them and downloads install.sh from the website repository (.github/workflows/dokploy.yml:173, .github/workflows/sync-openapi-docs.yml:78), but their code is in other repositories, outside this checkout. The flows show the exchange and stop there."
     },
     {
-      "what": "Download sites of the tools installed on managed hosts, and browser assets: get.docker.com, rclone.org, nixpacks.com, railpack.com, the buildpacks release on GitHub, Google Fonts and Gravatar",
+      "what": "Download sites of the tools installed on managed hosts, and browser assets: get.docker.com, rclone.org, nixpacks.com, railpack.com, the buildpacks release on GitHub, Google Fonts and Gravatar Also download.docker.com (packages/server/src/setup/server-setup.ts:570) and Docker Compose releases.",
       "why": "They supply an installation script, a font or a picture and take no part in the behaviour of the product, so they are not nodes of this map. References: packages/server/src/setup/server-setup.ts:658, 765, 835, 845 and 876, apps/dokploy/pages/_app.tsx:6, apps/dokploy/components/dashboard/settings/profile/profile-form.tsx:92."
     },
     {
       "what": "Procedures of the tRPC API without a flow of their own: the MySQL, MariaDB, MongoDB, Redis and libSQL routers, custom roles, whitelabeling, tags, the overview, ports, redirects, basic access rules and mounts of an application, Docker images, volumes and disk usage",
-      "why": "The 65 router files expose hundreds of procedures. The five other database engines follow the same steps as the PostgreSQL flow with their own files in packages/server/src/services. The remaining procedures read or write settings through the same screen, API and database path. They are members of the nodes of this map."
+      "why": "The 65 router files expose hundreds of procedures. The five other database engines follow the same steps as the PostgreSQL flow with their own files in packages/server/src/services. The remaining procedures read or write settings through the same screen, API and database path. They are members of the nodes of this map. The router inventory also includes environments, SSH keys, swarm and server security. Only selected procedures are shown."
     },
     {
       "what": "Shipping of the audit lines from standard output to ClickHouse",
