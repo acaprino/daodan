@@ -4601,6 +4601,14 @@ isola due progetti in cui una correzione aveva cambiato l’errore.
 Il [recupero del processo attivo](../../../benchmarks/module-runtime/README.md#recovering-a-live-benchmark)
 permette di interrogare la stessa esecuzione dopo un’interruzione del client.
 
+**Controllo del 23 dicembre, giro 98.** Nel [pilota già svolto](../../../benchmarks/minimum-product/pilot.md#receipts-and-cost)
+le 28 richieste senza risposta su 59 raggiungono il limite di generazione. In 23 casi il modello
+si ferma prima di scrivere la risposta e in cinque produce un JSON incompleto.
+Nel [confronto successivo alla PR #194](../../../benchmarks/module-runtime/README.md#result-of-the-two-correction-checks)
+restano i 267 test superati di Alacritty e i cinque falliti di LLDAP. Due correzioni richieste,
+nessuna risposta completa. Su questi due progetti, 18,56 minuti in Kiri e 392.300 caratteri
+in ingresso. Resta da dimostrare un miglioramento dopo una correzione effettivamente eseguita.
+
 **Scheda originale del foglio Jira.** Titolo: Confrontare piano nativo, piano IA e correzioni. Bloccata da: D19.1, D07.3, D07.2. Sblocca: D19.3.
 
 - Lavoro richiesto: Ripetere il pilota sugli stessi cinque progetti. Fissare obiettivi e ripetizioni prima delle prove e conteggiare le correzioni senza sommare due volte la stessa sessione.

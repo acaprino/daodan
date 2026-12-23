@@ -301,6 +301,15 @@ def test_suite_environment_requires_the_pinned_job_and_records_only_counts(monke
             environment(record, item, {}, {**control, **changed}, "ci")
 
 
+def test_limit_diagnostics_keep_only_known_causes_of_unanswered_calls():
+    calls = [{"sent_chars": 1, "answered": False, "output_limit": cause}
+             for cause in ("before_answer", "partial_json", "before_answer", "unspecified", "private", None)]
+    calls.append({"sent_chars": 2, "answered": True, "output_limit": "partial_json"})
+    usage = PILOT["usage"]({"gateway": {"profile": "janura-bench", "calls": calls}})
+    assert usage == {"calls": 7, "answered": 1, "sent_chars": 8, "peak_module_chars": None,
+                     "output_limits": {"before_answer": 2, "partial_json": 1, "unspecified": 1}}
+
+
 def test_pilot_keeps_initial_and_final_observations_and_meters_an_unchanged_reply():
     call = {"answered": True, "sent_chars": 80, "attempts": 2, "prompt": "private"}
     gateway = {"profile": "janura-bench", "calls": [call, {"answered": False, "sent_chars": 30}]}

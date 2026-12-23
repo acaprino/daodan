@@ -4536,7 +4536,8 @@
     "benchmarks/minimum-product/results/pilot-2026-12-22-output-reverse.jsonl",
     "benchmarks/minimum-product/results/pilot-2026-12-23-control-fwd.jsonl",
     "benchmarks/minimum-product/results/pilot-2026-12-23-control-reverse.jsonl",
-    "benchmarks/module-runtime/modal_corpus.py"
+    "benchmarks/module-runtime/modal_corpus.py",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-correction.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -4575,6 +4576,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Fissato un controllo separato delle correzioni su LLDAP e Alacritty dopo la PR #194. Il registro privato conserva gli identificativi per recuperare i risultati originali."
+    },
+    {
+     "giro": 98,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Dopo la PR #194 Janura risponde a 9 richieste iniziali su 11. LLDAP esaurisce lo spazio su entrambe le richieste di correzione. Nessun nuovo piano eseguito. Restano 267 test superati su Alacritty e cinque falliti su LLDAP."
     }
    ]
   },
@@ -4633,6 +4640,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Tre coppie sui cinque progetti senza perdita né recupero. Mediane Kiri di 47,44, 44,62 e 49,08 minuti. Quattro tempi parziali nella terza coppia. Dieci ritorni alla base su 15 visite assistite. Janura resta su richiesta a 16.384 token, campione esteso rinviato."
+    },
+    {
+     "giro": 98,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Sulle tre coppie già misurate, tutte le 28 risposte mancanti raggiungono il limite di generazione. Ventitré prima della risposta e cinque durante il JSON. Invariate le soglie e la decisione."
     }
    ]
   },
@@ -7418,6 +7431,18 @@
    "testa": "9663f53c9d67d1cd628503bd668a31f390f9343e",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 98,
+   "data": "2026-12-23",
+   "testa": "0f26aef1740a64e987ae418acc7266563658426c",
+   "eseguite": [
+    "D19.2",
+    "D19.3"
    ],
    "chiuse": [],
    "riparazione": false,

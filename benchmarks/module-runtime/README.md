@@ -1830,3 +1830,33 @@ Both recorded runs stopped after the first 950 tests. Treat those failures as
 sensitive to recording. Turning off child tracing changes neither failure and
 would lose calls in [LLDAP](#what-recording-changes-in-cargo-tests). Keep the
 [recorder setting](../../docs/adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md).
+
+### Result of the two correction checks
+
+**Example.** Cedar's test plan arrives, but the response to the failing server log
+runs out of space before the model writes an answer. The first test still counts.
+There is no second launch to compare.
+
+[Run at `0351a80d6`](https://modal.com/apps/alfio-caprino/main/ap-reuQQ3yVMyNBeeTxu7ZNc6) ·
+[Two receipts](../minimum-product/results/pilot-2026-12-23-correction.jsonl) ·
+[Fixed protocol](#checking-the-correction-loop-after-the-pilot)
+
+| Project | Initial answers | Correction answers | Input characters, initial + correction | Kiri seconds | Outcome |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Alacritty | 3/3 | No request | 64,424 + 0 | 383.1 | 267 passed. Ready window with zero controls. No interaction evidence |
+| LLDAP | 6/8 | 0/2 | 268,531 + 59,345 | 730.5 | 170 passed, five failed. No server response. Two additional proposals with no verified gain |
+
+Both initial plans were partial. Neither used the base fallback. All four missing
+replies hit the output limit before an answer. The two correction requests took
+144.54 and 143.38 seconds under a 300 s timeout. Kiri ran no revision. The two
+projects retained their previous outcomes after 18.56 Kiri minutes and 392,300
+input characters. Peak per module and round was 91,866. There is no live evidence
+here of progress from a correction or of a regression in [PR #194](https://github.com/acaprino/daodan/pull/194).
+Keep the [existing decision](../minimum-product/pilot.md#d193-on-23-december-2026).
+
+[154 checks passed](https://modal.com/apps/alfio-caprino/main/ap-OsFQj08QQElyu7DpARN7ta)
+with nine skips. The [comparison](../minimum-product/test_pilot_comparison.py)
+checks the original observations, input totals and absence of a second execution.
+The [public projection](pilot_evidence.py) accepts only the three output-limit
+categories of the [reader](../../tests/corpus_reader.py). An unclassified failure
+stays unclassified. Provider text stays private.

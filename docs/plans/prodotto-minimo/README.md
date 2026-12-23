@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 97.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 98.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -153,8 +153,10 @@ su Koa si perde una suite. Il limite resta a 16.384 token.
 nessun progetto perde o guadagna obiettivi verificati. In 10 visite su 15 Daodan torna
 al piano di base. Le altre cinque hanno prove parziali. Janura resta su richiesta.
 La prova estesa attende risposte complete e confrontabili.
-Sul [controllo separato di LLDAP e Alacritty](../../../benchmarks/module-runtime/README.md#checking-the-correction-loop-after-the-pilot)
-misuriamo se una correzione produce una nuova osservazione dopo la PR #194.
+Nei dati salvati, 23 risposte hanno esaurito lo spazio prima di iniziare a scrivere
+e cinque durante la scrittura. Nel [controllo dopo la PR #194](../../../benchmarks/module-runtime/README.md#result-of-the-two-correction-checks)
+Janura risponde a nove richieste iniziali su undici. Su LLDAP le due richieste di correzione
+esauriscono lo spazio prima della risposta. Nessuna nuova esecuzione da confrontare.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).

@@ -771,6 +771,12 @@ use a later revision and cannot add credit here.
 | 3 | [Base](results/pilot-2026-12-23-base-3.jsonl) · [Janura](results/pilot-2026-12-23-janura-3.jsonl) | ≈3,207.2 / ≈2,857.6 / ≈2,993.8 | 10/20 | 3 | 1 | 58,756 |
 
 Janura answered 26 of 52 initial requests and five of seven correction requests.
+The [reader](../../tests/corpus_reader.py) reported output limits on all 28 missing
+replies. In 23 cases the limit came before any answer, in five during the JSON.
+These counts come from the saved requests. The [reverse trial](../module-runtime/README.md#reversing-the-order-on-2223-december-2026)
+does not support raising the limit for every project. A [separate check after PR #194](../module-runtime/README.md#result-of-the-two-correction-checks)
+retained the first observations but produced no executable correction.
+
 Only LLDAP reached correction. It ended with failed inference, an unchanged plan, then
 failed inference respectively. The initial Kiri times subtract only the execution of a
 correction from the final Kiri time. The phase clock gives 134.2 and 133.4 seconds in

@@ -65,8 +65,12 @@ def usage(source):
         raise ValueError("unexpected planner endpoint")
     calls = gateway["calls"]
     totals = module_inputs(calls)
+    # Publish only the reader's known categories. An unanswered call alone cannot identify the cause.
+    limits = Counter(call["output_limit"] for call in calls if not call["answered"]
+                     and call.get("output_limit") in ("before_answer", "partial_json", "unspecified"))
     return {"calls": len(calls), "answered": sum(call["answered"] for call in calls),
             "sent_chars": sum(map(sent_characters, calls)),
+            **({"output_limits": dict(limits)} if limits else {}),
             "peak_module_chars": max(totals.values()) if totals else None}
 
 

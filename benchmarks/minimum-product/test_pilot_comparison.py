@@ -49,18 +49,19 @@ def observations(name):
     return apps, ready, passed, suites
 
 
+def outcomes(apps):
+    return Counter((a["root"], a["declared_in"], a["state"], a.get("probe", {}).get("status"),
+                    tuple((t["path"], t["state"], t.get("exit")) for t in a.get("tests", []))) for a in apps)
+
+
+def standalone(data):
+    # Standalone suites run once, regardless of how many starts get another attempt.
+    return [(run["root"], run["runner"], run["exit_code"], run.get("tests"))
+            for observer in data["other_tests"] for run in observer["runs"]]
+
+
 def test_three_pairs_preserve_observations_and_separate_fallbacks_from_model_answers():
-    def outcomes(apps):
-        return Counter((a["root"], a["declared_in"],
-            a["state"], a.get("probe", {}).get("status"),
-            tuple((t["path"], t["state"], t.get("exit")) for t in a.get("tests", [])),
-        ) for a in apps)
-
-    def standalone(data):
-        # Standalone suites run once, regardless of how many starts get another attempt.
-        return [(run["root"], run["runner"], run["exit_code"], run.get("tests"))
-                for observer in data["other_tests"] for run in observer["runs"]]
-
+    limits = Counter()
     base_seconds, initial_seconds, final_seconds = [], [], []
     fallbacks, calls, answers, peaks = [], 0, 0, []
     for repeat in range(1, 4):
@@ -82,6 +83,9 @@ def test_three_pairs_preserve_observations_and_separate_fallbacks_from_model_ans
             for usage in [plan["usage"], *(t["usage"] for t in plan["rounds"] if t["round"])]:
                 calls += usage["calls"]
                 answers += usage["answered"]
+                stages = usage.get("output_limits", {})
+                assert usage["calls"] == usage["answered"] + sum(stages.values())
+                limits.update(stages)
                 if usage["calls"]:
                     peaks.append(usage["peak_module_chars"])
         fallbacks.append(sum(bool(r["planner"]["fallback"]) for r in assisted))
@@ -92,8 +96,34 @@ def test_three_pairs_preserve_observations_and_separate_fallbacks_from_model_ans
 
     assert fallbacks == [3, 4, 3]
     assert (answers, calls, max(peaks)) == (31, 59, 69337)
+    assert limits == {"before_answer": 23, "partial_json": 5}
     assert [round(median(times) / 60, 2) for times in (base_seconds, initial_seconds, final_seconds)] == [
         47.44, 44.62, 49.08]
+
+
+def test_an_unanswered_correction_runs_no_revision_and_keeps_the_initial_evidence():
+    path = HERE / "results" / "pilot-2026-12-23-correction.jsonl"
+    rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+    base = {row["case"]: row for row in records("2026-12-23-base-1")}
+    assert [r["case"] for r in rows] == ["alacritty", "lldap"]
+    assert {r["daodan"][:9] for r in rows} == {"0351a80d6"}
+    for row in rows:
+        old, plan = base[row["case"]], row["planner"]
+        assert row["commit"] == old["commit"] and row["state"] == "ran" and not plan["fallback"]
+        assert "argv" not in json.dumps(row)
+        assert outcomes(row["apps"]) == outcomes(plan["rounds"][0]["apps"]) == outcomes(old["apps"])
+        assert standalone(row) == standalone(old)
+    alacritty, lldap = (r["planner"] for r in rows)
+    assert alacritty["end"] == "not_needed" and len(alacritty["rounds"]) == 1
+    assert rows[0]["apps"][0]["controls"] == 0 and lldap["end"] == "inference_failed"
+    _, correction = lldap["rounds"]
+    assert "apps" not in correction and "seconds" not in correction
+    assert correction["usage"]["output_limits"] == {"before_answer": 2}
+    assert lldap["usage"]["output_limits"] == {"before_answer": 2}
+    meters = [alacritty["usage"], lldap["usage"], correction["usage"]]
+    assert [(m["answered"], m["calls"]) for m in meters] == [(3, 3), (6, 8), (0, 2)]
+    assert sum(m["sent_chars"] for m in meters) == 392300
+    assert round(sum(r["kiri_seconds"] for r in rows), 1) == 1113.6
 
 
 def test_reverse_output_trial_keeps_the_pins_and_counts_only_one_new_invocation():
