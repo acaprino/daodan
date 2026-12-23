@@ -3,7 +3,7 @@
   "root": "stack-lobsters-28bc8d6b",
   "scope": "sistema",
   "commit": "28bc8d6b53f405cf0d7b18e16f4c5b2f7448e470",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Lobsters",
@@ -60,7 +60,9 @@
         "app/controllers/home_controller.rb",
         "app/views/home",
         "app/views/stories/_listdetail.html.erb",
-        "app/models/stories_paginator.rb"
+        "app/models/stories_paginator.rb",
+        "app/controllers/origins_controller.rb",
+        "app/views/origins"
       ],
       "on": [
         "Browser"
@@ -76,7 +78,9 @@
         "GET /domains/:id",
         "GET /origins/:identifier",
         "GET /categories/:category",
-        "GET /~:user/stories"
+        "GET /~:user/stories",
+        "GET /hottest",
+        "GET /domains/:id/origins"
       ],
       "proof": [
         {
@@ -152,7 +156,11 @@
         "GET /stories/new",
         "GET /stories/:id/edit",
         "POST /stories",
-        "POST /stories/preview"
+        "POST /stories/preview",
+        "PATCH /stories/:id",
+        "PATCH /stories/:story_id/destroy",
+        "PATCH /stories/:story_id/undelete",
+        "DELETE /stories/:id"
       ],
       "proof": [
         {
@@ -295,7 +303,9 @@
         "POST /messages",
         "GET /messages/:id",
         "DELETE /messages/:id",
-        "POST /messages/batch_delete"
+        "POST /messages/batch_delete",
+        "POST /messages/:message_id/keep_as_new",
+        "POST /messages/:message_id/mod_note"
       ],
       "proof": [
         {
@@ -350,7 +360,8 @@
         "POST /login/2fa_verify",
         "GET /login/forgot_password",
         "POST /login/reset_password",
-        "GET /login/set_new_password"
+        "GET /login/set_new_password",
+        "POST /login/set_new_password"
       ],
       "proof": [
         {
@@ -430,7 +441,11 @@
         "POST /settings/deactivate",
         "GET /settings/2fa",
         "POST /settings/2fa_auth",
-        "POST /settings/2fa_update"
+        "POST /settings/2fa_update",
+        "GET /settings/2fa_enroll",
+        "GET /settings/2fa_verify",
+        "POST /settings/update_avatar_source",
+        "GET /settings/mastodon_authentication"
       ],
       "proof": [
         {
@@ -540,7 +555,11 @@
         "POST /hat_requests",
         "POST /hat_requests/:id/approve",
         "POST /hat_requests/:id/reject",
-        "POST /hats/:id/doff_by_user"
+        "POST /hats/:id/doff_by_user",
+        "GET /hats/:id/edit",
+        "GET /hats/:id/doff",
+        "POST /hats/:id/update_in_place",
+        "POST /hats/:id/update_by_recreating"
       ],
       "proof": [
         {
@@ -698,7 +717,9 @@
         "POST /mod/mails",
         "GET /mod/mails/:id",
         "PATCH /mod/mails/:id",
-        "POST /mod/mail_messages"
+        "POST /mod/mail_messages",
+        "GET /mod/mails/new",
+        "GET /mod/mails/:id/edit"
       ],
       "proof": [
         {
@@ -730,7 +751,8 @@
         "POST /mod/domains_ban/:id",
         "GET /mod/origins/:identifier/edit",
         "PATCH /mod/origins_ban/:identifier",
-        "POST /mod/origins_ban/:identifier"
+        "POST /mod/origins_ban/:identifier",
+        "POST /mod/domains"
       ],
       "proof": [
         {
@@ -765,7 +787,9 @@
         "POST /mod/tags",
         "GET /mod/reparents/new",
         "POST /mod/reparents",
-        "DELETE /mod/comments/:id"
+        "DELETE /mod/comments/:id",
+        "GET /mod/tags/:id/edit",
+        "PATCH /mod/tags/:id"
       ],
       "proof": [
         {
@@ -840,7 +864,11 @@
         "POST /comments/:id/delete",
         "POST /comments/:id/undelete",
         "POST /comments/:id/disown",
-        "GET /c/:id"
+        "GET /c/:id",
+        "GET /comments/:id",
+        "GET /comments/:id/edit",
+        "GET /comments/:id/reply",
+        "GET /c/:id.json"
       ],
       "proof": [
         {
@@ -1539,7 +1567,8 @@
         "hatchbox",
         ".hatchbox/pre-build",
         ".hatchbox/post-deploy",
-        "script"
+        "script",
+        "lib/tasks/update_banned_url_shorteners.rake"
       ],
       "on": [
         "Hatchbox"
@@ -2743,13 +2772,30 @@
       "mode": "mail protocol",
       "what": "The mail server that takes the outgoing e-mails.",
       "evidence": [
-        "config/initializers/email.rb:3",
-        "hatchbox/main.cf:74"
+        "config/initializers/email.rb:3"
       ],
       "proof": [
         {
           "at": "config/initializers/email.rb:3",
           "has": "SMTP_HOST"
+        }
+      ]
+    },
+    {
+      "name": "PostShiba",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "relay of the outgoing e-mail",
+      "mode": "authenticated mail submission",
+      "what": "The mail service through which Postfix sends what comes from the site's domain.",
+      "evidence": [
+        "hatchbox/main.cf:74"
+      ],
+      "proof": [
+        {
+          "at": "hatchbox/main.cf:74",
+          "has": "smtp.postshiba.com"
         }
       ]
     },
@@ -2865,6 +2911,25 @@
       ]
     },
     {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "update of the dependencies",
+      "mode": "pull requests on a daily schedule",
+      "what": "Proposes the new versions of Brakeman, the only gem allowed.",
+      "evidence": [
+        ".github/dependabot.yml:3"
+      ],
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:3",
+          "has": "package-ecosystem: bundler"
+        }
+      ]
+    },
+    {
       "name": "Backup repository",
       "type": "servizio o API",
       "position": "unseen",
@@ -2949,7 +3014,8 @@
       "nodes": [
         "Login",
         "User",
-        "Session"
+        "Session",
+        "Member"
       ],
       "entries": [
         {
@@ -2965,6 +3031,30 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Login",
+          "to": "Session",
+          "data": "token of the login still to confirm",
+          "kind": "scrive",
+          "cite": "app/controllers/login_controller.rb:76",
+          "has": "session[:twofa_u] = "
+        },
+        {
+          "from": "Member",
+          "to": "Login",
+          "data": "time-based code",
+          "kind": "usa",
+          "cite": "app/views/login/twofa.html.erb:16",
+          "has": "f.submit \"Login\""
+        },
+        {
+          "from": "Session",
+          "to": "Login",
+          "data": "token of the login still to confirm",
+          "kind": "legge",
+          "cite": "app/controllers/login_controller.rb:225",
+          "has": "session_token: session[:twofa_u]"
+        },
         {
           "from": "User",
           "to": "Login",
@@ -3328,6 +3418,58 @@
       ]
     },
     {
+      "name": "Logout",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Member",
+        "Settings",
+        "Login",
+        "Session"
+      ],
+      "entries": [
+        {
+          "node": "Settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "Logout link"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Session",
+          "what": "the session is closed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Member",
+          "to": "Settings",
+          "data": "confirmation",
+          "kind": "usa",
+          "cite": "app/views/settings/index.html.erb:4",
+          "has": "Logout"
+        },
+        {
+          "from": "Settings",
+          "to": "Login",
+          "data": "request",
+          "kind": "chiama",
+          "cite": "app/views/settings/index.html.erb:5",
+          "has": "logout_path"
+        },
+        {
+          "from": "Login",
+          "to": "Session",
+          "data": "closed session",
+          "kind": "scrive",
+          "cite": "app/controllers/login_controller.rb:23",
+          "has": "reset_session"
+        }
+      ]
+    },
+    {
       "name": "Story list reading",
       "area": "funzioni principali",
       "types": [
@@ -3338,7 +3480,8 @@
         "Browser",
         "Story lists",
         "Story",
-        "Cache entry"
+        "Cache entry",
+        "Page cache"
       ],
       "entries": [
         {
@@ -3385,6 +3528,14 @@
           "kind": "scrive",
           "cite": "app/controllers/home_controller.rb:374",
           "has": "Rails.cache.fetch"
+        },
+        {
+          "from": "Story lists",
+          "to": "Page cache",
+          "data": "page of a visitor without filters",
+          "kind": "scrive",
+          "cite": "app/controllers/home_controller.rb:4",
+          "has": "caches_page"
         }
       ]
     },
@@ -3753,7 +3904,9 @@
         "Story",
         "Comment redirect cache",
         "Story cards",
-        "Page caching"
+        "Page caching",
+        "Story text",
+        "Search index"
       ],
       "entries": [
         {
@@ -3776,6 +3929,22 @@
           "kind": "scrive",
           "cite": "app/controllers/stories_controller.rb:233",
           "has": "@story.save"
+        },
+        {
+          "from": "Story",
+          "to": "Story text",
+          "data": "changed title and description",
+          "kind": "scrive",
+          "cite": "app/models/story.rb:1181",
+          "has": "story_text.try(:update!"
+        },
+        {
+          "from": "Story text",
+          "to": "Search index",
+          "data": "changed words",
+          "kind": "scrive",
+          "cite": "app/models/full_text_search.rb:29",
+          "has": "UPDATE #{table_name}"
         },
         {
           "from": "Story",
@@ -3865,6 +4034,164 @@
           "kind": "chiama",
           "cite": "extras/mastodon.rb:40",
           "has": "/api/v1/statuses/"
+        }
+      ]
+    },
+    {
+      "name": "Story undeletion",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Member",
+        "Submit Story",
+        "Story",
+        "Counter",
+        "Moderator",
+        "Story and tag editing",
+        "Moderation"
+      ],
+      "entries": [
+        {
+          "node": "Submit Story",
+          "kind": "controllo dell'interfaccia",
+          "what": "Undelete button"
+        },
+        {
+          "node": "Story and tag editing",
+          "kind": "controllo dell'interfaccia",
+          "what": "Undelete button of the moderators"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Story",
+          "what": "the story is shown again"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Member",
+          "to": "Submit Story",
+          "data": "confirmation",
+          "kind": "usa",
+          "cite": "app/views/stories/edit.html.erb:13",
+          "has": "Undelete this story?"
+        },
+        {
+          "from": "Submit Story",
+          "to": "Story",
+          "data": "cleared deleted mark",
+          "kind": "scrive",
+          "cite": "app/controllers/stories_controller.rb:215",
+          "has": "if @story.save"
+        },
+        {
+          "from": "Submit Story",
+          "to": "Counter",
+          "data": "deleted stories of the member",
+          "kind": "scrive",
+          "cite": "app/controllers/stories_controller.rb:216",
+          "has": "stories_deleted\", -1"
+        },
+        {
+          "from": "Moderator",
+          "to": "Story and tag editing",
+          "data": "confirmation",
+          "kind": "usa",
+          "cite": "app/views/mod/stories/edit.html.erb:34",
+          "has": "Undelete this story?"
+        },
+        {
+          "from": "Story and tag editing",
+          "to": "Story",
+          "data": "cleared deleted mark",
+          "kind": "scrive",
+          "cite": "app/controllers/mod/stories_controller.rb:37",
+          "has": "if @story.save"
+        },
+        {
+          "from": "Story",
+          "to": "Moderation",
+          "data": "entry of the log for a moderator",
+          "kind": "scrive",
+          "cite": "app/models/story.rb:847",
+          "has": "m = Moderation.new"
+        }
+      ]
+    },
+    {
+      "name": "Disowning of a story or comment",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Member",
+        "Story page",
+        "Story actions",
+        "Story",
+        "Comment actions",
+        "Comment"
+      ],
+      "entries": [
+        {
+          "node": "Story page",
+          "kind": "controllo dell'interfaccia",
+          "what": "disown link"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Story",
+          "what": "the author becomes inactive-user"
+        },
+        {
+          "node": "Comment",
+          "what": "the author becomes inactive-user"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Member",
+          "to": "Story page",
+          "data": "confirmation",
+          "kind": "usa",
+          "cite": "app/views/stories/_singledetail.html.erb:90",
+          "has": "disown"
+        },
+        {
+          "from": "Story page",
+          "to": "Story actions",
+          "data": "story",
+          "kind": "chiama",
+          "cite": "app/views/stories/_singledetail.html.erb:90",
+          "has": "story_disown_path"
+        },
+        {
+          "from": "Story actions",
+          "to": "Story",
+          "data": "new author",
+          "kind": "scrive",
+          "cite": "app/controllers/stories_controller.rb:448",
+          "has": "InactiveUser.disown!"
+        },
+        {
+          "from": "Story page",
+          "to": "Comment actions",
+          "data": "comment",
+          "kind": "chiama",
+          "cite": "app/views/comments/_comment.html.erb:107",
+          "has": "disown_comment_path"
+        },
+        {
+          "from": "Comment actions",
+          "to": "Comment",
+          "data": "new author",
+          "kind": "scrive",
+          "cite": "app/controllers/comments_controller.rb:187",
+          "has": "InactiveUser.disown!"
         }
       ]
     },
@@ -4009,7 +4336,8 @@
         "Story lists",
         "Story actions",
         "Vote",
-        "Hidden story"
+        "Hidden story",
+        "Story"
       ],
       "entries": [
         {
@@ -4022,6 +4350,10 @@
         {
           "node": "Vote",
           "what": "the flag is counted"
+        },
+        {
+          "node": "Story",
+          "what": "its score changes"
         }
       ],
       "arrows": [
@@ -4048,6 +4380,14 @@
           "kind": "scrive",
           "cite": "app/controllers/stories_controller.rb:288",
           "has": "HiddenStory.hide_story_for_user"
+        },
+        {
+          "from": "Vote",
+          "to": "Story",
+          "data": "score and flags",
+          "kind": "scrive",
+          "cite": "app/models/vote.rb:163",
+          "has": "update_score_and_recalculate!"
         }
       ]
     },
@@ -4306,6 +4646,7 @@
         "Mail server",
         "Mail ingress",
         "Website",
+        "Inbound email",
         "User",
         "Comment"
       ],
@@ -4346,6 +4687,14 @@
           "kind": "chiama",
           "cite": "script/lobsters-ingress:14",
           "has": "/rails/action_mailbox/relay/inbound_emails"
+        },
+        {
+          "from": "Website",
+          "to": "Inbound email",
+          "data": "received e-mail",
+          "kind": "scrive",
+          "cite": "config/environments/production.rb:6",
+          "has": "action_mailbox.ingress"
         },
         {
           "from": "Website",
@@ -4426,6 +4775,137 @@
       ]
     },
     {
+      "name": "Comment deletion by its author",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Member",
+        "Story page",
+        "Comment actions",
+        "Comment",
+        "Page caching"
+      ],
+      "entries": [
+        {
+          "node": "Story page",
+          "kind": "controllo dell'interfaccia",
+          "what": "delete link of a comment"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Comment",
+          "what": "the comment is hidden"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Member",
+          "to": "Story page",
+          "data": "confirmation",
+          "kind": "usa",
+          "cite": "app/javascript/user.js:953",
+          "has": "Are you sure you want to delete this comment?"
+        },
+        {
+          "from": "Story page",
+          "to": "Comment actions",
+          "data": "comment",
+          "kind": "chiama",
+          "cite": "app/javascript/user.js:956",
+          "has": "/delete"
+        },
+        {
+          "from": "Comment actions",
+          "to": "Comment",
+          "data": "deleted mark",
+          "kind": "scrive",
+          "cite": "app/controllers/comments_controller.rb:165",
+          "has": "delete_for_user"
+        },
+        {
+          "from": "Comment actions",
+          "to": "Page caching",
+          "data": "path of the story",
+          "kind": "attiva",
+          "cite": "app/controllers/comments_controller.rb:12",
+          "has": "refill_story_page_cache"
+        }
+      ]
+    },
+    {
+      "name": "Comment undeletion",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Member",
+        "Story page",
+        "Comment actions",
+        "Comment",
+        "Moderation",
+        "Page caching"
+      ],
+      "entries": [
+        {
+          "node": "Story page",
+          "kind": "controllo dell'interfaccia",
+          "what": "undelete link of a comment"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Comment",
+          "what": "the comment is shown again"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Member",
+          "to": "Story page",
+          "data": "confirmation",
+          "kind": "usa",
+          "cite": "app/javascript/user.js:965",
+          "has": "Are you sure you want to undelete this comment?"
+        },
+        {
+          "from": "Story page",
+          "to": "Comment actions",
+          "data": "comment",
+          "kind": "chiama",
+          "cite": "app/javascript/user.js:968",
+          "has": "/undelete'"
+        },
+        {
+          "from": "Comment actions",
+          "to": "Comment",
+          "data": "cleared deleted mark",
+          "kind": "scrive",
+          "cite": "app/controllers/comments_controller.rb:176",
+          "has": "undelete_for_user"
+        },
+        {
+          "from": "Comment",
+          "to": "Moderation",
+          "data": "entry of the log for a moderator",
+          "kind": "scrive",
+          "cite": "app/models/comment.rb:579",
+          "has": "m = Moderation.new"
+        },
+        {
+          "from": "Comment actions",
+          "to": "Page caching",
+          "data": "path of the story",
+          "kind": "attiva",
+          "cite": "app/controllers/comments_controller.rb:12",
+          "has": "refill_story_page_cache"
+        }
+      ]
+    },
+    {
       "name": "Comment voting",
       "area": "funzioni principali",
       "types": [
@@ -4497,7 +4977,8 @@
         "Reverse proxy",
         "Comment actions",
         "Story",
-        "Comment redirect cache"
+        "Comment redirect cache",
+        "Browser"
       ],
       "entries": [
         {
@@ -4510,9 +4991,21 @@
         {
           "node": "Comment redirect cache",
           "what": "the next request is answered by the proxy"
+        },
+        {
+          "node": "Browser",
+          "what": "it is sent to the comment in its story"
         }
       ],
       "arrows": [
+        {
+          "from": "Browser",
+          "to": "Reverse proxy",
+          "data": "short address",
+          "kind": "chiama",
+          "cite": "hatchbox/Caddyfile.pre:124",
+          "has": "path_regexp ^/c/[0-9a-z]{6}$"
+        },
         {
           "from": "Comment redirect cache",
           "to": "Reverse proxy",
@@ -4520,6 +5013,22 @@
           "kind": "legge",
           "cite": "hatchbox/Caddyfile.pre:130",
           "has": "comment_redirects"
+        },
+        {
+          "from": "Reverse proxy",
+          "to": "Browser",
+          "data": "redirect to the comment",
+          "kind": "trasferisce",
+          "cite": "hatchbox/Caddyfile.pre:142",
+          "has": ".RespHeader.Set \"Location\""
+        },
+        {
+          "from": "Browser",
+          "to": "Comment actions",
+          "data": "short address the proxy has no file for",
+          "kind": "chiama",
+          "cite": "config/routes.rb:147",
+          "has": "get \"/c/:id\" => "
         },
         {
           "from": "Story",
@@ -4536,6 +5045,196 @@
           "kind": "scrive",
           "cite": "app/controllers/comments_controller.rb:105",
           "has": "CommentRedirectCache.write"
+        }
+      ]
+    },
+    {
+      "name": "Newest comments reading",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Newest Comments",
+        "Comment"
+      ],
+      "entries": [
+        {
+          "node": "Newest Comments",
+          "kind": "rotta",
+          "what": "GET /comments"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Newest Comments",
+          "what": "the comments are listed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Newest Comments",
+          "data": "page request",
+          "kind": "usa",
+          "cite": "app/views/layouts/application.html.erb:85",
+          "has": "comments_path"
+        },
+        {
+          "from": "Comment",
+          "to": "Newest Comments",
+          "data": "page of comments",
+          "kind": "legge",
+          "cite": "app/controllers/comments_controller.rb:304",
+          "has": "Comment.accessible_to_user"
+        }
+      ]
+    },
+    {
+      "name": "Profile reading",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Users",
+        "User",
+        "Comment average"
+      ],
+      "entries": [
+        {
+          "node": "Users",
+          "kind": "rotta",
+          "what": "GET /~:username"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Users",
+          "what": "the profile is shown"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Users",
+          "data": "username",
+          "kind": "usa",
+          "cite": "app/helpers/users_helper.rb:62",
+          "has": "link_to(user.username, user_path(user)"
+        },
+        {
+          "from": "User",
+          "to": "Users",
+          "data": "account",
+          "kind": "legge",
+          "cite": "app/controllers/users_controller.rb:177",
+          "has": "User.find_by(username: params[:username])"
+        },
+        {
+          "from": "Comment average",
+          "to": "Users",
+          "data": "comments above the average of their day",
+          "kind": "legge",
+          "cite": "app/views/users/show.html.erb:168",
+          "has": "above_average"
+        }
+      ]
+    },
+    {
+      "name": "Member tree reading",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Users",
+        "User",
+        "Page cache"
+      ],
+      "entries": [
+        {
+          "node": "Users",
+          "kind": "rotta",
+          "what": "GET /users"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Users",
+          "what": "the members are listed by who invited them"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Users",
+          "data": "page request",
+          "kind": "usa",
+          "cite": "app/views/about/about.html.erb:128",
+          "has": "users_tree_path"
+        },
+        {
+          "from": "User",
+          "to": "Users",
+          "data": "members and their inviters",
+          "kind": "legge",
+          "cite": "app/controllers/users_controller.rb:69",
+          "has": "users = User.select(*attrs)"
+        },
+        {
+          "from": "Users",
+          "to": "Page cache",
+          "data": "page of a visitor",
+          "kind": "scrive",
+          "cite": "app/controllers/users_controller.rb:9",
+          "has": "caches_page :tree"
+        }
+      ]
+    },
+    {
+      "name": "Own threads reading",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Member",
+        "Your Threads",
+        "Comment"
+      ],
+      "entries": [
+        {
+          "node": "Your Threads",
+          "kind": "rotta",
+          "what": "GET /threads"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Your Threads",
+          "what": "the member's threads are listed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Member",
+          "to": "Your Threads",
+          "data": "page request",
+          "kind": "usa",
+          "cite": "app/views/layouts/application.html.erb:101",
+          "has": "threads_path"
+        },
+        {
+          "from": "Comment",
+          "to": "Your Threads",
+          "data": "recent threads",
+          "kind": "legge",
+          "cite": "app/controllers/comments_controller.rb:401",
+          "has": "Comment.recent_threads"
         }
       ]
     },
@@ -4577,7 +5276,7 @@
         {
           "from": "Story",
           "to": "Search",
-          "data": "query",
+          "data": "stories found",
           "kind": "legge",
           "cite": "app/models/search.rb:226",
           "has": "Story.base"
@@ -4585,7 +5284,7 @@
         {
           "from": "Comment",
           "to": "Search",
-          "data": "query",
+          "data": "comments found",
           "kind": "legge",
           "cite": "app/models/search.rb:121",
           "has": "Comment.accessible_to_user"
@@ -4605,6 +5304,58 @@
           "kind": "legge",
           "cite": "app/models/comment.rb:104",
           "has": "comments_fts match"
+        }
+      ]
+    },
+    {
+      "name": "Tag list reading",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Tags",
+        "Category",
+        "Tag"
+      ],
+      "entries": [
+        {
+          "node": "Tags",
+          "kind": "rotta",
+          "what": "GET /tags"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tags",
+          "what": "the tags are listed by category"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Tags",
+          "data": "page request",
+          "kind": "usa",
+          "cite": "app/views/layouts/application.html.erb:151",
+          "has": "tags_path"
+        },
+        {
+          "from": "Category",
+          "to": "Tags",
+          "data": "categories",
+          "kind": "legge",
+          "cite": "app/controllers/tags_controller.rb:7",
+          "has": "Category.order"
+        },
+        {
+          "from": "Tag",
+          "to": "Tags",
+          "data": "tags",
+          "kind": "legge",
+          "cite": "app/controllers/tags_controller.rb:8",
+          "has": "Tag.all"
         }
       ]
     },
@@ -4761,6 +5512,49 @@
           "kind": "scrive",
           "cite": "app/models/username.rb:12",
           "has": "Moderation.create!"
+        }
+      ]
+    },
+    {
+      "name": "Standing reading",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Member",
+        "Users",
+        "Cache entry"
+      ],
+      "entries": [
+        {
+          "node": "Users",
+          "kind": "rotta",
+          "what": "GET /~:username/standing"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Users",
+          "what": "the member sees how unusual the flags on the comments are"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Member",
+          "to": "Users",
+          "data": "page request",
+          "kind": "usa",
+          "cite": "app/views/users/_flag_warning.html.erb:4",
+          "has": "user_standing_path"
+        },
+        {
+          "from": "Cache entry",
+          "to": "Users",
+          "data": "flagged commenters",
+          "kind": "legge",
+          "cite": "app/controllers/users_controller.rb:138",
+          "has": "fc.commenters"
         }
       ]
     },
@@ -5134,6 +5928,14 @@
           "kind": "chiama",
           "cite": "app/controllers/settings_controller.rb:202",
           "has": "oauth_auth_url"
+        },
+        {
+          "from": "Mastodon",
+          "to": "Account linking",
+          "data": "authorisation code",
+          "kind": "chiama",
+          "cite": "app/models/mastodon_app.rb:15",
+          "has": "/settings/mastodon_callback"
         },
         {
           "from": "Account linking",
@@ -5776,6 +6578,92 @@
       ]
     },
     {
+      "name": "Message deletion",
+      "area": "comunicazioni",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Member",
+        "Messages",
+        "Message"
+      ],
+      "entries": [
+        {
+          "node": "Messages",
+          "kind": "controllo dell'interfaccia",
+          "what": "Delete Message button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Message",
+          "what": "the message is hidden from the member who deletes it"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Member",
+          "to": "Messages",
+          "data": "message",
+          "kind": "usa",
+          "cite": "app/views/messages/show.html.erb:22",
+          "has": "Delete Message"
+        },
+        {
+          "from": "Messages",
+          "to": "Message",
+          "data": "deleted mark of that side",
+          "kind": "scrive",
+          "cite": "app/controllers/messages_controller.rb:100",
+          "has": "@message.save!"
+        }
+      ]
+    },
+    {
+      "name": "Message kept as new",
+      "area": "comunicazioni",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Member",
+        "Messages",
+        "Notification"
+      ],
+      "entries": [
+        {
+          "node": "Messages",
+          "kind": "controllo dell'interfaccia",
+          "what": "Keep As New button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Notification",
+          "what": "the message is unread again"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Member",
+          "to": "Messages",
+          "data": "message",
+          "kind": "usa",
+          "cite": "app/views/messages/show.html.erb:26",
+          "has": "Keep As New"
+        },
+        {
+          "from": "Messages",
+          "to": "Notification",
+          "data": "cleared time of the reading",
+          "kind": "scrive",
+          "cite": "app/controllers/messages_controller.rb:141",
+          "has": "update(read_at: nil)"
+        }
+      ]
+    },
+    {
       "name": "Mod mail reply",
       "area": "comunicazioni",
       "types": [
@@ -6272,6 +7160,49 @@
       ]
     },
     {
+      "name": "Origin rule of a domain",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Domains and origins",
+        "Domain"
+      ],
+      "entries": [
+        {
+          "node": "Domains and origins",
+          "kind": "controllo dell'interfaccia",
+          "what": "selector and replacement of the domain form"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Domain",
+          "what": "the origins of its stories are read by the rule"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Domains and origins",
+          "data": "selector and replacement",
+          "kind": "usa",
+          "cite": "app/views/mod/domains/edit.html.erb:10",
+          "has": "f.text_field :selector"
+        },
+        {
+          "from": "Domains and origins",
+          "to": "Domain",
+          "data": "selector and replacement",
+          "kind": "scrive",
+          "cite": "app/controllers/mod/domains_controller.rb:24",
+          "has": "if @domain.save"
+        }
+      ]
+    },
+    {
       "name": "Origin ban",
       "area": "amministrazione",
       "types": [
@@ -6319,6 +7250,67 @@
           "data": "ban",
           "kind": "scrive",
           "cite": "app/models/origin.rb:43",
+          "has": "Moderation.new"
+        }
+      ]
+    },
+    {
+      "name": "Link shortener ban",
+      "area": "amministrazione",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Server operator",
+        "Server scripts",
+        "GitHub",
+        "Domain",
+        "Moderation"
+      ],
+      "entries": [
+        {
+          "node": "Server scripts",
+          "kind": "comando",
+          "what": "rails update_banned_url_shorteners"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Domain",
+          "what": "the domains of link shorteners are refused"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Server operator",
+          "to": "Server scripts",
+          "data": "request",
+          "kind": "usa",
+          "cite": "lib/tasks/update_banned_url_shorteners.rake:5",
+          "has": "task update_banned_url_shorteners"
+        },
+        {
+          "from": "Server scripts",
+          "to": "GitHub",
+          "data": "request of the list",
+          "kind": "chiama",
+          "cite": "lib/tasks/update_banned_url_shorteners.rake:9",
+          "has": "URI.parse(url).open"
+        },
+        {
+          "from": "Server scripts",
+          "to": "Domain",
+          "data": "banned domains",
+          "kind": "scrive",
+          "cite": "lib/tasks/update_banned_url_shorteners.rake:25",
+          "has": "ban_by_user_for_reason!"
+        },
+        {
+          "from": "Domain",
+          "to": "Moderation",
+          "data": "entry of the log",
+          "kind": "scrive",
+          "cite": "app/models/domain.rb:125",
           "has": "Moderation.new"
         }
       ]
@@ -6455,6 +7447,71 @@
           "kind": "scrive",
           "cite": "app/controllers/application_controller.rb:129",
           "has": "FileUtils.rm_rf"
+        }
+      ]
+    },
+    {
+      "name": "Story edit by a moderator",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Story and tag editing",
+        "Story",
+        "Moderation",
+        "Page caching"
+      ],
+      "entries": [
+        {
+          "node": "Story and tag editing",
+          "kind": "controllo dell'interfaccia",
+          "what": "Save button of the story form"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Story",
+          "what": "the story is changed"
+        },
+        {
+          "node": "Moderation",
+          "what": "the change is in the public log"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Story and tag editing",
+          "data": "changed story and reason",
+          "kind": "usa",
+          "cite": "app/views/mod/stories/edit.html.erb:30",
+          "has": "f.submit \"Save\""
+        },
+        {
+          "from": "Story and tag editing",
+          "to": "Story",
+          "data": "changed story",
+          "kind": "scrive",
+          "cite": "app/controllers/mod/stories_controller.rb:25",
+          "has": "if @story.save"
+        },
+        {
+          "from": "Story",
+          "to": "Moderation",
+          "data": "changed fields",
+          "kind": "scrive",
+          "cite": "app/models/story.rb:847",
+          "has": "m = Moderation.new"
+        },
+        {
+          "from": "Story and tag editing",
+          "to": "Page caching",
+          "data": "path of the story",
+          "kind": "attiva",
+          "cite": "app/controllers/mod/stories_controller.rb:7",
+          "has": "refill_story_page_cache"
         }
       ]
     },
@@ -6703,6 +7760,214 @@
       ]
     },
     {
+      "name": "Hat edit",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Hats",
+        "Hat",
+        "Moderation"
+      ],
+      "entries": [
+        {
+          "node": "Hats",
+          "kind": "controllo dell'interfaccia",
+          "what": "Edit In-Place button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hat",
+          "what": "the hat has another name or link"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Hats",
+          "data": "name and link",
+          "kind": "usa",
+          "cite": "app/views/hats/edit.html.erb:14",
+          "has": "Edit In-Place"
+        },
+        {
+          "from": "Hats",
+          "to": "Hat",
+          "data": "name and link",
+          "kind": "scrive",
+          "cite": "app/controllers/hats_controller.rb:38",
+          "has": "@hat.update("
+        },
+        {
+          "from": "Hats",
+          "to": "Moderation",
+          "data": "entry of the log",
+          "kind": "scrive",
+          "cite": "app/controllers/hats_controller.rb:39",
+          "has": "m = Moderation.new"
+        }
+      ]
+    },
+    {
+      "name": "Hat replacement",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Hats",
+        "Hat",
+        "Moderation"
+      ],
+      "entries": [
+        {
+          "node": "Hats",
+          "kind": "controllo dell'interfaccia",
+          "what": "Doff & Create button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hat",
+          "what": "a new hat takes the place of the old one"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Hats",
+          "data": "new name",
+          "kind": "usa",
+          "cite": "app/views/hats/edit.html.erb:15",
+          "has": "Doff & Create"
+        },
+        {
+          "from": "Hats",
+          "to": "Hat",
+          "data": "new hat",
+          "kind": "scrive",
+          "cite": "app/controllers/hats_controller.rb:67",
+          "has": "replaced_hat.save"
+        },
+        {
+          "from": "Hat",
+          "to": "Moderation",
+          "data": "doffing of the old hat",
+          "kind": "scrive",
+          "cite": "app/models/hat.rb:22",
+          "has": "Moderation.new"
+        }
+      ]
+    },
+    {
+      "name": "Hat request rejection",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Hats",
+        "Hat request",
+        "Message"
+      ],
+      "entries": [
+        {
+          "node": "Hats",
+          "kind": "controllo dell'interfaccia",
+          "what": "Reject Hat Request button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Message",
+          "what": "the member reads the reason"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Hats",
+          "data": "reason",
+          "kind": "usa",
+          "cite": "app/views/hat_requests/index.html.erb:41",
+          "has": "Reject Hat Request"
+        },
+        {
+          "from": "Hats",
+          "to": "Hat request",
+          "data": "rejection",
+          "kind": "chiama",
+          "cite": "app/controllers/hat_requests_controller.rb:45",
+          "has": "reject_by_user_for_reason!"
+        },
+        {
+          "from": "Hat request",
+          "to": "Message",
+          "data": "notice to the member",
+          "kind": "scrive",
+          "cite": "app/models/hat_request.rb:34",
+          "has": "Message.new"
+        }
+      ]
+    },
+    {
+      "name": "Hat doffing",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Member",
+        "Hats",
+        "Hat",
+        "Moderation"
+      ],
+      "entries": [
+        {
+          "node": "Hats",
+          "kind": "controllo dell'interfaccia",
+          "what": "Doff Hat button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hat",
+          "what": "the hat cannot be worn any more"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Member",
+          "to": "Hats",
+          "data": "reason",
+          "kind": "usa",
+          "cite": "app/views/hats/doff.html.erb:18",
+          "has": "Doff Hat"
+        },
+        {
+          "from": "Hats",
+          "to": "Hat",
+          "data": "doffing",
+          "kind": "scrive",
+          "cite": "app/controllers/hats_controller.rb:29",
+          "has": "doff_by_user_with_reason"
+        },
+        {
+          "from": "Hat",
+          "to": "Moderation",
+          "data": "entry of the log",
+          "kind": "scrive",
+          "cite": "app/models/hat.rb:22",
+          "has": "Moderation.new"
+        }
+      ]
+    },
+    {
       "name": "Tag change",
       "area": "amministrazione",
       "types": [
@@ -6868,6 +8133,101 @@
       ]
     },
     {
+      "name": "Note from a private message",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Messages",
+        "Mod note",
+        "Mod activity entry"
+      ],
+      "entries": [
+        {
+          "node": "Messages",
+          "kind": "controllo dell'interfaccia",
+          "what": "ModNote button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mod note",
+          "what": "the message is kept as a note on the member"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Messages",
+          "data": "message",
+          "kind": "usa",
+          "cite": "app/views/messages/show.html.erb:31",
+          "has": "f.submit \"ModNote\""
+        },
+        {
+          "from": "Messages",
+          "to": "Mod note",
+          "data": "text of the message",
+          "kind": "scrive",
+          "cite": "app/controllers/messages_controller.rb:147",
+          "has": "ModNote.create_from_message(@message"
+        },
+        {
+          "from": "Mod note",
+          "to": "Mod activity entry",
+          "data": "note",
+          "kind": "scrive",
+          "cite": "app/models/mod_note.rb:20",
+          "has": "ModActivity.create_for!"
+        }
+      ]
+    },
+    {
+      "name": "Moderator activity reading",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Mod Activity",
+        "Mod activity entry"
+      ],
+      "entries": [
+        {
+          "node": "Mod Activity",
+          "kind": "rotta",
+          "what": "GET /mod"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mod Activity",
+          "what": "the last three months are listed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Mod Activity",
+          "data": "page request",
+          "kind": "usa",
+          "cite": "app/views/mod/_subnav.html.erb:4",
+          "has": "mod_path"
+        },
+        {
+          "from": "Mod activity entry",
+          "to": "Mod Activity",
+          "data": "entries",
+          "kind": "legge",
+          "cite": "app/controllers/mod/activities_controller.rb:4",
+          "has": "ModActivity"
+        }
+      ]
+    },
+    {
       "name": "Mod mail start",
       "area": "amministrazione",
       "types": [
@@ -6916,6 +8276,58 @@
           "kind": "scrive",
           "cite": "app/models/mod_mail.rb:16",
           "has": "ModActivity.create_for!"
+        }
+      ]
+    },
+    {
+      "name": "Moderators' answer to a mod mail",
+      "area": "comunicazioni",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Mod mails",
+        "Mod mail",
+        "Mod mail notifications"
+      ],
+      "entries": [
+        {
+          "node": "Mod mails",
+          "kind": "controllo dell'interfaccia",
+          "what": "Send Message button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mod mail",
+          "what": "the message is in the conversation"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Mod mails",
+          "data": "message",
+          "kind": "usa",
+          "cite": "app/views/mod/mail_messages/_form.html.erb:11",
+          "has": "Send Message"
+        },
+        {
+          "from": "Mod mails",
+          "to": "Mod mail",
+          "data": "message",
+          "kind": "scrive",
+          "cite": "app/controllers/mod/mail_messages_controller.rb:5",
+          "has": "@mod_mail_message.save"
+        },
+        {
+          "from": "Mod mails",
+          "to": "Mod mail notifications",
+          "data": "message",
+          "kind": "attiva",
+          "cite": "app/controllers/mod/mail_messages_controller.rb:6",
+          "has": "NotifyModMailMessageJob"
         }
       ]
     },
@@ -7124,6 +8536,49 @@
       ]
     },
     {
+      "name": "Job queue inspection",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Jobs dashboard",
+        "Job"
+      ],
+      "entries": [
+        {
+          "node": "Jobs dashboard",
+          "kind": "rotta",
+          "what": "GET /jobs"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Jobs dashboard",
+          "what": "the queues and the failed jobs are shown"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Jobs dashboard",
+          "data": "page request",
+          "kind": "usa",
+          "cite": "app/controllers/jobs_mod_controller.rb:5",
+          "has": "require_logged_in_moderator"
+        },
+        {
+          "from": "Job",
+          "to": "Jobs dashboard",
+          "data": "queued and failed jobs",
+          "kind": "legge",
+          "cite": "config/routes.rb:295",
+          "has": "MissionControl::Jobs::Engine"
+        }
+      ]
+    },
+    {
       "name": "Popular page caching",
       "area": "esercizio",
       "types": [
@@ -7225,6 +8680,66 @@
           "kind": "legge",
           "cite": "hatchbox/Caddyfile.pre:80",
           "has": "rewrite @use_cached_file"
+        }
+      ]
+    },
+    {
+      "name": "Bot filtering of the search",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Browser",
+        "Reverse proxy",
+        "Bot gate",
+        "Website"
+      ],
+      "entries": [
+        {
+          "node": "Reverse proxy",
+          "kind": "rotta",
+          "what": "GET /search"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser",
+          "what": "a doubtful client gets a challenge, the others the page"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser",
+          "to": "Reverse proxy",
+          "data": "page request",
+          "kind": "chiama",
+          "cite": "hatchbox/Caddyfile.pre:67",
+          "has": "lobste.rs"
+        },
+        {
+          "from": "Reverse proxy",
+          "to": "Bot gate",
+          "data": "page request",
+          "kind": "chiama",
+          "cite": "README.md:97",
+          "has": "hardcode `9000`"
+        },
+        {
+          "from": "Bot gate",
+          "to": "Browser",
+          "data": "challenge",
+          "kind": "trasferisce",
+          "cite": "hatchbox/lobsters.botPolicies.yaml:52",
+          "has": "CHALLENGE"
+        },
+        {
+          "from": "Bot gate",
+          "to": "Website",
+          "data": "accepted request",
+          "kind": "chiama",
+          "cite": "hatchbox/lobsters-service.socket.port.conf:4",
+          "has": "127.0.0.1:9001"
         }
       ]
     },
@@ -7858,6 +9373,14 @@
           "kind": "scrive",
           "cite": "config/initializers/rack_attack.rb:80",
           "has": "Rack::Attack.cache.store"
+        },
+        {
+          "from": "Rate limiter",
+          "to": "Browser",
+          "data": "429 with the time to wait",
+          "kind": "trasferisce",
+          "cite": "config/initializers/rack_attack.rb:73",
+          "has": "[429, headers"
         }
       ]
     },
@@ -7946,7 +9469,7 @@
       ],
       "nodes": [
         "Mail server",
-        "SMTP"
+        "PostShiba"
       ],
       "entries": [
         {
@@ -7957,18 +9480,79 @@
       ],
       "effects": [
         {
-          "node": "SMTP",
+          "node": "PostShiba",
           "what": "the e-mail is relayed"
         }
       ],
       "arrows": [
         {
           "from": "Mail server",
-          "to": "SMTP",
+          "to": "PostShiba",
           "data": "outgoing e-mail",
           "kind": "trasferisce",
           "cite": "hatchbox/main.cf:74",
           "has": "smtp.postshiba.com"
+        }
+      ]
+    },
+    {
+      "name": "Release preparation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Hatchbox",
+        "Deploy hooks",
+        "Avatar folder",
+        "Page cache",
+        "Database backups"
+      ],
+      "entries": [
+        {
+          "node": "Deploy hooks",
+          "kind": "avvio di un processo",
+          "what": "the pre-build hook of Hatchbox"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Page cache",
+          "what": "the cached pages and the avatars survive the deploy"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Hatchbox",
+          "to": "Deploy hooks",
+          "data": "new release",
+          "kind": "attiva",
+          "cite": "README.md:112",
+          "has": ".hatchbox"
+        },
+        {
+          "from": "Deploy hooks",
+          "to": "Avatar folder",
+          "data": "link to the shared folder",
+          "kind": "scrive",
+          "cite": ".hatchbox/pre-build:8",
+          "has": "shared/public/avatars"
+        },
+        {
+          "from": "Deploy hooks",
+          "to": "Page cache",
+          "data": "link to the shared folder",
+          "kind": "scrive",
+          "cite": ".hatchbox/pre-build:12",
+          "has": "shared/public/cache"
+        },
+        {
+          "from": "Deploy hooks",
+          "to": "Database backups",
+          "data": "folder of the backups",
+          "kind": "scrive",
+          "cite": ".hatchbox/pre-build:14",
+          "has": "database-backups"
         }
       ]
     },
@@ -7979,11 +9563,13 @@
         "devops"
       ],
       "nodes": [
+        "Hatchbox",
         "Deploy hooks",
         "Page cache",
         "Story page refill",
         "Story",
-        "Page caching"
+        "Page caching",
+        "Website"
       ],
       "entries": [
         {
@@ -7999,6 +9585,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Hatchbox",
+          "to": "Deploy hooks",
+          "data": "deployed release",
+          "kind": "attiva",
+          "cite": "README.md:112",
+          "has": ".hatchbox"
+        },
         {
           "from": "Deploy hooks",
           "to": "Page cache",
@@ -8030,6 +9624,14 @@
           "kind": "attiva",
           "cite": "app/jobs/refill_story_page_cache_job.rb:13",
           "has": "perform_all_later"
+        },
+        {
+          "from": "Deploy hooks",
+          "to": "Website",
+          "data": "service settings that move it to port 9001",
+          "kind": "scrive",
+          "cite": ".hatchbox/post-deploy:15",
+          "has": "lobsters-service.socket.port.conf"
         }
       ]
     },
@@ -8045,7 +9647,9 @@
         "Mail server",
         "Bot gate",
         "Firewall rules",
-        "Backup repository"
+        "Backup repository",
+        "GitHub",
+        "Comment redirect cache"
       ],
       "entries": [
         {
@@ -8079,6 +9683,14 @@
         },
         {
           "from": "Root deploy",
+          "to": "GitHub",
+          "data": "request of the Anubis package",
+          "kind": "chiama",
+          "cite": "hatchbox/root-deploy:36",
+          "has": "TecharoHQ/anubis"
+        },
+        {
+          "from": "Root deploy",
           "to": "Bot gate",
           "data": "bot rules",
           "kind": "scrive",
@@ -8092,6 +9704,14 @@
           "kind": "scrive",
           "cite": "hatchbox/root-deploy:128",
           "has": "netfilter-persistent save"
+        },
+        {
+          "from": "Root deploy",
+          "to": "Comment redirect cache",
+          "data": "folder of the redirects",
+          "kind": "scrive",
+          "cite": "hatchbox/root-deploy:132",
+          "has": "comment_redirects"
         },
         {
           "from": "Root deploy",
@@ -8240,7 +9860,8 @@
       ],
       "nodes": [
         "Github Actions",
-        "Continuous integration"
+        "Continuous integration",
+        "GitHub"
       ],
       "entries": [
         {
@@ -8251,7 +9872,7 @@
       ],
       "effects": [
         {
-          "node": "Github Actions",
+          "node": "GitHub",
           "what": "old pull requests are closed"
         }
       ],
@@ -8259,10 +9880,151 @@
         {
           "from": "Github Actions",
           "to": "Continuous integration",
-          "data": "old pull requests",
+          "data": "daily start",
           "kind": "attiva",
           "cite": ".github/workflows/stale.yml:10",
           "has": "cron"
+        },
+        {
+          "from": "Continuous integration",
+          "to": "GitHub",
+          "data": "warning on old pull requests, then their closing",
+          "kind": "scrive",
+          "cite": ".github/workflows/stale.yml:18",
+          "has": "actions/stale"
+        }
+      ]
+    },
+    {
+      "name": "Dependency update",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Dependabot",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Dependabot",
+          "kind": "orario",
+          "what": "daily"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "a pull request brings the new version of Brakeman"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Dependabot",
+          "to": "GitHub",
+          "data": "pull request",
+          "kind": "scrive",
+          "cite": ".github/dependabot.yml:3",
+          "has": "package-ecosystem: bundler"
+        }
+      ]
+    },
+    {
+      "name": "Development setup",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Contributor",
+        "Development environment",
+        "Primary database"
+      ],
+      "entries": [
+        {
+          "node": "Development environment",
+          "kind": "comando",
+          "what": "bin/setup"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Primary database",
+          "what": "the development databases exist, with the seeded accounts"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Contributor",
+          "to": "Development environment",
+          "data": "request",
+          "kind": "usa",
+          "cite": "CONTRIBUTING.md:72",
+          "has": "lobsters$ bin/setup"
+        },
+        {
+          "from": "Development environment",
+          "to": "Primary database",
+          "data": "schema and seed data",
+          "kind": "scrive",
+          "cite": "bin/setup:32",
+          "has": "rails db:setup"
+        }
+      ]
+    },
+    {
+      "name": "Local start",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Contributor",
+        "Development environment",
+        "Website",
+        "Job worker"
+      ],
+      "entries": [
+        {
+          "node": "Development environment",
+          "kind": "comando",
+          "what": "bin/dev"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Website",
+          "what": "the site answers on port 3000"
+        },
+        {
+          "node": "Job worker",
+          "what": "the queued jobs run"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Contributor",
+          "to": "Development environment",
+          "data": "request",
+          "kind": "usa",
+          "cite": "bin/dev:13",
+          "has": "foreman start"
+        },
+        {
+          "from": "Development environment",
+          "to": "Website",
+          "data": "start on every address of the machine",
+          "kind": "attiva",
+          "cite": "Procfile.dev:1",
+          "has": "rails server"
+        },
+        {
+          "from": "Development environment",
+          "to": "Job worker",
+          "data": "start",
+          "kind": "attiva",
+          "cite": "Procfile.dev:2",
+          "has": "bin/jobs"
         }
       ]
     },
@@ -8381,8 +10143,8 @@
       "why": "the cron lines are only in README.md; Hatchbox holds them"
     },
     {
-      "what": "How the reverse proxy reaches the bot gate and the site is not established",
-      "why": "hatchbox/Caddyfile imports parts of the server's shared folder and Hatchbox's own template, and hatchbox/lobsters.anubis.env is a file of values that was not opened"
+      "what": "The block of the reverse proxy that passes the requests on is not in the project",
+      "why": "hatchbox/Caddyfile:15 takes it from Hatchbox's own template and imports parts of the server's shared folder; README.md:97 and :98 say that it reaches Anubis on port 9000, and the service files of hatchbox put the site on 9001"
     },
     {
       "what": "The production delivery method of e-mail is not certain",
@@ -8411,6 +10173,10 @@
     {
       "what": "Ghostarchive is not a node",
       "why": "the story page only links to it; nothing is requested"
+    },
+    {
+      "what": "No arrow reaches SQLite",
+      "why": "it is the embedded engine of the four databases, a library inside the process: the relation is the `on` of those nodes"
     }
   ]
 }

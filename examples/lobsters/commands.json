@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "lobsters",
   "commit": "28bc8d6b53f405cf0d7b18e16f4c5b2f7448e470",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -47,6 +47,16 @@
           {
             "name": "config/credentials.yml.enc",
             "at": ".github/workflows/check.yml:40"
+          },
+          {
+            "name": "config/master.key",
+            "at": ".github/workflows/check.yml:40"
+          }
+        ],
+        "commands": [
+          {
+            "name": "bundle install",
+            "at": ".github/workflows/check.yml:32"
           }
         ]
       },
@@ -133,6 +143,31 @@
       "unit": ".",
       "root": ".",
       "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:13",
+      "has": "all: lint test",
+      "runner": "rspec",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "brakeman",
+            "at": "Makefile:5"
+          }
+        ]
+      },
+      "what": "Corrects the style of the code, then runs every spec and the security linter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
         "bundle",
         "exec",
         "rspec"
@@ -153,7 +188,10 @@
         ]
       },
       "what": "Runs every spec.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/SETUP_DEVCONTAINER.md:49"
+      ]
     },
     {
       "kind": "tests",
@@ -174,7 +212,8 @@
       "from_docs": true,
       "configured_in": "lib/tasks/build.rake:42",
       "what": "Runs the specs, the linter, the security check, the database consistency check and the Ruby version check.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The task exists only in development and test (lib/tasks/build.rake:3) and leaves out the exits of RSpec and Brakeman (lines 24 and 36), so a failed spec does not stop the later checks."
     },
     {
       "kind": "tests",
@@ -204,6 +243,32 @@
         ]
       },
       "what": "Runs every spec in the development container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "test"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/run_specs_test.rb:2",
+      "has": "RSpec::Core::Runner.run([\"spec\"])",
+      "runner": "rspec",
+      "scope": "integration",
+      "configured_in": "config/application.rb:15",
+      "needs": {
+        "files": [
+          {
+            "name": "config/database.yml",
+            "at": "bin/setup:25"
+          }
+        ]
+      },
+      "what": "Runs every spec through the test command of Rails: the one test file starts RSpec on the spec folder.",
       "in_daodan": "not measured"
     },
     {
@@ -463,8 +528,40 @@
       "port": 9001,
       "port_in": "hatchbox/lobsters-service.server.port.conf:3",
       "surface": "web",
-      "what": "Starts the site on the production server, under systemd.",
-      "in_daodan": "not measured"
+      "what": "Starts the site on the production server, under systemd, behind the bot gate that listens on port 9000.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "systemd",
+        "type": "user service",
+        "service": "lobsters-server.service"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "RAILS_ENV",
+            "at": "README.md:91"
+          },
+          {
+            "name": "SECRET_KEY_BASE",
+            "at": "README.md:94"
+          }
+        ],
+        "files": [
+          {
+            "name": "config/credentials.yml.enc",
+            "at": ".hatchbox/pre-build:17"
+          },
+          {
+            "name": "config/master.key",
+            "at": ".hatchbox/pre-build:18"
+          },
+          {
+            "name": "config/database.yml",
+            "at": ".hatchbox/pre-build:19"
+          }
+        ]
+      },
+      "note": "The unit file is an override that .hatchbox/post-deploy:16 copies over Hatchbox's own service; the shell line is bash -c '...'."
     },
     {
       "kind": "starts",
@@ -484,6 +581,133 @@
       "configured_in": "config/queue.yml:5",
       "port": null,
       "what": "Starts the job worker on the production server; it listens on no port.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "RAILS_ENV",
+            "at": "README.md:91"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "script/lobsters-cron"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:107",
+      "has": "bundle exec script/lobsters-cron",
+      "from_docs": true,
+      "configured_in": "script/lobsters-cron:21",
+      "port": null,
+      "note": "It ends at once while public/maintenance.html exists (script/lobsters-cron:15). The mailing list script on line 20 is commented out.",
+      "what": "The production cron line, every five minutes: it starts the script that posts new stories on Mastodon and ends.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "ruby",
+        "script/mastodon_post.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/lobsters-cron:21",
+      "has": "bundle exec ruby script/mastodon_post.rb",
+      "inside": "script/lobsters-cron",
+      "port": null,
+      "needs": {
+        "env": [
+          {
+            "name": "credentials.mastodon.token",
+            "at": "extras/mastodon.rb:5"
+          },
+          {
+            "name": "credentials.mastodon.bot_name",
+            "at": "script/mastodon_post.rb:7"
+          }
+        ]
+      },
+      "note": "Without RAILS_ENV it takes production (script/mastodon_post.rb:3).",
+      "what": "Posts on Mastodon the stories not yet posted and ends.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "script/expire_page_cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:106",
+      "has": "script/expire_page_cache",
+      "from_docs": true,
+      "configured_in": "script/expire_page_cache:4",
+      "port": null,
+      "what": "The production cron line, every minute: it deletes the cached pages older than three minutes, except the story pages, and ends.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "/home/deploy/.asdf/shims/bundle",
+        "exec",
+        "rails",
+        "action_mailbox:ingress:postfix",
+        "URL=https://lobste.rs/rails/action_mailbox/relay/inbound_emails"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/lobsters-ingress:14",
+      "has": "rails action_mailbox:ingress:postfix",
+      "inside": "script/lobsters-ingress",
+      "port": null,
+      "configured_in": "hatchbox/master.cf:128",
+      "needs": {
+        "env": [
+          {
+            "name": "INGRESS_PASSWORD",
+            "at": "script/lobsters-ingress:13"
+          }
+        ]
+      },
+      "launcher": {
+        "tool": "postfix",
+        "type": "pipe",
+        "service": "lobsters-ingress"
+      },
+      "what": "Started by Postfix for each received e-mail, it hands the message to the site and ends.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "assets:precompile"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/assets.rake:6",
+      "has": "Rake::Task[\"assets:precompile\"].enhance",
+      "note": "Production needs it, since it does not compile assets on request (config/environments/production.rb:34). No file of the project writes the command line; on the server Hatchbox runs the release.",
+      "what": "Writes the fingerprinted CSS and JavaScript to public/assets, then copies three of them to fixed addresses in public.",
       "in_daodan": "not measured"
     },
     {
@@ -498,9 +722,25 @@
       "declared_in": "Dockerfile.dev:34",
       "has": "RUN bin/setup",
       "also_in": [
-        "CONTRIBUTING.md:72"
+        "CONTRIBUTING.md:72",
+        "docs/SETUP_DEVCONTAINER.md:21"
       ],
       "what": "Installs the gems, copies the database configuration and creates the databases with their seeds.",
+      "in_daodan": "not measured",
+      "note": "In the image it runs when only the Gemfile, the Bundler settings, bin/setup and the database sample are copied (Dockerfile.dev:22 to 31)."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/update:13",
+      "has": "a way to update your development environment automatically",
+      "what": "Installs the gems, applies the migrations, clears logs and temporary files and restarts the server.",
       "in_daodan": "not measured"
     },
     {
@@ -608,6 +848,91 @@
       "unit": ".",
       "root": ".",
       "argv": [
+        "rails",
+        "db:prepare"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "config/initializers/rack_attack.rb:21",
+      "has": "rails db:prepare",
+      "needs": {
+        "files": [
+          {
+            "name": "config/database.yml",
+            "at": "bin/setup:25"
+          }
+        ]
+      },
+      "what": "Creates the databases that are missing and applies the migrations; the start stops with this advice when the rate limit database is not configured.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rails",
+        "db:drop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/SETUP_DEVCONTAINER.md:35",
+      "has": "rails db:drop",
+      "from_docs": true,
+      "configured_in": "config/database.yml.sample:6",
+      "what": "Drops the databases, before rails db:setup, after a foreign key error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "dump_db"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/migrate.rake:35",
+      "has": "task dump_db",
+      "what": "Writes every record of the database to dump.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "load_db"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/migrate.rake:39",
+      "has": "task load_db",
+      "what": "Reads the records of dump.yml into the database, with the foreign keys off.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "backfill_notifications"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/backfill_notifications.rake:2",
+      "has": "task backfill_notifications: :environment",
+      "what": "Creates the notifications that are missing for the old comments and messages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
         "sudo",
         "apt",
         "install",
@@ -633,6 +958,43 @@
         }
       ],
       "what": "Installs the image library that ruby-vips loads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "libvips"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:60",
+      "has": "sudo apt install libvips",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the image library on Ubuntu or Debian.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "vips"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:66",
+      "has": "brew install vips",
+      "from_docs": true,
+      "platform": "macos",
+      "what": "Installs the image library on macOS.",
       "in_daodan": "not measured"
     },
     {
@@ -669,7 +1031,8 @@
       "declared_in": ".github/workflows/check.yml:43",
       "has": "cp config/database.yml.sample config/database.yml",
       "also_in": [
-        ".github/workflows/check.yml:109"
+        ".github/workflows/check.yml:109",
+        "docs/SETUP_DEVCONTAINER.md:14"
       ],
       "what": "Copies the database configuration.",
       "in_daodan": "not measured"
@@ -737,7 +1100,11 @@
       },
       "what": "Fills the development database with fake users, stories and comments.",
       "note": "Development only (lib/tasks/fake_data.rake:371). It waits for an answer only when the database holds more than the four records of the seeds (lib/tasks/fake_data.rake:374).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:91",
+        "docs/SETUP_DEVCONTAINER.md:22"
+      ]
     },
     {
       "kind": "prepares",
@@ -755,7 +1122,24 @@
       "from_docs": true,
       "configured_in": "config/credentials.yml.enc.sample:1",
       "what": "Creates and edits the encrypted credentials in an editor.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:133",
+        "docs/SETUP_DEVCONTAINER.md:19",
+        "docs/setup_with_docker.md:10"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "EDITOR",
+            "at": "docs/setup_with_docker.md:10"
+          },
+          {
+            "name": "VISUAL",
+            "at": "docs/SETUP_DEVCONTAINER.md:19"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -794,6 +1178,35 @@
         "compose",
         "run",
         "app",
+        "db:drop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/setup_with_docker.md:35",
+      "has": "docker compose run app db:drop",
+      "from_docs": true,
+      "configured_in": "docker-compose.yaml:3",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/setup_with_docker.md:3"
+          }
+        ]
+      },
+      "note": "As written it names no program: db:drop is a task of rails, which docs/SETUP_DEVCONTAINER.md:35 writes in full.",
+      "what": "Meant to drop the databases of the container after a foreign key error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "run",
+        "app",
         "rails",
         "fake_data"
       ],
@@ -812,6 +1225,194 @@
         ]
       },
       "what": "Fills the development database in the container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "bulk_create_users[<count>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/bulk_create_test_data.rake:2",
+      "has": "task :bulk_create_users",
+      "needs": {
+        "commands": [
+          {
+            "name": "rails db:setup",
+            "at": "bin/setup:32"
+          }
+        ]
+      },
+      "what": "Adds the given number of fake users.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "bulk_create_categories[<count>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/bulk_create_test_data.rake:22",
+      "has": "task :bulk_create_categories",
+      "needs": {
+        "commands": [
+          {
+            "name": "rails db:setup",
+            "at": "bin/setup:32"
+          }
+        ]
+      },
+      "what": "Adds the given number of fake categories.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "bulk_create_tags[<count>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/bulk_create_test_data.rake:33",
+      "has": "task :bulk_create_tags",
+      "needs": {
+        "commands": [
+          {
+            "name": "rails db:setup",
+            "at": "bin/setup:32"
+          }
+        ]
+      },
+      "what": "Adds the given number of fake tags to the existing categories.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "bulk_create_stories[<count>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/bulk_create_test_data.rake:70",
+      "has": "task :bulk_create_stories",
+      "needs": {
+        "commands": [
+          {
+            "name": "rails db:setup",
+            "at": "bin/setup:32"
+          }
+        ]
+      },
+      "what": "Adds the given number of fake stories by the existing users.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "bulk_create_story_texts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/bulk_create_test_data.rake:87",
+      "has": "task bulk_create_story_texts",
+      "needs": {
+        "commands": [
+          {
+            "name": "rails db:setup",
+            "at": "bin/setup:32"
+          }
+        ]
+      },
+      "what": "Adds a fake text to each story that has none.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "bulk_create_comments[<count>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/bulk_create_test_data.rake:99",
+      "has": "task :bulk_create_comments",
+      "needs": {
+        "commands": [
+          {
+            "name": "rails db:setup",
+            "at": "bin/setup:32"
+          }
+        ]
+      },
+      "what": "Adds the given number of fake comments, three of ten on a story and the others as replies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "bulk_create_votes[<count_for_stories>,<count_for_comments>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/bulk_create_test_data.rake:132",
+      "has": "task :bulk_create_votes",
+      "needs": {
+        "commands": [
+          {
+            "name": "rails db:setup",
+            "at": "bin/setup:32"
+          }
+        ]
+      },
+      "what": "Adds fake votes on stories and comments by the existing users.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:5",
+      "has": "dockerComposeFile",
+      "launcher": {
+        "tool": "devcontainer",
+        "type": "dockerComposeFile",
+        "request": "../docker-compose.yaml",
+        "service": "app",
+        "postStartCommand": "bin/rails fake_data"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/setup_with_docker.md:3"
+          }
+        ]
+      },
+      "what": "Builds the development image and opens the folder in its container, which waits without starting the site.",
       "in_daodan": "not measured"
     },
     {
@@ -932,6 +1533,100 @@
       "kind": "deploys",
       "unit": ".",
       "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "hatchbox",
+        "type": "deployment"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:117",
+      "has": "Make a deployment with Hatchbox",
+      "from_docs": true,
+      "configured_in": ".hatchbox/pre-build:3",
+      "needs": {
+        "env": [
+          {
+            "name": "RAILS_ENV",
+            "at": "README.md:91"
+          },
+          {
+            "name": "BUNDLE_WITHOUT",
+            "at": "README.md:86"
+          },
+          {
+            "name": "SECRET_KEY_BASE",
+            "at": "README.md:94"
+          },
+          {
+            "name": "INGRESS_PASSWORD",
+            "at": "README.md:88"
+          }
+        ]
+      },
+      "what": "Publishes a new release on the production server from the Hatchbox panel, which takes the code from GitHub.",
+      "note": "The steps between the two hooks of .hatchbox are Hatchbox's own and are not in the repository. No CI workflow deploys.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        ".hatchbox/pre-build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".hatchbox/pre-build:3",
+      "has": "runs in dir of new release before",
+      "launcher": {
+        "tool": "hatchbox",
+        "type": "pre-build hook"
+      },
+      "configured_in": "README.md:112",
+      "needs": {
+        "files": [
+          {
+            "name": "shared/etc/credentials.yml.enc",
+            "at": ".hatchbox/pre-build:17"
+          },
+          {
+            "name": "shared/etc/master.key",
+            "at": ".hatchbox/pre-build:18"
+          },
+          {
+            "name": "shared/etc/database.yml",
+            "at": ".hatchbox/pre-build:19"
+          }
+        ]
+      },
+      "note": "It ends with an error when the unattended security updates of Ubuntu are not configured (.hatchbox/pre-build:28).",
+      "what": "Prepares the new release folder: links the shared avatars and page cache and copies the production keys and database configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        ".hatchbox/post-deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".hatchbox/post-deploy:12",
+      "has": "bundle exec rails runner \"RefillStoryPageCacheJob.perform_later\"",
+      "launcher": {
+        "tool": "hatchbox",
+        "type": "post-deploy hook"
+      },
+      "configured_in": "README.md:112",
+      "what": "After the release it empties the page cache, enqueues its refill, moves the site to port 9001 and wakes the root hook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
       "argv": [
         "/home/deploy/lobsters/current/hatchbox/root-deploy"
       ],
@@ -939,12 +1634,110 @@
       "grade": "dichiarato",
       "declared_in": "hatchbox/root-deploy.service:8",
       "has": "ExecStart=/home/deploy/lobsters/current/hatchbox/root-deploy",
-      "what": "Run the host configuration hook as a one-shot service during Hatchbox deployment.",
+      "what": "Configures the server as root after each release: installs Anubis, Postfix, OpenDKIM and restic, copies their settings, restarts the services and backs /etc up.",
       "in_daodan": "not measured",
       "launcher": {
         "tool": "systemd",
-        "type": "oneshot"
-      }
+        "type": "oneshot",
+        "service": "root-deploy.service",
+        "configured_in": "hatchbox/root-deploy.path:7"
+      },
+      "needs": {
+        "files": [
+          {
+            "name": "shared/etc/sasl_passwd",
+            "at": "hatchbox/root-deploy:71"
+          },
+          {
+            "name": "shared/etc/admin_email",
+            "at": "hatchbox/root-deploy:78"
+          },
+          {
+            "name": "shared/etc/restic-env",
+            "at": "hatchbox/root-deploy:137"
+          }
+        ]
+      },
+      "note": "root-deploy.path starts it when the release folder changes, which .hatchbox/post-deploy:20 causes with touch."
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "systemctl",
+        "enable",
+        "--now",
+        "root-deploy.path"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:126",
+      "has": "systemctl enable --now root-deploy.path",
+      "from_docs": true,
+      "configured_in": "hatchbox/root-deploy.path:7",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "ln",
+            "-s",
+            "/home/deploy/lobsters/current/hatchbox/root-deploy.service",
+            "/etc/systemd/system"
+          ],
+          "declared_in": "README.md:122"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "ln",
+            "-s",
+            "/home/deploy/lobsters/current/hatchbox/root-deploy.path",
+            "/etc/systemd/system"
+          ],
+          "declared_in": "README.md:123"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "systemctl",
+            "daemon-reload"
+          ],
+          "declared_in": "README.md:124"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "systemctl",
+            "enable",
+            "--now",
+            "root-deploy.service"
+          ],
+          "declared_in": "README.md:125"
+        }
+      ],
+      "what": "Installs on the server, once and as root, the hook that configures it after each release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:115",
+      "has": "click 'Update Caddy'",
+      "from_docs": true,
+      "configured_in": "hatchbox/Caddyfile:1",
+      "launcher": {
+        "tool": "hatchbox",
+        "type": "Update Caddy"
+      },
+      "note": "The normal release does not do it (hatchbox/Caddyfile:4), while the parts it imports from the hatchbox folder are in each release.",
+      "what": "Publishes the reverse proxy configuration: the text of hatchbox/Caddyfile is pasted by hand into the Hatchbox panel.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -967,6 +1760,16 @@
         {
           "where": "ci",
           "at": ".github/workflows/check.yml:26",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/check.yml:90",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "script/mastodon_post.rb:3",
           "how": "literal"
         },
         {
@@ -996,7 +1799,7 @@
           "how": "literal"
         }
       ],
-      "what": "Threads of each Puma worker."
+      "what": "Threads of each Puma worker; without it 10 in production (config/puma.rb:14) and 3 elsewhere."
     },
     {
       "name": "PIDFILE",
@@ -1026,7 +1829,7 @@
       "required": false,
       "default_in": "config/puma.rb:48",
       "set_in": [],
-      "what": "Number of Puma workers."
+      "what": "Number of Puma workers; without it one for each processor in production (config/puma.rb:46) and 2 elsewhere."
     },
     {
       "name": "SOLID_QUEUE_IN_PUMA",
@@ -1057,7 +1860,7 @@
       "required": false,
       "default_in": "config/queue.yml:8",
       "set_in": [],
-      "what": "Number of job worker processes."
+      "what": "Number of processes of the first group of job workers; the group of the story page refill always has one (config/queue.yml:12)."
     },
     {
       "name": "CONFIG_FILE",
@@ -1072,7 +1875,8 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Sitemap configuration; the gem uses its own default when it is empty."
+      "what": "Sitemap configuration; the gem uses its own default when it is empty.",
+      "feature": "daily sitemap"
     },
     {
       "name": "PORT",
@@ -1098,7 +1902,7 @@
           "how": "literal"
         }
       ],
-      "what": "Port of the web process under foreman."
+      "what": "Port that bin/dev gives foreman; Puma does not read it. In production Hatchbox fixes it to 9000, the port of the bot gate (README.md:97)."
     },
     {
       "name": "OPEN_SIGNUPS",
@@ -1233,7 +2037,7 @@
           "how": "literal"
         }
       ],
-      "what": "Documented for production; Rails reads it, while the site uses config/database.yml."
+      "what": "Documented for production and read by Rails. Its sample names the MySQL adapter trilogy, which the Gemfile does not list, while the site uses SQLite with config/database.yml."
     },
     {
       "name": "SECRET_KEY_BASE",
@@ -1334,7 +2138,7 @@
       "required": false,
       "default_in": "config/boot.rb:3",
       "set_in": [],
-      "what": "Path of the Gemfile."
+      "what": "Path of the Gemfile; the scripts of bin read it too."
     },
     {
       "name": "BUNDLE_BUILD__SQLITE3",
@@ -1558,7 +2362,7 @@
       "feature": "error reports",
       "default_in": null,
       "set_in": [],
-      "what": "Rails credential: address and key of Telebugs."
+      "what": "Rails credential: address and key of Telebugs; the sample of the credentials does not name it."
     },
     {
       "name": "credentials.diffbot.api_key",
@@ -1847,11 +2651,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "hatchbox/lobsters.anubis.env",
+          "at": "hatchbox/lobsters.anubis.env:1",
           "how": "literal"
         }
       ],
-      "what": "Address the bot gate listens on."
+      "what": "Address the bot gate listens on: port 9000 of the server itself, where Hatchbox looks for the site."
     },
     {
       "name": "TARGET",
@@ -1866,11 +2670,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "hatchbox/lobsters.anubis.env",
+          "at": "hatchbox/lobsters.anubis.env:2",
           "how": "literal"
         }
       ],
-      "what": "Address the bot gate forwards to."
+      "what": "Address the bot gate forwards to: the site on port 9001."
     },
     {
       "name": "POLICY_FNAME",
@@ -1885,7 +2689,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "hatchbox/lobsters.anubis.env",
+          "at": "hatchbox/lobsters.anubis.env:3",
           "how": "literal"
         }
       ],
@@ -1904,11 +2708,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "hatchbox/lobsters.anubis.env",
+          "at": "hatchbox/lobsters.anubis.env:4",
           "how": "literal"
         }
       ],
-      "what": "Path of the bot gate's key."
+      "what": "Path of the bot gate's key, which hatchbox/root-deploy:93 makes on the server when it is missing."
     },
     {
       "name": "DIFFICULTY",
@@ -1923,7 +2727,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "hatchbox/lobsters.anubis.env",
+          "at": "hatchbox/lobsters.anubis.env:5",
           "how": "literal"
         }
       ],
@@ -1942,11 +2746,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "hatchbox/lobsters.anubis.env",
+          "at": "hatchbox/lobsters.anubis.env:6",
           "how": "literal"
         }
       ],
-      "what": "Address of the bot gate's metrics."
+      "what": "Address of the bot gate's metrics: port 9090 of the server itself."
     },
     {
       "name": "SERVE_ROBOTS_TXT",
@@ -1961,7 +2765,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "hatchbox/lobsters.anubis.env",
+          "at": "hatchbox/lobsters.anubis.env:7",
           "how": "literal"
         }
       ],
@@ -1980,7 +2784,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "hatchbox/lobsters.anubis.env",
+          "at": "hatchbox/lobsters.anubis.env:8",
           "how": "literal"
         }
       ],
@@ -1999,11 +2803,16 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "hatchbox/lobsters.anubis.env",
+          "at": "hatchbox/lobsters.anubis.env:9",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "hatchbox/caddy-no-mptcp.conf:2",
           "how": "literal"
         }
       ],
-      "what": "Go runtime options of the bot gate."
+      "what": "Go runtime option that turns multipath TCP off, for the bot gate and for Caddy."
     },
     {
       "name": "COOKIE_EXPIRATION_TIME",
@@ -2018,11 +2827,128 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "hatchbox/lobsters.anubis.env",
+          "at": "hatchbox/lobsters.anubis.env:10",
           "how": "literal"
         }
       ],
       "what": "Life of the bot gate's cookie."
+    },
+    {
+      "name": "BUNDLER_VERSION",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "bin/bundle:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Version of Bundler the scripts of bin take; without it the one of Gemfile.lock."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/initializers/dbconsole.rb:3",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The database console puts bin before it, so that the project's own sqlite3 is found."
+    },
+    {
+      "name": "EDITOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "docs/setup_with_docker.md:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/setup_with_docker.md:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "hatchbox/bash_aliases:1",
+          "how": "literal"
+        }
+      ],
+      "what": "Editor that rails credentials:edit opens, or VISUAL; Rails reads it and no file of the project does."
+    },
+    {
+      "name": "VISUAL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "docs/SETUP_DEVCONTAINER.md:19",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/SETUP_DEVCONTAINER.md:19",
+          "how": "literal"
+        }
+      ],
+      "what": "Editor that rails credentials:edit opens in the devcontainer, or EDITOR; Rails reads it and no file of the project does."
+    },
+    {
+      "name": "LAUNCHY_DRY_RUN",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "lib/tasks/fake_data.rake:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "lib/tasks/fake_data.rake:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by the fake data tasks so that letter_opener opens no browser; the launchy gem reads it."
+    },
+    {
+      "name": "BROWSER",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "lib/tasks/fake_data.rake:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "lib/tasks/fake_data.rake:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by the fake data tasks to an empty device so that letter_opener opens no browser; the launchy gem reads it."
     }
   ],
   "logins": [
@@ -2048,7 +2974,7 @@
         "User ban",
         "Story deletion by a moderator"
       ],
-      "what": "The seeded administrator and moderator of a development database signs in with a username or an e-mail and a password."
+      "what": "The seeded administrator and moderator of a development database signs in with a username or an e-mail and a password. In production the operator creates the first account in the console (README.md:139)."
     },
     {
       "interface": "Login",
@@ -2122,6 +3048,23 @@
       "what": "A member who enrolled gives a time-based code after the password; development skips it."
     },
     {
+      "interface": "Login",
+      "unit": ".",
+      "method": "token",
+      "at": "app/views/password_reset_mailer/password_reset_link.text.erb:7",
+      "has": "set_new_password_url",
+      "checked_at": "app/controllers/login_controller.rb:159",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "app/models/user.rb:483"
+      },
+      "needed_for": [
+        "New password"
+      ],
+      "what": "The link of the reset e-mail, valid for 24 hours, lets a member choose a new password; the member is then signed in, unless two-factor login is on."
+    },
+    {
       "interface": null,
       "unit": ".",
       "method": "token",
@@ -2191,32 +3134,26 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "lint and checks: make lint (Makefile:8 bundle exec standardrb --fix-unsafely), bundle exec standardrb (check.yml:65), bundle exec brakeman --ensure-ignore-notes (check.yml:81), brakeman -q (Makefile:5), bundle exec database_consistency --config .database_consistency.ignore.yml (check.yml:116), script/check_dockerfile_ruby_version.sh (check-docker-ruby-version.yml:21), make all",
-      "why": "they are none of the five kinds"
+      "what": "lint and checks: make lint (Makefile:8 bundle exec standardrb --fix-unsafely), bundle exec standardrb (check.yml:65), bundle exec brakeman --ensure-ignore-notes (check.yml:81), brakeman -q (Makefile:5), bundle exec database_consistency --config .database_consistency.ignore.yml (check.yml:116), script/check_dockerfile_ruby_version.sh (check-docker-ruby-version.yml:21), the daily closing of stale pull requests (stale.yml:18)",
+      "why": "they correct the style, analyse or keep the repository, and none of the six kinds covers them"
     },
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "operation and data tasks: rails log:clear tmp:clear and rails restart (bin/setup, bin/update), the rake tasks bulk_create_*, data_stats, dump_db, load_db, backfill_notifications, privacy_wipe, update_banned_url_shorteners, script/ban-asn, script/detect_metasearch.rb, script/expire_page_cache, script/lobsters-cron, script/lobsters-ingress, .hatchbox/pre-build, .hatchbox/post-deploy.",
-      "why": "Local data maintenance and hosting lifecycle hooks."
-    },
-    {
-      "class": "not_established",
-      "unit": ".",
-      "what": "no build command is declared",
-      "why": "lib/tasks/assets.rake extends assets:precompile, and no file of the project writes the command that runs it; Hatchbox does"
+      "what": "one-shot operation tasks: rails log:clear tmp:clear and rails restart (bin/setup:21 and :36, bin/update:27 and :30), rails dev:cache (config/environments/development.rb:27), bin/importmap (config/importmap.rb:1), rails console and bin/sqlite3 (README.md:75 and :139), the rake tasks data_stats, update_banned_url_shorteners and privacy_wipe, which always refuses (lib/tasks/privacy_wipe.rake:3), script/ban-asn and script/detect_metasearch.rb",
+      "why": "an operator runs them by hand on data, logs or firewall rules; they neither prepare nor start a module"
     },
     {
       "class": "outside_repository",
       "unit": ".",
-      "what": "the production build, release and processes",
-      "why": "Hatchbox holds them; README.md describes its settings"
+      "what": "the commands of the production release that Hatchbox runs between .hatchbox/pre-build and .hatchbox/post-deploy",
+      "why": "Hatchbox holds them; README.md:57 to 117 describes its settings and no file of the repository writes those commands"
     },
     {
       "class": "outside_repository",
       "unit": ".",
-      "what": "the server's shared/etc files: credentials, master key, database.yml, restic-env, sasl_passwd, admin_email and Caddyfile parts",
-      "why": ".hatchbox/pre-build and hatchbox/root-deploy read them on the server"
+      "what": "the content of the server's shared/etc files: credentials, master key, database.yml, restic-env, sasl_passwd, admin_email and Caddyfile parts, so also the names of the restic variables, and the variables that Hatchbox keeps for the asdf vars command",
+      "why": ".hatchbox/pre-build:17 to 19, hatchbox/root-deploy:71, :78 and :137, app/jobs/restic_job.rb:14 and hatchbox/Caddyfile:6 read them on the server; script/lobsters-cron:13 and script/lobsters-ingress:11 load those variables"
     },
     {
       "class": "not_established",
@@ -2228,13 +3165,7 @@
       "class": "not_established",
       "unit": ".",
       "what": "whether the site and the specs start without config/credentials.yml.enc",
-      "why": "CI copies one before the specs (check.yml:40) and docs/setup_with_docker.md:7 makes one and shows an error without it, while the code checks most credentials before it uses them"
-    },
-    {
-      "class": "environment_file",
-      "unit": null,
-      "what": "hatchbox/lobsters.anubis.env is tracked: the names of its ten variables were read, its values were not",
-      "why": "a file of values that is not a template"
+      "why": "CI copies one before the specs (check.yml:40) and docs/setup_with_docker.md:7 makes one and shows an error without it, while the code checks most credentials before it uses them; only a run tells"
     },
     {
       "class": "secret_in_source",
@@ -2245,14 +3176,20 @@
     {
       "class": "secret_in_source",
       "unit": ".",
-      "what": "passwords of the fake users are in lib/tasks/fake_data.rake, lines 45 and 53, and the first lines of lib/tasks/bulk_create_test_data.rake have one at line 9",
+      "what": "passwords of the fake users are in lib/tasks/fake_data.rake, lines 45 and 53, and lib/tasks/bulk_create_test_data.rake, lines 9 and 10",
       "why": "development passwords written in the source"
     },
     {
       "class": "secret_in_source",
       "unit": ".",
-      "what": "the password of the factory users is in spec/factories/user.rb, line 6, and of the spec account at spec/rails_helper.rb, line 34",
+      "what": "the password of the factory users is in spec/factories/user.rb, line 6, of the spec account at spec/rails_helper.rb, line 34, and of other accounts in six spec files that secrets.json lists",
       "why": "test passwords written in the source"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "the password of the System account is in db/migrate/20260219183300_create_system_user.rb, line 3",
+      "why": "the migration also creates that account in a production database that applies the migrations"
     },
     {
       "class": "secret_in_source",
@@ -2269,8 +3206,14 @@
     {
       "class": "no_test_account",
       "unit": ".",
-      "what": "the mail ingress has no account for a local run",
-      "why": "its password is a variable of the server and Rails checks it"
+      "what": "the mail ingress has no account for a local run, and how the site gets the password it compares is not written",
+      "why": "the project names only INGRESS_PASSWORD, on the side of the mail server (script/lobsters-ingress:13); config/credentials.yml.enc.sample has no ingress key, and Rails reads its own side from a credential or a variable no file names"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "whether bin/setup ends well while the development image is built",
+      "why": "Dockerfile.dev:34 runs it before the source is copied, and it calls rails tasks (bin/setup:21 and :32) that need config/application.rb; docs/setup_with_docker.md:22 runs it again in the container; only a build tells"
     }
   ]
 }

@@ -40,16 +40,56 @@
         "tom-select",
         "sentry-rails",
         "rack-attack",
-        "docker"
+        "docker",
+        "ruby",
+        "bundler",
+        "foreman",
+        "docker-compose",
+        "sqlite",
+        "caddy",
+        "postfix",
+        "opendkim",
+        "anubis",
+        "restic",
+        "github.actions",
+        "dependabot",
+        "bootsnap",
+        "activerecord-typedstore",
+        "actionpack-page_caching",
+        "bcrypt",
+        "rotp",
+        "rqrcode",
+        "commonmarker",
+        "htmlentities",
+        "nokogiri",
+        "parslet",
+        "pdf-reader",
+        "ruby-vips",
+        "svg-graph",
+        "sitemap_generator",
+        "lograge",
+        "silencer",
+        "typeid",
+        "rack-mini-profiler",
+        "faker",
+        "letter_opener",
+        "brakeman",
+        "standard",
+        "factory_bot_rails",
+        "vcr",
+        "webmock",
+        "database_consistency",
+        "simplecov",
+        "super_diff"
       ],
       "start": {
         "command": "bundle exec foreman start -f Procfile.dev",
-        "declared_in": "bin/dev",
+        "declared_in": "bin/dev:13",
         "port": 3000
       },
       "test": {
         "command": "bundle exec rspec",
-        "declared_in": "Makefile"
+        "declared_in": "Makefile:4"
       },
       "runnable": true,
       "description": "Lobsters, the Rails link-aggregation and discussion site, on SQLite with Solid Queue jobs.",
@@ -85,7 +125,8 @@
         "extras/github.rb::Github",
         "app/jobs/fetch_email_blocklist_job.rb::FetchEmailBlocklistJob",
         "app/models/user.rb::User.fetched_avatar",
-        "lib/tasks/update_banned_url_shorteners.rake"
+        "lib/tasks/update_banned_url_shorteners.rake",
+        "hatchbox/root-deploy"
       ]
     },
     {
@@ -155,8 +196,7 @@
       "name": "SMTP",
       "type": "servizio o API",
       "declared_in": [
-        "config/initializers/email.rb:3",
-        "hatchbox/main.cf:74"
+        "config/initializers/email.rb:3"
       ],
       "used_by": [
         "app/mailers/application_mailer.rb::ApplicationMailer"
@@ -189,7 +229,10 @@
         "config/puma.rb:26",
         ".hatchbox/post-deploy:14"
       ],
-      "used_by": []
+      "used_by": [
+        ".hatchbox/pre-build",
+        ".hatchbox/post-deploy"
+      ]
     },
     {
       "registry": "github.actions",
@@ -197,16 +240,60 @@
       "declared_in": [
         ".github/workflows/check.yml:20"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/check-docker-ruby-version.yml",
+        ".github/workflows/check.yml",
+        ".github/workflows/stale.yml"
+      ]
     },
     {
-      "registry": "redis",
-      "type": "database",
+      "name": "PostShiba",
+      "type": "servizio o API",
       "declared_in": [
-        "config/cable.yml:8"
+        "hatchbox/main.cf:74"
       ],
-      "used_by": [],
-      "note": "declared only: the Action Cable engine is not loaded (config/application.rb:14)"
+      "used_by": [
+        "hatchbox/main.cf"
+      ],
+      "note": "the relay of Postfix for the mail sent from @lobste.rs"
+    },
+    {
+      "name": "Linked site",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/models/story.rb:1388",
+        "app/jobs/send_webmention_job.rb:55"
+      ],
+      "used_by": [
+        "app/models/story.rb",
+        "app/models/story_image.rb",
+        "app/jobs/send_webmention_job.rb::SendWebmentionJob"
+      ],
+      "note": "any site a story links to; the address comes from the story"
+    },
+    {
+      "name": "Backup repository",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/jobs/restic_job.rb:14",
+        "hatchbox/root-deploy:138"
+      ],
+      "used_by": [
+        "app/jobs/restic_job.rb::ResticJob",
+        "hatchbox/root-deploy"
+      ],
+      "note": "where restic writes; its address is in shared/etc/restic-env, on the server only"
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:3"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ],
+      "note": "daily pull requests, for the gem brakeman only (line 8)"
     }
   ],
   "entry_points": {
@@ -2687,6 +2774,186 @@
         "in": "app/views/mod/stories/edit.html.erb",
         "at": "app/views/mod/stories/edit.html.erb:34",
         "does": "PATCH /mod/stories/:story_id/undelete"
+      },
+      {
+        "label": "Login (second factor)",
+        "in": "app/views/login/twofa.html.erb",
+        "at": "app/views/login/twofa.html.erb:16",
+        "does": "POST /login/2fa_verify"
+      },
+      {
+        "label": "Reset Password",
+        "in": "app/views/login/forgot_password.html.erb",
+        "at": "app/views/login/forgot_password.html.erb:12",
+        "does": "POST /login/reset_password"
+      },
+      {
+        "label": "Set New Password",
+        "in": "app/views/login/set_new_password.html.erb",
+        "at": "app/views/login/set_new_password.html.erb:17",
+        "does": "POST /login/set_new_password"
+      },
+      {
+        "label": "Save",
+        "in": "app/views/stories/edit.html.erb",
+        "at": "app/views/stories/edit.html.erb:8",
+        "does": "PATCH /stories/:id"
+      },
+      {
+        "label": "unhide",
+        "in": "app/views/stories/show.html.erb",
+        "at": "app/views/stories/show.html.erb:46",
+        "does": "POST /stories/:story_id/unhide"
+      },
+      {
+        "label": "Suggest Changes",
+        "in": "app/views/suggestions/new.html.erb",
+        "at": "app/views/suggestions/new.html.erb:10",
+        "does": "POST /stories/:story_id/suggestions"
+      },
+      {
+        "label": "Create Category / Update Category",
+        "in": "app/views/categories/_form.html.erb",
+        "at": "app/views/categories/_form.html.erb:8",
+        "does": "POST /categories"
+      },
+      {
+        "label": "Save Filters",
+        "in": "app/views/filters/index.html.erb",
+        "at": "app/views/filters/index.html.erb:62",
+        "does": "POST /filters"
+      },
+      {
+        "label": "Request Hat",
+        "in": "app/views/hat_requests/new.html.erb",
+        "at": "app/views/hat_requests/new.html.erb:39",
+        "does": "POST /hat_requests"
+      },
+      {
+        "label": "Doff Hat",
+        "in": "app/views/hats/doff.html.erb",
+        "at": "app/views/hats/doff.html.erb:18",
+        "does": "POST /hats/:id/doff_by_user"
+      },
+      {
+        "label": "Request Invitation",
+        "in": "app/views/invitations/build.html.erb",
+        "at": "app/views/invitations/build.html.erb:29",
+        "does": "POST /invitations/create_by_request"
+      },
+      {
+        "label": "Send Invitation (for a request)",
+        "in": "app/views/invitations/index.html.erb",
+        "at": "app/views/invitations/index.html.erb:26",
+        "does": "POST /invitations/send_for_request"
+      },
+      {
+        "label": "Delete (invitation request)",
+        "in": "app/views/invitations/index.html.erb",
+        "at": "app/views/invitations/index.html.erb:30",
+        "does": "POST /invitations/delete_request"
+      },
+      {
+        "label": "Save",
+        "in": "app/views/mod/domains/edit.html.erb",
+        "at": "app/views/mod/domains/edit.html.erb:21",
+        "does": "PATCH /mod/domains/:id"
+      },
+      {
+        "label": "Create and Ban / Ban / Unban (domain)",
+        "in": "app/views/mod/domains/edit.html.erb",
+        "at": "app/views/mod/domains/edit.html.erb:61",
+        "does": "PATCH /mod/domains_ban/:id"
+      },
+      {
+        "label": "Create and Ban / Ban / Unban (origin)",
+        "in": "app/views/mod/origins/edit.html.erb",
+        "at": "app/views/mod/origins/edit.html.erb:40",
+        "does": "PATCH /mod/origins_ban/:identifier"
+      },
+      {
+        "label": "Send Message",
+        "in": "app/views/mod/mail_messages/_form.html.erb",
+        "at": "app/views/mod/mail_messages/_form.html.erb:11",
+        "does": "POST /mod/mail_messages"
+      },
+      {
+        "label": "Create Mod mail / Update Mod mail",
+        "in": "app/views/mod/mails/_form.html.erb",
+        "at": "app/views/mod/mails/_form.html.erb:28",
+        "does": "POST /mod/mails"
+      },
+      {
+        "label": "Reparent",
+        "in": "app/views/mod/reparents/new.html.erb",
+        "at": "app/views/mod/reparents/new.html.erb:18",
+        "does": "POST /mod/reparents"
+      },
+      {
+        "label": "Save",
+        "in": "app/views/mod/stories/edit.html.erb",
+        "at": "app/views/mod/stories/edit.html.erb:30",
+        "does": "PATCH /mod/stories/:id"
+      },
+      {
+        "label": "Delete",
+        "in": "app/views/mod/stories/edit.html.erb",
+        "at": "app/views/mod/stories/edit.html.erb:41",
+        "does": "PATCH /mod/stories/:story_id/destroy"
+      },
+      {
+        "label": "Create Tag / Update Tag",
+        "in": "app/views/mod/tags/_form.html.erb",
+        "at": "app/views/mod/tags/_form.html.erb:32",
+        "does": "POST /mod/tags"
+      },
+      {
+        "label": "Send Message",
+        "in": "app/views/mod_mail_messages/_form.html.erb",
+        "at": "app/views/mod_mail_messages/_form.html.erb:11",
+        "does": "POST /mod_mail_messages"
+      },
+      {
+        "label": "Filter",
+        "in": "app/views/moderations/index.html.erb",
+        "at": "app/views/moderations/index.html.erb:10",
+        "does": "GET /moderations"
+      },
+      {
+        "label": "Logout",
+        "in": "app/views/settings/index.html.erb",
+        "at": "app/views/settings/index.html.erb:4",
+        "does": "POST /logout"
+      },
+      {
+        "label": "Continue",
+        "in": "app/views/settings/mastodon_authentication.html.erb",
+        "at": "app/views/settings/mastodon_authentication.html.erb:16",
+        "does": "GET /settings/mastodon_auth"
+      },
+      {
+        "label": "Disable Two-Factor Authentication",
+        "in": "app/views/settings/twofa.html.erb",
+        "at": "app/views/settings/twofa.html.erb:24",
+        "does": "POST /settings/2fa_auth"
+      },
+      {
+        "label": "Continue",
+        "in": "app/views/settings/twofa.html.erb",
+        "at": "app/views/settings/twofa.html.erb:26",
+        "does": "POST /settings/2fa_auth"
+      },
+      {
+        "label": "Verify and Enable",
+        "in": "app/views/settings/twofa_verify.html.erb",
+        "at": "app/views/settings/twofa_verify.html.erb:23",
+        "does": "POST /settings/2fa_update"
+      },
+      {
+        "label": "ModNote",
+        "in": "app/views/users/show.html.erb",
+        "at": "app/views/users/show.html.erb:213",
+        "does": "POST /mod/notes"
       }
     ],
     "main": [
@@ -4159,6 +4426,14 @@
       "handler": "app/controllers/settings_controller.rb::SettingsController.github_auth"
     },
     {
+      "caller": "extras/github.rb:35",
+      "module": ".",
+      "method": "GET",
+      "path": "/settings/github_callback",
+      "handler": "app/controllers/settings_controller.rb::SettingsController.github_callback",
+      "called_by": "GitHub"
+    },
+    {
       "caller": "app/views/settings/index.html.erb:275",
       "module": ".",
       "method": "POST",
@@ -4893,6 +5168,11 @@
       "to": "GitHub",
       "method": "GET",
       "what": "download of the Anubis package"
+    },
+    {
+      "caller": "hatchbox/main.cf:74",
+      "to": "PostShiba",
+      "what": "relay of the e-mail sent from the site's domain"
     }
   ],
   "stores": {
@@ -4912,7 +5192,8 @@
         "app/models/story.rb::Story.update_score_and_recalculate",
         "app/models/inactive_user.rb::InactiveUser.disown",
         "script/mastodon_post.rb:52",
-        "lib/tasks/fake_data.rake:148"
+        "lib/tasks/fake_data.rake:148",
+        "app/models/inactive_user.rb::InactiveUser.disown_all_by_author"
       ],
       "reads": [
         "app/controllers/home_controller.rb::HomeController.index",
@@ -5012,7 +5293,9 @@
       ],
       "writes": [
         "app/models/vote.rb::Vote.vote_thusly_on_story_or_comment_for_user_because",
-        "app/models/hidden_story.rb::HiddenStory.unhide_story_for_user"
+        "app/models/hidden_story.rb::HiddenStory.unhide_story_for_user",
+        "app/models/comment.rb::Comment.record_initial_upvote",
+        "app/models/story.rb::Story.record_initial_upvote"
       ],
       "reads": [
         "app/models/vote.rb::Vote.comment_vote_summaries",
@@ -5034,7 +5317,8 @@
         "app/models/user.rb::User.delete",
         "app/models/vote.rb:161",
         "app/controllers/mod/reparents_controller.rb::Mod::ReparentsController.create",
-        "db/seeds.rb:17"
+        "db/seeds.rb:17",
+        "app/models/comment.rb::Comment.delete_by_moderator"
       ],
       "reads": [
         "app/controllers/concerns/authenticatable.rb::Authenticatable.authenticate_user",
@@ -5144,7 +5428,8 @@
       "writes": [
         "app/controllers/mod/domains_controller.rb::Mod::DomainsController.create",
         "app/models/domain.rb::Domain.ban_by_user_for_reason",
-        "lib/tasks/update_banned_url_shorteners.rake:24"
+        "lib/tasks/update_banned_url_shorteners.rake:24",
+        "app/models/domain.rb::Domain.unban_by_user_for_reason"
       ],
       "reads": [
         "app/controllers/home_controller.rb::HomeController.for_domain",
@@ -5158,7 +5443,10 @@
         "db/schema.rb:355"
       ],
       "writes": [
-        "app/models/origin.rb::Origin.ban_by_user_for_reason"
+        "app/models/origin.rb::Origin.ban_by_user_for_reason",
+        "app/models/domain.rb::Domain.find_or_create_origin",
+        "app/models/origin.rb::Origin.merge_into",
+        "app/models/origin.rb::Origin.unban_by_user_for_reason"
       ],
       "reads": [
         "app/controllers/home_controller.rb::HomeController.for_origin",
@@ -5279,7 +5567,9 @@
         "app/controllers/messages_controller.rb::MessagesController.destroy",
         "app/models/moderation.rb::Moderation.send_message_to_moderated",
         "app/models/hat_request.rb::HatRequest.approve_by_user_for_reason",
-        "app/models/user.rb::User.disable_invite_by_user_for_reason"
+        "app/models/user.rb::User.disable_invite_by_user_for_reason",
+        "app/models/hat_request.rb::HatRequest.reject_by_user_for_reason",
+        "app/models/message.rb::Message.check_for_both_deleted"
       ],
       "reads": [
         "app/controllers/messages_controller.rb::MessagesController.index",
@@ -5352,7 +5642,8 @@
       "writes": [
         "app/controllers/mod/notes_controller.rb::Mod::NotesController.create",
         "app/models/mod_note.rb::ModNote.create_from_message",
-        "app/models/mod_note.rb::ModNote.tattle_on_banned_login"
+        "app/models/mod_note.rb::ModNote.tattle_on_banned_login",
+        "app/models/mod_note.rb::ModNote.create_without_dupe"
       ],
       "reads": [
         "app/models/mod_activity.rb::ModActivity"
@@ -5388,7 +5679,19 @@
         "app/models/category.rb::Category.log_modifications",
         "app/models/hat.rb::Hat.log_moderation",
         "app/models/username.rb::Username.rename",
-        "app/controllers/settings_controller.rb::SettingsController.deactivate"
+        "app/controllers/settings_controller.rb::SettingsController.deactivate",
+        "app/controllers/hats_controller.rb::HatsController.update_in_place",
+        "app/controllers/login_controller.rb::LoginController.set_new_password",
+        "app/controllers/mod/reparents_controller.rb::Mod::ReparentsController.create",
+        "app/models/comment.rb::Comment.undelete_for_user",
+        "app/models/comment.rb::Comment.log_hat_use",
+        "app/models/domain.rb::Domain.unban_by_user_for_reason",
+        "app/models/origin.rb::Origin.unban_by_user_for_reason",
+        "app/models/hat.rb::Hat.doff_by_user_with_reason",
+        "app/models/user.rb::User.disable_invite_by_user_for_reason",
+        "app/models/user.rb::User.enable_invite_by_user",
+        "app/models/user.rb::User.grant_moderatorship_by_user",
+        "app/models/user.rb::User.unban_by_user"
       ],
       "reads": [
         "app/controllers/moderations_controller.rb::ModerationsController.index",
@@ -5405,7 +5708,8 @@
         "app/models/hat_request.rb::HatRequest.approve_by_user_for_reason",
         "app/models/hat.rb::Hat.doff_by_user_with_reason",
         "app/controllers/hats_controller.rb::HatsController.update_in_place",
-        "app/controllers/hats_controller.rb::HatsController.update_by_recreating"
+        "app/controllers/hats_controller.rb::HatsController.update_by_recreating",
+        "app/models/user.rb::User.grant_moderatorship_by_user"
       ],
       "reads": [
         "app/controllers/hats_controller.rb::HatsController.index",
@@ -5420,7 +5724,8 @@
       ],
       "writes": [
         "app/controllers/hat_requests_controller.rb::HatRequestsController.create",
-        "app/models/hat_request.rb::HatRequest.reject_by_user_for_reason"
+        "app/models/hat_request.rb::HatRequest.reject_by_user_for_reason",
+        "app/models/hat_request.rb::HatRequest.approve_by_user_for_reason"
       ],
       "reads": [
         "app/controllers/hat_requests_controller.rb::HatRequestsController.index",
@@ -5479,7 +5784,9 @@
       "writes": [
         "app/models/comment_stat.rb::CommentStat.daily_fill"
       ],
-      "reads": []
+      "reads": [
+        "app/models/comment.rb::Comment.above_average"
+      ]
     },
     "primary/keystores": {
       "node_type": "entità",
@@ -5564,7 +5871,16 @@
         "db/rack_attack_schema.rb:14"
       ],
       "writes": [
-        "config/initializers/rack_attack.rb:80"
+        "config/initializers/rack_attack.rb:80",
+        "config/initializers/rack_attack.rb:30",
+        "config/initializers/rack_attack.rb:31",
+        "config/initializers/rack_attack.rb:32",
+        "config/initializers/rack_attack.rb:33",
+        "config/initializers/rack_attack.rb:36",
+        "config/initializers/rack_attack.rb:40",
+        "config/initializers/rack_attack.rb:45",
+        "config/initializers/rack_attack.rb:49",
+        "config/initializers/rack_attack.rb:57"
       ],
       "reads": [
         "config/initializers/rack_attack.rb:80"
@@ -5577,7 +5893,23 @@
         "db/queue_schema.rb:41"
       ],
       "writes": [
-        "config/environments/production.rb:85"
+        ".hatchbox/post-deploy:12",
+        "app/controllers/application_controller.rb:138",
+        "app/controllers/comments_controller.rb:58",
+        "app/controllers/comments_controller.rb:219",
+        "app/controllers/messages_controller.rb:62",
+        "app/controllers/mod/mail_messages_controller.rb:6",
+        "app/controllers/mod_mail_messages_controller.rb:10",
+        "app/controllers/stories_controller.rb:41",
+        "app/controllers/stories_controller.rb:44",
+        "app/controllers/stories_controller.rb:235",
+        "app/jobs/notify_mod_mail_message_job.rb:18",
+        "app/jobs/prefill_page_cache_job.rb:9",
+        "app/jobs/refill_story_page_cache_job.rb:13",
+        "app/models/comment.rb:401",
+        "app/models/comment.rb:547",
+        "app/models/user.rb:311",
+        "config/recurring.yml:3"
       ],
       "reads": [
         "bin/jobs",
@@ -5685,7 +6017,7 @@
       "node_type": "filesystem",
       "kind": "firewall rules",
       "declared_in": [
-        "script/ban-asn:17",
+        "script/ban-asn:14",
         "fixtures/iptables"
       ],
       "writes": [
@@ -5703,14 +6035,18 @@
         "config/initializers/lograge.rb:6",
         "config/environments/production.rb:69",
         "config/environments/production.rb:79",
-        "config/initializers/slow_query_log.rb:3"
+        "config/initializers/slow_query_log.rb:3",
+        "hatchbox/Caddyfile.post:3"
       ],
       "writes": [
         "config/initializers/lograge.rb:6",
-        "config/initializers/slow_query_log.rb:14"
+        "config/initializers/slow_query_log.rb:14",
+        "hatchbox/Caddyfile.post:3"
       ],
       "reads": [
-        "hatchbox/logrotate.conf"
+        "hatchbox/logrotate.conf",
+        "app/jobs/restic_job.rb:14",
+        "script/detect_metasearch.rb:51"
       ]
     },
     "cookies/lobster_trap": {
@@ -5740,6 +6076,54 @@
       "reads": [
         "app/helpers/application_helper.rb::ApplicationHelper.filtered_tags"
       ]
+    },
+    "files/public/sitemap.xml.gz": {
+      "node_type": "filesystem",
+      "kind": "sitemap",
+      "declared_in": [
+        "public/robots.txt:26"
+      ],
+      "writes": [
+        "config/sitemap.rb:10"
+      ],
+      "reads": []
+    },
+    "files/dump.yml": {
+      "node_type": "filesystem",
+      "kind": "YAML dump of every table",
+      "declared_in": [
+        "lib/tasks/migrate.rake:7"
+      ],
+      "writes": [
+        "lib/tasks/migrate.rake::Migrate.dump"
+      ],
+      "reads": [
+        "lib/tasks/migrate.rake::Migrate.load"
+      ]
+    },
+    "files/tmp/stats.json": {
+      "node_type": "filesystem",
+      "kind": "statistics of the columns",
+      "declared_in": [
+        "lib/tasks/data_stats.rake:92"
+      ],
+      "writes": [
+        "lib/tasks/data_stats.rake:92"
+      ],
+      "reads": [],
+      "note": "in /tmp of the machine, not of the project"
+    },
+    "files/tmp/office_hours_live.txt": {
+      "node_type": "filesystem",
+      "kind": "mark that the office hours are live",
+      "declared_in": [
+        "app/views/layouts/application.html.erb:137"
+      ],
+      "writes": [],
+      "reads": [
+        "app/views/layouts/application.html.erb:137"
+      ],
+      "note": "no file of the project writes it"
     }
   },
   "config": [
@@ -5771,6 +6155,9 @@
         "config/puma.rb:4",
         "config/puma.rb:13",
         "config/puma.rb:22",
+        "config/puma.rb:32",
+        "config/puma.rb:45",
+        "config/puma.rb:58",
         "script/mastodon_post.rb:3",
         "spec/rails_helper.rb:2"
       ]
@@ -5993,7 +6380,22 @@
       ],
       "reads": [
         "extras/mastodon.rb:14",
-        "extras/mastodon.rb:111"
+        "extras/mastodon.rb:26",
+        "extras/mastodon.rb:40",
+        "extras/mastodon.rb:51",
+        "extras/mastodon.rb:63",
+        "extras/mastodon.rb:84",
+        "extras/mastodon.rb:98",
+        "extras/mastodon.rb:111",
+        "extras/mastodon.rb:125",
+        "extras/mastodon.rb:137",
+        "extras/mastodon.rb:147",
+        "extras/mastodon.rb:152",
+        "extras/mastodon.rb:164",
+        "extras/mastodon.rb:179",
+        "extras/mastodon.rb:190",
+        "extras/mastodon.rb:199",
+        "extras/mastodon.rb:206"
       ]
     },
     {
@@ -6003,8 +6405,10 @@
         "config/credentials.yml.enc.sample:18"
       ],
       "reads": [
-        "script/mastodon_post.rb:7",
-        "extras/mastodon.rb:147"
+        "extras/mastodon.rb:147",
+        "extras/mastodon.rb:213",
+        "extras/mastodon.rb:214",
+        "script/mastodon_post.rb:7"
       ]
     },
     {
@@ -6035,7 +6439,16 @@
       ],
       "reads": [
         "extras/mastodon.rb:5",
-        "extras/mastodon.rb:118"
+        "extras/mastodon.rb:18",
+        "extras/mastodon.rb:30",
+        "extras/mastodon.rb:44",
+        "extras/mastodon.rb:55",
+        "extras/mastodon.rb:67",
+        "extras/mastodon.rb:88",
+        "extras/mastodon.rb:102",
+        "extras/mastodon.rb:118",
+        "extras/mastodon.rb:129",
+        "extras/mastodon.rb:141"
       ]
     },
     {
@@ -6046,7 +6459,9 @@
       ],
       "reads": [
         "app/jobs/mastodon_sync_list_job.rb:15",
-        "extras/mastodon.rb:26"
+        "extras/mastodon.rb:26",
+        "extras/mastodon.rb:98",
+        "extras/mastodon.rb:125"
       ]
     },
     {
@@ -6099,6 +6514,246 @@
       "reads": [
         "config/initializers/cookie_rotator.rb:11"
       ]
+    },
+    {
+      "key": "PORT",
+      "declared_in": [
+        "bin/dev:9",
+        "README.md:89"
+      ],
+      "reads": [
+        "bin/dev:9"
+      ],
+      "note": "config/puma.rb does not read it in production: Anubis takes that port (README.md:98)"
+    },
+    {
+      "key": "INGRESS_PASSWORD",
+      "declared_in": [
+        "README.md:88"
+      ],
+      "reads": [],
+      "note": "read by the Action Mailbox relay of Rails, not by the project"
+    },
+    {
+      "key": "BUNDLE_BUILD__SQLITE3",
+      "kind": "setting of Bundler",
+      "declared_in": [
+        ".bundle/config:22"
+      ],
+      "reads": []
+    },
+    {
+      "key": "LAUNCHY_DRY_RUN",
+      "declared_in": [
+        "lib/tasks/fake_data.rake:10"
+      ],
+      "reads": [],
+      "note": "written by the task for letter_opener"
+    },
+    {
+      "key": "BROWSER",
+      "declared_in": [
+        "lib/tasks/fake_data.rake:11"
+      ],
+      "reads": [],
+      "note": "written by the task for letter_opener"
+    },
+    {
+      "key": "RUBYOPT",
+      "declared_in": [
+        ".github/workflows/check.yml:16"
+      ],
+      "reads": [],
+      "note": "read by Ruby"
+    },
+    {
+      "key": "DATABASE_HOST",
+      "declared_in": [
+        "Dockerfile.dev:16"
+      ],
+      "reads": [],
+      "note": "read by no line: the database is a SQLite file"
+    },
+    {
+      "key": "BIND",
+      "kind": "setting of Anubis",
+      "declared_in": [
+        "hatchbox/lobsters.anubis.env:1"
+      ],
+      "reads": [],
+      "note": "installed by hatchbox/root-deploy:96"
+    },
+    {
+      "key": "TARGET",
+      "kind": "setting of Anubis",
+      "declared_in": [
+        "hatchbox/lobsters.anubis.env:2"
+      ],
+      "reads": [],
+      "note": "installed by hatchbox/root-deploy:96"
+    },
+    {
+      "key": "POLICY_FNAME",
+      "kind": "setting of Anubis",
+      "declared_in": [
+        "hatchbox/lobsters.anubis.env:3"
+      ],
+      "reads": [],
+      "note": "installed by hatchbox/root-deploy:96"
+    },
+    {
+      "key": "ED25519_PRIVATE_KEY_HEX_FILE",
+      "kind": "setting of Anubis",
+      "declared_in": [
+        "hatchbox/lobsters.anubis.env:4"
+      ],
+      "reads": [],
+      "note": "installed by hatchbox/root-deploy:96"
+    },
+    {
+      "key": "DIFFICULTY",
+      "kind": "setting of Anubis",
+      "declared_in": [
+        "hatchbox/lobsters.anubis.env:5"
+      ],
+      "reads": [],
+      "note": "installed by hatchbox/root-deploy:96"
+    },
+    {
+      "key": "METRICS_BIND",
+      "kind": "setting of Anubis",
+      "declared_in": [
+        "hatchbox/lobsters.anubis.env:6"
+      ],
+      "reads": [],
+      "note": "installed by hatchbox/root-deploy:96"
+    },
+    {
+      "key": "SERVE_ROBOTS_TXT",
+      "kind": "setting of Anubis",
+      "declared_in": [
+        "hatchbox/lobsters.anubis.env:7"
+      ],
+      "reads": [],
+      "note": "installed by hatchbox/root-deploy:96"
+    },
+    {
+      "key": "REDIRECT_DOMAINS",
+      "kind": "setting of Anubis",
+      "declared_in": [
+        "hatchbox/lobsters.anubis.env:8"
+      ],
+      "reads": [],
+      "note": "installed by hatchbox/root-deploy:96"
+    },
+    {
+      "key": "GODEBUG",
+      "kind": "setting of Anubis",
+      "declared_in": [
+        "hatchbox/lobsters.anubis.env:9"
+      ],
+      "reads": [],
+      "note": "installed by hatchbox/root-deploy:96"
+    },
+    {
+      "key": "COOKIE_EXPIRATION_TIME",
+      "kind": "setting of Anubis",
+      "declared_in": [
+        "hatchbox/lobsters.anubis.env:10"
+      ],
+      "reads": [],
+      "note": "installed by hatchbox/root-deploy:96"
+    },
+    {
+      "key": "BUNDLE_GEMFILE",
+      "declared_in": [
+        "config/boot.rb:3"
+      ],
+      "reads": [
+        "config/boot.rb:3"
+      ]
+    },
+    {
+      "key": "BUNDLER_VERSION",
+      "declared_in": [
+        "bin/bundle:21"
+      ],
+      "reads": [
+        "bin/bundle:21"
+      ]
+    },
+    {
+      "key": "PATH",
+      "declared_in": [
+        "config/initializers/dbconsole.rb:3"
+      ],
+      "reads": [
+        "config/initializers/dbconsole.rb:3"
+      ]
+    },
+    {
+      "key": "RAILS_MASTER_KEY",
+      "declared_in": [
+        "config/environments/production.rb:23"
+      ],
+      "reads": [],
+      "note": "read by Rails; the line is a comment"
+    },
+    {
+      "key": "RUBY_YJIT_ENABLE",
+      "declared_in": [
+        ".github/workflows/check.yml:91"
+      ],
+      "reads": [],
+      "note": "read by Ruby"
+    },
+    {
+      "key": "DATABASE_URL",
+      "declared_in": [
+        "README.md:87"
+      ],
+      "reads": [],
+      "note": "only documented for production; read by Rails"
+    },
+    {
+      "key": "BUNDLE_WITHOUT",
+      "declared_in": [
+        "README.md:86"
+      ],
+      "reads": [],
+      "note": "only documented for production; read by Bundler"
+    },
+    {
+      "key": "RACK_ENV",
+      "declared_in": [
+        "README.md:90"
+      ],
+      "reads": [],
+      "note": "only documented for production; no file of the project reads it"
+    },
+    {
+      "key": "RAILS_LOG_TO_STDOUT",
+      "declared_in": [
+        "README.md:92"
+      ],
+      "reads": [],
+      "note": "only documented for production; no file of the project reads it"
+    },
+    {
+      "key": "EDITOR",
+      "declared_in": [
+        "hatchbox/bash_aliases:1"
+      ],
+      "reads": [],
+      "note": "read by rails credentials:edit"
+    },
+    {
+      "key": "VISUAL",
+      "declared_in": [
+        "docs/SETUP_DEVCONTAINER.md:19"
+      ],
+      "reads": [],
+      "note": "read by rails credentials:edit"
     }
   ],
   "gaps": [
@@ -6123,7 +6778,7 @@
       "class": "callers_not_enumerated"
     },
     {
-      "what": "the routes without a caller in the project: /404, /hottest, /~:user/comments.rss, /c/:id.json, /s/:story_id/:title/comments/:id, /stories/url/all, /stories/url/latest, /privacy, /cabinet, /jobs, DELETE /stories/:id, the paginated variants and the redirects",
+      "what": "the routes without a caller in the project: /404, /hottest, /~:user/comments.rss, /c/:id.json, /s/:story_id/:title/comments/:id, /search/:q, /comments/:id/comments/:id, /stories/url/all, /stories/url/latest, /privacy, /cabinet, /jobs, DELETE /stories/:id, the paginated variants and the redirects",
       "class": "no_caller"
     },
     {
@@ -6151,16 +6806,12 @@
       "class": "schedule_outside_repository"
     },
     {
-      "what": "the writers of active_record callbacks are cited on the model method that writes; the 117 spec files are listed by folder, not one by one",
+      "what": "the writers of active_record callbacks are cited on the model method that writes; the 117 spec files are listed by folder, not one by one; the ten other tables of Solid Queue (db/queue_schema.rb) and the Active Storage tables active_storage_attachments and active_storage_variant_records belong to the frameworks and are not listed as stores",
       "class": "grouped"
     },
     {
       "what": "the values of the Rails credentials are in config/credentials.yml.enc, which is not tracked, and in the encrypted file of the CI folder, which was not opened",
       "class": "encrypted_credentials"
-    },
-    {
-      "what": "hatchbox/lobsters.anubis.env is a tracked file of values that was not opened; its names are in commands.json",
-      "class": "environment_file"
     }
   ]
 }
