@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 168 · aggiornato il 23/12/2026 alle 12:05, ora italiana
+**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 169 · aggiornato il 23/12/2026 alle 12:05, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -21,6 +21,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [ratatui-lib](../../examples/ratatui-lib/) | 656 | 132 | 15 | 3 → 34 | 13 → 118 | 1 → 1 | 3 → 22 | 23/12 12:05 |
+| [mediamtx](../../examples/mediamtx/) | 254 | 28 | 9 | 25 → 26 | 30 → 74 | 3 → 9 | 16 → 16 | 23/12 12:05 |
 | [beszel](../../examples/beszel/) | 264 | 73 | 25 | 32 → 50 | 63 → 97 | 3 → 16 | 24 → 27 | 23/12 12:05 |
 | [react-email](../../examples/react-email/) | 578 | 83 | 24 | 7 → 33 | 52 → 130 | 3 → 5 | 3 → 21 | 23/12 12:04 |
 | [primer-react](../../examples/primer-react/) | 429 | 82 | 17 | 6 → 37 | 68 → 100 | 8 → 8 | 5 → 31 | 23/12 12:04 |
@@ -39,7 +40,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [spring-petclinic](../../examples/spring-petclinic/) | 26 | 4 | 2 | 21 → 21 | 34 → 35 | 1 → 1 | 46 → 47 | 23/12 12:03 |
 | [spring-boot-admin](../../examples/spring-boot-admin/) | 85 | 8 | 1 | 20 → 20 | 67 → 67 | 10 → 10 | 13 → 13 | 23/12 12:03 |
 | [simplenote-electron](../../examples/simplenote-electron/) | 44 | 0 | 0 | 24 → 26 | 42 → 48 | 1 → 1 | 20 → 20 | 23/12 12:03 |
-| [mediamtx](../../examples/mediamtx/) | 254 | 28 | 9 | 25 → 26 | 30 → 74 | 3 → 9 | 16 → 16 | 23/12 12:03 |
 | [linkding](../../examples/linkding/) | 80 | 5 | 1 | 26 → 28 | 81 → 81 | 12 → 12 | 23 → 24 | 23/12 12:03 |
 | [kotlinconf](../../examples/kotlinconf/) | 17 | 2 | 0 | 34 → 36 | 24 → 24 | 1 → 1 | 66 → 66 | 23/12 12:03 |
 | [gitui](../../examples/gitui/) | 94 | 1 | 2 | 3 → 5 | 26 → 54 | 1 → 11 | 5 → 6 | 23/12 12:03 |
