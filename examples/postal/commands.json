@@ -4353,10 +4353,10 @@
         "user": "user1@example.com"
       },
       "needed_for": [
-        "tests of .",
         "Local web sign-in"
       ],
-      "what": "Local web login used by RSpec request specs via the FactoryBot :user factory."
+      "what": "Local web login used by RSpec request specs via the FactoryBot :user factory.",
+      "note": "Command context · tests of .."
     },
     {
       "interface": "Web application",
@@ -4394,10 +4394,10 @@
         "at": "spec/factories/credential_factory.rb:20"
       },
       "needed_for": [
-        "Outgoing message submission via Legacy HTTP API",
-        "tests of ."
+        "Outgoing message submission via Legacy HTTP API"
       ],
-      "what": "Per-server API credential key passed in the X-Server-API-Key HTTP header (created via Web UI in local runs or FactoryBot in specs)."
+      "what": "Per-server API credential key passed in the X-Server-API-Key HTTP header (created via Web UI in local runs or FactoryBot in specs).",
+      "note": "Command context · tests of .."
     },
     {
       "interface": null,
@@ -4412,10 +4412,10 @@
         "at": "spec/factories/credential_factory.rb:20"
       },
       "needed_for": [
-        "Outgoing message submission via SMTP",
-        "tests of ."
+        "Outgoing message submission via SMTP"
       ],
-      "what": "Per-server SMTP credential key authenticating outgoing SMTP sessions via AUTH PLAIN, AUTH LOGIN (app/lib/smtp_server/client.rb:99), or AUTH CRAM-MD5 (client.rb:100). A credential of type SMTP-IP needs no key: the address of the client is enough (client.rb:393)."
+      "what": "Per-server SMTP credential key authenticating outgoing SMTP sessions via AUTH PLAIN, AUTH LOGIN (app/lib/smtp_server/client.rb:99), or AUTH CRAM-MD5 (client.rb:100). A credential of type SMTP-IP needs no key: the address of the client is enough (client.rb:393).",
+      "note": "Command context · tests of .."
     }
   ],
   "gaps": [

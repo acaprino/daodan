@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16788 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16789 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [postal](../../examples/postal/) | 435 | 69 | 21 | 25 → 47 | 40 → 40 | 3 → 4 | 27 → 28 | 23/12 12:14 |
 | [polar](../../examples/polar/) | 2013 | 531 | 66 | 83 → 194 | 234 → 311 | 20 → 35 | 78 → 87 | 23/12 12:14 |
 | [pocket-id](../../examples/pocket-id/) | 488 | 111 | 30 | 32 → 60 | 51 → 73 | 6 → 9 | 27 → 30 | 23/12 12:14 |
 | [plausible](../../examples/plausible/) | 377 | 151 | 27 | 131 → 147 | 101 → 135 | 4 → 6 | 49 → 46 | 23/12 12:14 |
@@ -227,7 +228,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [responsively-app](../../examples/responsively-app/) | 435 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 11:50 |
 | [qwik-city-movies](../../examples/qwik-city-movies/) | 18 | 27 | 9 | 12 → 16 | 12 → 13 | 1 → 2 | 29 → 30 | 23/12 11:50 |
 | [postgrest](../../examples/postgrest/) | 289 | 109 | 15 | 24 → 39 | 50 → 105 | 11 → 17 | 18 → 18 | 23/12 11:50 |
-| [postal](../../examples/postal/) | 435 | 68 | 21 | 25 → 47 | 40 → 40 | 3 → 4 | 27 → 28 | 23/12 11:50 |
 | [monitorcontrol](../../examples/monitorcontrol/) | 85 | 44 | 6 | 16 → 27 | 5 → 7 | 0 → 0 | 19 → 20 | 23/12 11:50 |
 | [microblog](../../examples/microblog/) | 18 | 59 | 13 | 46 → 47 | 18 → 18 | 0 → 0 | 48 → 43 | 23/12 11:50 |
 | [ladle](../../examples/ladle/) | 262 | 126 | 12 | 8 → 29 | 102 → 114 | 4 → 6 | 5 → 22 | 23/12 11:50 |
