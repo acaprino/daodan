@@ -5819,6 +5819,405 @@
         ".github/workflows/release.yml:325",
         ".github/workflows/stale.yml:27"
       ]
+    },
+    {
+      "key": "MEMOS_UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/entrypoint.sh:5"
+      ],
+      "reads": [
+        "scripts/entrypoint.sh:5"
+      ]
+    },
+    {
+      "key": "MEMOS_GID",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/entrypoint.sh:6"
+      ],
+      "reads": [
+        "scripts/entrypoint.sh:6"
+      ]
+    },
+    {
+      "key": "SKIP_CONTAINER_TESTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "store/test/containers.go:85"
+      ],
+      "reads": [
+        "store/test/containers.go:85"
+      ]
+    },
+    {
+      "key": "MEMOS_TEST_IMAGE_BUILT",
+      "kind": "environment variable",
+      "declared_in": [
+        "store/test/containers.go:330"
+      ],
+      "reads": [
+        "store/test/containers.go:330"
+      ]
+    },
+    {
+      "key": "MEMOS_SMOKE_CANDIDATE_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release_smoke_test.sh:13"
+      ],
+      "reads": [
+        "scripts/release_smoke_test.sh:13"
+      ]
+    },
+    {
+      "key": "MEMOS_SMOKE_PREVIOUS_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release_smoke_test.sh:14"
+      ],
+      "reads": [
+        "scripts/release_smoke_test.sh:14"
+      ]
+    },
+    {
+      "key": "MEMOS_SMOKE_KEEP_RESOURCES",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release_smoke_test.sh:15"
+      ],
+      "reads": [
+        "scripts/release_smoke_test.sh:15"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:88",
+        ".github/workflows/release.yml:144",
+        ".github/workflows/release.yml:280",
+        "scripts/release_smoke_test.sh:172",
+        "AGENTS.md:173"
+      ],
+      "reads": [
+        "scripts/Dockerfile:20",
+        "scripts/Dockerfile:24",
+        ".github/workflows/release.yml:151"
+      ]
+    },
+    {
+      "key": "COMMIT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:89",
+        ".github/workflows/release.yml:281",
+        "scripts/release_smoke_test.sh:173",
+        "AGENTS.md:174"
+      ],
+      "reads": [
+        "scripts/Dockerfile:24"
+      ]
+    },
+    {
+      "key": "DOCKER_HUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:70",
+        ".github/workflows/build-canary-image.yml:140",
+        ".github/workflows/release.yml:262",
+        ".github/workflows/release.yml:325"
+      ],
+      "reads": [
+        ".github/workflows/build-canary-image.yml:70",
+        ".github/workflows/build-canary-image.yml:140",
+        ".github/workflows/release.yml:262",
+        ".github/workflows/release.yml:325"
+      ]
+    },
+    {
+      "key": "DOCKER_HUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:71",
+        ".github/workflows/build-canary-image.yml:141",
+        ".github/workflows/release.yml:263",
+        ".github/workflows/release.yml:326"
+      ],
+      "reads": [
+        ".github/workflows/build-canary-image.yml:71",
+        ".github/workflows/build-canary-image.yml:141",
+        ".github/workflows/release.yml:263",
+        ".github/workflows/release.yml:326"
+      ]
+    },
+    {
+      "key": "RENDER_DEPLOY_HOOK",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/demo-deploy.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/demo-deploy.yml:12"
+      ]
+    },
+    {
+      "key": "MEMOS_ENTRYPOINT_SWITCHED",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/entrypoint.sh:19"
+      ],
+      "reads": [
+        "scripts/entrypoint.sh:13"
+      ]
+    },
+    {
+      "key": "DEV",
+      "kind": "environment variable",
+      "declared_in": [
+        "web/src/components/MemoEditor/edit/services/mediaMetadataService.ts:349"
+      ],
+      "reads": [
+        "web/src/components/MemoEditor/edit/services/mediaMetadataService.ts:349"
+      ]
+    },
+    {
+      "key": "TARGETOS",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/Dockerfile:21"
+      ],
+      "reads": [
+        "scripts/Dockerfile:21"
+      ]
+    },
+    {
+      "key": "TARGETARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/Dockerfile:21"
+      ],
+      "reads": [
+        "scripts/Dockerfile:21"
+      ]
+    },
+    {
+      "key": "BUILDPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/Dockerfile:1"
+      ],
+      "reads": [
+        "scripts/Dockerfile:1"
+      ]
+    },
+    {
+      "key": "GOOS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:123",
+        ".github/workflows/release.yml:145",
+        "scripts/Dockerfile:21"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:129",
+        ".github/workflows/release.yml:151",
+        ".github/workflows/release.yml:156"
+      ]
+    },
+    {
+      "key": "GOARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:124",
+        ".github/workflows/release.yml:146",
+        "scripts/Dockerfile:21"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:151"
+      ]
+    },
+    {
+      "key": "GOARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:125",
+        ".github/workflows/release.yml:147"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:152"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:151",
+        ".github/workflows/release.yml:182",
+        ".github/workflows/release.yml:208"
+      ]
+    },
+    {
+      "key": "ARTIFACT_RETENTION_DAYS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:171",
+        ".github/workflows/release.yml:194"
+      ]
+    },
+    {
+      "key": "REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:59"
+      ]
+    },
+    {
+      "key": "EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:50"
+      ]
+    },
+    {
+      "key": "DOCKER_METADATA_OUTPUT_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:156"
+      ],
+      "reads": [
+        ".github/workflows/build-canary-image.yml:153"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:338"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:338"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:53"
+      ],
+      "reads": [
+        ".github/workflows/build-canary-image.yml:53",
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:53",
+        ".github/workflows/release.yml:59",
+        ".github/workflows/release.yml:63",
+        ".github/workflows/release.yml:54",
+        ".github/workflows/release.yml:55"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:164"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:164"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release_smoke_test.sh:86"
+      ],
+      "reads": [
+        "scripts/release_smoke_test.sh:86"
+      ]
+    },
+    {
+      "key": "MEMOS_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:7"
+      ],
+      "reads": [
+        "scripts/install.sh:7"
+      ]
+    },
+    {
+      "key": "MEMOS_INSTALL_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:8"
+      ],
+      "reads": [
+        "scripts/install.sh:8"
+      ]
+    },
+    {
+      "key": "MEMOS_SKIP_CHECKSUM",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:9"
+      ],
+      "reads": [
+        "scripts/install.sh:9"
+      ]
+    },
+    {
+      "key": "MEMOS_INSTALL_QUIET",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:10"
+      ],
+      "reads": [
+        "scripts/install.sh:10"
+      ]
+    },
+    {
+      "key": "REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:5"
+      ],
+      "reads": [
+        "scripts/install.sh:5"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:114"
+      ],
+      "reads": [
+        "scripts/install.sh:114"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:294"
+      ],
+      "reads": [
+        "scripts/install.sh:294",
+        "scripts/entrypoint_test.go:30",
+        "scripts/install_test.go:66"
+      ]
     }
   ],
   "gaps": [

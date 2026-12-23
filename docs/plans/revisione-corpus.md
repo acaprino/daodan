@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 190 di 238** · in corso 48 · da iniziare 0 · terzo passaggio fatto su 85 · aggiornato il 23/12/2026 alle 11:56, ora italiana
+**Chiusi 190 di 238** · in corso 48 · da iniziare 0 · terzo passaggio fatto su 86 · aggiornato il 23/12/2026 alle 11:56, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,12 +15,13 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 55776 voci aggiunte, 15511 corrette e 4015 rimosse. Una voce sostituita con una più precisa conta
+In tutto 55812 voci aggiunte, 15511 corrette e 4015 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [reflex-chat](../../examples/reflex-chat/) | 4 | 2 | 0 | 5 → 5 | 7 → 7 | 0 → 0 | 18 → 19 | 23/12 11:56 |
+| [memos](../../examples/memos/) | 445 | 86 | 22 | 51 → 126 | 34 → 70 | 3 → 8 | 45 → 47 | 23/12 11:56 |
 | [jellyfin](../../examples/jellyfin/) | 249 | 207 | 23 | 91 → 138 | 63 → 68 | 2 → 5 | 42 → 53 | 23/12 11:56 |
 | [yaak](../../examples/yaak/) | 1069 | 237 | 34 | 24 → 96 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 11:55 |
 | [subtitleedit](../../examples/subtitleedit/) | 852 | 59 | 10 | 7 → 94 | 25 → 97 | 4 → 4 | 4 → 25 | 23/12 11:55 |
@@ -209,7 +210,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [dex](../../examples/dex/) | 757 | 71 | 15 | 28 → 40 | 53 → 97 | 1 → 5 | 26 → 27 | 23/12 10:22 |
 | [files-winui](../../examples/files-winui/) | 447 | 74 | 12 | 6 → 95 | 25 → 46 | 2 → 3 | 9 → 19 | 23/12 10:21 |
 | [dokploy](../../examples/dokploy/) | 1051 | 242 | 225 | 18 → 100 | 93 → 129 | 12 → 22 | 29 → 38 | 23/12 10:19 |
-| [memos](../../examples/memos/) | 409 | 86 | 22 | 51 → 126 | 34 → 70 | 3 → 8 | 45 → 47 | 23/12 10:16 |
 
 ## In corso
 

@@ -3522,7 +3522,9 @@
         ".github/workflows/release.yml:51",
         ".github/workflows/release.yml:53",
         ".github/workflows/release.yml:59",
-        ".github/workflows/release.yml:63"
+        ".github/workflows/release.yml:63",
+        ".github/workflows/release.yml:54",
+        ".github/workflows/release.yml:55"
       ],
       "required": true,
       "default_in": null,
