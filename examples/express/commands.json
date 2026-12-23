@@ -1762,10 +1762,10 @@
         "documented_in": "examples/auth/views/login.ejs:6"
       },
       "needed_for": [
-        "Login to the restricted area",
-        "tests of express"
+        "Login to the restricted area"
       ],
-      "what": "Username and password form; the in-memory user tj is seeded at start with a pbkdf2 hash of a password written in the code."
+      "what": "Username and password form; the in-memory user tj is seeded at start with a pbkdf2 hash of a password written in the code.",
+      "note": "Command context · tests of express."
     },
     {
       "interface": "Web service example",
@@ -1781,10 +1781,10 @@
         "documented_in": "examples/web-service/index.js:74"
       },
       "needed_for": [
-        "API key check",
-        "tests of express"
+        "API key check"
       ],
-      "what": "An api-key query parameter checked against three keys written in the web service example."
+      "what": "An api-key query parameter checked against three keys written in the web service example.",
+      "note": "Command context · tests of express."
     },
     {
       "interface": null,
