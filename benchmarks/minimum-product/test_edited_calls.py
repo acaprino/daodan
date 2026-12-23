@@ -256,6 +256,26 @@ def test_repeat_checks_each_location_and_reports_the_single_lost_site():
         assert len({case for case, kind, *_ in repeat if kind == scenario}) == 4
 
 
+def test_shorter_suites_preserve_timeouts_and_need_matching_traces():
+    full = {row["case"]: row for row in observations("observed-calls-2026-12-23.jsonl")}
+    controls = observations("observed-calls-2026-12-23-900s.jsonl")
+    assert {row["case"] for row in controls} == {"chi", "atuin", "geolibre"}
+    for row in controls:
+        case = row["case"]
+        assert row["test_seconds"] == 900 and row["recovered"] and row["driver_seconds"] < 3480
+        assert row["commit"] == full[case]["commit"]
+        [batch] = row["suites"]
+        exits = [run["exit_code"] for run in batch["runs"]]
+        assert exits == {"chi": [0], "atuin": [124], "geolibre": [1, 124, 0]}[case]
+        for prior, call in zip(full[case]["calls"], row["calls"], strict=True):
+            assert all(call[k] == prior[k] for k in ("scenario", "file", "line", "call"))
+            if case == "chi":
+                assert call["traces"] and call["traces"] == prior["traces"]
+            else:
+                assert full[case]["state"] == "blocked" and not call["traces"]
+                assert call["result"] == ("site-not-observed" if batch["sites"] else "no-recording")
+
+
 def test_w4_coverage_counts_sites_once_and_keeps_unobserved_dispatch_open():
     rows = observations("graph-observed.jsonl")
     static, observed = set(), set()

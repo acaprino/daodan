@@ -3009,7 +3009,9 @@
     "benchmarks/minimum-product/modal_gate.py",
     "benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026",
     "benchmarks/minimum-product/pilot.md#recorded-calls-on-23-december-2026",
-    "benchmarks/minimum-product/results/observed-calls-2026-12-23.jsonl"
+    "benchmarks/minimum-product/results/observed-calls-2026-12-23.jsonl",
+    "benchmarks/minimum-product/results/observed-calls-2026-12-23-900s.jsonl",
+    "benchmarks/minimum-product/test_edited_calls.py"
    ],
    "madre": null,
    "storia": [
@@ -3126,6 +3128,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Quattro errori di preparazione della CI rimossi su QBit e ConvertX. Con Mealie restano verdi 1.696 test. I comandi di Vitest espliciti e gli script del gestore restano scelte distinte."
+    },
+    {
+     "giro": 93,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "La prova breve mantiene la diagnosi di timeout su Axum e pywebview e le due chiamate su chi. Atuin non registra siti e GeoLibre non raggiunge i due attesi. La prova ordinaria resta invariata."
     }
    ]
   },
@@ -7303,6 +7311,17 @@
    "testa": "9449a89564332fa5ba616b619c3f46b97bb1d5d4",
    "eseguite": [
     "D07.5",
+    "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 93,
+   "data": "2026-12-23",
+   "testa": "0e0334c27e9788aac8d36f07735b4e2046798ef2",
+   "eseguite": [
     "D07.4"
    ],
    "chiuse": [],

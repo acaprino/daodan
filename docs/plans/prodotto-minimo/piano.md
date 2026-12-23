@@ -3151,6 +3151,12 @@ NormCap completa la build e registra una pressione con chiamate, ma fallisce due
 Paperless compila e risponde con HTTP 200. La shell non trova `ng` per avviare i test.
 Le tre visite restano separate dalle scelte automatiche del pilota.
 
+**Controllo del 23 dicembre, giro 93.** Nella [prova di 900 secondi per suite](../../../benchmarks/module-runtime/README.md#outcomes-with-the-shorter-timer)
+Axum e pywebview restituiscono il codice 124 prima dello spegnimento della macchina.
+Nel [campione separato](../../../benchmarks/minimum-product/results/observed-calls-2026-12-23-900s.jsonl)
+chi conserva le due destinazioni. Atuin non registra chiamate. GeoLibre registra 7.937 siti
+senza raggiungere i due di riferimento. Il limite breve rimane un’opzione diagnostica.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):

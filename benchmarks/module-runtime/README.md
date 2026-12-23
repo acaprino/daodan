@@ -1601,3 +1601,43 @@ under the [existing readiness rule](../../docs/adr/2026-12-22-separate-process-o
 Rollup error and no verified launch even without a response. [Spring Petclinic](https://modal.com/apps/alfio-caprino/main/ap-dc3olF24eFmnOAXbY0SG6h)
 was ready in 7 seconds with HTTP 200. This fixture supplies a test target and measures no UI discovery.
 
+
+
+### Outcomes with the shorter timer
+
+**Example.** Cedar records thousands of calls while testing the catalog. The two
+calls in the checkout reference are absent. The report says the checkout calls remain
+unobserved. It also keeps the test that exceeded its limit.
+
+**23 December 2026.** Keep the 900-second option for diagnostics. Both previously lost
+suite outcomes returned. Both are timeouts. The ordinary limits stay in force.
+
+| Separate selections | Original driver | With 900 seconds per suite |
+| --- | --- | --- |
+| Axum 15 | [Stopped at 3,300 s](https://modal.com/apps/alfio-caprino/main/ap-VyUNavFeatBqRvoptFvg3N) | [Exit 124 after 900 s](https://modal.com/apps/alfio-caprino/main/ap-ScGXWZGZmwaq3lTqP7GuxW). No location. Recorder gap. Driver finished in 1,103.3 s. |
+| pywebview 7 | [Stopped at 3,300 s](https://modal.com/apps/alfio-caprino/main/ap-yo1LJBy2bMM2ielHK94n2z) | [Exit 124 after 901 s](https://modal.com/apps/alfio-caprino/main/ap-P4JLyhkeXWzMzPfKCIc1lb). The log showed 230 passing, 150 failing and 17 skipped tests. Driver finished in 958.7 s. |
+
+The [Axum control without recording](https://modal.com/apps/alfio-caprino/main/ap-P5EFqDyaFSfiOFKoGNOCH8)
+passed 28 tests in 64 s. A control without a recorder supplies no observed calls.
+The [three-project run](https://modal.com/apps/alfio-caprino/main/ap-VfCwCezjikbcDGzUEEG3Le)
+at `31ecd353f` retained the original pins. The client stopped while the VMs were active.
+The [partial records](../minimum-product/results/observed-calls-2026-12-23-900s.jsonl)
+use the final saved files from each VM and the same readers and site matcher.
+Driver seconds exclude VM setup. Missing details of the original reports remain unknown.
+
+| Case | Driver seconds | Final runner exits | Recorded sites | Reference calls confirmed |
+| --- | ---: | --- | ---: | ---: |
+| chi | 93.4 | 0 | 1,347 | 2/2 |
+| Atuin | 1,154.5 | 124 | 0 | 0/2 |
+| GeoLibre | 3,278.4 | 1, 124, 0 | 7,937 | 0/2 |
+
+GeoLibre's single driver recorded two execution phases, 1,345.0 and 1,352.1 seconds.
+The first log had the same three exits. Only the last output directory provided call
+evidence. Keep the original [full panel](../minimum-product/pilot.md#recorded-calls-on-23-december-2026)
+unchanged. Neither of the two cases missing there recovered a reference call.
+
+
+
+[208 panel and observer checks passed](https://modal.com/apps/alfio-caprino/main/ap-iPKHR053s0tTredYqm1D7D).
+Two Rust checks required Cargo and Valgrind outside that test image.
+

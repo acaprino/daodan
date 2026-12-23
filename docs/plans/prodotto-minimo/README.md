@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 92.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 93.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -115,6 +115,8 @@ rimane aperto. A ogni progetto del pilota manca almeno un obiettivo. Passano i 5
 con 63 casi eseguiti. Sulle [20 chiamate](../../../benchmarks/minimum-product/pilot.md#recorded-calls-on-23-december-2026)
 rimangono 29 destinazioni documentate su 30. In Ardalis un avviso di sicurezza ferma una suite
 anche sulla revisione precedente. D28.3 attende il superamento di W3 anche dopo la chiusura anticipata di W4.
+La [prova a tempo ridotto](../../../benchmarks/module-runtime/README.md#outcomes-with-the-shorter-timer)
+conserva le due chiamate di chi. Nessuna delle quattro cercate su Atuin e GeoLibre.
 Il [fix JavaScript](../../../benchmarks/module-runtime/README.md#standalone-javascript-suites) ha fatto partire i test
 di altri tre progetti con il loro gestore. Restano fuori dai cinque del pilota.
 
