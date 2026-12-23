@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "glow",
   "commit": "6ede681f674bf55802295860dd53cd43cdbfb50e",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -19,7 +19,15 @@
       "has": "go install charm.land/glow/v3@latest",
       "what": "Installs the currently published Glow version, independent of this checkout.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.27.4 or later",
+            "at": "go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -33,9 +41,29 @@
       "grade": "dichiarato",
       "declared_in": "README.md:118",
       "has": "go build",
-      "what": "Builds the Glow executable from the pinned module.",
+      "what": "Builds the Glow executable from the pinned module, as ./glow.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.27.4 or later",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://github.com/charmbracelet/glow.git"
+          ],
+          "declared_in": "README.md:116"
+        }
+      ],
+      "note": "The README asks for Go 1.21 or later (README.md:113), while go.mod:3 declares 1.27.4. A build from source reports the version as unknown (main.go:462)."
     },
     {
       "kind": "starts",
@@ -53,7 +81,22 @@
       "surface": "tui",
       "interactive": true,
       "from_docs": true,
-      "note": "This documented example assumes a Glow binary on PATH."
+      "note": "This documented example assumes a Glow binary on PATH.",
+      "interface": "Terminal browser and pager",
+      "needs": {
+        "tools": [
+          {
+            "name": "glow",
+            "at": "README.md:118"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "main.go:422"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -70,7 +113,19 @@
       "what": "Renders the local README to terminal text.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "note": "This documented example assumes a Glow binary on PATH."
+      "note": "This documented example assumes a Glow binary on PATH.",
+      "interface": "Terminal",
+      "needs": {
+        "tools": [
+          {
+            "name": "glow",
+            "at": "README.md:118"
+          }
+        ]
+      },
+      "also_in": [
+        "README.md:172"
+      ]
     },
     {
       "kind": "tests",
@@ -84,7 +139,7 @@
       "grade": "dichiarato",
       "declared_in": "Taskfile.yaml:11",
       "has": "test:",
-      "what": "Runs the local Go test target.",
+      "what": "Runs go test ./... with the arguments that follow -- on the command line.",
       "in_daodan": "not measured",
       "runner": "go test",
       "needs": {
@@ -92,10 +147,18 @@
           {
             "name": "Task",
             "at": "Taskfile.yaml:3"
+          },
+          {
+            "name": "Go 1.27.4 or later",
+            "at": "go.mod:3"
           }
         ]
       },
-      "scope": "unit"
+      "scope": "unit",
+      "also_in": [
+        "Taskfile.yaml:14"
+      ],
+      "note": "Every case of url_test.go is skipped because it needs the network (url_test.go:17)."
     },
     {
       "kind": "tests",
@@ -117,7 +180,28 @@
       "what": "Runs the Go tests with the race detector and emits a coverage profile.",
       "in_daodan": "not measured",
       "runner": "go test",
-      "scope": "unit"
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go stable",
+            "at": ".github/workflows/coverage.yml:16"
+          },
+          {
+            "name": "C compiler for the race detector",
+            "at": ".github/workflows/coverage.yml:22"
+          }
+        ],
+        "env": [
+          {
+            "name": "GO111MODULE",
+            "at": ".github/workflows/coverage.yml:8"
+          }
+        ]
+      },
+      "env": {
+        "GO111MODULE": "on"
+      }
     },
     {
       "kind": "starts",
@@ -135,7 +219,22 @@
       "what": "Opens the pinned local application's interactive browser.",
       "in_daodan": "not measured",
       "declared_in": "go.mod:1",
-      "has": "module charm.land/glow/v3"
+      "has": "module charm.land/glow/v3",
+      "interface": "Terminal browser and pager",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.27.4 or later",
+            "at": "go.mod:3"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "main.go:422"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -152,7 +251,19 @@
       "from_docs": true,
       "what": "Renders Markdown provided over standard input.",
       "note": "Pass Markdown on stdin to a Glow binary on PATH.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Terminal",
+      "needs": {
+        "tools": [
+          {
+            "name": "glow",
+            "at": "README.md:118"
+          }
+        ]
+      },
+      "also_in": [
+        "main.go:86"
+      ]
     },
     {
       "kind": "starts",
@@ -169,7 +280,22 @@
       "from_docs": true,
       "what": "Displays the public repository README.",
       "note": "Requires an installed Glow binary and access to GitHub.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Terminal",
+      "needs": {
+        "tools": [
+          {
+            "name": "glow",
+            "at": "README.md:118"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub API and download host",
+            "at": "github.go:28"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -186,7 +312,22 @@
       "from_docs": true,
       "what": "Renders an explicitly selected HTTP(S) Markdown document.",
       "note": "The URL is a documentation placeholder. Use a valid document URL with a Glow binary on PATH.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Terminal",
+      "needs": {
+        "tools": [
+          {
+            "name": "glow",
+            "at": "README.md:118"
+          }
+        ],
+        "services": [
+          {
+            "name": "Host of the document",
+            "at": "main.go:104"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -207,7 +348,16 @@
       ],
       "why": "Runs the declared main package from the pinned checkout.",
       "what": "Renders the pinned local README without relying on an installed binary.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Terminal",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.27.4 or later",
+            "at": "go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -224,25 +374,670 @@
       "in_daodan": "not measured",
       "surface": "tui",
       "interactive": true,
-      "port": null
+      "interface": "Terminal browser and pager",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "Dockerfile:1"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "main.go:422"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "build"
+          ],
+          "declared_in": "README.md:118"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "."
+          ],
+          "declared_in": "Dockerfile:1"
+        }
+      ],
+      "note": "The path is inside the image. Without an argument it opens the file list of the container's own folder, so the documents have to be mounted or piped."
     },
     {
       "kind": "deploys",
-      "unit": null,
+      "unit": "charm.land/glow/v3",
       "root": ".",
       "argv": [],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/goreleaser.yml:16",
       "has": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
-      "what": "Delegate the tagged release to the shared GoReleaser workflow.",
+      "what": "On a tag v*.*.*, hands the release to the shared GoReleaser workflow with the credentials of GitHub, Docker Hub, Gemfury, Snapcraft and the package signature.",
       "in_daodan": "not measured",
-      "whole_system": true,
       "launcher": {
         "tool": "github-actions",
         "type": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
         "job": "goreleaser"
-      }
+      },
+      "configured_in": ".goreleaser.yml:5",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/goreleaser.yml:18"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/goreleaser.yml:19"
+          },
+          {
+            "name": "PERSONAL_ACCESS_TOKEN",
+            "at": ".github/workflows/goreleaser.yml:20"
+          },
+          {
+            "name": "GORELEASER_KEY",
+            "at": ".github/workflows/goreleaser.yml:21"
+          },
+          {
+            "name": "FURY_TOKEN",
+            "at": ".github/workflows/goreleaser.yml:22"
+          },
+          {
+            "name": "NFPM_GPG_KEY",
+            "at": ".github/workflows/goreleaser.yml:23"
+          },
+          {
+            "name": "NFPM_PASSPHRASE",
+            "at": ".github/workflows/goreleaser.yml:24"
+          },
+          {
+            "name": "SNAPCRAFT_TOKEN",
+            "at": ".github/workflows/goreleaser.yml:25"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub Actions",
+            "at": ".github/workflows/goreleaser.yml:16"
+          }
+        ]
+      },
+      "note": "The steps and the published packages are in charmbracelet/meta, branch main."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "glow",
+        "-w",
+        "60"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:158",
+      "has": "glow -w 60",
+      "what": "Opens the file list and wraps the documents at 60 columns.",
+      "interface": "Terminal browser and pager",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "glow",
+            "at": "README.md:118"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "main.go:422"
+          }
+        ]
+      },
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "glow",
+        "-s",
+        "dark"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:200",
+      "has": "glow -s [dark|light]",
+      "what": "Opens the file list with a built-in style, dark or light.",
+      "interface": "Terminal browser and pager",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "glow",
+            "at": "README.md:118"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "main.go:422"
+          }
+        ]
+      },
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "glow",
+        "-s",
+        "mystyle.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:206",
+      "has": "glow -s mystyle.json",
+      "what": "Opens the file list with a JSON stylesheet of the person.",
+      "interface": "Terminal browser and pager",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "glow",
+            "at": "README.md:118"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "main.go:422"
+          }
+        ]
+      },
+      "note": "mystyle.json is an example name. A path that does not exist ends the program with an error (main.go:168).",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "glow",
+        "config"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:221",
+      "has": "glow config",
+      "what": "Creates glow.yml when it is missing and opens it in the editor of EDITOR.",
+      "interface": "Terminal",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "glow",
+            "at": "README.md:118"
+          }
+        ],
+        "env": [
+          {
+            "name": "EDITOR",
+            "at": "config_cmd.go:36"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "config_cmd.go:48"
+          }
+        ]
+      },
+      "also_in": [
+        "config_cmd.go:37"
+      ],
+      "note": "With --config it creates and edits another .yml or .yaml file (config_cmd.go:68), which later runs do not read by themselves. When no configuration exists yet, configFile is empty at config_cmd.go:61 and Viper has no file to name: only a run tells whether that first call fails.",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "task",
+        "log"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:16",
+      "has": "log:",
+      "what": "Follows glow.log, where every run writes its debug messages.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Task",
+            "at": "Taskfile.yaml:3"
+          }
+        ]
+      },
+      "also_in": [
+        "Taskfile.yaml:20",
+        "Taskfile.yaml:22"
+      ],
+      "note": "The alias is tail. On macOS it follows ~/Library/Caches/glow/glow.log, on Linux and Windows ~/.cache/glow/glow.log.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "github.com/mattn/goveralls@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:23",
+      "has": "go install github.com/mattn/goveralls@latest",
+      "what": "Installs the client that sends the coverage to Coveralls.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go stable",
+            "at": ".github/workflows/coverage.yml:16"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:1",
+      "has": "FROM gcr.io/distroless/static",
+      "what": "Puts an already built glow binary into a distroless image.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "build"
+          ],
+          "declared_in": "README.md:118"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "Dockerfile:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "Google Container Registry",
+            "at": "Dockerfile:1"
+          }
+        ]
+      },
+      "note": "The base image has no C library, so the binary has to be static. No file of the checkout sets CGO_ENABLED.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:7",
+      "has": "charmbracelet/meta/.github/workflows/build.yml@main",
+      "what": "Hands the build of every push to the shared build workflow.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/build.yml@main",
+        "job": "build"
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:10",
+      "has": "charmbracelet/meta/.github/workflows/snapshot.yml@main",
+      "what": "Builds a snapshot of the release with the shared workflow. The checkout shows no publication.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/snapshot.yml@main",
+        "job": "snapshot"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "GORELEASER_KEY",
+            "at": ".github/workflows/build.yml:12"
+          }
+        ]
+      },
+      "configured_in": ".goreleaser.yml:5",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:32",
+      "has": "brew install glow",
+      "what": "Installs the published Glow from Homebrew.",
+      "platform": "macos or linux",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "port",
+        "install",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:37",
+      "has": "sudo port install glow",
+      "what": "Installs the published Glow from MacPorts.",
+      "platform": "macos",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:42",
+      "has": "pacman -S glow",
+      "what": "Installs the published Glow from the Arch Linux packages.",
+      "platform": "linux",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "xbps-install",
+        "-S",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:47",
+      "has": "xbps-install -S glow",
+      "what": "Installs the published Glow from the Void Linux packages.",
+      "platform": "linux",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:57",
+      "has": "pkg install glow",
+      "what": "Installs the published Glow from the FreeBSD packages.",
+      "platform": "freebsd",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "eopkg",
+        "install",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:62",
+      "has": "eopkg install glow",
+      "what": "Installs the published Glow from the Solus packages.",
+      "platform": "linux",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:67",
+      "has": "choco install glow",
+      "what": "Installs the published Glow from Chocolatey.",
+      "platform": "windows",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:68",
+      "has": "scoop install glow",
+      "what": "Installs the published Glow from Scoop.",
+      "platform": "windows",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "charmbracelet.glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:69",
+      "has": "winget install charmbracelet.glow",
+      "what": "Installs the published Glow from Winget.",
+      "platform": "windows",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:74",
+      "has": "pkg install glow",
+      "what": "Installs the published Glow from Termux.",
+      "platform": "android",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "snap",
+        "install",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:79",
+      "has": "sudo snap install glow",
+      "what": "Installs the published Glow from the Snap store.",
+      "platform": "linux",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:87",
+      "has": "sudo apt install glow",
+      "what": "Installs the published Glow from the Charm repository on Debian or Ubuntu.",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": "README.md:87"
+        }
+      ],
+      "note": "README.md:84-86 first adds the repository repo.charm.sh and its signing key.",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "yum",
+        "install",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:98",
+      "has": "sudo yum install glow",
+      "what": "Installs the published Glow from the Charm repository on Fedora or RHEL.",
+      "platform": "linux",
+      "note": "README.md:92-97 first writes the repository file with its signing key.",
+      "from_docs": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "nix-shell",
+        "-p",
+        "glow",
+        "--command",
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:52",
+      "has": "nix-shell -p glow --command glow",
+      "what": "Opens the published Glow in a temporary Nix shell.",
+      "interface": "Terminal browser and pager",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Nix",
+            "at": "README.md:52"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "main.go:422"
+          }
+        ]
+      },
+      "from_docs": true,
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -257,33 +1052,761 @@
       "units": [
         "charm.land/glow/v3"
       ],
-      "what": "Selects the external pager command for pager mode."
+      "what": "Command of the external pager, with its arguments and other variables in it. Unset, less -r is used.",
+      "used_for": [
+        "starts"
+      ]
     },
     {
       "name": "GLOW_IMAGE_PROTOCOL",
       "secret": false,
       "required": false,
       "read_in": [
+        "utils/graphics.go:52",
         "ui/config.go:20"
       ],
       "default_in": "ui/config.go:20",
       "units": [
         "charm.land/glow/v3"
       ],
-      "what": "Selects the terminal image protocol."
+      "what": "Forces the image protocol: auto, kitty, sixel or none. The interactive interface acts only on auto, kitty and none (ui/ui.go:146-151).",
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:177"
+        }
+      ]
     },
     {
       "name": "GLOW_LOAD_REMOTE_IMAGES",
       "secret": false,
       "required": false,
       "read_in": [
-        "ui/config.go:29"
+        "ui/config.go:29",
+        "main.go:417"
       ],
       "default_in": "ui/config.go:29",
       "units": [
         "charm.land/glow/v3"
       ],
-      "what": "Allows downloads of remote image assets in rendered Markdown."
+      "what": "Lets the interactive interface fetch images from HTTP(S) addresses. The direct output reads GLOW_LOADREMOTEIMAGES or the loadRemoteImages setting instead.",
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:189"
+        }
+      ]
+    },
+    {
+      "name": "EDITOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "config_cmd.go:44",
+        "ui/editor.go:14"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Editor of glow config and of the key e. The library charmbracelet/x/editor reads it.",
+      "used_for": [
+        "starts",
+        "prepares"
+      ]
+    },
+    {
+      "name": "GLOW_CONFIG_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:516"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Folder searched first for glow.yml, and where the default one is written.",
+      "used_for": [
+        "starts",
+        "prepares"
+      ]
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:512"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Its glow subfolder is searched for glow.yml after GLOW_CONFIG_HOME.",
+      "used_for": [
+        "starts",
+        "prepares"
+      ]
+    },
+    {
+      "name": "GLOW_STYLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:194"
+      ],
+      "default_in": "main.go:494",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Style name or path of a JSON stylesheet. Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_WIDTH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:178"
+      ],
+      "default_in": "main.go:495",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Column at which words wrap. 0 takes the width of the terminal, at most 120. Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_MOUSE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:179"
+      ],
+      "default_in": "main.go:478",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Turns on the mouse wheel in the interactive interface. Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_PAGER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:180"
+      ],
+      "default_in": "main.go:469",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Sends the output to the external pager. Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_TUI",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:181"
+      ],
+      "default_in": "main.go:470",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Opens a document in the interactive pager. Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_ALL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:182"
+      ],
+      "default_in": "main.go:496",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Lists hidden and ignored files too. Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_PRESERVENEWLINES",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:183"
+      ],
+      "default_in": "main.go:475",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Keeps the line breaks of the source in the interactive pager. The direct output always keeps them (main.go:324). Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_SHOWLINENUMBERS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:184"
+      ],
+      "default_in": "main.go:474",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Shows line numbers in the interactive pager. Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_IMAGES",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:185",
+        "main.go:414",
+        "ui/config.go:19"
+      ],
+      "default_in": "main.go:497",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Turns images on or off, in the direct output and in the interactive interface. Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_IMAGEMAXROWS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:186",
+        "main.go:415"
+      ],
+      "default_in": "main.go:498",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Most terminal rows of an image, 0 for no limit. Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_LOADREMOTEIMAGES",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:187",
+        "main.go:417"
+      ],
+      "default_in": "main.go:499",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Fetches images from HTTP(S) addresses, in the direct output and in the interactive interface. Viper forms the name from the prefix glow and the key of the setting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_IMAGE_MAX_ROWS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "ui/config.go:21"
+      ],
+      "default_in": "ui/config.go:21",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Parsed with the settings of the interactive interface and then replaced by the imageMaxRows setting (main.go:415): a valid value has no effect.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLAMOUR_STYLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "ui/config.go:10",
+        "main.go:404"
+      ],
+      "default_in": "main.go:405",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Style of the interactive interface. A valid value wins over the flag and the configuration there.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GLOW_ENABLE_GLAMOUR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "ui/config.go:35"
+      ],
+      "default_in": "ui/config.go:35",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "For debugging the interface: false shows the Markdown source without rendering.",
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "GLOW_TEXT_SIZING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "utils/textsize.go:37"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Forces enlarged headings on (1, true, on, yes) or off (0, false, off, no) instead of asking the terminal.",
+      "used_for": [
+        "starts",
+        "tests"
+      ]
+    },
+    {
+      "name": "GOPATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "ui/config.go:7",
+        "ui/ignore_general.go:8",
+        "ui/ignore_darwin.go:11"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Folder left out of the file search.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "ui/config.go:8",
+        "ui/ignore_darwin.go:10"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "On macOS its Library folder is left out of the file search.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "utils/graphics.go:97",
+        "utils/textsize.go:47",
+        "utils/textsize.go:57",
+        "utils/utils.go:170"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Tells kitty, Ghostty and foot apart, for images, links and enlarged text. Empty or dumb turns enlarged text off.",
+      "used_for": [
+        "starts",
+        "tests"
+      ]
+    },
+    {
+      "name": "TERM_PROGRAM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "utils/graphics.go:103",
+        "utils/textsize.go:56",
+        "utils/utils.go:153",
+        "utils/utils.go:157"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Names the terminal, for images, links and enlarged text.",
+      "used_for": [
+        "starts",
+        "tests"
+      ]
+    },
+    {
+      "name": "KITTY_WINDOW_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "utils/graphics.go:94",
+        "utils/textsize.go:55"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Set by kitty: images and, when the terminal does not answer, enlarged text are taken as supported.",
+      "used_for": [
+        "starts",
+        "tests"
+      ]
+    },
+    {
+      "name": "GHOSTTY_RESOURCES_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "utils/graphics.go:101"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Set by Ghostty: images are taken as supported.",
+      "used_for": [
+        "starts",
+        "tests"
+      ]
+    },
+    {
+      "name": "WT_SESSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "utils/utils.go:161"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Set by Windows Terminal: links are written as terminal hyperlinks.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "KONSOLE_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "utils/utils.go:164"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Set by Konsole: links are written as terminal hyperlinks.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "VTE_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "utils/utils.go:167"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Set by GNOME Terminal and others on VTE: links are written as terminal hyperlinks.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GO111MODULE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/coverage.yml:22",
+        ".github/workflows/coverage.yml:23"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Module mode of the go command in the coverage job.",
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/coverage.yml:8"
+        }
+      ]
+    },
+    {
+      "name": "COVERALLS_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/coverage.yml:24"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Token with which goveralls sends the coverage. The job gives it the GitHub token of the run.",
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/coverage.yml:20"
+        }
+      ]
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:18"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Docker Hub user, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:18"
+        }
+      ]
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:19"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Docker Hub token, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:19"
+        }
+      ]
+    },
+    {
+      "name": "PERSONAL_ACCESS_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:20",
+        ".github/workflows/dependabot-sync.yml:17"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "GitHub token of a person, passed to the shared release workflow and to the weekly job that synchronizes the Dependabot settings.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:20"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/dependabot-sync.yml:17"
+        }
+      ]
+    },
+    {
+      "name": "GORELEASER_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:21",
+        ".github/workflows/build.yml:12"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Licence key of GoReleaser Pro, passed to the shared release and snapshot workflows.",
+      "used_for": [
+        "release",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:21"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build.yml:12"
+        }
+      ]
+    },
+    {
+      "name": "FURY_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:22"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Gemfury token, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:22"
+        }
+      ]
+    },
+    {
+      "name": "NFPM_GPG_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:23"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "GPG key for the Linux packages, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:23"
+        }
+      ]
+    },
+    {
+      "name": "NFPM_PASSPHRASE",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:24"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Passphrase of that GPG key, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:24"
+        }
+      ]
+    },
+    {
+      "name": "SNAPCRAFT_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:25"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Snap store token, passed to the shared release workflow.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:25"
+        }
+      ]
     }
   ],
   "logins": [],
@@ -291,20 +1814,38 @@
     {
       "class": "other_kind",
       "unit": "charm.land/glow/v3",
-      "what": "Configuration editor, manual generation, and release installers are documented separately.",
-      "why": "They do not start a document viewer, build the local executable or run its test suite."
+      "what": "Lint, scans, the coverage upload and the commands that only print have no command kind.",
+      "why": "Lint: task lint (Taskfile.yaml:6) and the golangci-lint action (.github/workflows/lint.yml:13). Scans of charmbracelet/meta: govulncheck, semgrep and ruleguard (.github/workflows/build.yml:15, 20, 23). Upload: goveralls (.github/workflows/coverage.yml:24). Print: glow --help (README.md:212), glow man (man_cmd.go:13) and the completion command that Cobra adds (main.go:465). Weekly settings jobs: dependabot-sync.yml:13 and lint-sync.yml:13."
     },
     {
       "class": "outside_repository",
       "unit": "charm.land/glow/v3",
-      "what": "The full reusable target CI build and release steps are outside the checkout.",
-      "why": "Build and release workflows pass control to charmbracelet/meta workflows."
+      "what": "The steps of the shared build, snapshot and release workflows.",
+      "why": "build.yml:7, build.yml:10 and goreleaser.yml:16 call charmbracelet/meta at the branch main, and .goreleaser.yml:7 includes its GoReleaser configuration. The checkout holds neither the go build flags nor the list of the packages."
     },
     {
       "class": "no_debug",
       "unit": "charm.land/glow/v3",
-      "what": "No debugger workflow is declared.",
-      "why": "The Taskfile declares a log-tail command rather than a debugger launch."
+      "what": "No debugger configuration: only the debug log is declared.",
+      "why": "No tracked file holds a launch configuration, dlv, a debug port or a profiler. Taskfile.yaml:16 follows the log, and ui/config.go:34 has a variable to debug the interface."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "charm.land/glow/v3",
+      "what": "No test drives the built program in a real terminal.",
+      "why": "The tests of ui/ run the models in the test process with an output buffer (ui/ui_test.go, ui/rawpaint_test.go). None starts the glow binary or a pseudo terminal."
+    },
+    {
+      "class": "no_login",
+      "unit": "charm.land/glow/v3",
+      "what": "Glow has no login and sends no credentials.",
+      "why": "The requests to GitHub, GitLab and other hosts are plain http.Get calls without headers (github.go:28, gitlab.go:30, main.go:104), so private repositories are out of reach. No flag or setting takes a token."
+    },
+    {
+      "class": "not_established",
+      "unit": "charm.land/glow/v3",
+      "what": "Variables that only the libraries read, and those a person writes in PAGER or in a style path, are not listed.",
+      "why": "main.go:368 expands any variable in PAGER and utils/utils.go:40 any variable in the style path. The libraries for folders, colours, the editor and the clipboard read variables of their own, and their source is not in the checkout. The proxy variables HTTP_PROXY, HTTPS_PROXY and NO_PROXY act through the default client of net/http at github.go:28, gitlab.go:30 and main.go:104, with no line of Glow that names them."
     }
   ]
 }

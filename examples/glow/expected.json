@@ -23,6 +23,10 @@
     {
       "path": "README.md",
       "language": "Markdown"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "Dockerfile"
     }
   ],
   "excluded": [
@@ -146,8 +150,8 @@
     {
       "unit": "charm.land/glow/v3",
       "name": "github.com/dustin/go-humanize",
-      "declared": "v1.0.1",
-      "resolved": "v1.0.1",
+      "declared": "v1.1.0",
+      "resolved": "v1.1.0",
       "scope": "runtime",
       "declared_in": "go.mod"
     },
@@ -306,9 +310,60 @@
       "name": "Cobra",
       "unit": "charm.land/glow/v3",
       "evidence": "go.mod#L29"
+    },
+    {
+      "name": "Glamour",
+      "unit": "charm.land/glow/v3",
+      "evidence": "go.mod#L8"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "github.go#L28"
+    },
+    {
+      "name": "Gitlab",
+      "kind": "api",
+      "evidence": "gitlab.go#L30"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/coverage.yml#L1"
+    },
+    {
+      "name": "Coveralls",
+      "kind": "coverage",
+      "evidence": ".github/workflows/coverage.yml#L24"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": ".github/workflows/goreleaser.yml#L18"
+    },
+    {
+      "name": "Gemfury",
+      "kind": "distribution",
+      "evidence": ".github/workflows/goreleaser.yml#L22"
+    },
+    {
+      "name": "Snapcraft",
+      "kind": "distribution",
+      "evidence": ".github/workflows/goreleaser.yml#L25"
+    },
+    {
+      "name": "Google Container Registry",
+      "kind": "registry",
+      "evidence": "Dockerfile#L1"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "dependency updates",
+      "evidence": ".github/dependabot.yml#L4"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "Local Markdown rendering needs no services; repository or HTTP sources require network access only when requested."
@@ -317,6 +372,10 @@
     "No arguments invoke the TUI in interactive use; file arguments normally render directly to text.",
     "Rendering remote Markdown and loading remote image assets have separate behavior. Image downloads are opt-in.",
     "The Dockerfile copies a previously built glow binary rather than compiling Go inside the image.",
-    "Native target builds and releases use external reusable workflows."
+    "Native target builds and releases use external reusable workflows.",
+    "The variable GLOW_LOAD_REMOTE_IMAGES acts only in the interactive interface. The direct output reads the loadRemoteImages setting, whose variable is GLOW_LOADREMOTEIMAGES.",
+    "The flag --config names the file that glow config edits. The settings are read before the flags, so it does not change where a run reads them.",
+    "A folder argument opens the file list. The search for a README in a folder is reached only with an empty argument.",
+    "ui and utils are packages of the one Go module, not modules of their own."
   ]
 }
