@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 228 di 238** · in corso 10 · da iniziare 0 · terzo passaggio fatto su 170 · aggiornato il 23/12/2026 alle 12:05, ora italiana
+**Chiusi 228 di 238** · in corso 10 · da iniziare 0 · terzo passaggio fatto su 171 · aggiornato il 23/12/2026 alle 12:05, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [pywebview-lib](../../examples/pywebview-lib/) | 42 | 2 | 0 | 13 → 13 | 25 → 25 | 2 → 2 | 17 → 17 | 23/12 12:05 |
 | [mediamtx](../../examples/mediamtx/) | 254 | 28 | 9 | 25 → 26 | 30 → 74 | 3 → 9 | 16 → 16 | 23/12 12:05 |
 | [huginn](../../examples/huginn/) | 487 | 9 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:05 |
+| [bottom](../../examples/bottom/) | 39 | 3 | 1 | 11 → 11 | 36 → 37 | 8 → 9 | 15 → 14 | 23/12 12:05 |
 | [beszel](../../examples/beszel/) | 264 | 73 | 25 | 32 → 50 | 63 → 97 | 3 → 16 | 24 → 27 | 23/12 12:05 |
 | [asynqmon](../../examples/asynqmon/) | 7 | 3 | 2 | 23 → 24 | 36 → 37 | 2 → 2 | 22 → 22 | 23/12 12:05 |
 | [react-email](../../examples/react-email/) | 578 | 83 | 24 | 7 → 33 | 52 → 130 | 3 → 5 | 3 → 21 | 23/12 12:04 |
@@ -51,7 +52,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [convertx](../../examples/convertx/) | 37 | 6 | 0 | 21 → 21 | 30 → 32 | 1 → 3 | 25 → 26 | 23/12 12:03 |
 | [clap](../../examples/clap/) | 80 | 5 | 2 | 16 → 16 | 42 → 43 | 1 → 2 | 27 → 27 | 23/12 12:03 |
 | [caprine](../../examples/caprine/) | 6 | 1 | 1 | 23 → 23 | 21 → 24 | 1 → 1 | 27 → 28 | 23/12 12:03 |
-| [bottom](../../examples/bottom/) | 39 | 3 | 1 | 11 → 11 | 36 → 37 | 8 → 9 | 15 → 14 | 23/12 12:03 |
 | [bootzooka](../../examples/bootzooka/) | 60 | 6 | 0 | 22 → 22 | 36 → 36 | 1 → 1 | 29 → 30 | 23/12 12:03 |
 | [bakerydemo](../../examples/bakerydemo/) | 1 | 4 | 0 | 30 → 30 | 41 → 41 | 0 → 0 | 47 → 48 | 23/12 12:03 |
 | [whisper-webui](../../examples/whisper-webui/) | 126 | 41 | 13 | 20 → 25 | 28 → 41 | 2 → 4 | 28 → 34 | 23/12 12:02 |
