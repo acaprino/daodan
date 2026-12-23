@@ -2748,6 +2748,488 @@
       "reads": [
         "agent/cpu_linux.go:58"
       ]
+    },
+    {
+      "key": "OS",
+      "declared_in": [],
+      "reads": [
+        "Makefile:90",
+        "Makefile:93"
+      ]
+    },
+    {
+      "key": "ARCH",
+      "declared_in": [],
+      "reads": [
+        "Makefile:90",
+        "Makefile:93"
+      ]
+    },
+    {
+      "key": "SKIP_WEB",
+      "declared_in": [],
+      "reads": [
+        "Makefile:92"
+      ]
+    },
+    {
+      "key": "IS_FORK",
+      "declared_in": [
+        ".github/workflows/release.yml:54"
+      ],
+      "reads": [
+        ".goreleaser.yml:190",
+        ".goreleaser.yml:224",
+        ".goreleaser.yml:258"
+      ]
+    },
+    {
+      "key": "WINGET_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:53"
+      ],
+      "reads": [
+        ".goreleaser.yml:273"
+      ]
+    },
+    {
+      "key": "OCI_REGISTRY",
+      "declared_in": [
+        ".github/workflows/helm-charts.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/helm-charts.yml:101",
+        ".github/workflows/helm-charts.yml:109"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:52",
+        ".github/workflows/docker-images.yml:131",
+        ".github/workflows/helm-charts.yml:93"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:52",
+        ".github/workflows/docker-images.yml:131",
+        ".github/workflows/helm-charts.yml:94"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/docker-images.yml:123"
+      ],
+      "reads": [
+        ".github/workflows/docker-images.yml:109",
+        ".github/workflows/docker-images.yml:118",
+        ".github/workflows/docker-images.yml:123"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "declared_in": [
+        ".github/workflows/docker-images.yml:122"
+      ],
+      "reads": [
+        ".github/workflows/docker-images.yml:122"
+      ]
+    },
+    {
+      "key": "CR_TOKEN",
+      "declared_in": [
+        ".github/workflows/update-helm-charts.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/update-helm-charts.yml:24"
+      ]
+    },
+    {
+      "key": "AUTOMATION_TOKEN",
+      "declared_in": [
+        ".github/workflows/update-helm-charts.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/update-helm-charts.yml:31",
+        ".github/workflows/update-helm-charts.yml:78"
+      ]
+    },
+    {
+      "key": "CHART_PATH",
+      "declared_in": [
+        ".github/workflows/helm-charts.yml:78"
+      ],
+      "reads": [
+        ".github/workflows/helm-charts.yml:84"
+      ]
+    },
+    {
+      "key": "CHART_NAME",
+      "declared_in": [
+        ".github/workflows/helm-charts.yml:77"
+      ],
+      "reads": [
+        ".github/workflows/helm-charts.yml:86",
+        ".github/workflows/helm-charts.yml:101"
+      ]
+    },
+    {
+      "key": "BESZEL_TEST_BTRFS_MOUNT",
+      "declared_in": [],
+      "reads": [
+        "agent/btrfs/btrfs_linux_test.go:297",
+        "agent/btrfs/btrfs_linux_test.go:317",
+        "agent/btrfs/btrfs_linux_test.go:384"
+      ]
+    },
+    {
+      "key": "PATH",
+      "declared_in": [
+        "agent/gpu_nvml_unsupported_test.go:15",
+        "agent/gpu_test.go:1201",
+        "agent/gpu_test.go:1262",
+        "agent/gpu_test.go:1374",
+        "agent/gpu_test.go:1396",
+        "agent/gpu_test.go:1422",
+        "agent/gpu_test.go:1450",
+        "agent/gpu_test.go:1466",
+        "agent/gpu_test.go:1748",
+        "agent/gpu_test.go:1960",
+        "agent/gpu_test.go:1990",
+        "agent/gpu_test.go:2011",
+        "agent/gpu_test.go:2090",
+        "agent/gpu_test.go:2123",
+        "agent/gpu_test.go:2208",
+        "agent/gpu_test.go:2230",
+        "agent/network_monitor_ping_test.go:72",
+        "agent/network_monitor_ping_test.go:171",
+        "agent/package_updates_test.go:51",
+        "agent/package_updates_test.go:368",
+        "agent/package_updates_test.go:554",
+        "agent/systemd_test.go:154",
+        "agent/systemd_test.go:167",
+        "agent/systemd_test.go:215"
+      ],
+      "reads": [
+        "agent/network_monitor_ping_test.go:72",
+        "agent/network_monitor_ping_test.go:171",
+        "agent/package_updates_test.go:51",
+        "agent/package_updates_test.go:368",
+        "agent/package_updates_test.go:554",
+        "agent/systemd_test.go:154",
+        "agent/systemd_test.go:167",
+        "agent/systemd_test.go:215"
+      ]
+    },
+    {
+      "key": "BESZEL_ZFS_COMMAND_HELPER",
+      "declared_in": [
+        "agent/zfs/zfs_test.go:139"
+      ],
+      "reads": [
+        "agent/zfs/zfs_test.go:153"
+      ]
+    },
+    {
+      "key": "LC_ALL",
+      "declared_in": [
+        "agent/network_monitor_ping_test.go:172"
+      ],
+      "reads": [
+        "agent/zfs/zfs_test.go:165"
+      ]
+    },
+    {
+      "key": "LANG",
+      "declared_in": [],
+      "reads": [
+        "agent/zfs/zfs_test.go:165"
+      ]
+    },
+    {
+      "key": "BESZEL_EMAIL_PREVIEW_DIR",
+      "declared_in": [],
+      "reads": [
+        "internal/email/auth_email_test.go:27",
+        "internal/email/email_test.go:29"
+      ]
+    },
+    {
+      "key": "ALL_PROXY",
+      "declared_in": [
+        "agent/client.go:225"
+      ],
+      "reads": [
+        "agent/client.go:225"
+      ]
+    },
+    {
+      "key": "HOST_PROC",
+      "declared_in": [
+        "agent/disk_io_linux_test.go:54",
+        "agent/disk_io_linux_test.go:89"
+      ],
+      "reads": [
+        "agent/disk_io_linux_test.go:54"
+      ]
+    },
+    {
+      "key": "HOST_DEV",
+      "declared_in": [
+        "agent/disk_io_linux_test.go:56",
+        "agent/disk_io_linux_test.go:91"
+      ],
+      "reads": [
+        "agent/disk_io_linux_test.go:56"
+      ]
+    },
+    {
+      "key": "HOST_RUN",
+      "declared_in": [
+        "agent/disk_io_linux_test.go:57",
+        "agent/disk_io_linux_test.go:92"
+      ],
+      "reads": [
+        "agent/disk_io_linux_test.go:57"
+      ]
+    },
+    {
+      "key": "TARGETOS",
+      "declared_in": [],
+      "reads": [
+        "internal/dockerfile_hub:23",
+        "internal/dockerfile_agent:18",
+        "internal/dockerfile_agent_alpine:16",
+        "internal/dockerfile_agent_intel:13",
+        "internal/dockerfile_agent_nvidia:13",
+        "internal/dockerfile_agent_nvidia_slim:20"
+      ]
+    },
+    {
+      "key": "TARGETARCH",
+      "declared_in": [],
+      "reads": [
+        "internal/dockerfile_hub:23",
+        "internal/dockerfile_agent:18",
+        "internal/dockerfile_agent_alpine:16",
+        "internal/dockerfile_agent_intel:13",
+        "internal/dockerfile_agent_nvidia:13",
+        "internal/dockerfile_agent_nvidia_slim:20"
+      ]
+    },
+    {
+      "key": "TARGETVARIANT",
+      "declared_in": [],
+      "reads": [
+        "internal/dockerfile_hub:21",
+        "internal/dockerfile_agent:16",
+        "internal/dockerfile_agent_alpine:14",
+        "internal/dockerfile_agent_nvidia_slim:18"
+      ]
+    },
+    {
+      "key": "GOOS",
+      "declared_in": [
+        "Makefile:90",
+        "Makefile:93",
+        "Makefile:97",
+        "internal/dockerfile_hub:23",
+        "internal/dockerfile_agent:18"
+      ],
+      "reads": [
+        "Makefile:2"
+      ]
+    },
+    {
+      "key": "GOARCH",
+      "declared_in": [
+        "Makefile:90",
+        "Makefile:93",
+        "Makefile:97",
+        "internal/dockerfile_hub:23",
+        "internal/dockerfile_agent:18"
+      ],
+      "reads": [
+        "Makefile:3"
+      ]
+    },
+    {
+      "key": "GOARM",
+      "declared_in": [
+        "internal/dockerfile_hub:21",
+        "internal/dockerfile_agent:16",
+        "internal/dockerfile_agent_alpine:14",
+        "internal/dockerfile_agent_nvidia_slim:18"
+      ],
+      "reads": [
+        "internal/dockerfile_hub:21"
+      ]
+    },
+    {
+      "key": "CGO_ENABLED",
+      "declared_in": [
+        "internal/dockerfile_hub:23",
+        "internal/dockerfile_agent:18",
+        "internal/dockerfile_agent_alpine:16",
+        "internal/dockerfile_agent_intel:13",
+        "internal/dockerfile_agent_nvidia:13",
+        "internal/dockerfile_agent_nvidia_slim:20",
+        ".goreleaser.yml:15",
+        ".goreleaser.yml:41",
+        ".goreleaser.yml:93"
+      ],
+      "reads": [
+        "internal/dockerfile_hub:23"
+      ]
+    },
+    {
+      "key": "BASE_SHA",
+      "declared_in": [
+        ".github/workflows/helm-charts.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/helm-charts.yml:42"
+      ]
+    },
+    {
+      "key": "CHART_VERSION",
+      "declared_in": [
+        ".github/workflows/helm-charts.yml:99"
+      ],
+      "reads": [
+        ".github/workflows/helm-charts.yml:102"
+      ]
+    },
+    {
+      "key": "RELEASE_TAG",
+      "declared_in": [
+        ".github/workflows/update-helm-charts.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/update-helm-charts.yml:36",
+        ".github/workflows/update-helm-charts.yml:80"
+      ]
+    },
+    {
+      "key": "BRANCH",
+      "declared_in": [
+        ".github/workflows/update-helm-charts.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/update-helm-charts.yml:86",
+        ".github/workflows/update-helm-charts.yml:94",
+        ".github/workflows/update-helm-charts.yml:96",
+        ".github/workflows/update-helm-charts.yml:100"
+      ]
+    },
+    {
+      "key": "HOME",
+      "declared_in": [],
+      "reads": [
+        "supplemental/scripts/install-agent-brew.sh:19",
+        "supplemental/scripts/install-agent-brew.sh:172",
+        "supplemental/scripts/beszel-agent-launcher.sh:12"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "declared_in": [],
+      "reads": [
+        "supplemental/scripts/install-agent-brew.sh:167"
+      ]
+    },
+    {
+      "key": "HOMEBREW_XDG_CONFIG_HOME",
+      "declared_in": [],
+      "reads": [
+        "supplemental/scripts/install-agent-brew.sh:169"
+      ]
+    },
+    {
+      "key": "USERPROFILE",
+      "declared_in": [],
+      "reads": [
+        "supplemental/scripts/install-agent.ps1:64",
+        "supplemental/scripts/install-agent.ps1:101",
+        "supplemental/scripts/upgrade-agent.ps1:34",
+        "supplemental/scripts/upgrade-agent.ps1:71"
+      ]
+    },
+    {
+      "key": "ProgramData",
+      "declared_in": [],
+      "reads": [
+        "supplemental/scripts/install-agent.ps1:65",
+        "supplemental/scripts/install-agent.ps1:102",
+        "supplemental/scripts/install-agent.ps1:396",
+        "supplemental/scripts/upgrade-agent.ps1:35",
+        "supplemental/scripts/upgrade-agent.ps1:72"
+      ]
+    },
+    {
+      "key": "ProgramFiles",
+      "declared_in": [],
+      "reads": [
+        "supplemental/scripts/install-agent.ps1:67",
+        "supplemental/scripts/install-agent.ps1:69",
+        "supplemental/scripts/install-agent.ps1:104",
+        "supplemental/scripts/upgrade-agent.ps1:37",
+        "supplemental/scripts/upgrade-agent.ps1:39",
+        "supplemental/scripts/upgrade-agent.ps1:74"
+      ]
+    },
+    {
+      "key": "TEMP",
+      "declared_in": [],
+      "reads": [
+        "supplemental/scripts/upgrade-agent-wrapper.ps1:17",
+        "internal/site/src/components/install-dropdowns.tsx:63"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/helm-charts.yml:49",
+        ".github/workflows/helm-charts.yml:88",
+        ".github/workflows/helm-charts.yml:89",
+        ".github/workflows/update-helm-charts.yml:73"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/update-helm-charts.yml:82"
+      ]
+    },
+    {
+      "key": "GITHUB_SERVER_URL",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/update-helm-charts.yml:82"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/helm-charts.yml:42"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTOR",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/helm-charts.yml:94"
+      ]
+    },
+    {
+      "key": "DEV",
+      "declared_in": [],
+      "reads": [
+        "internal/site/src/lib/i18n.ts:40"
+      ]
     }
   ],
   "gaps": [

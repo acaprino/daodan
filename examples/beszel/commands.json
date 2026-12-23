@@ -3043,6 +3043,60 @@
       "note": "The pod asks for a service named <fullname>-web, while the only service of the chart is named <fullname> (supplemental/helm/beszel-hub/templates/service.yaml:4): the name does not exist in the release.",
       "what": "Runs the smoke test pod of the hub chart, which requests the hub with curl.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel_lhm",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-dotnet-conditional"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:70",
+      "has": "build-dotnet-conditional:",
+      "what": "Build the .NET helper in Release mode when OS is windows. The target stops if dotnet is unavailable and skips the build on other systems.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:70"
+          },
+          {
+            "name": "dotnet",
+            "at": "Makefile:75"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "make",
+        "fetch-smartctl-conditional"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:83",
+      "has": "fetch-smartctl-conditional:",
+      "what": "Run the fetchsmartctl generator for the agent when OS is windows.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:83"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:85"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -4819,7 +4873,7 @@
         ".github/workflows/update-helm-charts.yml:24"
       ],
       "required": false,
-      "default_in": ".github/workflows/update-helm-charts.yml:24",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -6499,11 +6553,6 @@
           "where": "script",
           "at": "agent/client_test.go:920",
           "how": "literal"
-        },
-        {
-          "where": "script",
-          "at": "agent/client_test.go:902",
-          "how": "literal"
         }
       ],
       "what": "Prefixed override of HUB_HEADERS used by the test harness and checked before the unprefixed name."
@@ -7712,7 +7761,7 @@
       "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/helm-charts.yml:100",
+          "at": ".github/workflows/helm-charts.yml:99",
           "how": "variable"
         }
       ],
@@ -7962,6 +8011,102 @@
       "default_in": null,
       "set_in": [],
       "what": "Windows temporary folder where the install and upgrade scripts are downloaded."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/helm-charts.yml:49",
+        ".github/workflows/helm-charts.yml:88",
+        ".github/workflows/helm-charts.yml:89",
+        ".github/workflows/update-helm-charts.yml:73"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the runner supplies for step outputs."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/update-helm-charts.yml:82"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Owner and repository name of the workflow run."
+    },
+    {
+      "name": "GITHUB_SERVER_URL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/update-helm-charts.yml:82"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Base URL used to construct GitHub links."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/helm-charts.yml:42"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Commit selected by the event on the runner."
+    },
+    {
+      "name": "GITHUB_ACTOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/helm-charts.yml:94"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the account initiating the workflow."
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "units": [
+        "beszel"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "internal/site/src/lib/i18n.ts:40"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Vite flag for development-only localization handling."
     }
   ],
   "logins": [
