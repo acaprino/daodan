@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "sveltekit-realworld",
   "commit": "df796708040f5200ec572b28ab7f88ecee5794dd",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -296,6 +296,16 @@
       "unit": "realworld.svelte.dev",
       "what": "Account for authenticated flows against RealWorld API",
       "why": "Sign-in and self-registration both call the external https://api.realworld.show/api service (src/lib/api.js:3); the repository contains no local backend, seed script or fixture account."
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "The package scripts and Vite configuration contain no inspector option. There is no tracked debugger profile.",
+      "class": "no_debug"
+    },
+    {
+      "what": "No deployment or publication command was found.",
+      "why": "The SvelteKit adapter emits a Vercel bundle. Package scripts and tracked configuration provide no upload or deployment invocation.",
+      "class": "not_established"
     }
   ]
 }
