@@ -5223,6 +5223,226 @@
       "platform": "macos",
       "what": "Installs xmllint, which reads the reports of the certificate tests, on the macOS runner.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "version:bump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:103",
+      "has": "--no-private --exact --dry-run",
+      "what": "Preview Lerna's version changes for non-private packages with --dry-run. This command does not publish the packages.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:103"
+          },
+          {
+            "name": "npx",
+            "at": "package.json:103"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/common",
+      "root": "packages/bruno-common",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-common/package.json:34",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/common.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-common/package.json:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/converters",
+      "root": "packages/bruno-converters",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-converters/package.json:16",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/converters.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-converters/package.json:16"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/filestore",
+      "root": "packages/bruno-filestore",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-filestore/package.json:15",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/filestore.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-filestore/package.json:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/io",
+      "root": "packages/bruno-io",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-io/package.json:15",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/io.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-io/package.json:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/query",
+      "root": "packages/bruno-query",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-query/package.json:18",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/query.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-query/package.json:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/requests",
+      "root": "packages/bruno-requests",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-requests/package.json:15",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/requests.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-requests/package.json:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:30",
+      "has": "\"prebuild\":",
+      "what": "Clean the output and regenerate SQLite artifacts before compilation for @usebruno/sqlite.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-sqlite/package.json:30"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "npm",
+        "run",
+        "pretest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:33",
+      "has": "\"pretest\":",
+      "what": "Generate SQLite artifacts before tests for @usebruno/sqlite.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-sqlite/package.json:33"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -6622,7 +6842,8 @@
         "at": "packages/bruno-electron/src/ipc/ai/providers.js:32"
       },
       "needed_for": [
-        "AI assistant chat and script generation"
+        "AI assistant chat and script generation",
+        "GitHub Copilot device-flow sign-in and AI key configuration"
       ],
       "what": "Optional OpenAI API key entered in Preferences > AI and validated against https://api.openai.com/v1/models."
     },
@@ -6640,7 +6861,8 @@
         "at": "packages/bruno-electron/src/ipc/ai/providers.js:43"
       },
       "needed_for": [
-        "AI assistant chat and script generation"
+        "AI assistant chat and script generation",
+        "GitHub Copilot device-flow sign-in and AI key configuration"
       ],
       "what": "Optional Anthropic API key entered in Preferences > AI and validated against https://api.anthropic.com/v1/models."
     },
@@ -6848,7 +7070,7 @@
       "class": "other_kind",
       "unit": "usebruno",
       "what": "Scripts that check, format, clean or help the maintainers",
-      "why": "No kind fits them: lint and lint:fix (package.json:100-101), version:bump (package.json:103, a dry run of the version step), clean, prebuild and pretest of the packages (they run inside the builds and tests), test:watch, nano-staged (.husky/pre-commit:1), the script API check of lint-checks.yml:29, scripts/pr-checkout.js, scripts/changed-packages.js and scripts/count-locs.js."
+      "why": "No kind fits them: lint and lint:fix (package.json:100-101), standalone clean scripts, nano-staged (.husky/pre-commit:1), the script API check of lint-checks.yml:29, scripts/pr-checkout.js, scripts/changed-packages.js and scripts/count-locs.js."
     },
     {
       "class": "other_kind",

@@ -1592,7 +1592,11 @@
       ],
       "used_by": [
         "packages/bruno-electron/src/ipc/network/index.js:1087",
-        "packages/bruno-cli/src/runner/run-single-request.js:751"
+        "packages/bruno-cli/src/runner/run-single-request.js:751",
+        "packages/bruno-requests/src/grpc/grpc-client.js:696",
+        "packages/bruno-requests/src/ws/ws-client.js:130",
+        "packages/bruno-requests/src/utils/http2/session-pool.ts:271",
+        "packages/bruno-requests/src/scripting/send-request.ts:237"
       ],
       "note": "The API that the person tests: its address is in the request, over HTTP, gRPC or WebSocket."
     },
@@ -6132,7 +6136,540 @@
     "app_tailwind": "packages/bruno-app/tailwind.config.js",
     "storybook": "packages/bruno-app/storybook/main.js",
     "test_compose": "packages/bruno-tests/docker-compose.yml",
-    "collection": "packages/bruno-tests/collection/bruno.json"
+    "collection": "packages/bruno-tests/collection/bruno.json",
+    "BRUNO_DEV_PORT": {
+      "key": "BRUNO_DEV_PORT",
+      "declared_in": [
+        "scripts/dev.js:77"
+      ],
+      "reads": [
+        "packages/bruno-electron/src/utils/trusted-url.js:6"
+      ]
+    },
+    "BRUNO_INFO_ENDPOINT": {
+      "key": "BRUNO_INFO_ENDPOINT",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/ipc/notifications.js:6"
+      ]
+    },
+    "DISABLE_SAMPLE_COLLECTION_IMPORT": {
+      "key": "DISABLE_SAMPLE_COLLECTION_IMPORT",
+      "declared_in": [
+        "e2e/playwright/index.ts:305"
+      ],
+      "reads": [
+        "packages/bruno-electron/src/app/onboarding.js:95"
+      ]
+    },
+    "DISABLE_SINGLE_INSTANCE": {
+      "key": "DISABLE_SINGLE_INSTANCE",
+      "declared_in": [
+        "e2e/playwright/index.ts:307"
+      ],
+      "reads": [
+        "packages/bruno-electron/src/index.js:163"
+      ]
+    },
+    "ELECTRON_USER_DATA_PATH": {
+      "key": "ELECTRON_USER_DATA_PATH",
+      "declared_in": [
+        "e2e/playwright/index.ts:304"
+      ],
+      "reads": [
+        "packages/bruno-electron/src/index.js:25"
+      ]
+    },
+    "BRUNO_BENCHMARK": {
+      "key": "BRUNO_BENCHMARK",
+      "declared_in": [
+        "package.json:83",
+        "packages/bruno-app/package.json:9"
+      ],
+      "reads": [
+        "packages/bruno-app/rsbuild.config.mjs:51",
+        "packages/bruno-electron/electron-builder-config.js:3",
+        "packages/bruno-electron/src/utils/benchmark.js:10"
+      ]
+    },
+    "BRUNO_BENCHMARK_LOG_DIR": {
+      "key": "BRUNO_BENCHMARK_LOG_DIR",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/benchmark/wal-writer.js:16"
+      ]
+    },
+    "BRUNO_REMOTE_IMAGE_DOMAINS": {
+      "key": "BRUNO_REMOTE_IMAGE_DOMAINS",
+      "declared_in": [
+        "packages/bruno-app/plugins/remote-images/build-with-fixture.js:105"
+      ],
+      "reads": [
+        "packages/bruno-app/rsbuild.config.mjs:27"
+      ]
+    },
+    "NEXT_PUBLIC_POSTHOG_API_KEY": {
+      "key": "NEXT_PUBLIC_POSTHOG_API_KEY",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-app/src/providers/App/useTelemetry.js:14",
+        "packages/bruno-app/src/components/Sidebar/GoldenEdition/index.js:11"
+      ]
+    },
+    "PLAYWRIGHT": {
+      "key": "PLAYWRIGHT",
+      "declared_in": [
+        "e2e/playwright/index.ts:306"
+      ],
+      "reads": [
+        "packages/bruno-app/src/providers/App/useTelemetry.js:18",
+        "packages/bruno-electron/src/preload.js:11",
+        "packages/bruno-electron/src/store/shell-env-state.js:10"
+      ]
+    },
+    "PORT": {
+      "key": "PORT",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-tests/src/index.js:20"
+      ]
+    },
+    "GRPC_PORT": {
+      "key": "GRPC_PORT",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-tests/src/grpc/index.js:113"
+      ]
+    },
+    "DB_PATH": {
+      "key": "DB_PATH",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-sqlite/scripts/verify-migrations.ts:11"
+      ]
+    },
+    "VAULT_ADDR": {
+      "key": "VAULT_ADDR",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/utils/node-vault.ts:259"
+      ]
+    },
+    "VAULT_TOKEN": {
+      "key": "VAULT_TOKEN",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/utils/node-vault.ts:260"
+      ]
+    },
+    "VAULT_NAMESPACE": {
+      "key": "VAULT_NAMESPACE",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/utils/node-vault.ts:261"
+      ]
+    },
+    "NODE_EXTRA_CA_CERTS": {
+      "key": "NODE_EXTRA_CA_CERTS",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/utils/ca-cert.ts:54"
+      ]
+    },
+    "APPLE_ID": {
+      "key": "APPLE_ID",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/notarize.js:25"
+      ]
+    },
+    "APPLE_ID_PASSWORD": {
+      "key": "APPLE_ID_PASSWORD",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/notarize.js:26"
+      ]
+    },
+    "DOTENV_PATH": {
+      "key": "DOTENV_PATH",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/electron-builder-config.js:1",
+        "packages/bruno-electron/notarize.js:1"
+      ]
+    },
+    "BRUNO_VERSION": {
+      "key": "BRUNO_VERSION",
+      "declared_in": [
+        "packages/bruno-cli/docker/images/alpine/Dockerfile:5",
+        "packages/bruno-cli/docker/images/debian/Dockerfile:5"
+      ],
+      "reads": [
+        "packages/bruno-cli/docker/images/alpine/Dockerfile:6",
+        "packages/bruno-cli/docker/images/debian/Dockerfile:6"
+      ]
+    },
+    "CI": {
+      "key": "CI",
+      "declared_in": [],
+      "reads": [
+        "playwright.config.ts:5",
+        "playwright.benchmark.config.ts:5"
+      ]
+    },
+    "PROC_ENV_VAR": {
+      "key": "PROC_ENV_VAR",
+      "declared_in": [
+        "packages/bruno-tests/collection/.env:1",
+        "packages/bruno-tests/collection_oauth2/.env:1"
+      ],
+      "reads": [
+        "packages/bruno-tests/collection/environments/Prod.bru:9",
+        "packages/bruno-tests/collection/scripting/api/bru/getProcessEnv.bru:16"
+      ]
+    },
+    "NODE_OPTIONS": {
+      "key": "NODE_OPTIONS",
+      "declared_in": [
+        "packages/bruno-sqlite/package.json:34",
+        "packages/bruno-sqlite/package.json:35",
+        "packages/bruno-sqlite/package.json:38",
+        "packages/bruno-sqlite/package.json:39",
+        "package.json:100",
+        "package.json:101"
+      ],
+      "reads": [
+        "packages/bruno-sqlite/package.json:34"
+      ]
+    },
+    "http_proxy": {
+      "key": "http_proxy",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/network/system-proxy/index.ts:69"
+      ]
+    },
+    "HTTP_PROXY": {
+      "key": "HTTP_PROXY",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/network/system-proxy/index.ts:69"
+      ]
+    },
+    "https_proxy": {
+      "key": "https_proxy",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/network/system-proxy/index.ts:69"
+      ]
+    },
+    "HTTPS_PROXY": {
+      "key": "HTTPS_PROXY",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/network/system-proxy/index.ts:69"
+      ]
+    },
+    "no_proxy": {
+      "key": "no_proxy",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/network/system-proxy/index.ts:69"
+      ]
+    },
+    "NO_PROXY": {
+      "key": "NO_PROXY",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/network/system-proxy/index.ts:69"
+      ]
+    },
+    "all_proxy": {
+      "key": "all_proxy",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/network/system-proxy/index.ts:69"
+      ]
+    },
+    "ALL_PROXY": {
+      "key": "ALL_PROXY",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-requests/src/network/system-proxy/index.ts:69"
+      ]
+    },
+    "BRUNO_MIGRATE_TO_YML_FILE_DELAY_MS": {
+      "key": "BRUNO_MIGRATE_TO_YML_FILE_DELAY_MS",
+      "declared_in": [
+        "e2e/tests/collection/migrate-to-yml-cancel/migrate-to-yml-cancel.spec.ts:35"
+      ],
+      "reads": [
+        "packages/bruno-electron/src/ipc/yml-migration.js:387"
+      ]
+    },
+    "BRUNO_REMOTE_IMAGE_FIXTURE_PORT": {
+      "key": "BRUNO_REMOTE_IMAGE_FIXTURE_PORT",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-app/plugins/remote-images/serve-fixture.js:35",
+        "packages/bruno-app/plugins/remote-images/build-with-fixture.js:98"
+      ]
+    },
+    "NODE_ENV": {
+      "key": "NODE_ENV",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-app/rsbuild.config.mjs:20",
+        "packages/bruno-app/src/ui/SegmentedControl/components/SegmentedControlBase.jsx:43",
+        "packages/bruno-electron/src/ipc/openapi-sync.js:2205"
+      ]
+    },
+    "MODE": {
+      "key": "MODE",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-app/src/providers/App/useTelemetry.js:22",
+        "packages/bruno-app/src/providers/ReduxStore/index.js:24"
+      ]
+    },
+    "INIT_CWD": {
+      "key": "INIT_CWD",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-js/scripts/generate-script-api.js:841"
+      ]
+    },
+    "SNAP_BASE": {
+      "key": "SNAP_BASE",
+      "declared_in": [],
+      "reads": [
+        "scripts/build-snap-local.sh:39"
+      ]
+    },
+    "PWSH": {
+      "key": "PWSH",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/ipc/terminal.js:140"
+      ]
+    },
+    "SHELL": {
+      "key": "SHELL",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/ipc/terminal.js:142"
+      ]
+    },
+    "HOME": {
+      "key": "HOME",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/ipc/terminal.js:148"
+      ]
+    },
+    "USERPROFILE": {
+      "key": "USERPROFILE",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/ipc/terminal.js:148"
+      ]
+    },
+    "PATH": {
+      "key": "PATH",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/utils/install-packages.js:34",
+        "packages/bruno-requests/src/utils/shell-env.ts:40"
+      ]
+    },
+    "NVM_BIN": {
+      "key": "NVM_BIN",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/utils/install-packages.js:12"
+      ]
+    },
+    "FNM_MULTISHELL_PATH": {
+      "key": "FNM_MULTISHELL_PATH",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/utils/install-packages.js:12"
+      ]
+    },
+    "SNAP_REAL_HOME": {
+      "key": "SNAP_REAL_HOME",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/utils/home-path.js:3"
+      ]
+    },
+    "SystemDrive": {
+      "key": "SystemDrive",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/ipc/collection-scan.js:23",
+        "packages/bruno-electron/src/services/collection-search/mount-points.js:176"
+      ]
+    },
+    "SystemRoot": {
+      "key": "SystemRoot",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/services/collection-search/run-command.js:16",
+        "packages/bruno-electron/src/services/collection-scan/whole-computer.js:19"
+      ]
+    },
+    "windir": {
+      "key": "windir",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/services/collection-search/run-command.js:16"
+      ]
+    },
+    "ProgramFiles": {
+      "key": "ProgramFiles",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/utils/github-cli.js:10",
+        "packages/bruno-electron/src/services/collection-scan/whole-computer.js:19"
+      ]
+    },
+    "ProgramFiles(x86)": {
+      "key": "ProgramFiles(x86)",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/services/collection-scan/whole-computer.js:19"
+      ]
+    },
+    "ProgramData": {
+      "key": "ProgramData",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/utils/github-cli.js:13",
+        "packages/bruno-electron/src/services/collection-scan/whole-computer.js:19"
+      ]
+    },
+    "LOCALAPPDATA": {
+      "key": "LOCALAPPDATA",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/services/collection-scan/cloud-folders.js:59"
+      ]
+    },
+    "APPDATA": {
+      "key": "APPDATA",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/services/collection-scan/cloud-folders.js:59"
+      ]
+    },
+    "OneDrive": {
+      "key": "OneDrive",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/services/collection-scan/cloud-folders.js:65"
+      ]
+    },
+    "OneDriveConsumer": {
+      "key": "OneDriveConsumer",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/services/collection-scan/cloud-folders.js:66"
+      ]
+    },
+    "OneDriveCommercial": {
+      "key": "OneDriveCommercial",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-electron/src/services/collection-scan/cloud-folders.js:67"
+      ]
+    },
+    "KEYCLOAK_VERSION": {
+      "key": "KEYCLOAK_VERSION",
+      "declared_in": [
+        ".github/actions/auth/oauth2/setup-keycloak/action.yml:22"
+      ],
+      "reads": [
+        ".github/actions/auth/oauth2/setup-keycloak/action.yml:27"
+      ]
+    },
+    "KC_HOME": {
+      "key": "KC_HOME",
+      "declared_in": [
+        ".github/actions/auth/oauth2/setup-keycloak/action.yml:35"
+      ],
+      "reads": [
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:21"
+      ]
+    },
+    "KEYCLOAK_PORT": {
+      "key": "KEYCLOAK_PORT",
+      "declared_in": [
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:17"
+      ],
+      "reads": [
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:33"
+      ]
+    },
+    "RUNNER_TEMP": {
+      "key": "RUNNER_TEMP",
+      "declared_in": [],
+      "reads": [
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:31",
+        ".github/actions/auth/oauth2/setup-keycloak/action.yml:29"
+      ]
+    },
+    "RUNNER_OS": {
+      "key": "RUNNER_OS",
+      "declared_in": [],
+      "reads": [
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:26",
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:62"
+      ]
+    },
+    "GITHUB_WORKSPACE": {
+      "key": "GITHUB_WORKSPACE",
+      "declared_in": [],
+      "reads": [
+        ".github/actions/auth/oauth2/setup-keycloak/action.yml:32",
+        ".github/workflows/flaky-test-detector.yml:43"
+      ]
+    },
+    "GITHUB_ENV": {
+      "key": "GITHUB_ENV",
+      "declared_in": [],
+      "reads": [
+        ".github/actions/auth/oauth2/setup-keycloak/action.yml:35"
+      ]
+    },
+    "NTLM_BASE_URL": {
+      "key": "NTLM_BASE_URL",
+      "declared_in": [
+        "e2e/tests/auth/ntlm/ntlm.spec.ts:32",
+        "e2e/tests/auth/ntlm/ntlm.spec.ts:164",
+        "e2e/tests/auth/ntlm/ntlm-tls.spec.ts:30",
+        "e2e/tests/auth/ntlm/ntlm-tls.spec.ts:51"
+      ],
+      "reads": [
+        "e2e/tests/auth/ntlm/fixtures/collections/ntlm/api.yml:8"
+      ]
+    },
+    "NTLM_REDIRECT_URL": {
+      "key": "NTLM_REDIRECT_URL",
+      "declared_in": [
+        "e2e/tests/auth/ntlm/ntlm.spec.ts:164"
+      ],
+      "reads": [
+        "e2e/tests/auth/ntlm/fixtures/collections/ntlm/other-host-blocked.yml:8"
+      ]
+    },
+    "DEBUG": {
+      "key": "DEBUG",
+      "declared_in": [],
+      "reads": [
+        "packages/bruno-toml/tests/index.spec.js:28"
+      ]
+    }
   },
   "gaps": [
     {
