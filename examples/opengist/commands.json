@@ -4503,9 +4503,10 @@
         "user": "thomas"
       },
       "needed_for": [
-        "tests of github.com/thomiceli/opengist"
+        "Password login"
       ],
-      "what": "Account the tests register and sign in on a fresh database."
+      "what": "Account the tests register and sign in on a fresh database.",
+      "note": "Command context · tests of github.com/thomiceli/opengist."
     },
     {
       "interface": "Web app",
@@ -4654,9 +4655,10 @@
         "at": "internal/web/handlers/auth/oauth_test.go:57"
       },
       "needed_for": [
-        "tests of github.com/thomiceli/opengist"
+        "OAuth login"
       ],
-      "what": "OpenID Connect sign-in of the tests, against a mock provider they start."
+      "what": "OpenID Connect sign-in of the tests, against a mock provider they start.",
+      "note": "Command context · tests of github.com/thomiceli/opengist."
     },
     {
       "interface": null,
