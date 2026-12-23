@@ -2715,10 +2715,10 @@
         "user": "bob"
       },
       "needed_for": [
-        "tests of E2ETest",
         "End-to-end Playwright test execution"
       ],
-      "what": "Automated Playwright login filling the IdentityServer login form with the seeded bob staff account."
+      "what": "Automated Playwright login filling the IdentityServer login form with the seeded bob staff account.",
+      "note": "Command context · tests of E2ETest."
     },
     {
       "interface": null,
@@ -2735,11 +2735,10 @@
       },
       "needed_for": [
         "Developer tool token acquisition",
-        "AI assistant quality evaluation",
-        "tests of E2ETest",
-        "tests of EvaluationTests"
+        "AI assistant quality evaluation"
       ],
-      "what": "OAuth 2.0 client_credentials token exchange for the dev-and-test-tools client with staff-api scope used by Evaluator, EvaluationTests, and E2ETest."
+      "what": "OAuth 2.0 client_credentials token exchange for the dev-and-test-tools client with staff-api scope used by Evaluator, EvaluationTests, and E2ETest.",
+      "note": "Command context · tests of E2ETest, tests of EvaluationTests."
     },
     {
       "interface": "Aspire Dashboard",

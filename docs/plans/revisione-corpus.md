@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63376 voci aggiunte, 16556 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63376 voci aggiunte, 16558 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:12 |
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 12:12 |
 | [git-tui](../../examples/git-tui/) | 1 | 7 | 0 | 6 → 6 | 12 → 12 | 2 → 2 | 8 → 8 | 23/12 12:12 |
+| [eshop-support](../../examples/eshop-support/) | 133 | 92 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 12:12 |
 | [elk](../../examples/elk/) | 120 | 47 | 13 | 44 → 104 | 37 → 49 | 1 → 6 | 51 → 58 | 23/12 12:12 |
 | [elia](../../examples/elia/) | 48 | 14 | 6 | 16 → 22 | 8 → 17 | 0 → 0 | 22 → 25 | 23/12 12:12 |
 | [bruno](../../examples/bruno/) | 1168 | 138 | 13 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:12 |
@@ -244,7 +245,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [otel-demo](../../examples/otel-demo/) | 300 | 209 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 11:47 |
 | [hexpm](../../examples/hexpm/) | 552 | 129 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 11:47 |
 | [gh-dash](../../examples/gh-dash/) | 301 | 30 | 9 | 6 → 35 | 37 → 43 | 1 → 2 | 8 → 17 | 23/12 11:47 |
-| [eshop-support](../../examples/eshop-support/) | 133 | 90 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 11:47 |
 | [tinyxml2](../../examples/tinyxml2/) | 55 | 46 | 21 | 12 → 19 | 34 → 40 | 0 → 1 | 19 → 16 | 23/12 11:46 |
 | [seal-android](../../examples/seal-android/) | 93 | 45 | 13 | 22 → 40 | 11 → 11 | 1 → 0 | 13 → 19 | 23/12 11:46 |
 | [pot-desktop](../../examples/pot-desktop/) | 450 | 47 | 38 | 12 → 50 | 21 → 52 | 10 → 13 | 6 → 19 | 23/12 11:46 |
